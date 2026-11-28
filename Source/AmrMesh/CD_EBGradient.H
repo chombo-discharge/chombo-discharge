@@ -20,6 +20,8 @@
 #include <EBLevelGrid.H>
 #include <AggStencil.H>
 #include <FaceIterator.H>
+#include <LevelData.H>
+#include <EBCellFAB.H>
 
 // Our includes
 #include <CD_Location.H>
@@ -253,6 +255,13 @@ protected:
    * @brief Pre-built copier for making copying from m_eblg to m_eblgFiCo go faster
    */
   Copier m_copier;
+
+  /**
+   * @brief Finer data on m_eblgFiCo, for the two-level gradient near the EBCF.
+   * @details Defined in defineBuffers if there are EBCF cells. computeAMRGradient copies the finer data into it with
+   * m_copier.
+   */
+  mutable LevelData<EBCellFAB> m_phiFiCo;
 
   /**
    * @brief Stencils for boundaries and cut-cells

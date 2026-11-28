@@ -895,8 +895,7 @@ MFHelmholtzOp::relaxPointJacobi(LevelData<MFCellFAB>&       a_correction,
   //       in m_relCoef. For performance integration, EBHelmholtzOp has a public function for the kernel.
   // clang-format on
 
-  LevelData<MFCellFAB> Lcorr;
-  this->create(Lcorr, a_correction);
+  LevelData<MFCellFAB>& Lcorr = this->getZeroedScratch(a_correction);
 
   const DisjointBoxLayout& dbl = m_mflg.getGrids();
   const DataIterator&      dit = dbl.dataIterator();
@@ -951,8 +950,7 @@ MFHelmholtzOp::relaxGSRedBlack(LevelData<MFCellFAB>&       a_correction,
   //       For performance integration, this calls the EBHelmholtzOp red-black kernel directly.
   // clang-format on
 
-  LevelData<MFCellFAB> Lcorr;
-  this->create(Lcorr, a_correction);
+  LevelData<MFCellFAB>& Lcorr = this->getZeroedScratch(a_correction);
 
   const DisjointBoxLayout& dbl = m_mflg.getGrids();
   const DataIterator&      dit = dbl.dataIterator();
@@ -1006,8 +1004,7 @@ MFHelmholtzOp::relaxRestrictedAdditiveSchwarz(LevelData<MFCellFAB>&       a_corr
   //       patches the iteration is additive (block Jacobi). The inner-sweep count is taken from the first phase
   //       operator.
 
-  LevelData<MFCellFAB> Lcorr;
-  this->create(Lcorr, a_correction);
+  LevelData<MFCellFAB>& Lcorr = this->getZeroedScratch(a_correction);
 
   const DisjointBoxLayout& dbl = m_mflg.getGrids();
   const DataIterator&      dit = dbl.dataIterator();
@@ -1071,8 +1068,7 @@ MFHelmholtzOp::relaxGSMultiColor(LevelData<MFCellFAB>&       a_correction,
   //       For performance integration, this calls the EBHelmholtzOp multi-color kernel directly.
   // clang-format on
 
-  LevelData<MFCellFAB> Lcorr;
-  this->create(Lcorr, a_correction);
+  LevelData<MFCellFAB>& Lcorr = this->getZeroedScratch(a_correction);
 
   const DisjointBoxLayout& dbl = m_mflg.getGrids();
   const DataIterator&      dit = dbl.dataIterator();
@@ -1148,8 +1144,7 @@ MFHelmholtzOp::relaxChebyshev(LevelData<MFCellFAB>&       a_correction,
     omega[i]         = 1.0 / sigma;
   }
 
-  LevelData<MFCellFAB> Lcorr;
-  this->create(Lcorr, a_correction);
+  LevelData<MFCellFAB>& Lcorr = this->getZeroedScratch(a_correction);
 
   const DisjointBoxLayout& dbl = m_mflg.getGrids();
   const DataIterator&      dit = dbl.dataIterator();
@@ -1515,6 +1510,24 @@ MFHelmholtzOp::AMROperator(LevelData<MFCellFAB>&             a_Lphi,
     op.second->turnOnCoarsening();
     op.second->turnOnExchange();
   }
+}
+
+LevelData<MFCellFAB>&
+MFHelmholtzOp::getZeroedScratch(const LevelData<MFCellFAB>& a_like)
+{
+  CH_TIME("MFHelmholtzOp::getZeroedScratch");
+
+  // Temporaries that have the ghost cells of phi and of the right-hand side each get their own buffer, so that the
+  // buffers are not redefined back and forth.
+  LevelData<MFCellFAB>& scratch = (a_like.ghostVect() == m_ghostPhi) ? m_scratchPhi : m_scratchRhs;
+
+  if (!scratch.isDefined() || scratch.ghostVect() != a_like.ghostVect() || scratch.nComp() != a_like.nComp()) {
+    this->create(scratch, a_like);
+  }
+
+  this->setToZero(scratch);
+
+  return scratch;
 }
 
 #include <CD_NamespaceFooter.H>

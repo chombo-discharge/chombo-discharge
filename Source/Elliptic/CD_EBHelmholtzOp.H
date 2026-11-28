@@ -1073,6 +1073,18 @@ protected:
   bool m_doCoarsen;
 
   /**
+   * @brief Get a zeroed scratch buffer laid out like a_like.
+   * @details Returns m_scratchPhi if a_like has the ghost cells of phi and m_scratchRhs otherwise, (re)defined with
+   * create if its ghost cells or number of components differ from a_like. The buffer is set to zero, as a newly
+   * created one is. The relaxation and residual functions use it instead of allocating a temporary on every call;
+   * the caller must not hold the buffer across a call to another function that uses it.
+   * @param[in] a_like Data whose layout the buffer takes.
+   * @return Zeroed scratch data with the layout of a_like.
+   */
+  LevelData<EBCellFAB>&
+  getZeroedScratch(const LevelData<EBCellFAB>& a_like);
+
+  /**
    * @brief Ghost cells for phi
    */
   IntVect m_ghostPhi;
@@ -1081,6 +1093,19 @@ protected:
    * @brief Ghost cells for rhs (note, the operator rhs)
    */
   IntVect m_ghostRhs;
+
+  /**
+   * @brief Scratch data with the ghost cells of phi, for the temporaries of the relaxation and residual functions.
+   * @details Defined on first use by getZeroedScratch.
+   */
+  LevelData<EBCellFAB> m_scratchPhi;
+
+  /**
+   * @brief Scratch data with the ghost cells of the right-hand side, for the temporaries of the relaxation and
+   * residual functions.
+   * @details Defined on first use by getZeroedScratch.
+   */
+  LevelData<EBCellFAB> m_scratchRhs;
 
   /**
    * @brief Alpha-coefficient

@@ -300,15 +300,13 @@ EBGradient::computeAMRGradient(LevelData<EBCellFAB>&       a_gradient,
 
   // Do corrections near the EBCF.
   if (m_hasFine && m_hasEBCF) {
-    const DisjointBoxLayout& dbl     = m_eblg.getDBL();
-    const DisjointBoxLayout& dblFiCo = m_eblgFiCo.getDBL();
-
-    const EBISLayout& ebisl     = m_eblg.getEBISL();
-    const EBISLayout& ebislFiCo = m_eblgFiCo.getEBISL();
+    const DisjointBoxLayout& dbl   = m_eblg.getDBL();
+    const EBISLayout&        ebisl = m_eblg.getEBISL();
 
     const DataIterator dit = dbl.dataIterator();
 
-    LevelData<EBCellFAB> phiFiCo(dblFiCo, 1, m_ghostVector, EBCellFactory(ebislFiCo));
+    // The copier writes the same cells of the buffer on every call; the others keep the zero they were defined with.
+    LevelData<EBCellFAB>& phiFiCo = m_phiFiCo;
 
     a_phiFine.copyTo(phiFiCo, m_copier);
 
@@ -811,6 +809,10 @@ EBGradient::defineBuffers() noexcept
   CH_TIME("EBGradient::defineBuffers");
 
   m_copier.define(m_eblgFine.getDBL(), m_eblgFiCo.getDBL(), m_ghostVector);
+
+  if (m_hasEBCF) {
+    m_phiFiCo.define(m_eblgFiCo.getDBL(), 1, m_ghostVector, EBCellFactory(m_eblgFiCo.getEBISL()));
+  }
 }
 
 bool

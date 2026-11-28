@@ -1007,8 +1007,7 @@ EBHelmholtzOp::restrictResidual(LevelData<EBCellFAB>&       a_resCoar,
   CH_TIME("EBHelmholtzOp::restrictResidual(LD<EBCellFAB>, LD<EBCellFAB>, LD<EBCellFAB>)");
 
   // Compute the residual on this level first. Make a temporary for that.
-  LevelData<EBCellFAB> res;
-  this->create(res, a_phi);
+  LevelData<EBCellFAB>& res = this->getZeroedScratch(a_phi);
   this->setToZero(res);
   this->residual(res, a_phi, a_rhs, true);
 
@@ -1327,8 +1326,7 @@ EBHelmholtzOp::AMRRestrict(LevelData<EBCellFAB>&       a_residualCoarse,
   //       and have our restriction operator do the rest. Note that we DO have to worry about coarse-fine
   //       interpolation here (done in applyOp).
 
-  LevelData<EBCellFAB> resThisLevel;
-  this->create(resThisLevel, a_residual);
+  LevelData<EBCellFAB>& resThisLevel = this->getZeroedScratch(a_residual);
 
   constexpr bool homogeneousPhysBC = true;
   constexpr bool homogeneousCFBC   = false;
@@ -1360,8 +1358,7 @@ EBHelmholtzOp::AMRUpdateResidual(LevelData<EBCellFAB>&       a_residual,
   constexpr bool homogeneousPhysBC = true;
   constexpr bool homogeneousCFBC   = false;
 
-  LevelData<EBCellFAB> lcorr;
-  this->create(lcorr, a_correction);
+  LevelData<EBCellFAB>& lcorr = this->getZeroedScratch(a_correction);
 
   // lcorr = L(phi, phiCoar)
   this->applyOp(lcorr, a_correction, &a_coarseCorrection, homogeneousPhysBC, homogeneousCFBC);
@@ -1932,8 +1929,7 @@ EBHelmholtzOp::relaxPointJacobi(LevelData<EBCellFAB>&       a_correction,
   //       in m_relCoef. For performance integration with MFHelmholtzOp this routine passed that routine to a separate kernel call.
   // clang-format on
 
-  LevelData<EBCellFAB> Lcorr;
-  this->create(Lcorr, a_residual);
+  LevelData<EBCellFAB>& Lcorr = this->getZeroedScratch(a_residual);
 
   const DisjointBoxLayout& dbl  = m_eblg.getDBL();
   const DataIterator&      dit  = dbl.dataIterator();
@@ -2038,9 +2034,7 @@ EBHelmholtzOp::relaxChebyshev(LevelData<EBCellFAB>&       a_correction,
     omega[i]         = 1.0 / sigma;
   }
 
-  LevelData<EBCellFAB> Lcorr;
-
-  this->create(Lcorr, a_residual);
+  LevelData<EBCellFAB>& Lcorr = this->getZeroedScratch(a_residual);
 
   const DisjointBoxLayout& dbl  = m_eblg.getDBL();
   const DataIterator&      dit  = dbl.dataIterator();
@@ -2086,8 +2080,7 @@ EBHelmholtzOp::relaxGSRedBlack(LevelData<EBCellFAB>&       a_correction,
   //       For performance integration with MFHelmholtzOp this routine passed that routine to a separate kernel call.
   // clang-format on
 
-  LevelData<EBCellFAB> Lcorr;
-  this->create(Lcorr, a_residual);
+  LevelData<EBCellFAB>& Lcorr = this->getZeroedScratch(a_residual);
 
   const DisjointBoxLayout& dbl = m_eblg.getDBL();
   const DataIterator&      dit = dbl.dataIterator();
@@ -2135,9 +2128,7 @@ EBHelmholtzOp::relaxRestrictedAdditiveSchwarz(LevelData<EBCellFAB>&       a_corr
   //       to the valid region. Amortising the halo exchange over the inner sweeps is what makes this cheaper per
   //       multigrid cycle than point relaxation.
 
-  LevelData<EBCellFAB> Lcorr;
-
-  this->create(Lcorr, a_residual);
+  LevelData<EBCellFAB>& Lcorr = this->getZeroedScratch(a_residual);
 
   const DisjointBoxLayout& dbl  = m_eblg.getDBL();
   const DataIterator&      dit  = dbl.dataIterator();
@@ -2257,8 +2248,7 @@ EBHelmholtzOp::relaxGSMultiColor(LevelData<EBCellFAB>&       a_correction,
   //       For performance integration with MFHelmholtzOp this routine passed that routine to a separate kernel call.
   // clang-format on
 
-  LevelData<EBCellFAB> Lcorr;
-  this->create(Lcorr, a_residual);
+  LevelData<EBCellFAB>& Lcorr = this->getZeroedScratch(a_residual);
 
   const DisjointBoxLayout& dbl = m_eblg.getDBL();
   const DataIterator&      dit = dbl.dataIterator();
@@ -2957,6 +2947,24 @@ EBHelmholtzOp::buildCopier(Copier& a_copier, const LevelData<EBCellFAB>& a_lhs, 
   CH_TIME("EBHelmholtzOp::buildCopier");
 
   a_copier.define(a_rhs.disjointBoxLayout(), a_lhs.disjointBoxLayout(), a_lhs.ghostVect());
+}
+
+LevelData<EBCellFAB>&
+EBHelmholtzOp::getZeroedScratch(const LevelData<EBCellFAB>& a_like)
+{
+  CH_TIME("EBHelmholtzOp::getZeroedScratch");
+
+  // Temporaries that have the ghost cells of phi and of the right-hand side each get their own buffer, so that the
+  // buffers are not redefined back and forth.
+  LevelData<EBCellFAB>& scratch = (a_like.ghostVect() == m_ghostPhi) ? m_scratchPhi : m_scratchRhs;
+
+  if (!scratch.isDefined() || scratch.ghostVect() != a_like.ghostVect() || scratch.nComp() != a_like.nComp()) {
+    this->create(scratch, a_like);
+  }
+
+  this->setToZero(scratch);
+
+  return scratch;
 }
 
 #include <CD_NamespaceFooter.H>
