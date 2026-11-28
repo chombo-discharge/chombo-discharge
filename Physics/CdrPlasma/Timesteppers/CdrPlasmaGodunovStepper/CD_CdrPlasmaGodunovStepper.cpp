@@ -682,9 +682,20 @@ CdrPlasmaGodunovStepper::computeElectricFieldIntoScratch(const FieldStorage& a_f
   EBAMRIVData&   electricFieldEB     = a_fieldStorage.getElectricFieldEB();
   EBAMRIFData&   electricFieldDomain = a_fieldStorage.getElectricFieldDomain();
 
-  const MFAMRCellData& phi = m_fieldSolver->getPotential();
+  const phase::which_phase cdrPhase = m_cdr->getPhase();
 
-  CdrPlasmaStepper::computeElectricField(electricFieldCell, m_cdr->getPhase(), phi); // Compute cell-centered field
+  // The field solver computes the cell-centered field in all phases from the potential after every solve and regrid,
+  // in the same way as computeElectricField(EBAMRCellData, phase, MFAMRCellData) does before it averages and fills
+  // ghost cells. Copy that field, valid and ghost cells, instead of computing it again.
+  EBAMRCellData solverField;
+
+  m_amr->allocatePointer(solverField, m_realm);
+  m_amr->alias(solverField, cdrPhase, m_fieldSolver->getElectricField());
+  m_amr->copyData(electricFieldCell, solverField, CopyStrategy::ValidGhost, CopyStrategy::ValidGhost);
+
+  m_amr->arithmeticAverage(electricFieldCell, m_realm, cdrPhase);
+  m_amr->interpGhostPwl(electricFieldCell, m_realm, cdrPhase);
+
   CdrPlasmaStepper::computeElectricField(electricFieldEB, m_cdr->getPhase(), electricFieldCell); // EB-centered field
   CdrPlasmaStepper::extrapolateToDomainFaces(electricFieldDomain,
                                              m_cdr->getPhase(),
