@@ -343,6 +343,13 @@ void
 EBCoarAve::defineBuffers() noexcept
 {
   CH_TIME("EBCoarAve::defineBuffers");
+
+  const DisjointBoxLayout& dblCoFi   = m_eblgCoFi.getDBL();
+  const EBISLayout&        ebislCoFi = m_eblgCoFi.getEBISL();
+
+  m_cellBuffer.define(dblCoFi, 1, IntVect::Zero, EBCellFactory(ebislCoFi));
+  m_faceBuffer.define(dblCoFi, 1, IntVect::Zero, EBFluxFactory(ebislCoFi));
+  m_ebBuffer.define(dblCoFi, 1, IntVect::Zero, BaseIVFactory<Real>(ebislCoFi, m_irregSetsCoFi));
 }
 
 void
@@ -359,13 +366,12 @@ EBCoarAve::averageData(LevelData<EBCellFAB>&       a_coarData,
   CH_assert(a_fineData.nComp() > a_variables.end());
   CH_assert(a_coarData.nComp() > a_variables.end());
 
-  const DisjointBoxLayout& dblCoFi = m_eblgCoFi.getDBL();
   const DisjointBoxLayout& dblFine = m_eblgFine.getDBL();
 
   const DataIterator& dit  = dblFine.dataIterator();
   const int           nbox = dit.size();
 
-  LevelData<EBCellFAB> coFiData(dblCoFi, 1, IntVect::Zero, EBCellFactory(m_eblgCoFi.getEBISL()));
+  LevelData<EBCellFAB>& coFiData = m_cellBuffer;
 
   for (int ivar = a_variables.begin(); ivar <= a_variables.end(); ivar++) {
 
@@ -435,10 +441,18 @@ EBCoarAve::arithmeticAverage(EBCellFAB&       a_coarData,
   const Real dxCoar   = 1.0;
   const Real dxFine   = dxCoar / m_refRat;
   const Real dxFactor = std::pow(dxFine / dxCoar, SpaceDim);
-  const Box  refiBox  = Box(IntVect::Zero, (m_refRat - 1) * IntVect::Unit);
 
   FArrayBox&       coarDataReg = a_coarData.getFArrayBox();
   const FArrayBox& fineDataReg = a_fineData.getFArrayBox();
+
+  // Strided access into the finer regular data.
+  const IntVect& fineLo      = fineDataReg.box().smallEnd();
+  const IntVect  fineSize    = fineDataReg.box().size();
+  const Real*    finePtr     = fineDataReg.dataPtr(a_fineVar);
+  const int      fineStrideY = fineSize[0];
+#if CH_SPACEDIM == 3
+  const int fineStrideZ = fineSize[0] * fineSize[1];
+#endif
 
   const BaseIVFAB<VoFStencil>& coarseningStencils = m_cellArithmeticStencils[a_datInd];
 
@@ -446,22 +460,24 @@ EBCoarAve::arithmeticAverage(EBCellFAB&       a_coarData,
   // Not auto-vectorizable: this is a fine->coarse gather-reduction over the refRat^D fine cells (a
   // strided gather plus an inner refinement loop).
   auto regularKernel = [&](const IntVect& iv) -> void {
-    coarDataReg(iv, a_coarVar) = 0.0;
+    const IntVect ivFine = m_refRat * iv - fineLo;
+    const Real*   fine   = finePtr + D_TERM(ivFine[0], +ivFine[1] * fineStrideY, +ivFine[2] * fineStrideZ);
+
+    Real sum = 0.0;
 
 #if CH_SPACEDIM == 3
-    for (int k = refiBox.smallEnd(2); k <= refiBox.bigEnd(2); k++) {
+    for (int k = 0; k < m_refRat; k++) {
 #endif
-      for (int j = refiBox.smallEnd(1); j <= refiBox.bigEnd(1); j++) {
-        for (int i = refiBox.smallEnd(0); i <= refiBox.bigEnd(0); i++) {
-          const IntVect ivFine = m_refRat * iv + IntVect(D_DECL(i, j, k));
-          coarDataReg(iv, a_coarVar) += fineDataReg(ivFine, a_fineVar);
+      for (int j = 0; j < m_refRat; j++) {
+        for (int i = 0; i < m_refRat; i++) {
+          sum += fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
     }
 #endif
 
-    coarDataReg(iv, a_coarVar) *= dxFactor;
+    coarDataReg(iv, a_coarVar) = sum * dxFactor;
   };
 
   // Coarsening of cut-cells.
@@ -479,7 +495,9 @@ EBCoarAve::arithmeticAverage(EBCellFAB&       a_coarData,
   };
 
   CH_START(t1);
-  const Box& coarBox = m_eblgCoFi.getDBL()[a_datInd];
+  const Box& coarBox = a_coarData.getRegion();
+
+  CH_assert(coarBox == m_eblgCoFi.getDBL()[a_datInd]);
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarBox, regularKernel);
   CH_STOP(t1);
@@ -508,11 +526,19 @@ EBCoarAve::harmonicAverage(EBCellFAB&       a_coarData,
   CH_assert(a_fineData.nComp() > a_fineVar);
 
   // Regular cells
-  const Box  refiBox    = Box(IntVect::Zero, (m_refRat - 1) * IntVect::Unit);
-  const Real numPerCoar = static_cast<double>(refiBox.numPts());
+  const Real numPerCoar = std::pow(m_refRat, SpaceDim);
 
   FArrayBox&       coarDataReg = a_coarData.getFArrayBox();
   const FArrayBox& fineDataReg = a_fineData.getFArrayBox();
+
+  // Strided access into the finer regular data.
+  const IntVect& fineLo      = fineDataReg.box().smallEnd();
+  const IntVect  fineSize    = fineDataReg.box().size();
+  const Real*    finePtr     = fineDataReg.dataPtr(a_fineVar);
+  const int      fineStrideY = fineSize[0];
+#if CH_SPACEDIM == 3
+  const int fineStrideZ = fineSize[0] * fineSize[1];
+#endif
 
   const BaseIVFAB<VoFStencil>& coarseningStencils = m_cellHarmonicStencils[a_datInd];
 
@@ -520,15 +546,17 @@ EBCoarAve::harmonicAverage(EBCellFAB&       a_coarData,
   // Not auto-vectorizable: this is a fine->coarse gather-reduction over the refRat^D fine cells (a
   // strided gather plus an inner refinement loop).
   auto regularKernel = [&](const IntVect& iv) -> void {
+    const IntVect ivFine = m_refRat * iv - fineLo;
+    const Real*   fine   = finePtr + D_TERM(ivFine[0], +ivFine[1] * fineStrideY, +ivFine[2] * fineStrideZ);
+
     Real coarVal = 0.0;
 
 #if CH_SPACEDIM == 3
-    for (int k = refiBox.smallEnd(2); k <= refiBox.bigEnd(2); k++) {
+    for (int k = 0; k < m_refRat; k++) {
 #endif
-      for (int j = refiBox.smallEnd(1); j <= refiBox.bigEnd(1); j++) {
-        for (int i = refiBox.smallEnd(0); i <= refiBox.bigEnd(0); i++) {
-          const IntVect ivFine = m_refRat * iv + IntVect(D_DECL(i, j, k));
-          coarVal += 1.0 / fineDataReg(ivFine, a_fineVar);
+      for (int j = 0; j < m_refRat; j++) {
+        for (int i = 0; i < m_refRat; i++) {
+          coarVal += 1.0 / fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
@@ -555,7 +583,9 @@ EBCoarAve::harmonicAverage(EBCellFAB&       a_coarData,
   };
 
   CH_START(t1);
-  const Box& coarBox = m_eblgCoFi.getDBL()[a_datInd];
+  const Box& coarBox = a_coarData.getRegion();
+
+  CH_assert(coarBox == m_eblgCoFi.getDBL()[a_datInd]);
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarBox, regularKernel);
   CH_STOP(t1);
@@ -586,10 +616,18 @@ EBCoarAve::conservativeAverage(EBCellFAB&       a_coarData,
   const Real dxCoar   = 1.0;
   const Real dxFine   = dxCoar / m_refRat;
   const Real dxFactor = std::pow(dxFine / dxCoar, SpaceDim);
-  const Box  refiBox  = Box(IntVect::Zero, (m_refRat - 1) * IntVect::Unit);
 
   FArrayBox&       coarDataReg = a_coarData.getFArrayBox();
   const FArrayBox& fineDataReg = a_fineData.getFArrayBox();
+
+  // Strided access into the finer regular data.
+  const IntVect& fineLo      = fineDataReg.box().smallEnd();
+  const IntVect  fineSize    = fineDataReg.box().size();
+  const Real*    finePtr     = fineDataReg.dataPtr(a_fineVar);
+  const int      fineStrideY = fineSize[0];
+#if CH_SPACEDIM == 3
+  const int fineStrideZ = fineSize[0] * fineSize[1];
+#endif
 
   const BaseIVFAB<VoFStencil>& coarseningStencils = m_cellConservativeStencils[a_datInd];
 
@@ -597,22 +635,24 @@ EBCoarAve::conservativeAverage(EBCellFAB&       a_coarData,
   // Not auto-vectorizable: this is a fine->coarse gather-reduction over the refRat^D fine cells (a
   // strided gather plus an inner refinement loop).
   auto regularKernel = [&](const IntVect& iv) -> void {
-    coarDataReg(iv, a_coarVar) = 0.0;
+    const IntVect ivFine = m_refRat * iv - fineLo;
+    const Real*   fine   = finePtr + D_TERM(ivFine[0], +ivFine[1] * fineStrideY, +ivFine[2] * fineStrideZ);
+
+    Real sum = 0.0;
 
 #if CH_SPACEDIM == 3
-    for (int k = refiBox.smallEnd(2); k <= refiBox.bigEnd(2); k++) {
+    for (int k = 0; k < m_refRat; k++) {
 #endif
-      for (int j = refiBox.smallEnd(1); j <= refiBox.bigEnd(1); j++) {
-        for (int i = refiBox.smallEnd(0); i <= refiBox.bigEnd(0); i++) {
-          const IntVect ivFine = m_refRat * iv + IntVect(D_DECL(i, j, k));
-          coarDataReg(iv, a_coarVar) += fineDataReg(ivFine, a_fineVar);
+      for (int j = 0; j < m_refRat; j++) {
+        for (int i = 0; i < m_refRat; i++) {
+          sum += fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
     }
 #endif
 
-    coarDataReg(iv, a_coarVar) *= dxFactor;
+    coarDataReg(iv, a_coarVar) = sum * dxFactor;
   };
 
   // Coarsening of cut-cells.
@@ -630,7 +670,9 @@ EBCoarAve::conservativeAverage(EBCellFAB&       a_coarData,
   };
 
   CH_START(t1);
-  const Box& coarBox = m_eblgCoFi.getDBL()[a_datInd];
+  const Box& coarBox = a_coarData.getRegion();
+
+  CH_assert(coarBox == m_eblgCoFi.getDBL()[a_datInd]);
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarBox, regularKernel);
   CH_STOP(t1);
@@ -655,13 +697,12 @@ EBCoarAve::averageData(LevelData<EBFluxFAB>&       a_coarData,
   CH_assert(a_coarData.nComp() > a_variables.end());
   CH_assert(a_fineData.nComp() > a_variables.end());
 
-  const DisjointBoxLayout& dblCoFi = m_eblgCoFi.getDBL();
   const DisjointBoxLayout& dblFine = m_eblgFine.getDBL();
 
   const DataIterator& dit  = dblFine.dataIterator();
   const int           nbox = dit.size();
 
-  LevelData<EBFluxFAB> coFiData(dblCoFi, 1, IntVect::Zero, EBFluxFactory(m_eblgCoFi.getEBISL()));
+  LevelData<EBFluxFAB>& coFiData = m_faceBuffer;
 
   CH_START(t1);
   for (int ivar = a_variables.begin(); ivar <= a_variables.end(); ivar++) {
@@ -735,6 +776,15 @@ EBCoarAve::arithmeticAverage(EBFaceFAB&       a_coarData,
   FArrayBox&       coarDataReg = a_coarData.getFArrayBox();
   const FArrayBox& fineDataReg = a_fineData.getFArrayBox();
 
+  // Strided access into the finer regular data.
+  const IntVect& fineLo      = fineDataReg.box().smallEnd();
+  const IntVect  fineSize    = fineDataReg.box().size();
+  const Real*    finePtr     = fineDataReg.dataPtr(a_fineVar);
+  const int      fineStrideY = fineSize[0];
+#if CH_SPACEDIM == 3
+  const int fineStrideZ = fineSize[0] * fineSize[1];
+#endif
+
   const BaseIFFAB<FaceStencil>& coarseningStencils = m_faceArithmeticStencils[a_datInd].at(a_dir);
 
   // Kernel for doing regular faces.
@@ -748,23 +798,24 @@ EBCoarAve::arithmeticAverage(EBFaceFAB&       a_coarData,
   // Not auto-vectorizable: this is a fine->coarse gather-reduction over the refRat^D fine cells (a
   // strided gather plus an inner refinement loop).
   auto regularKernel = [&](const IntVect& iv) -> void {
-    coarDataReg(iv, a_coarVar) = 0.0;
+    const IntVect ivFine = iv * m_refRat - fineLo;
+    const Real*   fine   = finePtr + D_TERM(ivFine[0], +ivFine[1] * fineStrideY, +ivFine[2] * fineStrideZ);
+
+    Real sum = 0.0;
 
 #if CH_SPACEDIM == 3
     for (int k = 0; k <= (m_refRat - 1) * zDoLoop; k++) {
 #endif
       for (int j = 0; j <= (m_refRat - 1) * yDoLoop; j++) {
         for (int i = 0; i <= (m_refRat - 1) * xDoLoop; i++) {
-          const IntVect ivFine = iv * m_refRat + IntVect(D_DECL(i, j, k));
-
-          coarDataReg(iv, a_coarVar) += fineDataReg(ivFine, a_fineVar);
+          sum += fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
     }
 #endif
 
-    coarDataReg(iv, a_coarVar) *= invFinePerCoar;
+    coarDataReg(iv, a_coarVar) = sum * invFinePerCoar;
   };
 
   // Kernel for doing irregular faces.
@@ -782,8 +833,11 @@ EBCoarAve::arithmeticAverage(EBFaceFAB&       a_coarData,
 
   // Regular faces.
   CH_START(t1);
-  const Box& coarBox     = m_eblgCoFi.getDBL()[a_datInd];
-  const Box  coarFaceBox = surroundingNodes(coarBox, a_dir);
+  const Box& coarBox = a_coarData.getCellRegion();
+
+  CH_assert(coarBox == m_eblgCoFi.getDBL()[a_datInd]);
+
+  const Box coarFaceBox = surroundingNodes(coarBox, a_dir);
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarFaceBox, regularKernel);
   CH_STOP(t1);
@@ -815,6 +869,15 @@ EBCoarAve::harmonicAverage(EBFaceFAB&       a_coarData,
   FArrayBox&       coarDataReg = a_coarData.getFArrayBox();
   const FArrayBox& fineDataReg = a_fineData.getFArrayBox();
 
+  // Strided access into the finer regular data.
+  const IntVect& fineLo      = fineDataReg.box().smallEnd();
+  const IntVect  fineSize    = fineDataReg.box().size();
+  const Real*    finePtr     = fineDataReg.dataPtr(a_fineVar);
+  const int      fineStrideY = fineSize[0];
+#if CH_SPACEDIM == 3
+  const int fineStrideZ = fineSize[0] * fineSize[1];
+#endif
+
   const BaseIFFAB<FaceStencil>& coarseningStencils = m_faceHarmonicStencils[a_datInd].at(a_dir);
 
   const Real finePerCoar = std::pow(m_refRat, SpaceDim - 1);
@@ -828,23 +891,24 @@ EBCoarAve::harmonicAverage(EBFaceFAB&       a_coarData,
   // Not auto-vectorizable: this is a fine->coarse gather-reduction over the refRat^D fine cells (a
   // strided gather plus an inner refinement loop).
   auto regularKernel = [&](const IntVect& iv) -> void {
-    coarDataReg(iv, a_coarVar) = 0.0;
+    const IntVect ivFine = iv * m_refRat - fineLo;
+    const Real*   fine   = finePtr + D_TERM(ivFine[0], +ivFine[1] * fineStrideY, +ivFine[2] * fineStrideZ);
+
+    Real sum = 0.0;
 
 #if CH_SPACEDIM == 3
     for (int k = 0; k <= (m_refRat - 1) * zDoLoop; k++) {
 #endif
       for (int j = 0; j <= (m_refRat - 1) * yDoLoop; j++) {
         for (int i = 0; i <= (m_refRat - 1) * xDoLoop; i++) {
-          const IntVect ivFine = iv * m_refRat + IntVect(D_DECL(i, j, k));
-
-          coarDataReg(iv, a_coarVar) += 1.0 / fineDataReg(ivFine, a_fineVar);
+          sum += 1.0 / fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
     }
 #endif
 
-    coarDataReg(iv, a_coarVar) = finePerCoar / coarDataReg(iv, a_coarVar);
+    coarDataReg(iv, a_coarVar) = finePerCoar / sum;
   };
 
   // Kernel for doing irregular faces.
@@ -864,8 +928,11 @@ EBCoarAve::harmonicAverage(EBFaceFAB&       a_coarData,
 
   // Regular cells
   CH_START(t1);
-  const Box& coarBox     = m_eblgCoFi.getDBL()[a_datInd];
-  const Box  coarFaceBox = surroundingNodes(coarBox, a_dir);
+  const Box& coarBox = a_coarData.getCellRegion();
+
+  CH_assert(coarBox == m_eblgCoFi.getDBL()[a_datInd]);
+
+  const Box coarFaceBox = surroundingNodes(coarBox, a_dir);
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarFaceBox, regularKernel);
   CH_STOP(t1);
@@ -897,6 +964,15 @@ EBCoarAve::conservativeAverage(EBFaceFAB&       a_coarData,
   FArrayBox&       coarDataReg = a_coarData.getFArrayBox();
   const FArrayBox& fineDataReg = a_fineData.getFArrayBox();
 
+  // Strided access into the finer regular data.
+  const IntVect& fineLo      = fineDataReg.box().smallEnd();
+  const IntVect  fineSize    = fineDataReg.box().size();
+  const Real*    finePtr     = fineDataReg.dataPtr(a_fineVar);
+  const int      fineStrideY = fineSize[0];
+#if CH_SPACEDIM == 3
+  const int fineStrideZ = fineSize[0] * fineSize[1];
+#endif
+
   const BaseIFFAB<FaceStencil>& coarseningStencils = m_faceConservativeStencils[a_datInd].at(a_dir);
 
   // Kernel for doing regular faces.
@@ -910,23 +986,24 @@ EBCoarAve::conservativeAverage(EBFaceFAB&       a_coarData,
   // Not auto-vectorizable: this is a fine->coarse gather-reduction over the refRat^D fine cells (a
   // strided gather plus an inner refinement loop).
   auto regularKernel = [&](const IntVect& iv) -> void {
-    coarDataReg(iv, a_coarVar) = 0.0;
+    const IntVect ivFine = iv * m_refRat - fineLo;
+    const Real*   fine   = finePtr + D_TERM(ivFine[0], +ivFine[1] * fineStrideY, +ivFine[2] * fineStrideZ);
+
+    Real sum = 0.0;
 
 #if CH_SPACEDIM == 3
     for (int k = 0; k <= (m_refRat - 1) * zDoLoop; k++) {
 #endif
       for (int j = 0; j <= (m_refRat - 1) * yDoLoop; j++) {
         for (int i = 0; i <= (m_refRat - 1) * xDoLoop; i++) {
-          const IntVect ivFine = iv * m_refRat + IntVect(D_DECL(i, j, k));
-
-          coarDataReg(iv, a_coarVar) += fineDataReg(ivFine, a_fineVar);
+          sum += fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
     }
 #endif
 
-    coarDataReg(iv, a_coarVar) *= invFinePerCoar;
+    coarDataReg(iv, a_coarVar) = sum * invFinePerCoar;
   };
 
   // Kernel for doing irregular faces.
@@ -944,8 +1021,11 @@ EBCoarAve::conservativeAverage(EBFaceFAB&       a_coarData,
 
   // Regular faces.
   CH_START(t1);
-  const Box& coarBox     = m_eblgCoFi.getDBL()[a_datInd];
-  const Box  coarFaceBox = surroundingNodes(coarBox, a_dir);
+  const Box& coarBox = a_coarData.getCellRegion();
+
+  CH_assert(coarBox == m_eblgCoFi.getDBL()[a_datInd]);
+
+  const Box coarFaceBox = surroundingNodes(coarBox, a_dir);
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarFaceBox, regularKernel);
   CH_STOP(t1);
@@ -971,15 +1051,12 @@ EBCoarAve::averageData(LevelData<BaseIVFAB<Real>>&       a_coarData,
   CH_assert(a_coarData.nComp() > a_variables.end());
   CH_assert(a_fineData.nComp() > a_variables.end());
 
-  const DisjointBoxLayout& dblCoFi = m_eblgCoFi.getDBL();
   const DisjointBoxLayout& dblFine = m_eblgFine.getDBL();
 
   const DataIterator& dit  = dblFine.dataIterator();
   const int           nbox = dit.size();
 
-  LevelData<BaseIVFAB<Real>> coFiData;
-  BaseIVFactory<Real>        factCoFi(m_eblgCoFi.getEBISL(), m_irregSetsCoFi);
-  coFiData.define(dblCoFi, a_variables.size(), IntVect::Zero, factCoFi);
+  LevelData<BaseIVFAB<Real>>& coFiData = m_ebBuffer;
 
   for (int ivar = a_variables.begin(); ivar <= a_variables.end(); ivar++) {
     CH_START(t1);
