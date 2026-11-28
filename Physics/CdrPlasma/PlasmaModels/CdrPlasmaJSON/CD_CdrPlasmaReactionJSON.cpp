@@ -28,28 +28,4 @@ CdrPlasmaReactionJSON::CdrPlasmaReactionJSON(const std::list<int>& a_plasmaReact
 
 CdrPlasmaReactionJSON::~CdrPlasmaReactionJSON() = default;
 
-const std::vector<int>&
-CdrPlasmaReactionJSON::getPlasmaReactants() const
-{
-  return m_plasmaReactants;
-}
-
-const std::vector<int>&
-CdrPlasmaReactionJSON::getNeutralReactants() const
-{
-  return m_neutralReactants;
-}
-
-const std::vector<int>&
-CdrPlasmaReactionJSON::getPlasmaProducts() const
-{
-  return m_plasmaProducts;
-}
-
-const std::vector<int>&
-CdrPlasmaReactionJSON::getPhotonProducts() const
-{
-  return m_photonProducts;
-}
-
 #include <CD_NamespaceFooter.H>

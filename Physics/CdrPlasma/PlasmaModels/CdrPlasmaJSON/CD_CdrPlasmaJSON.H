@@ -443,7 +443,7 @@ protected:
    * @brief True for plasma reactions whose rate coefficient does not depend on the plasma densities (constant,
    * E/N-function and E/N-table rates). Their coefficients are computed once per cell evaluation.
    */
-  std::vector<bool> m_plasmaReactionDensityIndependent;
+  std::vector<char> m_plasmaReactionDensityIndependent;
 
   /**
    * @brief JSON definition. This is populated when calling parseJSON.
@@ -531,12 +531,12 @@ protected:
   /**
    * @brief int-bool encoding for determining if a solver is an energy solver.
    */
-  std::vector<bool> m_cdrIsEnergySolver;
+  std::vector<char> m_cdrIsEnergySolver;
 
   /**
    * @brief int-bool encoding for determining if a CDR solver HAS an associated energy solver.
    */
-  std::vector<bool> m_cdrHasEnergySolver;
+  std::vector<char> m_cdrHasEnergySolver;
 
   /**
    * @brief Parameters for computing the mean energy from energy density and density.
@@ -772,7 +772,7 @@ protected:
    * @brief True for reactions whose efficiency is the constant m_plasmaReactionScales, so that the efficiency function
    * need not be called.
    */
-  std::vector<bool> m_plasmaReactionConstantEfficiency;
+  std::vector<char> m_plasmaReactionConstantEfficiency;
 
   /**
    * @brief Constant efficiency of the reactions where m_plasmaReactionConstantEfficiency is true.
@@ -807,7 +807,7 @@ protected:
   /**
    * @brief Associative container for determining if a reaction is associated with an energy loss/gain.
    */
-  std::vector<bool> m_plasmaReactionHasEnergyLoss;
+  std::vector<char> m_plasmaReactionHasEnergyLoss;
 
   // ================================
   // PHOTO-REACTIONS BEGIN HERE

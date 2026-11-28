@@ -5089,13 +5089,16 @@ CdrPlasmaJSON::computePlasmaReactionCoefficients(std::vector<Real>& a_coefficien
   // Neutral densities, evaluated once for all reactions.
   thread_local std::vector<Real> neutralDensities;
 
-  neutralDensities.resize(m_neutralSpeciesDensities.size());
+  const int numNeutralSpecies = static_cast<int>(m_neutralSpeciesDensities.size());
+  const int numReactions      = static_cast<int>(m_plasmaReactions.size());
 
-  for (int n = 0; n < static_cast<int>(m_neutralSpeciesDensities.size()); n++) {
+  neutralDensities.resize(numNeutralSpecies);
+
+  for (int n = 0; n < numNeutralSpecies; n++) {
     neutralDensities[n] = (m_neutralSpeciesDensities[n])(a_pos);
   }
 
-  for (int i = 0; i < static_cast<int>(m_plasmaReactions.size()); i++) {
+  for (int i = 0; i < numReactions; i++) {
     if (m_plasmaReactionDensityIndependent[i]) {
       Real k = 0.0;
 
@@ -6204,7 +6207,9 @@ CdrPlasmaJSON::fillSourceTerms(std::vector<Real>&           a_cdrSources,
   }
 
   // Plasma reactions loop
-  for (int i = 0; i < m_plasmaReactions.size(); i++) {
+  const int numReactions = static_cast<int>(m_plasmaReactions.size());
+
+  for (int i = 0; i < numReactions; i++) {
 
     // Reaction and species involved in the reaction.
     const CdrPlasmaReactionJSON& reaction = m_plasmaReactions[i];
