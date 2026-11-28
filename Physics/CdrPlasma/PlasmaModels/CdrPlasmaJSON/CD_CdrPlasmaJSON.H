@@ -1408,6 +1408,34 @@ protected:
   initializeEvaluationFlags() noexcept;
 
   /**
+   * @brief Compute the rate coefficient of a plasma reaction whose coefficient is not computed once per cell.
+   * @details These are the reactions that computePlasmaReactionCoefficients skips. The coefficient includes the
+   * neutral reactant densities, but not the plasma reactant densities, the efficiency or the Soloviev correction.
+   * @param[in] a_reactionIndex   Reaction index
+   * @param[in] a_cdrMobilities   Plasma species mobilities.
+   * @param[in] a_cdrTemperatures Plasma species temperatures.
+   * @param[in] a_cdrEnergies     Plasma species energies.
+   * @param[in] a_pos             Position (physical coordinates)
+   * @param[in] a_E               Electric field magnitude (SI units)
+   * @param[in] a_Etd             Electric field magnitude (Townsend units)
+   * @param[in] a_N               Neutral density
+   * @param[in] a_alpha           Townsend ionization coefficient
+   * @param[in] a_eta             Townsend attachment coefficient
+   * @return Rate coefficient times the neutral reactant densities
+   */
+  Real
+  computeDensityDependentRateCoefficient(const int                a_reactionIndex,
+                                         const std::vector<Real>& a_cdrMobilities,
+                                         const std::vector<Real>& a_cdrTemperatures,
+                                         const std::vector<Real>& a_cdrEnergies,
+                                         const RealVect&          a_pos,
+                                         const Real               a_E,
+                                         const Real               a_Etd,
+                                         const Real               a_N,
+                                         const Real               a_alpha,
+                                         const Real               a_eta) const;
+
+  /**
    * @brief Compute the reaction rate for a plasma reaction.
    * @details This routine exists because we need to compute the rates both in advanceReactionNetwork and
    * getPlotVariables. This function reduces code duplication.
@@ -1430,8 +1458,8 @@ protected:
    * @param[in] a_time                     Time
    * @return Computed plasma reaction rate
    */
-  virtual Real
-  computePlasmaReactionRate(const int&                   a_reactionIndex,
+  Real
+  computePlasmaReactionRate(const int                    a_reactionIndex,
                             const std::vector<Real>&     a_rateCoefficients,
                             const std::vector<Real>&     a_cdrDensities,
                             const std::vector<Real>&     a_cdrMobilities,
@@ -1441,12 +1469,12 @@ protected:
                             const std::vector<RealVect>& a_cdrGradients,
                             const RealVect&              a_pos,
                             const RealVect&              a_vectorE,
-                            const Real&                  a_E,
-                            const Real&                  a_Etd,
-                            const Real&                  a_N,
-                            const Real&                  a_alpha,
-                            const Real&                  a_eta,
-                            const Real&                  a_time) const;
+                            const Real                   a_E,
+                            const Real                   a_Etd,
+                            const Real                   a_N,
+                            const Real                   a_alpha,
+                            const Real                   a_eta,
+                            const Real                   a_time) const;
 
   /**
    * @brief Throw a parser error

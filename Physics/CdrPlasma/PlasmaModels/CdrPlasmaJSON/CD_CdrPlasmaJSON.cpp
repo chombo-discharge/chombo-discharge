@@ -5135,7 +5135,131 @@ CdrPlasmaJSON::computePlasmaReactionCoefficients(std::vector<Real>& a_coefficien
 }
 
 Real
-CdrPlasmaJSON::computePlasmaReactionRate(const int&                   a_reactionIndex,
+CdrPlasmaJSON::computeDensityDependentRateCoefficient(const int                a_reactionIndex,
+                                                      const std::vector<Real>& a_cdrMobilities,
+                                                      const std::vector<Real>& a_cdrTemperatures,
+                                                      const std::vector<Real>& a_cdrEnergies,
+                                                      const RealVect&          a_pos,
+                                                      const Real               a_E,
+                                                      const Real               a_Etd,
+                                                      const Real               a_N,
+                                                      const Real               a_alpha,
+                                                      const Real               a_eta) const
+{
+  const LookupMethod&     method           = m_plasmaReactionLookup[a_reactionIndex];
+  const std::vector<int>& neutralReactants = m_plasmaReactions[a_reactionIndex].getNeutralReactants();
+
+  Real k = 0.0;
+
+  switch (method) {
+  case LookupMethod::Constant: {
+    k = m_plasmaReactionConstants[a_reactionIndex];
+
+    for (const auto& n : neutralReactants) {
+      k *= (m_neutralSpeciesDensities[n])(a_pos);
+    }
+
+    break;
+  }
+  case LookupMethod::FunctionEN: {
+    k = m_plasmaReactionFunctionsEN[a_reactionIndex](a_E, a_N);
+
+    for (const auto& n : neutralReactants) {
+      k *= (m_neutralSpeciesDensities[n])(a_pos);
+    }
+
+    break;
+  }
+  case LookupMethod::TableEN: {
+    // Recall; the reaction tables are stored as (E/N, rate/N) so we need to extract mu from that.
+    const LookupTable1D<Real, 1>& reactionTable = m_plasmaReactionTablesEN[a_reactionIndex];
+
+    // Get the reaction rate.
+    k = reactionTable.interpolate<1>(a_Etd);
+
+    // Multiply by neutral species densities.
+    for (const auto& n : neutralReactants) {
+      k *= (m_neutralSpeciesDensities[n])(a_pos);
+    }
+
+    break;
+  }
+  case LookupMethod::TableEnergy: {
+    const int&                    speciesIndex  = m_plasmaReactionTablesEnergy[a_reactionIndex].first;
+    const LookupTable1D<Real, 1>& reactionTable = m_plasmaReactionTablesEnergy[a_reactionIndex].second;
+
+    const Real energy = a_cdrEnergies[speciesIndex];
+
+    // Get the reaction rate.
+    k = reactionTable.interpolate<1>(energy);
+
+    // Multiply by neutral species densities.
+    for (const auto& n : neutralReactants) {
+      k *= (m_neutralSpeciesDensities[n])(a_pos);
+    }
+
+    break;
+  }
+  case LookupMethod::AlphaV: {
+    const int idx = m_plasmaReactionAlphaV[a_reactionIndex];
+
+    k = a_alpha * a_E * a_cdrMobilities[idx];
+
+    break;
+  }
+  case LookupMethod::EtaV: {
+    const int idx = m_plasmaReactionEtaV[a_reactionIndex];
+
+    k = a_eta * a_E * a_cdrMobilities[idx];
+
+    break;
+  }
+  case LookupMethod::FunctionT: {
+    const std::pair<int, FunctionT>& p = m_plasmaReactionFunctionsT[a_reactionIndex];
+
+    const int        idx  = p.first;
+    const FunctionT& func = p.second;
+
+    const Real T = (idx < 0) ? m_gasTemperature(a_pos) : a_cdrTemperatures[idx];
+
+    k = func(T);
+
+    for (const auto& n : neutralReactants) {
+      k *= (m_neutralSpeciesDensities[n])(a_pos);
+    }
+
+    break;
+  }
+  case LookupMethod::FunctionTT: {
+    const std::tuple<int, int, FunctionTT>& tup = m_plasmaReactionFunctionsTT[a_reactionIndex];
+
+    const int         idx1 = std::get<0>(tup);
+    const int         idx2 = std::get<1>(tup);
+    const FunctionTT& func = std::get<2>(tup);
+
+    const Real T1 = (idx1 < 0) ? m_gasTemperature(a_pos) : a_cdrTemperatures[idx1];
+    const Real T2 = (idx2 < 0) ? m_gasTemperature(a_pos) : a_cdrTemperatures[idx2];
+
+    k = func(T1, T2);
+
+    for (const auto& n : neutralReactants) {
+      k *= (m_neutralSpeciesDensities[n])(a_pos);
+    }
+
+    break;
+  }
+  default: {
+    MayDay::Error("CdrPlasmaJSON::computePlasmaReactionRate -- logic bust");
+
+    break;
+  }
+  }
+
+  return k;
+}
+
+Real
+CdrPlasmaJSON::computePlasmaReactionRate(const int                    a_reactionIndex,
                                          const std::vector<Real>&     a_rateCoefficients,
                                          const std::vector<Real>&     a_cdrDensities,
                                          const std::vector<Real>&     a_cdrMobilities,
@@ -5145,132 +5269,32 @@ CdrPlasmaJSON::computePlasmaReactionRate(const int&                   a_reaction
                                          const std::vector<RealVect>& a_cdrGradients,
                                          const RealVect&              a_pos,
                                          const RealVect&              a_vectorE,
-                                         const Real&                  a_E,
-                                         const Real&                  a_Etd,
-                                         const Real&                  a_N,
-                                         const Real&                  a_alpha,
-                                         const Real&                  a_eta,
-                                         const Real& /*a_time*/) const
+                                         const Real                   a_E,
+                                         const Real                   a_Etd,
+                                         const Real                   a_N,
+                                         const Real                   a_alpha,
+                                         const Real                   a_eta,
+                                         const Real /*a_time*/) const
 {
-  const LookupMethod&          method   = m_plasmaReactionLookup[a_reactionIndex];
-  const CdrPlasmaReactionJSON& reaction = m_plasmaReactions[a_reactionIndex];
-
-  // Get list of reactants and products.
-  const std::vector<int>& plasmaReactants  = reaction.getPlasmaReactants();
-  const std::vector<int>& neutralReactants = reaction.getNeutralReactants();
-
-  // Figure out how to compute the reaction rate.
-  Real k = 0.0;
+  const std::vector<int>& plasmaReactants = m_plasmaReactions[a_reactionIndex].getPlasmaReactants();
 
   // Reactions whose coefficient does not depend on the plasma densities were computed once for this cell.
+  Real k = 0.0;
+
   if (m_plasmaReactionDensityIndependent[a_reactionIndex]) {
     k = a_rateCoefficients[a_reactionIndex];
   }
   else {
-    // Various ways of computing the reaction rate.
-    switch (method) {
-    case LookupMethod::Constant: {
-      k = m_plasmaReactionConstants[a_reactionIndex];
-
-      for (const auto& n : neutralReactants) {
-        k *= (m_neutralSpeciesDensities[n])(a_pos);
-      }
-
-      break;
-    }
-    case LookupMethod::FunctionEN: {
-      k = m_plasmaReactionFunctionsEN[a_reactionIndex](a_E, a_N);
-
-      for (const auto& n : neutralReactants) {
-        k *= (m_neutralSpeciesDensities[n])(a_pos);
-      }
-
-      break;
-    }
-    case LookupMethod::TableEN: {
-      // Recall; the reaction tables are stored as (E/N, rate/N) so we need to extract mu from that.
-      const LookupTable1D<Real, 1>& reactionTable = m_plasmaReactionTablesEN[a_reactionIndex];
-
-      // Get the reaction rate.
-      k = reactionTable.interpolate<1>(a_Etd);
-
-      // Multiply by neutral species densities.
-      for (const auto& n : neutralReactants) {
-        k *= (m_neutralSpeciesDensities[n])(a_pos);
-      }
-
-      break;
-    }
-    case LookupMethod::TableEnergy: {
-      const int&                    speciesIndex  = m_plasmaReactionTablesEnergy[a_reactionIndex].first;
-      const LookupTable1D<Real, 1>& reactionTable = m_plasmaReactionTablesEnergy[a_reactionIndex].second;
-
-      const Real energy = a_cdrEnergies[speciesIndex];
-
-      // Get the reaction rate.
-      k = reactionTable.interpolate<1>(energy);
-
-      // Multiply by neutral species densities.
-      for (const auto& n : neutralReactants) {
-        k *= (m_neutralSpeciesDensities[n])(a_pos);
-      }
-
-      break;
-    }
-    case LookupMethod::AlphaV: {
-      const int idx = m_plasmaReactionAlphaV[a_reactionIndex];
-
-      k = a_alpha * a_E * a_cdrMobilities[idx];
-
-      break;
-    }
-    case LookupMethod::EtaV: {
-      const int idx = m_plasmaReactionEtaV[a_reactionIndex];
-
-      k = a_eta * a_E * a_cdrMobilities[idx];
-
-      break;
-    }
-    case LookupMethod::FunctionT: {
-      const std::pair<int, FunctionT>& p = m_plasmaReactionFunctionsT[a_reactionIndex];
-
-      const int        idx  = p.first;
-      const FunctionT& func = p.second;
-
-      const Real T = (idx < 0) ? m_gasTemperature(a_pos) : a_cdrTemperatures[idx];
-
-      k = func(T);
-
-      for (const auto& n : neutralReactants) {
-        k *= (m_neutralSpeciesDensities[n])(a_pos);
-      }
-
-      break;
-    }
-    case LookupMethod::FunctionTT: {
-      const std::tuple<int, int, FunctionTT>& tup = m_plasmaReactionFunctionsTT[a_reactionIndex];
-
-      const int         idx1 = std::get<0>(tup);
-      const int         idx2 = std::get<1>(tup);
-      const FunctionTT& func = std::get<2>(tup);
-
-      const Real T1 = (idx1 < 0) ? m_gasTemperature(a_pos) : a_cdrTemperatures[idx1];
-      const Real T2 = (idx2 < 0) ? m_gasTemperature(a_pos) : a_cdrTemperatures[idx2];
-
-      k = func(T1, T2);
-
-      for (const auto& n : neutralReactants) {
-        k *= (m_neutralSpeciesDensities[n])(a_pos);
-      }
-
-      break;
-    }
-    default: {
-      MayDay::Error("CdrPlasmaJSON::computePlasmaReactionRate -- logic bust");
-
-      break;
-    }
-    }
+    k = this->computeDensityDependentRateCoefficient(a_reactionIndex,
+                                                     a_cdrMobilities,
+                                                     a_cdrTemperatures,
+                                                     a_cdrEnergies,
+                                                     a_pos,
+                                                     a_E,
+                                                     a_Etd,
+                                                     a_N,
+                                                     a_alpha,
+                                                     a_eta);
   }
 
   // Now multiply by the rest of the left-hand side -- all neutrals should be done above so we are only missing the
