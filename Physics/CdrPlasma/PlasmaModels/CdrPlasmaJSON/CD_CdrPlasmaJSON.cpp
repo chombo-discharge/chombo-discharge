@@ -6079,7 +6079,7 @@ CdrPlasmaJSON::integrateReactions(std::vector<Real>&           a_cdrDensities,
 
   for (int step = 0; step < numSteps; step++) {
     const Real dt   = a_dt / numSteps;
-    const Real time = a_time + dt * (step - 1);
+    const Real time = a_time + dt * step;
 
     switch (m_reactionIntegrator) {
     case ReactionIntegrator::ExplicitEuler: {
