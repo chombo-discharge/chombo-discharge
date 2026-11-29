@@ -6398,6 +6398,7 @@ CdrPlasmaJSON::integrateReactionsExplicitRK2(std::vector<Real>&           a_cdrD
                         a_dx,
                         a_time,
                         a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + a_tableuAlpha * a_dt * cdrK1[i];
   }
@@ -6472,24 +6473,28 @@ CdrPlasmaJSON::integrateReactionsExplicitRK4(std::vector<Real>&           a_cdrD
                         a_dx,
                         a_time,
                         a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + 0.5 * a_dt * cdrK1[i];
   }
 
   // Compute k2-coefficients and intermediate states
   this->fillSourceTerms(cdrK2, rteK2, a_rateCoefficients, cdrY1, a_cdrGradients, a_E, a_pos, a_dx, a_time, a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + 0.5 * a_dt * cdrK2[i];
   }
 
   // Compute k3-coefficients and intermediate states
   this->fillSourceTerms(cdrK3, rteK3, a_rateCoefficients, cdrY1, a_cdrGradients, a_E, a_pos, a_dx, a_time, a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + a_dt * cdrK3[i];
   }
 
   // Compute k4-coefficients and final states.
   this->fillSourceTerms(cdrK4, rteK4, a_rateCoefficients, cdrY1, a_cdrGradients, a_E, a_pos, a_dx, a_time, a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     a_cdrDensities[i] = a_cdrDensities[i] + a_dt * (cdrK1[i] + 2.0 * cdrK2[i] + 2.0 * cdrK3[i] + cdrK4[i]) / 6.0;
   }
