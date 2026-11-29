@@ -787,8 +787,8 @@ protected:
   /**
    * @brief Get a zeroed scratch buffer laid out like a_like.
    * @details Returns m_scratchPhi if a_like has the ghost cells of phi and m_scratchRhs otherwise, (re)defined with
-   * create if its ghost cells or number of components differ from a_like. The buffer is set to zero, as a newly
-   * created one is. The relaxation functions use it instead of allocating a temporary on every call; the caller must
+   * create if its ghost cells or number of components differ from a_like. The buffer is set to zero on every
+   * call. The relaxation functions use it instead of allocating a temporary on every call; the caller must
    * not hold the buffer across a call to another function that uses it.
    * @param[in] a_like Data whose layout the buffer takes.
    * @return Zeroed scratch data with the layout of a_like.

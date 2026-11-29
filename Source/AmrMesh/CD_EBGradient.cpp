@@ -305,7 +305,7 @@ EBGradient::computeAMRGradient(LevelData<EBCellFAB>&       a_gradient,
 
     const DataIterator dit = dbl.dataIterator();
 
-    // The copier writes the same cells of the buffer on every call; the others keep the zero they were defined with.
+    // The copier writes the same cells of the buffer on every call; the others keep the value they were defined with.
     LevelData<EBCellFAB>& phiFiCo = m_phiFiCo;
 
     a_phiFine.copyTo(phiFiCo, m_copier);
