@@ -1008,7 +1008,6 @@ EBHelmholtzOp::restrictResidual(LevelData<EBCellFAB>&       a_resCoar,
 
   // Compute the residual on this level first. Make a temporary for that.
   LevelData<EBCellFAB>& res = this->getZeroedScratch(a_phi);
-  this->setToZero(res);
   this->residual(res, a_phi, a_rhs, true);
 
   // Restrict it onto the coarse level.

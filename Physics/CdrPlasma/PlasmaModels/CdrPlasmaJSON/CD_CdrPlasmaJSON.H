@@ -1417,8 +1417,6 @@ protected:
    * @param[in] a_cdrEnergies     Plasma species energies.
    * @param[in] a_pos             Position (physical coordinates)
    * @param[in] a_E               Electric field magnitude (SI units)
-   * @param[in] a_Etd             Electric field magnitude (Townsend units)
-   * @param[in] a_N               Neutral density
    * @param[in] a_alpha           Townsend ionization coefficient
    * @param[in] a_eta             Townsend attachment coefficient
    * @return Rate coefficient times the neutral reactant densities
@@ -1430,8 +1428,6 @@ protected:
                                          const std::vector<Real>& a_cdrEnergies,
                                          const RealVect&          a_pos,
                                          const Real               a_E,
-                                         const Real               a_Etd,
-                                         const Real               a_N,
                                          const Real               a_alpha,
                                          const Real               a_eta) const;
 
@@ -1451,8 +1447,6 @@ protected:
    * @param[in] a_pos                      Position (physical coordinates)
    * @param[in] a_vectorE                  Electric field (vector)
    * @param[in] a_E                        Electric field magnitude (SI units)
-   * @param[in] a_Etd                      Electric field magnitude (Townsend units)
-   * @param[in] a_N                        Neutral density
    * @param[in] a_alpha                    Townsend ionization coefficient
    * @param[in] a_eta                      Townsend attachment coefficient
    * @param[in] a_time                     Time
@@ -1470,8 +1464,6 @@ protected:
                             const RealVect&              a_pos,
                             const RealVect&              a_vectorE,
                             const Real                   a_E,
-                            const Real                   a_Etd,
-                            const Real                   a_N,
                             const Real                   a_alpha,
                             const Real                   a_eta,
                             const Real                   a_time) const;
@@ -1575,8 +1567,8 @@ protected:
    * @brief Routine for integrating the reactive-only problem using various algorithms.
    * @param[in,out] a_cdrDensities     On input, contains n(t). On output it contains n(t+dt).
    * @param[in,out] a_photonProduction Number of photons produced during the time step. The contribution is added to
-   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * whatever the array already holds, so the caller must zero it before the call.
+   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
@@ -1626,8 +1618,8 @@ protected:
    * @brief Routine for integrating the reactive-only problem using the explicit Euler rule.
    * @param[in,out] a_cdrDensities     On input, contains n(t). On output it contains n(t+dt).
    * @param[in,out] a_photonProduction Number of photons produced during the time step. The contribution is added to
-   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * whatever the array already holds, so the caller must zero it before the call.
+   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
@@ -1677,8 +1669,8 @@ protected:
    * @details This includes the tableu through the a_tableuAlpha parameter.
    * @param[in,out] a_cdrDensities     On input, contains n(t). On output it contains n(t+dt).
    * @param[in,out] a_photonProduction Number of photons produced during the time step. The contribution is added to
-   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * whatever the array already holds, so the caller must zero it before the call.
+   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
@@ -1705,8 +1697,8 @@ protected:
    * @brief Routine for integrating the reactive-only problem using the foruth order Runge-Kutta method.
    * @param[in,out] a_cdrDensities     On input, contains n(t). On output it contains n(t+dt).
    * @param[in,out] a_photonProduction Number of photons produced during the time step. The contribution is added to
-   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * whatever the array already holds, so the caller must zero it before the call.
+   * @param[in]     a_rateCoefficients Density-independent rate coefficients (computePlasmaReactionCoefficients).
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates

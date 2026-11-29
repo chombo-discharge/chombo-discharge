@@ -4751,8 +4751,6 @@ CdrPlasmaJSON::getPlotVariables(Vector<Real>&           a_plotVariables,
                                                         a_pos,
                                                         a_E,
                                                         E,
-                                                        Etd,
-                                                        N,
                                                         alpha,
                                                         eta,
                                                         a_time);
@@ -5141,8 +5139,6 @@ CdrPlasmaJSON::computeDensityDependentRateCoefficient(const int                a
                                                       const std::vector<Real>& a_cdrEnergies,
                                                       const RealVect&          a_pos,
                                                       const Real               a_E,
-                                                      const Real               a_Etd,
-                                                      const Real               a_N,
                                                       const Real               a_alpha,
                                                       const Real               a_eta) const
 {
@@ -5152,38 +5148,6 @@ CdrPlasmaJSON::computeDensityDependentRateCoefficient(const int                a
   Real k = 0.0;
 
   switch (method) {
-  case LookupMethod::Constant: {
-    k = m_plasmaReactionConstants[a_reactionIndex];
-
-    for (const auto& n : neutralReactants) {
-      k *= (m_neutralSpeciesDensities[n])(a_pos);
-    }
-
-    break;
-  }
-  case LookupMethod::FunctionEN: {
-    k = m_plasmaReactionFunctionsEN[a_reactionIndex](a_E, a_N);
-
-    for (const auto& n : neutralReactants) {
-      k *= (m_neutralSpeciesDensities[n])(a_pos);
-    }
-
-    break;
-  }
-  case LookupMethod::TableEN: {
-    // Recall; the reaction tables are stored as (E/N, rate/N) so we need to extract mu from that.
-    const LookupTable1D<Real, 1>& reactionTable = m_plasmaReactionTablesEN[a_reactionIndex];
-
-    // Get the reaction rate.
-    k = reactionTable.interpolate<1>(a_Etd);
-
-    // Multiply by neutral species densities.
-    for (const auto& n : neutralReactants) {
-      k *= (m_neutralSpeciesDensities[n])(a_pos);
-    }
-
-    break;
-  }
   case LookupMethod::TableEnergy: {
     const int&                    speciesIndex  = m_plasmaReactionTablesEnergy[a_reactionIndex].first;
     const LookupTable1D<Real, 1>& reactionTable = m_plasmaReactionTablesEnergy[a_reactionIndex].second;
@@ -5249,7 +5213,7 @@ CdrPlasmaJSON::computeDensityDependentRateCoefficient(const int                a
     break;
   }
   default: {
-    MayDay::Error("CdrPlasmaJSON::computePlasmaReactionRate -- logic bust");
+    MayDay::Error("CdrPlasmaJSON::computeDensityDependentRateCoefficient -- logic bust");
 
     break;
   }
@@ -5270,8 +5234,6 @@ CdrPlasmaJSON::computePlasmaReactionRate(const int                    a_reaction
                                          const RealVect&              a_pos,
                                          const RealVect&              a_vectorE,
                                          const Real                   a_E,
-                                         const Real                   a_Etd,
-                                         const Real                   a_N,
                                          const Real                   a_alpha,
                                          const Real                   a_eta,
                                          const Real /*a_time*/) const
@@ -5291,8 +5253,6 @@ CdrPlasmaJSON::computePlasmaReactionRate(const int                    a_reaction
                                                      a_cdrEnergies,
                                                      a_pos,
                                                      a_E,
-                                                     a_Etd,
-                                                     a_N,
                                                      a_alpha,
                                                      a_eta);
   }
@@ -6254,8 +6214,6 @@ CdrPlasmaJSON::fillSourceTerms(std::vector<Real>&           a_cdrSources,
                                                    a_pos,
                                                    a_E,
                                                    E,
-                                                   Etd,
-                                                   N,
                                                    alpha,
                                                    eta,
                                                    a_time);
@@ -6427,6 +6385,7 @@ CdrPlasmaJSON::integrateReactionsExplicitRK2(std::vector<Real>&           a_cdrD
                         a_dx,
                         a_time,
                         a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + a_tableuAlpha * a_dt * cdrK1[i];
   }
@@ -6501,24 +6460,28 @@ CdrPlasmaJSON::integrateReactionsExplicitRK4(std::vector<Real>&           a_cdrD
                         a_dx,
                         a_time,
                         a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + 0.5 * a_dt * cdrK1[i];
   }
 
   // Compute k2-coefficients and intermediate states
   this->fillSourceTerms(cdrK2, rteK2, a_rateCoefficients, cdrY1, a_cdrGradients, a_E, a_pos, a_dx, a_time, a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + 0.5 * a_dt * cdrK2[i];
   }
 
   // Compute k3-coefficients and intermediate states
   this->fillSourceTerms(cdrK3, rteK3, a_rateCoefficients, cdrY1, a_cdrGradients, a_E, a_pos, a_dx, a_time, a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     cdrY1[i] = a_cdrDensities[i] + a_dt * cdrK3[i];
   }
 
   // Compute k4-coefficients and final states.
   this->fillSourceTerms(cdrK4, rteK4, a_rateCoefficients, cdrY1, a_cdrGradients, a_E, a_pos, a_dx, a_time, a_kappa);
+
   for (int i = 0; i < m_numCdrSpecies; i++) {
     a_cdrDensities[i] = a_cdrDensities[i] + a_dt * (cdrK1[i] + 2.0 * cdrK2[i] + 2.0 * cdrK3[i] + cdrK4[i]) / 6.0;
   }
