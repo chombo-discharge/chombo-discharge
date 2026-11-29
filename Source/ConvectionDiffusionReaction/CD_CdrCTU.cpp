@@ -393,7 +393,7 @@ CdrCTU::advectToFaces(EBAMRFluxData&       a_facePhi,
       // is computed using the left/right slopes, we end up needing two grid cells.
       EBCellFAB& normalSlopes = (*(*normalSlopesData)[lvl])[din];
 
-      CH_assert(normalSlopes.getRegion() == grow(cellBox, 1));
+      CH_assert(normalSlopes.getRegion() == (grow(cellBox, 1) & domain.domainBox()));
 
       normalSlopes.setVal(0.0);
 

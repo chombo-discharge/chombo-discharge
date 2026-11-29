@@ -790,8 +790,9 @@ CdrSolver::resetDomainFlux(EBAMRFluxData& a_flux)
   constexpr Real zero = 0.0;
 
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-    const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
-    const DataIterator&      dit = dbl.dataIterator();
+    const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
+    const DataIterator&      dit    = dbl.dataIterator();
+    const ProblemDomain&     domain = m_amr->getDomains()[lvl];
 
     LayoutData<std::array<FaceIterator, SpaceDim>>& domainFacesLo = *m_amr->getDomainFaceIterator(m_realm,
                                                                                                   m_phase,
@@ -806,14 +807,32 @@ CdrSolver::resetDomainFlux(EBAMRFluxData& a_flux)
     for (int mybox = 0; mybox < nbox; mybox++) {
       const DataIndex& din = dit[mybox];
 
-      for (int dir = 0; dir < SpaceDim; dir++) {
-        EBFaceFAB& flux = (*a_flux[lvl])[din][dir];
+      const Box cellBox = dbl[din];
 
+      for (int dir = 0; dir < SpaceDim; dir++) {
+        EBFaceFAB&     flux    = (*a_flux[lvl])[din][dir];
+        BaseFab<Real>& regFlux = flux.getSingleValuedFAB();
+
+        // Regular kernel. It sets the single-valued data on the domain faces of every cell next to the domain, covered
+        // cells included. The shift maps the cell indices to the face indices on the given side.
+        for (SideIterator sit; sit.ok(); ++sit) {
+          const Side::LoHiSide side            = sit();
+          const Box            boundaryCellBox = adjCellBox(domain.domainBox(), dir, side, -1) & cellBox;
+          const IntVect        shift           = ((side == Side::Lo) ? 0 : 1) * BASISV(dir);
+
+          auto regularKernel = [&](const IntVect& iv) -> void {
+            regFlux(iv + shift, m_comp) = zero;
+          };
+
+          BoxLoops::loop<D_DECL(1, 1, 1)>(boundaryCellBox, regularKernel);
+        }
+
+        // Face kernel. The cached domain-face iterators visit every domain face of the valid box, including the faces
+        // of multi-valued cells.
         auto kernel = [&](const FaceIndex& face) -> void {
           flux(face, m_comp) = zero;
         };
 
-        // The cached domain-face iterators visit every domain face of the valid box, regular faces included.
         BoxLoops::loop(domainFacesLo[din][dir], kernel);
         BoxLoops::loop(domainFacesHi[din][dir], kernel);
       }
