@@ -308,7 +308,7 @@ MeshODEStepper<N>::advance(const Real a_dt)
   }
 
   // Update the source term at the end of the step, where the solution now is.
-  m_solver->setTime(m_timeStep, m_time + a_dt, a_dt);
+  m_solver->setTime(m_timeStep + 1, m_time + a_dt, a_dt);
   m_solver->computeRHS(m_rhsFunction);
 
   return a_dt;
@@ -448,7 +448,7 @@ MeshODEStepper<N>::advanceRK2(const Real a_dt)
   DataOps::incr(phi, k1, a_dt);
 
   // The second stage is evaluated at the end of the step.
-  m_solver->setTime(m_timeStep, m_time + a_dt, a_dt);
+  m_solver->setTime(m_timeStep + 1, m_time + a_dt, a_dt);
   m_solver->computeRHS(k2, m_rhsFunction);
 
   DataOps::incr(phi, k2, 0.5 * a_dt);
