@@ -675,6 +675,8 @@ ItoKMCPhysics::reconcileParticles(Vector<ParticleSoA<ItoParticle>*>& a_particles
 
       const std::vector<long long>& particleWeights = m_weightScratch;
 
+      a_particles[i]->reserve(a_particles[i]->size() + particleWeights.size());
+
       if (m_particlePlacement == ParticlePlacement::Parent) {
         this->buildParentWeights(m_parentWeightScratch, *a_particles[i], static_cast<std::size_t>(numParticles));
       }
@@ -899,6 +901,8 @@ ItoKMCPhysics::reconcileCdrParticles(Vector<ParticleSoA<NoPayload>*>&         a_
                                                    a_numNewParticles[i],
                                                    static_cast<long long>(m_maxNewParticles));
 
+      a_cdrParticles[i]->reserve(a_cdrParticles[i]->size() + m_weightScratch.size());
+
       for (const auto& w : m_weightScratch) {
         const RealVect x = this->drawNewParticlePosition(hasParent,
                                                          hasDownstream,
@@ -1059,6 +1063,8 @@ ItoKMCPhysics::reconcilePhotons(Vector<ParticleSoA<Photon>*>& a_newPhotons,
 
       const std::vector<long long>& photonWeights = m_weightScratch;
 
+      a_newPhotons[i]->reserve(a_newPhotons[i]->size() + photonWeights.size());
+
       for (const auto& w : photonWeights) {
         const RealVect x = Random::randomPosition(a_cellPos, a_lo, a_hi, a_bndryCentroid, a_bndryNormal, a_dx, a_kappa);
         const RealVect v = Units::c * Random::getDirection();
@@ -1085,11 +1091,32 @@ ItoKMCPhysics::reconcilePhotoionization(Vector<ParticleSoA<ItoParticle>*>&  a_it
   CH_assert(a_cdrParticles.size() == m_cdrSpecies.size());
 
   for (int i = 0; i < a_absorbedPhotons.size(); i++) {
-    if (m_photoPathways.find(i) != m_photoPathways.end()) {
-      std::discrete_distribution<int> d                = m_photoPathways.at(i).first;
-      const std::map<int, int>&       localToGlobalMap = m_photoPathways.at(i).second;
+    const ParticleSoA<Photon>& absorbedPhotons = *a_absorbedPhotons[i];
 
-      const ParticleSoA<Photon>& absorbedPhotons = *a_absorbedPhotons[i];
+    const auto pathway = m_photoPathways.find(i);
+
+    // The distribution is copied only where photons were absorbed; most cells have none.
+    if (pathway != m_photoPathways.end() && absorbedPhotons.size() > 0) {
+      std::discrete_distribution<int> d                = pathway->second.first;
+      const std::map<int, int>&       localToGlobalMap = pathway->second.second;
+
+      // Each absorbed photon triggers one reaction, so a species that is a target of the reactions gets about one
+      // product per absorbed photon. Reserving that much up front saves the containers from growing append by append.
+      for (const auto& localAndGlobal : localToGlobalMap) {
+        const std::list<size_t>& plasmaTargets = m_photoReactions[localAndGlobal.second].getTargetSpecies();
+
+        for (const auto& t : plasmaTargets) {
+          const SpeciesType& type       = m_speciesMap.at(t).first;
+          const int&         localIndex = m_speciesMap.at(t).second;
+
+          if (type == SpeciesType::Ito) {
+            a_itoParticles[localIndex]->reserve(a_itoParticles[localIndex]->size() + absorbedPhotons.size());
+          }
+          else if (type == SpeciesType::CDR) {
+            a_cdrParticles[localIndex]->reserve(a_cdrParticles[localIndex]->size() + absorbedPhotons.size());
+          }
+        }
+      }
 
       for (std::size_t p = 0; p < absorbedPhotons.size(); p++) {
         const RealVect x = absorbedPhotons.position(p);
