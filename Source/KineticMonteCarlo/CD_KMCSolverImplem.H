@@ -787,7 +787,14 @@ KMCSolver<R, State, T>::stepImplicitEuler(State&              a_state,
 
   bool converged = true;
 
-  for (int k = 0; k < m_maxIter; k++) {
+  // F(0) = 0 means that X = 0 solves the system, and the relative exit test below cannot be evaluated.
+  if (initNorm == 0.0) {
+    for (int i = 0; i < N; i++) {
+      X[i] = 0.0;
+    }
+  }
+
+  for (int k = 0; (k < m_maxIter) && (initNorm > 0.0); k++) {
 
     // Compute the residual F(X) at the current iterate. It is the unperturbed column used in every finite-difference
     // Jacobian column (it does not depend on the perturbation direction j) and is also the right-hand side for the
@@ -832,10 +839,10 @@ KMCSolver<R, State, T>::stepImplicitEuler(State&              a_state,
       }
     }
 
-    // Recompute the norm and exit if necessary. A zero residual has converged, also when F(0) was zero already.
+    // Recompute the norm and exit if necessary.
     const Real norm = computeNorm(F.data(), X.data(), C.data());
 
-    if (norm == 0.0 || norm / initNorm < m_exitTol) {
+    if (norm / initNorm < m_exitTol) {
       break;
     }
   }

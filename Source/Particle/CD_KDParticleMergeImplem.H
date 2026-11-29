@@ -623,15 +623,9 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
   heap.reserve(numMergeable);
   finalLeaves.reserve(numMergeable);
 
-  // Scratch for the weight-median sort. No node holds more than numMergeable particles. A negative cell-width
-  // threshold never selects the weight median, and then the scratch is not allocated.
+  // Scratch for the weight-median sort. It grows to the largest node that is sorted and is reused for the others.
   std::vector<std::pair<Real, std::size_t>> sortKeys;
   std::vector<MergeParticle<Packed>>        sortScratch;
-
-  if (a_weightMedianCellWidths >= 0.0) {
-    sortKeys.reserve(numMergeable);
-    sortScratch.reserve(numMergeable);
-  }
 
   {
     const auto [rootCell, rootWeight] = centroidCellOf(0, numMergeable);
