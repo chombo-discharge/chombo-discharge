@@ -1080,6 +1080,8 @@ protected:
 
   /**
    * @brief Compute integral_Vcr(done/dt * (1 - eta/alpha) dV)
+   * @details The field emission contribution is read from m_emissionRate, which must have been computed by
+   * computeFieldEmission() at the same voltage.
    * @param[in] a_voltage Voltage multiplier.
    * @return Computed rdot
    */
@@ -1120,12 +1122,23 @@ protected:
 
   /**
    * @brief Compute field emission rates
+   * @details Electrons are emitted only where the field points into the electrode, i.e. E*n < 0 with the normal n
+   * pointing into the fluid, as in computeFieldEmissionStationary().
    * @param[out] a_emissionRate Field emission rate.
    * @param[in]  a_voltage Voltage multiplier
-   * @note For plotting the emission rate in transient simulations.
+   * @note For transient simulations.
    */
   virtual void
   computeFieldEmission(EBAMRCellData& a_emissionRate, const Real& a_voltage) const noexcept;
+
+  /**
+   * @brief Set m_potential and m_electricField to the superposition of the homogeneous and inhomogeneous solutions
+   * at the given voltage.
+   * @param[in] a_voltage Voltage multiplier.
+   * @note For transient simulations, where these fields are written to the plot files.
+   */
+  virtual void
+  computeTransientFields(const Real a_voltage) noexcept;
 
   /**
    * @brief Evaluate a function f = f(E, x) in a volume.

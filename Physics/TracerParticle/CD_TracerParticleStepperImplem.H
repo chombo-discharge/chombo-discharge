@@ -383,8 +383,9 @@ TracerParticleStepper<P>::postRegrid()
     pout() << "TracerParticleStepper::postRegrid()" << endl;
   }
 
-  // Update particle velocities.
+  // Update particle velocities. The solver keeps its own copy of the velocity field, which its regrid reallocated.
   this->setVelocity();
+  m_solver->setVelocity(m_velocity);
   m_solver->interpolateVelocities();
 }
 
@@ -617,6 +618,7 @@ TracerParticleStepper<P>::advanceParticlesRK4(const Real a_dt)
   ParticleContainer<P>& amrParticles = m_solver->getParticles();
 
   const Real dtHalf  = a_dt / 2.0;
+  const Real dtThird = a_dt / 3.0;
   const Real dtSixth = a_dt / 6.0;
 
   // k1 step.
@@ -756,7 +758,7 @@ TracerParticleStepper<P>::advanceParticlesRK4(const Real a_dt)
 
         ParticleLoops::loop(leaf, [&](const std::size_t i) {
           for (int dir = 0; dir < SpaceDim; dir++) {
-            pos[dir][i] = xk[dir][i] + dtSixth * k1[dir][i] + dtHalf * k2[dir][i] + dtHalf * k3[dir][i] +
+            pos[dir][i] = xk[dir][i] + dtSixth * k1[dir][i] + dtThird * k2[dir][i] + dtThird * k3[dir][i] +
                           dtSixth * vel[dir][i];
           }
         });

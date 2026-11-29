@@ -480,8 +480,8 @@ FieldSolver::setRho(const Real a_rho)
 
   DataOps::setValue(m_rho, a_rho);
 
-  m_amr->conservativeAverage(m_potential, m_realm);
-  m_amr->interpGhost(m_potential, m_realm);
+  m_amr->conservativeAverage(m_rho, m_realm);
+  m_amr->interpGhost(m_rho, m_realm);
 }
 
 void

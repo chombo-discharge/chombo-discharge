@@ -234,7 +234,30 @@ FieldStepper<T>::postInitialize()
                     0,
                     m_amr->getVofIterator(m_realm, phase::gas));
   m_sigma->resetElectrodes(sigma, 0.0);
-  m_fieldSolver->setRho(m_rhoGas);
+
+  // The space charge is set per phase: m_rhoGas in the gas and m_rhoDielectric in the dielectrics. DataOps::setValue
+  // leaves a phase alone when it gets no iterators for it.
+  MFAMRCellData& rho = m_fieldSolver->getRho();
+
+  const Vector<RefCountedPtr<LayoutData<VoFIterator>>> noIterators;
+
+  DataOps::setValue(rho,
+                    m_rhoGas,
+                    m_amr->getProbLo(),
+                    m_amr->getDx(),
+                    0,
+                    m_amr->getVofIterator(m_realm, phase::gas),
+                    noIterators);
+  DataOps::setValue(rho,
+                    m_rhoDielectric,
+                    m_amr->getProbLo(),
+                    m_amr->getDx(),
+                    0,
+                    noIterators,
+                    m_amr->getVofIterator(m_realm, phase::solid));
+
+  m_amr->conservativeAverage(rho, m_realm);
+  m_amr->interpGhost(rho, m_realm);
 
   // Solve Poisson equation.
   this->solvePoisson();

@@ -260,11 +260,11 @@ RadiativeTransferStepper<T>::synchronizeSolverTimes(const int a_step, const Real
     pout() << "RadiativeTransferStepper::synchronizeSolverTimes" << endl;
   }
 
+  // m_dt is the time step from the input options, which computeDt() returns. It is not overwritten here.
   m_timeStep = a_step;
   m_time     = a_time;
-  m_dt       = a_dt;
 
-  m_solver->setTime(m_timeStep, m_time, m_dt);
+  m_solver->setTime(m_timeStep, m_time, a_dt);
 }
 
 template <typename T>

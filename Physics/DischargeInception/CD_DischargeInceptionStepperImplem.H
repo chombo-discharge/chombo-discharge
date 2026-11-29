@@ -40,9 +40,6 @@ template <typename P, typename F, typename C>
 DischargeInceptionStepper<P, F, C>::DischargeInceptionStepper()
 {
   CH_TIME("DischargeInceptionStepper::DischargeInceptionStepper");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::DischargeInceptionStepper" << endl;
-  }
 
   // Default settings.
   m_verbosity           = -1;
@@ -1602,7 +1599,7 @@ DischargeInceptionStepper<P, F, C>::computeDt()
     else {
       const Real preU = m_voltageCurve(m_time - m_dt);
       const Real curU = m_voltageCurve(m_time);
-      const Real dVdt = std::abs(curU - preU) / dt;
+      const Real dVdt = std::abs(curU - preU) / m_dt;
 
       if (dVdt > std::numeric_limits<Real>::epsilon()) {
         curveDt = m_epsVoltage * std::abs(curU) / dVdt;
@@ -1649,19 +1646,7 @@ DischargeInceptionStepper<P, F, C>::advance(const Real a_dt)
     const Real curVoltage = m_voltageCurve(curTime);
 
     // Compute the electric potential and field at the current time step -- these are used in the output routines
-    DataOps::setValue(m_potential, 0.0);
-    DataOps::incr(m_potential, m_potentialHomo, curVoltage);
-    DataOps::incr(m_potential, m_potentialInho, 1.0);
-
-    m_amr->arithmeticAverage(m_potential, m_realm);
-    m_amr->interpGhostPwl(m_potential, m_realm);
-
-    DataOps::setValue(m_electricField, 0.0);
-    DataOps::incr(m_electricField, m_electricFieldHomo, curVoltage);
-    DataOps::incr(m_electricField, m_electricFieldInho, 1.0);
-
-    m_amr->arithmeticAverage(m_electricField, m_realm);
-    m_amr->interpGhostPwl(m_electricField, m_realm);
+    this->computeTransientFields(curVoltage);
 
     // Move the negative ions -- still want this for the time step.
     timer.startEvent("Ion advance");
@@ -1690,6 +1675,9 @@ DischargeInceptionStepper<P, F, C>::advance(const Real a_dt)
     const Real Vcr  = this->computeCriticalVolumeTransient();
     const Real Acr  = this->computeCriticalAreaTransient();
     const Real Vion = this->computeIonizationVolumeTransient(curVoltage);
+
+    this->computeFieldEmission(m_emissionRate, curVoltage);
+
     const Real Rdot = this->computeRdot(curVoltage);
     timer.stopEvent("Compute Vcr");
 
@@ -1770,7 +1758,7 @@ DischargeInceptionStepper<P, F, C>::advanceIons(const Real a_dt) noexcept
                                                                      1,
                                                                      m_amr->getNumberOfGhostCells());
 
-    m_ionSolver->computeDivJ(divJ, phi, 0.0, a_dt, false, true, false);
+    m_ionSolver->computeDivJ(divJ, phi, 0.0, a_dt, false, true, true);
 
     DataOps::incr(phi, divJ, -a_dt);
 
@@ -1784,12 +1772,12 @@ DischargeInceptionStepper<P, F, C>::advanceIons(const Real a_dt) noexcept
     Scratch<EBAMRCellData> k2 = m_amr->fetchScratch<EBAMRCellData>(m_realm, m_phase, 1, m_amr->getNumberOfGhostCells());
 
     // Compute k1 coefficient
-    m_ionSolver->computeDivJ(k1, phi, 0.0, a_dt, false, true, false);
+    m_ionSolver->computeDivJ(k1, phi, 0.0, a_dt, false, true, true);
     DataOps::copy(yp, phi);
     DataOps::incr(yp, k1, -a_dt);
 
     // Compute k2 coefficient and final state
-    m_ionSolver->computeDivJ(k2, yp, 0.0, a_dt, false, true, false);
+    m_ionSolver->computeDivJ(k2, yp, 0.0, a_dt, false, true, true);
     DataOps::incr(phi, k1, -0.5 * a_dt);
     DataOps::incr(phi, k2, -0.5 * a_dt);
 
@@ -1966,6 +1954,14 @@ DischargeInceptionStepper<P, F, C>::regrid(const int a_lmin, const int a_oldFine
     m_amr->reallocate(m_emissionRate, m_phase, a_lmin);
     m_amr->reallocate(m_backgroundIonization, m_phase, a_lmin);
     m_amr->reallocate(m_detachment, m_phase, a_lmin);
+
+    // Reallocated data is not initialized. The Townsend criterion is only recomputed when it is evaluated, and the
+    // other fields are recomputed in the next advance, so all of them restart from zero as after allocate().
+    DataOps::setValue(m_inceptionIntegral, 0.0);
+    DataOps::setValue(m_townsendCriterion, 0.0);
+    DataOps::setValue(m_emissionRate, 0.0);
+    DataOps::setValue(m_backgroundIonization, 0.0);
+    DataOps::setValue(m_detachment, 0.0);
 
     break;
   }
@@ -2412,6 +2408,9 @@ DischargeInceptionStepper<P, F, C>::postInitialize()
   }
   case Mode::Transient: {
 
+    // The potential and field are written to the plot files, including the one written right after initialization.
+    this->computeTransientFields(m_voltageCurve(m_time));
+
     // Seed tracer particles and set velocity
     this->seedIonizationParticles(m_voltageCurve(m_time));
     this->computeInceptionIntegralTransient(m_voltageCurve(m_time));
@@ -2435,6 +2434,8 @@ DischargeInceptionStepper<P, F, C>::postInitialize()
       maxK = std::min(maxK, m_inceptionK);
       maxT = std::min(maxT, 1.0);
     }
+
+    this->computeFieldEmission(m_emissionRate, m_voltageCurve(m_time));
 
     m_Rdot.emplace_back(m_time, this->computeRdot(m_voltageCurve(m_time)));
     m_criticalVolume.emplace_back(m_time, this->computeCriticalVolumeTransient());
@@ -3772,7 +3773,7 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
             const Real alpha    = m_alpha(E, pos);
             const Real eta      = m_eta(E, pos);
             const Real k        = m_detachmentRate(E, pos);
-            const Real j        = m_fieldEmission(E, pos);
+            const Real j        = fieldEmission(vof, 0);
             const Real dndt     = m_backgroundRate(E, pos) + k * ionDensity(vof, 0);
 
             Rdot += dndt * (1.0 - eta / alpha) * kappa * vol;
@@ -4191,7 +4192,8 @@ DischargeInceptionStepper<P, F, C>::computeFieldEmission(EBAMRCellData& a_emissi
         const RealVect EE  = RealVect(D_DECL(electricField(vof, 0), electricField(vof, 1), electricField(vof, 2)));
         const Real     E   = EE.vectorLength();
 
-        if (EE.dotProduct(ebisbox.normal(vof)) > 0.0) {
+        // The normal points into the fluid, so E*n < 0 is a field pointing into the electrode (a cathode).
+        if (EE.dotProduct(ebisbox.normal(vof)) < 0.0) {
           emission(vof, 0) = m_fieldEmission(E, pos);
         }
       };
@@ -4201,6 +4203,30 @@ DischargeInceptionStepper<P, F, C>::computeFieldEmission(EBAMRCellData& a_emissi
       BoxLoops::loop(vofit, irregularKernel);
     }
   }
+}
+
+template <typename P, typename F, typename C>
+void
+DischargeInceptionStepper<P, F, C>::computeTransientFields(const Real a_voltage) noexcept
+{
+  CH_TIME("DischargeInceptionStepper::computeTransientFields");
+  if (m_verbosity > 5) {
+    pout() << "DischargeInceptionStepper::computeTransientFields" << endl;
+  }
+
+  DataOps::setValue(m_potential, 0.0);
+  DataOps::incr(m_potential, m_potentialHomo, a_voltage);
+  DataOps::incr(m_potential, m_potentialInho, 1.0);
+
+  m_amr->arithmeticAverage(m_potential, m_realm);
+  m_amr->interpGhostPwl(m_potential, m_realm);
+
+  DataOps::setValue(m_electricField, 0.0);
+  DataOps::incr(m_electricField, m_electricFieldHomo, a_voltage);
+  DataOps::incr(m_electricField, m_electricFieldInho, 1.0);
+
+  m_amr->arithmeticAverage(m_electricField, m_realm);
+  m_amr->interpGhostPwl(m_electricField, m_realm);
 }
 
 template <typename P, typename F, typename C>
@@ -4547,9 +4573,16 @@ DischargeInceptionStepper<P, F, C>::computeInceptionVoltageVolume() noexcept
       }
     }
 
-    // Coarsen data.
-    m_amr->conservativeAverage(m_inceptionVoltagePlus, m_realm, m_phase);
-    m_amr->interpGhost(m_inceptionVoltageMinu, m_realm, m_phase);
+    // Coarsen data and fill ghost cells.
+    for (EBAMRCellData* data : {&m_inceptionVoltagePlus,
+                                &m_inceptionVoltageMinu,
+                                &m_streamerInceptionVoltagePlus,
+                                &m_streamerInceptionVoltageMinu,
+                                &m_townsendInceptionVoltagePlus,
+                                &m_townsendInceptionVoltageMinu}) {
+      m_amr->conservativeAverage(*data, m_realm, m_phase);
+      m_amr->interpGhost(*data, m_realm, m_phase);
+    }
   }
 }
 
