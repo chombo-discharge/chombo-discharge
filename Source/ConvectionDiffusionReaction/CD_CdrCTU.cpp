@@ -108,6 +108,7 @@ CdrCTU::preRegrid(const int a_lbase, const int a_oldFinestLevel)
   CdrMultigrid::preRegrid(a_lbase, a_oldFinestLevel);
   m_grownVofIter.resize(0);
   m_grownNeighbors.resize(0);
+  m_irregFaces.resize(0);
 }
 
 void
@@ -134,6 +135,7 @@ CdrCTU::defineIterators()
 
   m_grownVofIter.resize(1 + finest);
   m_grownNeighbors.resize(1 + finest);
+  m_irregFaces.resize(1 + finest);
 
   for (int lvl = 0; lvl <= finest; lvl++) {
     const DisjointBoxLayout& dbl       = m_amr->getGrids(m_realm)[lvl];
@@ -145,6 +147,8 @@ CdrCTU::defineIterators()
     m_grownVofIter[lvl]   = RefCountedPtr<LayoutData<VoFIterator>>(new LayoutData<VoFIterator>(dbl));
     m_grownNeighbors[lvl] = RefCountedPtr<LayoutData<BaseIVFAB<VoFStencil>>>(
       new LayoutData<BaseIVFAB<VoFStencil>>(dbl));
+    m_irregFaces[lvl] = RefCountedPtr<LayoutData<std::array<Vector<FaceIndex>, SpaceDim>>>(
+      new LayoutData<std::array<Vector<FaceIndex>, SpaceDim>>(dbl));
 
     const int nbox = dit.size();
 
@@ -162,6 +166,10 @@ CdrCTU::defineIterators()
 
       vofit.define(irregIVS, ebgraph);
       neighbors.define(irregIVS, ebgraph, 2 * SpaceDim);
+
+      for (int dir = 0; dir < SpaceDim; dir++) {
+        (*m_irregFaces[lvl])[din][dir] = ebgraph.getIrregFaces(dbl[din], dir);
+      }
 
       // The VoFs across the faces of each cut cell, found once here so that computeNormalSlopes does not query the
       // graph for faces.
@@ -678,8 +686,8 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
                const ProblemDomain& a_domain,
                const Box&           a_cellBox,
                const int&           a_level,
-               const DataIndex& /*a_dit*/,
-               const Real& a_dt)
+               const DataIndex&     a_dit,
+               const Real&          a_dt)
 {
   CH_TIME("CdrCTU::upwind(EBFluxFAB, EBCellFABx3, EBFluxFAB, ProblemDomain, Box, int, DataIndex, Real)");
   if (m_verbosity > 5) {
@@ -706,7 +714,6 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     EBFaceFAB&       facePhi = a_facePhi[dir];
     const EBFaceFAB& faceVel = a_faceVel[dir];
     const EBISBox&   ebisbox = a_cellPhi.getEBISBox();
-    const EBGraph&   ebgraph = ebisbox.getEBGraph();
 
     // Single-valued data.
     BaseFab<Real>&       regFacePhi = a_facePhi[dir].getSingleValuedFAB();
@@ -717,7 +724,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
 
     // Iteration space for the kernels. When upwinding we want to set phi on the faces, so the iteration space is
     // defined by the faces of this box (in direction dir).
-    const Vector<FaceIndex> irregFaces = ebgraph.getIrregFaces(a_cellBox, dir);
+    CH_assert(a_cellBox == m_amr->getGrids(m_realm)[a_level][a_dit]);
+
+    const Vector<FaceIndex>& irregFaces = (*m_irregFaces[a_level])[a_dit][dir];
 
     // Interior faces.
     Box interiorFaces = grow(a_cellBox, 1);
