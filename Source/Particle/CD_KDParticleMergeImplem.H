@@ -418,7 +418,17 @@ kdSplitCountMedian(std::vector<MergeParticle<Packed>>& a_particles,
  * enforces a hard per-cell leaf quota independently of how the split plane behaves: an uneven split
  * can cost merge quality but cannot leave a cell above target. Under any of the earlier,
  * quota-less formulations the same degeneracy was fatal.
+ *
+ * The range is sorted along the split axis. A range that is already strictly increasing along the
+ * axis is left as it is, which is the order std::sort produces for it. Otherwise std::sort runs on
+ * (coordinate, index) pairs with the same comparison it would apply to the particles, and the
+ * particles are then gathered into that order once. The order std::sort produces is determined by
+ * the outcomes of its comparisons alone, so this is the order a std::sort of the particles
+ * themselves gives, including among equal coordinates, while moving 16-byte pairs instead of
+ * particles.
  * @param[in,out] a_particles Particle buffer; reordered in [a_lo,a_hi).
+ * @param[in,out] a_keys Scratch for the (coordinate, index) pairs; its contents are overwritten.
+ * @param[in,out] a_sorted Scratch for the gathered particles; its contents are overwritten.
  * @param[in] a_lo Start of the range (inclusive).
  * @param[in] a_hi End of the range (exclusive); a_hi - a_lo must be >= 2.
  * @param[in] a_axis Split axis -- the node's longest box axis, precomputed once by the caller (which
@@ -427,18 +437,46 @@ kdSplitCountMedian(std::vector<MergeParticle<Packed>>& a_particles,
  */
 template <typename Packed>
 inline std::size_t
-kdSplitWeightMedian(std::vector<MergeParticle<Packed>>& a_particles,
-                    const std::size_t                   a_lo,
-                    const std::size_t                   a_hi,
-                    const int                           a_axis) noexcept
+kdSplitWeightMedian(std::vector<MergeParticle<Packed>>&        a_particles,
+                    std::vector<std::pair<Real, std::size_t>>& a_keys,
+                    std::vector<MergeParticle<Packed>>&        a_sorted,
+                    const std::size_t                          a_lo,
+                    const std::size_t                          a_hi,
+                    const int                                  a_axis) noexcept
 {
   CH_assert(a_hi - a_lo >= 2);
 
-  std::sort(a_particles.begin() + a_lo,
-            a_particles.begin() + a_hi,
-            [a_axis](const MergeParticle<Packed>& a_p1, const MergeParticle<Packed>& a_p2) noexcept -> bool {
-              return a_p1.position[a_axis] < a_p2.position[a_axis];
-            });
+  bool strictlyIncreasing = true;
+
+  for (std::size_t idx = a_lo + 1; idx < a_hi; idx++) {
+    if (!(a_particles[idx - 1].position[a_axis] < a_particles[idx].position[a_axis])) {
+      strictlyIncreasing = false;
+
+      break;
+    }
+  }
+
+  if (!strictlyIncreasing) {
+    a_keys.clear();
+
+    for (std::size_t idx = a_lo; idx < a_hi; idx++) {
+      a_keys.emplace_back(a_particles[idx].position[a_axis], idx);
+    }
+
+    std::sort(a_keys.begin(),
+              a_keys.end(),
+              [](const std::pair<Real, std::size_t>& a_k1, const std::pair<Real, std::size_t>& a_k2) noexcept -> bool {
+                return a_k1.first < a_k2.first;
+              });
+
+    a_sorted.clear();
+
+    for (const std::pair<Real, std::size_t>& key : a_keys) {
+      a_sorted.push_back(a_particles[key.second]);
+    }
+
+    std::copy(a_sorted.begin(), a_sorted.end(), a_particles.begin() + a_lo);
+  }
 
   Real totalWeight = 0.0;
 
@@ -585,6 +623,13 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
   heap.reserve(numMergeable);
   finalLeaves.reserve(numMergeable);
 
+  // Scratch for the weight-median sort. No node holds more than numMergeable particles.
+  std::vector<std::pair<Real, std::size_t>> sortKeys;
+  std::vector<MergeParticle<Packed>>        sortScratch;
+
+  sortKeys.reserve(numMergeable);
+  sortScratch.reserve(numMergeable);
+
   {
     const auto [rootCell, rootWeight] = centroidCellOf(0, numMergeable);
 
@@ -627,7 +672,7 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
     // weight. This is an extent test, not a "both corners in one cell" test, so a narrow node
     // straddling a face still qualifies.
     const std::size_t mid = (nodeSpan <= a_weightMedianCellWidths)
-                              ? kdSplitWeightMedian(a_particles, node.lo, node.hi, splitAxis)
+                              ? kdSplitWeightMedian(a_particles, sortKeys, sortScratch, node.lo, node.hi, splitAxis)
                               : kdSplitCountMedian(a_particles, node.lo, node.hi, splitAxis);
 
     const auto [cellLeft, weightLeft]   = centroidCellOf(node.lo, mid);
