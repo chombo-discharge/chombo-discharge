@@ -540,7 +540,7 @@ One can use ``DataOps`` functions to fill the data directly using a C++ lambda:
 
 .. literalinclude:: ../../../../Source/Utilities/CD_DataOps.H
    :language: c++
-   :lines: 1414-1428
+   :lines: 1447-1461
    :dedent: 2
 
 This would typically look something like this:
