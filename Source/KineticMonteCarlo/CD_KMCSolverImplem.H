@@ -832,10 +832,10 @@ KMCSolver<R, State, T>::stepImplicitEuler(State&              a_state,
       }
     }
 
-    // Recompute the norm and exit if necessary.
+    // Recompute the norm and exit if necessary. A zero residual has converged, also when F(0) was zero already.
     const Real norm = computeNorm(F.data(), X.data(), C.data());
 
-    if (norm / initNorm < m_exitTol) {
+    if (norm == 0.0 || norm / initNorm < m_exitTol) {
       break;
     }
   }
