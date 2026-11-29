@@ -72,7 +72,8 @@ public:
   /**
    * @brief Return the number of plot variables provided by this physics class.
    * @details CdrPlasmaStepper calls this to pre-allocate output storage. The returned value must
-   * match the length of the vectors returned by getPlotVariableNames() and getPlotVariables().
+   * match the length of the vector returned by getPlotVariableNames() and the number of entries that
+   * getPlotVariables() writes into its output.
    * @return Number of extra plot variables. Default is 0.
    */
   virtual int
