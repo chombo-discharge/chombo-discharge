@@ -729,7 +729,7 @@ KMCSolver<R, State, T>::stepImplicitEuler(State&              a_state,
 
     stateXit.linearIn(linState);
 
-    const std::vector<Real> ajXit = this->propensities(stateXit);
+    const std::vector<Real> ajXit = this->propensities(stateXit, a_reactions);
 
     // Compute Xit - c - dt * sum_j nu_j * aj(round(Xit))
     for (int i = 0; i < N; i++) {
