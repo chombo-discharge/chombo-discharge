@@ -355,7 +355,19 @@ CdrPlasmaStepper::setupSemiImplicitPoisson(const EBAMRFluxData& a_conductivityFa
     CH_assert(epsFace[lvl]->ghostVect() == permFace[lvl]->ghostVect());
     CH_assert(epsEB[lvl]->ghostVect() == permEB[lvl]->ghostVect());
 
-    epsFace[lvl]->localCopyTo(*permFace[lvl]);
+    // The face data is copied box by box over the region of each face FAB, which is clipped to the domain.
+    // LevelData::localCopyTo copies over the grown box without clipping it.
+    const DataIterator& dit = m_amr->getGrids(m_realm)[lvl].dataIterator();
+
+    const int nbox = dit.size();
+
+#pragma omp parallel for schedule(runtime)
+    for (int mybox = 0; mybox < nbox; mybox++) {
+      const DataIndex& din = dit[mybox];
+
+      (*permFace[lvl])[din].copy((*epsFace[lvl])[din]);
+    }
+
     epsEB[lvl]->localCopyTo(*permEB[lvl]);
   }
 
