@@ -260,7 +260,8 @@ RadiativeTransferStepper<T>::synchronizeSolverTimes(const int a_step, const Real
     pout() << "RadiativeTransferStepper::synchronizeSolverTimes" << endl;
   }
 
-  // m_dt is the time step from the input options, which computeDt() returns. It is not overwritten here.
+  // The solver gets the time step taken by the Driver. m_dt keeps the time step from the input options, which
+  // computeDt() returns.
   m_timeStep = a_step;
   m_time     = a_time;
 
