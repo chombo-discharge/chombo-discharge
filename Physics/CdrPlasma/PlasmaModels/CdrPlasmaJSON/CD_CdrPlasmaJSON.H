@@ -1417,8 +1417,6 @@ protected:
    * @param[in] a_cdrEnergies     Plasma species energies.
    * @param[in] a_pos             Position (physical coordinates)
    * @param[in] a_E               Electric field magnitude (SI units)
-   * @param[in] a_Etd             Electric field magnitude (Townsend units)
-   * @param[in] a_N               Neutral density
    * @param[in] a_alpha           Townsend ionization coefficient
    * @param[in] a_eta             Townsend attachment coefficient
    * @return Rate coefficient times the neutral reactant densities
@@ -1430,8 +1428,6 @@ protected:
                                          const std::vector<Real>& a_cdrEnergies,
                                          const RealVect&          a_pos,
                                          const Real               a_E,
-                                         const Real               a_Etd,
-                                         const Real               a_N,
                                          const Real               a_alpha,
                                          const Real               a_eta) const;
 
@@ -1451,8 +1447,6 @@ protected:
    * @param[in] a_pos                      Position (physical coordinates)
    * @param[in] a_vectorE                  Electric field (vector)
    * @param[in] a_E                        Electric field magnitude (SI units)
-   * @param[in] a_Etd                      Electric field magnitude (Townsend units)
-   * @param[in] a_N                        Neutral density
    * @param[in] a_alpha                    Townsend ionization coefficient
    * @param[in] a_eta                      Townsend attachment coefficient
    * @param[in] a_time                     Time
@@ -1470,8 +1464,6 @@ protected:
                             const RealVect&              a_pos,
                             const RealVect&              a_vectorE,
                             const Real                   a_E,
-                            const Real                   a_Etd,
-                            const Real                   a_N,
                             const Real                   a_alpha,
                             const Real                   a_eta,
                             const Real                   a_time) const;
