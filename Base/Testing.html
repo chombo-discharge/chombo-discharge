@@ -263,16 +263,19 @@ The tests are too extensive to include in continuous integration, and they must 
 Our approach for convergence testing is found in <a class="reference internal" href="../Source/VV.html#chap-vv"><span class="std std-ref">Verification and validation</span></a>.</p>
 </section>
 <section id="performance-profiling">
-<h2>Performance profiling<a class="headerlink" href="#performance-profiling" title="Permalink to this heading"></a></h2>
+<span id="chap-performanceprofiling"></span><h2>Performance profiling<a class="headerlink" href="#performance-profiling" title="Permalink to this heading"></a></h2>
 <p>There are two ways to run performance profiling of <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code>:</p>
 <ul>
 <li><p>A posteriori profiling using Chombo macros.
 Most routines in <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> use these macros and they will compute the wall clock time spent in each routine.</p>
-<p>To enable these timers, set <code class="docutils literal notranslate"><span class="pre">CH_TIMER=1</span></code> in the shell where you run your application.
+<p>The timers are compiled out by the provided makefiles.
+To use them, build with <code class="docutils literal notranslate"><span class="pre">USE_TIMER=TRUE</span></code>, either in <code class="file docutils literal notranslate"><span class="pre">Make.defs.local</span></code> or on the command line, and set <code class="docutils literal notranslate"><span class="pre">CH_TIMER=1</span></code> in the shell where you run your application.
 E.g,</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">CH_TIMER</span><span class="o">=</span><span class="m">1</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-j8<span class="w"> </span><span class="nv">USE_TIMER</span><span class="o">=</span>TRUE
+<span class="nb">export</span><span class="w"> </span><span class="nv">CH_TIMER</span><span class="o">=</span><span class="m">1</span>
 </pre></div>
 </div>
+<p>The library names do not depend on <code class="docutils literal notranslate"><span class="pre">USE_TIMER</span></code>, so changing it requires a clean rebuild of <code class="docutils literal notranslate"><span class="pre">Chombo</span></code> and <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">pristine</span></code>).</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">Chombo</span></code> will not only compute the time spent in each function, but also figure out the parent-child relation between functions, and present the output as a hierarchical structure.
 This is often useful when optimizing functions at the development stage.</p>
 <div class="admonition warning">

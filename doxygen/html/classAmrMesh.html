@@ -369,6 +369,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>buildDomains</b> ()</
 <tr class="memdesc:a559b867c39e57277f3804ec4b11bc3a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolate data to centroids on realm and phase.  <br /></td></tr>
 <tr class="memitem:a848782220fd161745b4736e1bf0942ae" id="r_a848782220fd161745b4736e1bf0942ae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a848782220fd161745b4736e1bf0942ae">interpToCentroids</a> (LevelData&lt; EBCellFAB &gt; &amp;a_data, const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const int a_level) const noexcept</td></tr>
 <tr class="memdesc:a848782220fd161745b4736e1bf0942ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolate data to centroids.  <br /></td></tr>
+<tr class="memitem:a120757248d1321afff50dc893ce5fa24" id="r_a120757248d1321afff50dc893ce5fa24"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a120757248d1321afff50dc893ce5fa24">interpToCentroids</a> (LevelData&lt; EBCellFAB &gt; &amp;a_centroidData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const int a_level) const noexcept</td></tr>
+<tr class="memdesc:a120757248d1321afff50dc893ce5fa24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolate data to centroids on one level, into separate storage.  <br /></td></tr>
 <tr class="memitem:a118b7df4c89088f1c3e539ce6faa7054" id="r_a118b7df4c89088f1c3e539ce6faa7054"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a118b7df4c89088f1c3e539ce6faa7054">interpToCentroids</a> (EBCellFAB &amp;a_centroidData, const EBCellFAB &amp;a_cellData, const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const int a_level, const DataIndex &amp;a_din) const noexcept</td></tr>
 <tr class="memdesc:a118b7df4c89088f1c3e539ce6faa7054"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolate data to centroids.  <br /></td></tr>
 <tr class="memitem:a6fce5f23dfd070ac29959b43bf1667d0" id="r_a6fce5f23dfd070ac29959b43bf1667d0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fce5f23dfd070ac29959b43bf1667d0">interpToCentroids</a> (EBAMRIVData &amp;a_centroidData, const EBAMRCellData &amp;a_cellData, const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const noexcept</td></tr>
@@ -518,6 +520,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sanityCheck</b> () co
 <tr class="memdesc:aa4856da2e38029f8833b9562b15f05bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get per-direction face iterators covering cut-cell faces that reach into the tangential ghost layer.  <br /></td></tr>
 <tr class="memitem:aaa79f8e2cd38cf894cfa5fb844f966cb" id="r_aaa79f8e2cd38cf894cfa5fb844f966cb"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa79f8e2cd38cf894cfa5fb844f966cb">getMultiCutFaceIterator</a> (const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
 <tr class="memdesc:aaa79f8e2cd38cf894cfa5fb844f966cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get face iterators restricted to multiply-cut faces in each valid grid box.  <br /></td></tr>
+<tr class="memitem:a0343adc11980cd1cc7bbbb799500609b" id="r_a0343adc11980cd1cc7bbbb799500609b"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0343adc11980cd1cc7bbbb799500609b">getDomainFaceIterator</a> (const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const Side::LoHiSide a_side) const</td></tr>
+<tr class="memdesc:a0343adc11980cd1cc7bbbb799500609b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get face iterators over the domain faces on one side of the domain, in each valid grid box.  <br /></td></tr>
+<tr class="memitem:ab763fb63ce245ac0f3d8c7bad577f853" id="r_ab763fb63ce245ac0f3d8c7bad577f853"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab763fb63ce245ac0f3d8c7bad577f853">getDomainFaceIteratorWithTangentialGhosts</a> (const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const Side::LoHiSide a_side) const</td></tr>
+<tr class="memdesc:ab763fb63ce245ac0f3d8c7bad577f853"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get face iterators over the domain faces on one side of the domain, in each grid box grown by one cell in the tangential directions.  <br /></td></tr>
 <tr class="memitem:a974993a201ad9b7815843bf828a97f9c" id="r_a974993a201ad9b7815843bf828a97f9c"><td class="memItemLeft" align="right" valign="top">const EBAMRFAB &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a974993a201ad9b7815843bf828a97f9c">getLevelset</a> (const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
 <tr class="memdesc:a974993a201ad9b7815843bf828a97f9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get levelset function, allocated over a grid for a <a class="el" href="classRealm.html" title="Class for holding multifluid Realms, which are the Realms that we actually use.">Realm</a> and phase.  <br /></td></tr>
 <tr class="memitem:abc4fb75176df58edfe11097280c3ee54" id="r_abc4fb75176df58edfe11097280c3ee54"><td class="memItemLeft" align="right" valign="top">const EBAMRCellData &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc4fb75176df58edfe11097280c3ee54">getRegularCells</a> (const std::string &amp;a_realm, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
@@ -3741,7 +3747,7 @@ template&lt;typename T&gt; </div>
 <p>Fetch a temporary over the whole hierarchy of a realm, for data that lives on a phase. </p>
 <p>Returns a free temporary with the same key from the realm's scratch pool, or allocates a new one. The handle returns the temporary to the pool when it is destroyed. The data is uninitialized (NaN in debug builds), and has exactly a_ghost ghost cells. Must not be called inside an OpenMP parallel region. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
-    <tr><td class="paramname">T</td><td>EBAMRCellData, EBAMRFluxData or EBAMRIVData </td></tr>
+    <tr><td class="paramname">T</td><td>EBAMRCellData, EBAMRFluxData, EBAMRIVData or EBAMRIFData </td></tr>
   </table>
   </dd>
 </dl>
@@ -3912,6 +3918,80 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Covered-cell mask </dd></dl>
+
+</div>
+</div>
+<a id="a0343adc11980cd1cc7bbbb799500609b" name="a0343adc11980cd1cc7bbbb799500609b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0343adc11980cd1cc7bbbb799500609b">&#9670;&#160;</a></span>getDomainFaceIterator()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp; AmrMesh::getDomainFaceIterator </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_realm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a></td>          <td class="paramname"><span class="paramname"><em>a_phase</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Side::LoHiSide</td>          <td class="paramname"><span class="paramname"><em>a_side</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get face iterators over the domain faces on one side of the domain, in each valid grid box. </p>
+<p>The iterator in direction dir visits the domain faces of the cells next to the a_side domain side, including faces of regular cells, so that loops over domain faces do not build a FaceIterator on every call. Faces are enumerated with FaceStop::AllBoundaryOnly. The iterator is empty for boxes that do not touch that side. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_realm</td><td><a class="el" href="classRealm.html" title="Class for holding multifluid Realms, which are the Realms that we actually use.">Realm</a> name </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_phase</td><td>Phase (gas or solid) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_side</td><td>Domain side </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Per-level LayoutData of FaceIterator arrays </dd></dl>
+
+</div>
+</div>
+<a id="ab763fb63ce245ac0f3d8c7bad577f853" name="ab763fb63ce245ac0f3d8c7bad577f853"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab763fb63ce245ac0f3d8c7bad577f853">&#9670;&#160;</a></span>getDomainFaceIteratorWithTangentialGhosts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp; AmrMesh::getDomainFaceIteratorWithTangentialGhosts </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_realm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a></td>          <td class="paramname"><span class="paramname"><em>a_phase</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Side::LoHiSide</td>          <td class="paramname"><span class="paramname"><em>a_side</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get face iterators over the domain faces on one side of the domain, in each grid box grown by one cell in the tangential directions. </p>
+<p>As getDomainFaceIterator, but the iterator in direction dir also visits the domain faces of the cells in the first tangential ghost layer. For use with face data that is filled one cell into the tangential ghosts. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_realm</td><td><a class="el" href="classRealm.html" title="Class for holding multifluid Realms, which are the Realms that we actually use.">Realm</a> name </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_phase</td><td>Phase (gas or solid) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_side</td><td>Domain side </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Per-level LayoutData of FaceIterator arrays </dd></dl>
 
 </div>
 </div>
@@ -6324,7 +6404,7 @@ template&lt;typename P, typename Traits&gt; </div>
 </div>
 </div>
 <a id="a559b867c39e57277f3804ec4b11bc3a9" name="a559b867c39e57277f3804ec4b11bc3a9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a559b867c39e57277f3804ec4b11bc3a9">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[1/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a559b867c39e57277f3804ec4b11bc3a9">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[1/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6369,7 +6449,7 @@ template&lt;typename P, typename Traits&gt; </div>
 </div>
 </div>
 <a id="a6fce5f23dfd070ac29959b43bf1667d0" name="a6fce5f23dfd070ac29959b43bf1667d0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6fce5f23dfd070ac29959b43bf1667d0">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[2/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fce5f23dfd070ac29959b43bf1667d0">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[2/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6420,7 +6500,7 @@ template&lt;typename P, typename Traits&gt; </div>
 </div>
 </div>
 <a id="a118b7df4c89088f1c3e539ce6faa7054" name="a118b7df4c89088f1c3e539ce6faa7054"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a118b7df4c89088f1c3e539ce6faa7054">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[3/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a118b7df4c89088f1c3e539ce6faa7054">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[3/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6482,7 +6562,7 @@ template&lt;typename P, typename Traits&gt; </div>
 </div>
 </div>
 <a id="ab942497232c22ebdd654ebe800dd6ce7" name="ab942497232c22ebdd654ebe800dd6ce7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab942497232c22ebdd654ebe800dd6ce7">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[4/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab942497232c22ebdd654ebe800dd6ce7">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[4/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6537,8 +6617,64 @@ template&lt;typename P, typename Traits&gt; </div>
 
 </div>
 </div>
+<a id="a120757248d1321afff50dc893ce5fa24" name="a120757248d1321afff50dc893ce5fa24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a120757248d1321afff50dc893ce5fa24">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[5/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AmrMesh::interpToCentroids </td>
+          <td>(</td>
+          <td class="paramtype">LevelData&lt; EBCellFAB &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_centroidData</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const LevelData&lt; EBCellFAB &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cellData</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_realm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a></td>          <td class="paramname"><span class="paramname"><em>a_phase</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_level</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Interpolate data to centroids on one level, into separate storage. </p>
+<p>a_centroidData becomes a copy of a_cellData in which the irregular cells hold the centroid values. Both must be defined on the grids of the realm on this level, with the same number of components. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">a_centroidData</td><td>Centroid-centered data </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cellData</td><td>Cell-centered data </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_realm</td><td><a class="el" href="classRealm.html" title="Class for holding multifluid Realms, which are the Realms that we actually use.">Realm</a> name </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_phase</td><td>Phase (gas or solid) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_level</td><td>Grid level </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a848782220fd161745b4736e1bf0942ae" name="a848782220fd161745b4736e1bf0942ae"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a848782220fd161745b4736e1bf0942ae">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[5/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a848782220fd161745b4736e1bf0942ae">&#9670;&#160;</a></span>interpToCentroids() <span class="overload">[6/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

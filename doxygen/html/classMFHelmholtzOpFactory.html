@@ -190,6 +190,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~MFHelmholtzOpFact
 <tr class="memitem:ad7e8385fb04a5522c4277d946c4e91c2" id="r_ad7e8385fb04a5522c4277d946c4e91c2"><td class="memItemLeft" align="right" valign="top"><a id="ad7e8385fb04a5522c4277d946c4e91c2" name="ad7e8385fb04a5522c4277d946c4e91c2"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>coarsenCoefficientsMG</b> ()</td></tr>
 <tr class="memdesc:ad7e8385fb04a5522c4277d946c4e91c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Go through all MG levels and coarsen the coefficients from the finer levels. <br /></td></tr>
+<tr class="memitem:a34d2b729073cefac7709f0b7d6e89df6" id="r_a34d2b729073cefac7709f0b7d6e89df6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34d2b729073cefac7709f0b7d6e89df6">setAmrCoefficients</a> (const <a class="el" href="#ab6861d6894cd0dcf9ede2c694042dacd">AmrCellData</a> &amp;a_Acoef, const <a class="el" href="#abd6d11c543ae8bf95b8e6ea23c5ff6de">AmrFluxData</a> &amp;a_Bcoef, const <a class="el" href="#a44ec92c86963fd9a609067b4b6950abd">AmrIrreData</a> &amp;a_BcoefIrreg)</td></tr>
+<tr class="memdesc:a34d2b729073cefac7709f0b7d6e89df6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the coefficients on the AMR levels.  <br /></td></tr>
 <tr class="memitem:ad54ca7a7b78e3dc78287c464d27f789c" id="r_ad54ca7a7b78e3dc78287c464d27f789c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classMFHelmholtzOp.html">MFHelmholtzOp</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad54ca7a7b78e3dc78287c464d27f789c">MGnewOp</a> (const ProblemDomain &amp;a_fineDomain, int a_depth, bool a_homogeneousOnly=true) override final</td></tr>
 <tr class="memdesc:ad54ca7a7b78e3dc78287c464d27f789c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create multigrid operator.  <br /></td></tr>
 <tr class="memitem:a3be8948d5c41a31adc2da5771e2ee156" id="r_a3be8948d5c41a31adc2da5771e2ee156"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classMFHelmholtzOp.html">MFHelmholtzOp</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3be8948d5c41a31adc2da5771e2ee156">AMRnewOp</a> (const ProblemDomain &amp;a_domain) override final</td></tr>
@@ -900,6 +902,42 @@ This factory is designed without time-dependence in BCs. Time-dependent BCs are 
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domain</td><td>Domain </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a34d2b729073cefac7709f0b7d6e89df6" name="a34d2b729073cefac7709f0b7d6e89df6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34d2b729073cefac7709f0b7d6e89df6">&#9670;&#160;</a></span>setAmrCoefficients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MFHelmholtzOpFactory::setAmrCoefficients </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#ab6861d6894cd0dcf9ede2c694042dacd">AmrCellData</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_Acoef</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#abd6d11c543ae8bf95b8e6ea23c5ff6de">AmrFluxData</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_Bcoef</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a44ec92c86963fd9a609067b4b6950abd">AmrIrreData</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_BcoefIrreg</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replace the coefficients on the AMR levels. </p>
+<p>The factory and the multigrid levels then use the new coefficients. The first multigrid level of each AMR level shares the AMR-level coefficients, so coarsenCoefficientsMG coarsens from the new ones. The operators that are already defined are not updated; set their coefficients with <a class="el" href="classMFHelmholtzOp.html#aa14b9622c73355e4e53f5dfc38f17d7a" title="Update operators with new coefficients.">MFHelmholtzOp::setAcoAndBco</a>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_Acoef</td><td>A-coefficient on each AMR level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_Bcoef</td><td>B-coefficient on each AMR level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_BcoefIrreg</td><td>B-coefficient on the EB, on each AMR level. </td></tr>
   </table>
   </dd>
 </dl>

@@ -134,9 +134,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a8cb322508de5d6cea9e43c8b97aeab80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define stencils for the various coarsening functions of face data.  <br /></td></tr>
 <tr class="memitem:ac6d4a8545ca6677281e875e46ce17002" id="r_ac6d4a8545ca6677281e875e46ce17002"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6d4a8545ca6677281e875e46ce17002">defineEBStencils</a> (const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs) noexcept</td></tr>
 <tr class="memdesc:ac6d4a8545ca6677281e875e46ce17002"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define stencils for the various coarsening functions of EB data.  <br /></td></tr>
-<tr class="memitem:af31116766596f0839d21a1e791374bff" id="r_af31116766596f0839d21a1e791374bff"><td class="memItemLeft" align="right" valign="top"><a id="af31116766596f0839d21a1e791374bff" name="af31116766596f0839d21a1e791374bff"></a>
-virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>defineBuffers</b> () noexcept</td></tr>
-<tr class="memdesc:af31116766596f0839d21a1e791374bff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define buffer storage. <br /></td></tr>
+<tr class="memitem:af31116766596f0839d21a1e791374bff" id="r_af31116766596f0839d21a1e791374bff"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af31116766596f0839d21a1e791374bff">defineBuffers</a> () noexcept</td></tr>
+<tr class="memdesc:af31116766596f0839d21a1e791374bff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define buffer storage.  <br /></td></tr>
 <tr class="memitem:adf85e26af94e1c9a62675a778e64a378" id="r_adf85e26af94e1c9a62675a778e64a378"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf85e26af94e1c9a62675a778e64a378">arithmeticAverage</a> (EBCellFAB &amp;a_coarData, const EBCellFAB &amp;a_fineData, const DataIndex &amp;a_datInd, const int &amp;a_coarVar, const int &amp;a_fineVar) const noexcept</td></tr>
 <tr class="memdesc:adf85e26af94e1c9a62675a778e64a378"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do an arithmetic average of cell-centered data when coarsening.  <br /></td></tr>
 <tr class="memitem:a266aac2279610ef2b4b8172dc03078b9" id="r_a266aac2279610ef2b4b8172dc03078b9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a266aac2279610ef2b4b8172dc03078b9">harmonicAverage</a> (EBCellFAB &amp;a_coarData, const EBCellFAB &amp;a_fineData, const DataIndex &amp;a_datInd, const int &amp;a_coarVar, const int &amp;a_fineVar) const noexcept</td></tr>
@@ -182,6 +181,12 @@ std::map&lt; IntVect, Copier &gt;&#160;</td><td class="memItemRight" valign="bot
 <tr class="memitem:a69152b7c1c329f477a6a2e5226fcdcca" id="r_a69152b7c1c329f477a6a2e5226fcdcca"><td class="memItemLeft" align="right" valign="top"><a id="a69152b7c1c329f477a6a2e5226fcdcca" name="a69152b7c1c329f477a6a2e5226fcdcca"></a>
 std::map&lt; IntVect, Copier &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_ebCopiers</b></td></tr>
 <tr class="memdesc:a69152b7c1c329f477a6a2e5226fcdcca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-built copier for copying from m_eblgCoFi to m_eblgCoar. <br /></td></tr>
+<tr class="memitem:a655a693842fddf5516236f0f1c04555f" id="r_a655a693842fddf5516236f0f1c04555f"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a655a693842fddf5516236f0f1c04555f">m_cellBuffer</a></td></tr>
+<tr class="memdesc:a655a693842fddf5516236f0f1c04555f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered buffer on the coarsened fine layout, one component and no ghost cells.  <br /></td></tr>
+<tr class="memitem:a3063bfaf11a1ae4dc9ef2da726b90aac" id="r_a3063bfaf11a1ae4dc9ef2da726b90aac"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3063bfaf11a1ae4dc9ef2da726b90aac">m_faceBuffer</a></td></tr>
+<tr class="memdesc:a3063bfaf11a1ae4dc9ef2da726b90aac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face-centered buffer on the coarsened fine layout, one component and no ghost cells.  <br /></td></tr>
+<tr class="memitem:aa541d1a408a3a0cb0e5e564469916ee4" id="r_aa541d1a408a3a0cb0e5e564469916ee4"><td class="memItemLeft" align="right" valign="top">LevelData&lt; BaseIVFAB&lt; Real &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa541d1a408a3a0cb0e5e564469916ee4">m_ebBuffer</a></td></tr>
+<tr class="memdesc:aa541d1a408a3a0cb0e5e564469916ee4"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB buffer on the irregular cells of the coarsened fine layout, one component and no ghost cells.  <br /></td></tr>
 <tr class="memitem:aac8776ce2889f721ce2a5bf735f1caac" id="r_aac8776ce2889f721ce2a5bf735f1caac"><td class="memItemLeft" align="right" valign="top"><a id="aac8776ce2889f721ce2a5bf735f1caac" name="aac8776ce2889f721ce2a5bf735f1caac"></a>
 LayoutData&lt; IntVectSet &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_irregSetsCoFi</b></td></tr>
 <tr class="memdesc:aac8776ce2889f721ce2a5bf735f1caac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Irregular cells on the coarsened fine layout. <br /></td></tr>
@@ -833,6 +838,34 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 </div>
 </div>
+<a id="af31116766596f0839d21a1e791374bff" name="af31116766596f0839d21a1e791374bff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af31116766596f0839d21a1e791374bff">&#9670;&#160;</a></span>defineBuffers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EBCoarAve::defineBuffers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Define buffer storage. </p>
+<p>Allocates the one-component cell, face and EB buffers on the coarsened fine layout. </p>
+
+</div>
+</div>
 <a id="a8f40327bb83ffb029e23a817a1a63b11" name="a8f40327bb83ffb029e23a817a1a63b11"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f40327bb83ffb029e23a817a1a63b11">&#9670;&#160;</a></span>defineCellStencils()</h2>
 
@@ -1107,6 +1140,31 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a655a693842fddf5516236f0f1c04555f" name="a655a693842fddf5516236f0f1c04555f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a655a693842fddf5516236f0f1c04555f">&#9670;&#160;</a></span>m_cellBuffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;EBCellFAB&gt; EBCoarAve::m_cellBuffer</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Cell-centered buffer on the coarsened fine layout, one component and no ghost cells. </p>
+<p>Each variable is averaged into this buffer and then copied to the coarse data. </p>
+
+</div>
+</div>
 <a id="ad81753a715c9b3a9582e6b048f0a45dd" name="ad81753a715c9b3a9582e6b048f0a45dd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad81753a715c9b3a9582e6b048f0a45dd">&#9670;&#160;</a></span>m_cellHarmonicStencils</h2>
 
@@ -1129,6 +1187,56 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 <p>Stencils for harmonic coarsening of volume data. </p>
 <dl class="section note"><dt>Note</dt><dd>This is different than the cellConservative and cellArithmetic stencils because its weights are all one and the harmonic average is applied differently. </dd></dl>
+
+</div>
+</div>
+<a id="aa541d1a408a3a0cb0e5e564469916ee4" name="aa541d1a408a3a0cb0e5e564469916ee4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa541d1a408a3a0cb0e5e564469916ee4">&#9670;&#160;</a></span>m_ebBuffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;BaseIVFAB&lt;Real&gt; &gt; EBCoarAve::m_ebBuffer</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>EB buffer on the irregular cells of the coarsened fine layout, one component and no ghost cells. </p>
+<p>Each variable is averaged into this buffer and then copied to the coarse data. </p>
+
+</div>
+</div>
+<a id="a3063bfaf11a1ae4dc9ef2da726b90aac" name="a3063bfaf11a1ae4dc9ef2da726b90aac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3063bfaf11a1ae4dc9ef2da726b90aac">&#9670;&#160;</a></span>m_faceBuffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;EBFluxFAB&gt; EBCoarAve::m_faceBuffer</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Face-centered buffer on the coarsened fine layout, one component and no ghost cells. </p>
+<p>Each variable is averaged into this buffer and then copied to the coarse data. </p>
 
 </div>
 </div>

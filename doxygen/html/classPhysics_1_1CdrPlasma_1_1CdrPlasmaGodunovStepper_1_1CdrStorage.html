@@ -90,10 +90,28 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Utility class for memory handling in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a>.  
+<p>Per-step storage for one CDR species in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html" title="CdrPlasmaStepper subclass that advances plasma equations using a split-step Godunov method.">CdrPlasmaGodunovStepper</a>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="CD__CdrPlasmaGodunovStorage_8H_source.html">CD_CdrPlasmaGodunovStorage.H</a>&gt;</code></p>
+<div class="dynheader">
+Collaboration diagram for Physics::CdrPlasma::CdrPlasmaGodunovStepper::CdrStorage:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage__coll__graph.png" border="0" usemap="#aPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage_coll__map" loading="lazy" alt="Collaboration graph"/></div>
+<map name="aPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage_coll__map" id="aPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage_coll__map">
+<area shape="rect" title="Per&#45;step storage for one CDR species in CdrPlasmaGodunovStepper." alt="" coords="223,274,430,335"/>
+<area shape="rect" href="classScratch.html" title=" " alt="" coords="5,106,208,134"/>
+<area shape="poly" title=" " alt="" coords="129,143,179,194,240,248,275,273,270,273,237,252,175,197,128,148"/>
+<area shape="rect" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool." alt="" coords="273,5,380,33"/>
+<area shape="poly" title=" " alt="" coords="255,33,219,44,181,59,147,83,120,107,116,104,143,79,179,55,217,39,260,29"/>
+<area shape="rect" href="classScratch.html" title=" " alt="" coords="231,106,422,134"/>
+<area shape="poly" title=" " alt="" coords="328,46,329,106,324,104,325,51"/>
+<area shape="rect" href="classScratch.html" title=" " alt="" coords="445,106,634,134"/>
+<area shape="poly" title=" " alt="" coords="395,31,430,41,462,55,500,79,530,106,524,106,497,83,460,59,428,46,396,36"/>
+<area shape="poly" title=" " alt="" coords="329,148,329,274,324,272,324,151"/>
+<area shape="poly" title=" " alt="" coords="525,145,484,199,430,252,393,276,391,271,426,248,480,195,520,148"/>
+</map>
+<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -101,10 +119,10 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>CdrStorage</b> ()=delete</td></tr>
 <tr class="memdesc:aa5219fab64ffa113cd1bdc2e21742f43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed constructor. Only strong construction allowed. <br /></td></tr>
 <tr class="memitem:a384add48db408d2f6001467efb74319e" id="r_a384add48db408d2f6001467efb74319e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a384add48db408d2f6001467efb74319e">CdrStorage</a> (const RefCountedPtr&lt; <a class="el" href="classAmrMesh.html">AmrMesh</a> &gt; &amp;a_amr, const std::string &amp;a_realm, <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase)</td></tr>
-<tr class="memdesc:a384add48db408d2f6001467efb74319e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. After this, user may call allocateStorage and deallocateStorage.  <br /></td></tr>
+<tr class="memdesc:a384add48db408d2f6001467efb74319e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Fetches the temporaries from the scratch pool.  <br /></td></tr>
 <tr class="memitem:a8b1631d204f0d5b8d04b445134811943" id="r_a8b1631d204f0d5b8d04b445134811943"><td class="memItemLeft" align="right" valign="top"><a id="a8b1631d204f0d5b8d04b445134811943" name="a8b1631d204f0d5b8d04b445134811943"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CdrStorage</b> ()</td></tr>
-<tr class="memdesc:a8b1631d204f0d5b8d04b445134811943"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memdesc:a8b1631d204f0d5b8d04b445134811943"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. Returns the temporaries to the scratch pool. <br /></td></tr>
 <tr class="memitem:a4d06c33a22301806fe6e45302061066f" id="r_a4d06c33a22301806fe6e45302061066f"><td class="memItemLeft" align="right" valign="top"><a id="a4d06c33a22301806fe6e45302061066f" name="a4d06c33a22301806fe6e45302061066f"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>CdrStorage</b> (const CdrStorage &amp;)=delete</td></tr>
 <tr class="memitem:ac78cc9c152ce7bd8ccf12370e3a96526" id="r_ac78cc9c152ce7bd8ccf12370e3a96526"><td class="memItemLeft" align="right" valign="top"><a id="ac78cc9c152ce7bd8ccf12370e3a96526" name="ac78cc9c152ce7bd8ccf12370e3a96526"></a>
@@ -113,12 +131,6 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CdrStorage</b> ()
 &#160;</td><td class="memItemRight" valign="bottom"><b>CdrStorage</b> (CdrStorage &amp;&amp;)=delete</td></tr>
 <tr class="memitem:a8e35bdb833e982731c378307d5da8b34" id="r_a8e35bdb833e982731c378307d5da8b34"><td class="memItemLeft" align="right" valign="top"><a id="a8e35bdb833e982731c378307d5da8b34" name="a8e35bdb833e982731c378307d5da8b34"></a>
 <a class="el" href="#aa5219fab64ffa113cd1bdc2e21742f43">CdrStorage</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="#aa5219fab64ffa113cd1bdc2e21742f43">CdrStorage</a> &amp;&amp;)=delete</td></tr>
-<tr class="memitem:a0ec3a2e31114f9266d16dc7d078c9b99" id="r_a0ec3a2e31114f9266d16dc7d078c9b99"><td class="memItemLeft" align="right" valign="top"><a id="a0ec3a2e31114f9266d16dc7d078c9b99" name="a0ec3a2e31114f9266d16dc7d078c9b99"></a>
-virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>allocateStorage</b> ()</td></tr>
-<tr class="memdesc:a0ec3a2e31114f9266d16dc7d078c9b99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocation function. This will allocate all transient storage in this class. <br /></td></tr>
-<tr class="memitem:a2d3542b01e8a5fc2eea19619d1e5b649" id="r_a2d3542b01e8a5fc2eea19619d1e5b649"><td class="memItemLeft" align="right" valign="top"><a id="a2d3542b01e8a5fc2eea19619d1e5b649" name="a2d3542b01e8a5fc2eea19619d1e5b649"></a>
-virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocateStorage</b> ()</td></tr>
-<tr class="memdesc:a2d3542b01e8a5fc2eea19619d1e5b649"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocation function. This will delete all transient storage in this class. <br /></td></tr>
 <tr class="memitem:adc747b5e819f3f144b9b82ebdf026e62" id="r_adc747b5e819f3f144b9b82ebdf026e62"><td class="memItemLeft" align="right" valign="top">EBAMRCellData &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc747b5e819f3f144b9b82ebdf026e62">getScratch</a> () const</td></tr>
 <tr class="memdesc:adc747b5e819f3f144b9b82ebdf026e62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get scratch storage.  <br /></td></tr>
 <tr class="memitem:a7eddaa1131a431ebe4a117ce272f826d" id="r_a7eddaa1131a431ebe4a117ce272f826d"><td class="memItemLeft" align="right" valign="top">EBAMRCellData &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7eddaa1131a431ebe4a117ce272f826d">getScratch2</a> () const</td></tr>
@@ -146,55 +158,46 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocateSto
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:ab6d47e9c89ca0928ee83aab129487c2c" id="r_ab6d47e9c89ca0928ee83aab129487c2c"><td class="memItemLeft" align="right" valign="top"><a id="ab6d47e9c89ca0928ee83aab129487c2c" name="ab6d47e9c89ca0928ee83aab129487c2c"></a>
-RefCountedPtr&lt; <a class="el" href="classAmrMesh.html">AmrMesh</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_amr</b></td></tr>
-<tr class="memdesc:ab6d47e9c89ca0928ee83aab129487c2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference to <a class="el" href="classAmrMesh.html" title="Class for handling spatial operations.">AmrMesh</a>. <br /></td></tr>
-<tr class="memitem:a592a0c530a5709db875ae6ee777bb0d5" id="r_a592a0c530a5709db875ae6ee777bb0d5"><td class="memItemLeft" align="right" valign="top"><a id="a592a0c530a5709db875ae6ee777bb0d5" name="a592a0c530a5709db875ae6ee777bb0d5"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>m_realm</b></td></tr>
-<tr class="memdesc:a592a0c530a5709db875ae6ee777bb0d5"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classRealm.html" title="Class for holding multifluid Realms, which are the Realms that we actually use.">Realm</a> where data lives. <br /></td></tr>
-<tr class="memitem:a0a5a1009219894f1b16fcec208b3d279" id="r_a0a5a1009219894f1b16fcec208b3d279"><td class="memItemLeft" align="right" valign="top"><a id="a0a5a1009219894f1b16fcec208b3d279" name="a0a5a1009219894f1b16fcec208b3d279"></a>
-<a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_phase</b></td></tr>
-<tr class="memdesc:a0a5a1009219894f1b16fcec208b3d279"><td class="mdescLeft">&#160;</td><td class="mdescRight">Phase where data lives. <br /></td></tr>
-<tr class="memitem:aa8fa0bbe211554d2e6862c65ed6a2177" id="r_aa8fa0bbe211554d2e6862c65ed6a2177"><td class="memItemLeft" align="right" valign="top"><a id="aa8fa0bbe211554d2e6862c65ed6a2177" name="aa8fa0bbe211554d2e6862c65ed6a2177"></a>
-EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratch</b></td></tr>
-<tr class="memdesc:aa8fa0bbe211554d2e6862c65ed6a2177"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data. <br /></td></tr>
-<tr class="memitem:a9e3b64193449372385104e04b46dbe55" id="r_a9e3b64193449372385104e04b46dbe55"><td class="memItemLeft" align="right" valign="top"><a id="a9e3b64193449372385104e04b46dbe55" name="a9e3b64193449372385104e04b46dbe55"></a>
-EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratch2</b></td></tr>
-<tr class="memdesc:a9e3b64193449372385104e04b46dbe55"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data. <br /></td></tr>
-<tr class="memitem:ace6619cb0e01216f44ea013973a78bb2" id="r_ace6619cb0e01216f44ea013973a78bb2"><td class="memItemLeft" align="right" valign="top"><a id="ace6619cb0e01216f44ea013973a78bb2" name="ace6619cb0e01216f44ea013973a78bb2"></a>
-EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_cellExtr</b></td></tr>
-<tr class="memdesc:ace6619cb0e01216f44ea013973a78bb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data. Used for holding phi + 0.5*dt*S. <br /></td></tr>
-<tr class="memitem:a282ed3457a88576a9c31ef93d6d10814" id="r_a282ed3457a88576a9c31ef93d6d10814"><td class="memItemLeft" align="right" valign="top"><a id="a282ed3457a88576a9c31ef93d6d10814" name="a282ed3457a88576a9c31ef93d6d10814"></a>
-EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_gradient</b></td></tr>
-<tr class="memdesc:a282ed3457a88576a9c31ef93d6d10814"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data for holding the gradient. <br /></td></tr>
-<tr class="memitem:ae282a440c08ca0601636e622b92a57ed" id="r_ae282a440c08ca0601636e622b92a57ed"><td class="memItemLeft" align="right" valign="top"><a id="ae282a440c08ca0601636e622b92a57ed" name="ae282a440c08ca0601636e622b92a57ed"></a>
-EBAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV1</b></td></tr>
-<tr class="memdesc:ae282a440c08ca0601636e622b92a57ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
-<tr class="memitem:a48f1fa8f51de65a9521f6097891cfbdc" id="r_a48f1fa8f51de65a9521f6097891cfbdc"><td class="memItemLeft" align="right" valign="top"><a id="a48f1fa8f51de65a9521f6097891cfbdc" name="a48f1fa8f51de65a9521f6097891cfbdc"></a>
-EBAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV2</b></td></tr>
-<tr class="memdesc:a48f1fa8f51de65a9521f6097891cfbdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
-<tr class="memitem:aac6cc7c04e9e5ad8547e8e5b8b0a96d1" id="r_aac6cc7c04e9e5ad8547e8e5b8b0a96d1"><td class="memItemLeft" align="right" valign="top"><a id="aac6cc7c04e9e5ad8547e8e5b8b0a96d1" name="aac6cc7c04e9e5ad8547e8e5b8b0a96d1"></a>
-EBAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV3</b></td></tr>
-<tr class="memdesc:aac6cc7c04e9e5ad8547e8e5b8b0a96d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
-<tr class="memitem:a54d8bac6fd380fabde63b0d557d5e009" id="r_a54d8bac6fd380fabde63b0d557d5e009"><td class="memItemLeft" align="right" valign="top"><a id="a54d8bac6fd380fabde63b0d557d5e009" name="a54d8bac6fd380fabde63b0d557d5e009"></a>
-EBAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV4</b></td></tr>
-<tr class="memdesc:a54d8bac6fd380fabde63b0d557d5e009"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
-<tr class="memitem:ae53b520fae8ea51a0ca1f7e557af6d66" id="r_ae53b520fae8ea51a0ca1f7e557af6d66"><td class="memItemLeft" align="right" valign="top"><a id="ae53b520fae8ea51a0ca1f7e557af6d66" name="ae53b520fae8ea51a0ca1f7e557af6d66"></a>
-EBAMRIFData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF1</b></td></tr>
-<tr class="memdesc:ae53b520fae8ea51a0ca1f7e557af6d66"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
-<tr class="memitem:a2200920c22e31e10dd9697995e366ee7" id="r_a2200920c22e31e10dd9697995e366ee7"><td class="memItemLeft" align="right" valign="top"><a id="a2200920c22e31e10dd9697995e366ee7" name="a2200920c22e31e10dd9697995e366ee7"></a>
-EBAMRIFData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF2</b></td></tr>
-<tr class="memdesc:a2200920c22e31e10dd9697995e366ee7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
-<tr class="memitem:ac6ffb11ffd9a646f8954a1c49e218989" id="r_ac6ffb11ffd9a646f8954a1c49e218989"><td class="memItemLeft" align="right" valign="top"><a id="ac6ffb11ffd9a646f8954a1c49e218989" name="ac6ffb11ffd9a646f8954a1c49e218989"></a>
-EBAMRIFData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF3</b></td></tr>
-<tr class="memdesc:ac6ffb11ffd9a646f8954a1c49e218989"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
-<tr class="memitem:a38224f641a01edff425788d45b184eea" id="r_a38224f641a01edff425788d45b184eea"><td class="memItemLeft" align="right" valign="top"><a id="a38224f641a01edff425788d45b184eea" name="a38224f641a01edff425788d45b184eea"></a>
-EBAMRIFData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF4</b></td></tr>
-<tr class="memdesc:a38224f641a01edff425788d45b184eea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
+<tr class="memitem:a730c392f1ac606c63949990938c36bc4" id="r_a730c392f1ac606c63949990938c36bc4"><td class="memItemLeft" align="right" valign="top"><a id="a730c392f1ac606c63949990938c36bc4" name="a730c392f1ac606c63949990938c36bc4"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRCellData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratch</b></td></tr>
+<tr class="memdesc:a730c392f1ac606c63949990938c36bc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data. <br /></td></tr>
+<tr class="memitem:af3c4a1f18eb3ebb5abf50f002f6f7b27" id="r_af3c4a1f18eb3ebb5abf50f002f6f7b27"><td class="memItemLeft" align="right" valign="top"><a id="af3c4a1f18eb3ebb5abf50f002f6f7b27" name="af3c4a1f18eb3ebb5abf50f002f6f7b27"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRCellData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratch2</b></td></tr>
+<tr class="memdesc:af3c4a1f18eb3ebb5abf50f002f6f7b27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data. <br /></td></tr>
+<tr class="memitem:a3f62b90ac74c1c0228d6f7bfadd15f0f" id="r_a3f62b90ac74c1c0228d6f7bfadd15f0f"><td class="memItemLeft" align="right" valign="top"><a id="a3f62b90ac74c1c0228d6f7bfadd15f0f" name="a3f62b90ac74c1c0228d6f7bfadd15f0f"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRCellData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_cellExtr</b></td></tr>
+<tr class="memdesc:a3f62b90ac74c1c0228d6f7bfadd15f0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data. Used for holding phi + 0.5*dt*S. <br /></td></tr>
+<tr class="memitem:af82fd4cadf5d6588e14ff65a40f01859" id="r_af82fd4cadf5d6588e14ff65a40f01859"><td class="memItemLeft" align="right" valign="top"><a id="af82fd4cadf5d6588e14ff65a40f01859" name="af82fd4cadf5d6588e14ff65a40f01859"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRCellData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_gradient</b></td></tr>
+<tr class="memdesc:af82fd4cadf5d6588e14ff65a40f01859"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered scratch data for holding the gradient. <br /></td></tr>
+<tr class="memitem:ab45b7f4a0ca7b989132507a4a83efdbb" id="r_ab45b7f4a0ca7b989132507a4a83efdbb"><td class="memItemLeft" align="right" valign="top"><a id="ab45b7f4a0ca7b989132507a4a83efdbb" name="ab45b7f4a0ca7b989132507a4a83efdbb"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIVData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV1</b></td></tr>
+<tr class="memdesc:ab45b7f4a0ca7b989132507a4a83efdbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
+<tr class="memitem:a72673806bbbed7e2ad988dcf39e4b417" id="r_a72673806bbbed7e2ad988dcf39e4b417"><td class="memItemLeft" align="right" valign="top"><a id="a72673806bbbed7e2ad988dcf39e4b417" name="a72673806bbbed7e2ad988dcf39e4b417"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIVData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV2</b></td></tr>
+<tr class="memdesc:a72673806bbbed7e2ad988dcf39e4b417"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
+<tr class="memitem:a9789d6bd441fff452cee79c33d484514" id="r_a9789d6bd441fff452cee79c33d484514"><td class="memItemLeft" align="right" valign="top"><a id="a9789d6bd441fff452cee79c33d484514" name="a9789d6bd441fff452cee79c33d484514"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIVData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV3</b></td></tr>
+<tr class="memdesc:a9789d6bd441fff452cee79c33d484514"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
+<tr class="memitem:a8421a38fa865c574588213504a4c8e6e" id="r_a8421a38fa865c574588213504a4c8e6e"><td class="memItemLeft" align="right" valign="top"><a id="a8421a38fa865c574588213504a4c8e6e" name="a8421a38fa865c574588213504a4c8e6e"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIVData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIV4</b></td></tr>
+<tr class="memdesc:a8421a38fa865c574588213504a4c8e6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered scratch data. <br /></td></tr>
+<tr class="memitem:aabc3dedf91bfd3663e4afd428b5806c2" id="r_aabc3dedf91bfd3663e4afd428b5806c2"><td class="memItemLeft" align="right" valign="top"><a id="aabc3dedf91bfd3663e4afd428b5806c2" name="aabc3dedf91bfd3663e4afd428b5806c2"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIFData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF1</b></td></tr>
+<tr class="memdesc:aabc3dedf91bfd3663e4afd428b5806c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
+<tr class="memitem:ae33961b41c638c8d683266f5461f17f2" id="r_ae33961b41c638c8d683266f5461f17f2"><td class="memItemLeft" align="right" valign="top"><a id="ae33961b41c638c8d683266f5461f17f2" name="ae33961b41c638c8d683266f5461f17f2"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIFData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF2</b></td></tr>
+<tr class="memdesc:ae33961b41c638c8d683266f5461f17f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
+<tr class="memitem:a964657b97857e4af371a03ab39c4c591" id="r_a964657b97857e4af371a03ab39c4c591"><td class="memItemLeft" align="right" valign="top"><a id="a964657b97857e4af371a03ab39c4c591" name="a964657b97857e4af371a03ab39c4c591"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIFData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF3</b></td></tr>
+<tr class="memdesc:a964657b97857e4af371a03ab39c4c591"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
+<tr class="memitem:aee42619deb27db72206b02ff2a9fb3bf" id="r_aee42619deb27db72206b02ff2a9fb3bf"><td class="memItemLeft" align="right" valign="top"><a id="aee42619deb27db72206b02ff2a9fb3bf" name="aee42619deb27db72206b02ff2a9fb3bf"></a>
+<a class="el" href="classScratch.html">Scratch</a>&lt; EBAMRIFData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF4</b></td></tr>
+<tr class="memdesc:aee42619deb27db72206b02ff2a9fb3bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domain-centered scratch data. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Utility class for memory handling in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a>. </p>
-<p>This class exists because we often need some extra storage when advancing the equations. </p>
+<div class="textblock"><p>Per-step storage for one CDR species in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html" title="CdrPlasmaStepper subclass that advances plasma equations using a split-step Godunov method.">CdrPlasmaGodunovStepper</a>. </p>
+<p>The constructor fetches the temporaries from the scratch pool of <a class="el" href="classAmrMesh.html" title="Class for handling spatial operations.">AmrMesh</a> and the destructor returns them. Objects of this class are created by <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html#aa125c2dbd1839988b5c35dc0a286517c" title="Implementation of the advance method.">CdrPlasmaGodunovStepper::advance</a> and do not outlive it, so they never hold temporaries across a regrid. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a384add48db408d2f6001467efb74319e" name="a384add48db408d2f6001467efb74319e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a384add48db408d2f6001467efb74319e">&#9670;&#160;</a></span>CdrStorage()</h2>
@@ -220,7 +223,7 @@ EBAMRIFData&#160;</td><td class="memItemRight" valign="bottom"><b>m_scratchIF4</
       </table>
 </div><div class="memdoc">
 
-<p>Full constructor. After this, user may call allocateStorage and deallocateStorage. </p>
+<p>Full constructor. Fetches the temporaries from the scratch pool. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_amr</td><td>Reference to <a class="el" href="classAmrMesh.html" title="Class for handling spatial operations.">AmrMesh</a> </td></tr>

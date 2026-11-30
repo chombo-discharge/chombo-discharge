@@ -18,7 +18,7 @@ var searchData=
   ['kdsplitcountmedian_15',['kdSplitCountMedian',['../namespaceParticleManagement_1_1detail.html#a4ea83a810a38dc7624d5f8ab3083ac9f',1,'ParticleManagement::detail']]],
   ['kdsplitdisplace_16',['kdSplitDisplace',['../namespaceParticleManagement_1_1detail.html#a3d0f037c5acbf2a5b3152fb5f4ca3fc4',1,'ParticleManagement::detail']]],
   ['kdsplitplacementfromstring_17',['kdSplitPlacementFromString',['../namespaceParticleManagement.html#a188d69618eb074abddffea01f20e08f7',1,'ParticleManagement']]],
-  ['kdsplitweightmedian_18',['kdSplitWeightMedian',['../namespaceParticleManagement_1_1detail.html#acea4e448665505456601713579eeaf5a',1,'ParticleManagement::detail']]],
+  ['kdsplitweightmedian_18',['kdSplitWeightMedian',['../namespaceParticleManagement_1_1detail.html#a57cf1c1cb59b7d4ade3cd4198f682b7f',1,'ParticleManagement::detail']]],
   ['kdweightmediancellwidths_19',['kdWeightMedianCellWidths',['../classItoSolver.html#a8c086e2719ac84ecf6c28adbd9c7c026',1,'ItoSolver']]],
   ['keepgoing_20',['keepGoing',['../classTimeStepper.html#a56fb3c2953b664594ecf0f303c7645d3',1,'TimeStepper']]],
   ['keeporrestore_21',['keepOrRestore',['../classEllipticSolverChain_1_1KrylovSolver.html#a213fcd66624bf4b8274667d300a14c7d',1,'EllipticSolverChain::KrylovSolver']]],

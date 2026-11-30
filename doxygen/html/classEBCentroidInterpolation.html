@@ -169,7 +169,7 @@ LayoutData&lt; VoFIterator &gt;&#160;</td><td class="memItemRight" valign="botto
 <tr class="memdesc:ab18c351c57eb6f7dd3633b2fbcd22747"><td class="mdescLeft">&#160;</td><td class="mdescRight">VoF iterator for iterating through the cut-cells. <br /></td></tr>
 <tr class="memitem:afcf5779ab61d049a9803d46041be50f5" id="r_afcf5779ab61d049a9803d46041be50f5"><td class="memItemLeft" align="right" valign="top"><a id="afcf5779ab61d049a9803d46041be50f5" name="afcf5779ab61d049a9803d46041be50f5"></a>
 LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_interpStencils</b></td></tr>
-<tr class="memdesc:afcf5779ab61d049a9803d46041be50f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stencils. This is only populated when the interpolation is expressible as a stencil. <br /></td></tr>
+<tr class="memdesc:afcf5779ab61d049a9803d46041be50f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stencils. For stencil-based interpolations, one stencil per cut cell. For the slope-limited interpolations, components 2*dir and 2*dir + 1 hold the cell's neighbor across the low and high face in direction dir (empty if there is none). <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Class for interpolating cell-centered data to the EB centroid. </p>

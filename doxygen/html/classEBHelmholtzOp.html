@@ -307,6 +307,8 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a84239be63e5c2ebbaac7d2f4fbc3570c" id="r_a84239be63e5c2ebbaac7d2f4fbc3570c"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBCellFAB &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84239be63e5c2ebbaac7d2f4fbc3570c">getZeroedScratch</a> (const LevelData&lt; EBCellFAB &gt; &amp;a_like)</td></tr>
+<tr class="memdesc:a84239be63e5c2ebbaac7d2f4fbc3570c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a zeroed scratch buffer laid out like a_like.  <br /></td></tr>
 <tr class="memitem:a3717f7d10bc215ac63ceea26d537dbf6" id="r_a3717f7d10bc215ac63ceea26d537dbf6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3717f7d10bc215ac63ceea26d537dbf6">relaxPointJacobi</a> (LevelData&lt; EBCellFAB &gt; &amp;a_correction, const LevelData&lt; EBCellFAB &gt; &amp;a_residual, const int a_iterations)</td></tr>
 <tr class="memdesc:a3717f7d10bc215ac63ceea26d537dbf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Jacobi relaxation.  <br /></td></tr>
 <tr class="memitem:a5eac3d95af403d716f7646c9ff2bf700" id="r_a5eac3d95af403d716f7646c9ff2bf700"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5eac3d95af403d716f7646c9ff2bf700">relaxGSRedBlack</a> (LevelData&lt; EBCellFAB &gt; &amp;a_correction, const LevelData&lt; EBCellFAB &gt; &amp;a_residual, const int a_iterations)</td></tr>
@@ -331,6 +333,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>makeAggStencil</b> ()
 <tr class="memitem:af1e883965165f53ff42eb0312c835788" id="r_af1e883965165f53ff42eb0312c835788"><td class="memItemLeft" align="right" valign="top"><a id="af1e883965165f53ff42eb0312c835788" name="af1e883965165f53ff42eb0312c835788"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>defineStencils</b> ()</td></tr>
 <tr class="memdesc:af1e883965165f53ff42eb0312c835788"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define stencils. <br /></td></tr>
+<tr class="memitem:a900d738afaec01a6e0831f3822177527" id="r_a900d738afaec01a6e0831f3822177527"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a900d738afaec01a6e0831f3822177527">defineCutFaceStencils</a> ()</td></tr>
+<tr class="memdesc:a900d738afaec01a6e0831f3822177527"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the geometric part of the flux stencils on the faces of the cut cells.  <br /></td></tr>
 <tr class="memitem:a63b4bfad4d0f236ad1ae4b71b1936ee0" id="r_a63b4bfad4d0f236ad1ae4b71b1936ee0"><td class="memItemLeft" align="right" valign="top">VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63b4bfad4d0f236ad1ae4b71b1936ee0">getFaceCenterFluxStencil</a> (const FaceIndex &amp;a_face, const DataIndex &amp;a_dit) const</td></tr>
 <tr class="memdesc:a63b4bfad4d0f236ad1ae4b71b1936ee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the face-centered flux stencil.  <br /></td></tr>
 <tr class="memitem:a00b0d77f18b42122614b17bcb832a8df" id="r_a00b0d77f18b42122614b17bcb832a8df"><td class="memItemLeft" align="right" valign="top">VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00b0d77f18b42122614b17bcb832a8df">getFaceCentroidFluxStencil</a> (const FaceIndex &amp;a_face, const DataIndex &amp;a_dit) const</td></tr>
@@ -402,6 +406,10 @@ IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostPhi</b></td
 <tr class="memitem:a75c4b3fd0ac8a5a456f869eaa8fc21fb" id="r_a75c4b3fd0ac8a5a456f869eaa8fc21fb"><td class="memItemLeft" align="right" valign="top"><a id="a75c4b3fd0ac8a5a456f869eaa8fc21fb" name="a75c4b3fd0ac8a5a456f869eaa8fc21fb"></a>
 IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostRhs</b></td></tr>
 <tr class="memdesc:a75c4b3fd0ac8a5a456f869eaa8fc21fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ghost cells for rhs (note, the operator rhs). <br /></td></tr>
+<tr class="memitem:a83ec1354bdaa88c331377d2fc588614f" id="r_a83ec1354bdaa88c331377d2fc588614f"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83ec1354bdaa88c331377d2fc588614f">m_scratchPhi</a></td></tr>
+<tr class="memdesc:a83ec1354bdaa88c331377d2fc588614f"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of phi, for the temporaries of the relaxation and residual functions.  <br /></td></tr>
+<tr class="memitem:a4c8285f582f96cb4eb005fd519521bb6" id="r_a4c8285f582f96cb4eb005fd519521bb6"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c8285f582f96cb4eb005fd519521bb6">m_scratchRhs</a></td></tr>
+<tr class="memdesc:a4c8285f582f96cb4eb005fd519521bb6"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of the right-hand side, for the temporaries of the relaxation and residual functions.  <br /></td></tr>
 <tr class="memitem:aaa4920c1fa6293e7848864defc4a2aaf" id="r_aaa4920c1fa6293e7848864defc4a2aaf"><td class="memItemLeft" align="right" valign="top"><a id="aaa4920c1fa6293e7848864defc4a2aaf" name="aaa4920c1fa6293e7848864defc4a2aaf"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_alpha</b></td></tr>
 <tr class="memdesc:aaa4920c1fa6293e7848864defc4a2aaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alpha-coefficient. <br /></td></tr>
@@ -498,9 +506,10 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 <tr class="memitem:ab8fbde9adb894d1c3912530898448de2" id="r_ab8fbde9adb894d1c3912530898448de2"><td class="memItemLeft" align="right" valign="top"><a id="ab8fbde9adb894d1c3912530898448de2" name="ab8fbde9adb894d1c3912530898448de2"></a>
 LayoutData&lt; BaseIFFAB&lt; Real &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_interpolant</b> [SpaceDim]</td></tr>
 <tr class="memdesc:ab8fbde9adb894d1c3912530898448de2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolant for when we want centroid fluxes. <br /></td></tr>
-<tr class="memitem:a8a63e6352919d6d010b4d927590f20ec" id="r_a8a63e6352919d6d010b4d927590f20ec"><td class="memItemLeft" align="right" valign="top"><a id="a8a63e6352919d6d010b4d927590f20ec" name="a8a63e6352919d6d010b4d927590f20ec"></a>
-LayoutData&lt; BaseIFFAB&lt; FaceStencil &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_interpStencil</b> [SpaceDim]</td></tr>
-<tr class="memdesc:a8a63e6352919d6d010b4d927590f20ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face centroid interpolation stencil. <br /></td></tr>
+<tr class="memitem:a8a63e6352919d6d010b4d927590f20ec" id="r_a8a63e6352919d6d010b4d927590f20ec"><td class="memItemLeft" align="right" valign="top">LayoutData&lt; BaseIFFAB&lt; FaceStencil &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a63e6352919d6d010b4d927590f20ec">m_interpStencil</a> [SpaceDim]</td></tr>
+<tr class="memdesc:a8a63e6352919d6d010b4d927590f20ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face centroid interpolation stencil, for cell-centered data.  <br /></td></tr>
+<tr class="memitem:a1a3814444a589cbc85e127a2214fa2a7" id="r_a1a3814444a589cbc85e127a2214fa2a7"><td class="memItemLeft" align="right" valign="top">LayoutData&lt; BaseIFFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a3814444a589cbc85e127a2214fa2a7">m_centroidGradStencil</a> [SpaceDim]</td></tr>
+<tr class="memdesc:a1a3814444a589cbc85e127a2214fa2a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face centroid gradient stencil, for centroid data.  <br /></td></tr>
 <tr class="memitem:a7891db3b6888082217981499168e3a18" id="r_a7891db3b6888082217981499168e3a18"><td class="memItemLeft" align="right" valign="top"><a id="a7891db3b6888082217981499168e3a18" name="a7891db3b6888082217981499168e3a18"></a>
 LayoutData&lt; BaseIFFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_centroidFluxStencil</b> [SpaceDim]</td></tr>
 <tr class="memdesc:a7891db3b6888082217981499168e3a18"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face centroid flux stencil. Defined on all faces connecting one or more irregular vofs. <br /></td></tr>
@@ -2655,6 +2664,34 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
+<a id="a900d738afaec01a6e0831f3822177527" name="a900d738afaec01a6e0831f3822177527"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a900d738afaec01a6e0831f3822177527">&#9670;&#160;</a></span>defineCutFaceStencils()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EBHelmholtzOp::defineCutFaceStencils </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the geometric part of the flux stencils on the faces of the cut cells. </p>
+<p>Fills m_interpStencil (cell-centered data) or m_centroidGradStencil (centroid data). These do not depend on the coefficients, so this is done once, and getFaceCentroidFluxStencil multiplies in the B-coefficients. </p>
+
+</div>
+</div>
 <a id="aae6eb477b836a263b0fab3401057a825" name="aae6eb477b836a263b0fab3401057a825"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aae6eb477b836a263b0fab3401057a825">&#9670;&#160;</a></span>diagonalScale()</h2>
 
@@ -3301,8 +3338,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns a stencil for the face-centroid flux for the given face </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The current version just interpolates the centered fluxes. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns a stencil for the face-centroid flux for the given face</dd></dl>
+<p>On faces of cut cells, this uses the geometric stencils from defineCutFaceStencils. </p>
 
 </div>
 </div>
@@ -3491,6 +3528,40 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 <p>Return all-cut VoFIterators (one per patch). Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a>. </p>
 <dl class="section return"><dt>Returns</dt><dd>All-cut VoF iterators over irregular cells on this level. </dd></dl>
+
+</div>
+</div>
+<a id="a84239be63e5c2ebbaac7d2f4fbc3570c" name="a84239be63e5c2ebbaac7d2f4fbc3570c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84239be63e5c2ebbaac7d2f4fbc3570c">&#9670;&#160;</a></span>getZeroedScratch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt; EBCellFAB &gt; &amp; EBHelmholtzOp::getZeroedScratch </td>
+          <td>(</td>
+          <td class="paramtype">const LevelData&lt; EBCellFAB &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_like</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get a zeroed scratch buffer laid out like a_like. </p>
+<p>Returns m_scratchPhi if a_like has the ghost cells of phi and m_scratchRhs otherwise, (re)defined with create if its ghost cells or number of components differ from a_like. The buffer is set to zero on every call. The relaxation and residual functions use it instead of allocating a temporary on every call; the caller must not hold the buffer across a call to another function that uses it. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_like</td><td>Data whose layout the buffer takes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Zeroed scratch data with the layout of a_like. </dd></dl>
 
 </div>
 </div>
@@ -4670,6 +4741,31 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
+<a id="a1a3814444a589cbc85e127a2214fa2a7" name="a1a3814444a589cbc85e127a2214fa2a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a3814444a589cbc85e127a2214fa2a7">&#9670;&#160;</a></span>m_centroidGradStencil</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LayoutData&lt;BaseIFFAB&lt;VoFStencil&gt; &gt; EBHelmholtzOp::m_centroidGradStencil[SpaceDim]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Face centroid gradient stencil, for centroid data. </p>
+<p>Set by defineCutFaceStencils on the faces of the cut cells in each grid box and its first layer of ghost cells: the least squares gradient at the face centroid, projected onto the face normal. Empty if no stencil could be found. Geometric, so it is computed once; the flux stencil is this stencil times the B-coefficient on the face. </p>
+
+</div>
+</div>
 <a id="a4325bc6a771d5daab2d4409e36c91987" name="a4325bc6a771d5daab2d4409e36c91987"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4325bc6a771d5daab2d4409e36c91987">&#9670;&#160;</a></span>m_chebyEigRatio</h2>
 
@@ -4820,6 +4916,31 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
+<a id="a8a63e6352919d6d010b4d927590f20ec" name="a8a63e6352919d6d010b4d927590f20ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a63e6352919d6d010b4d927590f20ec">&#9670;&#160;</a></span>m_interpStencil</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LayoutData&lt;BaseIFFAB&lt;FaceStencil&gt; &gt; EBHelmholtzOp::m_interpStencil[SpaceDim]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Face centroid interpolation stencil, for cell-centered data. </p>
+<p>Set by defineCutFaceStencils on the faces of the cut cells in each grid box and its first layer of ghost cells: the faces and weights that interpolate face-centered fluxes to the face centroid. Geometric, so it is computed once. </p>
+
+</div>
+</div>
 <a id="a19dcd06b3d6626ea49878eaec6e404d3" name="a19dcd06b3d6626ea49878eaec6e404d3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a19dcd06b3d6626ea49878eaec6e404d3">&#9670;&#160;</a></span>m_relaxStencils</h2>
 
@@ -4842,6 +4963,56 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 <p>Operator stencils in irregular cells (and ones that border irregular cells if using a centroid discretization). </p>
 <p>This stencil is =&gt; sum(fluxes)/dx, not including boundary faces or EB faces. I.e. this is the same as kappa*div(F) with the exclusion of faces where we have boundary conditions. </p>
+
+</div>
+</div>
+<a id="a83ec1354bdaa88c331377d2fc588614f" name="a83ec1354bdaa88c331377d2fc588614f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83ec1354bdaa88c331377d2fc588614f">&#9670;&#160;</a></span>m_scratchPhi</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;EBCellFAB&gt; EBHelmholtzOp::m_scratchPhi</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of phi, for the temporaries of the relaxation and residual functions. </p>
+<p>Defined on first use by getZeroedScratch. </p>
+
+</div>
+</div>
+<a id="a4c8285f582f96cb4eb005fd519521bb6" name="a4c8285f582f96cb4eb005fd519521bb6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c8285f582f96cb4eb005fd519521bb6">&#9670;&#160;</a></span>m_scratchRhs</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;EBCellFAB&gt; EBHelmholtzOp::m_scratchRhs</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of the right-hand side, for the temporaries of the relaxation and residual functions. </p>
+<p>Defined on first use by getZeroedScratch. </p>
 
 </div>
 </div>

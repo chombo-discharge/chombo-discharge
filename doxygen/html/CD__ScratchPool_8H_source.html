@@ -231,55 +231,56 @@ $(function() {
 <div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  std::tuple&lt;std::vector&lt;Entry&lt;EBAMRCellData&gt;&gt;,</div>
 <div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>             std::vector&lt;Entry&lt;EBAMRFluxData&gt;&gt;,</div>
 <div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>             std::vector&lt;Entry&lt;EBAMRIVData&gt;&gt;,</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>             std::vector&lt;Entry&lt;EBAMRFAB&gt;&gt;,</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>             std::vector&lt;Entry&lt;MFAMRCellData&gt;&gt;,</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>             std::vector&lt;Entry&lt;MFAMRFluxData&gt;&gt;,</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>             std::vector&lt;Entry&lt;MFAMRIVData&gt;&gt;,</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>             std::vector&lt;Entry&lt;LevelData&lt;EBCellFAB&gt;&gt;&gt;&gt;</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    m_entries;</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span></div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>  std::vector&lt;Entry&lt;T&gt;&gt;&amp;</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>  entries() noexcept;</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span></div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>  template &lt;typename T&gt;</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>  const std::vector&lt;Entry&lt;T&gt;&gt;&amp;</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  entries() const noexcept;</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span></div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>  template &lt;typename T&gt;</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>  T&amp;</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  get(const <span class="keywordtype">int</span> a_entry) noexcept;</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span></div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>  template &lt;typename T&gt;</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>  <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>  giveBack(const <span class="keywordtype">int</span> a_entry) noexcept;</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span></div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>  static <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>  assertSerial(const <span class="keywordtype">char</span>* a_caller) noexcept;</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span></div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>  template &lt;typename T&gt;</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>  static const <span class="keywordtype">char</span>*</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  typeName() noexcept;</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span></div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  template &lt;typename T&gt;</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  reportType(const std::vector&lt;Entry&lt;T&gt;&gt;&amp; a_list, std::ostream&amp; a_os, const std::<span class="keywordtype">string</span>&amp; a_prefix) const noexcept;</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span></div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  template &lt;typename T, typename Visit&gt;</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  static <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  forEachLevel(const T&amp; a_data, const Visit&amp; a_visit) noexcept;</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span></div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  template &lt;typename T&gt;</div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  static <span class="keywordtype">int</span></div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  numLevels(const T&amp; a_data) noexcept;</div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>};</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>             std::vector&lt;Entry&lt;EBAMRIFData&gt;&gt;,</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>             std::vector&lt;Entry&lt;EBAMRFAB&gt;&gt;,</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>             std::vector&lt;Entry&lt;MFAMRCellData&gt;&gt;,</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>             std::vector&lt;Entry&lt;MFAMRFluxData&gt;&gt;,</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>             std::vector&lt;Entry&lt;MFAMRIVData&gt;&gt;,</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>             std::vector&lt;Entry&lt;LevelData&lt;EBCellFAB&gt;&gt;&gt;&gt;</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    m_entries;</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span></div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>  std::vector&lt;Entry&lt;T&gt;&gt;&amp;</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  entries() noexcept;</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span></div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>  template &lt;typename T&gt;</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  const std::vector&lt;Entry&lt;T&gt;&gt;&amp;</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>  entries() const noexcept;</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span></div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>  template &lt;typename T&gt;</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  T&amp;</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>  get(const <span class="keywordtype">int</span> a_entry) noexcept;</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span></div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>  template &lt;typename T&gt;</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>  <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  giveBack(const <span class="keywordtype">int</span> a_entry) noexcept;</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span></div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>  static <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  assertSerial(const <span class="keywordtype">char</span>* a_caller) noexcept;</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span></div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>  template &lt;typename T&gt;</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  static const <span class="keywordtype">char</span>*</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>  typeName() noexcept;</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span></div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  template &lt;typename T&gt;</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  reportType(const std::vector&lt;Entry&lt;T&gt;&gt;&amp; a_list, std::ostream&amp; a_os, const std::<span class="keywordtype">string</span>&amp; a_prefix) const noexcept;</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span></div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  template &lt;typename T, typename Visit&gt;</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  static <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  forEachLevel(const T&amp; a_data, const Visit&amp; a_visit) noexcept;</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span></div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  template &lt;typename T&gt;</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  static <span class="keywordtype">int</span></div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  numLevels(const T&amp; a_data) noexcept;</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>};</div>
 </div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span> </div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span> </div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span><span class="preprocessor">#include &lt;<a class="code" href="CD__ScratchPoolImplem_8H.html">CD_ScratchPoolImplem.H</a>&gt;</span></div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span> </div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span> </div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span> </div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span><span class="preprocessor">#include &lt;<a class="code" href="CD__ScratchPoolImplem_8H.html">CD_ScratchPoolImplem.H</a>&gt;</span></div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span> </div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aCD__EBAMRData_8H_html"><div class="ttname"><a href="CD__EBAMRData_8H.html">CD_EBAMRData.H</a></div><div class="ttdoc">Class for holding data across EBAMR hierarchies.</div></div>
 <div class="ttc" id="aCD__MultiFluidIndexSpace_8H_html"><div class="ttname"><a href="CD__MultiFluidIndexSpace_8H.html">CD_MultiFluidIndexSpace.H</a></div><div class="ttdoc">Multi-fluid index space.</div></div>
 <div class="ttc" id="aCD__ScratchPoolImplem_8H_html"><div class="ttname"><a href="CD__ScratchPoolImplem_8H.html">CD_ScratchPoolImplem.H</a></div><div class="ttdoc">Implementation of CD_ScratchPool.H.</div></div>

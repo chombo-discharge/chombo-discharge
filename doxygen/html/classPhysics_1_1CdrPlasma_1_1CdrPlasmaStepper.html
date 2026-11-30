@@ -286,7 +286,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocateSol
 <tr class="memitem:abea40efede1ec0aba0ce88e04a951def" id="r_abea40efede1ec0aba0ce88e04a951def"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abea40efede1ec0aba0ce88e04a951def">extrapolateToDomainFaces</a> (EBAMRIFData &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const EBAMRCellData &amp;a_cellData)</td></tr>
 <tr class="memdesc:abea40efede1ec0aba0ce88e04a951def"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered data to domain faces. This is the AMR version.  <br /></td></tr>
 <tr class="memitem:a987b0bf30ab26cd3e206d6445d378c7d" id="r_a987b0bf30ab26cd3e206d6445d378c7d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a987b0bf30ab26cd3e206d6445d378c7d">extrapolateToDomainFaces</a> (LevelData&lt; <a class="el" href="classDomainFluxIFFAB.html">DomainFluxIFFAB</a> &gt; &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const int a_lvl)</td></tr>
-<tr class="memdesc:a987b0bf30ab26cd3e206d6445d378c7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered data to domain faces. This is the AMR version.  <br /></td></tr>
+<tr class="memdesc:a987b0bf30ab26cd3e206d6445d378c7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered data to domain faces. This is the level version.  <br /></td></tr>
 <tr class="memitem:acfd982bc52d756e3628c29e7d3fbca73" id="r_acfd982bc52d756e3628c29e7d3fbca73"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfd982bc52d756e3628c29e7d3fbca73">extrapolateVectorToDomainFaces</a> (Vector&lt; EBAMRIFData * &gt; &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const Vector&lt; EBAMRCellData * &gt; &amp;a_cellData)</td></tr>
 <tr class="memdesc:acfd982bc52d756e3628c29e7d3fbca73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate vector data to domain faces. This is the AMR version that does all species.  <br /></td></tr>
 <tr class="memitem:af24489246392672cfa56f7e7e7974f7d" id="r_af24489246392672cfa56f7e7e7974f7d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af24489246392672cfa56f7e7e7974f7d">extrapolateVectorToDomainFaces</a> (EBAMRIFData &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const EBAMRCellData &amp;a_cellData)</td></tr>
@@ -302,8 +302,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>initialSigma<
 <tr class="memdesc:a13dc192ada81f1213e779f791e13bd67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project a flux onto the EB normal. This is the AMR version.  <br /></td></tr>
 <tr class="memitem:a04e97b169d367501ccce8691fe1c81c1" id="r_a04e97b169d367501ccce8691fe1c81c1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04e97b169d367501ccce8691fe1c81c1">projectFlux</a> (LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_projectedFlux, const LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_flux, const int a_lvl)</td></tr>
 <tr class="memdesc:a04e97b169d367501ccce8691fe1c81c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project a flux onto the EB normal. This is the level version.  <br /></td></tr>
-<tr class="memitem:ab3f5c6688c08805fab13e021c6619b34" id="r_ab3f5c6688c08805fab13e021c6619b34"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3f5c6688c08805fab13e021c6619b34">projectDomain</a> (EBAMRIFData &amp;a_projectedFlux, const EBAMRIFData &amp;a_flux)</td></tr>
-<tr class="memdesc:ab3f5c6688c08805fab13e021c6619b34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project flux onto domain edges/faces.  <br /></td></tr>
+<tr class="memitem:a54c11c1472aba6800bdc1c4ec10596cd" id="r_a54c11c1472aba6800bdc1c4ec10596cd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54c11c1472aba6800bdc1c4ec10596cd">projectDomain</a> (EBAMRIFData &amp;a_projectedFlux, const EBAMRIFData &amp;a_flux, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase)</td></tr>
+<tr class="memdesc:a54c11c1472aba6800bdc1c4ec10596cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project flux onto domain edges/faces.  <br /></td></tr>
 <tr class="memitem:a31063867a3de862c70f78a7ac8708893" id="r_a31063867a3de862c70f78a7ac8708893"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31063867a3de862c70f78a7ac8708893">regridInternals</a> (const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)=0</td></tr>
 <tr class="memdesc:a31063867a3de862c70f78a7ac8708893"><td class="mdescLeft">&#160;</td><td class="mdescRight">Regrid internal storage. This MUST be overwritten by implementations.  <br /></td></tr>
 <tr class="memitem:ae068ef9e6a02c95d49af2ba8a0b526d8" id="r_ae068ef9e6a02c95d49af2ba8a0b526d8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae068ef9e6a02c95d49af2ba8a0b526d8">regridSolvers</a> (const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)</td></tr>
@@ -478,6 +478,10 @@ RefCountedPtr&lt; <a class="el" href="classSurfaceODESolver.html">SurfaceODESolv
 <tr class="memitem:a7a7387a86c7bfbc42255bb8ac57a5feb" id="r_a7a7387a86c7bfbc42255bb8ac57a5feb"><td class="memItemLeft" align="right" valign="top"><a id="a7a7387a86c7bfbc42255bb8ac57a5feb" name="a7a7387a86c7bfbc42255bb8ac57a5feb"></a>
 EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_currentDensity</b></td></tr>
 <tr class="memdesc:a7a7387a86c7bfbc42255bb8ac57a5feb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Storage for the current. <br /></td></tr>
+<tr class="memitem:a870968543049001f45edbca1f222171c" id="r_a870968543049001f45edbca1f222171c"><td class="memItemLeft" align="right" valign="top">MFAMRFluxData&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a870968543049001f45edbca1f222171c">m_semiImplicitPermittivityFace</a></td></tr>
+<tr class="memdesc:a870968543049001f45edbca1f222171c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation.  <br /></td></tr>
+<tr class="memitem:a75e83133600cf3de12ae232643034568" id="r_a75e83133600cf3de12ae232643034568"><td class="memItemLeft" align="right" valign="top">MFAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75e83133600cf3de12ae232643034568">m_semiImplicitPermittivityEB</a></td></tr>
+<tr class="memdesc:a75e83133600cf3de12ae232643034568"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation.  <br /></td></tr>
 <tr class="memitem:a71601ac7fee7d410562b7a046a66399e" id="r_a71601ac7fee7d410562b7a046a66399e"><td class="memItemLeft" align="right" valign="top"><a id="a71601ac7fee7d410562b7a046a66399e" name="a71601ac7fee7d410562b7a046a66399e"></a>
 EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_physicsPlotVars</b></td></tr>
 <tr class="memdesc:a71601ac7fee7d410562b7a046a66399e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Storage for physics-observables. <br /></td></tr>
@@ -1556,8 +1560,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_cdrDcoCell</td><td>CDR diffusion coefficients on cell centers. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>Cell-centered CDR densities </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_electricFieldCell</td><td>Cell-centered electric field </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>CDR densities, holding the cell centroid values in the irregular cells </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_electricFieldCell</td><td>Electric field, holding the cell centroid values in the irregular cells </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level </td></tr>
@@ -2130,8 +2134,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <p>This is patch version for irregular grid cells. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_cdrVelocities</td><td>Cell-centered CDR drift velocities. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>Cell-centered CDR densities. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_electricField</td><td>The cell-centered electric field. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>CDR densities, holding the cell centroid values in the irregular cells. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_electricField</td><td>Electric field, holding the cell centroid values in the irregular cells. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level. </td></tr>
@@ -3241,8 +3245,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 </table>
 </div><div class="memdoc">
 
-<p>Extrapolate cell-centered data to domain faces. This is the AMR version. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Extrapolate cell-centered data to domain faces. This is the level version. </p>
+<p>Only the domain faces of the valid boxes are written. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_domainData</td><td>Domain-centered data </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_phase</td><td>Phase </td></tr>
@@ -4070,8 +4074,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="ab3f5c6688c08805fab13e021c6619b34" name="ab3f5c6688c08805fab13e021c6619b34"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab3f5c6688c08805fab13e021c6619b34">&#9670;&#160;</a></span>projectDomain()</h2>
+<a id="a54c11c1472aba6800bdc1c4ec10596cd" name="a54c11c1472aba6800bdc1c4ec10596cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54c11c1472aba6800bdc1c4ec10596cd">&#9670;&#160;</a></span>projectDomain()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4087,7 +4091,12 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const EBAMRIFData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_flux</em></span>&#160;)</td>
+          <td class="paramtype">const EBAMRIFData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_flux</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a></td>          <td class="paramname"><span class="paramname"><em>a_phase</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -4098,10 +4107,11 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 </div><div class="memdoc">
 
 <p>Project flux onto domain edges/faces. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Only the domain faces of the valid boxes are written. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_projectedFlux</td><td>Projected flux &ndash; must have one component. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_flux</td><td>Vector flux &ndash; must have SpaceDim components. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_phase</td><td>Phase of the data. </td></tr>
   </table>
   </dd>
 </dl>
@@ -4583,10 +4593,11 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_conductivityFace</td><td>Face-centered conductivities (the Poisson solver will interpolate them to face centroids in the multigrid solve). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_conductivityEB</td><td>EB-centered conductivities. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_factor</td><td>Factor to multiply conductivities with (they could be pre-scaled by dt/eps0 in which case a_factor = 1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_factor</td><td>Factor to multiply conductivities with (they could be pre-scaled by dt/eps0 in which case a_factor = 1).</td></tr>
   </table>
   </dd>
 </dl>
+<p>The coefficients epsilonr + f*sigma on the faces and the EB are written into m_semiImplicitPermittivityFace and m_semiImplicitPermittivityEB, which the field solver keeps using until it is given other coefficients. The permittivities of the field solver are not changed. </p>
 
 </div>
 </div>
@@ -5064,6 +5075,56 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 <p><a class="el" href="classRealm.html" title="Class for holding multifluid Realms, which are the Realms that we actually use.">Realm</a> where the time stepper is registered. </p>
 <p>This will always be the primal realm because <a class="el" href="namespacePhysics_1_1CdrPlasma.html" title="Namespace for encapsulating CDR plasma physics.">CdrPlasma</a> has no dual-grid functionality. </p>
+
+</div>
+</div>
+<a id="a75e83133600cf3de12ae232643034568" name="a75e83133600cf3de12ae232643034568"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75e83133600cf3de12ae232643034568">&#9670;&#160;</a></span>m_semiImplicitPermittivityEB</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">MFAMRIVData Physics::CdrPlasma::CdrPlasmaStepper::m_semiImplicitPermittivityEB</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>EB-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation. </p>
+<p>Allocated with m_semiImplicitPermittivityFace. </p>
+
+</div>
+</div>
+<a id="a870968543049001f45edbca1f222171c" name="a870968543049001f45edbca1f222171c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a870968543049001f45edbca1f222171c">&#9670;&#160;</a></span>m_semiImplicitPermittivityFace</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">MFAMRFluxData Physics::CdrPlasma::CdrPlasmaStepper::m_semiImplicitPermittivityFace</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Face-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation. </p>
+<p>Allocated by setupSemiImplicitPoisson on first use after allocateInternals. The field solver operators keep pointers to it, so it must outlive the solves. </p>
 
 </div>
 </div>

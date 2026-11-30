@@ -98,16 +98,16 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a431748ec65eb6252e0c8d5dcd380d858" id="r_a431748ec65eb6252e0c8d5dcd380d858"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a431748ec65eb6252e0c8d5dcd380d858 template"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a431748ec65eb6252e0c8d5dcd380d858">sgn</a> (const T a_value)</td></tr>
 <tr class="memdesc:a431748ec65eb6252e0c8d5dcd380d858"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sign function. Returns +/- if the value is &gt; 0 or &lt; 0.  <br /></td></tr>
-<tr class="memitem:afa5576761193cdade40ddd6701dea07b" id="r_afa5576761193cdade40ddd6701dea07b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa5576761193cdade40ddd6701dea07b">averageCellVelocityToFaceVelocity</a> (EBAMRFluxData &amp;a_faceData, const EBAMRCellData &amp;a_cellData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, const int a_tanGhosts, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:afa5576761193cdade40ddd6701dea07b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which computes the average of a cell-centered quantity on faces for the normal component only.  <br /></td></tr>
-<tr class="memitem:a585b9a4adbd1187be1fbd27304556a50" id="r_a585b9a4adbd1187be1fbd27304556a50"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a585b9a4adbd1187be1fbd27304556a50">averageCellVelocityToFaceVelocity</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_faceData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const ProblemDomain &amp;a_domain, const int a_tanGhosts, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:a585b9a4adbd1187be1fbd27304556a50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which computes the average of a cell-centered quantity on faces for the normal component only.  <br /></td></tr>
-<tr class="memitem:afd5a059c6e3621dbdf5754aed3654929" id="r_afd5a059c6e3621dbdf5754aed3654929"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd5a059c6e3621dbdf5754aed3654929">averageCellToFace</a> (EBAMRFluxData &amp;a_faceData, const EBAMRCellData &amp;a_cellData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:afd5a059c6e3621dbdf5754aed3654929"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4" title="Various averaging methods.">Average</a> all components of the cell-centered data to faces (arithmetic, no tangential ghost faces).  <br /></td></tr>
-<tr class="memitem:ad9c6c6d33dccc327e671bacbf10ddac0" id="r_ad9c6c6d33dccc327e671bacbf10ddac0"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9c6c6d33dccc327e671bacbf10ddac0">averageCellToFace</a> (EBAMRFluxData &amp;a_faceData, const EBAMRCellData &amp;a_cellData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, const int a_tanGhosts, const Interval &amp;a_faceInterval, const Interval &amp;a_cellInterval, const <a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4">Average</a> &amp;a_average, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:ad9c6c6d33dccc327e671bacbf10ddac0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which averages a cell-centered component to faces.  <br /></td></tr>
-<tr class="memitem:af25220c3e2196061e145605580dd8985" id="r_af25220c3e2196061e145605580dd8985"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af25220c3e2196061e145605580dd8985">averageCellToFace</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_faceData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const ProblemDomain &amp;a_domain, const int a_tanGhosts, const Interval &amp;a_faceInterval, const Interval &amp;a_cellInterval, const <a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4">Average</a> &amp;a_average, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:af25220c3e2196061e145605580dd8985"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which averages a cell-centered component to faces.  <br /></td></tr>
+<tr class="memitem:a16fddf866be06f5f8a75b9bc57eb5315" id="r_a16fddf866be06f5f8a75b9bc57eb5315"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16fddf866be06f5f8a75b9bc57eb5315">averageCellVelocityToFaceVelocity</a> (EBAMRFluxData &amp;a_faceData, const EBAMRCellData &amp;a_cellData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, const int a_tanGhosts, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_domainFaceIterLo, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_domainFaceIterHi)</td></tr>
+<tr class="memdesc:a16fddf866be06f5f8a75b9bc57eb5315"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which computes the average of a cell-centered quantity on faces for the normal component only.  <br /></td></tr>
+<tr class="memitem:a3cf57bbc7d24a10fc0ee650c9670e66b" id="r_a3cf57bbc7d24a10fc0ee650c9670e66b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cf57bbc7d24a10fc0ee650c9670e66b">averageCellVelocityToFaceVelocity</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_faceData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const ProblemDomain &amp;a_domain, const int a_tanGhosts, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_faceIter, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_domainFaceIterLo, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_domainFaceIterHi)</td></tr>
+<tr class="memdesc:a3cf57bbc7d24a10fc0ee650c9670e66b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which computes the average of a cell-centered quantity on faces for the normal component only.  <br /></td></tr>
+<tr class="memitem:ae14b8b5fcc4645986f22d3f3043984f7" id="r_ae14b8b5fcc4645986f22d3f3043984f7"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae14b8b5fcc4645986f22d3f3043984f7">averageCellToFace</a> (EBAMRFluxData &amp;a_faceData, const EBAMRCellData &amp;a_cellData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_domainFaceIterLo, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_domainFaceIterHi)</td></tr>
+<tr class="memdesc:ae14b8b5fcc4645986f22d3f3043984f7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4" title="Various averaging methods.">Average</a> all components of the cell-centered data to faces (arithmetic, no tangential ghost faces).  <br /></td></tr>
+<tr class="memitem:aea58ca3bae479ebd8c8cc019f24a19f7" id="r_aea58ca3bae479ebd8c8cc019f24a19f7"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea58ca3bae479ebd8c8cc019f24a19f7">averageCellToFace</a> (EBAMRFluxData &amp;a_faceData, const EBAMRCellData &amp;a_cellData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, const int a_tanGhosts, const Interval &amp;a_faceInterval, const Interval &amp;a_cellInterval, const <a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4">Average</a> &amp;a_average, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_domainFaceIterLo, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_domainFaceIterHi)</td></tr>
+<tr class="memdesc:aea58ca3bae479ebd8c8cc019f24a19f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which averages a cell-centered component to faces.  <br /></td></tr>
+<tr class="memitem:a1671ba8d5553903968a02912c0ffa56c" id="r_a1671ba8d5553903968a02912c0ffa56c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1671ba8d5553903968a02912c0ffa56c">averageCellToFace</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_faceData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const ProblemDomain &amp;a_domain, const int a_tanGhosts, const Interval &amp;a_faceInterval, const Interval &amp;a_cellInterval, const <a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4">Average</a> &amp;a_average, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_faceIter, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_domainFaceIterLo, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_domainFaceIterHi)</td></tr>
+<tr class="memdesc:a1671ba8d5553903968a02912c0ffa56c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine which averages a cell-centered component to faces.  <br /></td></tr>
 <tr class="memitem:a27be7454e1e4133b1f8c4a592221028a" id="r_a27be7454e1e4133b1f8c4a592221028a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27be7454e1e4133b1f8c4a592221028a">averageFaceToCell</a> (EBAMRCellData &amp;a_cellData, const EBAMRFluxData &amp;a_faceData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
 <tr class="memdesc:a27be7454e1e4133b1f8c4a592221028a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="CD__Average_8H.html#ad98181732ac62b1b3b276f48772349c4" title="Various averaging methods.">Average</a> all components of face centered data to cell centers.  <br /></td></tr>
 <tr class="memitem:a96cc3a46f99490a036e182d6448e3f99" id="r_a96cc3a46f99490a036e182d6448e3f99"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96cc3a46f99490a036e182d6448e3f99">averageFaceToCell</a> (LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const LevelData&lt; EBFluxFAB &gt; &amp;a_fluxData, const ProblemDomain &amp;a_domain, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
@@ -450,8 +450,8 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ad9c6c6d33dccc327e671bacbf10ddac0" name="ad9c6c6d33dccc327e671bacbf10ddac0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad9c6c6d33dccc327e671bacbf10ddac0">&#9670;&#160;</a></span>averageCellToFace() <span class="overload">[1/3]</span></h2>
+<a id="aea58ca3bae479ebd8c8cc019f24a19f7" name="aea58ca3bae479ebd8c8cc019f24a19f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea58ca3bae479ebd8c8cc019f24a19f7">&#9670;&#160;</a></span>averageCellToFace() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -497,7 +497,17 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>&#160;)</td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterLo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterHi</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -518,14 +528,16 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellInterval</td><td>Cell variables. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_average</td><td>Averaging method. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built face iterators (SurroundingNoBoundary with tangential ghosts) for each level. Use <a class="el" href="classAmrMesh.html#aa4856da2e38029f8833b9562b15f05bc" title="Get per-direction face iterators covering cut-cell faces that reach into the tangential ghost layer.">AmrMesh::getFaceIteratorWithTangentialGhosts</a> when a_tanGhosts &gt; 0. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterLo</td><td>Pre-built iterators over the low-side domain faces, matching a_tanGhosts. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a> when a_tanGhosts = 0 and <a class="el" href="classAmrMesh.html#ab763fb63ce245ac0f3d8c7bad577f853" title="Get face iterators over the domain faces on one side of the domain, in each grid box grown by one cel...">AmrMesh::getDomainFaceIteratorWithTangentialGhosts</a> when a_tanGhosts = 1. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterHi</td><td>Pre-built iterators over the high-side domain faces, matching a_tanGhosts. a_tanGhosts must be 0 or 1. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="afd5a059c6e3621dbdf5754aed3654929" name="afd5a059c6e3621dbdf5754aed3654929"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afd5a059c6e3621dbdf5754aed3654929">&#9670;&#160;</a></span>averageCellToFace() <span class="overload">[2/3]</span></h2>
+<a id="ae14b8b5fcc4645986f22d3f3043984f7" name="ae14b8b5fcc4645986f22d3f3043984f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae14b8b5fcc4645986f22d3f3043984f7">&#9670;&#160;</a></span>averageCellToFace() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -551,7 +563,17 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>&#160;)</td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterLo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterHi</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -568,14 +590,16 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellData</td><td>Cell data. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domains</td><td>AMR domains. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built face iterators (SurroundingNoBoundary) for each level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterLo</td><td>Pre-built iterators over the low-side domain faces of the valid boxes. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterHi</td><td>Pre-built iterators over the high-side domain faces of the valid boxes. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a>. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="af25220c3e2196061e145605580dd8985" name="af25220c3e2196061e145605580dd8985"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af25220c3e2196061e145605580dd8985">&#9670;&#160;</a></span>averageCellToFace() <span class="overload">[3/3]</span></h2>
+<a id="a1671ba8d5553903968a02912c0ffa56c" name="a1671ba8d5553903968a02912c0ffa56c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1671ba8d5553903968a02912c0ffa56c">&#9670;&#160;</a></span>averageCellToFace() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -621,7 +645,17 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>&#160;)</td>
+          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterLo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterHi</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -642,14 +676,16 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellInterval</td><td>Cell variables. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_average</td><td>Averaging method. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built tangential-ghost face iterators. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterLo</td><td>Pre-built iterators over the low-side domain faces, matching a_tanGhosts. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a> when a_tanGhosts = 0 and <a class="el" href="classAmrMesh.html#ab763fb63ce245ac0f3d8c7bad577f853" title="Get face iterators over the domain faces on one side of the domain, in each grid box grown by one cel...">AmrMesh::getDomainFaceIteratorWithTangentialGhosts</a> when a_tanGhosts = 1. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterHi</td><td>Pre-built iterators over the high-side domain faces, matching a_tanGhosts. a_tanGhosts must be 0 or 1. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="afa5576761193cdade40ddd6701dea07b" name="afa5576761193cdade40ddd6701dea07b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa5576761193cdade40ddd6701dea07b">&#9670;&#160;</a></span>averageCellVelocityToFaceVelocity() <span class="overload">[1/2]</span></h2>
+<a id="a16fddf866be06f5f8a75b9bc57eb5315" name="a16fddf866be06f5f8a75b9bc57eb5315"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16fddf866be06f5f8a75b9bc57eb5315">&#9670;&#160;</a></span>averageCellVelocityToFaceVelocity() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -680,7 +716,17 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>&#160;)</td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterLo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterHi</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -698,14 +744,16 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domains</td><td>AMR domains. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tanGhosts</td><td>Tangential ghost faces. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built tangential-ghost face iterators for each level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterLo</td><td>Pre-built iterators over the low-side domain faces of the valid boxes. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterHi</td><td>Pre-built iterators over the high-side domain faces of the valid boxes. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a>. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="a585b9a4adbd1187be1fbd27304556a50" name="a585b9a4adbd1187be1fbd27304556a50"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a585b9a4adbd1187be1fbd27304556a50">&#9670;&#160;</a></span>averageCellVelocityToFaceVelocity() <span class="overload">[2/2]</span></h2>
+<a id="a3cf57bbc7d24a10fc0ee650c9670e66b" name="a3cf57bbc7d24a10fc0ee650c9670e66b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cf57bbc7d24a10fc0ee650c9670e66b">&#9670;&#160;</a></span>averageCellVelocityToFaceVelocity() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -736,7 +784,17 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>&#160;)</td>
+          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_faceIter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterLo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domainFaceIterHi</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -754,6 +812,8 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domain</td><td>Problem domain. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tanGhosts</td><td>Tangential ghost faces. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built tangential-ghost face iterators. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterLo</td><td>Pre-built iterators over the low-side domain faces of the valid boxes. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domainFaceIterHi</td><td>Pre-built iterators over the high-side domain faces of the valid boxes. Use <a class="el" href="classAmrMesh.html#a0343adc11980cd1cc7bbbb799500609b" title="Get face iterators over the domain faces on one side of the domain, in each valid grid box.">AmrMesh::getDomainFaceIterator</a>. </td></tr>
   </table>
   </dd>
 </dl>

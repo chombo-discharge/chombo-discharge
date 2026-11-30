@@ -233,7 +233,7 @@ var searchData=
   ['_7escanshop_230',['~ScanShop',['../classScanShop.html#a949cbd0975b9b0264491e337e767080e',1,'ScanShop']]],
   ['_7escratch_231',['~Scratch',['../classScratch.html#a41278bac128897cd594bf024bebd0a92',1,'Scratch']]],
   ['_7escratchpool_232',['~ScratchPool',['../classScratchPool.html#a4cda34fe32166b00c908e699ed0036be',1,'ScratchPool']]],
-  ['_7esigmastorage_233',['~SigmaStorage',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1SigmaStorage.html#a44f137a724a16dadbc381612174f39b7',1,'Physics::CdrPlasma::CdrPlasmaGodunovStepper::SigmaStorage::~SigmaStorage()'],['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaImExSdcStepper_1_1SigmaStorage.html#a6fa734990b4c060fcfcfae6d8656130d',1,'Physics::CdrPlasma::CdrPlasmaImExSdcStepper::SigmaStorage::~SigmaStorage()']]],
+  ['_7esigmastorage_233',['~SigmaStorage',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaImExSdcStepper_1_1SigmaStorage.html#a6fa734990b4c060fcfcfae6d8656130d',1,'Physics::CdrPlasma::CdrPlasmaImExSdcStepper::SigmaStorage']]],
   ['_7esigneddistancebvh_234',['~SignedDistanceBVH',['../classSignedDistanceBVH.html#aac857e1f9031e093e1877b5eda10c1e3',1,'SignedDistanceBVH']]],
   ['_7esigneddistancedcel_235',['~SignedDistanceDCEL',['../classSignedDistanceDCEL.html#a2de3e060f657631b766de92c8822e50f',1,'SignedDistanceDCEL']]],
   ['_7espherearray_236',['~SphereArray',['../classSphereArray.html#a71f76b091870ccb426d5efb63192ca11',1,'SphereArray']]],

@@ -180,24 +180,25 @@ $(function() {
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno"><a class="line" href="classScratch.html#a0bb11b0969b17c5e9f09358e13ff1e14">   92</a></span><a class="code hl_function" href="classScratch.html#a0bb11b0969b17c5e9f09358e13ff1e14">Scratch&lt;T&gt;::operator-&gt;</a>() &amp; <span class="keyword">noexcept</span></div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>{</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  Scratch&lt;T&gt;::assertOwner(m_pool);</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
+<div class="foldopen" id="foldopen00095" data-start="{" data-end="}">
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno"><a class="line" href="classScratch.html#a41278bac128897cd594bf024bebd0a92">   95</a></span> </div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  <span class="keywordflow">return</span> &amp;(m_pool-&gt;template get&lt;T&gt;(m_entry));</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>}</div>
-</div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="keyword">const</span> T*</div>
 <div class="foldopen" id="foldopen00101" data-start="{" data-end="}">
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="classScratch.html#ae527098487d3c03b2a98ca3c592ddec5">  101</a></span><a class="code hl_function" href="classScratch.html#a0bb11b0969b17c5e9f09358e13ff1e14">Scratch&lt;T&gt;::operator-&gt;</a>() const&amp; noexcept</div>
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>{</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  Scratch&lt;T&gt;::assertOwner(m_pool);</div>
+<div class="foldopen" id="foldopen00103" data-start="{" data-end="}">
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="classScratch.html#acb0ba693ba31e90d07c65f11d57dbb94">  103</a></span>  Scratch&lt;T&gt;::assertOwner(m_pool);</div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  <span class="keywordflow">return</span> &amp;(m_pool-&gt;template get&lt;T&gt;(m_entry));</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>}</div>
-</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Build&gt;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><a class="code hl_class" href="classScratch.html">Scratch&lt;T&gt;</a></div>
+<div class="foldopen" id="foldopen00109" data-start="{" data-end="}">
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno"><a class="line" href="classScratch.html#a36c3f51969ff5f660ac71af4c81c85c5">  109</a></span><a class="code hl_function" href="classScratch.html#a4f4b591ac81c39644b1b8f3db22c038d">Scratch&lt;T&gt;</a></div>
 <div class="foldopen" id="foldopen00110" data-start="{" data-end="}">
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="classScratchPool.html#aeca2673c755d60b5f035fe0c78ca4b33">  110</a></span><a class="code hl_function" href="classScratchPool.html#aeca2673c755d60b5f035fe0c78ca4b33">ScratchPool::acquire</a>(<span class="keyword">const</span> <a class="code hl_enumeration" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase,</div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>                     <span class="keyword">const</span> <span class="keywordtype">int</span>                a_level,</div>
@@ -217,12 +218,13 @@ $(function() {
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  <span class="comment">// sets of EB data grow with it, so a wider temporary is not interchangeable with a narrower one.</span></div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numEntries; i++) {</div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    Entry&lt;T&gt;&amp; entry = list[i];</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="foldopen" id="foldopen00128" data-start="{" data-end="}">
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno"><a class="line" href="classScratch.html#afe3e813e3a2ff5bdcf58b2fd3bdbbad2">  128</a></span> </div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordflow">if</span> (!entry.m_inUse &amp;&amp; (entry.m_phase == a_phase) &amp;&amp; (entry.m_level == a_level) &amp;&amp; (entry.m_nComp == a_nComp) &amp;&amp;</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        (entry.m_ghost == a_ghost)) {</div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>      entry.m_inUse = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>      <span class="keywordflow">return</span> Scratch&lt;T&gt;(*<span class="keyword">this</span>, i);</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>      <span class="keywordflow">return</span> <a class="code hl_function" href="classScratch.html#a4f4b591ac81c39644b1b8f3db22c038d">Scratch&lt;T&gt;</a>(*<span class="keyword">this</span>, i);</div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    }</div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  }</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
@@ -245,7 +247,8 @@ $(function() {
 <div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>                                     <span class="keyword">const</span> DisjointBoxLayout&amp; a_grids,</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>                                     <span class="keyword">const</span> <span class="keywordtype">int</span>                a_levelComps,</div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>                                     <span class="keyword">const</span> IntVect&amp;           a_levelGhost) {</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>                              entry.m_layout.emplace_back(a_address, a_grids, a_levelComps, a_levelGhost);</div>
+<div class="foldopen" id="foldopen00156" data-start="{" data-end="}">
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno"><a class="line" href="classScratch.html#a0bb11b0969b17c5e9f09358e13ff1e14">  156</a></span>                              entry.m_layout.emplace_back(a_address, a_grids, a_levelComps, a_levelGhost);</div>
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>                            });</div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span> </div>
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <span class="comment">// The temporary must have the key it is stored under, or it would be handed out later as something else.</span></div>
@@ -260,7 +263,6 @@ $(function() {
 <div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span> </div>
 <div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>  <span class="keywordflow">return</span> Scratch&lt;T&gt;(*<span class="keyword">this</span>, numEntries);</div>
 <div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>}</div>
-</div>
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span> </div>
 <div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>std::vector&lt;ScratchPool::Entry&lt;T&gt;&gt;&amp;</div>
@@ -418,46 +420,60 @@ $(function() {
 <div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span> </div>
 <div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span><span class="keyword">template</span> &lt;&gt;</div>
 <div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span><span class="keyword">inline</span> <span class="keyword">const</span> <span class="keywordtype">char</span>*</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>ScratchPool::typeName&lt;EBAMRFAB&gt;() noexcept</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>ScratchPool::typeName&lt;EBAMRIFData&gt;() noexcept</div>
 <div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>{</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;EBAMRFAB&quot;</span>;</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;EBAMRIFData&quot;</span>;</div>
 <div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>}</div>
 <div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span> </div>
 <div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span><span class="keyword">template</span> &lt;&gt;</div>
 <div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span><span class="keyword">inline</span> <span class="keyword">const</span> <span class="keywordtype">char</span>*</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>ScratchPool::typeName&lt;MFAMRCellData&gt;() noexcept</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>ScratchPool::typeName&lt;EBAMRFAB&gt;() noexcept</div>
 <div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>{</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;MFAMRCellData&quot;</span>;</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;EBAMRFAB&quot;</span>;</div>
 <div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>}</div>
 <div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span> </div>
 <div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="keyword">template</span> &lt;&gt;</div>
 <div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span><span class="keyword">inline</span> <span class="keyword">const</span> <span class="keywordtype">char</span>*</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>ScratchPool::typeName&lt;MFAMRFluxData&gt;() noexcept</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>ScratchPool::typeName&lt;MFAMRCellData&gt;() noexcept</div>
 <div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>{</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;MFAMRFluxData&quot;</span>;</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;MFAMRCellData&quot;</span>;</div>
 <div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>}</div>
 <div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span> </div>
 <div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span><span class="keyword">template</span> &lt;&gt;</div>
 <div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span><span class="keyword">inline</span> <span class="keyword">const</span> <span class="keywordtype">char</span>*</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>ScratchPool::typeName&lt;MFAMRIVData&gt;() noexcept</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>ScratchPool::typeName&lt;MFAMRFluxData&gt;() noexcept</div>
 <div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>{</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;MFAMRIVData&quot;</span>;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;MFAMRFluxData&quot;</span>;</div>
 <div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>}</div>
 <div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span> </div>
 <div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span><span class="keyword">template</span> &lt;&gt;</div>
 <div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span><span class="keyword">inline</span> <span class="keyword">const</span> <span class="keywordtype">char</span>*</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>ScratchPool::typeName&lt;LevelData&lt;EBCellFAB&gt;&gt;() <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>ScratchPool::typeName&lt;MFAMRIVData&gt;() noexcept</div>
 <div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>{</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;LevelData&lt;EBCellFAB&gt;&quot;</span>;</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;MFAMRIVData&quot;</span>;</div>
 <div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>}</div>
 <div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span> </div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="keyword">template</span> &lt;&gt;</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="keyword">inline</span> <span class="keyword">const</span> <span class="keywordtype">char</span>*</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>ScratchPool::typeName&lt;LevelData&lt;EBCellFAB&gt;&gt;() <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>{</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>  <span class="keywordflow">return</span> <span class="stringliteral">&quot;LevelData&lt;EBCellFAB&gt;&quot;</span>;</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>}</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span> </div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span> </div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span><span class="preprocessor">#endif</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="ttc" id="aCD__ScratchPool_8H_html"><div class="ttname"><a href="CD__ScratchPool_8H.html">CD_ScratchPool.H</a></div><div class="ttdoc">Declaration of the ScratchPool class and the Scratch handle it hands out.</div></div>
 <div class="ttc" id="aclassScratchPool_html"><div class="ttname"><a href="classScratchPool.html">ScratchPool</a></div><div class="ttdoc">Pool of temporaries on one Realm, reused between the functions that need them.</div><div class="ttdef"><b>Definition</b> CD_ScratchPool.H:223</div></div>
 <div class="ttc" id="aclassScratchPool_html_aeca2673c755d60b5f035fe0c78ca4b33"><div class="ttname"><a href="classScratchPool.html#aeca2673c755d60b5f035fe0c78ca4b33">ScratchPool::acquire</a></div><div class="ttdeci">Scratch&lt; T &gt; acquire(const phase::which_phase a_phase, const int a_level, const int a_nComp, const int a_ghost, const Build &amp;a_build)</div><div class="ttdoc">Hand out a temporary with the given key.</div><div class="ttdef"><b>Definition</b> CD_ScratchPoolImplem.H:110</div></div>
-<div class="ttc" id="aclassScratch_html"><div class="ttname"><a href="classScratch.html">Scratch</a></div><div class="ttdoc">Single owner of a temporary that belongs to a ScratchPool.</div><div class="ttdef"><b>Definition</b> CD_ScratchPool.H:57</div></div>
 <div class="ttc" id="aclassScratch_html_a0bb11b0969b17c5e9f09358e13ff1e14"><div class="ttname"><a href="classScratch.html#a0bb11b0969b17c5e9f09358e13ff1e14">Scratch::operator-&gt;</a></div><div class="ttdeci">T * operator-&gt;() &amp;noexcept</div><div class="ttdoc">Access the data.</div><div class="ttdef"><b>Definition</b> CD_ScratchPoolImplem.H:92</div></div>
 <div class="ttc" id="aclassScratch_html_a41278bac128897cd594bf024bebd0a92"><div class="ttname"><a href="classScratch.html#a41278bac128897cd594bf024bebd0a92">Scratch::~Scratch</a></div><div class="ttdeci">~Scratch() noexcept</div><div class="ttdoc">Destructor. Returns the temporary to its pool.</div><div class="ttdef"><b>Definition</b> CD_ScratchPoolImplem.H:49</div></div>
 <div class="ttc" id="aclassScratch_html_a4f4b591ac81c39644b1b8f3db22c038d"><div class="ttname"><a href="classScratch.html#a4f4b591ac81c39644b1b8f3db22c038d">Scratch::Scratch</a></div><div class="ttdeci">Scratch()=delete</div><div class="ttdoc">Disallowed. A Scratch always refers to a temporary.</div></div>

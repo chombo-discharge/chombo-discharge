@@ -251,6 +251,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~MFHelmholtzOp</b>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a2b39901e89407daf9bed45b21bb52b01" id="r_a2b39901e89407daf9bed45b21bb52b01"><td class="memItemLeft" align="right" valign="top">LevelData&lt; MFCellFAB &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b39901e89407daf9bed45b21bb52b01">getZeroedScratch</a> (const LevelData&lt; MFCellFAB &gt; &amp;a_like)</td></tr>
+<tr class="memdesc:a2b39901e89407daf9bed45b21bb52b01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a zeroed scratch buffer laid out like a_like.  <br /></td></tr>
 <tr class="memitem:ac5dbe918878cb995d225f687b2cda7f2" id="r_ac5dbe918878cb995d225f687b2cda7f2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5dbe918878cb995d225f687b2cda7f2">updateJumpBC</a> (const LevelData&lt; MFCellFAB &gt; &amp;a_phi, const bool a_homogeneousPhysBC)</td></tr>
 <tr class="memdesc:ac5dbe918878cb995d225f687b2cda7f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the jump condition.  <br /></td></tr>
 <tr class="memitem:affaf4f25188dfa90af96ce13fb3d38a4" id="r_affaf4f25188dfa90af96ce13fb3d38a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affaf4f25188dfa90af96ce13fb3d38a4">exchangeGhost</a> (const LevelData&lt; MFCellFAB &gt; &amp;a_phi) const</td></tr>
@@ -342,6 +344,10 @@ IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostPhi</b></td
 <tr class="memitem:aa9f0ef0926d8cb5478751af269e386a2" id="r_aa9f0ef0926d8cb5478751af269e386a2"><td class="memItemLeft" align="right" valign="top"><a id="aa9f0ef0926d8cb5478751af269e386a2" name="aa9f0ef0926d8cb5478751af269e386a2"></a>
 IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostRhs</b></td></tr>
 <tr class="memdesc:aa9f0ef0926d8cb5478751af269e386a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of ghost cells. <br /></td></tr>
+<tr class="memitem:a61224f1a88c8f49daccd3dd2077111c1" id="r_a61224f1a88c8f49daccd3dd2077111c1"><td class="memItemLeft" align="right" valign="top">LevelData&lt; MFCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61224f1a88c8f49daccd3dd2077111c1">m_scratchPhi</a></td></tr>
+<tr class="memdesc:a61224f1a88c8f49daccd3dd2077111c1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of phi, for the temporaries of the relaxation functions.  <br /></td></tr>
+<tr class="memitem:a33b3b6edd3483de8f96ed0762c13a896" id="r_a33b3b6edd3483de8f96ed0762c13a896"><td class="memItemLeft" align="right" valign="top">LevelData&lt; MFCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33b3b6edd3483de8f96ed0762c13a896">m_scratchRhs</a></td></tr>
+<tr class="memdesc:a33b3b6edd3483de8f96ed0762c13a896"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of the right-hand side, for the temporaries of the relaxation functions.  <br /></td></tr>
 <tr class="memitem:ace2c06eb0017d805b2920ed1308081d2" id="r_ace2c06eb0017d805b2920ed1308081d2"><td class="memItemLeft" align="right" valign="top"><a id="ace2c06eb0017d805b2920ed1308081d2" name="ace2c06eb0017d805b2920ed1308081d2"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_hasCoar</b></td></tr>
 <tr class="memdesc:ace2c06eb0017d805b2920ed1308081d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if there is a coarser AMR level. <br /></td></tr>
@@ -1998,6 +2004,40 @@ template&lt;typename Duration&gt; </div>
 
 </div>
 </div>
+<a id="a2b39901e89407daf9bed45b21bb52b01" name="a2b39901e89407daf9bed45b21bb52b01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b39901e89407daf9bed45b21bb52b01">&#9670;&#160;</a></span>getZeroedScratch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt; MFCellFAB &gt; &amp; MFHelmholtzOp::getZeroedScratch </td>
+          <td>(</td>
+          <td class="paramtype">const LevelData&lt; MFCellFAB &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_like</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get a zeroed scratch buffer laid out like a_like. </p>
+<p>Returns m_scratchPhi if a_like has the ghost cells of phi and m_scratchRhs otherwise, (re)defined with create if its ghost cells or number of components differ from a_like. The buffer is set to zero on every call. The relaxation functions use it instead of allocating a temporary on every call; the caller must not hold the buffer across a call to another function that uses it. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_like</td><td>Data whose layout the buffer takes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Zeroed scratch data with the layout of a_like. </dd></dl>
+
+</div>
+</div>
 <a id="a1bb8b573ad63b96a93b56c57d2176637" name="a1bb8b573ad63b96a93b56c57d2176637"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1bb8b573ad63b96a93b56c57d2176637">&#9670;&#160;</a></span>incr()</h2>
 
@@ -2754,6 +2794,57 @@ template&lt;typename Duration&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a61224f1a88c8f49daccd3dd2077111c1" name="a61224f1a88c8f49daccd3dd2077111c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61224f1a88c8f49daccd3dd2077111c1">&#9670;&#160;</a></span>m_scratchPhi</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;MFCellFAB&gt; MFHelmholtzOp::m_scratchPhi</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of phi, for the temporaries of the relaxation functions. </p>
+<p>Defined on first use by getZeroedScratch. </p>
+
+</div>
+</div>
+<a id="a33b3b6edd3483de8f96ed0762c13a896" name="a33b3b6edd3483de8f96ed0762c13a896"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33b3b6edd3483de8f96ed0762c13a896">&#9670;&#160;</a></span>m_scratchRhs</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;MFCellFAB&gt; MFHelmholtzOp::m_scratchRhs</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> data with the ghost cells of the right-hand side, for the temporaries of the relaxation functions. </p>
+<p>Defined on first use by getZeroedScratch. </p>
 
 </div>
 </div>

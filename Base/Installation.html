@@ -374,6 +374,10 @@ See <a class="reference internal" href="#chap-buildconfig"><span class="std std-
 <li><p><code class="docutils literal notranslate"><span class="pre">USE_MF</span> <span class="pre">=</span> <span class="pre">TRUE</span></code> — enables multifluid support. This is required.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">USE_MT</span> <span class="pre">=</span> <span class="pre">TRUE/FALSE</span></code> — enables <code class="docutils literal notranslate"><span class="pre">Chombo</span></code> memory tracking.
 Not compatible with OpenMP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">USE_TIMER</span> <span class="pre">=</span> <span class="pre">FALSE/TRUE</span></code> — compiles in the <code class="docutils literal notranslate"><span class="pre">Chombo</span></code> function timers (<code class="docutils literal notranslate"><span class="pre">CH_TIME</span></code>).
+The provided makefiles set <code class="docutils literal notranslate"><span class="pre">FALSE</span></code>, because the timers cost time even when their output is disabled.
+<code class="docutils literal notranslate"><span class="pre">Chombo</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">TRUE</span></code> when the variable is not set.
+See <a class="reference internal" href="Testing.html#chap-performanceprofiling"><span class="std std-ref">Performance profiling</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">USE_HDF</span> <span class="pre">=</span> <span class="pre">TRUE/FALSE</span></code> — enables HDF5 output.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">OPENMPCC</span> <span class="pre">=</span> <span class="pre">TRUE/FALSE</span></code> — enables OpenMP threading.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">USE_PETSC</span> <span class="pre">=</span> <span class="pre">TRUE/FALSE</span></code> — links to PETSc.</p></li>

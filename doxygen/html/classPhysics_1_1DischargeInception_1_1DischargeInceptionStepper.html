@@ -294,6 +294,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>resetTracerPa
 <tr class="memdesc:aa3a7e7db65aa45c7bfa4b99703d933d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute field emission rates.  <br /></td></tr>
 <tr class="memitem:a475630dadb425b00d365b0f3243dd289" id="r_a475630dadb425b00d365b0f3243dd289"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a475630dadb425b00d365b0f3243dd289">computeFieldEmission</a> (EBAMRCellData &amp;a_emissionRate, const Real &amp;a_voltage) const noexcept</td></tr>
 <tr class="memdesc:a475630dadb425b00d365b0f3243dd289"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute field emission rates.  <br /></td></tr>
+<tr class="memitem:a1c806e86292e0bd5598dba1bbee1d66b" id="r_a1c806e86292e0bd5598dba1bbee1d66b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c806e86292e0bd5598dba1bbee1d66b">computeTransientFields</a> (const Real a_voltage) noexcept</td></tr>
+<tr class="memdesc:a1c806e86292e0bd5598dba1bbee1d66b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set m_potential and m_electricField to the superposition of the homogeneous and inhomogeneous solutions at the given voltage.  <br /></td></tr>
 <tr class="memitem:a51afffb2caa3a0376a4aa1350528b669" id="r_a51afffb2caa3a0376a4aa1350528b669"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51afffb2caa3a0376a4aa1350528b669">evaluateFunction</a> (EBAMRCellData &amp;a_data, const Real &amp;a_voltage, const std::function&lt; Real(const Real E, const RealVect x)&gt; &amp;a_func) const noexcept</td></tr>
 <tr class="memdesc:a51afffb2caa3a0376a4aa1350528b669"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate a function f = f(E, x) in a volume.  <br /></td></tr>
 <tr class="memitem:a2b62a22260321d7fb610693fbd30b7db" id="r_a2b62a22260321d7fb610693fbd30b7db"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b62a22260321d7fb610693fbd30b7db">evaluateFunction</a> (LevelData&lt; EBCellFAB &gt; &amp;a_data, const Real &amp;a_voltage, const std::function&lt; Real(const Real E, const RealVect x)&gt; &amp;a_func, const int a_level) const noexcept</td></tr>
@@ -1023,14 +1025,14 @@ template&lt;typename P, typename F, typename C&gt; </div>
 </div><div class="memdoc">
 
 <p>Compute field emission rates. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Electrons are emitted only where the field points into the electrode, i.e. E*n &lt; 0 with the normal n pointing into the fluid, as in <a class="el" href="#aa3a7e7db65aa45c7bfa4b99703d933d6" title="Compute field emission rates.">computeFieldEmissionStationary()</a>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_emissionRate</td><td>Field emission rate. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_voltage</td><td>Voltage multiplier </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>For plotting the emission rate in transient simulations. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>For transient simulations. </dd></dl>
 
 </div>
 </div>
@@ -1399,7 +1401,7 @@ template&lt;typename P, typename F, typename C&gt; </div>
 </div><div class="memdoc">
 
 <p>Compute integral_Vcr(done/dt * (1 - eta/alpha) dV). </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>The field emission contribution is read from m_emissionRate, which must have been computed by <a class="el" href="#a475630dadb425b00d365b0f3243dd289" title="Compute field emission rates.">computeFieldEmission()</a> at the same voltage. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_voltage</td><td>Voltage multiplier. </td></tr>
   </table>
@@ -1472,6 +1474,42 @@ template&lt;typename P, typename F, typename C&gt; </div>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>For transient mode </dd></dl>
+
+</div>
+</div>
+<a id="a1c806e86292e0bd5598dba1bbee1d66b" name="a1c806e86292e0bd5598dba1bbee1d66b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c806e86292e0bd5598dba1bbee1d66b">&#9670;&#160;</a></span>computeTransientFields()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename P, typename F, typename C&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void DischargeInceptionStepper::computeTransientFields </td>
+          <td>(</td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_voltage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set m_potential and m_electricField to the superposition of the homogeneous and inhomogeneous solutions at the given voltage. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_voltage</td><td>Voltage multiplier. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>For transient simulations, where these fields are written to the plot files. </dd></dl>
 
 </div>
 </div>

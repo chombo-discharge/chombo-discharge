@@ -125,13 +125,11 @@ Collaboration diagram for Physics::CdrPlasma::CdrPlasmaGodunovStepper:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:CdrStorage" id="r_CdrStorage"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Utility class for memory handling in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-step storage for one CDR species in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html" title="CdrPlasmaStepper subclass that advances plasma equations using a split-step Godunov method.">CdrPlasmaGodunovStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html#details">More...</a><br /></td></tr>
 <tr class="memitem:FieldStorage" id="r_FieldStorage"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Utility class for memory handling in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-step storage for the electric field in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html" title="CdrPlasmaStepper subclass that advances plasma equations using a split-step Godunov method.">CdrPlasmaGodunovStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RtStorage" id="r_RtStorage"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Utility class for memory handling in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html#details">More...</a><br /></td></tr>
-<tr class="memitem:SigmaStorage" id="r_SigmaStorage"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1SigmaStorage.html">SigmaStorage</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Utility class for memory handling in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1SigmaStorage.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-step storage for one RTE species in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html" title="CdrPlasmaStepper subclass that advances plasma equations using a split-step Godunov method.">CdrPlasmaGodunovStepper</a>.  <a href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -311,7 +309,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocateSol
 <tr class="memitem:abea40efede1ec0aba0ce88e04a951def inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_abea40efede1ec0aba0ce88e04a951def"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#abea40efede1ec0aba0ce88e04a951def">extrapolateToDomainFaces</a> (EBAMRIFData &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const EBAMRCellData &amp;a_cellData)</td></tr>
 <tr class="memdesc:abea40efede1ec0aba0ce88e04a951def inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered data to domain faces. This is the AMR version.  <br /></td></tr>
 <tr class="memitem:a987b0bf30ab26cd3e206d6445d378c7d inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a987b0bf30ab26cd3e206d6445d378c7d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#a987b0bf30ab26cd3e206d6445d378c7d">extrapolateToDomainFaces</a> (LevelData&lt; <a class="el" href="classDomainFluxIFFAB.html">DomainFluxIFFAB</a> &gt; &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const int a_lvl)</td></tr>
-<tr class="memdesc:a987b0bf30ab26cd3e206d6445d378c7d inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered data to domain faces. This is the AMR version.  <br /></td></tr>
+<tr class="memdesc:a987b0bf30ab26cd3e206d6445d378c7d inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered data to domain faces. This is the level version.  <br /></td></tr>
 <tr class="memitem:acfd982bc52d756e3628c29e7d3fbca73 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_acfd982bc52d756e3628c29e7d3fbca73"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#acfd982bc52d756e3628c29e7d3fbca73">extrapolateVectorToDomainFaces</a> (Vector&lt; EBAMRIFData * &gt; &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const Vector&lt; EBAMRCellData * &gt; &amp;a_cellData)</td></tr>
 <tr class="memdesc:acfd982bc52d756e3628c29e7d3fbca73 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate vector data to domain faces. This is the AMR version that does all species.  <br /></td></tr>
 <tr class="memitem:af24489246392672cfa56f7e7e7974f7d inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_af24489246392672cfa56f7e7e7974f7d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#af24489246392672cfa56f7e7e7974f7d">extrapolateVectorToDomainFaces</a> (EBAMRIFData &amp;a_domainData, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase, const EBAMRCellData &amp;a_cellData)</td></tr>
@@ -327,8 +325,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>initialSigma<
 <tr class="memdesc:a13dc192ada81f1213e779f791e13bd67 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project a flux onto the EB normal. This is the AMR version.  <br /></td></tr>
 <tr class="memitem:a04e97b169d367501ccce8691fe1c81c1 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a04e97b169d367501ccce8691fe1c81c1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#a04e97b169d367501ccce8691fe1c81c1">projectFlux</a> (LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_projectedFlux, const LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_flux, const int a_lvl)</td></tr>
 <tr class="memdesc:a04e97b169d367501ccce8691fe1c81c1 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project a flux onto the EB normal. This is the level version.  <br /></td></tr>
-<tr class="memitem:ab3f5c6688c08805fab13e021c6619b34 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_ab3f5c6688c08805fab13e021c6619b34"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#ab3f5c6688c08805fab13e021c6619b34">projectDomain</a> (EBAMRIFData &amp;a_projectedFlux, const EBAMRIFData &amp;a_flux)</td></tr>
-<tr class="memdesc:ab3f5c6688c08805fab13e021c6619b34 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project flux onto domain edges/faces.  <br /></td></tr>
+<tr class="memitem:a54c11c1472aba6800bdc1c4ec10596cd inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a54c11c1472aba6800bdc1c4ec10596cd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#a54c11c1472aba6800bdc1c4ec10596cd">projectDomain</a> (EBAMRIFData &amp;a_projectedFlux, const EBAMRIFData &amp;a_flux, const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase)</td></tr>
+<tr class="memdesc:a54c11c1472aba6800bdc1c4ec10596cd inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project flux onto domain edges/faces.  <br /></td></tr>
 <tr class="memitem:ae068ef9e6a02c95d49af2ba8a0b526d8 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_ae068ef9e6a02c95d49af2ba8a0b526d8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#ae068ef9e6a02c95d49af2ba8a0b526d8">regridSolvers</a> (const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)</td></tr>
 <tr class="memdesc:ae068ef9e6a02c95d49af2ba8a0b526d8 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Regrid all of our solvers.  <br /></td></tr>
 <tr class="memitem:ab0c5c239850803bda2008f9cd0a9b002 inherit pub_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_ab0c5c239850803bda2008f9cd0a9b002"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#ab0c5c239850803bda2008f9cd0a9b002">resetDielectricCells</a> (EBAMRIVData &amp;a_data) const</td></tr>
@@ -449,46 +447,35 @@ Protected Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a0c27519fbb74e0a60e9ec0b4e0b9aa99" id="r_a0c27519fbb74e0a60e9ec0b4e0b9aa99"><td class="memItemLeft" align="right" valign="top">RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c27519fbb74e0a60e9ec0b4e0b9aa99">getCdrStorage</a> (const <a class="el" href="classCdrIterator.html">CdrIterator</a>&lt; <a class="el" href="classCdrSolver.html">CdrSolver</a> &gt; &amp;a_solverIt)</td></tr>
-<tr class="memdesc:a0c27519fbb74e0a60e9ec0b4e0b9aa99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function for getting the transient storage associated with a particular CDR solver.  <br /></td></tr>
-<tr class="memitem:acf00ce511f8ae96d7e28a1f71bfbdb2f" id="r_acf00ce511f8ae96d7e28a1f71bfbdb2f"><td class="memItemLeft" align="right" valign="top">RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf00ce511f8ae96d7e28a1f71bfbdb2f">getRtStorage</a> (const <a class="el" href="classRtIterator.html">RtIterator</a>&lt; <a class="el" href="classRtSolver.html">RtSolver</a> &gt; &amp;a_solverIt)</td></tr>
-<tr class="memdesc:acf00ce511f8ae96d7e28a1f71bfbdb2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function for getting the transient storage associated with a particular RTE solver.  <br /></td></tr>
 <tr class="memitem:a8a5b22ff44a6bded827bd8366517e9bc" id="r_a8a5b22ff44a6bded827bd8366517e9bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a5b22ff44a6bded827bd8366517e9bc">regridInternals</a> (int a_lmin, int a_oldFinestLevel, int a_newFinestLevel) override</td></tr>
 <tr class="memdesc:a8a5b22ff44a6bded827bd8366517e9bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">For regridding internal storage. Does nothing.  <br /></td></tr>
 <tr class="memitem:ad7c184e7721bac7200172dde8006b8ff" id="r_ad7c184e7721bac7200172dde8006b8ff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7c184e7721bac7200172dde8006b8ff">allocateInternals</a> () override</td></tr>
 <tr class="memdesc:ad7c184e7721bac7200172dde8006b8ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate internal storage.  <br /></td></tr>
-<tr class="memitem:a73a252579b89476e5c221f589365eb3d" id="r_a73a252579b89476e5c221f589365eb3d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73a252579b89476e5c221f589365eb3d">allocateScratch</a> ()</td></tr>
-<tr class="memdesc:a73a252579b89476e5c221f589365eb3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate internal storage.  <br /></td></tr>
 <tr class="memitem:a017afcb3a6356cf43091b902f9fb6da2" id="r_a017afcb3a6356cf43091b902f9fb6da2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a017afcb3a6356cf43091b902f9fb6da2">deallocateInternals</a> () override</td></tr>
 <tr class="memdesc:a017afcb3a6356cf43091b902f9fb6da2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deallocate transient memory.  <br /></td></tr>
-<tr class="memitem:a940f3dc7891133a20eb4ae762a6cc38b" id="r_a940f3dc7891133a20eb4ae762a6cc38b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a940f3dc7891133a20eb4ae762a6cc38b">deallocateScratch</a> ()</td></tr>
-<tr class="memdesc:a940f3dc7891133a20eb4ae762a6cc38b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate internal storage.  <br /></td></tr>
-<tr class="memitem:a0512037fcb79d8e8dd084e4775a40716" id="r_a0512037fcb79d8e8dd084e4775a40716"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0512037fcb79d8e8dd084e4775a40716">computeElectricFieldIntoScratch</a> ()</td></tr>
-<tr class="memdesc:a0512037fcb79d8e8dd084e4775a40716"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute electric field into scratch storage.  <br /></td></tr>
-<tr class="memitem:afa1cf49a33b61814f3ce33ba09949237" id="r_afa1cf49a33b61814f3ce33ba09949237"><td class="memItemLeft" align="right" valign="top"><a id="afa1cf49a33b61814f3ce33ba09949237" name="afa1cf49a33b61814f3ce33ba09949237"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>computeCdrGradients</b> ()</td></tr>
-<tr class="memdesc:afa1cf49a33b61814f3ce33ba09949237"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute gradients of the CDR densities into scratch storage. <br /></td></tr>
-<tr class="memitem:a9fbfd2ff01f7f331d6006e194d983f54" id="r_a9fbfd2ff01f7f331d6006e194d983f54"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fbfd2ff01f7f331d6006e194d983f54">extrapolateWithSourceTerm</a> (Real a_dt)</td></tr>
-<tr class="memdesc:a9fbfd2ff01f7f331d6006e194d983f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered states with the source term.  <br /></td></tr>
-<tr class="memitem:a1b0a60a3314a27bfdf9cf1254b49d8cf" id="r_a1b0a60a3314a27bfdf9cf1254b49d8cf"><td class="memItemLeft" align="right" valign="top"><a id="a1b0a60a3314a27bfdf9cf1254b49d8cf" name="a1b0a60a3314a27bfdf9cf1254b49d8cf"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>extrapolateCdrToEB</b> ()</td></tr>
-<tr class="memdesc:a1b0a60a3314a27bfdf9cf1254b49d8cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate the cell-centered states to the EB. <br /></td></tr>
-<tr class="memitem:abcee985a5430bf9a10a21b696dfcc811" id="r_abcee985a5430bf9a10a21b696dfcc811"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abcee985a5430bf9a10a21b696dfcc811">computeCdrFluxesEB</a> ()</td></tr>
-<tr class="memdesc:abcee985a5430bf9a10a21b696dfcc811"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the CDR boundary condition fluxes on the EBs.  <br /></td></tr>
-<tr class="memitem:a4b41e7c13ea0129bde9f881724525c48" id="r_a4b41e7c13ea0129bde9f881724525c48"><td class="memItemLeft" align="right" valign="top"><a id="a4b41e7c13ea0129bde9f881724525c48" name="a4b41e7c13ea0129bde9f881724525c48"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>extrapolateCdrToDomain</b> ()</td></tr>
-<tr class="memdesc:a4b41e7c13ea0129bde9f881724525c48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate the CDR cell-centered densities to domain edges/face. <br /></td></tr>
-<tr class="memitem:a34469ad3917ec084b3b22f24f461467a" id="r_a34469ad3917ec084b3b22f24f461467a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34469ad3917ec084b3b22f24f461467a">computeCdrDomainFluxes</a> ()</td></tr>
-<tr class="memdesc:a34469ad3917ec084b3b22f24f461467a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the CDR boundary condition fluxes on the domain faces.  <br /></td></tr>
+<tr class="memitem:ab7053d8b36bb6bec2a7a65865e1dd9e5" id="r_ab7053d8b36bb6bec2a7a65865e1dd9e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7053d8b36bb6bec2a7a65865e1dd9e5">computeElectricFieldIntoScratch</a> (const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:ab7053d8b36bb6bec2a7a65865e1dd9e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute electric field into scratch storage.  <br /></td></tr>
+<tr class="memitem:a96ced77e0c15a8242b3dcaa3413c9ed8" id="r_a96ced77e0c15a8242b3dcaa3413c9ed8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96ced77e0c15a8242b3dcaa3413c9ed8">computeCdrGradients</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage)</td></tr>
+<tr class="memdesc:a96ced77e0c15a8242b3dcaa3413c9ed8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute gradients of the CDR densities into scratch storage.  <br /></td></tr>
+<tr class="memitem:ac1667f780914795636e7739d4979ed53" id="r_ac1667f780914795636e7739d4979ed53"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1667f780914795636e7739d4979ed53">extrapolateWithSourceTerm</a> (Real a_dt, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage)</td></tr>
+<tr class="memdesc:ac1667f780914795636e7739d4979ed53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate cell-centered states with the source term.  <br /></td></tr>
+<tr class="memitem:a59e61fef2565a052246a7828b92da74e" id="r_a59e61fef2565a052246a7828b92da74e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59e61fef2565a052246a7828b92da74e">extrapolateCdrToEB</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage)</td></tr>
+<tr class="memdesc:a59e61fef2565a052246a7828b92da74e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate the cell-centered states to the EB.  <br /></td></tr>
+<tr class="memitem:ae7c94c515946d5c3f5c4522803a6e690" id="r_ae7c94c515946d5c3f5c4522803a6e690"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7c94c515946d5c3f5c4522803a6e690">computeCdrFluxesEB</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;a_rteStorage, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:ae7c94c515946d5c3f5c4522803a6e690"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the CDR boundary condition fluxes on the EBs.  <br /></td></tr>
+<tr class="memitem:a8b6418a0325fb9d9901379719b6b3909" id="r_a8b6418a0325fb9d9901379719b6b3909"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b6418a0325fb9d9901379719b6b3909">extrapolateCdrToDomain</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage)</td></tr>
+<tr class="memdesc:a8b6418a0325fb9d9901379719b6b3909"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extrapolate the CDR cell-centered densities to domain edges/face.  <br /></td></tr>
+<tr class="memitem:acf1daf035113a140bd06c9435c3f6d0b" id="r_acf1daf035113a140bd06c9435c3f6d0b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf1daf035113a140bd06c9435c3f6d0b">computeCdrDomainFluxes</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;a_rteStorage, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:acf1daf035113a140bd06c9435c3f6d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the CDR boundary condition fluxes on the domain faces.  <br /></td></tr>
 <tr class="memitem:a90e9cbb2babb99ba2a72021625736f30" id="r_a90e9cbb2babb99ba2a72021625736f30"><td class="memItemLeft" align="right" valign="top"><a id="a90e9cbb2babb99ba2a72021625736f30" name="a90e9cbb2babb99ba2a72021625736f30"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>computeSigmaFlux</b> ()</td></tr>
 <tr class="memdesc:a90e9cbb2babb99ba2a72021625736f30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the surface flux for the surface charge solver. <br /></td></tr>
-<tr class="memitem:a500f154d6dd9429527ab1719b82a969a" id="r_a500f154d6dd9429527ab1719b82a969a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a500f154d6dd9429527ab1719b82a969a">advanceTransport</a> (Real a_dt)</td></tr>
-<tr class="memdesc:a500f154d6dd9429527ab1719b82a969a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the transport problem.  <br /></td></tr>
-<tr class="memitem:a71c8eca6d96468435eb6dec82f04d018" id="r_a71c8eca6d96468435eb6dec82f04d018"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71c8eca6d96468435eb6dec82f04d018">advanceTransportExplicitField</a> (Real a_dt)</td></tr>
-<tr class="memdesc:a71c8eca6d96468435eb6dec82f04d018"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the transport problem using the explicit or explicit-implicit Euler rule.  <br /></td></tr>
-<tr class="memitem:ad3c7fa62699c0c06ef106f9f7e43b734" id="r_ad3c7fa62699c0c06ef106f9f7e43b734"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3c7fa62699c0c06ef106f9f7e43b734">advanceTransportSemiImplicit</a> (Real a_dt)</td></tr>
-<tr class="memdesc:ad3c7fa62699c0c06ef106f9f7e43b734"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the transport problem using a semi-implicit formulation for the electric field.  <br /></td></tr>
+<tr class="memitem:afc7e0f2744f99433752404eaeff0896b" id="r_afc7e0f2744f99433752404eaeff0896b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc7e0f2744f99433752404eaeff0896b">advanceTransport</a> (Real a_dt, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;a_rteStorage, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:afc7e0f2744f99433752404eaeff0896b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the transport problem.  <br /></td></tr>
+<tr class="memitem:a958da0a4e25681adf375cff6d7219593" id="r_a958da0a4e25681adf375cff6d7219593"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a958da0a4e25681adf375cff6d7219593">advanceTransportExplicitField</a> (Real a_dt, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;a_rteStorage, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:a958da0a4e25681adf375cff6d7219593"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the transport problem using the explicit or explicit-implicit Euler rule.  <br /></td></tr>
+<tr class="memitem:a500918cff9b42656fac845de55cea43c" id="r_a500918cff9b42656fac845de55cea43c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a500918cff9b42656fac845de55cea43c">advanceTransportSemiImplicit</a> (Real a_dt, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;a_rteStorage, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:a500918cff9b42656fac845de55cea43c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the transport problem using a semi-implicit formulation for the electric field.  <br /></td></tr>
 <tr class="memitem:a5500eb10777dca12599f74cf06f79b16" id="r_a5500eb10777dca12599f74cf06f79b16"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5500eb10777dca12599f74cf06f79b16">advanceCdrReactions</a> (Real a_dt)</td></tr>
 <tr class="memdesc:a5500eb10777dca12599f74cf06f79b16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the reactive problem over a time step dt.  <br /></td></tr>
 <tr class="memitem:a8a3da8410d989cb377789bdb3d8b8647" id="r_a8a3da8410d989cb377789bdb3d8b8647"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a3da8410d989cb377789bdb3d8b8647">advanceRadiativeTransfer</a> (Real a_dt)</td></tr>
@@ -498,12 +485,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>computeSigmaFlux</b> 
 <tr class="memitem:a65b4d2bc181656977754009453f86188" id="r_a65b4d2bc181656977754009453f86188"><td class="memItemLeft" align="right" valign="top"><a id="a65b4d2bc181656977754009453f86188" name="a65b4d2bc181656977754009453f86188"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>postStep</b> ()</td></tr>
 <tr class="memdesc:a65b4d2bc181656977754009453f86188"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform post-step operations. <br /></td></tr>
-<tr class="memitem:a5e5d025fb901e467f85c20a1bd19de98" id="r_a5e5d025fb901e467f85c20a1bd19de98"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e5d025fb901e467f85c20a1bd19de98">computeCdrDriftVelocities</a> (Real a_time)</td></tr>
-<tr class="memdesc:a5e5d025fb901e467f85c20a1bd19de98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute CDR drift velocities.  <br /></td></tr>
-<tr class="memitem:a9a37da4152959bbf0b928c285aa2527e" id="r_a9a37da4152959bbf0b928c285aa2527e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a37da4152959bbf0b928c285aa2527e">computeCdrDiffusionCoefficients</a> (Real a_time)</td></tr>
-<tr class="memdesc:a9a37da4152959bbf0b928c285aa2527e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute CDR diffusion coefficients.  <br /></td></tr>
-<tr class="memitem:a24bed069f5dc117fb1f19d29f7b704e2" id="r_a24bed069f5dc117fb1f19d29f7b704e2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24bed069f5dc117fb1f19d29f7b704e2">computeSourceTerms</a> (Real a_dt)</td></tr>
-<tr class="memdesc:a24bed069f5dc117fb1f19d29f7b704e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute source terms for the CDR and RTE equations.  <br /></td></tr>
+<tr class="memitem:a6b34a5458c452934b8b1f64968d303dd" id="r_a6b34a5458c452934b8b1f64968d303dd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b34a5458c452934b8b1f64968d303dd">computeCdrDriftVelocities</a> (Real a_time, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:a6b34a5458c452934b8b1f64968d303dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute CDR drift velocities.  <br /></td></tr>
+<tr class="memitem:a6f20a8fbac216ddeef00e4bcd79966f7" id="r_a6f20a8fbac216ddeef00e4bcd79966f7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f20a8fbac216ddeef00e4bcd79966f7">computeCdrDiffusionCoefficients</a> (Real a_time, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:a6f20a8fbac216ddeef00e4bcd79966f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute CDR diffusion coefficients.  <br /></td></tr>
+<tr class="memitem:a661c51effe3daa7f920393b88bb0801c" id="r_a661c51effe3daa7f920393b88bb0801c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a661c51effe3daa7f920393b88bb0801c">computeSourceTerms</a> (Real a_dt, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;a_cdrStorage, const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;a_fieldStorage)</td></tr>
+<tr class="memdesc:a661c51effe3daa7f920393b88bb0801c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute source terms for the CDR and RTE equations.  <br /></td></tr>
 <tr class="memitem:a6cfd0fedf5511e50632fb69655d778ad" id="r_a6cfd0fedf5511e50632fb69655d778ad"><td class="memItemLeft" align="right" valign="top"><a id="a6cfd0fedf5511e50632fb69655d778ad" name="a6cfd0fedf5511e50632fb69655d778ad"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>parseAdvection</b> ()</td></tr>
 <tr class="memdesc:a6cfd0fedf5511e50632fb69655d778ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse centering for the advective integrator. <br /></td></tr>
@@ -581,18 +568,6 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a3632daba2ab06d025f2c7d12c525e726" id="r_a3632daba2ab06d025f2c7d12c525e726"><td class="memItemLeft" align="right" valign="top"><a id="a3632daba2ab06d025f2c7d12c525e726" name="a3632daba2ab06d025f2c7d12c525e726"></a>
 std::unique_ptr&lt; <a class="el" href="classTimer.html">Timer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_timer</b></td></tr>
 <tr class="memdesc:a3632daba2ab06d025f2c7d12c525e726"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classTimer.html" title="Class which is used for run-time monitoring of events.">Timer</a> for run-time profiling. <br /></td></tr>
-<tr class="memitem:a714d36ac2f200ebea4164b5e7b753eb4" id="r_a714d36ac2f200ebea4164b5e7b753eb4"><td class="memItemLeft" align="right" valign="top"><a id="a714d36ac2f200ebea4164b5e7b753eb4" name="a714d36ac2f200ebea4164b5e7b753eb4"></a>
-Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_cdrScratch</b></td></tr>
-<tr class="memdesc:a714d36ac2f200ebea4164b5e7b753eb4"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> storage for the CDR solvers. <br /></td></tr>
-<tr class="memitem:a5a8be0ad7356de3939ad60f7b5dfd4f1" id="r_a5a8be0ad7356de3939ad60f7b5dfd4f1"><td class="memItemLeft" align="right" valign="top"><a id="a5a8be0ad7356de3939ad60f7b5dfd4f1" name="a5a8be0ad7356de3939ad60f7b5dfd4f1"></a>
-Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_rteScratch</b></td></tr>
-<tr class="memdesc:a5a8be0ad7356de3939ad60f7b5dfd4f1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> storage for the RTE solvers. <br /></td></tr>
-<tr class="memitem:a3f14cdd0324ff77fc2af58bf5ac825d5" id="r_a3f14cdd0324ff77fc2af58bf5ac825d5"><td class="memItemLeft" align="right" valign="top"><a id="a3f14cdd0324ff77fc2af58bf5ac825d5" name="a3f14cdd0324ff77fc2af58bf5ac825d5"></a>
-RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_fieldScratch</b></td></tr>
-<tr class="memdesc:a3f14cdd0324ff77fc2af58bf5ac825d5"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> storage for the field solver. <br /></td></tr>
-<tr class="memitem:ae1f87751fac6a0905d28c95e4200befd" id="r_ae1f87751fac6a0905d28c95e4200befd"><td class="memItemLeft" align="right" valign="top"><a id="ae1f87751fac6a0905d28c95e4200befd" name="ae1f87751fac6a0905d28c95e4200befd"></a>
-RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1SigmaStorage.html">SigmaStorage</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_sigmaScratch</b></td></tr>
-<tr class="memdesc:ae1f87751fac6a0905d28c95e4200befd"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool.">Scratch</a> storage for the surface charge solver. <br /></td></tr>
 <tr class="memitem:aedf8f6ac2e3828b7d7aee10bfb1f0f08" id="r_aedf8f6ac2e3828b7d7aee10bfb1f0f08"><td class="memItemLeft" align="right" valign="top">EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedf8f6ac2e3828b7d7aee10bfb1f0f08">m_semiImplicitRho</a></td></tr>
 <tr class="memdesc:aedf8f6ac2e3828b7d7aee10bfb1f0f08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use for holding the "space charge" when doing semi-implicit solves.  <br /></td></tr>
 <tr class="memitem:a07a05330371b7be28ea74a0031ddc83c" id="r_a07a05330371b7be28ea74a0031ddc83c"><td class="memItemLeft" align="right" valign="top"><a id="a07a05330371b7be28ea74a0031ddc83c" name="a07a05330371b7be28ea74a0031ddc83c"></a>
@@ -675,6 +650,10 @@ RefCountedPtr&lt; <a class="el" href="classSurfaceODESolver.html">SurfaceODESolv
 <tr class="memitem:a7a7387a86c7bfbc42255bb8ac57a5feb inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a7a7387a86c7bfbc42255bb8ac57a5feb"><td class="memItemLeft" align="right" valign="top">
 EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_currentDensity</b></td></tr>
 <tr class="memdesc:a7a7387a86c7bfbc42255bb8ac57a5feb inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Storage for the current. <br /></td></tr>
+<tr class="memitem:a870968543049001f45edbca1f222171c inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a870968543049001f45edbca1f222171c"><td class="memItemLeft" align="right" valign="top">MFAMRFluxData&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#a870968543049001f45edbca1f222171c">m_semiImplicitPermittivityFace</a></td></tr>
+<tr class="memdesc:a870968543049001f45edbca1f222171c inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation.  <br /></td></tr>
+<tr class="memitem:a75e83133600cf3de12ae232643034568 inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a75e83133600cf3de12ae232643034568"><td class="memItemLeft" align="right" valign="top">MFAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html#a75e83133600cf3de12ae232643034568">m_semiImplicitPermittivityEB</a></td></tr>
+<tr class="memdesc:a75e83133600cf3de12ae232643034568 inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation.  <br /></td></tr>
 <tr class="memitem:a71601ac7fee7d410562b7a046a66399e inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper" id="r_a71601ac7fee7d410562b7a046a66399e"><td class="memItemLeft" align="right" valign="top">
 EBAMRCellData&#160;</td><td class="memItemRight" valign="bottom"><b>m_physicsPlotVars</b></td></tr>
 <tr class="memdesc:a71601ac7fee7d410562b7a046a66399e inherit pro_attribs_classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper"><td class="mdescLeft">&#160;</td><td class="mdescRight">Storage for physics-observables. <br /></td></tr>
@@ -745,7 +724,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <li>Explicit: the electric field is updated from Poisson once per step.</li>
 <li>SemiImplicit: a semi-implicit Poisson equation is formed that couples the field to the conductivity, stabilizing the dielectric relaxation time constraint.</li>
 </ul>
-<p>Multiple advection solvers (Euler, RK2, MUSCL) and diffusion treatments (Explicit, Implicit, Automatic) are configurable at runtime. Transient scratch storage is managed via inner classes <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html" title="Utility class for memory handling in CdrPlasmaStepper.">CdrStorage</a>, <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html" title="Utility class for memory handling in CdrPlasmaStepper.">FieldStorage</a>, <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html" title="Utility class for memory handling in CdrPlasmaStepper.">RtStorage</a>, and <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1SigmaStorage.html" title="Utility class for memory handling in CdrPlasmaStepper.">SigmaStorage</a>. </p>
+<p>Multiple advection solvers (Euler, RK2, MUSCL) and diffusion treatments (Explicit, Implicit, Automatic) are configurable at runtime. Per-step storage is fetched from the scratch pool through the inner classes <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html" title="Per-step storage for one CDR species in CdrPlasmaGodunovStepper.">CdrStorage</a>, <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html" title="Per-step storage for the electric field in CdrPlasmaGodunovStepper.">FieldStorage</a>, and <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html" title="Per-step storage for one RTE species in CdrPlasmaGodunovStepper.">RtStorage</a>. </p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a44046dbe4844b024496aa76377582930" name="a44046dbe4844b024496aa76377582930"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a44046dbe4844b024496aa76377582930">&#9670;&#160;</a></span>AdvectionSolver</h2>
@@ -972,8 +951,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a500f154d6dd9429527ab1719b82a969a" name="a500f154d6dd9429527ab1719b82a969a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a500f154d6dd9429527ab1719b82a969a">&#9670;&#160;</a></span>advanceTransport()</h2>
+<a id="afc7e0f2744f99433752404eaeff0896b" name="afc7e0f2744f99433752404eaeff0896b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc7e0f2744f99433752404eaeff0896b">&#9670;&#160;</a></span>advanceTransport()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -984,8 +963,22 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::advanceTransport </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_rteStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -999,6 +992,9 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_rteStorage</td><td>Per-step storage of the RTE species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1006,8 +1002,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a71c8eca6d96468435eb6dec82f04d018" name="a71c8eca6d96468435eb6dec82f04d018"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a71c8eca6d96468435eb6dec82f04d018">&#9670;&#160;</a></span>advanceTransportExplicitField()</h2>
+<a id="a958da0a4e25681adf375cff6d7219593" name="a958da0a4e25681adf375cff6d7219593"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a958da0a4e25681adf375cff6d7219593">&#9670;&#160;</a></span>advanceTransportExplicitField()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1018,8 +1014,22 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::advanceTransportExplicitField </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_rteStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1033,14 +1043,17 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_rteStorage</td><td>Per-step storage of the RTE species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="ad3c7fa62699c0c06ef106f9f7e43b734" name="ad3c7fa62699c0c06ef106f9f7e43b734"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad3c7fa62699c0c06ef106f9f7e43b734">&#9670;&#160;</a></span>advanceTransportSemiImplicit()</h2>
+<a id="a500918cff9b42656fac845de55cea43c" name="a500918cff9b42656fac845de55cea43c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a500918cff9b42656fac845de55cea43c">&#9670;&#160;</a></span>advanceTransportSemiImplicit()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1051,8 +1064,22 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::advanceTransportSemiImplicit </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_rteStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1066,6 +1093,9 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <p>Under the hood, this is still an Euler solve. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_rteStorage</td><td>Per-step storage of the RTE species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1102,36 +1132,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a73a252579b89476e5c221f589365eb3d" name="a73a252579b89476e5c221f589365eb3d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73a252579b89476e5c221f589365eb3d">&#9670;&#160;</a></span>allocateScratch()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void CdrPlasmaGodunovStepper::allocateScratch </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Allocate internal storage. </p>
-<p>Set up some scratch storage needed in the time advancement algorithms. </p>
-
-</div>
-</div>
-<a id="a9a37da4152959bbf0b928c285aa2527e" name="a9a37da4152959bbf0b928c285aa2527e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a37da4152959bbf0b928c285aa2527e">&#9670;&#160;</a></span>computeCdrDiffusionCoefficients()</h2>
+<a id="a6f20a8fbac216ddeef00e4bcd79966f7" name="a6f20a8fbac216ddeef00e4bcd79966f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f20a8fbac216ddeef00e4bcd79966f7">&#9670;&#160;</a></span>computeCdrDiffusionCoefficients()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1142,8 +1144,12 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::computeCdrDiffusionCoefficients </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_time</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_time</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1157,14 +1163,15 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <p>This is just like the parent method, except that we use the electric field stored in the scratch storage. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time step </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="a34469ad3917ec084b3b22f24f461467a" name="a34469ad3917ec084b3b22f24f461467a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34469ad3917ec084b3b22f24f461467a">&#9670;&#160;</a></span>computeCdrDomainFluxes()</h2>
+<a id="acf1daf035113a140bd06c9435c3f6d0b" name="acf1daf035113a140bd06c9435c3f6d0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf1daf035113a140bd06c9435c3f6d0b">&#9670;&#160;</a></span>computeCdrDomainFluxes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1175,8 +1182,17 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::computeCdrDomainFluxes </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_rteStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1187,12 +1203,19 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 </div><div class="memdoc">
 
 <p>Compute the CDR boundary condition fluxes on the domain faces. </p>
-<p>Prior to calling this routine, one must extrapolated the CDR states to the domain faces (calling extrapolateCdrToDomain) </p>
+<p>Prior to calling this routine, one must extrapolated the CDR states to the domain faces (calling extrapolateCdrToDomain) </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_rteStorage</td><td>Per-step storage of the RTE species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
-<a id="a5e5d025fb901e467f85c20a1bd19de98" name="a5e5d025fb901e467f85c20a1bd19de98"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e5d025fb901e467f85c20a1bd19de98">&#9670;&#160;</a></span>computeCdrDriftVelocities()</h2>
+<a id="a6b34a5458c452934b8b1f64968d303dd" name="a6b34a5458c452934b8b1f64968d303dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b34a5458c452934b8b1f64968d303dd">&#9670;&#160;</a></span>computeCdrDriftVelocities()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1203,8 +1226,12 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::computeCdrDriftVelocities </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_time</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_time</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1218,14 +1245,15 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <p>This is just like the parent method, except that we use the electric field stored in the scratch storage. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time step </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="abcee985a5430bf9a10a21b696dfcc811" name="abcee985a5430bf9a10a21b696dfcc811"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abcee985a5430bf9a10a21b696dfcc811">&#9670;&#160;</a></span>computeCdrFluxesEB()</h2>
+<a id="ae7c94c515946d5c3f5c4522803a6e690" name="ae7c94c515946d5c3f5c4522803a6e690"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7c94c515946d5c3f5c4522803a6e690">&#9670;&#160;</a></span>computeCdrFluxesEB()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1236,8 +1264,17 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::computeCdrFluxesEB </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_rteStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1248,7 +1285,47 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 </div><div class="memdoc">
 
 <p>Compute the CDR boundary condition fluxes on the EBs. </p>
-<p>Prior to calling this routine, one must extrapolated the CDR states to the EB (calling extrapolateCdrToEB) </p>
+<p>Prior to calling this routine, one must extrapolated the CDR states to the EB (calling extrapolateCdrToEB) </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_rteStorage</td><td>Per-step storage of the RTE species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a96ced77e0c15a8242b3dcaa3413c9ed8" name="a96ced77e0c15a8242b3dcaa3413c9ed8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96ced77e0c15a8242b3dcaa3413c9ed8">&#9670;&#160;</a></span>computeCdrGradients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CdrPlasmaGodunovStepper::computeCdrGradients </td>
+          <td>(</td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute gradients of the CDR densities into scratch storage. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1282,8 +1359,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a0512037fcb79d8e8dd084e4775a40716" name="a0512037fcb79d8e8dd084e4775a40716"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0512037fcb79d8e8dd084e4775a40716">&#9670;&#160;</a></span>computeElectricFieldIntoScratch()</h2>
+<a id="ab7053d8b36bb6bec2a7a65865e1dd9e5" name="ab7053d8b36bb6bec2a7a65865e1dd9e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7053d8b36bb6bec2a7a65865e1dd9e5">&#9670;&#160;</a></span>computeElectricFieldIntoScratch()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1294,7 +1371,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::computeElectricFieldIntoScratch </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1306,12 +1383,17 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 </div><div class="memdoc">
 
 <p>Compute electric field into scratch storage. </p>
-<p>This computes the electric field into the scratch storages in m_fieldScratch </p>
+<p>This computes the electric field into the per-step field storage. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
-<a id="a24bed069f5dc117fb1f19d29f7b704e2" name="a24bed069f5dc117fb1f19d29f7b704e2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a24bed069f5dc117fb1f19d29f7b704e2">&#9670;&#160;</a></span>computeSourceTerms()</h2>
+<a id="a661c51effe3daa7f920393b88bb0801c" name="a661c51effe3daa7f920393b88bb0801c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a661c51effe3daa7f920393b88bb0801c">&#9670;&#160;</a></span>computeSourceTerms()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1322,8 +1404,17 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::computeSourceTerms </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1FieldStorage.html">FieldStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_fieldStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1337,6 +1428,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_fieldStorage</td><td>Per-step storage of the electric field. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1372,8 +1465,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a940f3dc7891133a20eb4ae762a6cc38b" name="a940f3dc7891133a20eb4ae762a6cc38b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a940f3dc7891133a20eb4ae762a6cc38b">&#9670;&#160;</a></span>deallocateScratch()</h2>
+<a id="a8b6418a0325fb9d9901379719b6b3909" name="a8b6418a0325fb9d9901379719b6b3909"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b6418a0325fb9d9901379719b6b3909">&#9670;&#160;</a></span>extrapolateCdrToDomain()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1382,9 +1475,9 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void CdrPlasmaGodunovStepper::deallocateScratch </td>
+          <td class="memname">void CdrPlasmaGodunovStepper::extrapolateCdrToDomain </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1395,13 +1488,51 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 </table>
 </div><div class="memdoc">
 
-<p>Allocate internal storage. </p>
-<p>Set up some scratch storage needed in the algorithms </p>
+<p>Extrapolate the CDR cell-centered densities to domain edges/face. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
-<a id="a9fbfd2ff01f7f331d6006e194d983f54" name="a9fbfd2ff01f7f331d6006e194d983f54"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9fbfd2ff01f7f331d6006e194d983f54">&#9670;&#160;</a></span>extrapolateWithSourceTerm()</h2>
+<a id="a59e61fef2565a052246a7828b92da74e" name="a59e61fef2565a052246a7828b92da74e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59e61fef2565a052246a7828b92da74e">&#9670;&#160;</a></span>extrapolateCdrToEB()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CdrPlasmaGodunovStepper::extrapolateCdrToEB </td>
+          <td>(</td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Extrapolate the cell-centered states to the EB. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ac1667f780914795636e7739d4979ed53" name="ac1667f780914795636e7739d4979ed53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1667f780914795636e7739d4979ed53">&#9670;&#160;</a></span>extrapolateWithSourceTerm()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1412,8 +1543,12 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="memname">void CdrPlasmaGodunovStepper::extrapolateWithSourceTerm </td>
           <td>(</td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span></td><td>)</td>
+          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cdrStorage</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1427,6 +1562,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 <p>This will compute cell-centered states (in the scratch storage) as n = n(t) + 0.5*a_dt * S(t) </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step size. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrStorage</td><td>Per-step storage of the CDR species. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1474,74 +1610,6 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="a0c27519fbb74e0a60e9ec0b4e0b9aa99" name="a0c27519fbb74e0a60e9ec0b4e0b9aa99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0c27519fbb74e0a60e9ec0b4e0b9aa99">&#9670;&#160;</a></span>getCdrStorage()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1CdrStorage.html">CdrStorage</a> &gt; &amp; CdrPlasmaGodunovStepper::getCdrStorage </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classCdrIterator.html">CdrIterator</a>&lt; <a class="el" href="classCdrSolver.html">CdrSolver</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_solverIt</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Function for getting the transient storage associated with a particular CDR solver. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_solverIt</td><td>Solver iterator </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>This returns the entry in m_cdrScratch corresponding to the solver. </dd></dl>
-
-</div>
-</div>
-<a id="acf00ce511f8ae96d7e28a1f71bfbdb2f" name="acf00ce511f8ae96d7e28a1f71bfbdb2f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf00ce511f8ae96d7e28a1f71bfbdb2f">&#9670;&#160;</a></span>getRtStorage()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">RefCountedPtr&lt; <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper_1_1RtStorage.html">RtStorage</a> &gt; &amp; CdrPlasmaGodunovStepper::getRtStorage </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classRtIterator.html">RtIterator</a>&lt; <a class="el" href="classRtSolver.html">RtSolver</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_solverIt</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Function for getting the transient storage associated with a particular RTE solver. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_solverIt</td><td>Solver iterator </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>This returns the entry in m_rteScratch corresponding to the solver. </dd></dl>
 
 </div>
 </div>

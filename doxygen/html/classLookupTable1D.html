@@ -81,6 +81,7 @@ $(function() {
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classLookupTable1D-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">LookupTable1D&lt; T, N, I &gt; Class Template Reference</div></div>
@@ -164,6 +165,11 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:aded7daebd46c37323ff3bc32036056a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Utility function for outputting data to a file.  <br /></td></tr>
 <tr class="memitem:a905759bdbf1cf9b4b272f00b167d149e" id="r_a905759bdbf1cf9b4b272f00b167d149e"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a905759bdbf1cf9b4b272f00b167d149e">getIndexLo</a> (const T &amp;a_x) const</td></tr>
 <tr class="memdesc:a905759bdbf1cf9b4b272f00b167d149e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the lower index that brackets the input variable between two data points in the structured grid.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-static-methods" class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
+Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:a09fa79b20cc15556d4471e49b4e45683" id="r_a09fa79b20cc15556d4471e49b4e45683"><td class="memItemLeft" align="right" valign="top">static T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09fa79b20cc15556d4471e49b4e45683">approximateLog2</a> (const T a_x) noexcept</td></tr>
+<tr class="memdesc:a09fa79b20cc15556d4471e49b4e45683"><td class="mdescLeft">&#160;</td><td class="mdescRight">Approximate log2(a_x) for a_x &gt; 0, without calling the math library logarithm.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -263,6 +269,42 @@ template&lt;typename... Ts&gt; </div>
 
 </div>
 </div>
+<a id="a09fa79b20cc15556d4471e49b4e45683" name="a09fa79b20cc15556d4471e49b4e45683"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09fa79b20cc15556d4471e49b4e45683">&#9670;&#160;</a></span>approximateLog2()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, size_t N, typename I&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="classLookupTable1D.html">LookupTable1D</a>&lt; T, N, I &gt;::approximateLog2 </td>
+          <td>(</td>
+          <td class="paramtype">const T</td>          <td class="paramname"><span class="paramname"><em>a_x</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Approximate log2(a_x) for a_x &gt; 0, without calling the math library logarithm. </p>
+<p>Splits a_x into its binary exponent and mantissa and evaluates a cubic for the mantissa. The cubic is exact at the ends of each binade, and the error is at most about 1e-3. Only used to estimate table indices. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_x</td><td>Positive number. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Approximation of log2(a_x). </dd></dl>
+
+</div>
+</div>
 <a id="a905759bdbf1cf9b4b272f00b167d149e" name="a905759bdbf1cf9b4b272f00b167d149e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a905759bdbf1cf9b4b272f00b167d149e">&#9670;&#160;</a></span>getIndexLo()</h2>
 
@@ -289,7 +331,7 @@ template&lt;typename T, size_t N, typename I&gt; </div>
 </div><div class="memdoc">
 
 <p>Get the lower index that brackets the input variable between two data points in the structured grid. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>For exponential spacing, the index is estimated from approximateLog2 and then corrected by comparing a_x with the grid points, so that the returned interval contains a_x. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_x</td><td>Independent variable. </td></tr>
   </table>

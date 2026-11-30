@@ -186,6 +186,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>preRegrid</b> ()</td>
 <tr class="memdesc:ac4d459183b67f70760aa6d50dc408a7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return per-direction face iterators covering cut-cell faces that reach into the tangential ghost layer.  <br /></td></tr>
 <tr class="memitem:a3b6f388395b8c6f30d201589611352e4" id="r_a3b6f388395b8c6f30d201589611352e4"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b6f388395b8c6f30d201589611352e4">getMultiCutFaceIterator</a> () const</td></tr>
 <tr class="memdesc:a3b6f388395b8c6f30d201589611352e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return face iterators restricted to multiply-cut faces in each valid grid box.  <br /></td></tr>
+<tr class="memitem:aee2560315def14497fb1effed3d261b4" id="r_aee2560315def14497fb1effed3d261b4"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee2560315def14497fb1effed3d261b4">getDomainFaceIterator</a> (const Side::LoHiSide a_side) const</td></tr>
+<tr class="memdesc:aee2560315def14497fb1effed3d261b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return face iterators over the domain faces on one side of the domain, in each valid grid box.  <br /></td></tr>
+<tr class="memitem:a66dd4b2a78aaa5e541a82d35e42e17da" id="r_a66dd4b2a78aaa5e541a82d35e42e17da"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66dd4b2a78aaa5e541a82d35e42e17da">getDomainFaceIteratorWithTangentialGhosts</a> (const Side::LoHiSide a_side) const</td></tr>
+<tr class="memdesc:a66dd4b2a78aaa5e541a82d35e42e17da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return face iterators over the domain faces on one side of the domain, in each grid box grown by one cell in the tangential directions.  <br /></td></tr>
 <tr class="memitem:a3775570bfe834ac4ecaa35a24182f02b" id="r_a3775570bfe834ac4ecaa35a24182f02b"><td class="memItemLeft" align="right" valign="top">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classCellCentroidInterpolation.html">CellCentroidInterpolation</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3775570bfe834ac4ecaa35a24182f02b">getCellCentroidInterpolation</a> () const</td></tr>
 <tr class="memdesc:a3775570bfe834ac4ecaa35a24182f02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get objects for interpolation from cell centers to centroids.  <br /></td></tr>
 <tr class="memitem:a9adf7c99ebc3826548a732632e7af4b4" id="r_a9adf7c99ebc3826548a732632e7af4b4"><td class="memItemLeft" align="right" valign="top">const Vector&lt; RefCountedPtr&lt; <a class="el" href="classEBCentroidInterpolation.html">EBCentroidInterpolation</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9adf7c99ebc3826548a732632e7af4b4">getEBCentroidInterpolation</a> () const</td></tr>
@@ -440,6 +444,18 @@ Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDi
 <tr class="memitem:a6671a0a8c71988a42b626da46bcaf71c" id="r_a6671a0a8c71988a42b626da46bcaf71c"><td class="memItemLeft" align="right" valign="top"><a id="a6671a0a8c71988a42b626da46bcaf71c" name="a6671a0a8c71988a42b626da46bcaf71c"></a>
 Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_multiCutFaceIter</b></td></tr>
 <tr class="memdesc:a6671a0a8c71988a42b626da46bcaf71c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face iterators over multiply-cut faces in each valid grid box (SurroundingNoBoundary stop criterion). <br /></td></tr>
+<tr class="memitem:ab50dfd6bb3f2f9fbb328bed8aad780e4" id="r_ab50dfd6bb3f2f9fbb328bed8aad780e4"><td class="memItemLeft" align="right" valign="top"><a id="ab50dfd6bb3f2f9fbb328bed8aad780e4" name="ab50dfd6bb3f2f9fbb328bed8aad780e4"></a>
+Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_domainFaceIterLo</b></td></tr>
+<tr class="memdesc:ab50dfd6bb3f2f9fbb328bed8aad780e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face iterators over the low-side domain faces of each valid grid box (AllBoundaryOnly stop criterion). <br /></td></tr>
+<tr class="memitem:a1fd339aec3aa32f6f875fc076343b532" id="r_a1fd339aec3aa32f6f875fc076343b532"><td class="memItemLeft" align="right" valign="top"><a id="a1fd339aec3aa32f6f875fc076343b532" name="a1fd339aec3aa32f6f875fc076343b532"></a>
+Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_domainFaceIterHi</b></td></tr>
+<tr class="memdesc:a1fd339aec3aa32f6f875fc076343b532"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face iterators over the high-side domain faces of each valid grid box (AllBoundaryOnly stop criterion). <br /></td></tr>
+<tr class="memitem:a316e4a713e0269e72e67806717bf2966" id="r_a316e4a713e0269e72e67806717bf2966"><td class="memItemLeft" align="right" valign="top"><a id="a316e4a713e0269e72e67806717bf2966" name="a316e4a713e0269e72e67806717bf2966"></a>
+Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_domainFaceIterTanGhostLo</b></td></tr>
+<tr class="memdesc:a316e4a713e0269e72e67806717bf2966"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face iterators over the low-side domain faces of each grid box grown by one cell in the tangential directions. <br /></td></tr>
+<tr class="memitem:ae79c71b6c0cce784fdd5fcf49cefaa9c" id="r_ae79c71b6c0cce784fdd5fcf49cefaa9c"><td class="memItemLeft" align="right" valign="top"><a id="ae79c71b6c0cce784fdd5fcf49cefaa9c" name="ae79c71b6c0cce784fdd5fcf49cefaa9c"></a>
+Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_domainFaceIterTanGhostHi</b></td></tr>
+<tr class="memdesc:ae79c71b6c0cce784fdd5fcf49cefaa9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Face iterators over the high-side domain faces of each grid box grown by one cell in the tangential directions. <br /></td></tr>
 <tr class="memitem:a167b9c1681269fadf612e4a6a2f7a2e1" id="r_a167b9c1681269fadf612e4a6a2f7a2e1"><td class="memItemLeft" align="right" valign="top"><a id="a167b9c1681269fadf612e4a6a2f7a2e1" name="a167b9c1681269fadf612e4a6a2f7a2e1"></a>
 Vector&lt; RefCountedPtr&lt; <a class="el" href="classEBCoarAve.html">EBCoarAve</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_coarAve</b></td></tr>
 <tr class="memdesc:a167b9c1681269fadf612e4a6a2f7a2e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Coarsening operator. <br /></td></tr>
@@ -1591,6 +1607,58 @@ To use run-time profiling/debugging, use PhaseRealm.profile=true or PhaseRealm.v
 
 <p>Get the covered-cell mask (value 1 in covered cells, 0 elsewhere). </p>
 <dl class="section return"><dt>Returns</dt><dd>m_coveredCells </dd></dl>
+
+</div>
+</div>
+<a id="aee2560315def14497fb1effed3d261b4" name="aee2560315def14497fb1effed3d261b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee2560315def14497fb1effed3d261b4">&#9670;&#160;</a></span>getDomainFaceIterator()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp; PhaseRealm::getDomainFaceIterator </td>
+          <td>(</td>
+          <td class="paramtype">const Side::LoHiSide</td>          <td class="paramname"><span class="paramname"><em>a_side</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return face iterators over the domain faces on one side of the domain, in each valid grid box. </p>
+<p>Each entry is an array of SpaceDim FaceIterators, one per coordinate direction. The iterator in direction dir visits the domain faces (FaceStop::AllBoundaryOnly) of the cells in the valid box that lie next to the a_side domain side in that direction, including faces of regular cells. It is empty for boxes that do not touch that side. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_side</td><td>Domain side </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>m_domainFaceIterLo or m_domainFaceIterHi (which are, in fact, mutable) </dd></dl>
+
+</div>
+</div>
+<a id="a66dd4b2a78aaa5e541a82d35e42e17da" name="a66dd4b2a78aaa5e541a82d35e42e17da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66dd4b2a78aaa5e541a82d35e42e17da">&#9670;&#160;</a></span>getDomainFaceIteratorWithTangentialGhosts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp; PhaseRealm::getDomainFaceIteratorWithTangentialGhosts </td>
+          <td>(</td>
+          <td class="paramtype">const Side::LoHiSide</td>          <td class="paramname"><span class="paramname"><em>a_side</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return face iterators over the domain faces on one side of the domain, in each grid box grown by one cell in the tangential directions. </p>
+<p>As getDomainFaceIterator, but the iterator in direction dir also visits the domain faces of the cells in the first tangential ghost layer, i.e. the cell strip is the valid box grown by one cell in the directions tangential to dir and restricted to the domain. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_side</td><td>Domain side </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>m_domainFaceIterTanGhostLo or m_domainFaceIterTanGhostHi (which are, in fact, mutable) </dd></dl>
 
 </div>
 </div>

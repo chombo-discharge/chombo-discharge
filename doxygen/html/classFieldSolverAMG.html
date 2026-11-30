@@ -292,6 +292,9 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseDomainBc
 <tr class="memitem:a373602a1557beb608410b12be2fca70f inherit pro_methods_classFieldSolver" id="r_a373602a1557beb608410b12be2fca70f"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseRegridSlopes</b> ()</td></tr>
 <tr class="memdesc:a373602a1557beb608410b12be2fca70f inherit pro_methods_classFieldSolver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse slope regrid. <br /></td></tr>
+<tr class="memitem:a41cf4836607115c05e2667ae6127bbef inherit pro_methods_classFieldSolver" id="r_a41cf4836607115c05e2667ae6127bbef"><td class="memItemLeft" align="right" valign="top">
+virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseFillElectrodePotential</b> ()</td></tr>
+<tr class="memdesc:a41cf4836607115c05e2667ae6127bbef inherit pro_methods_classFieldSolver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse the optional fill_electrode_potential flag (default false). <br /></td></tr>
 <tr class="memitem:adde0e74c9f140734d3ecfbe7c92e3667 inherit pro_methods_classFieldSolver" id="r_adde0e74c9f140734d3ecfbe7c92e3667"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>setDefaultDomainBcFunctions</b> ()</td></tr>
 <tr class="memdesc:adde0e74c9f140734d3ecfbe7c92e3667 inherit pro_methods_classFieldSolver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set default BC functions. This sets all the m_domainBcFunction objects to s_defaultDomainBcFunction, which return 1 everywhere. <br /></td></tr>
@@ -324,6 +327,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:ad7ae3477209b4935df095b1333266935" id="r_ad7ae3477209b4935df095b1333266935"><td class="memItemLeft" align="right" valign="top"><a id="ad7ae3477209b4935df095b1333266935" name="ad7ae3477209b4935df095b1333266935"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isSolverSetup</b></td></tr>
 <tr class="memdesc:ad7ae3477209b4935df095b1333266935"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the solver set up or not. <br /></td></tr>
+<tr class="memitem:a97acd158c47aec628579c4695c588020" id="r_a97acd158c47aec628579c4695c588020"><td class="memItemLeft" align="right" valign="top"><a id="a97acd158c47aec628579c4695c588020" name="a97acd158c47aec628579c4695c588020"></a>
+MFAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><b>m_solverPermEB</b></td></tr>
+<tr class="memdesc:a97acd158c47aec628579c4695c588020"><td class="mdescLeft">&#160;</td><td class="mdescRight">EB-centered permittivity that the operator uses: m_permittivityEB after setupSolver, or the one from the last setSolverPermittivities. Shares the caller's storage. Used for the jump data that is computed from the solution. <br /></td></tr>
 <tr class="memitem:a7afdb271cca1322368050453beceb4ff" id="r_a7afdb271cca1322368050453beceb4ff"><td class="memItemLeft" align="right" valign="top"><a id="a7afdb271cca1322368050453beceb4ff" name="a7afdb271cca1322368050453beceb4ff"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>m_kspType</b></td></tr>
 <tr class="memdesc:a7afdb271cca1322368050453beceb4ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">PETSc Krylov solver type, e.g. 'gmres', 'fgmres', 'bcgs' (also given as 'bicgstab') or 'cg'. <br /></td></tr>
@@ -464,6 +470,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_plotSigma</b></td><
 <tr class="memitem:ad226eaa6309baf55916211e8b4ec177f inherit pro_attribs_classFieldSolver" id="r_ad226eaa6309baf55916211e8b4ec177f"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_regridSlopes</b></td></tr>
 <tr class="memdesc:ad226eaa6309baf55916211e8b4ec177f inherit pro_attribs_classFieldSolver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use slopes when regridding or ont. <br /></td></tr>
+<tr class="memitem:aa0037a91c47a27fa1ce041893cfa3e53 inherit pro_attribs_classFieldSolver" id="r_aa0037a91c47a27fa1ce041893cfa3e53"><td class="memItemLeft" align="right" valign="top">
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_fillElectrodePotential</b></td></tr>
+<tr class="memdesc:aa0037a91c47a27fa1ce041893cfa3e53 inherit pro_attribs_classFieldSolver"><td class="mdescLeft">&#160;</td><td class="mdescRight">If true, <a class="el" href="classFieldSolver.html#a9788b219b5c39777d25ec330c21d34be" title="Solve Poisson equation using m_potential, m_rho, and m_sigma.">solve()</a> fills the covered cells with the electrode potential. Useful only for visualization. <br /></td></tr>
 <tr class="memitem:ad3c8b8e2c96833404a1d8562819bc7ea inherit pro_attribs_classFieldSolver" id="r_ad3c8b8e2c96833404a1d8562819bc7ea"><td class="memItemLeft" align="right" valign="top">
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_verbosity</b></td></tr>
 <tr class="memdesc:ad3c8b8e2c96833404a1d8562819bc7ea inherit pro_attribs_classFieldSolver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Verbosity for this class. <br /></td></tr>

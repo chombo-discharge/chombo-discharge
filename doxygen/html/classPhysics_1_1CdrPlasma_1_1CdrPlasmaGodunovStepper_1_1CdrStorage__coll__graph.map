@@ -1,13 +1,13 @@
 <map id="Physics::CdrPlasma::CdrPlasmaGodunovStepper::CdrStorage" name="Physics::CdrPlasma::CdrPlasmaGodunovStepper::CdrStorage">
-<area shape="rect" id="Node000001" title="Utility class for memory handling in CdrPlasmaStepper." alt="" coords="214,240,422,295"/>
-<area shape="rect" id="Node000002" href="$classEBAMRData.html" title=" " alt="" coords="5,101,201,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="130,132,238,214,275,238,272,242,235,218,126,137"/>
-<area shape="rect" id="Node000003" href="$classEBAMRData.html" title="Default class for holding LevelData&lt;T&gt; data across an EBAMR realm." alt="" coords="249,5,387,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="266,37,212,57,124,103,121,98,210,52,265,32"/>
-<area shape="rect" id="Node000004" href="$classEBAMRData.html" title=" " alt="" coords="226,93,410,133"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="321,44,321,93,315,93,315,44"/>
-<area shape="rect" id="Node000005" href="$classEBAMRData.html" title=" " alt="" coords="434,101,679,126"/>
-<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="401,26,445,36,487,52,522,75,548,98,544,102,518,79,485,57,443,42,400,31"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="321,148,321,240,315,240,315,148"/>
-<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="534,137,481,176,418,218,374,242,372,238,415,214,478,171,530,132"/>
+<area shape="rect" id="Node000001" title="Per&#45;step storage for one CDR species in CdrPlasmaGodunovStepper." alt="" coords="223,274,430,335"/>
+<area shape="rect" id="Node000002" href="$classScratch.html" title=" " alt="" coords="5,106,208,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,143,179,194,240,248,275,273,270,273,237,252,175,197,128,148"/>
+<area shape="rect" id="Node000003" href="$classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool." alt="" coords="273,5,380,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="255,33,219,44,181,59,147,83,120,107,116,104,143,79,179,55,217,39,260,29"/>
+<area shape="rect" id="Node000004" href="$classScratch.html" title=" " alt="" coords="231,106,422,134"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="328,46,329,106,324,104,325,51"/>
+<area shape="rect" id="Node000005" href="$classScratch.html" title=" " alt="" coords="445,106,634,134"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="395,31,430,41,462,55,500,79,530,106,524,106,497,83,460,59,428,46,396,36"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="329,148,329,274,324,272,324,151"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="525,145,484,199,430,252,393,276,391,271,426,248,480,195,520,148"/>
 </map>

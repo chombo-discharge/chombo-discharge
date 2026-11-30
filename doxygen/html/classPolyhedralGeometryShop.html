@@ -303,6 +303,8 @@ Static Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a3c7b381f763dd82c9edf125d030fa2da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trade byte buffers among all ranks: counts first, then the payloads, into one flat buffer.  <br /></td></tr>
 <tr class="memitem:a69553227cfd07e48eba646a249c4e17a" id="r_a69553227cfd07e48eba646a249c4e17a"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69553227cfd07e48eba646a249c4e17a">edgesRefined</a> (bool a_edgeRefined[<a class="el" href="classPolyhedralEB_1_1CutCellSurface.html#a9b4a4cc50578d72e09ad161b82e97209">PolyhedralEB::CutCellSurface::s_numEdges</a>], const BaseFab&lt; signed char &gt; &amp;a_refined, const Box &amp;a_domain, const IntVect &amp;a_cell)</td></tr>
 <tr class="memdesc:a69553227cfd07e48eba646a249c4e17a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which of a cell's edges the finer level describes.  <br /></td></tr>
+<tr class="memitem:abc174daac9c6116fd2a9688369dda4ec" id="r_abc174daac9c6116fd2a9688369dda4ec"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc174daac9c6116fd2a9688369dda4ec">takeFinerCrossings</a> (<a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, const <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> *a_children, const bool *a_edgeRefined)</td></tr>
+<tr class="memdesc:abc174daac9c6116fd2a9688369dda4ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Take the crossings on a cell's refined edges from the finer level.  <br /></td></tr>
 <tr class="memitem:a021e4fe05c0dfdc903efad666eb10fe4" id="r_a021e4fe05c0dfdc903efad666eb10fe4"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a021e4fe05c0dfdc903efad666eb10fe4">stitchBody</a> (<a class="el" href="classPolyhedralEB_1_1CutCellBody.html">PolyhedralEB::CutCellBody</a> &amp;a_body, <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.html">PolyhedralEB::CutCellFaceOverrides</a> *a_overrides, const <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> *a_children, const bool *a_edgeRefined, const BaseFab&lt; signed char &gt; &amp;a_filled, const BaseFab&lt; signed char &gt; &amp;a_refined, const BaseFab&lt; signed char &gt; *a_fineFilled, const Box &amp;a_domain, const IntVect &amp;a_cell)</td></tr>
 <tr class="memdesc:a021e4fe05c0dfdc903efad666eb10fe4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stitch a cut cell's body to the finer level and to the covered cells around it.  <br /></td></tr>
 <tr class="memitem:a6605cb44efa908181900291a0a06176e" id="r_a6605cb44efa908181900291a0a06176e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6605cb44efa908181900291a0a06176e">defineBody</a> (<a class="el" href="classPolyhedralEB_1_1CutCellBody.html">PolyhedralEB::CutCellBody</a> &amp;a_body, const IVSFAB&lt; <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &gt; &amp;a_surfaces, const <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.html">PolyhedralEB::CutCellFaceOverrides</a> &amp;a_overrides, const IntVect &amp;a_cell)</td></tr>
@@ -2497,11 +2499,55 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 </div><div class="memdoc">
 
 <p>Stitch one level: take its refined edges' crossings and its seam faces from the finer level's stored cells, close its faces onto filled cells, write the crossings into its surfaces and the faces into its overrides. </p>
-<p>The finer level's cell states and surfaces over the refined coarse boxes and a ring around them are copied onto this level's layout refined, and every cut cell of every box and its ghost ring is stitched from them. A quadrant of a seam face across which the finer level filled a cell is closed. A regular or covered cell beside the finer level is made cut where the finer level describes the face between them otherwise than the cell's corners do &ndash; the node at the middle of the face on the other side, or a filled cell across a quadrant of a regular one &ndash; and stitched like any other. A cell pierced at the middle of such a face should have been refined by <a class="el" href="classComputationalGeometry.html" title="Abstract base class for geometries.">ComputationalGeometry</a>, so each one is listed in pout and warned about. A node at the middle of such a face's edge that disagrees with the edge's ends is an edge the finer level crosses twice, which is counted and reported rather than acted on. Every stitched surface carries its role. Under sanity_check each body is also built from the stored data, and from the implicit function where its children can say the same, and they must agree bit for bit. Collective. A face onto a cell the coarser level filled is closed like a face onto a cell this level filled. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The finer level's cell states and surfaces over the refined coarse boxes and a ring around them are copied onto this level's layout refined, and every cut cell of every box and its ghost ring is stitched from them. A quadrant of a seam face across which the finer level filled a cell is closed. A regular or covered cell beside the finer level is made cut where the finer level describes the face between them otherwise than the cell's corners do &ndash; the node at the middle of the face on the other side, or a filled cell across a quadrant of a regular one &ndash; and stitched like any other. A cell pierced at the middle of such a face should have been refined by <a class="el" href="classComputationalGeometry.html" title="Abstract base class for geometries.">ComputationalGeometry</a>, so each one is listed in pout and warned about. A node at the middle of such a face's edge that disagrees with the edge's ends is an edge the finer level crosses twice, which is counted and reported rather than acted on. A cell this level filled stays filled, and takes the crossings on its refined edges from the finer level like the cut cells around those edges, so that every cell meeting an edge holds the same crossing on it. Every stitched surface carries its role. Under sanity_check each body is also built from the stored data, and from the implicit function where its children can say the same, and they must agree bit for bit. Collective. A face onto a cell the coarser level filled is closed like a face onto a cell this level filled. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">a_coarse</td><td>The level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fine</td><td>The finer level, or null where there is none. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_coarser</td><td>The coarser level, or null where there is none. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="abc174daac9c6116fd2a9688369dda4ec" name="abc174daac9c6116fd2a9688369dda4ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc174daac9c6116fd2a9688369dda4ec">&#9670;&#160;</a></span>takeFinerCrossings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PolyhedralGeometryShop::takeFinerCrossings </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_surface</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> *</td>          <td class="paramname"><span class="paramname"><em>a_children</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const bool *</td>          <td class="paramname"><span class="paramname"><em>a_edgeRefined</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Take the crossings on a cell's refined edges from the finer level. </p>
+<p>Every refined edge whose ends disagree takes its crossing from the half the finer level put it in, in the cell's own parameterisation. A refined edge whose ends agree is given no crossing. An edge the finer level crosses in both halves, or in neither, keeps the cell's own crossing. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">a_surface</td><td>The cell's surface; its refined edges' crossings are rewritten. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_children</td><td>The cell's children in corner order, describing at least its refined edges. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_edgeRefined</td><td>Which edges are refined, from edgesRefined. </td></tr>
   </table>
   </dd>
 </dl>

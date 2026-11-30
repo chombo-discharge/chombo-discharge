@@ -1,13 +1,13 @@
 <map id="Physics::CdrPlasma::CdrPlasmaGodunovStepper::FieldStorage" name="Physics::CdrPlasma::CdrPlasmaGodunovStepper::FieldStorage">
-<area shape="rect" id="Node000001" title="Utility class for memory handling in CdrPlasmaStepper." alt="" coords="214,196,422,251"/>
-<area shape="rect" id="Node000002" href="$classEBAMRData.html" title=" " alt="" coords="5,101,201,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,132,185,170,238,194,236,198,182,174,126,137"/>
-<area shape="rect" id="Node000003" href="$classEBAMRData.html" title="Default class for holding LevelData&lt;T&gt; data across an EBAMR realm." alt="" coords="249,5,387,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="266,37,212,57,124,103,121,98,210,52,265,32"/>
-<area shape="rect" id="Node000004" href="$classEBAMRData.html" title=" " alt="" coords="226,93,410,133"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="321,44,321,93,315,93,315,44"/>
-<area shape="rect" id="Node000005" href="$classEBAMRData.html" title=" " alt="" coords="434,101,679,126"/>
-<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="401,26,445,36,487,52,522,75,548,98,544,102,518,79,485,57,443,42,400,31"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="321,147,321,196,315,196,315,147"/>
-<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="525,135,446,174,389,198,387,193,444,170,523,130"/>
+<area shape="rect" id="Node000001" title="Per&#45;step storage for the electric field in CdrPlasmaGodunovStepper." alt="" coords="223,207,430,268"/>
+<area shape="rect" id="Node000002" href="$classScratch.html" title=" " alt="" coords="5,106,208,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="134,141,190,180,241,206,236,206,188,185,133,147"/>
+<area shape="rect" id="Node000003" href="$classScratch.html" title="Single owner of a temporary that belongs to a ScratchPool." alt="" coords="273,5,380,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="255,33,219,44,181,59,147,83,120,107,116,104,143,79,179,55,217,39,260,30"/>
+<area shape="rect" id="Node000004" href="$classScratch.html" title=" " alt="" coords="231,106,422,134"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="328,46,329,106,324,104,325,51"/>
+<area shape="rect" id="Node000005" href="$classScratch.html" title=" " alt="" coords="445,106,634,134"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="395,31,430,41,462,55,500,79,530,106,524,105,497,83,460,59,428,46,396,36"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="328,147,329,208,324,205,325,151"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="515,143,457,185,408,209,407,204,454,180,510,144"/>
 </map>

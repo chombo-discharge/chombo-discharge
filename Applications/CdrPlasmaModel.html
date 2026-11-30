@@ -435,6 +435,10 @@ These become <a class="reference internal" href="../Solvers/RTE.html#chap-radiat
 <p><code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> automatically allocates the specified number of convection-diffusion-reaction and radiative transport solvers from the list of species that is instantiated.
 For information on how to interface into the CDR solvers, see <a class="reference internal" href="../Solvers/CDR.html#chap-cdrspecies"><span class="std std-ref">CdrSpecies</span></a>.
 Likewise, see <a class="reference internal" href="../Solvers/RTE.html#chap-rtspecies"><span class="std std-ref">RtSpecies</span></a> for how to interface into the RTE solvers.</p>
+<p>The time integrators call the coupling functions once per grid cell, cut cell, or domain face.
+These functions are <code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">noexcept</span></code>.
+Those that compute one value per species or plot variable write their results into output arguments (the first parameters) that the caller has already sized, and an implementation must write every entry of them.
+<code class="docutils literal notranslate"><span class="pre">advanceReactionNetwork</span></code> has two such outputs, the CDR and the RTE source terms.</p>
 <p>Implementation of the core functionality is comparatively straightforward, but can lead to boilerplate code.
 For this reason we also provide an implementation layer <a class="reference internal" href="#chap-cdrplasmajson"><span class="std std-ref">JSON interface</span></a> that provides a plug-and-play interface for specifying the plasma physics by using a JSON schema for describing the physics.</p>
 </section>
@@ -516,7 +520,8 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Return the number of plot variables provided by this physics class.</span>
 <span class="cm">   * @details CdrPlasmaStepper calls this to pre-allocate output storage. The returned value must</span>
-<span class="cm">   * match the length of the vectors returned by getPlotVariableNames() and getPlotVariables().</span>
+<span class="cm">   * match the length of the vector returned by getPlotVariableNames() and the number of entries that</span>
+<span class="cm">   * getPlotVariables() writes into its output.</span>
 <span class="cm">   * @return Number of extra plot variables. Default is 0.</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">int</span>
@@ -539,8 +544,10 @@ For this reason we also provide an implementation layer <a class="reference inte
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Evaluate the extra plot variables at a single grid point.</span>
-<span class="cm">   * @details Called by CdrPlasmaStepper when writing plot files. The length of the returned</span>
-<span class="cm">   * vector must match getNumberOfPlotVariables().</span>
+<span class="cm">   * @details Called by CdrPlasmaStepper when writing plot files. The default implementation sets every plot variable</span>
+<span class="cm">   * to one.</span>
+<span class="cm">   * @param[out] a_plotVariables Plot variable values. Sized to getNumberOfPlotVariables() by the caller; every entry</span>
+<span class="cm">   * is written.</span>
 <span class="cm">   * @param[in] a_cdrDensities  CDR species densities at this point.</span>
 <span class="cm">   * @param[in] a_cdrGradients  CDR species density gradients at this point.</span>
 <span class="cm">   * @param[in] a_rteDensities  RTE photon densities at this point.</span>
@@ -550,10 +557,10 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @param[in] a_dt            Time step used in the last advance.</span>
 <span class="cm">   * @param[in] a_time          Current simulation time.</span>
 <span class="cm">   * @param[in] a_kappa         Volume fraction of the grid cell.</span>
-<span class="cm">   * @return Vector of plot variable values.</span>
 <span class="cm">   */</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;</span>
-<span class="w">  </span><span class="n">getPlotVariables</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">     </span><span class="n">a_cdrDensities</span><span class="p">,</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="n">getPlotVariables</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">           </span><span class="n">a_plotVariables</span><span class="p">,</span>
+<span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">     </span><span class="n">a_cdrDensities</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">RealVect</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrGradients</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">     </span><span class="n">a_rteDensities</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_E</span><span class="p">,</span>
@@ -561,9 +568,11 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dx</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dt</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_time</span><span class="p">,</span>
-<span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_kappa</span><span class="p">)</span><span class="w"> </span><span class="k">const</span>
+<span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_kappa</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span>
 <span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">getNumberOfPlotVariables</span><span class="p">(),</span><span class="w"> </span><span class="mf">1.0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a_plotVariables</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">a_plotVariables</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 
 <span class="w">  </span><span class="cm">/**</span>
@@ -574,7 +583,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @return Townsend ionization coefficient (1/m).</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Real</span>
-<span class="w">  </span><span class="n">computeAlpha</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_E</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_position</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="n">computeAlpha</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_E</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_position</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Compute the Townsend attachment coefficient eta.</span>
@@ -584,15 +593,17 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @return Townsend attachment coefficient (1/m).</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Real</span>
-<span class="w">  </span><span class="nf">computeEta</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_E</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_position</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nf">computeEta</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_E</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_position</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Advance the reaction network over a time interval and return source terms.</span>
 <span class="cm">   * @details The advance is assumed to take the form phi^{k+1} = phi^k + S * dt. Implementations</span>
 <span class="cm">   * may either fill a_cdrSources and a_rteSources directly (explicit rule), or perform a</span>
 <span class="cm">   * fully implicit sub-step and back out the equivalent source S from the result.</span>
-<span class="cm">   * @param[out] a_cdrSources   CDR source terms (same ordering as m_cdrSpecies).</span>
-<span class="cm">   * @param[out] a_rteSources   RTE source terms (same ordering as m_rtSpecies).</span>
+<span class="cm">   * @param[out] a_cdrSources   CDR source terms (same ordering as m_cdrSpecies). Sized to the number of CDR species by</span>
+<span class="cm">   * the caller; every entry is written.</span>
+<span class="cm">   * @param[out] a_rteSources   RTE source terms (same ordering as m_rtSpecies). Sized to the number of RTE species by</span>
+<span class="cm">   * the caller; every entry is written.</span>
 <span class="cm">   * @param[in]  a_cdrDensities CDR species densities at this point.</span>
 <span class="cm">   * @param[in]  a_cdrGradients CDR species density gradients at this point.</span>
 <span class="cm">   * @param[in]  a_rteDensities RTE photon densities at this point.</span>
@@ -614,40 +625,46 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dx</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dt</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_time</span><span class="p">,</span>
-<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_kappa</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_kappa</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Compute drift velocities for all CDR species.</span>
+<span class="cm">   * @param[out] a_velocities  Drift velocity vectors in the same order as m_cdrSpecies. Sized to the number of CDR</span>
+<span class="cm">   * species by the caller; every entry is written.</span>
 <span class="cm">   * @param[in] a_time         Current simulation time.</span>
 <span class="cm">   * @param[in] a_pos          Physical position.</span>
 <span class="cm">   * @param[in] a_E            Electric field vector.</span>
 <span class="cm">   * @param[in] a_cdrDensities CDR species densities.</span>
-<span class="cm">   * @return Drift velocity vectors in the same order as m_cdrSpecies.</span>
 <span class="cm">   */</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">RealVect</span><span class="o">&gt;</span>
-<span class="w">  </span><span class="n">computeCdrDriftVelocities</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="nf">computeCdrDriftVelocities</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">RealVect</span><span class="o">&gt;&amp;</span><span class="w">   </span><span class="n">a_velocities</span><span class="p">,</span>
+<span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_pos</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_E</span><span class="p">,</span>
-<span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrDensities</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrDensities</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Compute diffusion coefficients for all CDR species.</span>
+<span class="cm">   * @param[out] a_diffusionCoefficients Scalar diffusion coefficients in the same order as m_cdrSpecies. Sized to the</span>
+<span class="cm">   * number of CDR species by the caller; every entry is written.</span>
 <span class="cm">   * @param[in] a_time         Current simulation time.</span>
 <span class="cm">   * @param[in] a_pos          Physical position.</span>
 <span class="cm">   * @param[in] a_E            Electric field vector.</span>
 <span class="cm">   * @param[in] a_cdrDensities CDR species densities.</span>
-<span class="cm">   * @return Scalar diffusion coefficients in the same order as m_cdrSpecies.</span>
 <span class="cm">   */</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;</span>
-<span class="w">  </span><span class="n">computeCdrDiffusionCoefficients</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="nf">computeCdrDiffusionCoefficients</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">       </span><span class="n">a_diffusionCoefficients</span><span class="p">,</span>
+<span class="w">                                  </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                                  </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_pos</span><span class="p">,</span>
 <span class="w">                                  </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_E</span><span class="p">,</span>
-<span class="w">                                  </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrDensities</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                                  </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrDensities</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Compute CDR species fluxes on electrode-gas EB interfaces.</span>
 <span class="cm">   * @details Used as a boundary condition on electrode EB cells. A positive flux is directed</span>
 <span class="cm">   * into the gas phase (outward from the electrode).</span>
+<span class="cm">   * @param[out] a_fluxes          Boundary fluxes in the same order as m_cdrSpecies. Sized to the number of CDR species</span>
+<span class="cm">   * by the caller; every entry is written.</span>
 <span class="cm">   * @param[in] a_time            Current simulation time.</span>
 <span class="cm">   * @param[in] a_pos             EB centroid position.</span>
 <span class="cm">   * @param[in] a_normal          Outward unit normal pointing into the gas phase.</span>
@@ -657,10 +674,10 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @param[in] a_cdrGradients    Normal gradient of CDR densities at the EB.</span>
 <span class="cm">   * @param[in] a_rteFluxes       Normal component of RTE fluxes at the EB.</span>
 <span class="cm">   * @param[in] a_extrapCdrFluxes CDR fluxes extrapolated from the gas-phase interior.</span>
-<span class="cm">   * @return Boundary fluxes in the same order as m_cdrSpecies.</span>
 <span class="cm">   */</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;</span>
-<span class="w">  </span><span class="n">computeCdrElectrodeFluxes</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="nf">computeCdrElectrodeFluxes</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">       </span><span class="n">a_fluxes</span><span class="p">,</span>
+<span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_pos</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_normal</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_E</span><span class="p">,</span>
@@ -668,12 +685,14 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrVelocities</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrGradients</span><span class="p">,</span>
 <span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_rteFluxes</span><span class="p">,</span>
-<span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_extrapCdrFluxes</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                            </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_extrapCdrFluxes</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Compute CDR species fluxes on dielectric-gas EB interfaces.</span>
 <span class="cm">   * @details Used as a boundary condition on dielectric EB cells. A positive flux is directed</span>
 <span class="cm">   * into the gas phase (outward from the dielectric).</span>
+<span class="cm">   * @param[out] a_fluxes          Boundary fluxes in the same order as m_cdrSpecies. Sized to the number of CDR species</span>
+<span class="cm">   * by the caller; every entry is written.</span>
 <span class="cm">   * @param[in] a_time            Current simulation time.</span>
 <span class="cm">   * @param[in] a_pos             EB centroid position.</span>
 <span class="cm">   * @param[in] a_normal          Outward unit normal pointing into the gas phase.</span>
@@ -683,10 +702,10 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @param[in] a_cdrGradients    Normal gradient of CDR densities at the EB.</span>
 <span class="cm">   * @param[in] a_rteFluxes       Normal component of RTE fluxes at the EB.</span>
 <span class="cm">   * @param[in] a_extrapCdrFluxes CDR fluxes extrapolated from the gas-phase interior.</span>
-<span class="cm">   * @return Boundary fluxes in the same order as m_cdrSpecies.</span>
 <span class="cm">   */</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;</span>
-<span class="w">  </span><span class="n">computeCdrDielectricFluxes</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="nf">computeCdrDielectricFluxes</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">       </span><span class="n">a_fluxes</span><span class="p">,</span>
+<span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_pos</span><span class="p">,</span>
 <span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_normal</span><span class="p">,</span>
 <span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_E</span><span class="p">,</span>
@@ -694,11 +713,13 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrVelocities</span><span class="p">,</span>
 <span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_cdrGradients</span><span class="p">,</span>
 <span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_rteFluxes</span><span class="p">,</span>
-<span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_extrapCdrFluxes</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_extrapCdrFluxes</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Compute CDR species fluxes through computational domain boundaries.</span>
 <span class="cm">   * @details A positive flux is directed into the domain.</span>
+<span class="cm">   * @param[out] a_fluxes          Boundary fluxes in the same order as m_cdrSpecies. Sized to the number of CDR species</span>
+<span class="cm">   * by the caller; every entry is written.</span>
 <span class="cm">   * @param[in] a_time            Current simulation time.</span>
 <span class="cm">   * @param[in] a_pos             Position on the domain face.</span>
 <span class="cm">   * @param[in] a_dir             Coordinate direction (0=x, 1=y, 2=z).</span>
@@ -709,10 +730,10 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @param[in] a_cdrGradients    Normal component of CDR density gradients at the domain face.</span>
 <span class="cm">   * @param[in] a_rteFluxes       Normal component of RTE fluxes at the domain face.</span>
 <span class="cm">   * @param[in] a_extrapCdrFluxes CDR fluxes extrapolated from the interior.</span>
-<span class="cm">   * @return Boundary fluxes in the same order as m_cdrSpecies.</span>
 <span class="cm">   */</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;</span>
-<span class="w">  </span><span class="n">computeCdrDomainFluxes</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">           </span><span class="n">a_time</span><span class="p">,</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="nf">computeCdrDomainFluxes</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">        </span><span class="n">a_fluxes</span><span class="p">,</span>
+<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">           </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">      </span><span class="n">a_pos</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w">            </span><span class="n">a_dir</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Side</span><span class="o">::</span><span class="n">LoHiSide</span><span class="w"> </span><span class="n">a_side</span><span class="p">,</span>
@@ -721,7 +742,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">  </span><span class="n">a_cdrVelocities</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">  </span><span class="n">a_cdrGradients</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">  </span><span class="n">a_rteFluxes</span><span class="p">,</span>
-<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">  </span><span class="n">a_extrapCdrFluxes</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">  </span><span class="n">a_extrapCdrFluxes</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Return the initial surface charge density on dielectric surfaces.</span>
@@ -730,7 +751,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @return Initial surface charge density (C/m^2 in 3D, C/m in 2D).</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">Real</span>
-<span class="w">  </span><span class="nf">initialSigma</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_pos</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nf">initialSigma</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_pos</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Return the list of CDR species.</span>

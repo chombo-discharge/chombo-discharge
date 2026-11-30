@@ -871,7 +871,7 @@ $(function() {
 <div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span> </div>
 <div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>    stateXit.linearIn(linState);</div>
 <div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span> </div>
-<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>    <span class="keyword">const</span> std::vector&lt;Real&gt; ajXit = this-&gt;<a class="code hl_function" href="classKMCSolver.html#afe812993d305fe06af04e72961630e67">propensities</a>(stateXit);</div>
+<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>    <span class="keyword">const</span> std::vector&lt;Real&gt; ajXit = this-&gt;<a class="code hl_function" href="classKMCSolver.html#afe812993d305fe06af04e72961630e67">propensities</a>(stateXit, a_reactions);</div>
 <div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span> </div>
 <div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>    <span class="comment">// Compute Xit - c - dt * sum_j nu_j * aj(round(Xit))</span></div>
 <div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; N; i++) {</div>

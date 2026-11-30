@@ -195,6 +195,8 @@ IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostVector</b><
 <tr class="memitem:a973fe445e8ca135397ae1c43429f142e" id="r_a973fe445e8ca135397ae1c43429f142e"><td class="memItemLeft" align="right" valign="top"><a id="a973fe445e8ca135397ae1c43429f142e" name="a973fe445e8ca135397ae1c43429f142e"></a>
 Copier&#160;</td><td class="memItemRight" valign="bottom"><b>m_copier</b></td></tr>
 <tr class="memdesc:a973fe445e8ca135397ae1c43429f142e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-built copier for making copying from m_eblg to m_eblgFiCo go faster. <br /></td></tr>
+<tr class="memitem:a95f2607fb8d8f2849a63f57db3d3414e" id="r_a95f2607fb8d8f2849a63f57db3d3414e"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95f2607fb8d8f2849a63f57db3d3414e">m_phiFiCo</a></td></tr>
+<tr class="memdesc:a95f2607fb8d8f2849a63f57db3d3414e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finer data on m_eblgFiCo, for the two-level gradient near the EBCF.  <br /></td></tr>
 <tr class="memitem:a7ee391826c615f7efa2e7d5d8d4686d6" id="r_a7ee391826c615f7efa2e7d5d8d4686d6"><td class="memItemLeft" align="right" valign="top">LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ee391826c615f7efa2e7d5d8d4686d6">m_levelStencils</a></td></tr>
 <tr class="memdesc:a7ee391826c615f7efa2e7d5d8d4686d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stencils for boundaries and cut-cells.  <br /></td></tr>
 <tr class="memitem:aee58edd9be9e542536bb1ef8c9122f6c" id="r_aee58edd9be9e542536bb1ef8c9122f6c"><td class="memItemLeft" align="right" valign="top"><a id="aee58edd9be9e542536bb1ef8c9122f6c" name="aee58edd9be9e542536bb1ef8c9122f6c"></a>
@@ -955,6 +957,31 @@ The second order one-sided differences are only as accurate as the data near the
 
 <p>Face iterators restricted to multiply-cut faces per direction (valid box, SurroundingNoBoundary). </p>
 <p>Used in computeFaceGradient as a second pass after the regular box loop to avoid double-processing singly-cut faces. </p>
+
+</div>
+</div>
+<a id="a95f2607fb8d8f2849a63f57db3d3414e" name="a95f2607fb8d8f2849a63f57db3d3414e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95f2607fb8d8f2849a63f57db3d3414e">&#9670;&#160;</a></span>m_phiFiCo</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LevelData&lt;EBCellFAB&gt; EBGradient::m_phiFiCo</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Finer data on m_eblgFiCo, for the two-level gradient near the EBCF. </p>
+<p>Defined in defineBuffers if there are EBCF cells. computeAMRGradient copies the finer data into it with m_copier. </p>
 
 </div>
 </div>
