@@ -2546,7 +2546,6 @@ CdrPlasmaStepper::computeCdrDomainFluxes(Vector<LevelData<DomainFluxIFFAB>*>    
     const DataIndex& din = dit[mybox];
 
     const EBISBox& ebisBox = ebisl[din];
-    const EBGraph& ebgraph = ebisBox.getEBGraph();
 
     // These are data holders that we will pass into CdrPlasmaPhysics
     Vector<Real> extrapCdrFluxes(numCdrSpecies, 0.0);
