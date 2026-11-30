@@ -109,7 +109,8 @@ public:
   /**
    * @brief Dummy constructor. Leaves object in undefined state.
    * @details This constructor is present in order to allow new derived class of CdrPlasmaJSON that instantiate
-   * without calling the all-defining base constructor.
+   * without calling the all-defining base constructor. Such a class must call initializeEvaluationFlags() once its
+   * species, transport lookups and reactions are parsed; until then the per-cell functions read unset flags.
    * @param[in] a_dummy Dummy argument.
    */
   CdrPlasmaJSON(const int a_dummy);
@@ -415,17 +416,21 @@ protected:
   bool m_transportNeedsEnergies;
 
   /**
-   * @brief True if the plasma reactions use the species energies or temperatures.
+   * @brief True if the species energies are computed for the plasma reactions.
+   * @details Set when a reaction uses the species energies or temperatures, when any species has an energy solver, or
+   * when the reactions use a mobility or diffusion coefficient that is looked up from the energy.
    */
   bool m_reactionsNeedEnergies;
 
   /**
-   * @brief True if the plasma reactions use the species mobilities.
+   * @brief True if the species mobilities are computed for the plasma reactions.
+   * @details Set when a reaction uses the mobilities, or when any species has an energy solver.
    */
   bool m_reactionsNeedMobilities;
 
   /**
-   * @brief True if the plasma reactions use the species diffusion coefficients.
+   * @brief True if the species diffusion coefficients are computed for the plasma reactions.
+   * @details Set when a reaction uses the diffusion coefficients, or when any species has an energy solver.
    */
   bool m_reactionsNeedDiffusion;
 
