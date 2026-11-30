@@ -1027,6 +1027,7 @@ PhaseRealm::defineVofIterator(const int a_lmin)
   m_domainFaceIterHi.resize(1 + m_finestLevel);
   m_domainFaceIterTanGhostLo.resize(1 + m_finestLevel);
   m_domainFaceIterTanGhostHi.resize(1 + m_finestLevel);
+  m_cutCellFaces.resize(1 + m_finestLevel);
 
   for (int lvl = a_lmin; lvl <= m_finestLevel; lvl++) {
 
@@ -1048,6 +1049,8 @@ PhaseRealm::defineVofIterator(const int a_lmin)
       new LayoutData<std::array<FaceIterator, SpaceDim>>(m_grids[lvl]));
     m_domainFaceIterTanGhostHi[lvl] = RefCountedPtr<LayoutData<std::array<FaceIterator, SpaceDim>>>(
       new LayoutData<std::array<FaceIterator, SpaceDim>>(m_grids[lvl]));
+    m_cutCellFaces[lvl] = RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>(
+      new LayoutData<BaseIVFAB<FaceStencil>>(m_grids[lvl]));
 
     const DisjointBoxLayout& dbl = m_grids[lvl];
     const DataIterator&      dit = dbl.dataIterator();
@@ -1129,6 +1132,33 @@ PhaseRealm::defineVofIterator(const int a_lmin)
 
         domainFaceIterTanGhostLo[dir].define(IntVectSet(stripLo & tanBox), ebgraph, dir, FaceStop::AllBoundaryOnly);
         domainFaceIterTanGhostHi[dir].define(IntVectSet(stripHi & tanBox), ebgraph, dir, FaceStop::AllBoundaryOnly);
+      }
+
+      // The faces of the cut cells in the valid box and its first layer of ghost cells, as EBISBox::getFaces returns
+      // them, so that per-cell kernels do not query the graph for faces.
+      const Box        grownBox   = grow(cellBox, 1) & m_domains[lvl];
+      const IntVectSet grownIrreg = ebisbox.getIrregIVS(grownBox);
+
+      BaseIVFAB<FaceStencil>& cutCellFaces = (*m_cutCellFaces[lvl])[din];
+
+      cutCellFaces.define(grownIrreg, ebgraph, 2 * SpaceDim);
+
+      for (VoFIterator grownVofit(grownIrreg, ebgraph); grownVofit.ok(); ++grownVofit) {
+        const VolIndex& vof = grownVofit();
+
+        for (int dir = 0; dir < SpaceDim; dir++) {
+          for (SideIterator sit; sit.ok(); ++sit) {
+            FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((sit() == Side::Lo) ? 0 : 1));
+
+            faces.clear();
+
+            const Vector<FaceIndex> graphFaces = ebisbox.getFaces(vof, dir, sit());
+
+            for (int iface = 0; iface < graphFaces.size(); iface++) {
+              faces.add(graphFaces[iface], 1.0);
+            }
+          }
+        }
       }
     }
   }
@@ -2425,6 +2455,12 @@ Vector<RefCountedPtr<LayoutData<VoFIterator>>>&
 PhaseRealm::getVofIterator() const
 {
   return m_vofIter;
+}
+
+const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+PhaseRealm::getCutCellFaces() const
+{
+  return m_cutCellFaces;
 }
 
 Vector<RefCountedPtr<LayoutData<VoFIterator>>>&

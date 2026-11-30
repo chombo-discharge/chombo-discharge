@@ -3429,6 +3429,20 @@ AmrMesh::getVofIterator(const std::string& a_realm, const phase::which_phase a_p
   return m_realms[a_realm]->getVofIterator(a_phase);
 }
 
+const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+AmrMesh::getCutCellFaces(const std::string& a_realm, const phase::which_phase a_phase) const
+{
+  CH_TIME("AmrMesh::getCutCellFaces(string, phase::which_phase)");
+
+  if (!this->queryRealm(a_realm)) {
+    const std::string str = "AmrMesh::getCutCellFaces(string, phase::which_phase) - could not find realm '" + a_realm +
+                            "'";
+    MayDay::Abort(str.c_str());
+  }
+
+  return m_realms[a_realm]->getCutCellFaces(a_phase);
+}
+
 Vector<RefCountedPtr<LayoutData<VoFIterator>>>&
 AmrMesh::getMultiCutVofIterator(const std::string& a_realm, const phase::which_phase a_phase) const
 {

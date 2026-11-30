@@ -778,6 +778,32 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return term;
     };
 
+    // The VoFs across the faces of a cell on one side, for a side that lies inside the domain. The cut cells of the box
+    // and its first layer of ghost cells read them from m_grownNeighbors; other cells query the graph. The returned
+    // reference is valid until the next call.
+    const BaseIVFAB<VoFStencil>& grownNeighbors = (*m_grownNeighbors[a_level])[a_dit];
+    const Box                    grownBox       = grow(a_cellBox, 1) & a_domain;
+
+    VoFStencil graphNeighbors;
+
+    auto vofsAcross = [&](const VolIndex& a_vof, const int a_dir, const Side::LoHiSide a_side) -> const VoFStencil& {
+      const IntVect iv = a_vof.gridIndex();
+
+      if (grownBox.contains(iv) && ebisbox.isIrregular(iv)) {
+        return grownNeighbors(a_vof, 2 * a_dir + ((a_side == Side::Lo) ? 0 : 1));
+      }
+
+      graphNeighbors.clear();
+
+      const Vector<FaceIndex> faces = ebisbox.getFaces(a_vof, a_dir, a_side);
+
+      for (int iface = 0; iface < faces.size(); iface++) {
+        graphNeighbors.add(faces[iface].getVoF(a_side), 1.0);
+      }
+
+      return graphNeighbors;
+    };
+
     // The upwind neighbour of a cut cell in a direction, if it is reached through a single face inside the domain.
     auto upwindNeighbour =
       [&](VolIndex& a_neighbour, const VolIndex& a_vof, const int a_dir, const Real a_vel) -> bool {
@@ -788,13 +814,13 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
         return false;
       }
 
-      const Vector<FaceIndex> faces = ebisbox.getFaces(a_vof, a_dir, side);
+      const VoFStencil& neighbors = vofsAcross(a_vof, a_dir, side);
 
-      if (faces.size() != 1) {
+      if (neighbors.size() != 1) {
         return false;
       }
 
-      a_neighbour = faces[0].getVoF(side);
+      a_neighbour = neighbors.vof(0);
 
       return true;
     };
@@ -987,14 +1013,14 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
 
               // Transverse term in cell to the left.
               if (a_cellVel(vofLeft, transverseDir) < 0.0 && a_domain.contains(ivLeftUp)) {
-                const Vector<FaceIndex>& facesHi = ebisbox.getFaces(vofLeft, transverseDir, Side::Hi);
+                const VoFStencil& facesHi = vofsAcross(vofLeft, transverseDir, Side::Hi);
 
-                const int nFaces = static_cast<int>(facesHi.size());
+                const int nFaces = facesHi.size();
 
                 if (nFaces > 0) {
                   Real phiUp = 0.0;
                   for (int iface = 0; iface < nFaces; iface++) {
-                    phiUp += a_cellPhi(facesHi[iface].getVoF(Side::Hi), m_comp);
+                    phiUp += a_cellPhi(facesHi.vof(iface), m_comp);
                   }
 
                   phiUp /= nFaces;
@@ -1003,14 +1029,14 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
                 }
               }
               else if (a_cellVel(vofLeft, transverseDir) > 0.0 && a_domain.contains(ivLeftDown)) {
-                const Vector<FaceIndex>& facesLo = ebisbox.getFaces(vofLeft, transverseDir, Side::Lo);
+                const VoFStencil& facesLo = vofsAcross(vofLeft, transverseDir, Side::Lo);
 
-                const int nFaces = static_cast<int>(facesLo.size());
+                const int nFaces = facesLo.size();
 
                 if (nFaces > 0) {
                   Real phiDown = 0.0;
                   for (int iface = 0; iface < nFaces; iface++) {
-                    phiDown += a_cellPhi(facesLo[iface].getVoF(Side::Lo), m_comp);
+                    phiDown += a_cellPhi(facesLo.vof(iface), m_comp);
                   }
 
                   phiDown /= nFaces;
@@ -1021,14 +1047,14 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
 
               // Transverse term in cell to the right
               if (a_cellVel(vofRigh, transverseDir) < 0.0 && a_domain.contains(ivRighUp)) {
-                const Vector<FaceIndex>& facesHi = ebisbox.getFaces(vofRigh, transverseDir, Side::Hi);
+                const VoFStencil& facesHi = vofsAcross(vofRigh, transverseDir, Side::Hi);
 
-                const int nFaces = static_cast<int>(facesHi.size());
+                const int nFaces = facesHi.size();
 
                 if (nFaces > 0) {
                   Real phiUp = 0.0;
                   for (int iface = 0; iface < nFaces; iface++) {
-                    phiUp += a_cellPhi(facesHi[iface].getVoF(Side::Hi), m_comp);
+                    phiUp += a_cellPhi(facesHi.vof(iface), m_comp);
                   }
                   phiUp /= nFaces;
 
@@ -1036,14 +1062,14 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
                 }
               }
               else if (a_cellVel(vofRigh, transverseDir) > 0.0 && a_domain.contains(ivRighDown)) {
-                const Vector<FaceIndex>& facesLo = ebisbox.getFaces(vofRigh, transverseDir, Side::Lo);
+                const VoFStencil& facesLo = vofsAcross(vofRigh, transverseDir, Side::Lo);
 
-                const int nFaces = static_cast<int>(facesLo.size());
+                const int nFaces = facesLo.size();
 
                 if (nFaces > 0) {
                   Real phiDown = 0.0;
                   for (int iface = 0; iface < nFaces; iface++) {
-                    phiDown += a_cellPhi(facesLo[iface].getVoF(Side::Lo), m_comp);
+                    phiDown += a_cellPhi(facesLo.vof(iface), m_comp);
                   }
 
                   phiDown /= nFaces;
@@ -1163,17 +1189,19 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
 
       VoFIterator& vofit = (*m_amr->getVofIterator(m_realm, m_phase)[lvl])[din];
 
+      const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[lvl])[din];
+
       auto irregularKernel = [&](const VolIndex& vof) -> void {
         Real netLow  = ebFlux(vof, m_comp) * ebisbox.bndryArea(vof);
         Real removed = 0.0;
 
         for (int dir = 0; dir < SpaceDim; dir++) {
           for (SideIterator sit; sit.ok(); ++sit) {
-            const int               isign = sign(sit());
-            const Vector<FaceIndex> faces = ebisbox.getFaces(vof, dir, sit());
+            const int          isign = sign(sit());
+            const FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((sit() == Side::Lo) ? 0 : 1));
 
             for (int iface = 0; iface < faces.size(); iface++) {
-              const FaceIndex& face = faces[iface];
+              const FaceIndex& face = faces.face(iface);
               const Real       area = ebisbox.areaFrac(face);
               const Real       v    = faceVel[dir](face, m_comp);
 
@@ -1302,6 +1330,8 @@ CdrCTU::ebInflowState(EBFaceFAB&       a_facePhi,
   // The cut cells of the box and its first layer of ghost cells, which are upwind of the faces of the box.
   VoFIterator& vofit = (*m_grownVofIter[a_level])[a_dit];
 
+  const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[a_level])[a_dit];
+
   auto kernel = [&](const VolIndex& vof) -> void {
     Real phiEB = 0.0;
 
@@ -1323,10 +1353,10 @@ CdrCTU::ebInflowState(EBFaceFAB&       a_facePhi,
       const Side::LoHiSide side  = sit();
       const int            isign = sign(side);
 
-      const Vector<FaceIndex> faces = ebisbox.getFaces(vof, a_dir, side);
+      const FaceStencil& faces = cutCellFaces(vof, 2 * a_dir + ((side == Side::Lo) ? 0 : 1));
 
       for (int iface = 0; iface < faces.size(); iface++) {
-        const FaceIndex& face = faces[iface];
+        const FaceIndex& face = faces.face(iface);
 
         if (face.isBoundary() || !faceBox.contains(face.gridIndex(Side::Hi))) {
           continue;

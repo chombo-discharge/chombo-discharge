@@ -19,6 +19,8 @@
 // Chombo includes
 #include <DisjointBoxLayout.H>
 #include <ProblemDomain.H>
+#include <BaseIVFAB.H>
+#include <Stencils.H>
 
 // Our includes
 #include <CD_ComputationalGeometry.H>
@@ -382,6 +384,15 @@ public:
    */
   Vector<RefCountedPtr<LayoutData<VoFIterator>>>&
   getVofIterator() const;
+
+  /**
+   * @brief Return the faces of the cut cells in each grid patch and its first layer of ghost cells.
+   * @details Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir, as
+   * EBISBox::getFaces returns them, domain boundary faces included.
+   * @return m_cutCellFaces
+   */
+  const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+  getCutCellFaces() const;
 
   /**
    * @brief Return vof iterator for iterating over multiply-cut cells only (cells with more than one VoF)
@@ -906,6 +917,12 @@ protected:
    * @brief Cut-cell iterator (all irregular cells)
    */
   mutable Vector<RefCountedPtr<LayoutData<VoFIterator>>> m_vofIter;
+
+  /**
+   * @brief Faces of the cut cells in each grid patch and its first layer of ghost cells.
+   * @details Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir.
+   */
+  Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>> m_cutCellFaces;
 
   /**
    * @brief Cut-cell iterator restricted to multiply-cut cells (cells with more than one VoF)
