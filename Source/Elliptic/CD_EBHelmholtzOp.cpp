@@ -122,6 +122,7 @@ EBHelmholtzOp::EBHelmholtzOp(const Location::Cell                             a_
   m_chebyOrder       = a_chebyOrder;
   m_chebyEigRatio    = a_chebyEigRatio;
   m_spectralRadius   = 2.0;
+  m_spectralStale    = true;
   m_rasInnerSweeps   = a_rasInnerSweeps;
 
   ParmParse pp("EBHelmholtzOp");
@@ -174,8 +175,10 @@ EBHelmholtzOp::EBHelmholtzOp(const Location::Cell                             a_
   m_domainBc->define(m_dataLocation, m_eblg, m_probLo, m_dx);
   m_ebBc->define(m_dataLocation, m_eblg, m_validCells, m_probLo, m_dx, ghostCF);
 
-  // Define the geometric cut-face stencils once, and then the stencils and relaxation terms.
+  // Define the geometric cut-face stencils, the iterators and the stencil storage once, and then the stencils and
+  // relaxation terms.
   this->defineCutFaceStencils();
+  this->defineIterators();
   this->defineStencils();
 }
 
@@ -187,7 +190,7 @@ EBHelmholtzOp::setAcoAndBco(const RefCountedPtr<LevelData<EBCellFAB>>&       a_A
   CH_TIME("EBHelmholtzOp::setAcoAndBco()");
 
   // Set new coefficients and then run defineStencils which will update all the stencils
-  // and relaxation weights.
+  // and relaxation weights. The iterators and the stencil storage do not depend on the coefficients.
   m_Acoef      = a_Acoef;
   m_Bcoef      = a_Bcoef;
   m_BcoefIrreg = a_BcoefIrreg;
@@ -315,8 +318,16 @@ EBHelmholtzOp::getChebyEigRatio() const noexcept
 }
 
 Real
-EBHelmholtzOp::getSpectralRadius() const noexcept
+EBHelmholtzOp::getSpectralRadius()
 {
+  CH_TIME("EBHelmholtzOp::getSpectralRadius");
+
+  if (m_spectralStale) {
+    this->computeSpectralRadius();
+
+    m_spectralStale = false;
+  }
+
   return m_spectralRadius;
 }
 
@@ -417,19 +428,14 @@ EBHelmholtzOp::defineCutFaceStencils()
 }
 
 void
-EBHelmholtzOp::defineStencils()
+EBHelmholtzOp::defineIterators()
 {
-  CH_TIMERS("EBHelmholtzOp::defineStencils");
-  CH_TIMER("EBHelmholtzOp::defineStencils::basic_define", t1);
-  CH_TIMER("EBHelmholtzOp::defineStencils::calc_stencils", t2);
+  CH_TIME("EBHelmholtzOp::defineIterators");
 
   const DisjointBoxLayout& dbl   = m_eblg.getDBL();
   const EBISLayout&        ebisl = m_eblg.getEBISL();
 
-  // Basic defines.
-  CH_START(t1);
   EBCellFactory cellFact(ebisl);
-  EBFluxFactory fluxFact(ebisl);
 
   m_relCoef.define(dbl, m_nComp, IntVect::Zero, cellFact);
 
@@ -459,16 +465,11 @@ EBHelmholtzOp::defineStencils()
       m_sideBox.emplace(std::make_pair(dir, sit()), sidebox);
     }
   }
-  CH_STOP(t1);
 
-  // This contains the part of the eb flux that contains interior cells.
-  const LayoutData<BaseIVFAB<VoFStencil>>& ebFluxStencil = m_ebBc->getGradPhiStencils();
-
-  // Define stencils
-  CH_START(t2);
   const DataIterator& dit = dbl.dataIterator();
 
   const int nbox = dit.size();
+
 #pragma omp parallel for schedule(runtime)
   for (int mybox = 0; mybox < nbox; mybox++) {
     const DataIndex& din = dit[mybox];
@@ -539,6 +540,36 @@ EBHelmholtzOp::defineStencils()
     m_alphaDiagWeight[din].define(stencIVS, ebgraph, m_nComp);
     m_betaDiagWeight[din].define(stencIVS, ebgraph, m_nComp);
 
+    for (int dir = 0; dir < SpaceDim; dir++) {
+      m_centroidFluxStencil[dir][din].define(stencIVS, ebgraph, dir, m_nComp);
+    }
+  }
+}
+
+void
+EBHelmholtzOp::defineStencils()
+{
+  CH_TIME("EBHelmholtzOp::defineStencils");
+
+  const DisjointBoxLayout& dbl   = m_eblg.getDBL();
+  const EBISLayout&        ebisl = m_eblg.getEBISL();
+
+  // This contains the part of the eb flux that contains interior cells.
+  const LayoutData<BaseIVFAB<VoFStencil>>& ebFluxStencil = m_ebBc->getGradPhiStencils();
+
+  const DataIterator& dit = dbl.dataIterator();
+
+  const int nbox = dit.size();
+#pragma omp parallel for schedule(runtime)
+  for (int mybox = 0; mybox < nbox; mybox++) {
+    const DataIndex& din = dit[mybox];
+
+    const EBISBox& ebisbox = ebisl[din];
+    const EBGraph& ebgraph = ebisbox.getEBGraph();
+
+    // The cells with explicit stencils, as defined in defineIterators.
+    const IntVectSet& stencIVS = m_relaxStencils[din].getIVS();
+
     // clang-format off
     // The below code may seem intimidating at first. What happens is that we explicitly store stencils for all cells that is either a cut-cell
     // or shares a face with a cut-cell. Now, we have to compute stencils explicitly for this subset of cells, and we need representations both
@@ -588,8 +619,6 @@ EBHelmholtzOp::defineStencils()
     });
 
     for (int dir = 0; dir < SpaceDim; dir++) {
-      m_centroidFluxStencil[dir][din].define(stencIVS, ebgraph, dir, m_nComp);
-
       BaseIFFAB<VoFStencil>& fluxStencils = m_centroidFluxStencil[dir][din];
 
       // 1.
@@ -636,13 +665,13 @@ EBHelmholtzOp::defineStencils()
       opStencil(vof, m_comp) += ebSten;
     });
   }
-  CH_STOP(t2);
 
-  // Compute relaxation weights.
+  // Compute relaxation weights. The spectral radius is computed when the Chebyshev smoother first asks for it.
   this->computeDiagWeight();
   this->computeRelaxationCoefficient();
-  this->computeSpectralRadius();
   this->makeAggStencil();
+
+  m_spectralStale = true;
 }
 
 void
@@ -653,11 +682,11 @@ EBHelmholtzOp::setAlphaAndBeta(const Real& a_alpha, const Real& a_beta)
   m_alpha = a_alpha;
   m_beta  = a_beta;
 
-  // When we change alpha and beta we need to recompute relaxation coefficients...
-  this->computeDiagWeight();
+  // The diagonal weights and the aggregate stencil do not depend on alpha and beta, which are passed to the stencil
+  // when it is applied. Only the relaxation coefficient does, and the spectral radius through it.
   this->computeRelaxationCoefficient();
-  this->computeSpectralRadius();
-  this->makeAggStencil();
+
+  m_spectralStale = true;
 }
 
 void
@@ -2018,9 +2047,9 @@ EBHelmholtzOp::relaxChebyshev(LevelData<EBCellFAB>&       a_correction,
   // Chebyshev-Richardson polynomial smoother. Each outer iteration applies m_chebyOrder
   // steps with step sizes omega_i chosen as the reciprocal Chebyshev nodes on
   // [m_spectralRadius/m_chebyEigRatio, m_spectralRadius].
-  // m_spectralRadius is the Gershgorin upper bound on rho(D^{-1}A), computed at defineStencils time.
+  // The spectral radius is the Gershgorin upper bound on rho(D^{-1}A).
 
-  const Real lambdaMax = m_spectralRadius;
+  const Real lambdaMax = this->getSpectralRadius();
   const Real lambdaMin = lambdaMax / m_chebyEigRatio;
   const Real theta     = 0.5 * (lambdaMax + lambdaMin);
   const Real delta     = 0.5 * (lambdaMax - lambdaMin);
@@ -2521,25 +2550,30 @@ EBHelmholtzOp::computeSpectralRadius()
 void
 EBHelmholtzOp::makeAggStencil()
 {
-  CH_TIMERS("EBHelmholtzOp::makeAggStencil()");
-  CH_TIMER("EBHelmholtzOp::makeAggStencil::define_proxies", t1);
-  CH_TIMER("EBHelmholtzOp::makeAggStencil::omp_loop", t2);
+  CH_TIME("EBHelmholtzOp::makeAggStencil()");
 
   const DisjointBoxLayout& dbl   = m_eblg.getDBL();
   const EBISLayout&        ebisl = m_eblg.getEBISL();
   const DataIterator&      dit   = dbl.dataIterator();
 
-  // These are proxies for when we compute L(phi). The number of ghost cells is important because
-  // VCAggStencil will use these proxies for computing offsets in the data.
-  CH_START(t1);
-  LevelData<EBCellFAB> phiProxy(dbl, m_nComp, m_ghostPhi, EBCellFactory(ebisl));
-  LevelData<EBCellFAB> rhsProxy(dbl, m_nComp, m_ghostRhs, EBCellFactory(ebisl));
-  CH_STOP(t1);
+  // These are proxies for when we compute L(phi). VCAggStencil only reads the offsets into the data from them, so the
+  // scratch buffers of getZeroedScratch serve, as long as they have the ghost cells of phi and of the right-hand side.
+  if (!m_scratchPhi.isDefined() || m_scratchPhi.ghostVect() != m_ghostPhi) {
+    m_scratchPhi.define(dbl, m_nComp, m_ghostPhi, EBCellFactory(ebisl));
+  }
+
+  LevelData<EBCellFAB>& rhsProxy = (m_ghostRhs == m_ghostPhi) ? m_scratchPhi : m_scratchRhs;
+
+  if (!rhsProxy.isDefined() || rhsProxy.ghostVect() != m_ghostRhs) {
+    rhsProxy.define(dbl, m_nComp, m_ghostRhs, EBCellFactory(ebisl));
+  }
+
+  const LevelData<EBCellFAB>& phiProxy = m_scratchPhi;
 
   m_aggRelaxStencil.define(dbl);
 
   const int nbox = dit.size();
-  CH_START(t2);
+
 #pragma omp parallel for schedule(runtime)
   for (int mybox = 0; mybox < nbox; mybox++) {
     const DataIndex& din = dit[mybox];
@@ -2566,7 +2600,6 @@ EBHelmholtzOp::makeAggStencil()
                                                                           m_alphaDiagWeight[din],
                                                                           m_nComp));
   }
-  CH_STOP(t2);
 }
 
 VoFStencil

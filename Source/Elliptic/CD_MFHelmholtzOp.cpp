@@ -271,6 +271,12 @@ MFHelmholtzOp::setAcoAndBco(const RefCountedPtr<LevelData<MFCellFAB>>&   a_Acoef
 {
   CH_TIME("MFHelmholtzOp::setAcoAndBco");
 
+  // The single-phase operators already hold aliases of the coefficients if these are the coefficients they were given
+  // before.
+  const bool sameCoefficients = (a_Acoef.getRefToThePointer() == m_Acoef.getRefToThePointer()) &&
+                                (a_Bcoef.getRefToThePointer() == m_Bcoef.getRefToThePointer()) &&
+                                (a_BcoefIrreg.getRefToThePointer() == m_BcoefIrreg.getRefToThePointer());
+
   // The multiphase kernels read the coefficients through these.
   m_Acoef      = a_Acoef;
   m_Bcoef      = a_Bcoef;
@@ -278,18 +284,25 @@ MFHelmholtzOp::setAcoAndBco(const RefCountedPtr<LevelData<MFCellFAB>>&   a_Acoef
 
   // Make the operators on eachphase.
   for (int iphase = 0; iphase < m_numPhases; iphase++) {
+    const RefCountedPtr<EBHelmholtzOp>& helmOp = m_helmOps.at(iphase);
 
-    // Alias the multifluid-coefficients onto a single phase.
-    RefCountedPtr<LevelData<EBCellFAB>>       Acoef = RefCountedPtr<LevelData<EBCellFAB>>(new LevelData<EBCellFAB>());
-    RefCountedPtr<LevelData<EBFluxFAB>>       Bcoef = RefCountedPtr<LevelData<EBFluxFAB>>(new LevelData<EBFluxFAB>());
-    RefCountedPtr<LevelData<BaseIVFAB<Real>>> BcoefIrreg = RefCountedPtr<LevelData<BaseIVFAB<Real>>>(
-      new LevelData<BaseIVFAB<Real>>());
+    if (sameCoefficients) {
+      helmOp->setAcoAndBco(helmOp->getAcoef(), helmOp->getBcoef(), helmOp->getBcoefIrreg());
+    }
+    else {
 
-    MultifluidAlias::aliasMF(*Acoef, iphase, *a_Acoef);
-    MultifluidAlias::aliasMF(*Bcoef, iphase, *a_Bcoef);
-    MultifluidAlias::aliasMF(*BcoefIrreg, iphase, *a_BcoefIrreg);
+      // Alias the multifluid-coefficients onto a single phase.
+      RefCountedPtr<LevelData<EBCellFAB>>       Acoef = RefCountedPtr<LevelData<EBCellFAB>>(new LevelData<EBCellFAB>());
+      RefCountedPtr<LevelData<EBFluxFAB>>       Bcoef = RefCountedPtr<LevelData<EBFluxFAB>>(new LevelData<EBFluxFAB>());
+      RefCountedPtr<LevelData<BaseIVFAB<Real>>> BcoefIrreg = RefCountedPtr<LevelData<BaseIVFAB<Real>>>(
+        new LevelData<BaseIVFAB<Real>>());
 
-    m_helmOps.at(iphase)->setAcoAndBco(Acoef, Bcoef, BcoefIrreg);
+      MultifluidAlias::aliasMF(*Acoef, iphase, *a_Acoef);
+      MultifluidAlias::aliasMF(*Bcoef, iphase, *a_Bcoef);
+      MultifluidAlias::aliasMF(*BcoefIrreg, iphase, *a_BcoefIrreg);
+
+      helmOp->setAcoAndBco(Acoef, Bcoef, BcoefIrreg);
+    }
   }
 
   // Jump BC object also needs to update coefficients.

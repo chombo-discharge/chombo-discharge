@@ -142,18 +142,18 @@ MFHelmholtzOpFactory::setJump(const EBAMRIVData& a_sigma, const Real& a_scale)
       const Box      box = dbl[din];
       const Interval interv(m_comp, m_comp);
 
-      (*m_amrJump[lvl])[din].copy(box, interv, box, (*a_sigma[lvl])[din], interv);
-    }
+      BaseIVFAB<Real>& jump = (*m_amrJump[lvl])[din];
 
-    LayoutData<VoFIterator> vofIter(dbl);
-#pragma omp parallel for schedule(runtime)
-    for (int mybox = 0; mybox < nbox; mybox++) {
-      const DataIndex&       din = dit[mybox];
-      const BaseIVFAB<Real>& ivf = (*m_amrJump[lvl])[din];
-      vofIter[din]               = VoFIterator(ivf.getIVS(), ivf.getEBGraph());
-    }
+      jump.copy(box, interv, box, (*a_sigma[lvl])[din], interv);
 
-    DataOps::scale(*m_amrJump[lvl], a_scale, vofIter);
+      // Scale every cell the jump is stored on, ghost cells included.
+      Real*     jumpData = jump.dataPtr(m_comp);
+      const int numVoFs  = jump.numVoFs();
+
+      for (int i = 0; i < numVoFs; i++) {
+        jumpData[i] *= a_scale;
+      }
+    }
 
     m_amrJump[lvl]->exchange();
   }

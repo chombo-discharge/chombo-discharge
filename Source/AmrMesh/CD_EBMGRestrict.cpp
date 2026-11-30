@@ -83,6 +83,9 @@ EBMGRestrict::define(const EBLevelGrid&                             a_eblgFine,
   // Note: MUST have the same number of ghost cells as the buffer being defined in the restriction function.
   m_copier.define(dblCoFi, m_eblgCoar.getDBL(), IntVect::Zero);
 
+  // Buffer on the coarsened fine grids, one variable at a time.
+  m_coFiData.define(dblCoFi, 1, IntVect::Zero, EBCellFactory(ebislCoFi));
+
   const DataIterator& dit  = dblCoFi.dataIterator();
   const int           nbox = dit.size();
 
@@ -135,10 +138,9 @@ EBMGRestrict::restrictResidual(LevelData<EBCellFAB>&       a_coarData,
   const Box  refineBox     = Box(IntVect::Zero, (m_refRat - 1) * IntVect::Unit);
   const Real regFineWeight = 1.0 / std::pow(m_refRat, SpaceDim);
 
-  const DisjointBoxLayout& dblCoFi   = m_eblgCoFi.getDBL();
-  const EBISLayout&        ebislCoFi = m_eblgCoFi.getEBISL();
+  const DisjointBoxLayout& dblCoFi = m_eblgCoFi.getDBL();
 
-  LevelData<EBCellFAB> coFiData(dblCoFi, 1, IntVect::Zero, EBCellFactory(ebislCoFi));
+  LevelData<EBCellFAB>& coFiData = m_coFiData;
 
   const DataIterator& dit  = dblCoFi.dataIterator();
   const int           nbox = dit.size();
