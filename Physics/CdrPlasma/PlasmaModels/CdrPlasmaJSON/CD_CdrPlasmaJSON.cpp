@@ -4419,8 +4419,15 @@ CdrPlasmaJSON::getNumberOfPlotVariables() const
 {
   int ret = 0;
 
+  // one energy per species with an energy solver
+  for (const auto& energySolverMap : m_cdrHasEnergySolver) {
+    if (energySolverMap.second) {
+      ret++;
+    }
+  }
+
   if (m_plotGas) {
-    ret = 3;
+    ret += 3;
   }
 
   for (const auto& m : m_plasmaReactionPlot) {
