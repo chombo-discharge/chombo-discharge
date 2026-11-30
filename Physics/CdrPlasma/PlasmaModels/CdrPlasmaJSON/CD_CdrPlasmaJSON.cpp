@@ -4540,8 +4540,8 @@ CdrPlasmaJSON::getNumberOfPlotVariables() const
   int ret = 0;
 
   // one energy per species with an energy solver
-  for (const auto& energySolverMap : m_cdrHasEnergySolver) {
-    if (energySolverMap.second) {
+  for (const bool hasEnergySolver : m_cdrHasEnergySolver) {
+    if (hasEnergySolver) {
       ret++;
     }
   }
