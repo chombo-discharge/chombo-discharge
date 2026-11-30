@@ -61,6 +61,7 @@ FieldSolverGMG::parseOptions()
   this->parseKappaSource();
   this->parseJumpBC();
   this->parseRegridSlopes();
+  this->parseFillElectrodePotential();
 }
 
 void
@@ -79,6 +80,7 @@ FieldSolverGMG::parseRuntimeOptions()
   this->parseKappaSource();
   this->parsePlotVariables();
   this->parseRegridSlopes();
+  this->parseFillElectrodePotential();
 }
 
 void
@@ -541,13 +543,7 @@ FieldSolverGMG::solve(MFAMRCellData&       a_phi,
   }
 
   // Hook for filling the electrode potentials directly from the geometry. Useful only for visualization purposes.
-  ParmParse pp(m_className.c_str());
-
-  bool fillElectrodePotential = false;
-
-  pp.query("fill_electrode_potential", fillElectrodePotential);
-
-  if (fillElectrodePotential) {
+  if (m_fillElectrodePotential) {
     this->fillCoveredPotential(a_phi);
   }
 
@@ -663,6 +659,12 @@ FieldSolverGMG::setSolverPermittivities(const MFAMRCellData& a_permittivityCell,
 
     op.setAcoAndBco(a_permittivityCell[lvl], a_permittivityFace[lvl], a_permittivityEB[lvl]);
   }
+
+  // The factory coarsens the multigrid coefficients from its AMR-level coefficients, so point those at the new
+  // permittivities.
+  m_helmholtzOpFactory->setAmrCoefficients(a_permittivityCell.getData(),
+                                           a_permittivityFace.getData(),
+                                           a_permittivityEB.getData());
 
   // Get the deeper multigrid levels and coarsen onto that data as well. Strictly speaking, we don't
   // have to do this but it facilitates multigrid convergence and is therefore good practice. The operator

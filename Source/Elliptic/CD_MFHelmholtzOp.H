@@ -785,6 +785,18 @@ protected:
   int m_refToCoar;
 
   /**
+   * @brief Get a zeroed scratch buffer laid out like a_like.
+   * @details Returns m_scratchPhi if a_like has the ghost cells of phi and m_scratchRhs otherwise, (re)defined with
+   * create if its ghost cells or number of components differ from a_like. The buffer is set to zero on every
+   * call. The relaxation functions use it instead of allocating a temporary on every call; the caller must
+   * not hold the buffer across a call to another function that uses it.
+   * @param[in] a_like Data whose layout the buffer takes.
+   * @return Zeroed scratch data with the layout of a_like.
+   */
+  LevelData<MFCellFAB>&
+  getZeroedScratch(const LevelData<MFCellFAB>& a_like);
+
+  /**
    * @brief Number of ghost cells
    */
   IntVect m_ghostPhi;
@@ -793,6 +805,18 @@ protected:
    * @brief Number of ghost cells
    */
   IntVect m_ghostRhs;
+
+  /**
+   * @brief Scratch data with the ghost cells of phi, for the temporaries of the relaxation functions.
+   * @details Defined on first use by getZeroedScratch.
+   */
+  LevelData<MFCellFAB> m_scratchPhi;
+
+  /**
+   * @brief Scratch data with the ghost cells of the right-hand side, for the temporaries of the relaxation functions.
+   * @details Defined on first use by getZeroedScratch.
+   */
+  LevelData<MFCellFAB> m_scratchRhs;
 
   /**
    * @brief True if there is a coarser AMR level

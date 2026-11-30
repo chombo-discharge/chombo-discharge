@@ -58,51 +58,76 @@ public:
    * @brief Get the plasma reactants
    * @return Returns m_plasmaReactants
    */
-  const std::list<int>&
-  getPlasmaReactants() const;
+  inline const std::vector<int>&
+  getPlasmaReactants() const noexcept;
 
   /**
    * @brief Get the neutral reactants
    * @return Returns m_neutralReactants
    */
-  const std::list<int>&
-  getNeutralReactants() const;
+  inline const std::vector<int>&
+  getNeutralReactants() const noexcept;
 
   /**
    * @brief Get the plasma products
    * @return Returns m_plasmaProducts
    */
-  const std::list<int>&
-  getPlasmaProducts() const;
+  inline const std::vector<int>&
+  getPlasmaProducts() const noexcept;
 
   /**
    * @brief Get the photon products
    * @return Returns m_photonProducts
    */
-  const std::list<int>&
-  getPhotonProducts() const;
+  inline const std::vector<int>&
+  getPhotonProducts() const noexcept;
 
 protected:
   /**
    * @brief Plasma species on the left-hand side of the reaction
    */
-  std::list<int> m_plasmaReactants;
+  std::vector<int> m_plasmaReactants;
 
   /**
    * @brief Neutral species on the left-hand side of the reaction
    */
-  std::list<int> m_neutralReactants;
+  std::vector<int> m_neutralReactants;
 
   /**
    * @brief Particles on the right-hand side of the reaction
    */
-  std::list<int> m_plasmaProducts;
+  std::vector<int> m_plasmaProducts;
 
   /**
    * @brief Photons on the right-hand side of the reaction
    */
-  std::list<int> m_photonProducts;
+  std::vector<int> m_photonProducts;
 };
+
+inline const std::vector<int>&
+CdrPlasmaReactionJSON::getPlasmaReactants() const noexcept
+{
+  return m_plasmaReactants;
+}
+
+inline const std::vector<int>&
+CdrPlasmaReactionJSON::getNeutralReactants() const noexcept
+{
+  return m_neutralReactants;
+}
+
+inline const std::vector<int>&
+CdrPlasmaReactionJSON::getPlasmaProducts() const noexcept
+{
+  return m_plasmaProducts;
+}
+
+inline const std::vector<int>&
+CdrPlasmaReactionJSON::getPhotonProducts() const noexcept
+{
+  return m_photonProducts;
+}
+
 } // namespace CdrPlasma
 } // namespace Physics
 

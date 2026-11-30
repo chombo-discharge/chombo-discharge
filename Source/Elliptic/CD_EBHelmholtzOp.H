@@ -1073,6 +1073,18 @@ protected:
   bool m_doCoarsen;
 
   /**
+   * @brief Get a zeroed scratch buffer laid out like a_like.
+   * @details Returns m_scratchPhi if a_like has the ghost cells of phi and m_scratchRhs otherwise, (re)defined with
+   * create if its ghost cells or number of components differ from a_like. The buffer is set to zero on every
+   * call. The relaxation and residual functions use it instead of allocating a temporary on every call;
+   * the caller must not hold the buffer across a call to another function that uses it.
+   * @param[in] a_like Data whose layout the buffer takes.
+   * @return Zeroed scratch data with the layout of a_like.
+   */
+  LevelData<EBCellFAB>&
+  getZeroedScratch(const LevelData<EBCellFAB>& a_like);
+
+  /**
    * @brief Ghost cells for phi
    */
   IntVect m_ghostPhi;
@@ -1081,6 +1093,19 @@ protected:
    * @brief Ghost cells for rhs (note, the operator rhs)
    */
   IntVect m_ghostRhs;
+
+  /**
+   * @brief Scratch data with the ghost cells of phi, for the temporaries of the relaxation and residual functions.
+   * @details Defined on first use by getZeroedScratch.
+   */
+  LevelData<EBCellFAB> m_scratchPhi;
+
+  /**
+   * @brief Scratch data with the ghost cells of the right-hand side, for the temporaries of the relaxation and
+   * residual functions.
+   * @details Defined on first use by getZeroedScratch.
+   */
+  LevelData<EBCellFAB> m_scratchRhs;
 
   /**
    * @brief Alpha-coefficient
@@ -1252,9 +1277,20 @@ protected:
   LayoutData<BaseIFFAB<Real>> m_interpolant[SpaceDim];
 
   /**
-   * @brief Face centroid interpolation stencil
+   * @brief Face centroid interpolation stencil, for cell-centered data.
+   * @details Set by defineCutFaceStencils on the faces of the cut cells in each grid box and its first layer of ghost
+   * cells: the faces and weights that interpolate face-centered fluxes to the face centroid. Geometric, so it is
+   * computed once.
    */
   LayoutData<BaseIFFAB<FaceStencil>> m_interpStencil[SpaceDim];
+
+  /**
+   * @brief Face centroid gradient stencil, for centroid data.
+   * @details Set by defineCutFaceStencils on the faces of the cut cells in each grid box and its first layer of ghost
+   * cells: the least squares gradient at the face centroid, projected onto the face normal. Empty if no stencil could
+   * be found. Geometric, so it is computed once; the flux stencil is this stencil times the B-coefficient on the face.
+   */
+  LayoutData<BaseIFFAB<VoFStencil>> m_centroidGradStencil[SpaceDim];
 
   /**
    * @brief Face centroid flux stencil. Defined on all faces connecting one or more irregular vofs
@@ -1451,6 +1487,14 @@ protected:
   defineStencils();
 
   /**
+   * @brief Compute the geometric part of the flux stencils on the faces of the cut cells.
+   * @details Fills m_interpStencil (cell-centered data) or m_centroidGradStencil (centroid data). These do not depend
+   * on the coefficients, so this is done once, and getFaceCentroidFluxStencil multiplies in the B-coefficients.
+   */
+  void
+  defineCutFaceStencils();
+
+  /**
    * @brief Get the face-centered flux stencil
    * @param[in]  a_face Face
    * @param[in]  a_dit  Data index. Need because we multiply by B-coefficient
@@ -1465,7 +1509,7 @@ protected:
    * @param[in]  a_face Face
    * @param[in]  a_dit  Data index. Need because we multiply by B-coefficient
    * @return Returns a stencil for the face-centroid flux for the given face
-   * @note The current version just interpolates the centered fluxes.
+   * @details On faces of cut cells, this uses the geometric stencils from defineCutFaceStencils.
    */
   VoFStencil
   getFaceCentroidFluxStencil(const FaceIndex& a_face, const DataIndex& a_dit) const;

@@ -384,6 +384,9 @@ public:
    * @param[in] a_conductivityEB   EB-centered conductivities.
    * @param[in] a_factor Factor to multiply conductivities with (they could be pre-scaled by dt/eps0 in which case
    * a_factor = 1).
+   * @details The coefficients epsilonr + f*sigma on the faces and the EB are written into
+   * m_semiImplicitPermittivityFace and m_semiImplicitPermittivityEB, which the field solver keeps using until it is
+   * given other coefficients. The permittivities of the field solver are not changed.
    */
   virtual void
   setupSemiImplicitPoisson(const EBAMRFluxData& a_conductivityFace,
@@ -673,8 +676,8 @@ public:
   /**
    * @brief Compute diffusion coefficients on cell centers. This version does the irregular cells.
    * @param[out] a_cdrDcoCell        CDR diffusion coefficients on cell centers.
-   * @param[in]  a_cdrDensities      Cell-centered CDR densities
-   * @param[in]  a_electricFieldCell Cell-centered electric field
+   * @param[in]  a_cdrDensities      CDR densities, holding the cell centroid values in the irregular cells
+   * @param[in]  a_electricFieldCell Electric field, holding the cell centroid values in the irregular cells
    * @param[in]  a_dx                Grid resolution
    * @param[in]  a_time              Time
    * @param[in]  a_lvl               Grid level
@@ -790,8 +793,8 @@ public:
    * @brief Compute the cell-centered CDR velocities.
    * @details This is patch version for irregular grid cells.
    * @param[out] a_cdrVelocities Cell-centered CDR drift velocities.
-   * @param[in]  a_cdrDensities  Cell-centered CDR densities.
-   * @param[in]  a_electricField The cell-centered electric field.
+   * @param[in]  a_cdrDensities  CDR densities, holding the cell centroid values in the irregular cells.
+   * @param[in]  a_electricField Electric field, holding the cell centroid values in the irregular cells.
    * @param[in]  a_time          Time.
    * @param[in]  a_dx            Grid resolution.
    * @param[in]  a_lvl           Grid level.
@@ -1000,7 +1003,8 @@ public:
                            const EBAMRCellData&     a_cellData);
 
   /**
-   * @brief Extrapolate cell-centered data to domain faces. This is the AMR version.
+   * @brief Extrapolate cell-centered data to domain faces. This is the level version.
+   * @details Only the domain faces of the valid boxes are written.
    * @param[out] a_domainData Domain-centered data
    * @param[in]  a_phase      Phase
    * @param[in]  a_cellData   Cell-centered data.
@@ -1081,11 +1085,13 @@ public:
 
   /**
    * @brief Project flux onto domain edges/faces.
+   * @details Only the domain faces of the valid boxes are written.
    * @param[out] a_projectedFlux Projected flux -- must have one component.
    * @param[in]  a_flux          Vector flux -- must have SpaceDim components.
+   * @param[in]  a_phase         Phase of the data.
    */
   virtual void
-  projectDomain(EBAMRIFData& a_projectedFlux, const EBAMRIFData& a_flux);
+  projectDomain(EBAMRIFData& a_projectedFlux, const EBAMRIFData& a_flux, const phase::which_phase a_phase);
 
   /**
    * @brief Regrid internal storage. This MUST be overwritten by implementations.
@@ -1321,6 +1327,19 @@ protected:
    * @brief Storage for the current
    */
   EBAMRCellData m_currentDensity;
+
+  /**
+   * @brief Face-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation.
+   * @details Allocated by setupSemiImplicitPoisson on first use after allocateInternals. The field solver operators
+   * keep pointers to it, so it must outlive the solves.
+   */
+  MFAMRFluxData m_semiImplicitPermittivityFace;
+
+  /**
+   * @brief EB-centered coefficients epsilonr + f*sigma of the semi-implicit Poisson equation.
+   * @details Allocated with m_semiImplicitPermittivityFace.
+   */
+  MFAMRIVData m_semiImplicitPermittivityEB;
 
   /**
    * @brief Storage for physics-observables

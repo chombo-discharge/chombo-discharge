@@ -135,6 +135,7 @@ XTRALIBFLAGS += -L/$(DISCHARGE_HOME)/Lib
 USE_EB = TRUE
 USE_MF = TRUE
 
-# Chombo libraries needed for building chombo-discharge
-LibNames = MFElliptic MFTools EBAMRTimeDependent EBAMRElliptic EBAMRTools EBTools AMRElliptic AMRTools \
-	AMRTimeDependent BaseTools BoxTools Workshop ParticleTools
+# Chombo libraries needed for building chombo-discharge. Static libraries are linked in this order, so a library must
+# come before the libraries it depends on; BaseTools, which all the others use, is last.
+LibNames = MFElliptic MFTools EBAMRTimeDependent EBAMRElliptic EBAMRTools Workshop EBTools AMRElliptic \
+	AMRTimeDependent AMRTools ParticleTools BoxTools BaseTools

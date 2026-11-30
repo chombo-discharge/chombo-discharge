@@ -1085,11 +1085,14 @@ ItoKMCPhysics::reconcilePhotoionization(Vector<ParticleSoA<ItoParticle>*>&  a_it
   CH_assert(a_cdrParticles.size() == m_cdrSpecies.size());
 
   for (int i = 0; i < a_absorbedPhotons.size(); i++) {
-    if (m_photoPathways.find(i) != m_photoPathways.end()) {
-      std::discrete_distribution<int> d                = m_photoPathways.at(i).first;
-      const std::map<int, int>&       localToGlobalMap = m_photoPathways.at(i).second;
+    const auto pathway = m_photoPathways.find(i);
 
+    // The distribution is copied only where photons were absorbed; most cells have none.
+    if (pathway != m_photoPathways.end() && a_absorbedPhotons[i]->size() > 0) {
       const ParticleSoA<Photon>& absorbedPhotons = *a_absorbedPhotons[i];
+
+      std::discrete_distribution<int> d                = pathway->second.first;
+      const std::map<int, int>&       localToGlobalMap = pathway->second.second;
 
       for (std::size_t p = 0; p < absorbedPhotons.size(); p++) {
         const RealVect x = absorbedPhotons.position(p);

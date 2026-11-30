@@ -20,6 +20,9 @@
 #include <FaceIterator.H>
 #include <BaseIVFAB.H>
 #include <LayoutData.H>
+#include <LevelData.H>
+#include <EBCellFAB.H>
+#include <EBFluxFAB.H>
 
 // Our includes
 #include <CD_Average.H>
@@ -174,6 +177,25 @@ protected:
   mutable std::map<IntVect, Copier> m_ebCopiers;
 
   /**
+   * @brief Cell-centered buffer on the coarsened fine layout, one component and no ghost cells.
+   * @details Each variable is averaged into this buffer and then copied to the coarse data.
+   */
+  mutable LevelData<EBCellFAB> m_cellBuffer;
+
+  /**
+   * @brief Face-centered buffer on the coarsened fine layout, one component and no ghost cells.
+   * @details Each variable is averaged into this buffer and then copied to the coarse data.
+   */
+  mutable LevelData<EBFluxFAB> m_faceBuffer;
+
+  /**
+   * @brief EB buffer on the irregular cells of the coarsened fine layout, one component and no ghost
+   * cells.
+   * @details Each variable is averaged into this buffer and then copied to the coarse data.
+   */
+  mutable LevelData<BaseIVFAB<Real>> m_ebBuffer;
+
+  /**
    * @brief Irregular cells on the coarsened fine layout
    */
   LayoutData<IntVectSet> m_irregSetsCoFi;
@@ -258,6 +280,7 @@ protected:
 
   /**
    * @brief Define buffer storage
+   * @details Allocates the one-component cell, face and EB buffers on the coarsened fine layout.
    */
   virtual void
   defineBuffers() noexcept;

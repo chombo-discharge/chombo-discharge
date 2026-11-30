@@ -107,6 +107,8 @@ CdrCTU::preRegrid(const int a_lbase, const int a_oldFinestLevel)
 
   CdrMultigrid::preRegrid(a_lbase, a_oldFinestLevel);
   m_grownVofIter.resize(0);
+  m_grownNeighbors.resize(0);
+  m_irregFaces.resize(0);
 }
 
 void
@@ -132,18 +134,70 @@ CdrCTU::defineIterators()
   const int finest = m_amr->getFinestLevel();
 
   m_grownVofIter.resize(1 + finest);
+  m_grownNeighbors.resize(1 + finest);
+  m_irregFaces.resize(1 + finest);
 
   for (int lvl = 0; lvl <= finest; lvl++) {
-    const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
-    const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const ProblemDomain&     domain = m_amr->getDomains()[lvl];
+    const DisjointBoxLayout& dbl       = m_amr->getGrids(m_realm)[lvl];
+    const DataIterator&      dit       = dbl.dataIterator();
+    const EBISLayout&        ebisl     = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
+    const ProblemDomain&     domain    = m_amr->getDomains()[lvl];
+    const Box&               domainBox = domain.domainBox();
 
-    m_grownVofIter[lvl] = RefCountedPtr<LayoutData<VoFIterator>>(new LayoutData<VoFIterator>(dbl));
+    m_grownVofIter[lvl]   = RefCountedPtr<LayoutData<VoFIterator>>(new LayoutData<VoFIterator>(dbl));
+    m_grownNeighbors[lvl] = RefCountedPtr<LayoutData<BaseIVFAB<VoFStencil>>>(
+      new LayoutData<BaseIVFAB<VoFStencil>>(dbl));
+    m_irregFaces[lvl] = RefCountedPtr<LayoutData<std::array<Vector<FaceIndex>, SpaceDim>>>(
+      new LayoutData<std::array<Vector<FaceIndex>, SpaceDim>>(dbl));
 
-    for (DataIterator dit = dbl.dataIterator(); dit.ok(); ++dit) {
-      const Box      grownBox = grow(dbl[dit], 1) & domain;
-      const EBISBox& ebisbox  = ebisl[dit()];
-      (*m_grownVofIter[lvl])[dit()].define(ebisbox.getIrregIVS(grownBox), ebisbox.getEBGraph());
+    const int nbox = dit.size();
+
+#pragma omp parallel for schedule(runtime)
+    for (int mybox = 0; mybox < nbox; mybox++) {
+      const DataIndex& din = dit[mybox];
+
+      const Box         grownBox = grow(dbl[din], 1) & domain;
+      const EBISBox&    ebisbox  = ebisl[din];
+      const EBGraph&    ebgraph  = ebisbox.getEBGraph();
+      const IntVectSet& irregIVS = ebisbox.getIrregIVS(grownBox);
+
+      VoFIterator&           vofit     = (*m_grownVofIter[lvl])[din];
+      BaseIVFAB<VoFStencil>& neighbors = (*m_grownNeighbors[lvl])[din];
+
+      vofit.define(irregIVS, ebgraph);
+      neighbors.define(irregIVS, ebgraph, 2 * SpaceDim);
+
+      for (int dir = 0; dir < SpaceDim; dir++) {
+        (*m_irregFaces[lvl])[din][dir] = ebgraph.getIrregFaces(dbl[din], dir);
+      }
+
+      // The VoFs across the faces of each cut cell, found once here so that computeNormalSlopes does not query the
+      // graph for faces.
+      auto kernel = [&](const VolIndex& vof) -> void {
+        const IntVect iv = vof.gridIndex();
+
+        for (int dir = 0; dir < SpaceDim; dir++) {
+          for (SideIterator sit; sit.ok(); ++sit) {
+            const Side::LoHiSide side     = sit();
+            const bool           onDomain = (side == Side::Lo) ? (iv[dir] == domainBox.smallEnd(dir))
+                                                               : (iv[dir] == domainBox.bigEnd(dir));
+
+            VoFStencil& neighbor = neighbors(vof, 2 * dir + ((side == Side::Lo) ? 0 : 1));
+
+            neighbor.clear();
+
+            if (!onDomain) {
+              const Vector<FaceIndex> faces = ebisbox.getFaces(vof, dir, side);
+
+              for (int iface = 0; iface < faces.size(); iface++) {
+                neighbor.add(faces[iface].getVoF(side), 1.0);
+              }
+            }
+          }
+        }
+      };
+
+      BoxLoops::loop(vofit, kernel);
     }
   }
 }
@@ -313,9 +367,18 @@ CdrCTU::advectToFaces(EBAMRFluxData&       a_facePhi,
     facePhiLow.emplace(m_amr->fetchScratch<EBAMRFluxData>(m_realm, m_phase, m_nComp, m_amr->getNumberOfGhostCells()));
   }
 
+  // Storage for the normal slopes in each box and its first layer of ghost cells, and for the zero slopes of the
+  // first-order states.
+  Scratch<EBAMRCellData> normalSlopesData = m_amr->fetchScratch<EBAMRCellData>(m_realm, m_phase, SpaceDim, 1);
+
+  std::optional<Scratch<EBAMRCellData>> zeroSlopesData;
+
+  if (useFluxCorrection) {
+    zeroSlopesData.emplace(m_amr->fetchScratch<EBAMRCellData>(m_realm, m_phase, SpaceDim, 1));
+  }
+
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
-    const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const ProblemDomain&     domain = m_amr->getDomains()[lvl];
     const DataIterator&      dit    = dbl.dataIterator();
 
@@ -330,16 +393,16 @@ CdrCTU::advectToFaces(EBAMRFluxData&       a_facePhi,
       const EBCellFAB& cellVel = (*m_cellVelocity[lvl])[din];
       const EBFluxFAB& faceVel = (*a_faceVelocity[lvl])[din];
 
-      const Box      cellBox = dbl[din];
-      const EBISBox& ebisbox = ebisl[din];
+      const Box cellBox = dbl[din];
 
       // Limit slopes and solve Riemann problem (which yields the upwind state at the face). Note that we need one ghost
       // cell for the slopes because in order to extrapolate to the left/right sides of a face, we need the centered
       // slope on both sides for the upwind. So, normalSlopes is bigger than cellBox (by one). Since the limited slope
       // is computed using the left/right slopes, we end up needing two grid cells.
-      Box grownBox = cellBox;
-      grownBox.grow(1);
-      EBCellFAB normalSlopes(ebisbox, grownBox, SpaceDim);
+      EBCellFAB& normalSlopes = (*(*normalSlopesData)[lvl])[din];
+
+      CH_assert(normalSlopes.getRegion() == (grow(cellBox, 1) & domain.domainBox()));
+
       normalSlopes.setVal(0.0);
 
       // Compute normal slopes.
@@ -357,7 +420,7 @@ CdrCTU::advectToFaces(EBAMRFluxData&       a_facePhi,
 
       if (useFluxCorrection) {
         EBFluxFAB& facePhiFirst = (*(**facePhiLow)[lvl])[din];
-        EBCellFAB  zeroSlopes(ebisbox, grownBox, SpaceDim);
+        EBCellFAB& zeroSlopes   = (*(**zeroSlopesData)[lvl])[din];
 
         zeroSlopes.setVal(0.0);
 
@@ -427,78 +490,59 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
     CH_assert(a_domain.contains(bndryHi));
 
     // Irregular kernel domain -- also does boundary cells if they are cut.
-    VoFIterator& vofit = (*m_grownVofIter[a_level])[a_dit];
+    VoFIterator&                 vofit     = (*m_grownVofIter[a_level])[a_dit];
+    const BaseIVFAB<VoFStencil>& neighbors = (*m_grownNeighbors[a_level])[a_dit];
 
     const IntVect shift = BASISV(dir);
 
-    // Set up the regular slope kernels. Add more slopes if you need them.
-    std::function<void(const IntVect&)> regularKernel;
-    switch (m_limiter) {
-    case Limiter::None: {
-      regularKernel = [&](const IntVect& iv) -> void {
-        CH_assert(a_domain.contains(iv));
+    // Regular slope kernels, one per limiter. Each is passed to BoxLoops::loop directly (see below), so that it is
+    // inlined; add more slopes if you need them.
+    auto noSlopeKernel = [&](const IntVect& iv) -> void {
+      CH_assert(a_domain.contains(iv));
+      slopesReg(iv, dir) = 0.0;
+    };
+
+    auto minmodKernel = [&](const IntVect& iv) -> void {
+      CH_assert(a_domain.contains(iv + shift));
+      CH_assert(a_domain.contains(iv - shift));
+
+      const Real dwl = phiReg(iv, m_comp) - phiReg(iv - shift, m_comp);
+      const Real dwr = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
+
+      if (dwl * dwr > 0.0) {
+        slopesReg(iv, dir) = ChomboDischarge::CdrCTU::minmod(dwl, dwr);
+      }
+      else {
         slopesReg(iv, dir) = 0.0;
-      };
+      }
+    };
 
-      break;
-    }
-    case Limiter::MinMod: {
-      regularKernel = [&](const IntVect& iv) -> void {
-        CH_assert(a_domain.contains(iv + shift));
-        CH_assert(a_domain.contains(iv - shift));
+    auto superbeeKernel = [&](const IntVect& iv) -> void {
+      CH_assert(a_domain.contains(iv + shift));
+      CH_assert(a_domain.contains(iv - shift));
 
-        const Real dwl = phiReg(iv, m_comp) - phiReg(iv - shift, m_comp);
-        const Real dwr = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
+      const Real dwl = phiReg(iv, m_comp) - phiReg(iv - shift, m_comp);
+      const Real dwr = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
 
-        if (dwl * dwr > 0.0) {
-          slopesReg(iv, dir) = ChomboDischarge::CdrCTU::minmod(dwl, dwr);
-        }
-        else {
-          slopesReg(iv, dir) = 0.0;
-        }
-      };
+      if (dwl * dwr > 0.0) {
+        slopesReg(iv, dir) = superbee(dwl, dwr);
+      }
+      else {
+        slopesReg(iv, dir) = 0.0;
+      }
+    };
 
-      break;
-    }
-    case Limiter::Superbee: {
-      regularKernel = [&](const IntVect& iv) -> void {
-        CH_assert(a_domain.contains(iv + shift));
-        CH_assert(a_domain.contains(iv - shift));
+    auto monotonizedCentralKernel = [&](const IntVect& iv) -> void {
+      const Real dwl = phiReg(iv, m_comp) - phiReg(iv - shift, m_comp);
+      const Real dwr = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
 
-        const Real dwl = phiReg(iv, m_comp) - phiReg(iv - shift, m_comp);
-        const Real dwr = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
-
-        if (dwl * dwr > 0.0) {
-          slopesReg(iv, dir) = superbee(dwl, dwr);
-        }
-        else {
-          slopesReg(iv, dir) = 0.0;
-        }
-      };
-
-      break;
-    }
-    case Limiter::MonotonizedCentral: {
-      regularKernel = [&](const IntVect& iv) -> void {
-        const Real dwl = phiReg(iv, m_comp) - phiReg(iv - shift, m_comp);
-        const Real dwr = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
-
-        if (dwl * dwr > 0.0) {
-          slopesReg(iv, dir) = ChomboDischarge::CdrCTU::monotonizedCentral(dwl, dwr);
-        }
-        else {
-          slopesReg(iv, dir) = 0.0;
-        }
-      };
-
-      break;
-    }
-    default: {
-      MayDay::Error("CdrCTU::computeNormalSlopes -- logic bust");
-
-      break;
-    }
-    }
+      if (dwl * dwr > 0.0) {
+        slopesReg(iv, dir) = ChomboDischarge::CdrCTU::monotonizedCentral(dwl, dwr);
+      }
+      else {
+        slopesReg(iv, dir) = 0.0;
+      }
+    };
 
     // Kernel for cells abutting the boundaries.
     auto boundaryKernelLo = [&](const IntVect& iv) -> void {
@@ -522,11 +566,13 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
       const bool onLoSide = (iv[dir] == domainBox.smallEnd(dir));
       const bool onHiSide = (iv[dir] == domainBox.bigEnd(dir));
 
-      const bool hasFacesLeft = (ebisbox.numFaces(vof, dir, Side::Lo) == 1) && !onLoSide;
-      const bool hasFacesRigh = (ebisbox.numFaces(vof, dir, Side::Hi) == 1) && !onHiSide;
+      // VoFs across the low and high faces in direction dir, found in defineIterators(). These are empty on the domain
+      // boundary side.
+      const VoFStencil& neighborsLeft = neighbors(vof, 2 * dir);
+      const VoFStencil& neighborsRigh = neighbors(vof, 2 * dir + 1);
 
-      VolIndex vofLeft;
-      VolIndex vofRigh;
+      const bool hasFacesLeft = (neighborsLeft.size() == 1) && !onLoSide;
+      const bool hasFacesRigh = (neighborsRigh.size() == 1) && !onHiSide;
 
       Real dwl = 0.0;
       Real dwr = 0.0;
@@ -536,16 +582,12 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
       // Compute left and right slope
       if (hasFacesLeft) {
-        Vector<FaceIndex> facesLeft = ebisbox.getFaces(vof, dir, Side::Lo);
-        vofLeft                     = facesLeft[0].getVoF(Side::Lo);
-        phiLeft                     = a_cellPhi(vofLeft, m_comp);
-        dwl                         = a_cellPhi(vof, m_comp) - phiLeft;
+        phiLeft = a_cellPhi(neighborsLeft.vof(0), m_comp);
+        dwl     = a_cellPhi(vof, m_comp) - phiLeft;
       }
       if (hasFacesRigh) {
-        Vector<FaceIndex> facesRigh = ebisbox.getFaces(vof, dir, Side::Hi);
-        vofRigh                     = facesRigh[0].getVoF(Side::Hi);
-        phiRigh                     = a_cellPhi(vofRigh, m_comp);
-        dwr                         = phiRigh - a_cellPhi(vof, m_comp);
+        phiRigh = a_cellPhi(neighborsRigh.vof(0), m_comp);
+        dwr     = phiRigh - a_cellPhi(vof, m_comp);
       }
 
       if (!hasFacesLeft && hasFacesRigh) {
@@ -557,8 +599,8 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
       // Where the flow leaves the EB, the neighbour on the side that the EB closes (no face, and not the domain
       // boundary) is the EB inflow state, one cell away, instead of a copy of the difference on the other side.
-      const bool closedLeft = (ebisbox.numFaces(vof, dir, Side::Lo) == 0) && !onLoSide;
-      const bool closedRigh = (ebisbox.numFaces(vof, dir, Side::Hi) == 0) && !onHiSide;
+      const bool closedLeft = (neighborsLeft.size() == 0) && !onLoSide;
+      const bool closedRigh = (neighborsRigh.size() == 0) && !onHiSide;
 
       if (m_ebInflowState && ((closedLeft && hasFacesRigh) || (closedRigh && hasFacesLeft))) {
         Real phiEB = 0.0;
@@ -602,7 +644,33 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
     };
 
     // Apply the kernels. Beware of corrected slopes near the boundaries.
-    BoxLoops::loop<D_DECL(1, 1, 1)>(interiorCells, regularKernel);
+    switch (m_limiter) {
+    case Limiter::None: {
+      BoxLoops::loop<D_DECL(1, 1, 1)>(interiorCells, noSlopeKernel);
+
+      break;
+    }
+    case Limiter::MinMod: {
+      BoxLoops::loop<D_DECL(1, 1, 1)>(interiorCells, minmodKernel);
+
+      break;
+    }
+    case Limiter::Superbee: {
+      BoxLoops::loop<D_DECL(1, 1, 1)>(interiorCells, superbeeKernel);
+
+      break;
+    }
+    case Limiter::MonotonizedCentral: {
+      BoxLoops::loop<D_DECL(1, 1, 1)>(interiorCells, monotonizedCentralKernel);
+
+      break;
+    }
+    default: {
+      MayDay::Error("CdrCTU::computeNormalSlopes -- logic bust");
+
+      break;
+    }
+    }
     BoxLoops::loop<D_DECL(1, 1, 1)>(bndryLo, boundaryKernelLo);
     BoxLoops::loop<D_DECL(1, 1, 1)>(bndryHi, boundaryKernelHi);
     BoxLoops::loop(vofit, irregularKernel);
@@ -618,8 +686,8 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
                const ProblemDomain& a_domain,
                const Box&           a_cellBox,
                const int&           a_level,
-               const DataIndex& /*a_dit*/,
-               const Real& a_dt)
+               const DataIndex&     a_dit,
+               const Real&          a_dt)
 {
   CH_TIME("CdrCTU::upwind(EBFluxFAB, EBCellFABx3, EBFluxFAB, ProblemDomain, Box, int, DataIndex, Real)");
   if (m_verbosity > 5) {
@@ -646,7 +714,6 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     EBFaceFAB&       facePhi = a_facePhi[dir];
     const EBFaceFAB& faceVel = a_faceVel[dir];
     const EBISBox&   ebisbox = a_cellPhi.getEBISBox();
-    const EBGraph&   ebgraph = ebisbox.getEBGraph();
 
     // Single-valued data.
     BaseFab<Real>&       regFacePhi = a_facePhi[dir].getSingleValuedFAB();
@@ -657,7 +724,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
 
     // Iteration space for the kernels. When upwinding we want to set phi on the faces, so the iteration space is
     // defined by the faces of this box (in direction dir).
-    const Vector<FaceIndex> irregFaces = ebgraph.getIrregFaces(a_cellBox, dir);
+    CH_assert(a_cellBox == m_amr->getGrids(m_realm)[a_level][a_dit]);
+
+    const Vector<FaceIndex>& irregFaces = (*m_irregFaces[a_level])[a_dit][dir];
 
     // Interior faces.
     Box interiorFaces = grow(a_cellBox, 1);
