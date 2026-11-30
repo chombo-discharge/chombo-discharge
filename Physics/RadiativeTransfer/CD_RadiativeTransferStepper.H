@@ -205,7 +205,7 @@ public:
 
   /**
    * @brief Get the time step.
-   * @return The current time step m_dt.
+   * @return The time step m_dt read from input options.
    */
   Real
   getDt() const;
