@@ -1016,6 +1016,20 @@ protected:
                const IntVect&              a_cell);
 
   /**
+   * @brief Take the crossings on a cell's refined edges from the finer level.
+   * @details Every refined edge whose ends disagree takes its crossing from the half the finer level put it in, in the
+   * cell's own parameterisation. A refined edge whose ends agree is given no crossing. An edge the finer level crosses
+   * in both halves, or in neither, keeps the cell's own crossing.
+   * @param[in,out] a_surface     The cell's surface; its refined edges' crossings are rewritten.
+   * @param[in]     a_children    The cell's children in corner order, describing at least its refined edges.
+   * @param[in]     a_edgeRefined Which edges are refined, from edgesRefined.
+   */
+  static void
+  takeFinerCrossings(PolyhedralEB::CutCellSurface&       a_surface,
+                     const PolyhedralEB::CutCellSurface* a_children,
+                     const bool*                         a_edgeRefined);
+
+  /**
    * @brief Stitch a cut cell's body to the finer level and to the covered cells around it.
    * @details Every refined edge takes its crossing from the half the finer level put it in, which rewrites a_surface.
    * The body is then defined from it -- as the whole cell where every corner is fluid -- every face onto a refined
@@ -1161,7 +1175,9 @@ protected:
    * one -- and stitched like any other. A cell pierced at the middle of such a face should have been refined by
    * ComputationalGeometry, so each one is listed in pout and warned about. A node at the middle of such a face's edge
    * that disagrees with the edge's ends is an edge the finer level crosses twice, which is counted and reported rather
-   * than acted on. Every stitched surface carries its role. Under sanity_check each body is also built from the stored
+   * than acted on. A cell this level filled stays filled, and takes the crossings on its refined edges from the finer
+   * level like the cut cells around those edges, so that every cell meeting an edge holds the same crossing on it.
+   * Every stitched surface carries its role. Under sanity_check each body is also built from the stored
    * data, and from the implicit function where its children can say the same, and they must agree bit for bit.
    * Collective. A face onto a cell the coarser level filled is closed like a face onto a cell this level filled.
    * @param[in,out] a_coarse  The level.

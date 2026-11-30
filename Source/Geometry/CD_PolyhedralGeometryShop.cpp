@@ -3118,6 +3118,73 @@ PolyhedralGeometryShop::edgesRefined(bool a_edgeRefined[PolyhedralEB::CutCellSur
   return anyEdgeRefined;
 }
 
+void
+PolyhedralGeometryShop::takeFinerCrossings(PolyhedralEB::CutCellSurface&       a_surface,
+                                           const PolyhedralEB::CutCellSurface* a_children,
+                                           const bool*                         a_edgeRefined)
+{
+  CH_TIME("PolyhedralGeometryShop::takeFinerCrossings");
+
+  CH_assert(a_children != nullptr);
+  CH_assert(a_edgeRefined != nullptr);
+
+  using PolyhedralEB::CutCellSurface;
+
+  // Take the crossing on every edge the finer level describes from the half the finer level put it in, in this
+  // cell's own parameterisation. An edge the finer level crosses in both halves is a feature no single chord can
+  // carry; it keeps this level's crossing here and is reported where the face it belongs to is restricted.
+  for (int e = 0; e < CutCellSurface::s_numEdges; e++) {
+    if (!a_edgeRefined[e]) {
+      continue;
+    }
+
+    const int edgeDir = PolyhedralEB::detail::edgeDirection(e);
+
+    int offset[SpaceDim];
+    PolyhedralEB::detail::edgeOrigin(e, offset);
+
+    // A surface carries a crossing on an edge exactly when its two ends disagree, and the body is built on that.
+    // The finer level can see a crossing on an edge this level's ends agree about -- the function leaves and
+    // re-enters on the way between them -- and that is a pair of crossings, which no single chord carries and
+    // which the tiler refines away. Taking the finer level's word for it here would write a crossing onto an
+    // edge that cannot hold one and hand the body a surface it cannot close.
+    int low  = -1;
+    int high = -1;
+
+    PolyhedralEB::detail::edgeCorners(e, low, high);
+
+    if (PolyhedralEB::isFluid(a_surface.m_corner[low]) == PolyhedralEB::isFluid(a_surface.m_corner[high])) {
+      a_surface.m_crossing[e] = CutCellSurface::s_noCrossing;
+
+      continue;
+    }
+
+    Real half[2] = {CutCellSurface::s_noCrossing, CutCellSurface::s_noCrossing};
+
+    for (int h = 0; h < 2; h++) {
+      int which = 0;
+
+      for (int d = 0; d < SpaceDim; d++) {
+        which |= ((d == edgeDir) ? h : offset[d]) << d;
+      }
+
+      half[h] = a_children[which].m_crossing[e];
+    }
+
+    const bool lowCrossed  = half[0] != CutCellSurface::s_noCrossing;
+    const bool highCrossed = half[1] != CutCellSurface::s_noCrossing;
+
+    if (lowCrossed && !highCrossed) {
+      a_surface.m_crossing[e] = 0.5 * half[0];
+    }
+    else if (highCrossed && !lowCrossed) {
+      a_surface.m_crossing[e] = 0.5 * (1.0 + half[1]);
+    }
+
+    // Ends that disagree must carry a crossing; if the finer level found none, this level keeps its own.
+  }
+}
+
 int
 PolyhedralGeometryShop::stitchBody(PolyhedralEB::CutCellBody&          a_body,
                                    PolyhedralEB::CutCellSurface&       a_surface,
@@ -3141,59 +3208,7 @@ PolyhedralGeometryShop::stitchBody(PolyhedralEB::CutCellBody&          a_body,
   int numClosed = 0;
 
   if (a_children != nullptr) {
-    // Take the crossing on every edge the finer level describes from the half the finer level put it in, in this
-    // cell's own parameterisation. An edge the finer level crosses in both halves is a feature no single chord
-    // can carry; it keeps this level's crossing here and is reported where the face it belongs to is restricted.
-    for (int e = 0; e < CutCellSurface::s_numEdges; e++) {
-      if (!a_edgeRefined[e]) {
-        continue;
-      }
-
-      const int edgeDir = PolyhedralEB::detail::edgeDirection(e);
-
-      int offset[SpaceDim];
-      PolyhedralEB::detail::edgeOrigin(e, offset);
-
-      // A surface carries a crossing on an edge exactly when its two ends disagree, and the body is built on that.
-      // The finer level can see a crossing on an edge this level's ends agree about -- the function leaves and
-      // re-enters on the way between them -- and that is a pair of crossings, which no single chord carries and
-      // which the tiler refines away. Taking the finer level's word for it here would write a crossing onto an
-      // edge that cannot hold one and hand the body a surface it cannot close.
-      int low  = -1;
-      int high = -1;
-
-      PolyhedralEB::detail::edgeCorners(e, low, high);
-
-      if (PolyhedralEB::isFluid(a_surface.m_corner[low]) == PolyhedralEB::isFluid(a_surface.m_corner[high])) {
-        a_surface.m_crossing[e] = CutCellSurface::s_noCrossing;
-
-        continue;
-      }
-
-      Real half[2] = {CutCellSurface::s_noCrossing, CutCellSurface::s_noCrossing};
-
-      for (int h = 0; h < 2; h++) {
-        int which = 0;
-
-        for (int d = 0; d < SpaceDim; d++) {
-          which |= ((d == edgeDir) ? h : offset[d]) << d;
-        }
-
-        half[h] = a_children[which].m_crossing[e];
-      }
-
-      const bool lowCrossed  = half[0] != CutCellSurface::s_noCrossing;
-      const bool highCrossed = half[1] != CutCellSurface::s_noCrossing;
-
-      if (lowCrossed && !highCrossed) {
-        a_surface.m_crossing[e] = 0.5 * half[0];
-      }
-      else if (highCrossed && !lowCrossed) {
-        a_surface.m_crossing[e] = 0.5 * (1.0 + half[1]);
-      }
-
-      // Ends that disagree must carry a crossing; if the finer level found none, this level keeps its own.
-    }
+    PolyhedralGeometryShop::takeFinerCrossings(a_surface, a_children, a_edgeRefined);
   }
 
   // A cell whose corners are all fluid holds the whole of itself, written as polygons so that a face of it can be
@@ -3967,13 +3982,37 @@ PolyhedralGeometryShop::stitchLevel(PolyhedralEBGraph&       a_coarse,
       if (!cut.contains(iv)) {
         const int state = statesFab(iv, 0);
 
-        if (!withSurface.contains(iv) || refinedFab(iv, 0) != 0 || fineFilled.box().isEmpty() ||
-            (state != PolyhedralEBGraph::s_regular && state != PolyhedralEBGraph::s_covered)) {
+        // A cell this level filled is covered with corners that disagree, and stays filled. It carries crossings all
+        // the same, and those on the edges the finer level describes are read from there, as the cut cells around
+        // those edges read theirs, so that every cell meeting an edge holds the same crossing on it.
+        if (withSurface.contains(iv) && CutCellBody::classify(stored(iv, 0)) == CutCellBody::Kind::Cut) {
+          bool edgeRefined[CutCellSurface::s_numEdges];
+
+          if (PolyhedralGeometryShop::edgesRefined(edgeRefined, refinedFab, domain, iv)) {
+            if (a_fine == nullptr || !nearFiner) {
+              MayDay::Error("PolyhedralGeometryShop::stitchLevel - a refined edge with no finer level");
+            }
+
+            CutCellSurface children[CutCellSurface::s_numCorners];
+
+            for (int c = 0; c < CutCellSurface::s_numCorners; c++) {
+              IntVect child = 2 * iv;
+
+              for (int d = 0; d < SpaceDim; d++) {
+                child[d] += (c >> d) & 1;
+              }
+
+              PolyhedralGeometryShop::assembleSurface(children[c], fineNodes, fineCrossings, fineJoined, child);
+            }
+
+            PolyhedralGeometryShop::takeFinerCrossings(stored(iv, 0), children, edgeRefined);
+          }
+
           continue;
         }
 
-        // a cell this level filled is covered with corners that disagree, and stays filled
-        if (CutCellBody::classify(stored(iv, 0)) == CutCellBody::Kind::Cut) {
+        if (!withSurface.contains(iv) || refinedFab(iv, 0) != 0 || fineFilled.box().isEmpty() ||
+            (state != PolyhedralEBGraph::s_regular && state != PolyhedralEBGraph::s_covered)) {
           continue;
         }
 
