@@ -2808,6 +2808,9 @@ CdrPlasmaStepper::computeExtrapolatedVelocities(Vector<EBAMRIVData*>&         a_
       // Project along EB normal
       this->projectFlux(*a_cdrVelocitiesEB[idx], scratch);
     }
+    else {
+      DataOps::setValue(*a_cdrVelocitiesEB[idx], 0.0);
+    }
   }
 }
 
