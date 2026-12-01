@@ -92,20 +92,16 @@ protected:
   std::string m_inputFile;
 
   /**
-   * @brief True if m_inputFileTime and m_inputFileSize hold the input file as it was when the ParmParse table was last
-   * built from it.
+   * @brief True if m_inputFileContents holds the input file as it was when the ParmParse table was last built from it.
+   * @details Only used on rank 0.
    */
-  bool m_hasInputFileStamp;
+  bool m_hasInputFileContents;
 
   /**
-   * @brief Modification time of the input file when the ParmParse table was last built from it.
+   * @brief Contents of the input file when the ParmParse table was last built from it.
+   * @details Only used on rank 0.
    */
-  long long m_inputFileTime;
-
-  /**
-   * @brief Size in bytes of the input file when the ParmParse table was last built from it.
-   */
-  long long m_inputFileSize;
+  std::string m_inputFileContents;
 
   /**
    * @brief Name of realm where Driver allocates his data. This is always Realm::Primal.
@@ -835,8 +831,8 @@ protected:
 
   /**
    * @brief Rebuild the ParmParse table from the input file and the command line, if the input file changed.
-   * @details The input file counts as changed if its modification time or size differs from when the table was last
-   * built. Rank 0 checks the file and broadcasts the result, so all ranks rebuild the table together.
+   * @details The input file counts as changed if its contents differ from those the table was last built from. Rank 0
+   * reads the file and broadcasts the result, so all ranks rebuild the table together.
    */
   void
   rebuildParmParse();
