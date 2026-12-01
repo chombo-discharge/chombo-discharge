@@ -461,11 +461,25 @@ protected:
   void
   startRunSegment(const bool a_restart, const std::string& a_restartFile);
 
+#ifdef CH_USE_HDF5
+  /**
+   * @brief Read the polyhedral graph file that a checkpoint file reads its geometry from.
+   * @details Reads the file directly, without MPI, so it is called on one rank.
+   * @param[in] a_checkpointFile Checkpoint file.
+   * @return The graph file relative to the checkpoint file's directory, or an empty string if the checkpoint file has
+   * none or cannot be read.
+   */
+  std::string
+  readGraphReference(const std::string& a_checkpointFile) const;
+#endif
+
   /**
    * @brief Find the outputs of earlier run segments with a time step beyond a given one.
-   * @details These are the files with a time step in their name in the plt, chk, regrid, restart, crash, mpi/memory and
-   * mpi/loads directories of the output directory whose names start with Driver.output_names, and the particle plot
-   * files in the particles directory.
+   * @details These are the files in the plt, chk, regrid, restart, crash, mpi/memory and mpi/loads directories of the
+   * output directory named &lt;output_names&gt;.&lt;tag&gt;&lt;step&gt;.&lt;dim&gt;d.&lt;extension&gt; as Driver writes
+   * them, and the particle plot files named
+   * particles/&lt;species&gt;/&lt;species&gt;.step&lt;step&gt;.&lt;dim&gt;d.h5part in the working directory. Only files
+   * of this dimension are returned.
    * @param[in] a_step Files with a time step beyond this are returned.
    * @return Paths of the files, and the path of each relative to the directory it is moved from.
    */

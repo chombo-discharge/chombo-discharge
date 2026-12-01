@@ -79,8 +79,9 @@ public:
 
   /**
    * @brief Get the number of the run segment that a new launch in an output directory gets.
-   * @details One more than the largest segment number in run.log and in the names of the directories in pout/, or 0 if
-   * there is neither. Rank 0 reads the directory and broadcasts the number, so all ranks must call this together.
+   * @details One more than the largest segment number in run.log and in the names of the segment directories in pout/
+   * and superseded/, or 0 if there is none. Rank 0 reads the directory and broadcasts the number, so all ranks must
+   * call this together.
    * @param[in] a_outputDirectory Output directory.
    * @return Number of the new run segment.
    */

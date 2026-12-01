@@ -16,8 +16,12 @@
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 #include <system_error>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 // Chombo includes
 #include <SPMD.H>
@@ -72,37 +76,52 @@ RunLog::findNewSegment(const std::string& a_outputDirectory) noexcept
   if (procID() == 0) {
     int largest = -1;
 
-    // The segments recorded in run.log. Lines that are not JSON objects with a segment number are skipped.
-    std::ifstream log((std::filesystem::path(a_outputDirectory) / "run.log").string());
+    try {
+      // The segments recorded in run.log. Lines that are not JSON objects with a segment number are skipped.
+      std::ifstream log((std::filesystem::path(a_outputDirectory) / "run.log").string());
 
-    std::string line;
+      std::string line;
 
-    while (std::getline(log, line)) {
-      const nlohmann::json record = nlohmann::json::parse(line, nullptr, false);
+      while (std::getline(log, line)) {
+        const nlohmann::json record = nlohmann::json::parse(line, nullptr, false);
 
-      if (record.is_object() && record.contains("segment") && record["segment"].is_number_integer()) {
-        largest = std::max(largest, record["segment"].get<int>());
-      }
-    }
+        if (record.is_object() && record.contains("segment") && record["segment"].is_number_integer()) {
+          const long long segment = record["segment"].get<long long>();
 
-    // The segments that have a directory of pout files, which a launch makes before it writes to run.log.
-    const std::filesystem::path poutDirectory = std::filesystem::path(a_outputDirectory) / "pout";
-    const std::string           prefix        = "segment_";
-
-    std::error_code error;
-
-    if (std::filesystem::is_directory(poutDirectory, error)) {
-      for (const auto& entry : std::filesystem::directory_iterator(poutDirectory, error)) {
-        const std::string name = entry.path().filename().string();
-
-        if (name.compare(0, prefix.size(), prefix) == 0) {
-          const std::string number = name.substr(prefix.size());
-
-          if (!number.empty() && number.find_first_not_of("0123456789") == std::string::npos) {
-            largest = std::max(largest, std::stoi(number));
+          if (segment >= 0 && segment < std::numeric_limits<int>::max()) {
+            largest = std::max(largest, static_cast<int>(segment));
           }
         }
       }
+
+      // The segments with a directory of pout files, which a launch makes before it writes to run.log, and the
+      // segments with a directory of superseded outputs. Names whose number does not parse are skipped.
+      const std::string prefix = "segment_";
+
+      for (const std::string& directory : {"pout", "superseded"}) {
+        const std::filesystem::path path = std::filesystem::path(a_outputDirectory) / directory;
+
+        std::error_code error;
+
+        if (std::filesystem::is_directory(path, error)) {
+          for (std::filesystem::directory_iterator it(path, error);
+               !error && it != std::filesystem::directory_iterator();
+               it.increment(error)) {
+            const std::string name = it->path().filename().string();
+
+            if (name.compare(0, prefix.size(), prefix) == 0) {
+              const std::string number = name.substr(prefix.size());
+
+              if (!number.empty() && number.size() <= 9 &&
+                  number.find_first_not_of("0123456789") == std::string::npos) {
+                largest = std::max(largest, std::stoi(number));
+              }
+            }
+          }
+        }
+      }
+    } catch (const std::exception& e) {
+      pout() << "RunLog::findNewSegment - could not read '" << a_outputDirectory << "': " << e.what() << endl;
     }
 
     newSegment = largest + 1;
@@ -172,7 +191,7 @@ RunLog::segmentStart(const std::string& a_inputFile,
     record["restart"] = nullptr;
   }
 
-  this->append(record.dump());
+  this->append(record.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
 }
 
 void
@@ -192,7 +211,7 @@ RunLog::outputFile(const std::string& a_kind,
   record["step"]    = a_step;
   record["time"]    = a_time;
 
-  this->append(record.dump());
+  this->append(record.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
 }
 
 void
@@ -208,7 +227,7 @@ RunLog::regrid(const int a_step, const Real a_time, const int a_finestLevel) con
   record["time"]         = a_time;
   record["finest_level"] = a_finestLevel;
 
-  this->append(record.dump());
+  this->append(record.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
 }
 
 void
@@ -229,7 +248,7 @@ RunLog::superseded(const std::string&              a_policy,
     record["directory"] = a_directory;
   }
 
-  this->append(record.dump());
+  this->append(record.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
 }
 
 void
@@ -253,7 +272,7 @@ RunLog::segmentEnd(const std::string& a_reason,
     record["message"] = a_message;
   }
 
-  this->append(record.dump());
+  this->append(record.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
 }
 
 void
@@ -269,6 +288,10 @@ RunLog::append(const std::string& a_record) const noexcept
     }
     else {
       log << a_record << '\n';
+    }
+
+    if (!log) {
+      MayDay::Warning(("RunLog::append - could not write to '" + m_file + "'").c_str());
     }
   }
 }
