@@ -351,16 +351,29 @@ A segment without a ``segment_end`` record did not finish: it was killed or stop
 
 A launch that restarts from step ``N`` supersedes the outputs of earlier segments with a step beyond ``N``, which it would otherwise overwrite one at a time or leave mixed with its own.
 A fresh start supersedes all of them.
-These are the files with a step in their names in :file:`plt`, :file:`chk`, :file:`regrid`, :file:`restart`, :file:`crash`, :file:`mpi/memory` and :file:`mpi/loads` that start with ``Driver.output_names``, and the particle plot files in :file:`particles`.
-The input ``Driver.superseded`` says what happens to them:
+Only outputs of the current dimension are superseded:
+
+* in :file:`plt`, :file:`chk`, :file:`regrid`, :file:`restart`, :file:`crash`, :file:`mpi/memory` and :file:`mpi/loads` of the output directory, the files named ``<output_names>.<kind><step>.<dim>d.<ext>`` as ``Driver`` writes them, where ``<output_names>`` is ``Driver.output_names`` exactly;
+* the particle plot files :file:`particles/<species>/<species>.step<step>.<dim>d.h5part`.
+
+The particle plot files are written to :file:`particles` in the directory the simulation runs in, not the output directory, and their names carry no ``Driver.output_names``.
+Runs that share a run directory therefore share them, and a launch sets aside the particle plot files of the other runs as well.
+
+The input ``Driver.superseded`` says what happens to the superseded files:
 
 * ``move`` (the default): they are moved to :file:`superseded/segment_<s>/` in the output directory, where ``<s>`` is the superseding segment, under the same relative paths.
   :file:`plt` and :file:`chk` then hold one consistent series.
+  A superseded checkpoint file of a simulation with polyhedral geometry reads its graph file from its own directory, so the graph file goes with it: it is copied on a restart, which still reads it, and moved on a fresh start, which writes a new one.
 * ``keep``: they are left where they are.
 * ``delete``: they are deleted.
 
 Either way, the ``superseded`` record lists them.
+No file is ever overwritten.
+If a file cannot be moved or deleted, the launch stops with an error before it writes any output, and the files are left as they were; :file:`pout/segment_<s>/pout.0` lists them.
 A launch with ``Driver.geometry_only = true`` supersedes nothing.
+
+To restart from a superseded checkpoint file, copy it back into :file:`chk` in the output directory, together with its graph file for polyhedral geometry, and restart as usual.
+Pointing ``Driver.output_directory`` into :file:`superseded` instead starts a separate run log there, whose parent segment refers to the run log of the original output directory.
 
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

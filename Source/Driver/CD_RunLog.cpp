@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <limits>
 #include <sstream>
 #include <system_error>
@@ -121,7 +122,8 @@ RunLog::findNewSegment(const std::string& a_outputDirectory) noexcept
         }
       }
     } catch (const std::exception& e) {
-      pout() << "RunLog::findNewSegment - could not read '" << a_outputDirectory << "': " << e.what() << endl;
+      // The pout files are not set up yet when this is called from initialize(), so the message goes to stderr.
+      std::cerr << "RunLog::findNewSegment - could not read '" << a_outputDirectory << "': " << e.what() << std::endl;
     }
 
     newSegment = largest + 1;
