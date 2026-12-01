@@ -67,6 +67,7 @@ static const std::string s_eb_multigrid        = "eb_multigrid";        // For m
 static const std::string s_levelset            = "levelset";            // For putting level-set on mesh
 static const std::string s_particle_mesh       = "particle_mesh";       // For doing particle-mesh operations.
 static const std::string s_mirror_deposition   = "mirror_deposition";   // For mirrored cut-cell deposition.
+static const std::string s_cut_cell_faces      = "cut_cell_faces";      // For the faces of every cut cell.
 
 /**
  * @brief Class that holds important things for doing AMR over a specific phase and processor distribution.
@@ -388,7 +389,8 @@ public:
   /**
    * @brief Return the faces of the cut cells in each grid patch and its first layer of ghost cells.
    * @details Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir, as
-   * EBISBox::getFaces returns them, domain boundary faces included.
+   * EBISBox::getFaces returns them, domain boundary faces included. Only built if the operator s_cut_cell_faces is
+   * registered.
    * @return m_cutCellFaces
    */
   const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
@@ -1251,6 +1253,14 @@ protected:
    */
   void
   defineNonConservativeDivergence(const int a_lmin);
+
+  /**
+   * @brief Store the faces of the cut cells in each grid patch and its first layer of ghost cells.
+   * @details Only done if the operator s_cut_cell_faces is registered.
+   * @param[in] a_lmin Coarsest grid level that changes
+   */
+  void
+  defineCutCellFaces(const int a_lmin);
 
   /**
    * @brief Put the level-set on the mesh

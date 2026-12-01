@@ -1448,6 +1448,7 @@ CdrSolver::registerOperators()
   m_amr->registerOperator(s_eb_mass_redist, m_realm, m_phase);
   m_amr->registerOperator(s_eb_irreg_interp, m_realm, m_phase);
   m_amr->registerOperator(s_noncons_div, m_realm, m_phase);
+  m_amr->registerOperator(s_cut_cell_faces, m_realm, m_phase);
 
   if (m_whichRedistribution == Redistribution::State) {
     m_amr->registerOperator(s_eb_state_redist, m_realm, m_phase);

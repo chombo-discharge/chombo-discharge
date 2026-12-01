@@ -290,7 +290,6 @@ MFHelmholtzOp::setAcoAndBco(const RefCountedPtr<LevelData<MFCellFAB>>&   a_Acoef
       helmOp->setAcoAndBco(helmOp->getAcoef(), helmOp->getBcoef(), helmOp->getBcoefIrreg());
     }
     else {
-
       // Alias the multifluid-coefficients onto a single phase.
       RefCountedPtr<LevelData<EBCellFAB>>       Acoef = RefCountedPtr<LevelData<EBCellFAB>>(new LevelData<EBCellFAB>());
       RefCountedPtr<LevelData<EBFluxFAB>>       Bcoef = RefCountedPtr<LevelData<EBFluxFAB>>(new LevelData<EBFluxFAB>());
