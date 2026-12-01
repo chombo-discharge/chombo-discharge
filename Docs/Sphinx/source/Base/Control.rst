@@ -319,7 +319,9 @@ The solvers and time steppers declare the data they checkpoint, and ``Driver`` w
 * ``true``: every mesh variable and every particle set is written as a data set of its own, the layout of older versions of ``chombo-discharge``.
 
 The same input selects the format that a restart reads, so a checkpoint file must be restarted with the setting it was written with.
+A restart with the other setting stops with an error that names the setting to use.
 Checkpoint files written by older versions are restarted with ``discharge_io.use_old_checkpoint = true``.
+The exception are ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC`` alone wrote batched data sets, with names that start with ``ItoKMC::``: they cannot be restarted with either setting.
 
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

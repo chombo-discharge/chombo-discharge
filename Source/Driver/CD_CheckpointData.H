@@ -266,6 +266,11 @@ protected:
    */
   std::vector<Variable> m_variables;
 
+  /**
+   * @brief Names of the declared mesh variables and particle sets.
+   */
+  std::vector<std::string> m_names;
+
 #ifdef CH_USE_HDF5
   /**
    * @brief Writes or reads of the declared particle sets, in the order they were declared.
@@ -286,6 +291,22 @@ protected:
    */
   void
   addVariable(const Variable& a_variable) noexcept;
+
+  /**
+   * @brief Record the name of a declared mesh variable or particle set.
+   * @details A name that is already declared is an error.
+   * @param[in] a_name Name of the variable or particle set.
+   */
+  void
+  checkName(const std::string& a_name) noexcept;
+
+  /**
+   * @brief Check that the component names of the variables batched into one data set are distinct.
+   * @details A name that appears twice is an error.
+   * @param[in] a_names Component names of the data set.
+   */
+  static void
+  checkComponentNames(const std::vector<std::string>& a_names) noexcept;
 
   /**
    * @brief Get the name of the batched data set that holds the mesh variables of a realm and phase.

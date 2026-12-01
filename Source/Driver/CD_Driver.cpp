@@ -63,6 +63,11 @@ constexpr const char* graphFileKey = "polyhedral_graph_file";
 constexpr const char* graphIdKey = "polyhedral_graph_id";
 
 /**
+ * @brief HDF5 checkpoint header key that is present if the solver data is written in the batched format.
+ */
+constexpr const char* batchedCheckpointKey = "batched_checkpoint";
+
+/**
  * @brief Checkpoint data set holding the cell tags of a level as integer mesh data.
  */
 constexpr const char* checkpointTagsKey = "tags";
@@ -2856,6 +2861,11 @@ Driver::writeCheckpointFile()
   // Provenance -- the git description of the executable that wrote this file.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
 
+  // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
+  if (!m_useOldCheckpoint) {
+    header.m_int[batchedCheckpointKey] = 1;
+  }
+
   // The graph the geometry was built from, relative to the checkpoint directory, and the identifier that tells it
   // from a graph file another run has written over it.
   const std::string& graphFile = m_computationalGeometry->getGraphFile();
@@ -3051,6 +3061,19 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
     const std::string err = "Driver::readCheckpointFile -- max EB level changed. Proceed at your own peril";
 
     MayDay::Warning(err.c_str());
+  }
+
+  // The solver data is read in the format selected by discharge_io.use_old_checkpoint, which must be the format the
+  // file was written in.
+  const bool batchedFile = header.m_int.find(batchedCheckpointKey) != header.m_int.end();
+
+  if (batchedFile && m_useOldCheckpoint) {
+    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the batched format, restart it "
+                  "with discharge_io.use_old_checkpoint = false");
+  }
+  if (!batchedFile && !m_useOldCheckpoint) {
+    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the per-variable format, restart "
+                  "it with discharge_io.use_old_checkpoint = true");
   }
 
   // Get the names of the realms that were checkpointed. This is a part of the HDF header, where each realm is written

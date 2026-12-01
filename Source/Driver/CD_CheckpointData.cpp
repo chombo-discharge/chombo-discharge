@@ -92,11 +92,7 @@ CheckpointData::addVariable(const Variable& a_variable) noexcept
 {
   CH_TIME("CheckpointData::addVariable");
 
-  for (const auto& variable : m_variables) {
-    if (variable.m_name == a_variable.m_name) {
-      MayDay::Error(("CheckpointData::addVariable - variable '" + a_variable.m_name + "' is declared twice").c_str());
-    }
-  }
+  this->checkName(a_variable.m_name);
 
   m_variables.emplace_back(a_variable);
 
@@ -114,16 +110,51 @@ CheckpointData::addVariable(const Variable& a_variable) noexcept
       else {
         const int nComp = variable.m_destination->nComp();
 
-        read<EBCellFAB>(a_handle,
-                        *variable.m_destination,
-                        variable.m_name,
-                        amr->getGrids(variable.m_realm)[level],
-                        Interval(0, nComp - 1),
-                        false);
+        const int status = read<EBCellFAB>(a_handle,
+                                           *variable.m_destination,
+                                           variable.m_name,
+                                           amr->getGrids(variable.m_realm)[level],
+                                           Interval(0, nComp - 1),
+                                           false);
+
+        if (status != 0) {
+          MayDay::Error(
+            ("CheckpointData - could not read variable '" + variable.m_name + "' from the checkpoint file").c_str());
+        }
       }
     });
   }
 #endif
+}
+
+void
+CheckpointData::checkName(const std::string& a_name) noexcept
+{
+  CH_TIME("CheckpointData::checkName");
+
+  for (const auto& name : m_names) {
+    if (name == a_name) {
+      MayDay::Error(("CheckpointData::checkName - '" + a_name + "' is declared twice").c_str());
+    }
+  }
+
+  m_names.emplace_back(a_name);
+}
+
+void
+CheckpointData::checkComponentNames(const std::vector<std::string>& a_names) noexcept
+{
+  CH_TIME("CheckpointData::checkComponentNames");
+
+  for (std::size_t i = 0; i < a_names.size(); i++) {
+    for (std::size_t j = i + 1; j < a_names.size(); j++) {
+      if (a_names[i] == a_names[j]) {
+        MayDay::Error(("CheckpointData::checkComponentNames - component '" + a_names[i] +
+                       "' belongs to two variables of the same realm and phase")
+                        .c_str());
+      }
+    }
+  }
 }
 
 std::string
@@ -187,6 +218,8 @@ CheckpointData::writeToFile(HDF5Handle& a_handle) const
           }
         }
 
+        this->checkComponentNames(names);
+
         DischargeIO::writeCheckpointVariables(a_handle,
                                               this->getGroupName(realm, phase),
                                               data,
@@ -237,6 +270,8 @@ CheckpointData::readFromFile(HDF5Handle& a_handle)
             done[j] = true;
           }
         }
+
+        this->checkComponentNames(names);
 
         DischargeIO::readCheckpointVariables(a_handle,
                                              this->getGroupName(realm, phase),

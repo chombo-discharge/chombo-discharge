@@ -23,6 +23,8 @@ void
 CheckpointData::writeParticles(const std::string&                        a_name,
                                const LayoutData<ParticleSoA<P, Traits>>& a_particles) noexcept
 {
+  this->checkName(a_name);
+
 #ifdef CH_USE_HDF5
   const LayoutData<ParticleSoA<P, Traits>>* particles         = &a_particles;
   const bool                                perVariableFormat = m_perVariableFormat;
@@ -42,6 +44,8 @@ template <typename P, typename Traits>
 void
 CheckpointData::readParticles(const std::string& a_name, LayoutData<ParticleSoA<P, Traits>>& a_particles) noexcept
 {
+  this->checkName(a_name);
+
 #ifdef CH_USE_HDF5
   LayoutData<ParticleSoA<P, Traits>>* particles         = &a_particles;
   const bool                          perVariableFormat = m_perVariableFormat;
