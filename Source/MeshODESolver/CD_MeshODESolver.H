@@ -18,6 +18,7 @@
 
 // Our includes
 #include <CD_AmrMesh.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -279,22 +280,22 @@ public:
 
   /**
    * @brief Write checkpoint data into HDF5 file.
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]   a_level Grid level
    */
 #ifdef CH_USE_HDF5
   virtual void
-  writeCheckpointLevel(HDF5Handle& a_handle, int a_level) const noexcept;
+  writeCheckpointLevel(CheckpointData& a_checkpoint, int a_level) const noexcept;
 #endif
 
   /**
    * @brief Read checkpoint data from HDF5 file.
-   * @param[in] a_handle HDF5 handle.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in] a_level Grid level
    */
 #ifdef CH_USE_HDF5
   virtual void
-  readCheckpointLevel(HDF5Handle& a_handle, int a_level) noexcept;
+  readCheckpointLevel(CheckpointData& a_checkpoint, int a_level) noexcept;
 #endif
 
 protected:

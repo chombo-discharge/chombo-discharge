@@ -280,7 +280,7 @@ FieldStepper<T>::advance(const Real a_dt)
 #ifdef CH_USE_HDF5
 template <class T>
 void
-FieldStepper<T>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+FieldStepper<T>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
   CH_TIME("FieldStepper::writeCheckpointData");
   if (m_verbosity > 5) {
@@ -292,7 +292,7 @@ FieldStepper<T>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) cons
 #ifdef CH_USE_HDF5
 template <class T>
 void
-FieldStepper<T>::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+FieldStepper<T>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
   CH_TIME("FieldStepper::readCheckpointData");
   if (m_verbosity > 5) {

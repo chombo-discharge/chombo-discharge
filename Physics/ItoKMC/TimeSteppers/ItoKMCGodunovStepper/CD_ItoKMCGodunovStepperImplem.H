@@ -2651,43 +2651,35 @@ ItoKMCGodunovStepper<I, C, R, F>::readCheckpointHeader(HDF5HeaderData& a_header)
 #ifdef CH_USE_HDF5
 template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const noexcept
+ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::writeCheckpointData");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::writeCheckpointData" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::writeCheckpointData(a_handle, a_lvl);
+  ItoKMCStepper<I, C, R, F>::writeCheckpointData(a_checkpoint, a_lvl);
 
-  // Write the point-particles of all Ito species as one data set.
-  if (m_writeCheckpointParticles && (this->m_physics)->getNumItoSpecies() > 0) {
-    std::vector<const LayoutData<ParticleSoA<NoPayload>>*> particles;
-    std::vector<std::string>                               names;
-
+  // Write the point-particles.
+  if (m_writeCheckpointParticles) {
     for (int i = 0; i < (this->m_physics)->getNumItoSpecies(); i++) {
-      particles.push_back(&((*m_conductivityParticles[i])[a_lvl]));
-      names.push_back("ItoKMCGodunovStepper::conductivityParticles_" + std::to_string(i));
-
-      particles.push_back(&((*m_rhoDaggerParticles[i])[a_lvl]));
-      names.push_back("ItoKMCGodunovStepper::spaceChargeParticles_" + std::to_string(i));
+      a_checkpoint.writeParticles("ItoKMCGodunovStepper::conductivityParticles_" + std::to_string(i),
+                                  (*m_conductivityParticles[i])[a_lvl]);
+      a_checkpoint.writeParticles("ItoKMCGodunovStepper::spaceChargeParticles_" + std::to_string(i),
+                                  (*m_rhoDaggerParticles[i])[a_lvl]);
     }
-
-    DischargeIO::writeCheckpointParticles(a_handle, "ItoKMCGodunovStepper::point_particles", particles, names);
   }
 
-  // Write data required for the semi-implicit regrid as one data set.
+  // Write data required for the semi-implicit regrid.
   if (this->m_physics->getNumCdrSpecies() > 0) {
-    const std::vector<const LevelData<EBCellFAB>*> data  = {&(*m_semiImplicitRhoCDR[a_lvl]),
-                                                            &(*m_semiImplicitConductivityCDR[a_lvl])};
-    const std::vector<std::string>                 names = {"ItoKMCGodunovStepper::semiImplicitRhoCDR",
-                                                            "ItoKMCGodunovStepper::semiImplicitConductivityCDR"};
-
-    DischargeIO::writeCheckpointVariables(a_handle,
-                                          "ItoKMCGodunovStepper::fluid_realm_gas",
-                                          data,
-                                          names,
-                                          this->m_amr->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[a_lvl]);
+    a_checkpoint.writeVariable("ItoKMCGodunovStepper::semiImplicitRhoCDR",
+                               this->m_fluidRealm,
+                               this->m_plasmaPhase,
+                               *m_semiImplicitRhoCDR[a_lvl]);
+    a_checkpoint.writeVariable("ItoKMCGodunovStepper::semiImplicitConductivityCDR",
+                               this->m_fluidRealm,
+                               this->m_plasmaPhase,
+                               *m_semiImplicitConductivityCDR[a_lvl]);
   }
 }
 #endif
@@ -2695,82 +2687,35 @@ ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointData(HDF5Handle& a_handle, cons
 #ifdef CH_USE_HDF5
 template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::readCheckpointData(HDF5Handle& a_handle, const int a_lvl) noexcept
+ItoKMCGodunovStepper<I, C, R, F>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::readCheckpointData");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::readCheckpointData" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::readCheckpointData(a_handle, a_lvl);
+  ItoKMCStepper<I, C, R, F>::readCheckpointData(a_checkpoint, a_lvl);
 
-  // Read the point-particles, from one data set for all Ito species or, in older files, from one data set per
-  // particle set.
-  const bool batchedParticles = H5Lexists(a_handle.groupID(),
-                                          "ItoKMCGodunovStepper::point_particles:counts",
-                                          H5P_DEFAULT) > 0;
-
-  if (m_readCheckpointParticles && batchedParticles && (this->m_physics)->getNumItoSpecies() > 0) {
-    std::vector<LayoutData<ParticleSoA<NoPayload>>*> particles;
-    std::vector<std::string>                         names;
-
+  // Read the point-particles.
+  if (m_readCheckpointParticles) {
     for (int i = 0; i < (this->m_physics)->getNumItoSpecies(); i++) {
-      particles.push_back(&((*m_conductivityParticles[i])[a_lvl]));
-      names.push_back("ItoKMCGodunovStepper::conductivityParticles_" + std::to_string(i));
-
-      particles.push_back(&((*m_rhoDaggerParticles[i])[a_lvl]));
-      names.push_back("ItoKMCGodunovStepper::spaceChargeParticles_" + std::to_string(i));
-    }
-
-    DischargeIO::readCheckpointParticles(a_handle, "ItoKMCGodunovStepper::point_particles", particles, names);
-  }
-  else if (m_readCheckpointParticles) {
-    for (int i = 0; i < (this->m_physics)->getNumItoSpecies(); i++) {
-      const std::string identifierSigma = "ItoKMCGodunovStepper::conductivityParticles_" + std::to_string(i);
-      const std::string identifierRho   = "ItoKMCGodunovStepper::spaceChargeParticles_" + std::to_string(i);
-
-      ParticleContainer<NoPayload>& conductivityParticles = *m_conductivityParticles[i];
-      ParticleContainer<NoPayload>& rhoDaggerParticles    = *m_rhoDaggerParticles[i];
-
-      DischargeIO::readCheckParticlesFromHDF(a_handle, conductivityParticles[a_lvl], identifierSigma);
-      DischargeIO::readCheckParticlesFromHDF(a_handle, rhoDaggerParticles[a_lvl], identifierRho);
+      a_checkpoint.readParticles("ItoKMCGodunovStepper::conductivityParticles_" + std::to_string(i),
+                                 (*m_conductivityParticles[i])[a_lvl]);
+      a_checkpoint.readParticles("ItoKMCGodunovStepper::spaceChargeParticles_" + std::to_string(i),
+                                 (*m_rhoDaggerParticles[i])[a_lvl]);
     }
   }
 
-  // Read in data that is required for the semi-implicit regrid, from one data set or, in older files, from one data
-  // set per variable.
-  const bool batchedFields = H5Lexists(a_handle.groupID(),
-                                       "ItoKMCGodunovStepper::fluid_realm_gas:datatype=0",
-                                       H5P_DEFAULT) > 0;
-
-  if (this->m_physics->getNumCdrSpecies() > 0 && batchedFields) {
-    const std::vector<LevelData<EBCellFAB>*> data  = {&(*m_semiImplicitRhoCDR[a_lvl]),
-                                                      &(*m_semiImplicitConductivityCDR[a_lvl])};
-    const std::vector<std::string>           names = {"ItoKMCGodunovStepper::semiImplicitRhoCDR",
-                                                      "ItoKMCGodunovStepper::semiImplicitConductivityCDR"};
-
-    DischargeIO::readCheckpointVariables(a_handle,
-                                         "ItoKMCGodunovStepper::fluid_realm_gas",
-                                         data,
-                                         names,
-                                         this->m_amr->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[a_lvl]);
-  }
-  else if (this->m_physics->getNumCdrSpecies() > 0) {
-    const Interval interv(0, 0);
-
-    read<EBCellFAB>(a_handle,
-                    *m_semiImplicitRhoCDR[a_lvl],
-                    "ItoKMCGodunovStepper::semiImplicitRhoCDR",
-                    this->m_amr->getGrids(this->m_fluidRealm)[a_lvl],
-                    interv,
-                    false);
-
-    read<EBCellFAB>(a_handle,
-                    *m_semiImplicitConductivityCDR[a_lvl],
-                    "ItoKMCGodunovStepper::semiImplicitConductivityCDR",
-                    this->m_amr->getGrids(this->m_fluidRealm)[a_lvl],
-                    interv,
-                    false);
+  // Read in data that is required for the semi-implicit regrid.
+  if (this->m_physics->getNumCdrSpecies() > 0) {
+    a_checkpoint.readVariable("ItoKMCGodunovStepper::semiImplicitRhoCDR",
+                              this->m_fluidRealm,
+                              this->m_plasmaPhase,
+                              *m_semiImplicitRhoCDR[a_lvl]);
+    a_checkpoint.readVariable("ItoKMCGodunovStepper::semiImplicitConductivityCDR",
+                              this->m_fluidRealm,
+                              this->m_plasmaPhase,
+                              *m_semiImplicitConductivityCDR[a_lvl]);
   }
 }
 #endif

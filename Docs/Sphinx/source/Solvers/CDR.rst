@@ -48,7 +48,7 @@ These approximations are encapsulated by the following functions:
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
    :caption: List of functions responsible for calculating approximations to divergence operators.
    :language: c++
-   :lines: 165-240
+   :lines: 166-241
    :dedent: 2
 
 These functions are not implemented in ``CdrSolver``, but in subclasses.
@@ -60,7 +60,7 @@ The implicit advance methods for ``CdrSolver`` are encapsulated by the following
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
    :caption: List of current implicit diffusion advance functions.
    :language: c++
-   :lines: 125-140,151-163
+   :lines: 126-141,152-164
    :dedent: 2
 
 .. _Chap:CdrDetails:   
@@ -164,7 +164,7 @@ The user will need to call the function
 
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
    :language: c++
-   :lines: 242-263
+   :lines: 243-264
    :dedent: 2
 
 where ``a_G`` is the numerical representation of :math:`\mathbf{G}` over the cut-cell AMR hierarchy and must be stored on cell-centered faces, and ``a_ebFlux`` is the flux through the embedded boundary.
@@ -521,7 +521,7 @@ In order to obtain mesh data from the ``CdrSolver``, the user should use the fol
 
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
    :language: c++
-   :lines: 664-711
+   :lines: 665-712
    :dedent: 2
 
 To set the drift velocities, the user will fill the *cell-centered* velocities.

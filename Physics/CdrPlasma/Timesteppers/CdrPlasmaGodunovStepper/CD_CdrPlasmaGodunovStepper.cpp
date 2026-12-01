@@ -1666,46 +1666,39 @@ CdrPlasmaGodunovStepper::postStep()
 
 #ifdef CH_USE_HDF5
 void
-CdrPlasmaGodunovStepper::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+CdrPlasmaGodunovStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
-  CH_TIME("CdrPlasmaGodunovStepper::writeCheckpointData(HDF5Handle, int)");
+  CH_TIME("CdrPlasmaGodunovStepper::writeCheckpointData(CheckpointData, int)");
   if (m_verbosity > 3) {
-    pout() << "CdrPlasmaGodunovStepper::writeCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "CdrPlasmaGodunovStepper::writeCheckpointData(CheckpointData, int)" << endl;
   }
 
   // In addition to the checkpointed stuff from the parent class, the semi-implicit scheme also requires us to
   // checkpoint the factors used in the semi-implicit field solve. We write them here.
 
-  CdrPlasmaStepper::writeCheckpointData(a_handle, a_lvl);
+  CdrPlasmaStepper::writeCheckpointData(a_checkpoint, a_lvl);
 
-  write(a_handle, *m_semiImplicitRho[a_lvl], "semiImplicitRho");
-  write(a_handle, *m_conductivityFactorCell[a_lvl], "conductivityFactor");
+  a_checkpoint.writeVariable("semiImplicitRho", m_realm, m_phase, *m_semiImplicitRho[a_lvl]);
+  a_checkpoint.writeVariable("conductivityFactor", m_realm, m_phase, *m_conductivityFactorCell[a_lvl]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-CdrPlasmaGodunovStepper::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+CdrPlasmaGodunovStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
-  CH_TIME("CdrPlasmaGodunovStepper::readCheckpointData(HDF5Handle, int)");
+  CH_TIME("CdrPlasmaGodunovStepper::readCheckpointData(CheckpointData, int)");
   if (m_verbosity > 3) {
-    pout() << "CdrPlasmaGodunovStepper::readCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "CdrPlasmaGodunovStepper::readCheckpointData(CheckpointData, int)" << endl;
   }
 
   // In addition to the checkpointed stuff from the parent class, the semi-implicit scheme also requires us to
   // checkpoint the factors used in the semi-implicit field solve. We read them here.
 
-  const Interval interv(0, 0);
+  CdrPlasmaStepper::readCheckpointData(a_checkpoint, a_lvl);
 
-  CdrPlasmaStepper::readCheckpointData(a_handle, a_lvl);
-
-  read(a_handle, *m_semiImplicitRho[a_lvl], "semiImplicitRho", m_amr->getGrids(m_realm)[a_lvl], interv, false);
-  read(a_handle,
-       *m_conductivityFactorCell[a_lvl],
-       "conductivityFactor",
-       m_amr->getGrids(m_realm)[a_lvl],
-       interv,
-       false);
+  a_checkpoint.readVariable("semiImplicitRho", m_realm, m_phase, *m_semiImplicitRho[a_lvl]);
+  a_checkpoint.readVariable("conductivityFactor", m_realm, m_phase, *m_conductivityFactorCell[a_lvl]);
 }
 #endif
 

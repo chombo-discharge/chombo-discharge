@@ -63,6 +63,11 @@ constexpr const char* graphFileKey = "polyhedral_graph_file";
 constexpr const char* graphIdKey = "polyhedral_graph_id";
 
 /**
+ * @brief HDF5 checkpoint header key that is present if the solver data is written in the batched format.
+ */
+constexpr const char* batchedCheckpointKey = "batched_checkpoint";
+
+/**
  * @brief Checkpoint data set holding the cell tags of a level as integer mesh data.
  */
 constexpr const char* checkpointTagsKey = "tags";
@@ -1182,6 +1187,12 @@ Driver::parseOptions()
   pp.get("max_chk_depth", m_maxCheckpointDepth);
   pp.get("do_init_load_balance", m_doInitLoadBalancing);
   pp.get("output_dt", m_outputDt);
+
+  // The checkpoint format: one data set per variable, or the variables of a realm and phase batched into one data set.
+  ParmParse ppIO("discharge_io");
+
+  m_useOldCheckpoint = false;
+  ppIO.query("use_old_checkpoint", m_useOldCheckpoint);
 
   m_restart = (m_restartStep > 0) ? true : false;
 
@@ -2883,6 +2894,11 @@ Driver::writeCheckpointFile()
   // Provenance -- the git description of the executable that wrote this file.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
 
+  // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
+  if (!m_useOldCheckpoint) {
+    header.m_int[batchedCheckpointKey] = 1;
+  }
+
   // The graph the geometry was built from, relative to the checkpoint directory, and the identifier that tells it
   // from a graph file another run has written over it.
   const std::string& graphFile = m_computationalGeometry->getGraphFile();
@@ -2945,8 +2961,12 @@ Driver::writeCheckpointFile()
       timer.startEvent("Solver data");
     }
 
-    // Time stepper checkpoints solver data.
-    m_timeStepper->writeCheckpointData(handleOut, lvl);
+    // Time stepper declares the solver data, which is then written.
+    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+
+    m_timeStepper->writeCheckpointData(checkpointData, lvl);
+
+    checkpointData.writeToFile(handleOut);
 
     if (m_profile) {
       timer.stopEvent("Solver data");
@@ -3076,6 +3096,19 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
     MayDay::Warning(err.c_str());
   }
 
+  // The solver data is read in the format selected by discharge_io.use_old_checkpoint, which must be the format the
+  // file was written in.
+  const bool batchedFile = header.m_int.find(batchedCheckpointKey) != header.m_int.end();
+
+  if (batchedFile && m_useOldCheckpoint) {
+    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the batched format, restart it "
+                  "with discharge_io.use_old_checkpoint = false");
+  }
+  if (!batchedFile && !m_useOldCheckpoint) {
+    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the per-variable format, restart "
+                  "it with discharge_io.use_old_checkpoint = true");
+  }
+
   // Get the names of the realms that were checkpointed. This is a part of the HDF header, where each realm is written
   // with its name as both key and value. The header also carries other strings, such as the git description of the
   // writing executable and the polyhedral graph file, which are not realms -- taking one for a realm would send
@@ -3177,8 +3210,12 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     handle_in.setGroupToLevel(lvl);
 
-    // Time stepper reads in data
-    m_timeStepper->readCheckpointData(handle_in, lvl);
+    // Time stepper declares the solver data, which is then read.
+    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+
+    m_timeStepper->readCheckpointData(checkpointData, lvl);
+
+    checkpointData.readFromFile(handle_in);
 
     // Read in internal data
     readCheckpointLevel(handle_in, lvl);

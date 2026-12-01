@@ -17,6 +17,7 @@
 #include <CD_TimeStepper.H>
 #include <CD_ItoSolver.H>
 #include <CD_ItoLayout.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -129,21 +130,21 @@ public:
 #ifdef CH_USE_HDF5
   /**
    * @brief Write solver particle data to an HDF5 checkpoint file.
-   * @param[in,out] a_handle HDF5 file handle.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    AMR level to write.
    */
   void
-  writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const override;
+  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Read solver particle data from an HDF5 checkpoint file.
-   * @param[in,out] a_handle HDF5 file handle.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    AMR level to read.
    */
   void
-  readCheckpointData(HDF5Handle& a_handle, const int a_lvl) override;
+  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
 #endif
 
   /**

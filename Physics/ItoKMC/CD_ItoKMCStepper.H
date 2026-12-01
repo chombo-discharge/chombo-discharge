@@ -31,6 +31,7 @@
 #include <CD_CdrCTU.H>
 #include <CD_FieldSolverMG.H>
 #include <CD_SurfaceODESolver.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -151,21 +152,21 @@ public:
 #ifdef CH_USE_HDF5
   /**
    * @brief Write checkpoint data to file.
-   * @param[in,out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    Grid level.
    */
   virtual void
-  writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const noexcept override;
+  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept override;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Read checkpoint data from file
-   * @param[in,out] a_handle HDF5 file
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    Grid level
    */
   virtual void
-  readCheckpointData(HDF5Handle& a_handle, const int a_lvl) noexcept override;
+  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) noexcept override;
 #endif
 
   /**

@@ -4456,53 +4456,53 @@ CdrPlasmaStepper::deallocate()
 
 #ifdef CH_USE_HDF5
 void
-CdrPlasmaStepper::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+CdrPlasmaStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
-  CH_TIME("CdrPlasmaStepper::writeCheckpointData(HDF5Handle, int)");
+  CH_TIME("CdrPlasmaStepper::writeCheckpointData(CheckpointData, int)");
   if (m_verbosity > 3) {
-    pout() << "CdrPlasmaStepper::writeCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "CdrPlasmaStepper::writeCheckpointData(CheckpointData, int)" << endl;
   }
 
   // CDR solvers checkpoint their data
   for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
     const RefCountedPtr<CdrSolver>& solver = solverIt();
-    solver->writeCheckpointLevel(a_handle, a_lvl);
+    solver->writeCheckpointLevel(a_checkpoint, a_lvl);
   }
 
   // RTE solvers checkpoint their data
   for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
     const RefCountedPtr<RtSolver>& solver = solverIt();
-    solver->writeCheckpointLevel(a_handle, a_lvl);
+    solver->writeCheckpointLevel(a_checkpoint, a_lvl);
   }
 
-  m_fieldSolver->writeCheckpointLevel(a_handle, a_lvl);
-  m_sigma->writeCheckpointLevel(a_handle, a_lvl);
+  m_fieldSolver->writeCheckpointLevel(a_checkpoint, a_lvl);
+  m_sigma->writeCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-CdrPlasmaStepper::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+CdrPlasmaStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
-  CH_TIME("CdrPlasmaStepper::readCheckpointData(HDF5Handle, int)");
+  CH_TIME("CdrPlasmaStepper::readCheckpointData(CheckpointData, int)");
   if (m_verbosity > 3) {
-    pout() << "CdrPlasmaStepper::readCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "CdrPlasmaStepper::readCheckpointData(CheckpointData, int)" << endl;
   }
 
   // CDR solvers read checkpoint data.
   for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
     RefCountedPtr<CdrSolver>& solver = solverIt();
-    solver->readCheckpointLevel(a_handle, a_lvl);
+    solver->readCheckpointLevel(a_checkpoint, a_lvl);
   }
 
   // RTE solvers read checkpoint data.
   for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
     RefCountedPtr<RtSolver>& solver = solverIt();
-    solver->readCheckpointLevel(a_handle, a_lvl);
+    solver->readCheckpointLevel(a_checkpoint, a_lvl);
   }
 
-  m_fieldSolver->readCheckpointLevel(a_handle, a_lvl);
-  m_sigma->readCheckpointLevel(a_handle, a_lvl);
+  m_fieldSolver->readCheckpointLevel(a_checkpoint, a_lvl);
+  m_sigma->readCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 

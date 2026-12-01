@@ -22,6 +22,7 @@
 #include <CD_CdrIterator.H>
 #include <CD_RtIterator.H>
 #include <CD_Timer.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -535,22 +536,22 @@ protected:
   /**
    * @brief Write checkpoint data to file.
    * @details Overridden because semi-implicit scheme requires additional stuff in HDF5 files.
-   * @param[in,out] a_handle HDF5 fil
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    Grid level
    */
   void
-  writeCheckpointData(HDF5Handle& a_handle, int a_lvl) const override;
+  writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const override;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Read checkpoint data from file. Used for restarts.
    * @details Overridden because semi-implicit scheme requires additional stuff in HDF5 files.
-   * @param[in,out] a_handle HDF5 file
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    Grid level
    */
   void
-  readCheckpointData(HDF5Handle& a_handle, int a_lvl) override;
+  readCheckpointData(CheckpointData& a_checkpoint, int a_lvl) override;
 #endif
 };
 } // namespace CdrPlasma

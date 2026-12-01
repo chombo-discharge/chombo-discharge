@@ -263,27 +263,27 @@ BrownianWalkerStepper::loadBalanceBoxes(Vector<Vector<int>>&             a_procs
 
 #ifdef CH_USE_HDF5
 void
-BrownianWalkerStepper::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+BrownianWalkerStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
   CH_TIME("BrownianWalkerStepper::writeCheckpointData");
   if (m_verbosity > 5) {
     pout() << "BrownianWalkerStepper::writeCheckpointData" << endl;
   }
 
-  m_solver->writeCheckpointLevel(a_handle, a_lvl);
+  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-BrownianWalkerStepper::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+BrownianWalkerStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
   CH_TIME("BrownianWalkerStepper::readCheckpointData");
   if (m_verbosity > 5) {
     pout() << "BrownianWalkerStepper::readCheckpointData" << endl;
   }
 
-  m_solver->readCheckpointLevel(a_handle, a_lvl);
+  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 

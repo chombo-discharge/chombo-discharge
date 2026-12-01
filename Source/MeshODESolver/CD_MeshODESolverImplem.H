@@ -721,40 +721,30 @@ MeshODESolver<N>::writeData(LevelData<EBCellFAB>& a_output,
 #ifdef CH_USE_HDF5
 template <size_t N>
 void
-MeshODESolver<N>::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const noexcept
+MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const noexcept
 {
-  CH_TIME("MeshODESolver::writeCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("MeshODESolver::writeCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::writeCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << m_name + "::writeCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  write(a_handle, *m_phi[a_level], m_name);
-  write(a_handle, *m_rhs[a_level], m_name + "_src");
+  a_checkpoint.writeVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.writeVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 template <size_t N>
 void
-MeshODESolver<N>::readCheckpointLevel(HDF5Handle& a_handle, const int a_level) noexcept
+MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) noexcept
 {
-  CH_TIME("MeshODESolver::writeCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("MeshODESolver::readCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::writeCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << m_name + "::readCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  read<EBCellFAB>(a_handle,
-                  *m_phi[a_level],
-                  m_name,
-                  m_amr->getGrids(m_realm)[a_level],
-                  Interval(0, static_cast<int>(N) - 1),
-                  false);
-  read<EBCellFAB>(a_handle,
-                  *m_rhs[a_level],
-                  m_name + "_src",
-                  m_amr->getGrids(m_realm)[a_level],
-                  Interval(0, static_cast<int>(N) - 1),
-                  false);
+  a_checkpoint.readVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.readVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
 #endif
 

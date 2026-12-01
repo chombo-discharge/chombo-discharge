@@ -29,6 +29,7 @@
 #include <CD_EBHelmholtzOpFactory.H>
 #include <CD_EddingtonSP1DomainBc.H>
 #include <CD_EllipticSolverChain.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -204,22 +205,22 @@ public:
 
   /**
    * @brief Write checkpoint data into HDF5 file
-   * @param[out] a_handle HDF5 file
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level  Grid level
    */
 #ifdef CH_USE_HDF5
   virtual void
-  writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const override;
+  writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const override;
 #endif
 
   /**
    * @brief Read checkpoint data from handle
-   * @param[out] a_handle HDF5 file
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level  Grid level
    */
 #ifdef CH_USE_HDF5
   virtual void
-  readCheckpointLevel(HDF5Handle& a_handle, const int a_level) override;
+  readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) override;
 #endif
 
 protected:

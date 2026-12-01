@@ -758,37 +758,29 @@ McPhoto::writePlotFile()
 
 #ifdef CH_USE_HDF5
 void
-McPhoto::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
+McPhoto::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const
 {
   CH_TIME("McPhoto::writeCheckpointLevel");
   if (m_verbosity > 5) {
     pout() << m_name + "::writeCheckpointLevel" << endl;
   }
 
-  // Write state vector
-  write(a_handle, *m_phi[a_level], m_name);
-
-  // Write particles. Must be implemented.
-  std::string str = m_name + "_particles";
-  DischargeIO::writeCheckParticlesToHDF(a_handle, m_photons[a_level], str);
+  a_checkpoint.writeVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.writeParticles(m_name + "_particles", m_photons[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-McPhoto::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
+McPhoto::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 {
   CH_TIME("McPhoto::readCheckpointLevel");
   if (m_verbosity > 5) {
     pout() << m_name + "::readCheckpointLevel" << endl;
   }
 
-  // Read state vector
-  read<EBCellFAB>(a_handle, *m_phi[a_level], m_name, m_amr->getGrids(m_realm)[a_level], Interval(0, 0), false);
-
-  // Read particles. Should be implemented
-  std::string str = m_name + "_particles";
-  DischargeIO::readCheckParticlesFromHDF(a_handle, m_photons[a_level], str);
+  a_checkpoint.readVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.readParticles(m_name + "_particles", m_photons[a_level]);
 }
 #endif
 

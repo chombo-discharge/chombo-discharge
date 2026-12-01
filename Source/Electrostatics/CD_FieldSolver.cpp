@@ -1409,76 +1409,50 @@ FieldSolver::writePlotFile()
 
 #ifdef CH_USE_HDF5
 void
-FieldSolver::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
+FieldSolver::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const
 {
-  CH_TIME("FieldSolver::writeCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("FieldSolver::writeCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << "FieldSolver::writeCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << "FieldSolver::writeCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  const RefCountedPtr<EBIndexSpace>& ebisGas = m_multifluidIndexSpace->getEBIndexSpace(phase::gas);
-  const RefCountedPtr<EBIndexSpace>& ebisSol = m_multifluidIndexSpace->getEBIndexSpace(phase::solid);
+  // The potential is written per phase, through aliases of the multifluid data.
+  for (const phase::which_phase curPhase : {phase::gas, phase::solid}) {
+    if (!(m_multifluidIndexSpace->getEBIndexSpace(curPhase).isNull())) {
+      RefCountedPtr<LevelData<EBCellFAB>> potential(new LevelData<EBCellFAB>());
 
-  // Used for aliasing phases
-  LevelData<EBCellFAB> potentialGas;
-  LevelData<EBCellFAB> potentialSol;
+      MultifluidAlias::aliasMF(*potential, curPhase, *m_potential[a_level]);
 
-  if (!ebisGas.isNull()) {
-    MultifluidAlias::aliasMF(potentialGas, phase::gas, *m_potential[a_level]);
-  }
-  if (!ebisSol.isNull()) {
-    MultifluidAlias::aliasMF(potentialSol, phase::solid, *m_potential[a_level]);
-  }
+      const std::string name = (curPhase == phase::gas) ? "FieldSolver::m_potential(gas)"
+                                                        : "FieldSolver::m_potential(solid)";
 
-  // Write data
-  if (!ebisGas.isNull()) {
-    write(a_handle, potentialGas, "FieldSolver::m_potential(gas)");
-  }
-  if (!ebisSol.isNull()) {
-    write(a_handle, potentialSol, "FieldSolver::m_potential(solid)");
+      a_checkpoint.writeVariable(name, m_realm, curPhase, potential);
+    }
   }
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-FieldSolver::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
+FieldSolver::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 {
-  CH_TIME("FieldSolver::readCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("FieldSolver::readCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << "FieldSolver::readCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << "FieldSolver::readCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  const RefCountedPtr<EBIndexSpace>& ebisGas = m_multifluidIndexSpace->getEBIndexSpace(phase::gas);
-  const RefCountedPtr<EBIndexSpace>& ebisSol = m_multifluidIndexSpace->getEBIndexSpace(phase::solid);
+  // The potential is read per phase, into aliases of the multifluid data.
+  for (const phase::which_phase curPhase : {phase::gas, phase::solid}) {
+    if (!(m_multifluidIndexSpace->getEBIndexSpace(curPhase).isNull())) {
+      RefCountedPtr<LevelData<EBCellFAB>> potential(new LevelData<EBCellFAB>());
 
-  // Used for aliasing phases
-  LevelData<EBCellFAB> potentialGas;
-  LevelData<EBCellFAB> potentialSol;
+      MultifluidAlias::aliasMF(*potential, curPhase, *m_potential[a_level]);
 
-  if (!ebisGas.isNull()) {
-    MultifluidAlias::aliasMF(potentialGas, phase::gas, *m_potential[a_level]);
-  }
-  if (!ebisSol.isNull()) {
-    MultifluidAlias::aliasMF(potentialSol, phase::solid, *m_potential[a_level]);
-  }
+      const std::string name = (curPhase == phase::gas) ? "FieldSolver::m_potential(gas)"
+                                                        : "FieldSolver::m_potential(solid)";
 
-  // Read data
-  if (!ebisGas.isNull()) {
-    read<EBCellFAB>(a_handle,
-                    potentialGas,
-                    "FieldSolver::m_potential(gas)",
-                    m_amr->getGrids(m_realm)[a_level],
-                    Interval(0, 0),
-                    false);
-  }
-  if (!ebisSol.isNull()) {
-    read<EBCellFAB>(a_handle,
-                    potentialSol,
-                    "FieldSolver::m_potential(solid)",
-                    m_amr->getGrids(m_realm)[a_level],
-                    Interval(0, 0),
-                    false);
+      a_checkpoint.readVariable(name, m_realm, curPhase, potential);
+    }
   }
 }
 #endif

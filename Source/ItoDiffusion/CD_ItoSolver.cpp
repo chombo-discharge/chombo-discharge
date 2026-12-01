@@ -1290,7 +1290,7 @@ ItoSolver::allocate()
 
 #ifdef CH_USE_HDF5
 void
-ItoSolver::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
+ItoSolver::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const
 {
   CH_TIME("ItoSolver::writeCheckpointLevel");
   if (m_verbosity > 5) {
@@ -1298,17 +1298,17 @@ ItoSolver::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
   }
 
   // Write state.
-  write(a_handle, *m_phi[a_level], m_name);
+  a_checkpoint.writeVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
 
   // Write particles.
   switch (m_checkpointing) {
   case WhichCheckpoint::Particles: {
-    this->writeCheckPointLevelParticles(a_handle, a_level);
+    this->writeCheckPointLevelParticles(a_checkpoint, a_level);
 
     break;
   }
   case WhichCheckpoint::Numbers: {
-    this->writeCheckPointLevelFluid(a_handle, a_level);
+    this->writeCheckPointLevelFluid(a_checkpoint, a_level);
 
     break;
   }
@@ -1323,7 +1323,7 @@ ItoSolver::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
 
 #ifdef CH_USE_HDF5
 void
-ItoSolver::writeCheckPointLevelParticles(HDF5Handle& a_handle, const int a_level) const
+ItoSolver::writeCheckPointLevelParticles(CheckpointData& a_checkpoint, const int a_level) const
 {
   CH_TIME("ItoSolver::writeCheckPointLevelParticles");
   if (m_verbosity > 5) {
@@ -1331,17 +1331,15 @@ ItoSolver::writeCheckPointLevelParticles(HDF5Handle& a_handle, const int a_level
   }
 
   // I call this _particlesP to distinguish it from the "fluid" checkpointing method.
-  const std::string str = m_name + "_particlesP";
-
   const ParticleContainer<ItoParticle>& particles = m_particleContainers.at(WhichContainer::Bulk);
 
-  DischargeIO::writeCheckParticlesToHDF(a_handle, particles[a_level], str);
+  a_checkpoint.writeParticles(m_name + "_particlesP", particles[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-ItoSolver::writeCheckPointLevelFluid(HDF5Handle& a_handle, const int a_level) const
+ItoSolver::writeCheckPointLevelFluid(CheckpointData& a_checkpoint, const int a_level) const
 {
   CH_TIME("ItoSolver::writeCheckPointLevelFluid");
   if (m_verbosity > 5) {
@@ -1369,8 +1367,9 @@ ItoSolver::writeCheckPointLevelFluid(HDF5Handle& a_handle, const int a_level) co
   const ParticleContainer<ItoParticle>& particles = m_particleContainers.at(WhichContainer::Bulk);
 
   // Create transient storage that holds the particle numbers.
-  LevelData<EBCellFAB> particleNumbers(dbl, m_nComp, IntVect::Zero, EBCellFactory(ebisl));
-  DataOps::setValue(particleNumbers, 0.0);
+  RefCountedPtr<LevelData<EBCellFAB>> particleNumbers(
+    new LevelData<EBCellFAB>(dbl, m_nComp, IntVect::Zero, EBCellFactory(ebisl)));
+  DataOps::setValue(*particleNumbers, 0.0);
 
   // Now go through the grid and add the number of particles in each cell
   const int nbox = dit.size();
@@ -1382,7 +1381,7 @@ ItoSolver::writeCheckPointLevelFluid(HDF5Handle& a_handle, const int a_level) co
     const Box cellBox = dbl[din];
 
     // For multi-valued cells all the particles go onto the first vof.
-    BaseFab<Real>& particleNumbersFAB = particleNumbers[din].getSingleValuedFAB();
+    BaseFab<Real>& particleNumbersFAB = (*particleNumbers)[din].getSingleValuedFAB();
 
     // Accumulate the per-cell sum of particle weights directly off the SoA leaf (the leaf is const here, so
     // we compute the owning cell per particle rather than cell-sorting in place).
@@ -1399,14 +1398,14 @@ ItoSolver::writeCheckPointLevelFluid(HDF5Handle& a_handle, const int a_level) co
     }
   }
 
-  // Finally, write the particle numbers to HDF5.
-  write(a_handle, particleNumbers, str);
+  // Finally, write the particle numbers.
+  a_checkpoint.writeVariable(str, m_realm, m_phase, particleNumbers);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-ItoSolver::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
+ItoSolver::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 {
   CH_TIME("ItoSolver::readCheckpointLevel");
   if (m_verbosity > 5) {
@@ -1414,17 +1413,17 @@ ItoSolver::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
   }
 
   // Read state vector
-  read<EBCellFAB>(a_handle, *m_phi[a_level], m_name, m_amr->getGrids(m_realm)[a_level], Interval(0, 0), false);
+  a_checkpoint.readVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
 
   // Instantiate the particles
   switch (m_checkpointing) {
   case WhichCheckpoint::Particles: {
-    this->readCheckpointLevelParticles(a_handle, a_level);
+    this->readCheckpointLevelParticles(a_checkpoint, a_level);
 
     break;
   }
   case WhichCheckpoint::Numbers: {
-    this->readCheckpointLevelFluid(a_handle, a_level);
+    this->readCheckpointLevelFluid(a_checkpoint, a_level);
 
     break;
   }
@@ -1439,17 +1438,12 @@ ItoSolver::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
 
 #ifdef CH_USE_HDF5
 void
-ItoSolver::readCheckpointLevelParticles(HDF5Handle& a_handle, const int a_level)
+ItoSolver::readCheckpointLevelParticles(CheckpointData& a_checkpoint, const int a_level)
 {
   CH_TIME("ItoSolver::readCheckpointLevelParticles");
   if (m_verbosity > 5) {
     pout() << m_name + "::readCheckpointLevelParticles" << endl;
   }
-
-  // clang-format off
-  // TLDR: This function is the one that reads SimpleItoParticles from the checkpoint file and instantiates full ItoParticle's from that. Recalling
-  //       writeCheckpointLevelParticles we only stored the weight, position, and energy of the particles. Here we read that information back in.
-  // clang-format on
 
   // This is the particle container that we will fill.
   ParticleContainer<ItoParticle>& particles = m_particleContainers.at(WhichContainer::Bulk);
@@ -1457,15 +1451,13 @@ ItoSolver::readCheckpointLevelParticles(HDF5Handle& a_handle, const int a_level)
   CH_assert(m_checkpointing == WhichCheckpoint::Particles);
   CH_assert(!particles.isOrganizedByCell());
 
-  const std::string str = m_name + "_particlesP";
-
-  DischargeIO::readCheckParticlesFromHDF(a_handle, particles[a_level], str);
+  a_checkpoint.readParticles(m_name + "_particlesP", particles[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-ItoSolver::readCheckpointLevelFluid(HDF5Handle& a_handle, const int a_level)
+ItoSolver::readCheckpointLevelFluid(CheckpointData& a_checkpoint, const int a_level)
 {
   CH_TIME("ItoSolver::readCheckpointLevelFluid");
   if (m_verbosity > 5) {
@@ -1474,22 +1466,20 @@ ItoSolver::readCheckpointLevelFluid(HDF5Handle& a_handle, const int a_level)
 
   CH_assert(m_checkpointing == WhichCheckpoint::Numbers);
 
-  const std::string str = m_name + "_particlesF";
+  constexpr int numComp  = 1;
+  constexpr int numGhost = 0;
 
-  constexpr int  comp     = 0;
-  constexpr int  numComp  = 1;
-  constexpr int  numGhost = 0;
-  const Interval interv   = Interval(comp, comp);
+  // Storage that the particle numbers are read into.
+  RefCountedPtr<LevelData<EBCellFAB>> particlesPerCell(new LevelData<EBCellFAB>());
 
-  // Allocate some storage that we can read into.
-  EBAMRCellData particlesPerCell;
-  m_amr->allocate(particlesPerCell, m_realm, m_phase, numComp, numGhost);
+  m_amr->allocate(*particlesPerCell, m_realm, m_phase, a_level, numComp, numGhost);
 
-  read<EBCellFAB>(a_handle, *particlesPerCell[a_level], str, m_amr->getGrids(m_realm)[a_level], interv, false);
+  a_checkpoint.readVariable(m_name + "_particlesF", m_realm, m_phase, particlesPerCell);
 
-  // particlesPerCell holds the number of particles per cell -- call the other version which instantiates new particles
-  // from that.
-  this->drawNewParticles(*particlesPerCell[a_level], a_level, m_restartPPC);
+  // particlesPerCell holds the number of particles per cell, from which new particles are drawn.
+  a_checkpoint.afterRead([this, particlesPerCell, a_level]() -> void {
+    this->drawNewParticles(*particlesPerCell, a_level, m_restartPPC);
+  });
 }
 #endif
 
