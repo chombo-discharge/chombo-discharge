@@ -348,15 +348,15 @@ ParticleSoA<P, Traits>::sortByCell(const Box& a_box, const RealVect& a_dx, const
     m_cellStart[c] += m_cellStart[c - 1];
   }
 
-  // Pass 2: stable destination slot per particle, then physically reorder all columns.
+  // Pass 2: stable destination slot per particle, then physically reorder all columns. Each particle's cell key is
+  // read before its destination slot is written over it.
   std::vector<std::size_t> cursor(m_cellStart.begin(), m_cellStart.begin() + nCells);
-  std::vector<std::size_t> dest(m_size);
 
   for (std::size_t i = 0; i < m_size; i++) {
-    dest[i] = cursor[key[i]]++;
+    key[i] = cursor[key[i]]++;
   }
 
-  this->permute(dest);
+  this->permute(key);
 
   m_sorted = true;
 }
