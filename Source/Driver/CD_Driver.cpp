@@ -89,7 +89,8 @@ Driver::Driver(const RefCountedPtr<ComputationalGeometry>& a_computationalGeomet
                const RefCountedPtr<TimeStepper>&           a_timeStepper,
                const RefCountedPtr<AmrMesh>&               a_amr,
                const RefCountedPtr<CellTagger>&            a_cellTagger)
-  : m_realm(Realm::Primal),
+  : m_hasInputFileContents(false),
+    m_realm(Realm::Primal),
     m_verbosity(-1),
     m_timeStep(0),
     m_outputDt(-1.0),
@@ -1062,16 +1063,46 @@ Driver::setupAndRun()
 }
 
 void
-Driver::rebuildParmParse() const
+Driver::rebuildParmParse()
 {
   CH_TIME("Driver::rebuildParmParse()");
   if (m_verbosity > 5) {
     pout() << "Driver::rebuildParmParse()" << endl;
   }
 
-  ParmParse pp("Driver");
+  // Rank 0 reads the input file and compares it with the contents the table was last built from, and all ranks
+  // rebuild the table if they differ. If the file cannot be read, the table is rebuilt, which reports the error.
+  int rebuild = 1;
 
-  pp.redefine(m_inputFile.c_str());
+  if (procID() == 0) {
+    std::ifstream file(m_inputFile, std::ios::binary);
+
+    if (file.good()) {
+      std::ostringstream contents;
+
+      contents << file.rdbuf();
+
+      const std::string current = contents.str();
+
+      rebuild = (!m_hasInputFileContents || current != m_inputFileContents) ? 1 : 0;
+
+      m_hasInputFileContents = true;
+      m_inputFileContents    = current;
+    }
+    else {
+      m_hasInputFileContents = false;
+    }
+  }
+
+#ifdef CH_MPI
+  MPI_Bcast(&rebuild, 1, MPI_INT, 0, Chombo_MPI::comm);
+#endif
+
+  if (rebuild == 1) {
+    ParmParse pp("Driver");
+
+    pp.redefine(m_inputFile.c_str());
+  }
 }
 
 void
@@ -1421,7 +1452,9 @@ Driver::setup(const std::string& a_inputFile,
 
   // We store the input file because we want ParmParse to read parameters
   // at every time step (for run-time configuration purposes).
-  m_inputFile = a_inputFile;
+  m_inputFile            = a_inputFile;
+  m_hasInputFileContents = false;
+  m_inputFileContents.clear();
 
   this->createOutputDirectories();
 

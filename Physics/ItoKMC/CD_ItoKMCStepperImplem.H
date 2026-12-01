@@ -6785,6 +6785,21 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(
         secondaryPhotonCells[idx].resize(box.numPts());
       }
 
+      // Per-cell arguments of the physics interface, filled anew in every cut cell. The secondary containers are empty
+      // when a cell starts, since the previous cell moved its secondaries into the per-cell scratch, and the primary
+      // containers are replaced by the primaries of the cell.
+      Vector<ParticleSoA<ItoParticle>> secondaryParticles(numItoSpecies);
+      Vector<ParticleSoA<ItoParticle>> primaryParticles(numItoSpecies);
+
+      Vector<Real> cdrFluxes(numCdrSpecies, 0.0);
+      Vector<Real> cdrFluxesExtrap(numCdrSpecies, 0.0);
+
+      Vector<ParticleSoA<Photon>> secondaryPhotons(numPhotonSpecies);
+      Vector<ParticleSoA<Photon>> primaryPhotons(numPhotonSpecies);
+
+      Vector<Real> surfaceDensities(numSurfaceSpecies, 0.0);
+      Vector<Real> surfaceDensityChange(numSurfaceSpecies, 0.0);
+
       // Kernel definition.
       auto irregularKernel = [&](const VolIndex& vof) -> void {
         const IntVect iv = vof.gridIndex();
@@ -6802,16 +6817,9 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(
 
           // Secondary containers start empty; the kernel appends to them. Primary cells are moved in from the
           // per-cell scratch (read-only input; their leaves are not written back).
-          Vector<ParticleSoA<ItoParticle>> secondaryParticles(numItoSpecies);
-          Vector<ParticleSoA<ItoParticle>> primaryParticles(numItoSpecies);
-
-          Vector<Real> cdrFluxes(numCdrSpecies, 0.0);
-          Vector<Real> cdrFluxesExtrap(numCdrSpecies, 0.0);
-
-          Vector<ParticleSoA<Photon>> secondaryPhotons(numPhotonSpecies);
-          Vector<ParticleSoA<Photon>> primaryPhotons(numPhotonSpecies);
-
           for (int i = 0; i < numItoSpecies; i++) {
+            secondaryParticles[i].clear();
+
             primaryParticles[i] = std::move(primaryItoCells[i][cellIdx]);
           }
 
@@ -6822,14 +6830,14 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(
           }
 
           for (int i = 0; i < numPhotonSpecies; i++) {
+            secondaryPhotons[i].clear();
+
             primaryPhotons[i] = std::move(primaryPhotonCells[i][cellIdx]);
           }
 
-          Vector<Real> surfaceDensities(numSurfaceSpecies, 0.0);
-          Vector<Real> surfaceDensityChange(numSurfaceSpecies, 0.0);
-
           for (int i = 0; i < numSurfaceSpecies; i++) {
-            surfaceDensities[i] = (*surfaceSpeciesFAB)(vof, i);
+            surfaceDensities[i]     = (*surfaceSpeciesFAB)(vof, i);
+            surfaceDensityChange[i] = 0.0;
           }
 
           // Figure out which material we are dealing with. The material is the one whose implicit function is
