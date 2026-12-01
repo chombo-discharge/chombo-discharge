@@ -321,7 +321,10 @@ The solvers and time steppers declare the data they checkpoint, and ``Driver`` w
 The same input selects the format that a restart reads, so a checkpoint file must be restarted with the setting it was written with.
 A restart with the other setting stops with an error that names the setting to use.
 Checkpoint files written by older versions are restarted with ``discharge_io.use_old_checkpoint = true``.
-The exception are ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC`` alone wrote batched data sets, with names that start with ``ItoKMC::``: they cannot be restarted with either setting.
+The exception is ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC`` alone wrote batched data sets, with names that start with ``ItoKMC::``: they cannot be restarted with either setting.
+
+A restart stops with an error that names the variable or particle set if the checkpoint file lacks one that the simulation reads.
+This happens, for example, when ``ItoSolver.checkpointing`` is changed between ``particles`` and ``numbers``, when a species is added, or when the file was written by a version that did not checkpoint the variable.
 
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
