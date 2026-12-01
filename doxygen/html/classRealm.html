@@ -182,6 +182,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>preRegrid</b> ()</td>
 <tr class="memdesc:ac685891187e16971239379a26744a490"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get coarsened fine EBLevelGrid for particular phase.  <br /></td></tr>
 <tr class="memitem:a784a904143d940d32bb5be1cea8e2663" id="r_a784a904143d940d32bb5be1cea8e2663"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a784a904143d940d32bb5be1cea8e2663">getVofIterator</a> (const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
 <tr class="memdesc:a784a904143d940d32bb5be1cea8e2663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get VoFIterators covering all cut-cells (singly- and multiply-cut) for a particular phase.  <br /></td></tr>
+<tr class="memitem:a48ae9e711059a5e465241a160366cb11" id="r_a48ae9e711059a5e465241a160366cb11"><td class="memItemLeft" align="right" valign="top">const Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; FaceStencil &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48ae9e711059a5e465241a160366cb11">getCutCellFaces</a> (const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
+<tr class="memdesc:a48ae9e711059a5e465241a160366cb11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the faces of the cut cells in each grid patch and its first layer of ghost cells, for a phase.  <br /></td></tr>
 <tr class="memitem:a6a66ad1244084e844b021b4d22c2d0a0" id="r_a6a66ad1244084e844b021b4d22c2d0a0"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a66ad1244084e844b021b4d22c2d0a0">getMultiCutVofIterator</a> (const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
 <tr class="memdesc:a6a66ad1244084e844b021b4d22c2d0a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get VoFIterators restricted to multiply-cut cells for a particular phase.  <br /></td></tr>
 <tr class="memitem:ab751ecc9bb4e3780ea8e0f35d20ab1c1" id="r_ab751ecc9bb4e3780ea8e0f35d20ab1c1"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab751ecc9bb4e3780ea8e0f35d20ab1c1">getFaceIterator</a> (const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a> a_phase) const</td></tr>
@@ -1570,6 +1572,32 @@ std::map&lt; std::pair&lt; std::string, int &gt;, <a class="el" href="CD__Realm_
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Covered-cell mask </dd></dl>
+
+</div>
+</div>
+<a id="a48ae9e711059a5e465241a160366cb11" name="a48ae9e711059a5e465241a160366cb11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48ae9e711059a5e465241a160366cb11">&#9670;&#160;</a></span>getCutCellFaces()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; FaceStencil &gt; &gt; &gt; &gt; &amp; Realm::getCutCellFaces </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="namespacephase.html#a23c76f548a5eb1955ed8c929c541108b">phase::which_phase</a></td>          <td class="paramname"><span class="paramname"><em>a_phase</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get the faces of the cut cells in each grid patch and its first layer of ghost cells, for a phase. </p>
+<p>Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir. The operator s_cut_cell_faces must be registered for the phase. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_phase</td><td>Phase (gas or solid) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Per-level LayoutData of the faces of the cut cells </dd></dl>
 
 </div>
 </div>

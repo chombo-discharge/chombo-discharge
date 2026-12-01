@@ -1223,14 +1223,14 @@ template&lt;size_t N = 1&gt; </div>
 <p>Write checkpoint data into HDF5 file. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_handle</td><td>HDF5 file. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">a_checkpoint</td><td>Data of the level of the checkpoint file. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_level</td><td>Grid level</td></tr>
   </table>
   </dd>
 </dl>
 <p>Read checkpoint data from HDF5 file. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_handle</td><td>HDF5 handle. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">a_checkpoint</td><td>Data of the level of the checkpoint file. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_level</td><td>Grid level</td></tr>
   </table>
   </dd>

@@ -351,7 +351,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:aa439dbdd0cb541ca06ad7a0459402291"><td class="mdescLeft">&#160;</td><td class="mdescRight">Correct the states on the outgoing faces of cut cells for the fluid that enters through the EB.  <br /></td></tr>
 <tr class="memitem:a39aee712e523803402536c61e40db970" id="r_a39aee712e523803402536c61e40db970"><td class="memItemLeft" align="right" valign="top"><a id="a39aee712e523803402536c61e40db970" name="a39aee712e523803402536c61e40db970"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>defineIterators</b> ()</td></tr>
-<tr class="memdesc:a39aee712e523803402536c61e40db970"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build m_grownVofIter, m_grownNeighbors and m_irregFaces for all AMR levels. <br /></td></tr>
+<tr class="memdesc:a39aee712e523803402536c61e40db970"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build m_grownVofIter and m_irregFaces for all AMR levels. <br /></td></tr>
 <tr class="memitem:a8669c8b4359fd4fb25ae7f37c03a47f7" id="r_a8669c8b4359fd4fb25ae7f37c03a47f7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8669c8b4359fd4fb25ae7f37c03a47f7">computeNormalSlopes</a> (EBCellFAB &amp;a_normalSlopes, const EBCellFAB &amp;a_cellPhi, const Box &amp;a_cellBox, const ProblemDomain &amp;a_domain, const int a_level, const DataIndex &amp;a_dit)</td></tr>
 <tr class="memdesc:a8669c8b4359fd4fb25ae7f37c03a47f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute slopes.  <br /></td></tr>
 <tr class="memitem:a0354dc596336d973c1abb8b2b326ad62" id="r_a0354dc596336d973c1abb8b2b326ad62"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0354dc596336d973c1abb8b2b326ad62">upwind</a> (EBFluxFAB &amp;a_facePhi, const EBCellFAB &amp;a_normalSlopes, const EBCellFAB &amp;a_cellPhi, const EBCellFAB &amp;a_cellVel, const EBFluxFAB &amp;a_faceVel, const ProblemDomain &amp;a_domain, const Box &amp;a_cellBox, const int &amp;a_level, const DataIndex &amp;a_dit, const Real &amp;a_dt)</td></tr>
@@ -454,8 +454,6 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a96f23cde04175313906aba9f3d9288eb" id="r_a96f23cde04175313906aba9f3d9288eb"><td class="memItemLeft" align="right" valign="top"><a id="a96f23cde04175313906aba9f3d9288eb" name="a96f23cde04175313906aba9f3d9288eb"></a>
 Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_grownVofIter</b></td></tr>
 <tr class="memdesc:a96f23cde04175313906aba9f3d9288eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-built VoFIterators over grow(validBox,1) for the irregular kernel in computeNormalSlopes. <br /></td></tr>
-<tr class="memitem:aa70f6a1d86224d9ff62e5761f55da538" id="r_aa70f6a1d86224d9ff62e5761f55da538"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa70f6a1d86224d9ff62e5761f55da538">m_grownNeighbors</a></td></tr>
-<tr class="memdesc:aa70f6a1d86224d9ff62e5761f55da538"><td class="mdescLeft">&#160;</td><td class="mdescRight">Neighbors of the cut cells in m_grownVofIter, for the irregular kernel in computeNormalSlopes.  <br /></td></tr>
 <tr class="memitem:aaffcc007a4db1020d6327ad4e01a5617" id="r_aaffcc007a4db1020d6327ad4e01a5617"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; Vector&lt; FaceIndex &gt;, SpaceDim &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaffcc007a4db1020d6327ad4e01a5617">m_irregFaces</a></td></tr>
 <tr class="memdesc:aaffcc007a4db1020d6327ad4e01a5617"><td class="mdescLeft">&#160;</td><td class="mdescRight">Faces of the cut cells of each grid box, one Vector per direction, for the irregular kernel in upwind.  <br /></td></tr>
 <tr class="memitem:ae0d198b254c963ff42852a3eb5bb98ff" id="r_ae0d198b254c963ff42852a3eb5bb98ff"><td class="memItemLeft" align="right" valign="top"><a id="ae0d198b254c963ff42852a3eb5bb98ff" name="ae0d198b254c963ff42852a3eb5bb98ff"></a>
@@ -1461,31 +1459,6 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="aa70f6a1d86224d9ff62e5761f55da538" name="aa70f6a1d86224d9ff62e5761f55da538"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa70f6a1d86224d9ff62e5761f55da538">&#9670;&#160;</a></span>m_grownNeighbors</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">Vector&lt;RefCountedPtr&lt;LayoutData&lt;BaseIVFAB&lt;VoFStencil&gt; &gt; &gt; &gt; CdrCTU::m_grownNeighbors</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Neighbors of the cut cells in m_grownVofIter, for the irregular kernel in computeNormalSlopes. </p>
-<p>Components 2*dir and 2*dir + 1 hold one entry for each face of the cut cell on the low and high side in direction dir, namely the VoF across that face. They are empty on the domain boundary side, so the number of entries is the number of interior faces on that side. </p>
-
-</div>
-</div>
 <a id="aaffcc007a4db1020d6327ad4e01a5617" name="aaffcc007a4db1020d6327ad4e01a5617"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaffcc007a4db1020d6327ad4e01a5617">&#9670;&#160;</a></span>m_irregFaces</h2>
 

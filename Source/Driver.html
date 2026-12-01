@@ -339,7 +339,8 @@ Below, we include the current template options file for the <code class="docutil
 </span><span class="hll"><span class="n">Driver</span><span class="o">.</span><span class="n">refine_angles</span>                <span class="o">=</span> <span class="mf">30.</span>                 <span class="c1">## Refine cells if angle between elements exceed this value.</span>
 </span><span class="hll"><span class="n">Driver</span><span class="o">.</span><span class="n">refine_electrodes</span>            <span class="o">=</span> <span class="mi">0</span>                   <span class="c1">## Refine electrode surfaces to specified level ( &lt; 0 will refine everything)</span>
 </span><span class="hll"><span class="n">Driver</span><span class="o">.</span><span class="n">refine_dielectrics</span>           <span class="o">=</span> <span class="mi">0</span>                   <span class="c1">## Refine dielectric surfaces to specified level ( &lt; 0 will refine everything)</span>
-</span></pre></div>
+</span><span class="n">discharge_io</span><span class="o">.</span><span class="n">use_old_checkpoint</span>     <span class="o">=</span> <span class="n">false</span>               <span class="c1">## Checkpoint format. True gives one data set per variable, false batches them.</span>
+</pre></div>
 </div>
 </div>
 <p>We point out that the <code class="docutils literal notranslate"><span class="pre">output_directory</span></code> directory variable is <em>only</em> for the HDF5 plot files, whereas other files like <code class="docutils literal notranslate"><span class="pre">pout.*</span></code> are put in the directory in which the executable was run.</p>

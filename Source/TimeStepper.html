@@ -220,6 +220,7 @@ Below, we include the current header file for <code class="docutils literal notr
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;CD_ComputationalGeometry.H&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;CD_MultiFluidIndexSpace.H&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;CD_AmrMesh.H&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;CD_CheckpointData.H&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;CD_NamespaceHeader.H&gt;</span>
 
 <span class="cm">/**</span>
@@ -348,26 +349,26 @@ Below, we include the current header file for <code class="docutils literal notr
 
 <span class="cp">#ifdef CH_USE_HDF5</span>
 <span class="w">  </span><span class="cm">/**</span>
-<span class="cm">   * @brief Write checkpoint data to file</span>
-<span class="cm">   * @param[in,out] a_handle HDF5 file</span>
-<span class="cm">   * @param[in]    a_lvl    Grid level</span>
-<span class="cm">   * @details Implement this routine for checkpointing data for restarts. This will</span>
-<span class="cm">   * typically call the solvers' checkpointing routine, but more data can be added.</span>
+<span class="cm">   * @brief Declare the data that is written to a level of a checkpoint file.</span>
+<span class="cm">   * @details Implement this routine for checkpointing data for restarts. This will typically call the solvers'</span>
+<span class="cm">   * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards.</span>
+<span class="cm">   * @param[in,out] a_checkpoint Data of the level.</span>
+<span class="cm">   * @param[in]     a_lvl        Grid level.</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
-<span class="w">  </span><span class="nf">writeCheckpointData</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nf">writeCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="cp">#endif</span>
 
 <span class="cp">#ifdef CH_USE_HDF5</span>
 <span class="w">  </span><span class="cm">/**</span>
-<span class="cm">   * @brief Read checkpoint data from file</span>
-<span class="cm">   * @param[in,out] a_handle HDF5 file</span>
-<span class="cm">   * @param[in]    a_lvl    Grid level</span>
-<span class="cm">   * @details Implement this routine for reading data for restarts. This will typically call the solvers' checkponiting</span>
-<span class="cm">   * routine.</span>
+<span class="cm">   * @brief Declare the data that is read from a level of a checkpoint file.</span>
+<span class="cm">   * @details Implement this routine for reading data for restarts. This will typically call the solvers'</span>
+<span class="cm">   * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards.</span>
+<span class="cm">   * @param[in,out] a_checkpoint Data of the level.</span>
+<span class="cm">   * @param[in]     a_lvl        Grid level.</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
-<span class="w">  </span><span class="nf">readCheckpointData</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nf">readCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="cp">#endif</span>
 
 <span class="w">  </span><span class="cm">/**</span>
@@ -846,19 +847,21 @@ An example is given below for the <a class="reference internal" href="../Applica
 </section>
 <section id="writecheckpointdata">
 <h3>writeCheckpointData<a class="headerlink" href="#writecheckpointdata" title="Permalink to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">writeCheckpointData</span></code> must write necessary data for checkpointing the simulation state.
+<p><code class="docutils literal notranslate"><span class="pre">writeCheckpointData</span></code> must declare the data that is necessary for checkpointing the simulation state.
 This data is used when restarting simulations from a checkpoint file.
 Note that checkpoint data is written on a level-by-level basis.
+The data is declared in a <code class="docutils literal notranslate"><span class="pre">CheckpointData</span></code> object, under a name per variable, with <code class="docutils literal notranslate"><span class="pre">writeVariable</span></code> for mesh data and <code class="docutils literal notranslate"><span class="pre">writeParticles</span></code> for particles.
+<code class="docutils literal notranslate"><span class="pre">Driver</span></code> then writes all declared data in the format selected by <code class="docutils literal notranslate"><span class="pre">discharge_io.use_old_checkpoint</span></code> (see <a class="reference internal" href="../Base/Control.html#chap-restartingsimulations"><span class="std std-ref">Restarting simulations</span></a>).
 The function signature is</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
-<span class="cm"> * @brief Write checkpoint data to file</span>
-<span class="cm"> * @param[in,out] a_handle HDF5 file</span>
-<span class="cm"> * @param[in]    a_lvl    Grid level</span>
-<span class="cm"> * @details Implement this routine for checkpointing data for restarts. This will</span>
-<span class="cm"> * typically call the solvers' checkpointing routine, but more data can be added.</span>
+<span class="cm"> * @brief Declare the data that is written to a level of a checkpoint file.</span>
+<span class="cm"> * @details Implement this routine for checkpointing data for restarts. This will typically call the solvers'</span>
+<span class="cm"> * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards.</span>
+<span class="cm"> * @param[in,out] a_checkpoint Data of the level.</span>
+<span class="cm"> * @param[in]     a_lvl        Grid level.</span>
 <span class="cm"> */</span>
 <span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
-<span class="nf">writeCheckpointData</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="nf">writeCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 </pre></div>
 </div>
 <p>Usually, the solvers know themselves what data to put in the checkpoint files and these routines are then pretty simple.
@@ -866,14 +869,14 @@ Below, we again include an example for the <a class="reference internal" href=".
 <div class="literal-block-wrapper docutils container" id="id8">
 <span id="list-advectiondiffusionstepperwritechkdata"></span><div class="code-block-caption"><span class="caption-number">Listing 13 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">writeCheckpointData</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id8" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
-<span class="nf">AdvectionDiffusionStepper::writeCheckpointData</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span>
+<span class="nf">AdvectionDiffusionStepper::writeCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::writeCheckpointData"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::writeCheckpointData"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">writeCheckpointLevel</span><span class="p">(</span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">writeCheckpointLevel</span><span class="p">(</span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
 <span class="p">}</span>
 </pre></div>
 </div>
@@ -888,17 +891,18 @@ An example of this is the <a class="reference internal" href="../Solvers/Electro
 </section>
 <section id="readcheckpointdata">
 <h3>readCheckpointData<a class="headerlink" href="#readcheckpointdata" title="Permalink to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">readCheckpointData</span></code> is the function that will read data from an HDF5 checkpoint file and populate <code class="docutils literal notranslate"><span class="pre">TimeStepper</span></code> with this data.
+<p><code class="docutils literal notranslate"><span class="pre">readCheckpointData</span></code> is the function that declares the data that is read from an HDF5 checkpoint file into <code class="docutils literal notranslate"><span class="pre">TimeStepper</span></code>.
+The data is declared with <code class="docutils literal notranslate"><span class="pre">readVariable</span></code> and <code class="docutils literal notranslate"><span class="pre">readParticles</span></code>, under the names that <code class="docutils literal notranslate"><span class="pre">writeCheckpointData</span></code> used, and <code class="docutils literal notranslate"><span class="pre">Driver</span></code> then reads it.
 The data is read on a level-by-level basis, with a function signature</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
-<span class="cm"> * @brief Read checkpoint data from file</span>
-<span class="cm"> * @param[in,out] a_handle HDF5 file</span>
-<span class="cm"> * @param[in]    a_lvl    Grid level</span>
-<span class="cm"> * @details Implement this routine for reading data for restarts. This will typically call the solvers' checkponiting</span>
-<span class="cm"> * routine.</span>
+<span class="cm"> * @brief Declare the data that is read from a level of a checkpoint file.</span>
+<span class="cm"> * @details Implement this routine for reading data for restarts. This will typically call the solvers'</span>
+<span class="cm"> * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards.</span>
+<span class="cm"> * @param[in,out] a_checkpoint Data of the level.</span>
+<span class="cm"> * @param[in]     a_lvl        Grid level.</span>
 <span class="cm"> */</span>
 <span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
-<span class="nf">readCheckpointData</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="nf">readCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 </pre></div>
 </div>
 <p>Solvers will normally already know what data to read into their data members.
@@ -906,14 +910,14 @@ E.g., the example for the <a class="reference internal" href="../Applications/Ad
 <div class="literal-block-wrapper docutils container" id="id9">
 <span id="list-advectiondiffusionstepperreadchkdata"></span><div class="code-block-caption"><span class="caption-number">Listing 14 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">readCheckpointData</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id9" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
-<span class="nf">AdvectionDiffusionStepper::readCheckpointData</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span>
+<span class="nf">AdvectionDiffusionStepper::readCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::readCheckpointData"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::readCheckpointData"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">readCheckpointLevel</span><span class="p">(</span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">readCheckpointLevel</span><span class="p">(</span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
 <span class="p">}</span>
 </pre></div>
 </div>

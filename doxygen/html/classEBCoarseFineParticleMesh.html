@@ -137,6 +137,15 @@ EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgCoFi</b>
 <tr class="memdesc:aec2a9b93227b8468c2b2bafa3930c8e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copier for copying data from the coarse level to the coarsened fine level.  <br /></td></tr>
 <tr class="memitem:ab512f78862bdbcdcf41e92044e3202e9" id="r_ab512f78862bdbcdcf41e92044e3202e9"><td class="memItemLeft" align="right" valign="top">Copier&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab512f78862bdbcdcf41e92044e3202e9">m_copierCoFiToCoarIncludeGhosts</a></td></tr>
 <tr class="memdesc:ab512f78862bdbcdcf41e92044e3202e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copier for copying data from the coarsened fine level to the coarse level.  <br /></td></tr>
+<tr class="memitem:aa77b9e03900244376d7c85d739c96b96" id="r_aa77b9e03900244376d7c85d739c96b96"><td class="memItemLeft" align="right" valign="top"><a id="aa77b9e03900244376d7c85d739c96b96" name="aa77b9e03900244376d7c85d739c96b96"></a>
+LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_bufferFine</b></td></tr>
+<tr class="memdesc:aa77b9e03900244376d7c85d739c96b96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buffer on the fine level, with ghost cells, for the mass deposited into the fine ghost cells. <br /></td></tr>
+<tr class="memitem:a893e1944b0e9904e1e8be407f891b53a" id="r_a893e1944b0e9904e1e8be407f891b53a"><td class="memItemLeft" align="right" valign="top"><a id="a893e1944b0e9904e1e8be407f891b53a" name="a893e1944b0e9904e1e8be407f891b53a"></a>
+LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_bufferCoFiGhosts</b></td></tr>
+<tr class="memdesc:a893e1944b0e9904e1e8be407f891b53a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buffer on the coarsened fine level, with ghost cells, for the coarsened fine ghost-cell mass. <br /></td></tr>
+<tr class="memitem:a5933a8fdb32543a636d8375bfef2bf2a" id="r_a5933a8fdb32543a636d8375bfef2bf2a"><td class="memItemLeft" align="right" valign="top"><a id="a5933a8fdb32543a636d8375bfef2bf2a" name="a5933a8fdb32543a636d8375bfef2bf2a"></a>
+LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_bufferCoFi</b></td></tr>
+<tr class="memdesc:a5933a8fdb32543a636d8375bfef2bf2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buffer on the coarsened fine level, without ghost cells, for the coarse data under the fine level. <br /></td></tr>
 <tr class="memitem:a7c7c87ef2159ba2f65db66a0f8c64e61" id="r_a7c7c87ef2159ba2f65db66a0f8c64e61"><td class="memItemLeft" align="right" valign="top"><a id="a7c7c87ef2159ba2f65db66a0f8c64e61" name="a7c7c87ef2159ba2f65db66a0f8c64e61"></a>
 LayoutData&lt; VoFIterator &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_vofIterFineGhosts</b></td></tr>
 <tr class="memdesc:a7c7c87ef2159ba2f65db66a0f8c64e61"><td class="mdescLeft">&#160;</td><td class="mdescRight">VoFIterator over the fine ghost cells in the coarse cells of m_vofIterCoFiGhosts. <br /></td></tr>

@@ -175,9 +175,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_refRat</b></td></tr>
 <tr class="memitem:a6b0a2ba44c2adbb8db5ca74e471cd783" id="r_a6b0a2ba44c2adbb8db5ca74e471cd783"><td class="memItemLeft" align="right" valign="top"><a id="a6b0a2ba44c2adbb8db5ca74e471cd783" name="a6b0a2ba44c2adbb8db5ca74e471cd783"></a>
 Copier&#160;</td><td class="memItemRight" valign="bottom"><b>m_ebCopier</b></td></tr>
 <tr class="memdesc:a6b0a2ba44c2adbb8db5ca74e471cd783"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copier for making copying from m_eblg to m_eblgCoFi go faster. <br /></td></tr>
-<tr class="memitem:a3e1921f61bad51b03a66bb71e17a6343" id="r_a3e1921f61bad51b03a66bb71e17a6343"><td class="memItemLeft" align="right" valign="top"><a id="a3e1921f61bad51b03a66bb71e17a6343" name="a3e1921f61bad51b03a66bb71e17a6343"></a>
-std::map&lt; IntVect, Copier &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_cellCopiers</b></td></tr>
-<tr class="memdesc:a3e1921f61bad51b03a66bb71e17a6343"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map of Copiers that we need for going from valid+ghost -&gt; valid+ghost. <br /></td></tr>
+<tr class="memitem:a5da6cca89f0e6800ceebb47b24944ecf" id="r_a5da6cca89f0e6800ceebb47b24944ecf"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; IntVect, Copier &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5da6cca89f0e6800ceebb47b24944ecf">m_cellCopiers</a></td></tr>
+<tr class="memdesc:a5da6cca89f0e6800ceebb47b24944ecf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copiers from the coarse data to the coarsened fine data, one per ghost vector of the coarse data.  <br /></td></tr>
 <tr class="memitem:a7338d5d91e41723527ef1b1ad03e355e" id="r_a7338d5d91e41723527ef1b1ad03e355e"><td class="memItemLeft" align="right" valign="top"><a id="a7338d5d91e41723527ef1b1ad03e355e" name="a7338d5d91e41723527ef1b1ad03e355e"></a>
 EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgFine</b></td></tr>
 <tr class="memdesc:a7338d5d91e41723527ef1b1ad03e355e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fine grid. <br /></td></tr>
@@ -840,6 +839,31 @@ LayoutData&lt; VoFIterator &gt;&#160;</td><td class="memItemRight" valign="botto
 
 <p>Weights in cut-cells when regridding conservatively. </p>
 <p>Defined over the fine layout. </p>
+
+</div>
+</div>
+<a id="a5da6cca89f0e6800ceebb47b24944ecf" name="a5da6cca89f0e6800ceebb47b24944ecf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5da6cca89f0e6800ceebb47b24944ecf">&#9670;&#160;</a></span>m_cellCopiers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::pair&lt;IntVect, Copier&gt; &gt; EBCoarseToFineInterp::m_cellCopiers</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copiers from the coarse data to the coarsened fine data, one per ghost vector of the coarse data. </p>
+<p>Looked up by exact ghost vector. IntVect::operator&lt; is not a strict weak ordering, so it cannot key an ordered container. </p>
 
 </div>
 </div>

@@ -293,8 +293,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>turnOnCFInterp</b> ()
 <tr class="memdesc:a37cfff0af3c368e1f1fcf625cf83b5fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns m_chebyOrder. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate Chebyshev parameters.  <br /></td></tr>
 <tr class="memitem:a05be06154956bc0bdc8efdb965bca7ff" id="r_a05be06154956bc0bdc8efdb965bca7ff"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05be06154956bc0bdc8efdb965bca7ff">getChebyEigRatio</a> () const noexcept</td></tr>
 <tr class="memdesc:a05be06154956bc0bdc8efdb965bca7ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns m_chebyEigRatio. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate Chebyshev parameters.  <br /></td></tr>
-<tr class="memitem:ae411bb9dc1947562dfca0ecaf4e4b912" id="r_ae411bb9dc1947562dfca0ecaf4e4b912"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae411bb9dc1947562dfca0ecaf4e4b912">getSpectralRadius</a> () const noexcept</td></tr>
-<tr class="memdesc:ae411bb9dc1947562dfca0ecaf4e4b912"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns m_spectralRadius. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate Chebyshev parameters.  <br /></td></tr>
+<tr class="memitem:a130062f3ef8e580e8ef1b20fe466c80c" id="r_a130062f3ef8e580e8ef1b20fe466c80c"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a130062f3ef8e580e8ef1b20fe466c80c">getSpectralRadius</a> ()</td></tr>
+<tr class="memdesc:a130062f3ef8e580e8ef1b20fe466c80c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the spectral radius used by the Chebyshev smoother. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate Chebyshev parameters.  <br /></td></tr>
 <tr class="memitem:a1b2041fcff8e5827e5d0ba99150e6223" id="r_a1b2041fcff8e5827e5d0ba99150e6223"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b2041fcff8e5827e5d0ba99150e6223">getRasInnerSweeps</a> () const noexcept</td></tr>
 <tr class="memdesc:a1b2041fcff8e5827e5d0ba99150e6223"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns m_rasInnerSweeps. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate the Schwarz block solve.  <br /></td></tr>
 <tr class="memitem:aab8b94b8c56584a5a574612b42ddee16" id="r_aab8b94b8c56584a5a574612b42ddee16"><td class="memItemLeft" align="right" valign="top">LayoutData&lt; VoFIterator &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab8b94b8c56584a5a574612b42ddee16">getVofIterIrreg</a> () const noexcept</td></tr>
@@ -330,9 +330,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>computeRelaxationCoef
 <tr class="memitem:a3ac61f40ecdd28ebd7f0d40ca8edb733" id="r_a3ac61f40ecdd28ebd7f0d40ca8edb733"><td class="memItemLeft" align="right" valign="top"><a id="a3ac61f40ecdd28ebd7f0d40ca8edb733" name="a3ac61f40ecdd28ebd7f0d40ca8edb733"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>makeAggStencil</b> ()</td></tr>
 <tr class="memdesc:a3ac61f40ecdd28ebd7f0d40ca8edb733"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute aggregated stencils. <br /></td></tr>
-<tr class="memitem:af1e883965165f53ff42eb0312c835788" id="r_af1e883965165f53ff42eb0312c835788"><td class="memItemLeft" align="right" valign="top"><a id="af1e883965165f53ff42eb0312c835788" name="af1e883965165f53ff42eb0312c835788"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>defineStencils</b> ()</td></tr>
-<tr class="memdesc:af1e883965165f53ff42eb0312c835788"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define stencils. <br /></td></tr>
+<tr class="memitem:ab1049561c8b99be9505ae9621eb81957" id="r_ab1049561c8b99be9505ae9621eb81957"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1049561c8b99be9505ae9621eb81957">defineIterators</a> ()</td></tr>
+<tr class="memdesc:ab1049561c8b99be9505ae9621eb81957"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the iterators, the stencil storage and the domain boundary boxes.  <br /></td></tr>
+<tr class="memitem:af1e883965165f53ff42eb0312c835788" id="r_af1e883965165f53ff42eb0312c835788"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af1e883965165f53ff42eb0312c835788">defineStencils</a> ()</td></tr>
+<tr class="memdesc:af1e883965165f53ff42eb0312c835788"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the stencils and the relaxation terms from the coefficients.  <br /></td></tr>
 <tr class="memitem:a900d738afaec01a6e0831f3822177527" id="r_a900d738afaec01a6e0831f3822177527"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a900d738afaec01a6e0831f3822177527">defineCutFaceStencils</a> ()</td></tr>
 <tr class="memdesc:a900d738afaec01a6e0831f3822177527"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the geometric part of the flux stencils on the faces of the cut cells.  <br /></td></tr>
 <tr class="memitem:a63b4bfad4d0f236ad1ae4b71b1936ee0" id="r_a63b4bfad4d0f236ad1ae4b71b1936ee0"><td class="memItemLeft" align="right" valign="top">VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63b4bfad4d0f236ad1ae4b71b1936ee0">getFaceCenterFluxStencil</a> (const FaceIndex &amp;a_face, const DataIndex &amp;a_dit) const</td></tr>
@@ -429,6 +430,9 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_chebyOrder</b></td><
 <tr class="memdesc:a4325bc6a771d5daab2d4409e36c91987"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ratio lambda_max/lambda_min for the Chebyshev eigenvalue window.  <br /></td></tr>
 <tr class="memitem:abdfbb88d60796f86fb6f03d7a93bd0e8" id="r_abdfbb88d60796f86fb6f03d7a93bd0e8"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdfbb88d60796f86fb6f03d7a93bd0e8">m_spectralRadius</a></td></tr>
 <tr class="memdesc:abdfbb88d60796f86fb6f03d7a93bd0e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spectral radius estimate for the Jacobi-preconditioned operator D^{-1}A.  <br /></td></tr>
+<tr class="memitem:a62ebc6b8a898deccbebceff321e59897" id="r_a62ebc6b8a898deccbebceff321e59897"><td class="memItemLeft" align="right" valign="top"><a id="a62ebc6b8a898deccbebceff321e59897" name="a62ebc6b8a898deccbebceff321e59897"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_spectralStale</b></td></tr>
+<tr class="memdesc:a62ebc6b8a898deccbebceff321e59897"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the coefficients, alpha or beta changed since m_spectralRadius was computed. <br /></td></tr>
 <tr class="memitem:a8dadd95bd3ed9fd45b4753d7f41df550" id="r_a8dadd95bd3ed9fd45b4753d7f41df550"><td class="memItemLeft" align="right" valign="top"><a id="a8dadd95bd3ed9fd45b4753d7f41df550" name="a8dadd95bd3ed9fd45b4753d7f41df550"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_rasInnerSweeps</b></td></tr>
 <tr class="memdesc:a8dadd95bd3ed9fd45b4753d7f41df550"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of inner (frozen-ghost) red-black sweeps per outer restricted-additive-Schwarz iteration. <br /></td></tr>
@@ -2692,6 +2696,62 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
+<a id="ab1049561c8b99be9505ae9621eb81957" name="ab1049561c8b99be9505ae9621eb81957"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1049561c8b99be9505ae9621eb81957">&#9670;&#160;</a></span>defineIterators()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EBHelmholtzOp::defineIterators </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Define the iterators, the stencil storage and the domain boundary boxes. </p>
+<p>None of these depend on the coefficients, so this is done once, in the constructor. </p>
+
+</div>
+</div>
+<a id="af1e883965165f53ff42eb0312c835788" name="af1e883965165f53ff42eb0312c835788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1e883965165f53ff42eb0312c835788">&#9670;&#160;</a></span>defineStencils()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EBHelmholtzOp::defineStencils </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the stencils and the relaxation terms from the coefficients. </p>
+<p>Fills the stencil storage defined by defineIterators, and recomputes the diagonal weights, the relaxation coefficient and the aggregate stencil. </p>
+
+</div>
+</div>
 <a id="aae6eb477b836a263b0fab3401057a825" name="aae6eb477b836a263b0fab3401057a825"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aae6eb477b836a263b0fab3401057a825">&#9670;&#160;</a></span>diagonalScale()</h2>
 
@@ -3475,31 +3535,23 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
-<a id="ae411bb9dc1947562dfca0ecaf4e4b912" name="ae411bb9dc1947562dfca0ecaf4e4b912"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae411bb9dc1947562dfca0ecaf4e4b912">&#9670;&#160;</a></span>getSpectralRadius()</h2>
+<a id="a130062f3ef8e580e8ef1b20fe466c80c" name="a130062f3ef8e580e8ef1b20fe466c80c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a130062f3ef8e580e8ef1b20fe466c80c">&#9670;&#160;</a></span>getSpectralRadius()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">Real EBHelmholtzOp::getSpectralRadius </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>Returns m_spectralRadius. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate Chebyshev parameters. </p>
-<dl class="section return"><dt>Returns</dt><dd>Gershgorin bound on rho(D^{-1}A) </dd></dl>
+<p>Returns the spectral radius used by the Chebyshev smoother. Used by <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> to replicate Chebyshev parameters. </p>
+<p>Computes it if the coefficients, alpha or beta changed since it was last computed. Computing it is an all-reduce, so all ranks must call this together. </p><dl class="section return"><dt>Returns</dt><dd>Gershgorin bound on rho(D^{-1}A) </dd></dl>
 
 </div>
 </div>
@@ -4552,8 +4604,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 </div><div class="memdoc">
 
 <p>Update with new A and B coefficients. </p>
-<dl class="section note"><dt>Note</dt><dd>This will call defineStencils but will not recompute the stencils from the BC objects. </dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Recomputes the stencils and the relaxation terms. The iterators, the stencil storage and the stencils from the BC objects do not depend on the coefficients and are kept. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_Acoef</td><td>Operator A-coefficient </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_Bcoef</td><td>Operator B-coefficient </td></tr>
@@ -4887,7 +4938,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 </div><div class="memdoc">
 
 <p>Precomputed domain-boundary boxes for each grid patch. </p>
-<p>Filled in <a class="el" href="#af1e883965165f53ff42eb0312c835788" title="Define stencils.">EBHelmholtzOp::defineStencils</a> and consumed by applyDomainFlux/fillDomainFlux. </p>
+<p>Filled in <a class="el" href="#af1e883965165f53ff42eb0312c835788" title="Compute the stencils and the relaxation terms from the coefficients.">EBHelmholtzOp::defineStencils</a> and consumed by applyDomainFlux/fillDomainFlux. </p>
 
 </div>
 </div>
@@ -5037,7 +5088,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 </div><div class="memdoc">
 
 <p>Spectral radius estimate for the Jacobi-preconditioned operator D^{-1}A. </p>
-<p>Computed via the Gershgorin bound after <a class="el" href="#af1e883965165f53ff42eb0312c835788" title="Define stencils.">defineStencils()</a>. Used as lambda_max in the Chebyshev smoother. </p>
+<p>Computed via the Gershgorin bound by <a class="el" href="#a130062f3ef8e580e8ef1b20fe466c80c" title="Returns the spectral radius used by the Chebyshev smoother. Used by MFHelmholtzOp to replicate Chebys...">getSpectralRadius()</a>. Used as lambda_max in the Chebyshev smoother. </p>
 
 </div>
 </div>

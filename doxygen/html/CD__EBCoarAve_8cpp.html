@@ -88,7 +88,9 @@ $(function() {
 
 <p>Implementation of <a class="el" href="CD__EBCoarAve_8H.html" title="Declaration of conservative coarsening utility.">CD_EBCoarAve.H</a>.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;EBCellFactory.H&gt;</code><br />
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;iterator&gt;</code><br />
+<code>#include &lt;EBCellFactory.H&gt;</code><br />
 <code>#include &lt;EBFluxFactory.H&gt;</code><br />
 <code>#include &lt;BaseIVFactory.H&gt;</code><br />
 <code>#include &lt;CH_Timer.H&gt;</code><br />
@@ -102,100 +104,108 @@ Include dependency graph for CD_EBCoarAve.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="CD__EBCoarAve_8cpp__incl.png" border="0" usemap="#aSource_2AmrMesh_2CD__EBCoarAve_8cpp" loading="lazy" alt=""/></div>
 <map name="aSource_2AmrMesh_2CD__EBCoarAve_8cpp" id="aSource_2AmrMesh_2CD__EBCoarAve_8cpp">
-<area shape="rect" title="Implementation of CD_EBCoarAve.H." alt="" coords="482,5,691,50"/>
-<area shape="rect" title=" " alt="" coords="5,98,128,126"/>
-<area shape="poly" title=" " alt="" coords="481,47,144,100,142,95,483,42"/>
-<area shape="rect" title=" " alt="" coords="152,98,277,126"/>
-<area shape="poly" title=" " alt="" coords="486,52,290,97,288,92,490,49"/>
-<area shape="rect" title=" " alt="" coords="301,98,426,126"/>
-<area shape="poly" title=" " alt="" coords="525,52,415,95,413,90,530,49"/>
-<area shape="rect" title=" " alt="" coords="451,98,549,126"/>
-<area shape="poly" title=" " alt="" coords="566,49,526,89,523,85,562,52"/>
-<area shape="rect" href="CD__EBCoarAve_8H.html" title="Declaration of conservative coarsening utility." alt="" coords="819,174,951,201"/>
-<area shape="poly" title=" " alt="" coords="628,48,849,166,844,166,627,53"/>
-<area shape="rect" href="CD__NamespaceHeader_8H_source.html" title=" " alt="" coords="1673,325,1857,353"/>
-<area shape="poly" title=" " alt="" coords="588,48,583,89,575,109,563,127,541,147,515,163,455,185,389,198,326,206,273,213,239,225,231,233,229,243,235,257,249,275,269,283,309,291,441,305,626,315,844,323,1301,332,1660,337,1655,337,1301,337,844,328,626,321,441,310,308,297,267,289,246,279,230,260,224,244,226,230,236,220,272,208,325,200,388,192,453,180,513,158,538,143,559,124,570,107,578,88,585,53"/>
-<area shape="rect" href="CD__NamespaceFooter_8H_source.html" title=" " alt="" coords="2244,325,2422,353"/>
-<area shape="poly" title=" " alt="" coords="691,28,1317,38,2211,63,2652,82,3029,106,3181,120,3302,136,3385,153,3412,162,3427,172,3437,186,3442,200,3442,213,3436,225,3411,247,3371,265,3317,280,3251,294,3094,314,2917,328,2737,336,2438,341,2438,335,2737,330,2917,323,3094,309,3251,289,3316,275,3369,260,3408,242,3432,222,3437,212,3437,201,3433,189,3423,176,3409,167,3384,158,3301,141,3181,125,3029,111,2651,87,2211,68,1317,44,691,33"/>
-<area shape="rect" href="CD__VofUtils_8H.html" title="Various functions for getting Vofs near cut&#45;cells." alt="" coords="2533,98,2645,126"/>
-<area shape="poly" title=" " alt="" coords="691,31,2518,105,2517,110,691,36"/>
-<area shape="rect" href="CD__BoxLoops_8H.html" title="Declaration of a namespace for proto&#45;typing grid and EB loops." alt="" coords="1703,174,1827,201"/>
-<area shape="poly" title=" " alt="" coords="691,40,1689,174,1686,178,691,46"/>
+<area shape="rect" title="Implementation of CD_EBCoarAve.H." alt="" coords="598,5,806,50"/>
+<area shape="rect" title=" " alt="" coords="5,98,90,126"/>
+<area shape="poly" title=" " alt="" coords="595,39,375,63,105,100,104,95,375,57,600,36"/>
+<area shape="rect" title=" " alt="" coords="114,98,184,126"/>
+<area shape="poly" title=" " alt="" coords="595,41,416,64,200,100,198,95,415,59,600,38"/>
+<area shape="rect" title=" " alt="" coords="208,98,330,126"/>
+<area shape="poly" title=" " alt="" coords="596,50,346,99,344,94,600,47"/>
+<area shape="rect" title=" " alt="" coords="354,98,480,126"/>
+<area shape="poly" title=" " alt="" coords="624,52,478,96,476,91,629,50"/>
+<area shape="rect" title=" " alt="" coords="504,98,629,126"/>
+<area shape="poly" title=" " alt="" coords="668,49,602,92,600,87,664,52"/>
+<area shape="rect" title=" " alt="" coords="653,98,751,126"/>
+<area shape="poly" title=" " alt="" coords="704,48,704,84,700,81,701,53"/>
+<area shape="rect" href="CD__EBCoarAve_8H.html" title="Declaration of conservative coarsening utility." alt="" coords="1068,174,1200,201"/>
+<area shape="poly" title=" " alt="" coords="762,48,1087,167,1082,169,761,53"/>
+<area shape="rect" href="CD__NamespaceHeader_8H_source.html" title=" " alt="" coords="1873,325,2057,353"/>
+<area shape="poly" title=" " alt="" coords="732,48,751,66,766,85,772,106,766,127,741,153,711,172,677,186,639,196,559,207,481,210,413,213,368,221,356,228,353,238,360,254,377,275,398,284,440,292,580,306,775,317,1005,324,1486,333,1860,337,1855,337,1486,338,1005,330,775,322,579,312,439,298,396,289,374,279,355,256,348,238,352,225,366,216,413,207,480,205,559,201,638,191,675,181,709,167,738,148,761,124,767,106,761,88,747,69,731,53"/>
+<area shape="rect" href="CD__NamespaceFooter_8H_source.html" title=" " alt="" coords="2544,325,2722,353"/>
+<area shape="poly" title=" " alt="" coords="806,27,1485,35,1963,45,2469,58,2954,77,3372,101,3540,116,3674,132,3766,151,3795,161,3812,172,3831,188,3847,199,3851,210,3832,219,3701,239,3382,280,3205,300,3029,315,2738,335,2737,330,3028,310,3205,294,3382,274,3700,234,3831,214,3846,208,3842,203,3827,192,3809,176,3793,166,3765,156,3673,138,3540,121,3372,106,2954,82,2468,63,1963,50,1485,41,807,32"/>
+<area shape="rect" href="CD__VofUtils_8H.html" title="Various functions for getting Vofs near cut&#45;cells." alt="" coords="2934,98,3046,126"/>
+<area shape="poly" title=" " alt="" coords="807,30,2919,105,2918,111,807,35"/>
+<area shape="rect" href="CD__BoxLoops_8H.html" title="Declaration of a namespace for proto&#45;typing grid and EB loops." alt="" coords="2027,174,2151,201"/>
+<area shape="poly" title=" " alt="" coords="807,38,2012,175,2010,180,807,44"/>
+<area shape="rect" title=" " alt="" coords="779,249,838,277"/>
+<area shape="poly" title=" " alt="" coords="1070,201,854,252,853,246,1065,202"/>
+<area shape="rect" title=" " alt="" coords="863,249,925,277"/>
+<area shape="poly" title=" " alt="" coords="1094,201,941,250,940,245,1089,202"/>
+<area shape="rect" title=" " alt="" coords="950,249,1054,277"/>
+<area shape="poly" title=" " alt="" coords="1113,201,1040,244,1038,239,1108,203"/>
+<area shape="rect" title=" " alt="" coords="641,249,755,277"/>
+<area shape="poly" title=" " alt="" coords="1070,199,771,251,770,246,1065,200"/>
+<area shape="rect" title=" " alt="" coords="1578,249,1685,277"/>
+<area shape="poly" title=" " alt="" coords="1201,195,1560,247,1566,250,1560,250,1559,252,1201,200"/>
+<area shape="rect" title=" " alt="" coords="1709,249,1820,277"/>
+<area shape="poly" title=" " alt="" coords="1201,192,1416,212,1696,249,1691,249,1415,218,1201,197"/>
+<area shape="rect" title=" " alt="" coords="2491,249,2596,277"/>
+<area shape="poly" title=" " alt="" coords="1201,188,1711,205,2066,223,2429,247,2479,254,2473,254,2429,252,2066,228,1711,211,1201,193"/>
+<area shape="rect" title=" " alt="" coords="1079,249,1189,277"/>
+<area shape="poly" title=" " alt="" coords="1136,200,1136,235,1132,232,1132,204"/>
+<area shape="rect" title=" " alt="" coords="1213,249,1314,277"/>
+<area shape="poly" title=" " alt="" coords="1158,199,1230,242,1225,241,1157,204"/>
+<area shape="rect" title=" " alt="" coords="388,249,489,277"/>
+<area shape="poly" title=" " alt="" coords="1065,193,823,215,666,231,504,252,504,246,666,226,823,210,1070,193"/>
 <area shape="rect" title=" " alt="" coords="513,249,617,277"/>
-<area shape="poly" title=" " alt="" coords="830,201,633,249,632,244,825,202"/>
-<area shape="rect" title=" " alt="" coords="641,249,756,277"/>
-<area shape="poly" title=" " alt="" coords="854,201,746,246,745,241,849,203"/>
-<area shape="rect" title=" " alt="" coords="1415,249,1521,277"/>
-<area shape="poly" title=" " alt="" coords="952,192,1149,213,1402,249,1397,249,1148,219,952,198"/>
-<area shape="rect" title=" " alt="" coords="1279,249,1390,277"/>
-<area shape="poly" title=" " alt="" coords="952,197,1260,247,1266,250,1261,250,1259,252,952,202"/>
-<area shape="rect" title=" " alt="" coords="2192,249,2296,277"/>
-<area shape="poly" title=" " alt="" coords="952,188,1442,206,1782,223,2129,247,2179,254,2174,254,2129,252,1782,229,1442,211,952,193"/>
-<area shape="rect" title=" " alt="" coords="830,249,940,277"/>
-<area shape="poly" title=" " alt="" coords="887,200,887,235,883,232,883,204"/>
-<area shape="rect" title=" " alt="" coords="964,249,1065,277"/>
-<area shape="poly" title=" " alt="" coords="909,199,981,242,976,241,908,204"/>
-<area shape="rect" title=" " alt="" coords="260,249,361,277"/>
-<area shape="poly" title=" " alt="" coords="816,195,625,218,377,252,376,246,624,213,821,194"/>
-<area shape="rect" title=" " alt="" coords="385,249,489,277"/>
-<area shape="poly" title=" " alt="" coords="816,199,505,251,505,246,821,198"/>
-<area shape="rect" href="CD__Average_8H.html" title="Declaration of averaging methods." alt="" coords="1089,249,1204,277"/>
-<area shape="poly" title=" " alt="" coords="932,199,1088,245,1082,245,932,205"/>
-<area shape="poly" title=" " alt="" coords="866,201,843,220,824,238,814,258,815,267,820,275,853,285,928,295,1158,312,1660,334,1655,335,1158,317,927,300,852,290,817,279,810,268,809,257,820,235,840,216,861,203"/>
-<area shape="poly" title=" " alt="" coords="951,192,1076,210,1147,226,1217,247,1242,261,1267,274,1324,284,1420,293,1688,310,2231,334,2226,334,1687,315,1420,298,1323,289,1266,280,1240,266,1215,252,1146,231,1075,216,951,197"/>
-<area shape="poly" title=" " alt="" coords="1204,272,1223,274,1456,303,1660,327,1655,327,1455,308,1222,280,1204,277"/>
-<area shape="poly" title=" " alt="" coords="1204,272,1223,274,1508,300,1790,317,2231,336,2226,336,1790,322,1507,305,1222,280,1204,277"/>
-<area shape="poly" title=" " alt="" coords="2568,125,2498,164,2413,204,2299,246,2298,241,2411,199,2496,159,2563,127"/>
-<area shape="poly" title=" " alt="" coords="2530,115,2444,123,2340,134,2245,151,2208,162,2181,176,2170,187,2163,199,2157,226,2151,253,2144,267,2131,279,2112,290,2086,299,2021,314,1873,333,1873,328,2020,309,2085,294,2109,285,2128,275,2139,263,2146,251,2152,225,2158,197,2165,184,2178,171,2206,157,2244,146,2339,128,2443,118,2535,115"/>
-<area shape="poly" title=" " alt="" coords="2593,124,2602,160,2617,200,2632,221,2649,239,2659,257,2658,268,2651,279,2637,291,2617,301,2565,316,2502,327,2438,334,2437,329,2501,322,2563,311,2615,296,2634,286,2647,275,2653,266,2653,258,2645,243,2628,225,2612,203,2597,162,2590,128"/>
-<area shape="rect" title=" " alt="" coords="2626,174,2712,201"/>
-<area shape="poly" title=" " alt="" coords="2604,124,2646,164,2641,162,2603,129"/>
-<area shape="rect" title=" " alt="" coords="3176,249,3266,277"/>
-<area shape="poly" title=" " alt="" coords="2646,110,2831,112,3070,120,3186,128,3287,138,3362,153,3387,162,3403,172,3413,189,3411,204,3400,217,3383,228,3335,245,3282,256,3281,251,3333,240,3380,223,3397,213,3406,202,3408,190,3399,176,3385,166,3361,158,3286,144,3186,133,3070,125,2831,118,2646,116"/>
-<area shape="rect" title=" " alt="" coords="2736,174,2845,201"/>
-<area shape="poly" title=" " alt="" coords="2626,124,2743,168,2738,168,2625,129"/>
-<area shape="rect" title=" " alt="" coords="3008,174,3109,201"/>
-<area shape="poly" title=" " alt="" coords="2646,118,2799,139,2996,173,2990,173,2798,145,2646,123"/>
-<area shape="rect" title=" " alt="" coords="2536,249,2637,277"/>
-<area shape="poly" title=" " alt="" coords="2586,124,2573,174,2573,205,2579,236,2575,233,2568,206,2568,173,2582,128"/>
-<area shape="rect" title=" " alt="" coords="3132,174,3225,201"/>
-<area shape="poly" title=" " alt="" coords="2646,115,2850,135,3120,173,3115,173,2849,140,2646,120"/>
-<area shape="rect" title=" " alt="" coords="3248,174,3389,201"/>
-<area shape="poly" title=" " alt="" coords="2646,115,2896,135,3236,173,3230,173,2896,141,2646,120"/>
-<area shape="rect" title=" " alt="" coords="2192,174,2283,201"/>
-<area shape="poly" title=" " alt="" coords="2535,124,2299,176,2298,170,2530,125"/>
-<area shape="rect" title=" " alt="" coords="2307,174,2399,201"/>
-<area shape="poly" title=" " alt="" coords="2550,126,2410,171,2409,166,2544,127"/>
-<area shape="rect" title=" " alt="" coords="2370,249,2512,277"/>
-<area shape="poly" title=" " alt="" coords="2579,125,2466,241,2464,236,2574,127"/>
-<area shape="rect" href="CD__Location_8H.html" title="Declaration of cell positions." alt="" coords="2868,174,2985,201"/>
-<area shape="poly" title=" " alt="" coords="2646,123,2856,170,2851,170,2645,128"/>
-<area shape="poly" title=" " alt="" coords="2892,201,2763,247,2650,280,2495,299,2282,315,1873,336,1873,331,2282,310,2495,294,2649,274,2762,242,2886,202"/>
-<area shape="poly" title=" " alt="" coords="2935,199,2950,238,2951,260,2942,279,2916,292,2871,303,2738,320,2581,331,2438,337,2438,332,2581,326,2738,315,2870,298,2915,287,2938,275,2946,258,2945,239,2932,204"/>
-<area shape="poly" title=" " alt="" coords="2980,199,3164,247,3159,247,2979,205"/>
-<area shape="rect" href="CD__LocationImplem_8H.html" title="Implementation of CD_Location.H." alt="" coords="2762,249,2928,277"/>
-<area shape="poly" title=" " alt="" coords="2907,201,2864,241,2862,236,2902,203"/>
-<area shape="poly" title=" " alt="" coords="2764,271,2693,280,1873,334,1872,328,2693,274,2759,272"/>
-<area shape="poly" title=" " alt="" coords="2764,276,2438,325,2438,320,2759,277"/>
-<area shape="poly" title=" " alt="" coords="2866,246,2906,214,2911,212,2868,251"/>
-<area shape="poly" title=" " alt="" coords="1714,202,1537,248,1536,242,1709,202"/>
-<area shape="poly" title=" " alt="" coords="1706,199,1406,252,1405,246,1700,199"/>
-<area shape="poly" title=" " alt="" coords="1705,196,1653,209,1607,225,1591,235,1581,247,1579,260,1586,276,1601,292,1618,305,1661,325,1655,324,1615,309,1597,296,1582,278,1574,261,1576,245,1588,231,1605,220,1651,204,1700,196"/>
-<area shape="poly" title=" " alt="" coords="1828,189,2105,209,2237,226,2283,236,2309,247,2321,261,2329,277,2335,311,2331,308,2324,278,2317,264,2306,251,2282,241,2236,231,2104,215,1827,195"/>
-<area shape="poly" title=" " alt="" coords="1828,189,2123,206,2319,223,2523,249,2518,249,2318,228,2123,211,1828,194"/>
-<area shape="poly" title=" " alt="" coords="1828,192,2059,214,2352,247,2357,250,2352,250,2352,252,2058,220,1828,197"/>
-<area shape="rect" title=" " alt="" coords="1859,249,1919,277"/>
-<area shape="poly" title=" " alt="" coords="1788,199,1857,242,1851,241,1787,204"/>
-<area shape="rect" title=" " alt="" coords="1596,249,1671,277"/>
-<area shape="poly" title=" " alt="" coords="1744,201,1671,244,1669,239,1739,203"/>
-<area shape="rect" href="CD__Decorations_8H.html" title="Declaration of various decoration macros." alt="" coords="1696,249,1835,277"/>
-<area shape="poly" title=" " alt="" coords="1767,200,1767,235,1763,232,1763,204"/>
-<area shape="rect" href="CD__BoxLoopsImplem_8H.html" title="Implementation of CD_BoxLoops.H." alt="" coords="1943,249,2118,277"/>
-<area shape="poly" title=" " alt="" coords="1813,199,1972,245,1966,245,1812,205"/>
-<area shape="poly" title=" " alt="" coords="1767,276,1767,311,1763,307,1763,279"/>
-<area shape="poly" title=" " alt="" coords="1835,273,1847,274,2231,325,2226,325,1846,280,1835,278"/>
-<area shape="poly" title=" " alt="" coords="1986,277,1827,323,1826,318,1980,278"/>
-<area shape="poly" title=" " alt="" coords="2085,275,2267,321,2261,321,2085,280"/>
+<area shape="poly" title=" " alt="" coords="1065,196,877,219,633,252,632,246,876,213,1070,195"/>
+<area shape="rect" href="CD__Average_8H.html" title="Declaration of averaging methods." alt="" coords="1389,249,1503,277"/>
+<area shape="poly" title=" " alt="" coords="1191,199,1378,245,1372,245,1190,205"/>
+<area shape="poly" title=" " alt="" coords="1185,199,1254,220,1327,247,1352,262,1378,274,1469,293,1596,308,1860,332,1855,331,1595,314,1468,298,1376,280,1350,266,1325,252,1252,225,1185,205"/>
+<area shape="poly" title=" " alt="" coords="1201,190,1348,207,1433,223,1517,247,1542,261,1567,274,1624,284,1720,293,1987,310,2531,334,2525,334,1987,315,1719,298,1623,289,1565,280,1539,266,1514,252,1432,229,1347,212,1201,195"/>
+<area shape="poly" title=" " alt="" coords="1504,271,1523,274,1860,324,1855,324,1522,280,1504,277"/>
+<area shape="poly" title=" " alt="" coords="1504,272,1522,274,1807,300,2090,317,2531,336,2526,336,2089,322,1807,305,1522,280,1504,277"/>
+<area shape="poly" title=" " alt="" coords="2960,126,2768,204,2611,248,2610,243,2767,199,2955,127"/>
+<area shape="poly" title=" " alt="" coords="2936,116,2721,138,2613,154,2569,164,2537,176,2518,187,2504,200,2484,227,2464,255,2450,268,2430,279,2365,299,2272,315,2073,334,2072,329,2271,309,2363,294,2428,275,2446,263,2460,251,2480,224,2500,196,2515,183,2534,171,2567,159,2612,149,2721,132,2931,116"/>
+<area shape="poly" title=" " alt="" coords="3047,111,3129,115,3221,125,3304,143,3335,156,3356,172,3374,199,3380,226,3374,253,3356,279,3344,287,3324,295,3268,307,3102,325,2908,335,2737,339,2737,334,2908,329,3101,320,3267,302,3323,290,3341,283,3352,275,3369,250,3374,226,3369,201,3352,175,3332,160,3302,148,3220,130,3128,121,3047,117"/>
+<area shape="rect" title=" " alt="" coords="3072,174,3159,201"/>
+<area shape="poly" title=" " alt="" coords="3013,124,3083,166,3078,165,3012,129"/>
+<area shape="rect" title=" " alt="" coords="3252,249,3342,277"/>
+<area shape="poly" title=" " alt="" coords="3042,124,3105,144,3171,171,3226,204,3272,240,3267,239,3223,208,3169,176,3103,149,3041,129"/>
+<area shape="rect" title=" " alt="" coords="3233,174,3342,201"/>
+<area shape="poly" title=" " alt="" coords="3044,124,3222,170,3216,169,3043,129"/>
+<area shape="rect" title=" " alt="" coords="3417,174,3518,201"/>
+<area shape="poly" title=" " alt="" coords="3047,118,3399,171,3405,174,3400,174,3398,176,3047,124"/>
+<area shape="rect" title=" " alt="" coords="2836,249,2937,277"/>
+<area shape="poly" title=" " alt="" coords="2973,125,2946,149,2922,175,2906,205,2894,237,2891,232,2901,203,2917,172,2942,145,2968,127"/>
+<area shape="rect" title=" " alt="" coords="3541,174,3634,201"/>
+<area shape="poly" title=" " alt="" coords="3047,115,3255,135,3529,173,3524,173,3254,140,3047,120"/>
+<area shape="rect" title=" " alt="" coords="3657,174,3798,201"/>
+<area shape="poly" title=" " alt="" coords="3047,115,3301,135,3645,173,3639,173,3300,141,3047,120"/>
+<area shape="rect" title=" " alt="" coords="2547,174,2638,201"/>
+<area shape="poly" title=" " alt="" coords="2936,122,2654,176,2654,170,2931,123"/>
+<area shape="rect" title=" " alt="" coords="2663,174,2755,201"/>
+<area shape="poly" title=" " alt="" coords="2943,126,2770,173,2769,168,2937,127"/>
+<area shape="rect" title=" " alt="" coords="2670,249,2812,277"/>
+<area shape="poly" title=" " alt="" coords="2971,125,2776,244,2775,239,2966,127"/>
+<area shape="rect" href="CD__Location_8H.html" title="Declaration of cell positions." alt="" coords="2932,174,3048,201"/>
+<area shape="poly" title=" " alt="" coords="2992,124,2992,160,2988,156,2988,128"/>
+<area shape="poly" title=" " alt="" coords="2990,200,2979,241,2967,262,2950,279,2912,289,2832,298,2590,314,2072,336,2072,331,2590,309,2831,292,2911,283,2948,275,2963,259,2974,239,2986,203"/>
+<area shape="poly" title=" " alt="" coords="3045,199,3135,224,3172,236,3191,248,3197,263,3191,279,3168,291,3128,301,3010,318,2869,329,2738,336,2738,331,2869,324,3009,312,3127,296,3166,286,3187,275,3192,263,3187,251,3169,241,3134,229,3044,205"/>
+<area shape="poly" title=" " alt="" coords="3046,199,3239,248,3234,247,3045,205"/>
+<area shape="rect" href="CD__LocationImplem_8H.html" title="Implementation of CD_Location.H." alt="" coords="3011,249,3177,277"/>
+<area shape="poly" title=" " alt="" coords="3002,199,3058,242,3053,240,3001,204"/>
+<area shape="poly" title=" " alt="" coords="3013,275,2993,280,2734,300,2478,316,2073,336,2073,331,2477,311,2734,295,2993,274,3008,275"/>
+<area shape="poly" title=" " alt="" coords="3014,277,2731,325,2731,319,3008,278"/>
+<area shape="poly" title=" " alt="" coords="3080,248,3028,213,3029,207,3085,250"/>
+<area shape="poly" title=" " alt="" coords="2029,198,1701,251,1700,246,2024,198"/>
+<area shape="poly" title=" " alt="" coords="2033,202,1836,248,1835,243,2028,202"/>
+<area shape="poly" title=" " alt="" coords="2029,198,1942,222,1907,235,1886,251,1881,259,1881,267,1888,284,1905,301,1927,318,1921,316,1901,305,1884,288,1875,268,1876,258,1881,248,1904,231,1940,217,2024,199"/>
+<area shape="poly" title=" " alt="" coords="2152,185,2265,186,2401,194,2466,202,2526,213,2575,228,2609,247,2621,261,2628,277,2635,311,2630,308,2623,278,2616,264,2606,251,2573,233,2524,218,2466,207,2400,199,2265,192,2152,190"/>
+<area shape="poly" title=" " alt="" coords="2152,189,2437,207,2626,223,2823,249,2817,249,2625,229,2437,212,2151,194"/>
+<area shape="poly" title=" " alt="" coords="2151,192,2373,215,2652,247,2657,250,2652,250,2651,252,2372,220,2151,198"/>
+<area shape="rect" title=" " alt="" coords="2059,249,2119,277"/>
+<area shape="poly" title=" " alt="" coords="2091,200,2091,235,2087,232,2087,204"/>
+<area shape="rect" title=" " alt="" coords="2143,249,2218,277"/>
+<area shape="poly" title=" " alt="" coords="2106,199,2155,240,2150,239,2104,204"/>
+<area shape="rect" href="CD__Decorations_8H.html" title="Declaration of various decoration macros." alt="" coords="1895,249,2034,277"/>
+<area shape="poly" title=" " alt="" coords="2069,201,2001,244,1999,239,2064,203"/>
+<area shape="rect" href="CD__BoxLoopsImplem_8H.html" title="Implementation of CD_BoxLoops.H." alt="" coords="2243,249,2417,277"/>
+<area shape="poly" title=" " alt="" coords="2132,199,2275,245,2270,244,2132,205"/>
+<area shape="poly" title=" " alt="" coords="1967,276,1967,311,1963,307,1963,279"/>
+<area shape="poly" title=" " alt="" coords="2035,273,2046,274,2307,304,2531,328,2526,328,2306,309,2046,280,2035,278"/>
+<area shape="poly" title=" " alt="" coords="2267,277,2046,324,2045,319,2262,278"/>
+<area shape="poly" title=" " alt="" coords="2385,275,2566,321,2561,321,2384,280"/>
 </map>
 </div>
 </div><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

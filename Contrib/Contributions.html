@@ -395,11 +395,11 @@ the next visible symbol when <code class="docutils literal notranslate"><span cl
 <span class="cp">#ifdef CH_USE_HDF5</span>
 <span class="cm">/**</span>
 <span class="cm">  @brief Write checkpoint data.</span>
-<span class="cm">  @param[out] a_handle HDF5 file handle.</span>
-<span class="cm">  @param[in]  a_level  Grid level.</span>
+<span class="cm">  @param[in,out] a_checkpoint Data of the level of the checkpoint file.</span>
+<span class="cm">  @param[in]     a_level      Grid level.</span>
 <span class="cm">*/</span>
 <span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
-<span class="nf">writeCheckpointLevel</span><span class="p">(</span><span class="n">HDF5Handle</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_handle</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_level</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="nf">writeCheckpointLevel</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_level</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
 <span class="cp">#endif</span>
 </pre></div>
 </div>

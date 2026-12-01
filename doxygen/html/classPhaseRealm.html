@@ -176,6 +176,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>preRegrid</b> ()</td>
 <tr class="memdesc:aade764263141d96833e6c9bdfd2b5653"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get refined grids.  <br /></td></tr>
 <tr class="memitem:a4a6c82b907a8db5574b0d5f9dbe85a8b" id="r_a4a6c82b907a8db5574b0d5f9dbe85a8b"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a6c82b907a8db5574b0d5f9dbe85a8b">getVofIterator</a> () const</td></tr>
 <tr class="memdesc:a4a6c82b907a8db5574b0d5f9dbe85a8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return VoF iterators covering all cut-cells (singly- and multiply-cut) in each grid patch.  <br /></td></tr>
+<tr class="memitem:a134fdcdfb8ef40fc5ae6bcc8a35d4893" id="r_a134fdcdfb8ef40fc5ae6bcc8a35d4893"><td class="memItemLeft" align="right" valign="top">const Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; FaceStencil &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a134fdcdfb8ef40fc5ae6bcc8a35d4893">getCutCellFaces</a> () const</td></tr>
+<tr class="memdesc:a134fdcdfb8ef40fc5ae6bcc8a35d4893"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the faces of the cut cells in each grid patch and its first layer of ghost cells.  <br /></td></tr>
 <tr class="memitem:ac26cbe3fa353e0909c5168beb9463f2b" id="r_ac26cbe3fa353e0909c5168beb9463f2b"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac26cbe3fa353e0909c5168beb9463f2b">getMultiCutVofIterator</a> () const</td></tr>
 <tr class="memdesc:ac26cbe3fa353e0909c5168beb9463f2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return vof iterator for iterating over multiply-cut cells only (cells with more than one VoF).  <br /></td></tr>
 <tr class="memitem:a6b82a916296565bd9378b7b7cdd4c1e7" id="r_a6b82a916296565bd9378b7b7cdd4c1e7"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b82a916296565bd9378b7b7cdd4c1e7">getFaceIterator</a> () const</td></tr>
@@ -288,6 +290,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>defineIrregSten</b> (
 <tr class="memdesc:a1a2b274f39832941826db88c4b864614"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define data recentering stencils. <br /></td></tr>
 <tr class="memitem:a068109c7cdff456af8e32439298e4c24" id="r_a068109c7cdff456af8e32439298e4c24"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a068109c7cdff456af8e32439298e4c24">defineNonConservativeDivergence</a> (const int a_lmin)</td></tr>
 <tr class="memdesc:a068109c7cdff456af8e32439298e4c24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define non-conservative divergence stencils.  <br /></td></tr>
+<tr class="memitem:abbafbd333986f575a216f960293fd899" id="r_abbafbd333986f575a216f960293fd899"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbafbd333986f575a216f960293fd899">defineCutCellFaces</a> (const int a_lmin)</td></tr>
+<tr class="memdesc:abbafbd333986f575a216f960293fd899"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store the faces of the cut cells in each grid patch and its first layer of ghost cells.  <br /></td></tr>
 <tr class="memitem:a5fb73c63426c1af3d83b1074cb86cef0" id="r_a5fb73c63426c1af3d83b1074cb86cef0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fb73c63426c1af3d83b1074cb86cef0">defineLevelSet</a> (const int a_lmin, const int a_numGhost)</td></tr>
 <tr class="memdesc:a5fb73c63426c1af3d83b1074cb86cef0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Put the level-set on the mesh.  <br /></td></tr>
 <tr class="memitem:a6323ae8b4887437caa25d8c048bfaf49" id="r_a6323ae8b4887437caa25d8c048bfaf49"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6323ae8b4887437caa25d8c048bfaf49">defineMasks</a> (const int a_lmin, const int a_numGhost)</td></tr>
@@ -431,6 +435,8 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_mirrorCreaseToleran
 <tr class="memitem:a7af73476212af40233d9456abaec2053" id="r_a7af73476212af40233d9456abaec2053"><td class="memItemLeft" align="right" valign="top"><a id="a7af73476212af40233d9456abaec2053" name="a7af73476212af40233d9456abaec2053"></a>
 Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_vofIter</b></td></tr>
 <tr class="memdesc:a7af73476212af40233d9456abaec2053"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cut-cell iterator (all irregular cells). <br /></td></tr>
+<tr class="memitem:aa705841f18eea1bb0955cec537730eb7" id="r_aa705841f18eea1bb0955cec537730eb7"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; FaceStencil &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa705841f18eea1bb0955cec537730eb7">m_cutCellFaces</a></td></tr>
+<tr class="memdesc:aa705841f18eea1bb0955cec537730eb7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Faces of the cut cells in each grid patch and its first layer of ghost cells.  <br /></td></tr>
 <tr class="memitem:a5345a6f5d458e73e2e4130b659dfa75f" id="r_a5345a6f5d458e73e2e4130b659dfa75f"><td class="memItemLeft" align="right" valign="top"><a id="a5345a6f5d458e73e2e4130b659dfa75f" name="a5345a6f5d458e73e2e4130b659dfa75f"></a>
 Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_multiCutVofIter</b></td></tr>
 <tr class="memdesc:a5345a6f5d458e73e2e4130b659dfa75f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cut-cell iterator restricted to multiply-cut cells (cells with more than one VoF). <br /></td></tr>
@@ -788,6 +794,39 @@ To use run-time profiling/debugging, use PhaseRealm.profile=true or PhaseRealm.v
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lmin</td><td>Coarsest grid level that changes </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_regsize</td><td>Description </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="abbafbd333986f575a216f960293fd899" name="abbafbd333986f575a216f960293fd899"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbafbd333986f575a216f960293fd899">&#9670;&#160;</a></span>defineCutCellFaces()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PhaseRealm::defineCutCellFaces </td>
+          <td>(</td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_lmin</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Store the faces of the cut cells in each grid patch and its first layer of ghost cells. </p>
+<p>Only done if the operator s_cut_cell_faces is registered. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_lmin</td><td>Coarsest grid level that changes </td></tr>
   </table>
   </dd>
 </dl>
@@ -1607,6 +1646,26 @@ To use run-time profiling/debugging, use PhaseRealm.profile=true or PhaseRealm.v
 
 <p>Get the covered-cell mask (value 1 in covered cells, 0 elsewhere). </p>
 <dl class="section return"><dt>Returns</dt><dd>m_coveredCells </dd></dl>
+
+</div>
+</div>
+<a id="a134fdcdfb8ef40fc5ae6bcc8a35d4893" name="a134fdcdfb8ef40fc5ae6bcc8a35d4893"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a134fdcdfb8ef40fc5ae6bcc8a35d4893">&#9670;&#160;</a></span>getCutCellFaces()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; FaceStencil &gt; &gt; &gt; &gt; &amp; PhaseRealm::getCutCellFaces </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return the faces of the cut cells in each grid patch and its first layer of ghost cells. </p>
+<p>Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir, as EBISBox::getFaces returns them, domain boundary faces included. Only built if the operator s_cut_cell_faces is registered. </p><dl class="section return"><dt>Returns</dt><dd>m_cutCellFaces </dd></dl>
 
 </div>
 </div>
@@ -2684,6 +2743,31 @@ To use run-time profiling/debugging, use PhaseRealm.profile=true or PhaseRealm.v
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="aa705841f18eea1bb0955cec537730eb7" name="aa705841f18eea1bb0955cec537730eb7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa705841f18eea1bb0955cec537730eb7">&#9670;&#160;</a></span>m_cutCellFaces</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Vector&lt;RefCountedPtr&lt;LayoutData&lt;BaseIVFAB&lt;FaceStencil&gt; &gt; &gt; &gt; PhaseRealm::m_cutCellFaces</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Faces of the cut cells in each grid patch and its first layer of ghost cells. </p>
+<p>Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir. </p>
+
+</div>
+</div>
 <a id="a2048db3d3c131d7a292fb43eb05facee" name="a2048db3d3c131d7a292fb43eb05facee"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2048db3d3c131d7a292fb43eb05facee">&#9670;&#160;</a></span>m_ebisFiCo</h2>
 

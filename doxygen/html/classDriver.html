@@ -219,9 +219,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>writeGeometry</b> ()<
 <tr class="memdesc:a25dd1773104c4f0b5471daa0a30529f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write computational loads to output.  <br /></td></tr>
 <tr class="memitem:a0539d9687fe6840da428beebc72ce384" id="r_a0539d9687fe6840da428beebc72ce384"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0539d9687fe6840da428beebc72ce384">getFinestTagLevel</a> (const <a class="el" href="CD__EBAMRTags_8H.html#a1098bbf45766e17e14f33560218bdc7c">EBAMRTags</a> &amp;a_cellTags) const</td></tr>
 <tr class="memdesc:a0539d9687fe6840da428beebc72ce384"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the finest AMR level that contains any cell tags.  <br /></td></tr>
-<tr class="memitem:a3c8bcc44287a7582601dfcb4492f8425" id="r_a3c8bcc44287a7582601dfcb4492f8425"><td class="memItemLeft" align="right" valign="top"><a id="a3c8bcc44287a7582601dfcb4492f8425" name="a3c8bcc44287a7582601dfcb4492f8425"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>rebuildParmParse</b> () const</td></tr>
-<tr class="memdesc:a3c8bcc44287a7582601dfcb4492f8425"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuild Parmparse. <br /></td></tr>
+<tr class="memitem:a13b9c3485de553bb1299df8951ceb61d" id="r_a13b9c3485de553bb1299df8951ceb61d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13b9c3485de553bb1299df8951ceb61d">rebuildParmParse</a> ()</td></tr>
+<tr class="memdesc:a13b9c3485de553bb1299df8951ceb61d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuild the ParmParse table from the input file and the command line, if the input file changed.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -243,6 +242,10 @@ RefCountedPtr&lt; <a class="el" href="classCellTagger.html">CellTagger</a> &gt;&
 <tr class="memitem:a284295c5841b4a773b88c488ab5b4aec" id="r_a284295c5841b4a773b88c488ab5b4aec"><td class="memItemLeft" align="right" valign="top"><a id="a284295c5841b4a773b88c488ab5b4aec" name="a284295c5841b4a773b88c488ab5b4aec"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>m_inputFile</b></td></tr>
 <tr class="memdesc:a284295c5841b4a773b88c488ab5b4aec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input file. <br /></td></tr>
+<tr class="memitem:ae61c43fa5efd12c1a14a826707af9329" id="r_ae61c43fa5efd12c1a14a826707af9329"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae61c43fa5efd12c1a14a826707af9329">m_hasInputFileContents</a></td></tr>
+<tr class="memdesc:ae61c43fa5efd12c1a14a826707af9329"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if m_inputFileContents holds the input file as it was when the ParmParse table was last built from it.  <br /></td></tr>
+<tr class="memitem:ac37673f6ac4f9520214466dedb5c0bec" id="r_ac37673f6ac4f9520214466dedb5c0bec"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac37673f6ac4f9520214466dedb5c0bec">m_inputFileContents</a></td></tr>
+<tr class="memdesc:ac37673f6ac4f9520214466dedb5c0bec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Contents of the input file when the ParmParse table was last built from it.  <br /></td></tr>
 <tr class="memitem:a45262d357af03369b7caf93223228218" id="r_a45262d357af03369b7caf93223228218"><td class="memItemLeft" align="right" valign="top"><a id="a45262d357af03369b7caf93223228218" name="a45262d357af03369b7caf93223228218"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>m_realm</b></td></tr>
 <tr class="memdesc:a45262d357af03369b7caf93223228218"><td class="mdescLeft">&#160;</td><td class="mdescRight">Name of realm where <a class="el" href="classDriver.html" title="Main class for time/space advancement of streamer equations.">Driver</a> allocates his data. This is always <a class="el" href="classRealm.html#ae7b66527325a72d0b3aa2db67d34078e" title="Identifier for perimal realm.">Realm::Primal</a>. <br /></td></tr>
@@ -293,6 +296,9 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_maxPlotLevel</b></td
 <tr class="memitem:ae8ed9eee045632a24d66f5729684f46f" id="r_ae8ed9eee045632a24d66f5729684f46f"><td class="memItemLeft" align="right" valign="top"><a id="ae8ed9eee045632a24d66f5729684f46f" name="ae8ed9eee045632a24d66f5729684f46f"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_maxCheckpointDepth</b></td></tr>
 <tr class="memdesc:ae8ed9eee045632a24d66f5729684f46f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum plot depth. <br /></td></tr>
+<tr class="memitem:a2d1275f7b813136fbcc7e2901bcb6c12" id="r_a2d1275f7b813136fbcc7e2901bcb6c12"><td class="memItemLeft" align="right" valign="top"><a id="a2d1275f7b813136fbcc7e2901bcb6c12" name="a2d1275f7b813136fbcc7e2901bcb6c12"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_useOldCheckpoint</b></td></tr>
+<tr class="memdesc:a2d1275f7b813136fbcc7e2901bcb6c12"><td class="mdescLeft">&#160;</td><td class="mdescRight">If true, checkpoint files hold one data set per variable, otherwise the variables of a realm and phase are batched into one data set. <br /></td></tr>
 <tr class="memitem:acf340d3b55e066851091197fa4be0da7" id="r_acf340d3b55e066851091197fa4be0da7"><td class="memItemLeft" align="right" valign="top"><a id="acf340d3b55e066851091197fa4be0da7" name="acf340d3b55e066851091197fa4be0da7"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_initialRegrids</b></td></tr>
 <tr class="memdesc:acf340d3b55e066851091197fa4be0da7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of initial regrids. <br /></td></tr>
@@ -1013,6 +1019,34 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_plotLevelset</b></t
 
 <p>Parse runtime options. </p>
 <p>Called every time step. </p>
+
+</div>
+</div>
+<a id="a13b9c3485de553bb1299df8951ceb61d" name="a13b9c3485de553bb1299df8951ceb61d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13b9c3485de553bb1299df8951ceb61d">&#9670;&#160;</a></span>rebuildParmParse()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Driver::rebuildParmParse </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Rebuild the ParmParse table from the input file and the command line, if the input file changed. </p>
+<p>The input file counts as changed if its contents differ from those the table was last built from. Rank 0 reads the file and broadcasts the result, so all ranks rebuild the table together. </p>
 
 </div>
 </div>
@@ -1861,6 +1895,56 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_plotLevelset</b></t
 
 <p>Geometry scan level. </p>
 <p>This is a special option for when we use chombo-discharge's geometry generation method. </p>
+
+</div>
+</div>
+<a id="ae61c43fa5efd12c1a14a826707af9329" name="ae61c43fa5efd12c1a14a826707af9329"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae61c43fa5efd12c1a14a826707af9329">&#9670;&#160;</a></span>m_hasInputFileContents</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Driver::m_hasInputFileContents</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True if m_inputFileContents holds the input file as it was when the ParmParse table was last built from it. </p>
+<p>Only used on rank 0. </p>
+
+</div>
+</div>
+<a id="ac37673f6ac4f9520214466dedb5c0bec" name="ac37673f6ac4f9520214466dedb5c0bec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac37673f6ac4f9520214466dedb5c0bec">&#9670;&#160;</a></span>m_inputFileContents</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Driver::m_inputFileContents</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Contents of the input file when the ParmParse table was last built from it. </p>
+<p>Only used on rank 0. </p>
 
 </div>
 </div>

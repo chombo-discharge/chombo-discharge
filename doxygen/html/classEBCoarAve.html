@@ -172,15 +172,12 @@ EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgCoar</b>
 <tr class="memitem:a2ec7b557cb7ce21626b76a85d2e5f323" id="r_a2ec7b557cb7ce21626b76a85d2e5f323"><td class="memItemLeft" align="right" valign="top"><a id="a2ec7b557cb7ce21626b76a85d2e5f323" name="a2ec7b557cb7ce21626b76a85d2e5f323"></a>
 EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgCoFi</b></td></tr>
 <tr class="memdesc:a2ec7b557cb7ce21626b76a85d2e5f323"><td class="mdescLeft">&#160;</td><td class="mdescRight">Coarsened fine grids. <br /></td></tr>
-<tr class="memitem:adfc2a86fb7f3cec1679fd148408b772f" id="r_adfc2a86fb7f3cec1679fd148408b772f"><td class="memItemLeft" align="right" valign="top"><a id="adfc2a86fb7f3cec1679fd148408b772f" name="adfc2a86fb7f3cec1679fd148408b772f"></a>
-std::map&lt; IntVect, Copier &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_cellCopiers</b></td></tr>
-<tr class="memdesc:adfc2a86fb7f3cec1679fd148408b772f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-built copier for copying from m_eblgCoFi to m_eblgCoar. <br /></td></tr>
-<tr class="memitem:a69288fad080f0b2b24a29aeaddac9679" id="r_a69288fad080f0b2b24a29aeaddac9679"><td class="memItemLeft" align="right" valign="top"><a id="a69288fad080f0b2b24a29aeaddac9679" name="a69288fad080f0b2b24a29aeaddac9679"></a>
-std::map&lt; IntVect, Copier &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_faceCopiers</b></td></tr>
-<tr class="memdesc:a69288fad080f0b2b24a29aeaddac9679"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-built copier for copying from m_eblgCoFi to m_eblgCoar. <br /></td></tr>
-<tr class="memitem:a69152b7c1c329f477a6a2e5226fcdcca" id="r_a69152b7c1c329f477a6a2e5226fcdcca"><td class="memItemLeft" align="right" valign="top"><a id="a69152b7c1c329f477a6a2e5226fcdcca" name="a69152b7c1c329f477a6a2e5226fcdcca"></a>
-std::map&lt; IntVect, Copier &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_ebCopiers</b></td></tr>
-<tr class="memdesc:a69152b7c1c329f477a6a2e5226fcdcca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-built copier for copying from m_eblgCoFi to m_eblgCoar. <br /></td></tr>
+<tr class="memitem:aee31c2245b9c54b0824ad0df73876f6c" id="r_aee31c2245b9c54b0824ad0df73876f6c"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; IntVect, Copier &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee31c2245b9c54b0824ad0df73876f6c">m_cellCopiers</a></td></tr>
+<tr class="memdesc:aee31c2245b9c54b0824ad0df73876f6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data.  <br /></td></tr>
+<tr class="memitem:a628e442da24e3059adc3bfad8a3c871e" id="r_a628e442da24e3059adc3bfad8a3c871e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; IntVect, Copier &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a628e442da24e3059adc3bfad8a3c871e">m_faceCopiers</a></td></tr>
+<tr class="memdesc:a628e442da24e3059adc3bfad8a3c871e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data.  <br /></td></tr>
+<tr class="memitem:a1bf1c3a18edb8541c3276ea25c8e7b39" id="r_a1bf1c3a18edb8541c3276ea25c8e7b39"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; IntVect, Copier &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bf1c3a18edb8541c3276ea25c8e7b39">m_ebCopiers</a></td></tr>
+<tr class="memdesc:a1bf1c3a18edb8541c3276ea25c8e7b39"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data.  <br /></td></tr>
 <tr class="memitem:a655a693842fddf5516236f0f1c04555f" id="r_a655a693842fddf5516236f0f1c04555f"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a655a693842fddf5516236f0f1c04555f">m_cellBuffer</a></td></tr>
 <tr class="memdesc:a655a693842fddf5516236f0f1c04555f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell-centered buffer on the coarsened fine layout, one component and no ghost cells.  <br /></td></tr>
 <tr class="memitem:a3063bfaf11a1ae4dc9ef2da726b90aac" id="r_a3063bfaf11a1ae4dc9ef2da726b90aac"><td class="memItemLeft" align="right" valign="top">LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3063bfaf11a1ae4dc9ef2da726b90aac">m_faceBuffer</a></td></tr>
@@ -1165,6 +1162,31 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 </div>
 </div>
+<a id="aee31c2245b9c54b0824ad0df73876f6c" name="aee31c2245b9c54b0824ad0df73876f6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee31c2245b9c54b0824ad0df73876f6c">&#9670;&#160;</a></span>m_cellCopiers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::pair&lt;IntVect, Copier&gt; &gt; EBCoarAve::m_cellCopiers</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data. </p>
+<p>Looked up by exact ghost vector. IntVect::operator&lt; is not a strict weak ordering, so it cannot key an ordered container. </p>
+
+</div>
+</div>
 <a id="ad81753a715c9b3a9582e6b048f0a45dd" name="ad81753a715c9b3a9582e6b048f0a45dd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad81753a715c9b3a9582e6b048f0a45dd">&#9670;&#160;</a></span>m_cellHarmonicStencils</h2>
 
@@ -1215,6 +1237,31 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 </div>
 </div>
+<a id="a1bf1c3a18edb8541c3276ea25c8e7b39" name="a1bf1c3a18edb8541c3276ea25c8e7b39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1bf1c3a18edb8541c3276ea25c8e7b39">&#9670;&#160;</a></span>m_ebCopiers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::pair&lt;IntVect, Copier&gt; &gt; EBCoarAve::m_ebCopiers</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data. </p>
+<p>Looked up by exact ghost vector. IntVect::operator&lt; is not a strict weak ordering, so it cannot key an ordered container. </p>
+
+</div>
+</div>
 <a id="a3063bfaf11a1ae4dc9ef2da726b90aac" name="a3063bfaf11a1ae4dc9ef2da726b90aac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3063bfaf11a1ae4dc9ef2da726b90aac">&#9670;&#160;</a></span>m_faceBuffer</h2>
 
@@ -1237,6 +1284,31 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 <p>Face-centered buffer on the coarsened fine layout, one component and no ghost cells. </p>
 <p>Each variable is averaged into this buffer and then copied to the coarse data. </p>
+
+</div>
+</div>
+<a id="a628e442da24e3059adc3bfad8a3c871e" name="a628e442da24e3059adc3bfad8a3c871e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a628e442da24e3059adc3bfad8a3c871e">&#9670;&#160;</a></span>m_faceCopiers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::pair&lt;IntVect, Copier&gt; &gt; EBCoarAve::m_faceCopiers</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data. </p>
+<p>Looked up by exact ghost vector. IntVect::operator&lt; is not a strict weak ordering, so it cannot key an ordered container. </p>
 
 </div>
 </div>

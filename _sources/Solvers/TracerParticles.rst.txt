@@ -32,7 +32,7 @@ The tracer particle solver is templated as
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 37-38
+   :lines: 38-39
    :dedent: 0
 
 where ``P`` is the payload type used for the solver.
@@ -74,7 +74,7 @@ To initialize the solver, one can use the full constructor
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 58-63
+   :lines: 59-64
    :dedent: 2
 
 Getting the particles
@@ -84,7 +84,7 @@ To obtain the solver particles, simply call
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 282-294
+   :lines: 283-295
    :dedent: 2
 
 This returns the ``ParticleContainer<P>`` holding the particles. 
@@ -96,7 +96,7 @@ To set the velocity field on the mesh, use
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 148-153
+   :lines: 149-154
    :dedent: 2
 
 This will associate the input velocity ``a_velocityField`` with :math:`\mathbf{v}`.
@@ -108,7 +108,7 @@ To compute :math:`\mathbf{V} = \mathbf{v}\left(\mathbf{X}\right)` for all partic
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 201-205
+   :lines: 202-206
    :dedent: 2
 
 This will interpolate the velocities to the particle positions using the user-defined interpolation method (see :ref:`Chap:TracerInputOptions`).
@@ -117,7 +117,7 @@ If desirable, one can also interpolate a scalar field defined on the mesh onto t
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 194-199
+   :lines: 195-200
    :dedent: 2
 
 The interpolation function is set by the user, see :ref:`Chap:TracerInputOptions`.
@@ -130,7 +130,7 @@ To deposit the particles, call
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 187-192
+   :lines: 188-193
    :dedent: 2
 
 This will deposit the particle weights onto the input data holder.

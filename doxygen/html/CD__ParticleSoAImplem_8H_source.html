@@ -452,15 +452,15 @@ $(function() {
 <div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <a class="code hl_variable" href="classParticleSoA.html#aa6408ce8df179bdb6ff89ff2f43c6632">m_cellStart</a>[c] += <a class="code hl_variable" href="classParticleSoA.html#aa6408ce8df179bdb6ff89ff2f43c6632">m_cellStart</a>[c - 1];</div>
 <div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>  }</div>
 <div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span> </div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  <span class="comment">// Pass 2: stable destination slot per particle, then physically reorder all columns.</span></div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>  std::vector&lt;std::size_t&gt; cursor(<a class="code hl_variable" href="classParticleSoA.html#aa6408ce8df179bdb6ff89ff2f43c6632">m_cellStart</a>.begin(), <a class="code hl_variable" href="classParticleSoA.html#aa6408ce8df179bdb6ff89ff2f43c6632">m_cellStart</a>.begin() + nCells);</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>  std::vector&lt;std::size_t&gt; dest(<a class="code hl_variable" href="classParticleSoA.html#a59f65f2ca8e68ee7a4f8aeda6cf99216">m_size</a>);</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  <span class="comment">// Pass 2: stable destination slot per particle, then physically reorder all columns. Each particle&#39;s cell key is</span></div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>  <span class="comment">// read before its destination slot is written over it.</span></div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>  std::vector&lt;std::size_t&gt; cursor(<a class="code hl_variable" href="classParticleSoA.html#aa6408ce8df179bdb6ff89ff2f43c6632">m_cellStart</a>.begin(), <a class="code hl_variable" href="classParticleSoA.html#aa6408ce8df179bdb6ff89ff2f43c6632">m_cellStart</a>.begin() + nCells);</div>
 <div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span> </div>
 <div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; <a class="code hl_variable" href="classParticleSoA.html#a59f65f2ca8e68ee7a4f8aeda6cf99216">m_size</a>; i++) {</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    dest[i] = cursor[key[i]]++;</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    key[i] = cursor[key[i]]++;</div>
 <div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  }</div>
 <div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span> </div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  this-&gt;<a class="code hl_function" href="classParticleSoA.html#a0b56eb2d1548cd0da5cdd5e7f0fa82ad">permute</a>(dest);</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  this-&gt;<a class="code hl_function" href="classParticleSoA.html#a0b56eb2d1548cd0da5cdd5e7f0fa82ad">permute</a>(key);</div>
 <div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
 <div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>  <a class="code hl_variable" href="classParticleSoA.html#a1aca7d0ef28d43d6974522ab083a9a31">m_sorted</a> = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>}</div>
