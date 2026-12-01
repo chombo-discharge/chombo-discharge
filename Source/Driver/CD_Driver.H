@@ -92,6 +92,22 @@ protected:
   std::string m_inputFile;
 
   /**
+   * @brief True if m_inputFileTime and m_inputFileSize hold the input file as it was when the ParmParse table was last
+   * built from it.
+   */
+  bool m_hasInputFileStamp;
+
+  /**
+   * @brief Modification time of the input file when the ParmParse table was last built from it.
+   */
+  long long m_inputFileTime;
+
+  /**
+   * @brief Size in bytes of the input file when the ParmParse table was last built from it.
+   */
+  long long m_inputFileSize;
+
+  /**
    * @brief Name of realm where Driver allocates his data. This is always Realm::Primal.
    */
   std::string m_realm;
@@ -818,10 +834,12 @@ protected:
   getFinestTagLevel(const EBAMRTags& a_cellTags) const;
 
   /**
-   * @brief Rebuild Parmparse
+   * @brief Rebuild the ParmParse table from the input file and the command line, if the input file changed.
+   * @details The input file counts as changed if its modification time or size differs from when the table was last
+   * built. Rank 0 checks the file and broadcasts the result, so all ranks rebuild the table together.
    */
   void
-  rebuildParmParse() const;
+  rebuildParmParse();
 };
 
 #include <CD_NamespaceFooter.H>

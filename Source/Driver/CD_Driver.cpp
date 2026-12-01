@@ -11,10 +11,12 @@
  */
 
 // Std includes
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <system_error>
 
 // Chombo includes
 #include <BRMeshRefine.H>
@@ -1062,16 +1064,47 @@ Driver::setupAndRun()
 }
 
 void
-Driver::rebuildParmParse() const
+Driver::rebuildParmParse()
 {
   CH_TIME("Driver::rebuildParmParse()");
   if (m_verbosity > 5) {
     pout() << "Driver::rebuildParmParse()" << endl;
   }
 
-  ParmParse pp("Driver");
+  // Whether rank 0 could inspect the input file, and the file's modification time and size as rank 0 sees them. If
+  // the file cannot be inspected, the table is rebuilt as if the file had changed.
+  long long fileStamp[3] = {0, 0, 0};
 
-  pp.redefine(m_inputFile.c_str());
+  if (procID() == 0) {
+    std::error_code timeError;
+    std::error_code sizeError;
+
+    const std::filesystem::file_time_type fileTime = std::filesystem::last_write_time(m_inputFile, timeError);
+    const std::uintmax_t                  fileSize = std::filesystem::file_size(m_inputFile, sizeError);
+
+    if (!timeError && !sizeError) {
+      fileStamp[0] = 1;
+      fileStamp[1] = static_cast<long long>(fileTime.time_since_epoch().count());
+      fileStamp[2] = static_cast<long long>(fileSize);
+    }
+  }
+
+#ifdef CH_MPI
+  MPI_Bcast(fileStamp, 3, MPI_LONG_LONG, 0, Chombo_MPI::comm);
+#endif
+
+  const bool known   = (fileStamp[0] == 1);
+  const bool changed = (fileStamp[1] != m_inputFileTime) || (fileStamp[2] != m_inputFileSize);
+
+  if (!known || changed || !m_hasInputFileStamp) {
+    ParmParse pp("Driver");
+
+    pp.redefine(m_inputFile.c_str());
+
+    m_hasInputFileStamp = known;
+    m_inputFileTime     = fileStamp[1];
+    m_inputFileSize     = fileStamp[2];
+  }
 }
 
 void
@@ -1421,7 +1454,10 @@ Driver::setup(const std::string& a_inputFile,
 
   // We store the input file because we want ParmParse to read parameters
   // at every time step (for run-time configuration purposes).
-  m_inputFile = a_inputFile;
+  m_inputFile         = a_inputFile;
+  m_hasInputFileStamp = false;
+  m_inputFileTime     = 0;
+  m_inputFileSize     = 0;
 
   this->createOutputDirectories();
 
