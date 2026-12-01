@@ -309,6 +309,18 @@ This also implies that you cannot change the ``Driver.output_names`` or ``Driver
 
    If you set ``Driver.restart=0``, you will get a fresh simulation.
 
+Checkpoint file format
+^^^^^^^^^^^^^^^^^^^^^^
+
+The solvers and time steppers declare the data they checkpoint, and ``Driver`` writes it in one of two formats, chosen by the optional input ``discharge_io.use_old_checkpoint``:
+
+* ``false`` (the default): the mesh variables of a level are written as one multi-component data set per realm and phase, and every particle set as a data set of its own.
+  This makes far fewer HDF5 operations per checkpoint file.
+* ``true``: every mesh variable and every particle set is written as a data set of its own, the layout of older versions of ``chombo-discharge``.
+
+The same input selects the format that a restart reads, so a checkpoint file must be restarted with the setting it was written with.
+Checkpoint files written by older versions are restarted with ``discharge_io.use_old_checkpoint = true``.
+
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
