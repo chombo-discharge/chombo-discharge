@@ -646,7 +646,7 @@ DischargeInceptionStepper<P, F, C>::parsePlotVariables() noexcept
 #ifdef CH_USE_HDF5
 template <typename P, typename F, typename C>
 void
-DischargeInceptionStepper<P, F, C>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+DischargeInceptionStepper<P, F, C>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
   CH_TIME("DischargeInceptionStepper::writeCheckpointData");
   if (m_verbosity > 5) {
@@ -658,7 +658,7 @@ DischargeInceptionStepper<P, F, C>::writeCheckpointData(HDF5Handle& a_handle, co
 #ifdef CH_USE_HDF5
 template <typename P, typename F, typename C>
 void
-DischargeInceptionStepper<P, F, C>::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+DischargeInceptionStepper<P, F, C>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
   CH_TIME("DischargeInceptionStepper::readCheckpointData");
   if (m_verbosity > 5) {

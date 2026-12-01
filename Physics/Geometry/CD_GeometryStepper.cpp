@@ -49,13 +49,13 @@ GeometryStepper::registerOperators()
 
 #ifdef CH_USE_HDF5
 void
-GeometryStepper::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+GeometryStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {}
 #endif
 
 #ifdef CH_USE_HDF5
 void
-GeometryStepper::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+GeometryStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {}
 #endif
 

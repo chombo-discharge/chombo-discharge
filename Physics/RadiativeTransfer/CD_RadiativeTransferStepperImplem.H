@@ -143,28 +143,28 @@ RadiativeTransferStepper<T>::forceDt(const Real a_dt)
 #ifdef CH_USE_HDF5
 template <typename T>
 void
-RadiativeTransferStepper<T>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+RadiativeTransferStepper<T>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
   CH_TIME("RadiativeTransferStepper::writeCheckpointData");
   if (m_verbosity > 5) {
     pout() << "RadiativeTransferStepper::writeCheckpointData" << endl;
   }
 
-  m_solver->writeCheckpointLevel(a_handle, a_lvl);
+  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 template <typename T>
 void
-RadiativeTransferStepper<T>::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+RadiativeTransferStepper<T>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
   CH_TIME("RadiativeTransferStepper::readCheckpointData");
   if (m_verbosity > 5) {
     pout() << "RadiativeTransferStepper::readCheckpointData" << endl;
   }
 
-  m_solver->readCheckpointLevel(a_handle, a_lvl);
+  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 

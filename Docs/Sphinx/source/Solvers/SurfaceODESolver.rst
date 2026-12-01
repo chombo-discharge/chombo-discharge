@@ -17,7 +17,7 @@ The surface charge solver is implemented as
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 23-28
+   :lines: 24-29
    :dedent: 0
 
 where :math:`N` indicates the number of variables stored in each cut cell.
@@ -30,7 +30,7 @@ To instantiate the solver, use one of the following constructors:
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 33-44
+   :lines: 34-45
    :dedent: 2
 
 The solver also requires a reference to :ref:`Chap:AmrMesh`, and the computational geometry such that a full instantiation example is
@@ -52,7 +52,7 @@ To set :math:`\vec{\phi}` on the mesh, one can fetch the underlying data by call
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 213-218
+   :lines: 214-219
    :dedent: 2
 
 This returns a reference to the underlying data which is defined on all cut-cells.
@@ -65,7 +65,7 @@ To set the data directly, ``SurfaceODESolver<N>`` defines functions
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 191-203
+   :lines: 192-204
    :dedent: 2
 
 Setting :math:`\vec{F}`
@@ -75,7 +75,7 @@ In order to set the right-hand side of the equation, functions exist that are en
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 227-254
+   :lines: 228-255
    :dedent: 2
 
 Resetting cells
@@ -88,7 +88,7 @@ The function signatures are
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 301-337
+   :lines: 302-338
    :dedent: 2
 
 Note that one can always call ``SurfaceODESolver<N>::getPhi()`` to iterate over other types of cell subsets and set the values from there.
@@ -100,7 +100,7 @@ When regridding the ``SurfaceODESolver<N>``, one must first call
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 282-289
+   :lines: 283-290
    :dedent: 2
 
 This must be done *before* :ref:`Chap:AmrMesh` creates the new grids, and will store :math:`\vec{\phi}` on the old mesh.
@@ -108,7 +108,7 @@ After :ref:`Chap:AmrMesh` has generated the new grids, :math:`\vec{\phi}` can be
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 291-299
+   :lines: 292-300
    :dedent: 2
 
 Note that when interpolating to the new grids one can choose to initialize data in the new cells using the value in the underlying coarse cells, i.e.

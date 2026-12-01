@@ -1471,35 +1471,29 @@ EddingtonSP1::writePlotFile()
 
 #ifdef CH_USE_HDF5
 void
-EddingtonSP1::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
+EddingtonSP1::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const
 {
   CH_TIME("EddingtonSP1::writeCheckpointLevel");
   if (m_verbosity > 5) {
     pout() << m_name + "::writeCheckpointLevel" << endl;
   }
 
-  // Write state vector
-  write(a_handle, *m_phi[a_level], m_name + "_phi");
-  write(a_handle, *m_source[a_level], m_name + "_src");
+  a_checkpoint.writeVariable(m_name + "_phi", m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.writeVariable(m_name + "_src", m_realm, m_phase, *m_source[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-EddingtonSP1::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
+EddingtonSP1::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 {
   CH_TIME("EddingtonSP1::readCheckpointLevel");
   if (m_verbosity > 5) {
     pout() << m_name + "::readCheckpointLevel" << endl;
   }
 
-  read<EBCellFAB>(a_handle, *m_phi[a_level], m_name + "_phi", m_amr->getGrids(m_realm)[a_level], Interval(0, 0), false);
-  read<EBCellFAB>(a_handle,
-                  *m_source[a_level],
-                  m_name + "_src",
-                  m_amr->getGrids(m_realm)[a_level],
-                  Interval(0, 0),
-                  false);
+  a_checkpoint.readVariable(m_name + "_phi", m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.readVariable(m_name + "_src", m_realm, m_phase, *m_source[a_level]);
 }
 #endif
 

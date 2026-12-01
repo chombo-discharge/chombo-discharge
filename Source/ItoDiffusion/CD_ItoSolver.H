@@ -28,6 +28,7 @@
 #include <CD_CellInfo.H>
 #include <CD_ParticleManagement.H>
 #include <CD_IrregularDeposition.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -678,11 +679,11 @@ public:
    * @details This will call one of the other two functions writeCheckpointLevelParticles or writeCheckpointLevelFluid,
    * depending on how the user wants to checkpoint the data. In most cases the user will (and should) checkpoint the
    * particles.
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level Grid level
    */
   virtual void
-  writeCheckpointLevel(HDF5Handle& a_handle, int a_level) const;
+  writeCheckpointLevel(CheckpointData& a_checkpoint, int a_level) const;
 #endif
 
 #ifdef CH_USE_HDF5
@@ -690,11 +691,11 @@ public:
    * @brief Read checkpointed data from an HDF5 file.
    * @details This will call one of the functions readCheckPointLevelParticle or readCheckponitLevelFluid, depending on
    * how the checkpointing was made.
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level Grid level
    */
   virtual void
-  readCheckpointLevel(HDF5Handle& a_handle, int a_level);
+  readCheckpointLevel(CheckpointData& a_checkpoint, int a_level);
 #endif
 
   /**
@@ -1884,11 +1885,11 @@ protected:
    * @details This will not write the full Ito partilces -- in order to trim memory and checkpoint file sizes this
    * function writse the particle data to HDF5 as SimpleItoParticle which only stores position, mass, and energy. Things
    * like mobility, diffusion coefficient, velocity etc. are parametrically dependent and are thus not stored.
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level Grid level
    */
   virtual void
-  writeCheckPointLevelParticles(HDF5Handle& a_handle, int a_level) const;
+  writeCheckPointLevelParticles(CheckpointData& a_checkpoint, int a_level) const;
 #endif
 
 #ifdef CH_USE_HDF5
@@ -1898,22 +1899,22 @@ protected:
    * @details This will write the number of particles in each grid cell -- this yields very-low-memory HDF5 files but
    * when the simulation is restarted from this state then the particle distribution as well as the particle energy in
    * each cell is lost. Use with caution!
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level Grid level
    */
   virtual void
-  writeCheckPointLevelFluid(HDF5Handle& a_handle, int a_level) const;
+  writeCheckPointLevelFluid(CheckpointData& a_checkpoint, int a_level) const;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Read checkpointed particles from  an HDF5 file.
    * @details This will read particles from the HDF5 file ala writeCheckPointLevelParticles.
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level Grid level
    */
   virtual void
-  readCheckpointLevelParticles(HDF5Handle& a_handle, int a_level);
+  readCheckpointLevelParticles(CheckpointData& a_checkpoint, int a_level);
 #endif
 
 #ifdef CH_USE_HDF5
@@ -1921,11 +1922,11 @@ protected:
    * @brief Read checkpointed particle numberse from  an HDF5 file and instantiate the particles from that.
    * @details This will read particle numbers in each cell ala writeCheckPointLevelFluid and instantiate the particles
    * from that.
-   * @param[out] a_handle HDF5 file.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level Grid level
    */
   virtual void
-  readCheckpointLevelFluid(HDF5Handle& a_handle, int a_level);
+  readCheckpointLevelFluid(CheckpointData& a_checkpoint, int a_level);
 #endif
 
   /**

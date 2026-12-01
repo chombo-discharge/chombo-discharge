@@ -20,6 +20,7 @@
 #include <CD_ComputationalGeometry.H>
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_AmrMesh.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -148,26 +149,26 @@ public:
 
 #ifdef CH_USE_HDF5
   /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_handle HDF5 file
-   * @param[in]    a_lvl    Grid level
-   * @details Implement this routine for checkpointing data for restarts. This will
-   * typically call the solvers' checkpointing routine, but more data can be added.
+   * @brief Declare the data that is written to a level of a checkpoint file.
+   * @details Implement this routine for checkpointing data for restarts. This will typically call the solvers'
+   * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards.
+   * @param[in,out] a_checkpoint Data of the level.
+   * @param[in]     a_lvl        Grid level.
    */
   virtual void
-  writeCheckpointData(HDF5Handle& a_handle, int a_lvl) const = 0;
+  writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const = 0;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_handle HDF5 file
-   * @param[in]    a_lvl    Grid level
-   * @details Implement this routine for reading data for restarts. This will typically call the solvers' checkponiting
-   * routine.
+   * @brief Declare the data that is read from a level of a checkpoint file.
+   * @details Implement this routine for reading data for restarts. This will typically call the solvers'
+   * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards.
+   * @param[in,out] a_checkpoint Data of the level.
+   * @param[in]     a_lvl        Grid level.
    */
   virtual void
-  readCheckpointData(HDF5Handle& a_handle, int a_lvl) = 0;
+  readCheckpointData(CheckpointData& a_checkpoint, int a_lvl) = 0;
 #endif
 
   /**

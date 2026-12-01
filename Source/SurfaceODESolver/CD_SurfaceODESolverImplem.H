@@ -711,26 +711,24 @@ SurfaceODESolver<N>::resetDielectrics(EBAMRIVData& a_phi, const Real a_value) co
 #ifdef CH_USE_HDF5
 template <int N>
 void
-SurfaceODESolver<N>::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const noexcept
+SurfaceODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const noexcept
 {
   CH_TIME("SurfaceODESolver::writeCheckpointLevel");
   if (m_verbosity > 5) {
     pout() << m_name + "::writeCheckpointLevel" << endl;
   }
 
-  const std::string id = "SurfaceODESolver::" + m_name + "::phi";
-
   CH_assert(!(m_amr.isNull()));
 
   // HDF5 doesn't like irregular data so we copy the data onto an EBCellFAB, which also has storage for multi-cells
-  LevelData<EBCellFAB> scratch;
+  RefCountedPtr<LevelData<EBCellFAB>> scratch(new LevelData<EBCellFAB>());
 
-  m_amr->allocate(scratch, m_realm, m_phase, a_level, N);
+  m_amr->allocate(*scratch, m_realm, m_phase, a_level, N);
 
-  DataOps::setValue(scratch, 0.0);
-  DataOps::incr(scratch, *m_phi[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
+  DataOps::setValue(*scratch, 0.0);
+  DataOps::incr(*scratch, *m_phi[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
 
-  write(a_handle, scratch, id);
+  a_checkpoint.writeVariable("SurfaceODESolver::" + m_name + "::phi", m_realm, m_phase, scratch);
 }
 #endif
 
@@ -738,27 +736,26 @@ SurfaceODESolver<N>::writeCheckpointLevel(HDF5Handle& a_handle, const int a_leve
 
 template <int N>
 void
-SurfaceODESolver<N>::readCheckpointLevel(HDF5Handle& a_handle, const int a_level) noexcept
+SurfaceODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) noexcept
 {
   CH_TIME("SurfaceODESolver::readCheckpointLevel");
   if (m_verbosity > 5) {
     pout() << m_name + "::readCheckpointLevel" << endl;
   }
 
-  const std::string id = "SurfaceODESolver::" + m_name + "::phi";
-
   CH_assert(!(m_amr.isNull()));
 
-  // HDF5 doesn't like irregular data so we wrote the data onto an EBCellFAB, which also has storage for multi-cells. We
-  // also need to read from that...
-  LevelData<EBCellFAB> scratch;
+  // The data was written from an EBCellFAB, so it is read into one and then copied onto the irregular cells.
+  RefCountedPtr<LevelData<EBCellFAB>> scratch(new LevelData<EBCellFAB>());
 
-  m_amr->allocate(scratch, m_realm, m_phase, a_level, N);
+  m_amr->allocate(*scratch, m_realm, m_phase, a_level, N);
 
-  read<EBCellFAB>(a_handle, scratch, id, m_amr->getGrids(m_realm)[a_level], Interval(0, N - 1), false);
+  a_checkpoint.readVariable("SurfaceODESolver::" + m_name + "::phi", m_realm, m_phase, scratch);
 
-  DataOps::setValue(*m_phi[a_level], 0.0);
-  DataOps::incr(*m_phi[a_level], scratch, 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
+  a_checkpoint.afterRead([this, scratch, a_level]() -> void {
+    DataOps::setValue(*m_phi[a_level], 0.0);
+    DataOps::incr(*m_phi[a_level], *scratch, 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
+  });
 }
 #endif
 

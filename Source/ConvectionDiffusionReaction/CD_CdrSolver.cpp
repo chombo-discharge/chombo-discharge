@@ -1894,32 +1894,29 @@ CdrSolver::writeData(LevelData<EBCellFAB>& a_output,
 
 #ifdef CH_USE_HDF5
 void
-CdrSolver::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
+CdrSolver::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const
 {
-  CH_TIME("CdrSolver::writeCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("CdrSolver::writeCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::writeCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << m_name + "::writeCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  // Write state vector
-  write(a_handle, *m_phi[a_level], m_name);
-  write(a_handle, *m_source[a_level], m_name + "_src");
+  a_checkpoint.writeVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.writeVariable(m_name + "_src", m_realm, m_phase, *m_source[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 void
-CdrSolver::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
+CdrSolver::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 {
-  CH_TIME("CdrSolver::readCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("CdrSolver::readCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::readCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << m_name + "::readCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  const Interval interv(m_comp, m_comp);
-
-  read<EBCellFAB>(a_handle, *m_phi[a_level], m_name, m_amr->getGrids(m_realm)[a_level], interv, false);
-  read<EBCellFAB>(a_handle, *m_source[a_level], m_name + "_src", m_amr->getGrids(m_realm)[a_level], interv, false);
+  a_checkpoint.readVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
+  a_checkpoint.readVariable(m_name + "_src", m_realm, m_phase, *m_source[a_level]);
 }
 #endif
 

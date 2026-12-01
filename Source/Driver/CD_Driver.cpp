@@ -1152,6 +1152,12 @@ Driver::parseOptions()
   pp.get("do_init_load_balance", m_doInitLoadBalancing);
   pp.get("output_dt", m_outputDt);
 
+  // The checkpoint format: one data set per variable, or the variables of a realm and phase batched into one data set.
+  ParmParse ppIO("discharge_io");
+
+  m_useOldCheckpoint = false;
+  ppIO.query("use_old_checkpoint", m_useOldCheckpoint);
+
   m_restart = (m_restartStep > 0) ? true : false;
 
   // Stuff that's a little too verbose to include here directly.
@@ -2912,8 +2918,12 @@ Driver::writeCheckpointFile()
       timer.startEvent("Solver data");
     }
 
-    // Time stepper checkpoints solver data.
-    m_timeStepper->writeCheckpointData(handleOut, lvl);
+    // Time stepper declares the solver data, which is then written.
+    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+
+    m_timeStepper->writeCheckpointData(checkpointData, lvl);
+
+    checkpointData.writeToFile(handleOut);
 
     if (m_profile) {
       timer.stopEvent("Solver data");
@@ -3144,8 +3154,12 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     handle_in.setGroupToLevel(lvl);
 
-    // Time stepper reads in data
-    m_timeStepper->readCheckpointData(handle_in, lvl);
+    // Time stepper declares the solver data, which is then read.
+    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+
+    m_timeStepper->readCheckpointData(checkpointData, lvl);
+
+    checkpointData.readFromFile(handle_in);
 
     // Read in internal data
     readCheckpointLevel(handle_in, lvl);

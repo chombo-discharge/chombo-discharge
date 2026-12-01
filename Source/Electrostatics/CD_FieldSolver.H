@@ -26,6 +26,7 @@
 #include <CD_LookupTable1D.H>
 #include <CD_LookupTable.H>
 #include <CD_TriangleCollection.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -284,23 +285,23 @@ public:
 #ifdef CH_USE_HDF5
   /**
    * @brief Write checkpoint data for a level
-   * @param[out] a_handle HDF5 handle.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]  a_level  Grid level
    * @details This writes m_potential[a_level] to the checkpoint file.
    */
   virtual void
-  writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const;
+  writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Read checkpoint data onto a level
-   * @param[in] a_handle HDF5 handle.
+   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in] a_level  Grid level
    * @details This fills m_potential[a_level] with data from a_handle.
    */
   virtual void
-  readCheckpointLevel(HDF5Handle& a_handle, const int a_level);
+  readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level);
 #endif
 
   /**

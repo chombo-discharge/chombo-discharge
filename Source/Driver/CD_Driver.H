@@ -23,6 +23,7 @@
 #include <CD_CellTagger.H>
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_Initialize.H>
+#include <CD_CheckpointData.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -176,6 +177,12 @@ protected:
    * @brief Maximum plot depth
    */
   int m_maxCheckpointDepth;
+
+  /**
+   * @brief If true, checkpoint files hold one data set per variable, otherwise the variables of a realm and phase are
+   * batched into one data set.
+   */
+  bool m_useOldCheckpoint;
 
   /**
    * @brief Number of initial regrids

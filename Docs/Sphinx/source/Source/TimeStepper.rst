@@ -193,7 +193,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 188-196
+   :lines: 189-197
    :dedent: 2
 	   
 In this function, ``a_output`` is a pre-allocated block of memory that ``TimeStepper`` will write its components to (beginning at ``a_icomp``).
@@ -210,14 +210,16 @@ An example is given below for the :ref:`Chap:AdvectionDiffusionModel`:
 writeCheckpointData
 -------------------
 
-``writeCheckpointData`` must write necessary data for checkpointing the simulation state.
+``writeCheckpointData`` must declare the data that is necessary for checkpointing the simulation state.
 This data is used when restarting simulations from a checkpoint file. 
 Note that checkpoint data is written on a level-by-level basis.
+The data is declared in a ``CheckpointData`` object, under a name per variable, with ``writeVariable`` for mesh data and ``writeParticles`` for particles.
+``Driver`` then writes all declared data in the format selected by ``discharge_io.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
 The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 150-158
+   :lines: 151-159
    :dedent: 2
 
 Usually, the solvers know themselves what data to put in the checkpoint files and these routines are then pretty simple.
@@ -241,12 +243,13 @@ An example of this is the :ref:`Chap:FieldSolver` class, which only checkpoints 
 readCheckpointData
 ------------------
 
-``readCheckpointData`` is the function that will read data from an HDF5 checkpoint file and populate ``TimeStepper`` with this data.
+``readCheckpointData`` is the function that declares the data that is read from an HDF5 checkpoint file into ``TimeStepper``.
+The data is declared with ``readVariable`` and ``readParticles``, under the names that ``writeCheckpointData`` used, and ``Driver`` then reads it.
 The data is read on a level-by-level basis, with a function signature
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 162-170
+   :lines: 163-171
    :dedent: 2
 
 Solvers will normally already know what data to read into their data members.
@@ -292,7 +295,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 238-245
+   :lines: 239-246
    :dedent: 2
 
 As mentioned in the documentation for this method, the function takes a trial time step ``a_dt`` which is the physical time step.
@@ -347,7 +350,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 299-306
+   :lines: 300-307
    :dedent: 2
 
 Regrid routines
@@ -418,7 +421,7 @@ The function signature for this function is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 308-315
+   :lines: 309-316
    :dedent: 2
 
 This function must return true if the input :ref:`Chap:Realm` (``a_realm``) should be load balanced.
@@ -430,7 +433,7 @@ If ``loadBalanceThisRealm`` returns true, the following function is responsible 
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 317-337
+   :lines: 318-338
    :dedent: 2
 
 This is called if ``loadBalanceThisRealm`` evaluates to true, and in this case the ``TimeStepper`` should compute a new set of rank ownership for the input grid boxes.

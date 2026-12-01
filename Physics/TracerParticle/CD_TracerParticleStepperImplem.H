@@ -217,28 +217,28 @@ TracerParticleStepper<P>::parseInitialConditions()
 #ifdef CH_USE_HDF5
 template <typename P>
 inline void
-TracerParticleStepper<P>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+TracerParticleStepper<P>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
-  CH_TIME("TracerParticleStepper::writeCheckpointData(HDF5Handle, int)");
+  CH_TIME("TracerParticleStepper::writeCheckpointData(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::writeCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "TracerParticleStepper::writeCheckpointData(CheckpointData, int)" << endl;
   }
 
-  m_solver->writeCheckpointLevel(a_handle, a_lvl);
+  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 template <typename P>
 inline void
-TracerParticleStepper<P>::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+TracerParticleStepper<P>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
-  CH_TIME("TracerParticleStepper::readCheckpointData(HDF5Handle, int)");
+  CH_TIME("TracerParticleStepper::readCheckpointData(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::readCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "TracerParticleStepper::readCheckpointData(CheckpointData, int)" << endl;
   }
 
-  m_solver->readCheckpointLevel(a_handle, a_lvl);
+  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 

@@ -602,28 +602,28 @@ TracerParticleSolver<P>::writeData(LevelData<EBCellFAB>& a_output,
 #ifdef CH_USE_HDF5
 template <typename P>
 inline void
-TracerParticleSolver<P>::writeCheckpointLevel(HDF5Handle& a_handle, const int a_level) const
+TracerParticleSolver<P>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const
 {
-  CH_TIME("TracerParticleSolver::writeCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("TracerParticleSolver::writeCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::writeCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << m_name + "::writeCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  DischargeIO::writeCheckParticlesToHDF(a_handle, m_particles[a_level], m_name + "_particles");
+  a_checkpoint.writeParticles(m_name + "_particles", m_particles[a_level]);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 template <typename P>
 inline void
-TracerParticleSolver<P>::readCheckpointLevel(HDF5Handle& a_handle, const int a_level)
+TracerParticleSolver<P>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 {
-  CH_TIME("TracerParticleSolver::readCheckpointLevel(HDF5Handle, int)");
+  CH_TIME("TracerParticleSolver::readCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::readCheckpointLevel(HDF5Handle, int)" << endl;
+    pout() << m_name + "::readCheckpointLevel(CheckpointData, int)" << endl;
   }
 
-  DischargeIO::readCheckParticlesFromHDF(a_handle, m_particles[a_level], m_name + "_particles");
+  a_checkpoint.readParticles(m_name + "_particles", m_particles[a_level]);
 }
 #endif
 

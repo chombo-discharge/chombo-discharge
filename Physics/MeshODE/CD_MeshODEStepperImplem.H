@@ -199,28 +199,28 @@ MeshODEStepper<N>::parseProblem()
 #ifdef CH_USE_HDF5
 template <size_t N>
 void
-MeshODEStepper<N>::writeCheckpointData(HDF5Handle& a_handle, const int a_lvl) const
+MeshODEStepper<N>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
-  CH_TIME("MeshODEStepper::writeCheckpointData(HDF5Handle, int)");
+  CH_TIME("MeshODEStepper::writeCheckpointData(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::writeCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "MeshODEStepper::writeCheckpointData(CheckpointData, int)" << endl;
   }
 
-  m_solver->writeCheckpointLevel(a_handle, a_lvl);
+  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 
 #ifdef CH_USE_HDF5
 template <size_t N>
 void
-MeshODEStepper<N>::readCheckpointData(HDF5Handle& a_handle, const int a_lvl)
+MeshODEStepper<N>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
-  CH_TIME("MeshODEStepper::readCheckpointData(HDF5Handle, int)");
+  CH_TIME("MeshODEStepper::readCheckpointData(CheckpointData, int)");
   if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::readCheckpointData(HDF5Handle, int)" << endl;
+    pout() << "MeshODEStepper::readCheckpointData(CheckpointData, int)" << endl;
   }
 
-  m_solver->readCheckpointLevel(a_handle, a_lvl);
+  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
 }
 #endif
 
