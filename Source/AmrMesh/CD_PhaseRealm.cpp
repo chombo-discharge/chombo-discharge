@@ -396,6 +396,10 @@ PhaseRealm::regridOperators(const int a_lmin)
     timer.startEvent("Non-conservative stencil");
     this->defineNonConservativeDivergence(a_lmin);
     timer.stopEvent("Non-conservative stencil");
+
+    timer.startEvent("Cut-cell faces");
+    this->defineCutCellFaces(a_lmin);
+    timer.stopEvent("Cut-cell faces");
     if (m_profile) {
       MemoryReport::getMaxMinMemoryUsage();
       pout() << endl;
@@ -458,7 +462,7 @@ PhaseRealm::registerOperator(const std::string& a_operator)
         a_operator == s_eb_flux_reg || a_operator == s_eb_mass_redist || a_operator == s_eb_state_redist ||
         a_operator == s_noncons_div || a_operator == s_eb_gradient || a_operator == s_particle_mesh ||
         a_operator == s_eb_irreg_interp || a_operator == s_eb_multigrid || a_operator == s_levelset ||
-        a_operator == s_mirror_deposition)) {
+        a_operator == s_mirror_deposition || a_operator == s_cut_cell_faces)) {
 
     const std::string str = "PhaseRealm::registerOperator - unknown operator '" + a_operator + "' requested";
     MayDay::Error(str.c_str());
@@ -2276,6 +2280,68 @@ PhaseRealm::defineIrregSten()
 }
 
 void
+PhaseRealm::defineCutCellFaces(const int a_lmin)
+{
+  CH_TIME("PhaseRealm::defineCutCellFaces");
+  if (m_verbose) {
+    pout() << "PhaseRealm::defineCutCellFaces" << endl;
+  }
+
+  const bool doThisOperator = this->queryOperator(s_cut_cell_faces);
+
+  m_cutCellFaces.resize(1 + m_finestLevel);
+
+  if (doThisOperator) {
+    for (int lvl = a_lmin; lvl <= m_finestLevel; lvl++) {
+      const DisjointBoxLayout& dbl   = m_grids[lvl];
+      const DataIterator&      dit   = dbl.dataIterator();
+      const EBISLayout&        ebisl = m_eblg[lvl]->getEBISL();
+
+      m_cutCellFaces[lvl] = RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>(
+        new LayoutData<BaseIVFAB<FaceStencil>>(dbl));
+
+      const int nbox = dit.size();
+
+#pragma omp parallel for schedule(runtime)
+      for (int mybox = 0; mybox < nbox; mybox++) {
+        const DataIndex& din = dit[mybox];
+
+        const Box&     cellBox = dbl[din];
+        const EBISBox& ebisbox = ebisl[din];
+        const EBGraph& ebgraph = ebisbox.getEBGraph();
+
+        // The faces of the cut cells in the valid box and its first layer of ghost cells, as EBISBox::getFaces returns
+        // them, so that per-cell kernels do not query the graph for faces.
+        const Box        grownBox   = grow(cellBox, 1) & m_domains[lvl];
+        const IntVectSet grownIrreg = ebisbox.getIrregIVS(grownBox);
+
+        BaseIVFAB<FaceStencil>& cutCellFaces = (*m_cutCellFaces[lvl])[din];
+
+        cutCellFaces.define(grownIrreg, ebgraph, 2 * SpaceDim);
+
+        for (VoFIterator grownVofit(grownIrreg, ebgraph); grownVofit.ok(); ++grownVofit) {
+          const VolIndex& vof = grownVofit();
+
+          for (int dir = 0; dir < SpaceDim; dir++) {
+            for (SideIterator sit; sit.ok(); ++sit) {
+              FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((sit() == Side::Lo) ? 0 : 1));
+
+              faces.clear();
+
+              const Vector<FaceIndex> graphFaces = ebisbox.getFaces(vof, dir, sit());
+
+              for (int iface = 0; iface < graphFaces.size(); iface++) {
+                faces.add(graphFaces[iface], 1.0);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+void
 PhaseRealm::defineNonConservativeDivergence(const int /*a_lmin*/)
 {
   CH_TIME("PhaseRealm::defineNonConservativeDivergence");
@@ -2425,6 +2491,16 @@ Vector<RefCountedPtr<LayoutData<VoFIterator>>>&
 PhaseRealm::getVofIterator() const
 {
   return m_vofIter;
+}
+
+const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+PhaseRealm::getCutCellFaces() const
+{
+  if (!this->queryOperator(s_cut_cell_faces)) {
+    MayDay::Error("PhaseRealm::getCutCellFaces - operator not registered!");
+  }
+
+  return m_cutCellFaces;
 }
 
 Vector<RefCountedPtr<LayoutData<VoFIterator>>>&

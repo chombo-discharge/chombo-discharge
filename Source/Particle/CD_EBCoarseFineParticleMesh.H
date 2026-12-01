@@ -148,6 +148,21 @@ protected:
   Copier m_copierCoFiToCoarIncludeGhosts;
 
   /**
+   * @brief Buffer on the fine level, with ghost cells, for the mass deposited into the fine ghost cells.
+   */
+  mutable LevelData<EBCellFAB> m_bufferFine;
+
+  /**
+   * @brief Buffer on the coarsened fine level, with ghost cells, for the coarsened fine ghost-cell mass.
+   */
+  mutable LevelData<EBCellFAB> m_bufferCoFiGhosts;
+
+  /**
+   * @brief Buffer on the coarsened fine level, without ghost cells, for the coarse data under the fine level.
+   */
+  mutable LevelData<EBCellFAB> m_bufferCoFi;
+
+  /**
    * @brief VoFIterator over the fine ghost cells in the coarse cells of m_vofIterCoFiGhosts.
    */
   mutable LayoutData<VoFIterator> m_vofIterFineGhosts;

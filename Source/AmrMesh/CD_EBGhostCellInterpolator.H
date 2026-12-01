@@ -198,6 +198,14 @@ protected:
   mutable LayoutData<BaseIVFAB<Real>> m_coarIrregSlopes;
 
   /**
+   * @brief Neighbors of the coarse-grid cut cells, over m_coarIrregCells.
+   * @details Component 2*dir holds the neighbor across the low face in direction dir, and component 2*dir + 1 the one
+   * across the high face. A stencil is empty if the cell has no single face on that side, or lies on the domain
+   * boundary.
+   */
+  LayoutData<BaseIVFAB<VoFStencil>> m_coarIrregNeighbors;
+
+  /**
    * @brief Define ghost regions to be interpolated
    */
   virtual void
@@ -217,6 +225,7 @@ protected:
    * @param[in] a_fineVar Fine-grid variable
    * @param[in] a_coarVar Coarse-grid variable
    * @param[in] a_interpType Interp type
+   * @param[out] a_slopes Storage for the slopes, over the box of a_phiCoar and with one component
    */
   virtual void
   interpolateRegular(FArrayBox&       a_phiFine,
@@ -224,7 +233,8 @@ protected:
                      const DataIndex& a_dit,
                      const int        a_fineVar,
                      const int        a_coarVar,
-                     const Type       a_interpType) const noexcept;
+                     const Type       a_interpType,
+                     FArrayBox&       a_slopes) const noexcept;
 
   /**
    * @brief Ghost cell interpolation near the EB, correcting slopes that broke in interpolateRegular.

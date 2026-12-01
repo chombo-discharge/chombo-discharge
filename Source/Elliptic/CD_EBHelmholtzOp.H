@@ -210,7 +210,8 @@ public:
 
   /**
    * @brief Update with new A and B coefficients.
-   * @note This will call defineStencils but will not recompute the stencils from the BC objects.
+   * @details Recomputes the stencils and the relaxation terms. The iterators, the stencil storage and the stencils
+   * from the BC objects do not depend on the coefficients and are kept.
    * @param[in] a_Acoef         Operator A-coefficient
    * @param[in] a_Bcoef         Operator B-coefficient
    * @param[in] a_BcoefIrreg    Operator B-coefficient (on EB faces)
@@ -963,11 +964,14 @@ public:
   getChebyEigRatio() const noexcept;
 
   /**
-   * @brief Returns m_spectralRadius. Used by MFHelmholtzOp to replicate Chebyshev parameters.
+   * @brief Returns the spectral radius used by the Chebyshev smoother. Used by MFHelmholtzOp to replicate Chebyshev
+   * parameters.
+   * @details Computes it if the coefficients, alpha or beta changed since it was last computed. Computing it is an
+   * all-reduce, so all ranks must call this together.
    * @return Gershgorin bound on rho(D^{-1}A)
    */
   Real
-  getSpectralRadius() const noexcept;
+  getSpectralRadius();
 
   /**
    * @brief Returns m_rasInnerSweeps. Used by MFHelmholtzOp to replicate the Schwarz block solve.
@@ -1140,9 +1144,14 @@ protected:
 
   /**
    * @brief Spectral radius estimate for the Jacobi-preconditioned operator D^{-1}A.
-   * @details Computed via the Gershgorin bound after defineStencils(). Used as lambda_max in the Chebyshev smoother.
+   * @details Computed via the Gershgorin bound by getSpectralRadius(). Used as lambda_max in the Chebyshev smoother.
    */
   Real m_spectralRadius;
+
+  /**
+   * @brief True if the coefficients, alpha or beta changed since m_spectralRadius was computed.
+   */
+  bool m_spectralStale;
 
   /**
    * @brief Number of inner (frozen-ghost) red-black sweeps per outer restricted-additive-Schwarz iteration.
@@ -1481,7 +1490,16 @@ protected:
   makeAggStencil();
 
   /**
-   * @brief Define stencils
+   * @brief Define the iterators, the stencil storage and the domain boundary boxes.
+   * @details None of these depend on the coefficients, so this is done once, in the constructor.
+   */
+  void
+  defineIterators();
+
+  /**
+   * @brief Compute the stencils and the relaxation terms from the coefficients.
+   * @details Fills the stencil storage defined by defineIterators, and recomputes the diagonal weights, the relaxation
+   * coefficient and the aggregate stencil.
    */
   void
   defineStencils();

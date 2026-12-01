@@ -121,6 +121,11 @@ protected:
   Copier m_copier;
 
   /**
+   * @brief Buffer on the coarsened fine grids, for one variable at a time.
+   */
+  mutable LevelData<EBCellFAB> m_coFiData;
+
+  /**
    * @brief Iterator for iterating over cut-cells on the coarse level
    */
   mutable LayoutData<VoFIterator> m_vofitCoar;

@@ -10,6 +10,10 @@
  * @author Robert Marskar
  */
 
+// Std includes
+#include <algorithm>
+#include <iterator>
+
 // Chombo includes
 #include <EBCellFactory.H>
 #include <EBFluxFactory.H>
@@ -413,10 +417,22 @@ EBCoarAve::averageData(LevelData<EBCellFAB>&       a_coarData,
     const Interval srcInterv = Interval(0, 0);
     const Interval dstInterv = Interval(ivar, ivar);
 
-    Copier& cellCopier = m_cellCopiers[a_coarData.ghostVect()];
-    if (!cellCopier.isDefined()) {
-      cellCopier.define(m_eblgCoFi.getDBL(), m_eblgCoar.getDBL(), a_coarData.ghostVect());
+    // Find the copier for these ghost cells, or define one.
+    auto cellCopierIt = std::find_if(m_cellCopiers.begin(),
+                                     m_cellCopiers.end(),
+                                     [&](const std::pair<IntVect, Copier>& a_entry) {
+                                       return a_entry.first == a_coarData.ghostVect();
+                                     });
+
+    if (cellCopierIt == m_cellCopiers.end()) {
+      m_cellCopiers.emplace_back(a_coarData.ghostVect(), Copier());
+
+      cellCopierIt = std::prev(m_cellCopiers.end());
+
+      cellCopierIt->second.define(m_eblgCoFi.getDBL(), m_eblgCoar.getDBL(), a_coarData.ghostVect());
     }
+
+    Copier& cellCopier = cellCopierIt->second;
 
     coFiData.copyTo(srcInterv, a_coarData, dstInterv, cellCopier);
     CH_STOP(t2);
@@ -748,10 +764,22 @@ EBCoarAve::averageData(LevelData<EBFluxFAB>&       a_coarData,
     const Interval srcInterv = Interval(0, 0);
     const Interval dstInterv = Interval(ivar, ivar);
 
-    Copier& faceCopier = m_faceCopiers[a_coarData.ghostVect()];
-    if (!faceCopier.isDefined()) {
-      faceCopier.define(m_eblgCoFi.getDBL(), m_eblgCoar.getDBL(), a_coarData.ghostVect());
+    // Find the copier for these ghost cells, or define one.
+    auto faceCopierIt = std::find_if(m_faceCopiers.begin(),
+                                     m_faceCopiers.end(),
+                                     [&](const std::pair<IntVect, Copier>& a_entry) {
+                                       return a_entry.first == a_coarData.ghostVect();
+                                     });
+
+    if (faceCopierIt == m_faceCopiers.end()) {
+      m_faceCopiers.emplace_back(a_coarData.ghostVect(), Copier());
+
+      faceCopierIt = std::prev(m_faceCopiers.end());
+
+      faceCopierIt->second.define(m_eblgCoFi.getDBL(), m_eblgCoar.getDBL(), a_coarData.ghostVect());
     }
+
+    Copier& faceCopier = faceCopierIt->second;
 
     coFiData.copyTo(srcInterv, a_coarData, dstInterv, faceCopier);
   }
@@ -1093,10 +1121,22 @@ EBCoarAve::averageData(LevelData<BaseIVFAB<Real>>&       a_coarData,
     }
     CH_STOP(t1);
 
-    Copier& ebCopier = m_ebCopiers[a_coarData.ghostVect()];
-    if (!ebCopier.isDefined()) {
-      ebCopier.define(m_eblgCoFi.getDBL(), m_eblgCoar.getDBL(), a_coarData.ghostVect());
+    // Find the copier for these ghost cells, or define one.
+    auto ebCopierIt = std::find_if(m_ebCopiers.begin(),
+                                   m_ebCopiers.end(),
+                                   [&](const std::pair<IntVect, Copier>& a_entry) {
+                                     return a_entry.first == a_coarData.ghostVect();
+                                   });
+
+    if (ebCopierIt == m_ebCopiers.end()) {
+      m_ebCopiers.emplace_back(a_coarData.ghostVect(), Copier());
+
+      ebCopierIt = std::prev(m_ebCopiers.end());
+
+      ebCopierIt->second.define(m_eblgCoFi.getDBL(), m_eblgCoar.getDBL(), a_coarData.ghostVect());
     }
+
+    Copier& ebCopier = ebCopierIt->second;
 
     coFiData.copyTo(Interval(0, 0), a_coarData, Interval(ivar, ivar), ebCopier);
   }

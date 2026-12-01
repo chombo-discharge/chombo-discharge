@@ -1047,6 +1047,8 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
 
     VoFIterator& vofit = (*m_amr->getVofIterator(m_realm, m_phase)[a_lvl])[din];
 
+    const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[a_lvl])[din];
+
     auto kernel = [&](const VolIndex& vof) -> void {
       const Real ebArea = ebisbox.bndryArea(vof);
 
@@ -1060,11 +1062,11 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
         for (SideIterator sit; sit.ok(); ++sit) {
           const Side::LoHiSide side = sit();
 
-          const int               isign = sign(side);
-          const Vector<FaceIndex> faces = ebisbox.getFaces(vof, dir, side);
+          const int          isign = sign(side);
+          const FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((side == Side::Lo) ? 0 : 1));
 
           for (int iface = 0; iface < faces.size(); iface++) {
-            const FaceIndex& face     = faces[iface];
+            const FaceIndex& face     = faces.face(iface);
             const Real       faceArea = ebisbox.areaFrac(face);
 
             divG(vof, m_comp) += isign * faceArea * flux(face, m_comp);
@@ -1446,6 +1448,7 @@ CdrSolver::registerOperators()
   m_amr->registerOperator(s_eb_mass_redist, m_realm, m_phase);
   m_amr->registerOperator(s_eb_irreg_interp, m_realm, m_phase);
   m_amr->registerOperator(s_noncons_div, m_realm, m_phase);
+  m_amr->registerOperator(s_cut_cell_faces, m_realm, m_phase);
 
   if (m_whichRedistribution == Redistribution::State) {
     m_amr->registerOperator(s_eb_state_redist, m_realm, m_phase);
@@ -2035,12 +2038,14 @@ CdrSolver::computeDiffusionDt()
         const EBFluxFAB& diffCoFace = (*m_faceCenteredDiffusionCoefficient[lvl])[din];
         VoFIterator&     vofit      = (*m_amr->getVofIterator(m_realm, m_phase)[lvl])[din];
 
+        const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[lvl])[din];
+
         // Regular-cell mask (1 in regular cells, 0 elsewhere) used in place of a per-cell out-of-line
         // EBISBox::isRegular query. NOTE: unlike the advection/source dt routines we cannot fold the
         // singly-cut cells into the regular box loop here, because this kernel reads the neighbouring
         // FACE diffusion coefficients (iv and iv+BASISV(dir)); for a cut cell some of those faces are
-        // covered and must be skipped via getFaces() in the irregular kernel. So the regular loop stays
-        // strictly regular and the irregular kernel keeps iterating ALL cut-cells.
+        // covered and must be skipped by visiting only the faces of the cut cell in the irregular kernel. So the
+        // regular loop stays strictly regular and the irregular kernel keeps iterating ALL cut-cells.
         const BaseFab<Real>& regularMask = (*m_amr->getRegularCells(m_realm, m_phase)[lvl])[din].getSingleValuedFAB();
 
         // Regular kernel. Strictly speaking, we should have a kernel which increments with the diffusion coefficients
@@ -2072,10 +2077,10 @@ CdrSolver::computeDiffusionDt()
             const EBFaceFAB& Dface = diffCoFace[dir];
 
             for (SideIterator sit; sit.ok(); ++sit) {
-              const std::vector<FaceIndex> faces = ebisbox.getFaces(vof, dir, sit()).stdVector();
+              const FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((sit() == Side::Lo) ? 0 : 1));
 
-              for (const auto& face : faces) {
-                D = std::max(D, Dface(face, m_comp));
+              for (int iface = 0; iface < faces.size(); iface++) {
+                D = std::max(D, Dface(faces.face(iface), m_comp));
               }
             }
           }
@@ -2147,10 +2152,12 @@ CdrSolver::computeAdvectionDiffusionDt()
 
         VoFIterator& vofit = (*m_amr->getVofIterator(m_realm, m_phase)[lvl])[din];
 
+        const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[lvl])[din];
+
         // Single-valued data + regular-cell mask (replaces the per-cell out-of-line EBISBox::isRegular query).
         // As in computeDiffusionDt the regular loop stays strictly regular and the irregular kernel keeps ALL
         // cut-cells: the diffusion part reads neighbouring FACE coefficients, some of which are covered for a
-        // cut cell and must be skipped via getFaces().
+        // cut cell and must be skipped by visiting only the faces of the cut cell.
         const BaseFab<Real>& veloReg     = velo.getSingleValuedFAB();
         const BaseFab<Real>& regularMask = (*m_amr->getRegularCells(m_realm, m_phase)[lvl])[din].getSingleValuedFAB();
 
@@ -2192,10 +2199,10 @@ CdrSolver::computeAdvectionDiffusionDt()
             const EBFaceFAB& Dface = diffCoFace[dir];
 
             for (SideIterator sit; sit.ok(); ++sit) {
-              const std::vector<FaceIndex> faces = ebisbox.getFaces(vof, dir, sit()).stdVector();
+              const FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((sit() == Side::Lo) ? 0 : 1));
 
-              for (const auto& face : faces) {
-                D = std::max(D, Dface(face, m_comp));
+              for (int iface = 0; iface < faces.size(); iface++) {
+                D = std::max(D, Dface(faces.face(iface), m_comp));
               }
             }
           }
@@ -2332,6 +2339,8 @@ CdrSolver::weightedUpwind(EBAMRCellData& a_weightedUpwindPhi, const int a_pow)
         const EBISBox& ebisBox = ebisl[din];
         VoFIterator&   vofit   = (*m_amr->getVofIterator(m_realm, m_phase)[lvl])[din];
 
+        const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[lvl])[din];
+
         EBCellFAB&       sumPhi    = (*a_weightedUpwindPhi[lvl])[din];
         EBCellFAB&       sumWeight = (*(*scratch)[lvl])[din];
         const EBFluxFAB& facePhi   = (*(*faceStates)[lvl])[din];
@@ -2379,13 +2388,13 @@ CdrSolver::weightedUpwind(EBAMRCellData& a_weightedUpwindPhi, const int a_pow)
           sumWeight(vof, m_comp) = 0.0;
 
           for (int dir = 0; dir < SpaceDim; dir++) {
-            const Vector<FaceIndex> facesLo = ebisBox.getFaces(vof, dir, Side::Lo);
-            const Vector<FaceIndex> facesHi = ebisBox.getFaces(vof, dir, Side::Hi);
+            const FaceStencil& facesLo = cutCellFaces(vof, 2 * dir);
+            const FaceStencil& facesHi = cutCellFaces(vof, 2 * dir + 1);
 
             // Add contribution from cut-cell faces in the low side. Observe that if the upwind value of phi is outside
             // the domain then the "upwinded" value is just the cell-centered value.
             for (int iface = 0; iface < facesLo.size(); iface++) {
-              const FaceIndex& faceLo   = facesLo[iface];
+              const FaceIndex& faceLo   = facesLo.face(iface);
               const VolIndex&  vofLo    = faceLo.getVoF(Side::Lo);
               const Real       areaFrac = ebisBox.areaFrac(faceLo);
 
@@ -2410,7 +2419,7 @@ CdrSolver::weightedUpwind(EBAMRCellData& a_weightedUpwindPhi, const int a_pow)
 
             // Add contribution from cut-cell faces on the high side.
             for (int iface = 0; iface < facesHi.size(); iface++) {
-              const FaceIndex& faceHi   = facesHi[iface];
+              const FaceIndex& faceHi   = facesHi.face(iface);
               const VolIndex&  vofHi    = faceHi.getVoF(Side::Hi);
               const Real       areaFrac = ebisBox.areaFrac(faceHi);
 

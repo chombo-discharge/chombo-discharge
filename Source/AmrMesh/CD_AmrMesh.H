@@ -2161,6 +2161,18 @@ public:
   getVofIterator(const std::string& a_realm, const phase::which_phase a_phase) const;
 
   /**
+   * @brief Get the faces of the cut cells in each grid patch and its first layer of ghost cells, for a Realm and phase.
+   * @details Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir, as
+   * EBISBox::getFaces returns them, domain boundary faces included. The operator s_cut_cell_faces must be registered
+   * for the realm and phase.
+   * @param[in] a_realm Realm name
+   * @param[in] a_phase Phase (gas or solid)
+   * @return Per-level LayoutData of the faces of the cut cells
+   */
+  const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+  getCutCellFaces(const std::string& a_realm, const phase::which_phase a_phase) const;
+
+  /**
    * @brief Get vof iterators restricted to multiply-cut cells for a Realm and phase.
    * @details Multiply-cut cells are those with more than one VoF per cell. This iterator is used
    *          as a second pass after BoxLoops::loop over getSingleValuedFAB, which already covers

@@ -389,6 +389,16 @@ public:
   getVofIterator(const phase::which_phase a_phase) const;
 
   /**
+   * @brief Get the faces of the cut cells in each grid patch and its first layer of ghost cells, for a phase.
+   * @details Components 2*dir and 2*dir + 1 hold the faces on the low and high side in direction dir. The operator
+   * s_cut_cell_faces must be registered for the phase.
+   * @param[in] a_phase Phase (gas or solid)
+   * @return Per-level LayoutData of the faces of the cut cells
+   */
+  const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+  getCutCellFaces(const phase::which_phase a_phase) const;
+
+  /**
    * @brief Get VoFIterators restricted to multiply-cut cells for a particular phase
    * @param[in] a_phase Phase
    * @return Multi-cut vof iterator
