@@ -14,8 +14,10 @@
 #if defined(CH_MPI) || defined(CH_USE_PETSC)
 #include <mpi.h>
 #endif
+#include <filesystem>
 #include <iostream>
 #include <memory>
+#include <system_error>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -29,10 +31,12 @@
 // Our includes
 #include <CD_Initialize.H>
 #include <CD_DischargeIO.H>
+#include <CD_RunLog.H>
 #include <CD_NamespaceHeader.H>
 
 std::string dischargeInputFile;
 ParmParse*  dischargeParser;
+int         dischargeRunSegment = -1;
 
 #if defined(CH_USE_PETSC)
 PetscErrorCode
@@ -65,6 +69,37 @@ initialize(int argc, char* argv[])
   }
   else {
     dischargeInputFile = "<No file provided>";
+  }
+
+  // The run segment of this launch, and the pout files of the segment in a directory of their own in the output
+  // directory. This is done before the first output to pout, so that no pout file is opened elsewhere.
+  const bool hasOutputDirectory = (argc >= 2) && ParmParse("Driver").contains("output_directory");
+
+  if (hasOutputDirectory) {
+    std::string outputDirectory;
+
+    ParmParse("Driver").get("output_directory", outputDirectory);
+
+    dischargeRunSegment = RunLog::findNewSegment(outputDirectory);
+
+#ifdef CH_MPI
+    const std::filesystem::path poutDirectory = std::filesystem::path(outputDirectory) / "pout" /
+                                                ("segment_" + std::to_string(dischargeRunSegment));
+
+    if (procID() == 0) {
+      std::error_code error;
+
+      std::filesystem::create_directories(poutDirectory, error);
+
+      if (error) {
+        std::cerr << "initialize - could not create '" << poutDirectory.string() << "'" << endl;
+      }
+    }
+
+    MPI_Barrier(Chombo_MPI::comm);
+
+    setPoutBaseName((poutDirectory / "pout").string());
+#endif
   }
 
 #ifdef _OPENMP

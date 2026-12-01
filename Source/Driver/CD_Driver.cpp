@@ -14,7 +14,11 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <regex>
 #include <sstream>
+#include <system_error>
+#include <utility>
+#include <vector>
 
 // Chombo includes
 #include <BRMeshRefine.H>
@@ -61,6 +65,11 @@ constexpr const char* graphFileKey = "polyhedral_graph_file";
  * @brief HDF5 checkpoint header key holding the identifier of the polyhedral graph file.
  */
 constexpr const char* graphIdKey = "polyhedral_graph_id";
+
+/**
+ * @brief HDF5 checkpoint header key holding the run segment that wrote the file.
+ */
+constexpr const char* runSegmentKey = "run_segment";
 
 /**
  * @brief HDF5 checkpoint header key that is present if the solver data is written in the batched format.
@@ -751,6 +760,10 @@ Driver::regrid(const int a_lmin, const int a_lmax, const bool a_useInitialData)
 
   m_needsNewGeometricTags = false;
 
+  if (!m_runLog.isNull()) {
+    m_runLog->regrid(m_timeStep, m_time, newFinestLevel);
+  }
+
   if (m_profile) {
     timer.eventReport(pout(), true);
   }
@@ -907,6 +920,10 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
         }
         this->writeCrashFile();
 
+        if (!m_runLog.isNull()) {
+          m_runLog->segmentEnd("aborted", m_timeStep, m_time, "the time step became too small");
+        }
+
         MayDay::Error("Driver::run(Real, Real, int) - the time step became too small.");
       }
 
@@ -1029,6 +1046,20 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     }
   }
 
+  // Why the segment ended: the stop time, the maximum number of steps, or the time stepper.
+  std::string reason = "stop_time";
+
+  if (!m_timeStepper->keepGoing()) {
+    reason = "time_stepper";
+  }
+  else if (m_timeStep >= a_maxSteps) {
+    reason = "max_steps";
+  }
+
+  if (!m_runLog.isNull()) {
+    m_runLog->segmentEnd(reason, m_timeStep, m_time, "");
+  }
+
   if (m_verbosity > 0) {
     pout() << "==================================" << endl;
     pout() << "Driver::run -- ending run  " << endl;
@@ -1063,6 +1094,11 @@ Driver::setupAndRun()
   // Run the simulation.
   if (!m_geometryOnly) {
     this->run(m_startTime, m_stopTime, m_maxSteps);
+  }
+  else {
+    if (!m_runLog.isNull()) {
+      m_runLog->segmentEnd("geometry_only", m_timeStep, m_time, "");
+    }
   }
 }
 
@@ -1162,6 +1198,14 @@ Driver::parseOptions()
 
   m_useOldCheckpoint = false;
   ppIO.query("use_old_checkpoint", m_useOldCheckpoint);
+
+  // What a new run segment does with the outputs of earlier segments that it supersedes.
+  m_superseded = "move";
+  pp.query("superseded", m_superseded);
+
+  if (!(m_superseded == "move" || m_superseded == "keep" || m_superseded == "delete")) {
+    MayDay::Error("Driver::parseOptions - Driver.superseded must be 'move', 'keep' or 'delete'");
+  }
 
   m_restart = (m_restartStep > 0) ? true : false;
 
@@ -1406,6 +1450,179 @@ Driver::createOutputDirectories()
 }
 
 void
+Driver::startRunSegment(const bool a_restart, const std::string& a_restartFile)
+{
+  CH_TIME("Driver::startRunSegment");
+  if (m_verbosity > 5) {
+    pout() << "Driver::startRunSegment" << endl;
+  }
+
+  // The segment number was found by initialize() when it set up the pout files, unless it could not read the output
+  // directory there.
+  const int segment = (dischargeRunSegment >= 0) ? dischargeRunSegment : RunLog::findNewSegment(m_outputDirectory);
+
+  m_runLog = RefCountedPtr<RunLog>(new RunLog(m_outputDirectory, segment));
+
+  // The step, time and run segment of the checkpoint file a restart starts from. A checkpoint file written without a
+  // run segment has an unknown parent.
+  int  startStep     = -1;
+  int  parentSegment = -1;
+  Real startTime     = 0.0;
+
+#ifdef CH_USE_HDF5
+  if (a_restart) {
+    startStep = m_restartStep;
+
+    std::error_code error;
+
+    if (std::filesystem::exists(a_restartFile, error)) {
+      HDF5Handle     handle(a_restartFile, HDF5Handle::OPEN_RDONLY);
+      HDF5HeaderData header;
+
+      header.readFromFile(handle);
+      handle.close();
+
+      startStep = header.m_int["step"];
+      startTime = header.m_real["time"];
+
+      if (header.m_int.find(runSegmentKey) != header.m_int.end()) {
+        parentSegment = header.m_int[runSegmentKey];
+      }
+    }
+  }
+#endif
+
+  m_runLog->segmentStart(m_inputFile,
+                         a_restart,
+                         parentSegment,
+                         std::filesystem::path(a_restartFile).lexically_normal().string(),
+                         startStep,
+                         startTime);
+
+  // Outputs of earlier segments with a time step beyond the one this segment starts from would otherwise be overwritten
+  // one at a time, or left mixed with the outputs of this segment. A fresh start supersedes all of them. Generating
+  // only the geometry writes no such outputs, and supersedes nothing.
+  if (!m_geometryOnly) {
+    const std::filesystem::path supersededDirectory = (std::filesystem::path(m_outputDirectory) / "superseded" /
+                                                       ("segment_" + std::to_string(segment)))
+                                                        .lexically_normal();
+
+    std::vector<std::string> files;
+
+    if (procID() == 0) {
+      const std::vector<std::pair<std::string, std::string>> superseded = this->findSupersededOutputs(startStep);
+
+      for (const auto& file : superseded) {
+        std::error_code error;
+
+        if (m_superseded == "move") {
+          const std::filesystem::path destination = supersededDirectory / file.second;
+
+          std::filesystem::create_directories(destination.parent_path(), error);
+          std::filesystem::rename(file.first, destination, error);
+
+          // A rename across file systems fails, in which case the file is copied and then removed.
+          if (error) {
+            error.clear();
+
+            std::filesystem::copy_file(file.first,
+                                       destination,
+                                       std::filesystem::copy_options::overwrite_existing,
+                                       error);
+
+            if (!error) {
+              std::filesystem::remove(file.first, error);
+            }
+          }
+        }
+        else if (m_superseded == "delete") {
+          std::filesystem::remove(file.first, error);
+        }
+
+        if (error) {
+          MayDay::Warning(("Driver::startRunSegment - could not " + m_superseded + " '" + file.first + "'").c_str());
+        }
+
+        files.emplace_back(std::filesystem::path(file.first).lexically_normal().string());
+      }
+
+      if (!files.empty()) {
+        m_runLog->superseded(m_superseded, supersededDirectory.string(), files);
+      }
+    }
+
+#ifdef CH_MPI
+    MPI_Barrier(Chombo_MPI::comm);
+#endif
+  }
+}
+
+std::vector<std::pair<std::string, std::string>>
+Driver::findSupersededOutputs(const int a_step) const
+{
+  CH_TIME("Driver::findSupersededOutputs");
+  if (m_verbosity > 5) {
+    pout() << "Driver::findSupersededOutputs" << endl;
+  }
+
+  std::vector<std::pair<std::string, std::string>> superseded;
+
+  // A file name holds its time step as seven digits after a tag, followed by the dimension.
+  const std::regex stepPattern(R"(\.(step|check|preRegrid|postRegrid|restart|crash)([0-9]{7})\.[0-9]d\.)");
+
+  // The step of a file, or a negative number if its name holds none.
+  auto stepOf = [&](const std::string& a_name) -> int {
+    std::smatch match;
+
+    int step = -1;
+
+    if (std::regex_search(a_name, match, stepPattern)) {
+      step = std::stoi(match[2].str());
+    }
+
+    return step;
+  };
+
+  // The outputs Driver writes, in the output directory.
+  const std::vector<std::string> directories = {"plt", "chk", "regrid", "restart", "crash", "mpi/memory", "mpi/loads"};
+
+  const std::string prefix = m_outputFileNames + ".";
+
+  for (const auto& directory : directories) {
+    const std::filesystem::path path = std::filesystem::path(m_outputDirectory) / directory;
+
+    std::error_code error;
+
+    if (std::filesystem::is_directory(path, error)) {
+      for (const auto& entry : std::filesystem::directory_iterator(path, error)) {
+        const std::string name = entry.path().filename().string();
+
+        if (entry.is_regular_file(error) && name.compare(0, prefix.size(), prefix) == 0 && stepOf(name) > a_step) {
+          superseded.emplace_back(entry.path().string(), (std::filesystem::path(directory) / name).string());
+        }
+      }
+    }
+  }
+
+  // The particle plot files, which the time steppers write to particles/<species>/ in the working directory.
+  const std::filesystem::path particles("particles");
+
+  std::error_code error;
+
+  if (std::filesystem::is_directory(particles, error)) {
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(particles, error)) {
+      const std::string name = entry.path().filename().string();
+
+      if (entry.is_regular_file(error) && stepOf(name) > a_step) {
+        superseded.emplace_back(entry.path().string(), entry.path().string());
+      }
+    }
+  }
+
+  return superseded;
+}
+
+void
 Driver::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh)
 {
   CH_TIME("Driver::setAmr(RefCountedPtr<AmrMesh>)");
@@ -1435,6 +1652,8 @@ Driver::setup(const std::string& a_inputFile,
   m_inputFile = a_inputFile;
 
   this->createOutputDirectories();
+
+  this->startRunSegment(a_restart, a_restartFile);
 
   // The levels finer than max_eb_depth have their cut cells cut from the polyhedra of the resolved levels. The
   // geometry generator refines every cell that would fall into more than one piece when cut to max_eb_depth, but
@@ -2440,6 +2659,10 @@ Driver::writePlotFile()
 
   // Write.
   this->writePlotFile(fname);
+
+  if (!m_runLog.isNull()) {
+    m_runLog->outputFile("plot", "plt/" + m_outputFileNames + suffix, m_timeStep, m_time);
+  }
 }
 
 void
@@ -2858,8 +3081,12 @@ Driver::writeCheckpointFile()
   header.m_int["step"]          = m_timeStep;
   header.m_int["finestLevel"]   = finestLevel;
 
-  // Provenance -- the git description of the executable that wrote this file.
+  // Provenance -- the git description of the executable that wrote this file, and the run segment.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
+
+  if (!m_runLog.isNull()) {
+    header.m_int[runSegmentKey] = m_runLog->getSegment();
+  }
 
   // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
   if (!m_useOldCheckpoint) {
@@ -2960,6 +3187,10 @@ Driver::writeCheckpointFile()
   }
 
   handleOut.close();
+
+  if (!m_runLog.isNull()) {
+    m_runLog->outputFile("checkpoint", "chk/" + m_outputFileNames + suffix, m_timeStep, m_time);
+  }
 
   if (m_profile) {
     timer.stopEvent("Close file");
