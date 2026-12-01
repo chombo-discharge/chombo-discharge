@@ -2105,6 +2105,12 @@ Realm::getVofIterator(const phase::which_phase a_phase) const
   return m_realms[a_phase]->getVofIterator();
 }
 
+const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+Realm::getCutCellFaces(const phase::which_phase a_phase) const
+{
+  return m_realms[a_phase]->getCutCellFaces();
+}
+
 Vector<RefCountedPtr<LayoutData<VoFIterator>>>&
 Realm::getMultiCutVofIterator(const phase::which_phase a_phase) const
 {

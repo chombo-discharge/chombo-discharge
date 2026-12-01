@@ -13,6 +13,10 @@
 #ifndef CD_EBCOARSETOFINEINTERP_H
 #define CD_EBCOARSETOFINEINTERP_H
 
+// Std includes
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <EBLevelGrid.H>
 #include <LevelData.H>
@@ -164,9 +168,11 @@ protected:
   mutable Copier m_ebCopier;
 
   /**
-   * @brief Map of Copiers that we need for going from valid+ghost -> valid+ghost.
+   * @brief Copiers from the coarse data to the coarsened fine data, one per ghost vector of the coarse data.
+   * @details Looked up by exact ghost vector. IntVect::operator< is not a strict weak ordering, so it cannot key an
+   * ordered container.
    */
-  mutable std::map<IntVect, Copier> m_cellCopiers;
+  mutable std::vector<std::pair<IntVect, Copier>> m_cellCopiers;
 
   /**
    * @brief Fine grid.

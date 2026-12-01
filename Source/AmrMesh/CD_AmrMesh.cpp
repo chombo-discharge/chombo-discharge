@@ -1994,25 +1994,7 @@ AmrMesh::interpGhost(MFAMRCellData& a_data, const std::string& a_realm) const
     MayDay::Abort(str.c_str());
   }
 
-  const RefCountedPtr<EBIndexSpace>& ebisGas = m_realms[a_realm]->getEBIndexSpace(phase::gas);
-  const RefCountedPtr<EBIndexSpace>& ebisSol = m_realms[a_realm]->getEBIndexSpace(phase::solid);
-
-  // Alias into single-phase views and interpolate those. A phase without an EB index space is skipped, so
-  // unlike a plain alias() over both phases we never ask an MFCellFAB for a phase it does not carry.
-  if (!ebisGas.isNull()) {
-    EBAMRCellData aliasGas;
-
-    this->allocatePointer(aliasGas, a_realm);
-    this->alias(aliasGas, phase::gas, a_data);
-    this->interpGhost(aliasGas, a_realm, phase::gas);
-  }
-  if (!ebisSol.isNull()) {
-    EBAMRCellData aliasSol;
-
-    this->allocatePointer(aliasSol, a_realm);
-    this->alias(aliasSol, phase::solid, a_data);
-    this->interpGhost(aliasSol, a_realm, phase::solid);
-  }
+  this->interpGhostPwl(a_data, a_realm);
 }
 
 void
@@ -2031,22 +2013,33 @@ AmrMesh::interpGhostPwl(MFAMRCellData& a_data, const std::string& a_realm) const
   const RefCountedPtr<EBIndexSpace>& ebisGas = m_realms[a_realm]->getEBIndexSpace(phase::gas);
   const RefCountedPtr<EBIndexSpace>& ebisSol = m_realms[a_realm]->getEBIndexSpace(phase::solid);
 
-  // Alias into single-phase views and interpolate those. A phase without an EB index space is skipped, so
-  // unlike a plain alias() over both phases we never ask an MFCellFAB for a phase it does not carry.
-  if (!ebisGas.isNull()) {
-    EBAMRCellData aliasGas;
+  // Interpolate single-phase views of the data. A phase without an EB index space is skipped, so unlike a plain
+  // alias() over both phases we never ask an MFCellFAB for a phase it does not carry. The views are not exchanged:
+  // the multifluid data is exchanged once afterwards, through its own Copier, which fills the ghost cells of both
+  // phases.
+  for (const phase::which_phase curPhase : {phase::gas, phase::solid}) {
+    const RefCountedPtr<EBIndexSpace>& ebis = (curPhase == phase::gas) ? ebisGas : ebisSol;
 
-    this->allocatePointer(aliasGas, a_realm);
-    this->alias(aliasGas, phase::gas, a_data);
-    this->interpGhostPwl(aliasGas, a_realm, phase::gas);
-  }
-  if (!ebisSol.isNull()) {
-    EBAMRCellData aliasSol;
+    if (ebis.isNull()) {
+      continue;
+    }
 
-    this->allocatePointer(aliasSol, a_realm);
-    this->alias(aliasSol, phase::solid, a_data);
-    this->interpGhostPwl(aliasSol, a_realm, phase::solid);
+    EBAMRCellData aliasData;
+
+    this->allocatePointer(aliasData, a_realm);
+    this->alias(aliasData, curPhase, a_data);
+
+    for (int lvl = m_finestLevel; lvl > 0; lvl--) {
+      const int      nComps = aliasData[lvl]->nComp();
+      const Interval interv(0, nComps - 1);
+
+      EBGhostCellInterpolator& interpolator = *m_realms[a_realm]->getGhostCellInterpolator(curPhase)[lvl];
+
+      interpolator.interpolate(*aliasData[lvl], *aliasData[lvl - 1], interv, EBGhostCellInterpolator::Type::MinMod);
+    }
   }
+
+  a_data.exchange();
 }
 
 void
@@ -2092,22 +2085,32 @@ AmrMesh::interpGhostMG(MFAMRCellData& a_data, const std::string& a_realm) const
   const RefCountedPtr<EBIndexSpace>& ebisGas = m_realms[a_realm]->getEBIndexSpace(phase::gas);
   const RefCountedPtr<EBIndexSpace>& ebisSol = m_realms[a_realm]->getEBIndexSpace(phase::solid);
 
-  // Alias into single-phase views and interpolate those. A phase without an EB index space is skipped, so
-  // unlike a plain alias() over both phases we never ask an MFCellFAB for a phase it does not carry.
-  if (!ebisGas.isNull()) {
-    EBAMRCellData aliasGas;
+  // Interpolate single-phase views of the data. A phase without an EB index space is skipped, so unlike a plain
+  // alias() over both phases we never ask an MFCellFAB for a phase it does not carry. The views are not exchanged:
+  // the multifluid data is exchanged once afterwards, through its own Copier, which fills the ghost cells of both
+  // phases.
+  for (const phase::which_phase curPhase : {phase::gas, phase::solid}) {
+    const RefCountedPtr<EBIndexSpace>& ebis = (curPhase == phase::gas) ? ebisGas : ebisSol;
 
-    this->allocatePointer(aliasGas, a_realm);
-    this->alias(aliasGas, phase::gas, a_data);
-    this->interpGhostMG(aliasGas, a_realm, phase::gas);
-  }
-  if (!ebisSol.isNull()) {
-    EBAMRCellData aliasSol;
+    if (ebis.isNull()) {
+      continue;
+    }
 
-    this->allocatePointer(aliasSol, a_realm);
-    this->alias(aliasSol, phase::solid, a_data);
-    this->interpGhostMG(aliasSol, a_realm, phase::solid);
+    EBAMRCellData aliasData;
+
+    this->allocatePointer(aliasData, a_realm);
+    this->alias(aliasData, curPhase, a_data);
+
+    for (int lvl = 1; lvl <= m_finestLevel; lvl++) {
+      const int nComps = aliasData[lvl]->nComp();
+
+      RefCountedPtr<EBMultigridInterpolator>& interpolator = m_realms[a_realm]->getMultigridInterpolator(curPhase)[lvl];
+
+      interpolator->coarseFineInterp(*aliasData[lvl], *aliasData[lvl - 1], Interval(0, nComps - 1));
+    }
   }
+
+  a_data.exchange();
 }
 
 void
@@ -3424,6 +3427,20 @@ AmrMesh::getVofIterator(const std::string& a_realm, const phase::which_phase a_p
   }
 
   return m_realms[a_realm]->getVofIterator(a_phase);
+}
+
+const Vector<RefCountedPtr<LayoutData<BaseIVFAB<FaceStencil>>>>&
+AmrMesh::getCutCellFaces(const std::string& a_realm, const phase::which_phase a_phase) const
+{
+  CH_TIME("AmrMesh::getCutCellFaces(string, phase::which_phase)");
+
+  if (!this->queryRealm(a_realm)) {
+    const std::string str = "AmrMesh::getCutCellFaces(string, phase::which_phase) - could not find realm '" + a_realm +
+                            "'";
+    MayDay::Abort(str.c_str());
+  }
+
+  return m_realms[a_realm]->getCutCellFaces(a_phase);
 }
 
 Vector<RefCountedPtr<LayoutData<VoFIterator>>>&

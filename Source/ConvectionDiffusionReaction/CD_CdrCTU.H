@@ -118,14 +118,6 @@ protected:
   Vector<RefCountedPtr<LayoutData<VoFIterator>>> m_grownVofIter;
 
   /**
-   * @brief Neighbors of the cut cells in m_grownVofIter, for the irregular kernel in computeNormalSlopes.
-   * @details Components 2*dir and 2*dir + 1 hold one entry for each face of the cut cell on the low and high side in
-   * direction dir, namely the VoF across that face. They are empty on the domain boundary side, so the number of
-   * entries is the number of interior faces on that side.
-   */
-  Vector<RefCountedPtr<LayoutData<BaseIVFAB<VoFStencil>>>> m_grownNeighbors;
-
-  /**
    * @brief Faces of the cut cells of each grid box, one Vector per direction, for the irregular kernel in upwind.
    * @details These are the faces returned by EBGraph::getIrregFaces for the valid box and the direction.
    */
@@ -216,7 +208,7 @@ protected:
                 const Real       a_dt) noexcept;
 
   /**
-   * @brief Build m_grownVofIter, m_grownNeighbors and m_irregFaces for all AMR levels.
+   * @brief Build m_grownVofIter and m_irregFaces for all AMR levels.
    */
   void
   defineIterators();

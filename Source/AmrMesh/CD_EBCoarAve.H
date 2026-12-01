@@ -13,6 +13,10 @@
 #ifndef CD_EBCOARAVE_H
 #define CD_EBCOARAVE_H
 
+// Std includes
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <AggStencil.H>
 #include <EBLevelGrid.H>
@@ -162,19 +166,25 @@ protected:
   EBLevelGrid m_eblgCoFi;
 
   /**
-   * @brief Pre-built copier for copying from m_eblgCoFi to m_eblgCoar
+   * @brief Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data.
+   * @details Looked up by exact ghost vector. IntVect::operator< is not a strict weak ordering, so it cannot key an
+   * ordered container.
    */
-  mutable std::map<IntVect, Copier> m_cellCopiers;
+  mutable std::vector<std::pair<IntVect, Copier>> m_cellCopiers;
 
   /**
-   * @brief Pre-built copier for copying from m_eblgCoFi to m_eblgCoar
+   * @brief Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data.
+   * @details Looked up by exact ghost vector. IntVect::operator< is not a strict weak ordering, so it cannot key an
+   * ordered container.
    */
-  mutable std::map<IntVect, Copier> m_faceCopiers;
+  mutable std::vector<std::pair<IntVect, Copier>> m_faceCopiers;
 
   /**
-   * @brief Pre-built copier for copying from m_eblgCoFi to m_eblgCoar
+   * @brief Copiers from m_eblgCoFi to m_eblgCoar, one per ghost vector of the coarse data.
+   * @details Looked up by exact ghost vector. IntVect::operator< is not a strict weak ordering, so it cannot key an
+   * ordered container.
    */
-  mutable std::map<IntVect, Copier> m_ebCopiers;
+  mutable std::vector<std::pair<IntVect, Copier>> m_ebCopiers;
 
   /**
    * @brief Cell-centered buffer on the coarsened fine layout, one component and no ghost cells.

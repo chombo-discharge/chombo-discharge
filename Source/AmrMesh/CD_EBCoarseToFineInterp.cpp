@@ -11,6 +11,8 @@
  */
 
 // Std includes
+#include <algorithm>
+#include <iterator>
 #include <limits>
 
 // Chombo includes
@@ -188,10 +190,21 @@ EBCoarseToFineInterp::interpolate(LevelData<EBCellFAB>&             a_fineData,
   LevelData<EBCellFAB> m_coFiData(m_eblgCoFi.getDBL(), 1, IntVect::Unit, EBCellFactory(m_eblgCoFi.getEBISL()));
 
   // Define the copier that we need if we don't already have it.
-  Copier& cellCopier = m_cellCopiers[a_coarData.ghostVect()];
-  if (!(cellCopier.isDefined())) {
-    cellCopier.define(a_coarData.disjointBoxLayout(), m_eblgCoFi.getDBL(), m_coFiData.ghostVect());
+  auto cellCopierIt = std::find_if(m_cellCopiers.begin(),
+                                   m_cellCopiers.end(),
+                                   [&](const std::pair<IntVect, Copier>& a_entry) {
+                                     return a_entry.first == a_coarData.ghostVect();
+                                   });
+
+  if (cellCopierIt == m_cellCopiers.end()) {
+    m_cellCopiers.emplace_back(a_coarData.ghostVect(), Copier());
+
+    cellCopierIt = std::prev(m_cellCopiers.end());
+
+    cellCopierIt->second.define(a_coarData.disjointBoxLayout(), m_eblgCoFi.getDBL(), m_coFiData.ghostVect());
   }
+
+  Copier& cellCopier = cellCopierIt->second;
 
   for (int ivar = a_variables.begin(); ivar <= a_variables.end(); ivar++) {
     const Interval srcInterv = Interval(ivar, ivar);

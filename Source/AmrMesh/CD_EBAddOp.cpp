@@ -32,10 +32,9 @@ EBAddOp::linearIn(EBCellFAB& a_data, void* a_buffer, const Box& a_region, const 
 {
   CH_TIME("EBAddOp::linearIn");
 
-  // Linearize the input buffer onto an EBCellFAB.
-  EBCellFAB incr;
-  incr.clone(a_data);
-  incr.setVal(0.);
+  // Linearize the input buffer onto an EBCellFAB that covers only the region it was sent for.
+  EBCellFAB incr(a_data.getEBISBox(), a_region, a_data.nComp());
+
   incr.linearIn(a_buffer, a_region, a_comps);
 
   // Add the input buffer to a_data.
@@ -43,7 +42,7 @@ EBAddOp::linearIn(EBCellFAB& a_data, void* a_buffer, const Box& a_region, const 
   const int idst = a_comps.begin();
   const int inco = a_comps.size();
 
-  a_data.plus(incr, isrc, idst, inco);
+  a_data.plus(incr, a_region, isrc, idst, inco);
 }
 
 void

@@ -368,10 +368,23 @@ CellCentroidInterpolation::interpolate(LevelData<EBCellFAB>& a_data) const noexc
   for (int mybox = 0; mybox < nbox; mybox++) {
     const DataIndex& din = dit[mybox];
 
-    EBCellFAB tmp;
-    tmp.clone(a_data[din]);
+    EBCellFAB& data = a_data[din];
 
-    this->interpolate<EBCellFAB>(a_data[din], tmp, din);
+    // Interpolate the cut cells into separate storage first, since the interpolation reads the neighbors of each cut
+    // cell, and then copy the result into the cut cells.
+    const BaseIVFAB<VoFStencil>& stencils = m_interpStencils[din];
+
+    BaseIVFAB<Real> centroidData(stencils.getIVS(), stencils.getEBGraph(), data.nComp());
+
+    this->interpolate<BaseIVFAB<Real>>(centroidData, data, din);
+
+    for (int comp = 0; comp < data.nComp(); comp++) {
+      auto kernel = [&](const VolIndex& vof) -> void {
+        data(vof, comp) = centroidData(vof, comp);
+      };
+
+      BoxLoops::loop(m_vofIterator[din], kernel);
+    }
   }
 }
 

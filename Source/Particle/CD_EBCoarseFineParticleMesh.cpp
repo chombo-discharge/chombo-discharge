@@ -79,6 +79,13 @@ EBCoarseFineParticleMesh::define(const EBLevelGrid& a_eblgCoar,
                                               m_eblgCoar.getDBL(),
                                               m_eblgCoar.getDomain(),
                                               m_ghost);
+
+  // Buffers for moving mass between the levels: the fine level and the coarsened fine level with ghost cells, and the
+  // coarsened fine level without.
+  m_bufferFine.define(m_eblgFine.getDBL(), m_nComp, m_ghost, EBCellFactory(m_eblgFine.getEBISL()));
+  m_bufferCoFiGhosts.define(m_eblgCoFi.getDBL(), m_nComp, m_ghost, EBCellFactory(m_eblgCoFi.getEBISL()));
+  m_bufferCoFi.define(m_eblgCoFi.getDBL(), m_nComp, IntVect::Zero, EBCellFactory(m_eblgCoFi.getEBISL()));
+
   this->defineVoFIterators();
 
   m_isDefined = true;
@@ -178,8 +185,8 @@ EBCoarseFineParticleMesh::addFineGhostsToCoarse(LevelData<EBCellFAB>&       a_co
 
   const Real factor = 1. / pow(m_refRat, SpaceDim);
 
-  LevelData<EBCellFAB> bufferFine(m_eblgFine.getDBL(), m_nComp, m_ghost, EBCellFactory(m_eblgFine.getEBISL()));
-  LevelData<EBCellFAB> bufferCoFi(m_eblgCoFi.getDBL(), m_nComp, m_ghost, EBCellFactory(m_eblgCoFi.getEBISL()));
+  LevelData<EBCellFAB>& bufferFine = m_bufferFine;
+  LevelData<EBCellFAB>& bufferCoFi = m_bufferCoFiGhosts;
 
   // Copy the fine data to scratch and reset the interior cells. We do this by copying everything to the fine scratch
   // data, and then set all the valid data in each box to zero. The exchange() operation will then take care of ghost
@@ -283,7 +290,7 @@ EBCoarseFineParticleMesh::addInvalidCoarseToFine(LevelData<EBCellFAB>&       a_f
 
   const Interval interv(0, m_nComp - 1);
 
-  LevelData<EBCellFAB> bufferCoFi(m_eblgCoFi.getDBL(), m_nComp, IntVect::Zero, EBCellFactory(m_eblgCoFi.getEBISL()));
+  LevelData<EBCellFAB>& bufferCoFi = m_bufferCoFi;
 
   a_coarData.copyTo(interv, bufferCoFi, interv, m_copierCoarToCoFi);
 

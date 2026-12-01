@@ -532,25 +532,36 @@ DataOps::compute(LevelData<EBCellFAB>&                              a_data,
     EBCellFAB& data    = a_data[din];
     FArrayBox& dataReg = data.getFArrayBox();
 
-    EBCellFAB tmp;
-    tmp.clone(data);
-    FArrayBox& tmpReg = tmp.getFArrayBox();
-
     // Kernel regions
     const Box&   box   = a_data.disjointBoxLayout().get(din);
     VoFIterator& vofit = a_vofIter[din];
 
+    // The regular kernel also runs over the single-valued cut cells, so the cut-cell results are computed first, from
+    // the data as it was, and written after the regular kernel.
+    std::vector<Real> irregResults;
+
     for (int comp = 0; comp < nComp; comp++) {
       // Not auto-vectorizable: the std::function callback cannot be inlined into the SIMD loop.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        dataReg(iv, comp) = a_func(tmpReg(iv, comp));
+        dataReg(iv, comp) = a_func(dataReg(iv, comp));
       };
       auto irregularKernel = [&](const VolIndex& vof) -> void {
-        data(vof, comp) = a_func(tmp(vof, comp));
+        irregResults.emplace_back(a_func(data(vof, comp)));
       };
 
-      BoxLoops::loop<D_DECL(1, 1, 1)>(box, regularKernel);
+      size_t irregIndex = 0;
+
+      auto writeKernel = [&](const VolIndex& vof) -> void {
+        data(vof, comp) = irregResults[irregIndex];
+
+        irregIndex++;
+      };
+
+      irregResults.clear();
+
       BoxLoops::loop(vofit, irregularKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(box, regularKernel);
+      BoxLoops::loop(vofit, writeKernel);
     }
   }
 }
@@ -1429,11 +1440,10 @@ DataOps::divideFallback(LevelData<EBCellFAB>&       a_numerator,
     const Box    cellBox = a_numerator.disjointBoxLayout()[din];
     VoFIterator& vofit   = a_vofIter[din];
 
-    // I need to clone the input data because the regular kernel will screw with it, breaking our cut-cell kernels.
-    EBCellFAB cloneNumerator;
-    cloneNumerator.clone(numerator);
+    // The regular kernel also runs over the single-valued cut cells, so the cut-cell results are computed first, from
+    // the numerator as it was, and written after the regular kernel.
+    std::vector<Real> irregResults;
 
-    // Regular cells
     for (int comp = 0; comp < a_numerator.nComp(); comp++) {
 
       // Regular kernel.
@@ -1446,21 +1456,32 @@ DataOps::divideFallback(LevelData<EBCellFAB>&       a_numerator,
         }
       };
 
-      // Irregular kernel. Same as the above but recall that we may have multi-valued cells.
+      // Irregular kernels. Same as the above but recall that we may have multi-valued cells.
       auto irregularKernel = [&](const VolIndex& vof) -> void {
         const Real& denom = denominator(vof, comp);
 
         if (std::abs(denom) > 0.0) {
-          numerator(vof, comp) = cloneNumerator(vof, comp) / denom;
+          irregResults.emplace_back(numerator(vof, comp) / denom);
         }
         else {
-          numerator(vof, comp) = fallback(vof, comp);
+          irregResults.emplace_back(fallback(vof, comp));
         }
       };
 
+      size_t irregIndex = 0;
+
+      auto writeKernel = [&](const VolIndex& vof) -> void {
+        numerator(vof, comp) = irregResults[irregIndex];
+
+        irregIndex++;
+      };
+
+      irregResults.clear();
+
       // Run the kernels.
-      BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
       BoxLoops::loop(vofit, irregularKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
+      BoxLoops::loop(vofit, writeKernel);
     }
   }
 }
@@ -1507,11 +1528,10 @@ DataOps::divideFallback(LevelData<EBCellFAB>&       a_numerator,
     const Box    cellBox = a_numerator.disjointBoxLayout()[din];
     VoFIterator& vofit   = a_vofIter[din];
 
-    // I need to clone the input data because the regular kernel will screw with it.
-    EBCellFAB cloneNumerator;
-    cloneNumerator.clone(numerator);
+    // The regular kernel also runs over the single-valued cut cells, so the cut-cell results are computed first, from
+    // the numerator as it was, and written after the regular kernel.
+    std::vector<Real> irregResults;
 
-    // Regular cells
     for (int comp = 0; comp < a_numerator.nComp(); comp++) {
 
       // Regular kernel.
@@ -1524,21 +1544,32 @@ DataOps::divideFallback(LevelData<EBCellFAB>&       a_numerator,
         }
       };
 
-      // Irregular kernel. Same as the above but recall that we may have multi-valued cells.
+      // Irregular kernels. Same as the above but recall that we may have multi-valued cells.
       auto irregularKernel = [&](const VolIndex& vof) -> void {
         const Real& denom = denominator(vof, comp);
 
         if (std::abs(denom) > 0.0) {
-          numerator(vof, comp) = cloneNumerator(vof, comp) / denom;
+          irregResults.emplace_back(numerator(vof, comp) / denom);
         }
         else {
-          numerator(vof, comp) = a_fallback;
+          irregResults.emplace_back(a_fallback);
         }
       };
 
-      // Execute the kernels.
-      BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
+      size_t irregIndex = 0;
+
+      auto writeKernel = [&](const VolIndex& vof) -> void {
+        numerator(vof, comp) = irregResults[irregIndex];
+
+        irregIndex++;
+      };
+
+      irregResults.clear();
+
+      // Run the kernels.
       BoxLoops::loop(vofit, irregularKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
+      BoxLoops::loop(vofit, writeKernel);
     }
   }
 }
@@ -1989,9 +2020,8 @@ DataOps::getMaxMinNorm(Real& a_max, Real& a_min, LevelData<EBCellFAB>& a_data, L
 
   const DataIterator& dit = a_data.dataIterator();
 
-  const int maskComp = 0;
-  const int numComp  = a_data.nComp();
-  const int nbox     = dit.size();
+  const int numComp = a_data.nComp();
+  const int nbox    = dit.size();
 
 #pragma omp parallel for schedule(runtime) reduction(min : a_min) reduction(max : a_max)
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -2001,13 +2031,7 @@ DataOps::getMaxMinNorm(Real& a_max, Real& a_min, LevelData<EBCellFAB>& a_data, L
     const EBCellFAB& data    = a_data[din];
     const EBISBox&   ebisbox = data.getEBISBox();
 
-    // Use a mask for ignoring covered data (which can be bogus).
-    EBCellFAB coveredMask(ebisbox, box, 1);
-    coveredMask.setVal(1.0);
-    coveredMask.setCoveredCellVal(-1.0, 0);
-
-    // Hooks to single-valued data
-    const BaseFab<Real>& mask    = coveredMask.getSingleValuedFAB();
+    // Hook to single-valued data
     const BaseFab<Real>& dataReg = data.getSingleValuedFAB();
 
     VoFIterator& vofit = a_vofIter[din];
@@ -2015,8 +2039,9 @@ DataOps::getMaxMinNorm(Real& a_max, Real& a_min, LevelData<EBCellFAB>& a_data, L
     // Regular kernel. This computes the max/min values from sqrt(x1*x1 + x2*x2 + x3*x3 + ...).
     // Not auto-vectorizable: floating-point min/max reductions are only vectorized under
     // -ffinite-math-only, which is unsafe here (this routine is used to detect non-finite data).
+    // Covered cells are skipped, since their data can be bogus.
     auto regularKernel = [&](const IntVect& iv) -> void {
-      if (mask(iv, maskComp) > 0.0) {
+      if (!ebisbox.isCovered(iv)) {
         Real curValue = 0.0;
         for (int comp = 0; comp < numComp; comp++) {
           curValue += dataReg(iv, comp) * dataReg(iv, comp);

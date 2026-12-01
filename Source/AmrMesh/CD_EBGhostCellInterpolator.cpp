@@ -89,6 +89,7 @@ EBGhostCellInterpolator::defineGhostRegions() noexcept
   m_fineIrregCells.define(dblFine);
   m_coarIrregCells.define(dblCoar);
   m_coarIrregSlopes.define(dblCoar);
+  m_coarIrregNeighbors.define(dblCoar);
   m_coarsenedFineGhosts.define(dblCoar);
 
   const int nbox = dit.size();
@@ -143,7 +144,35 @@ EBGhostCellInterpolator::defineGhostRegions() noexcept
     m_fineIrregCells[din].define(fineIrregIVS, fineGraph);
     m_coarIrregCells[din].define(coarIrregIVS, coarGraph);
     m_coarIrregSlopes[din].define(coarIrregIVS, coarGraph, SpaceDim);
+    m_coarIrregNeighbors[din].define(coarIrregIVS, coarGraph, 2 * SpaceDim);
     m_coarsenedFineGhosts[din].define(fineIrregIVS, fineGraph, 1);
+
+    // The neighbors of the coarse cut cells across their low and high faces, used for the slopes. A cell has a
+    // neighbor in a direction if it has exactly one face on that side and does not lie on the domain boundary.
+    const Box coarDomainBox = m_eblgCoFi.getDomain().domainBox();
+
+    for (VoFIterator vofit(m_coarIrregCells[din]); vofit.ok(); ++vofit) {
+      const VolIndex& coarVoF = vofit();
+      const IntVect   iv      = coarVoF.gridIndex();
+
+      for (int dir = 0; dir < SpaceDim; dir++) {
+        for (SideIterator sit; sit.ok(); ++sit) {
+          const int  comp     = (sit() == Side::Lo) ? 2 * dir : 2 * dir + 1;
+          const bool onDomain = (sit() == Side::Lo) ? (iv[dir] == coarDomainBox.smallEnd(dir))
+                                                    : (iv[dir] == coarDomainBox.bigEnd(dir));
+
+          VoFStencil& neighbor = m_coarIrregNeighbors[din](coarVoF, comp);
+
+          neighbor.clear();
+
+          if ((coarEBISBox.numFaces(coarVoF, dir, sit()) == 1) && !onDomain) {
+            const Vector<FaceIndex> faces = coarEBISBox.getFaces(coarVoF, dir, sit());
+
+            neighbor.add(faces[0].getVoF(sit()), 1.0);
+          }
+        }
+      }
+    }
 
     // Go through the cut-cell ghost cells and coarsen them.
     for (VoFIterator vofit(m_fineIrregCells[din]); vofit.ok(); ++vofit) {
@@ -224,10 +253,13 @@ EBGhostCellInterpolator::interpolate(LevelData<EBCellFAB>&       a_phiFine,
     FArrayBox&       phiFineReg = phiFine.getFArrayBox();
     const FArrayBox& phiCoarReg = phiCoar.getFArrayBox();
 
+    // Storage for grid slopes, shared by the variables.
+    FArrayBox slopes(phiCoarReg.box(), 1);
+
     for (int icomp = a_variables.begin(); icomp <= a_variables.end(); icomp++) {
       const int coarComp = icomp - a_variables.begin();
 
-      this->interpolateRegular(phiFineReg, phiCoarReg, din, icomp, coarComp, a_interpType);
+      this->interpolateRegular(phiFineReg, phiCoarReg, din, icomp, coarComp, a_interpType, slopes);
       this->interpolateIrregular(phiFine, phiCoar, din, icomp, coarComp, a_interpType);
     }
   }
@@ -240,7 +272,8 @@ EBGhostCellInterpolator::interpolateRegular(FArrayBox&       a_phiFine,
                                             const DataIndex& a_dit,
                                             const int        a_fineVar,
                                             const int        a_coarVar,
-                                            const Type       a_interpType) const noexcept
+                                            const Type       a_interpType,
+                                            FArrayBox&       a_slopes) const noexcept
 {
   CH_TIMERS("EBGhostCellInterpolator::interpolateRegular");
   CH_TIMER("EBGhostCellInterpolator::interpolateRegular::set_fine_to_coar", t1);
@@ -252,8 +285,9 @@ EBGhostCellInterpolator::interpolateRegular(FArrayBox&       a_phiFine,
 
   const ProblemDomain& domainCoar = m_eblgCoFi.getDomain();
 
-  // Storage for grid slopes
-  FArrayBox slopes(a_phiCoar.box(), 1);
+  CH_assert(a_slopes.box() == a_phiCoar.box());
+
+  FArrayBox& slopes = a_slopes;
 
   // Interpolate on all coarse-fine interface sides.
   for (int dir = 0; dir < SpaceDim; dir++) {
@@ -371,33 +405,23 @@ EBGhostCellInterpolator::interpolateIrregular(EBCellFAB&       a_phiFine,
   CH_assert(a_phiFine.nComp() > a_fineVar);
   CH_assert(a_phiCoar.nComp() > a_coarVar);
 
-  const ProblemDomain& coarDomain    = m_eblgCoFi.getDomain();
-  const Box            coarDomainBox = coarDomain.domainBox();
-
-  const EBISLayout& fineEBISL = m_eblgFine.getEBISL();
-  const EBISLayout& coarEBISL = m_eblgCoFi.getEBISL();
-
-  const EBISBox& coarEBISBox = a_phiCoar.getEBISBox();
-
   VoFIterator&     vofitCoar = m_coarIrregCells[a_dit];
   VoFIterator&     vofitFine = m_fineIrregCells[a_dit];
   BaseIVFAB<Real>& slopes    = m_coarIrregSlopes[a_dit];
+
+  const BaseIVFAB<VoFStencil>& neighbors = m_coarIrregNeighbors[a_dit];
 
   const BaseIVFAB<VolIndex>& coarsenedFineVoFs = m_coarsenedFineGhosts[a_dit];
 
   // Compute slopes in each direction.
   for (int dir = 0; dir < SpaceDim; dir++) {
     auto computeIrregSlopes = [&](const VolIndex& coarVoF) -> void {
-      const IntVect iv = coarVoF.gridIndex();
+      // Neighbors across the low and high faces, found in define().
+      const VoFStencil& neighborLeft = neighbors(coarVoF, 2 * dir);
+      const VoFStencil& neighborRigh = neighbors(coarVoF, 2 * dir + 1);
 
-      const bool onLoSide = (iv[dir] == coarDomainBox.smallEnd(dir));
-      const bool onHiSide = (iv[dir] == coarDomainBox.bigEnd(dir));
-
-      const bool hasFacesLeft = (coarEBISBox.numFaces(coarVoF, dir, Side::Lo) == 1) && !onLoSide;
-      const bool hasFacesRigh = (coarEBISBox.numFaces(coarVoF, dir, Side::Hi) == 1) && !onHiSide;
-
-      VolIndex vofLeft;
-      VolIndex vofRigh;
+      const bool hasFacesLeft = neighborLeft.size() > 0;
+      const bool hasFacesRigh = neighborRigh.size() > 0;
 
       Real dwl = 0.0;
       Real dwr = 0.0;
@@ -407,16 +431,12 @@ EBGhostCellInterpolator::interpolateIrregular(EBCellFAB&       a_phiFine,
 
       // Compute left and right slope
       if (hasFacesLeft) {
-        Vector<FaceIndex> facesLeft = coarEBISBox.getFaces(coarVoF, dir, Side::Lo);
-        vofLeft                     = facesLeft[0].getVoF(Side::Lo);
-        phiLeft                     = a_phiCoar(vofLeft, a_coarVar);
-        dwl                         = a_phiCoar(coarVoF, a_coarVar) - phiLeft;
+        phiLeft = a_phiCoar(neighborLeft.vof(0), a_coarVar);
+        dwl     = a_phiCoar(coarVoF, a_coarVar) - phiLeft;
       }
       if (hasFacesRigh) {
-        Vector<FaceIndex> facesRigh = coarEBISBox.getFaces(coarVoF, dir, Side::Hi);
-        vofRigh                     = facesRigh[0].getVoF(Side::Hi);
-        phiRigh                     = a_phiCoar(vofRigh, a_coarVar);
-        dwr                         = phiRigh - a_phiCoar(coarVoF, a_coarVar);
+        phiRigh = a_phiCoar(neighborRigh.vof(0), a_coarVar);
+        dwr     = phiRigh - a_phiCoar(coarVoF, a_coarVar);
       }
 
       if (!hasFacesLeft && hasFacesRigh) {

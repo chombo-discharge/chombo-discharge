@@ -108,6 +108,11 @@ protected:
   Copier m_copier;
 
   /**
+   * @brief Buffer on the coarsened fine grids, for one variable at a time.
+   */
+  mutable LevelData<EBCellFAB> m_coFiData;
+
+  /**
    * @brief Prolongion stencils near the EB.
    * @details The stencils are defined on the fine grid but their vofs reach into the coarse grid.
    */

@@ -108,6 +108,9 @@ EBMGProlong::define(const EBLevelGrid& a_eblgFine,
   // Note: MUST have the same number of ghost cells as the buffer being defined in prolongResidual
   m_copier.define(m_eblgCoar.getDBL(), dblCoFi, IntVect::Zero);
 
+  // Buffer on the coarsened fine grids, one variable at a time.
+  m_coFiData.define(dblCoFi, 1, IntVect::Zero, EBCellFactory(m_eblgCoFi.getEBISL()));
+
   m_isDefined = true;
 }
 
@@ -124,7 +127,7 @@ EBMGProlong::prolongResidual(LevelData<EBCellFAB>&       a_fineData,
   CH_assert(a_fineData.nComp() > a_variables.end());
   CH_assert(a_coarData.nComp() > a_variables.end());
 
-  LevelData<EBCellFAB> coFiData(m_eblgCoFi.getDBL(), 1, IntVect::Zero, EBCellFactory(m_eblgCoFi.getEBISL()));
+  LevelData<EBCellFAB>& coFiData = m_coFiData;
 
   const Box refineBox(IntVect::Zero, (m_refRat - 1) * IntVect::Unit);
 

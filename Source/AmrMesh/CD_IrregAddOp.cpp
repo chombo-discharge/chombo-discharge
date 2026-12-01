@@ -33,12 +33,15 @@ IrregAddOp::linearIn(BaseIVFAB<Real>& a_data, void* a_buffer, const Box& a_regio
 {
   CH_TIME("IrregAddOp::linearIn");
 
-  // Clone the data holder and linearize the buffer onto it.
-  BaseIVFAB<Real> clone(a_data.getIVS(), a_data.getEBGraph(), a_comps.size());
-  clone.linearIn(a_buffer, a_region, a_comps);
+  // Linearize the buffer onto a data holder that covers only the cells in the region it was sent for.
+  const IntVectSet regionIVS = a_data.getIVS() & a_region;
+
+  BaseIVFAB<Real> incr(regionIVS, a_data.getEBGraph(), a_data.nComp());
+
+  incr.linearIn(a_buffer, a_region, a_comps);
 
   // Increment a_data with the buffer.
-  VoFIterator vofit(a_data.getIVS() & a_region, a_data.getEBGraph());
+  VoFIterator vofit(regionIVS, a_data.getEBGraph());
 
   const int srcBegin = a_comps.begin();
   const int dstBegin = a_comps.begin();
@@ -48,7 +51,7 @@ IrregAddOp::linearIn(BaseIVFAB<Real>& a_data, void* a_buffer, const Box& a_regio
     for (vofit.reset(); vofit.ok(); ++vofit) {
       const VolIndex& vof = vofit();
 
-      a_data(vof, dstBegin + icomp) += clone(vof, srcBegin + icomp);
+      a_data(vof, dstBegin + icomp) += incr(vof, srcBegin + icomp);
     }
   }
 }
