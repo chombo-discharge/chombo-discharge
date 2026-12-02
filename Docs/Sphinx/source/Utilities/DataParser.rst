@@ -10,7 +10,7 @@ This is typically used, e.g., when parsing transport coefficients or other types
 
    The ``DataParser`` C++ API is found at `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/namespaceDataParser.html>`_.
 
-Currently, three types of file reads are supported:
+Currently, two types of file reads are supported:
 
 #. Read column data, where the user can specify the columns that are parsed into a lookup table.
 
