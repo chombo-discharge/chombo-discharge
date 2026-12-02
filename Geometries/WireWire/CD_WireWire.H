@@ -13,6 +13,10 @@
 #ifndef CD_WIREWIRE_H
 #define CD_WIREWIRE_H
 
+// Std includes
+#include <optional>
+#include <utility>
+
 // Chombo includes
 #include <ParmParse.H>
 
@@ -41,17 +45,17 @@ protected:
   /**
    * @brief Add another cylinder electrode.
    * @param[in] a_pp Parameter parser object for the wire.
-   * @return Pair of implicit function and permittivity for the electrode.
+   * @return Pair of expression and potential for the electrode, or nothing if the electrode radius is not positive.
    */
-  virtual std::pair<std::shared_ptr<EBGeometry::ImplicitFunction<Real>>, Real>
+  virtual std::optional<std::pair<EBGeometry::Expr<Real>, Real>>
   addElectrode(ParmParse& a_pp);
 
   /**
    * @brief Add another cylinder dielectric.
    * @param[in] a_pp Parameter parser object for the wire.
-   * @return Implicit function for the dielectric cylinder.
+   * @return Expression for the dielectric cylinder, or nothing if it is not wider than the electrode.
    */
-  virtual std::shared_ptr<EBGeometry::ImplicitFunction<Real>>
+  virtual std::optional<EBGeometry::Expr<Real>>
   addDielectric(ParmParse& a_pp);
 };
 
