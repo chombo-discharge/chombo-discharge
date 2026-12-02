@@ -75,7 +75,7 @@ public:
    * list, stored by value, and every bounding volume is the box itself in index space, so a query answers with
    * candidates that the exact box test then filters.
    */
-  using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K, EBGeometry::BVH::ValueStorage<int>>;
+  using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K>;
 
   /**
    * @brief Constructor. Sets a blank geometry.
