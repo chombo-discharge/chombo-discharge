@@ -23,11 +23,7 @@
 // Our includes
 #include <CD_MechanicalShaft.H>
 #include <CD_PerlinSphereSdf.H>
-#include <CD_BoxSdf.H>
 #include <CD_CylinderSdf.H>
-#include <CD_ProfileCylinderIF.H>
-#include <CD_PolygonRodIF.H>
-#include <CD_HollowCylinderIF.H>
 #include <CD_EBGeometryIF.H>
 #include <CD_RoundedCylinderIF.H>
 #include <CD_NamespaceHeader.H>
