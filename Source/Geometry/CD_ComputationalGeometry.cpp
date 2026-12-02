@@ -1259,11 +1259,7 @@ ComputationalGeometry::classify(const Box& a_box, const int a_level, const phase
   // A level holds boxes only where the level below refined, which a box regular or covered in both phases always
   // does and an irregular leaf never does. The cells of the query the level does not hold lie under such a leaf,
   // and the level below answers for them, coarsening outward as the empty level above does. The boxes of a level
-  // are disjoint, so the overlaps of the distinct boxes met add up to the cells held.
-  std::sort(met.begin(), met.end());
-
-  met.erase(std::unique(met.begin(), met.end()), met.end());
-
+  // are disjoint, so the overlaps of the boxes met, each once, add up to the cells held.
   long long numHeld = 0;
 
   for (const int index : met) {
@@ -2708,12 +2704,10 @@ ComputationalGeometry::meeting(const std::shared_ptr<BoxTree>& a_tree, const Vec
 
   a_tree->traverse(center, found, evaluate, bound);
 
-  // The caller is answered in increasing index order.
+  // The caller is answered in increasing index order. Every box is met at most once.
   std::vector<int>& hits = found.stdVector();
 
   std::sort(hits.begin(), hits.end());
-
-  hits.erase(std::unique(hits.begin(), hits.end()), hits.end());
 
   return found;
 }

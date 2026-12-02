@@ -69,20 +69,51 @@ TriangleCollection::interpolate(const Vec3& a_point) const noexcept
   const std::vector<size_t>& face = m_faces[closest.faceId];
   const Vec3&                p    = closest.point;
 
-  // Barycentric coordinates of p in the fan triangles (v0, vi, vi+1) of the face. The closest point lies on the face,
-  // so in one of them every weight is non-negative up to rounding; the triangle whose smallest weight is largest is
-  // that one.
-  Real bestValue   = 0.0;
-  Real bestMinimum = -std::numeric_limits<Real>::max();
+  // The face is cut into the fan EBGeometry cuts it into: from the vertex whose smallest fan triangle is largest, the
+  // first such vertex on a tie. On a planar face the closest point lies on one of its triangles, so in that triangle
+  // every barycentric weight is non-negative up to rounding; the triangle whose smallest weight is largest is that one.
+  // A face that is not planar has no such triangle, so the weights are clipped to zero and renormalized, which keeps
+  // the value between the values of the face's vertices.
+  const size_t numVertices = face.size();
 
-  const Vec3& a = m_vertices[face[0]];
+  const auto position = [&](const size_t a_i) -> const Vec3& {
+    return m_vertices[face[a_i % numVertices]];
+  };
 
-  for (size_t i = 1; i + 1 < face.size(); i++) {
-    const Vec3& b = m_vertices[face[i]];
-    const Vec3& c = m_vertices[face[i + 1]];
+  size_t apex = 0;
 
-    const Vec3 v0 = b - a;
-    const Vec3 v1 = c - a;
+  if (numVertices > 3) {
+    Real bestSmallest = -1.0;
+
+    for (size_t a = 0; a < numVertices; a++) {
+      Real smallest = std::numeric_limits<Real>::max();
+
+      for (size_t j = 1; j + 1 < numVertices; j++) {
+        const Real area2 = (position(a + j) - position(a)).cross(position(a + j + 1) - position(a)).length();
+
+        smallest = std::min(smallest, area2);
+      }
+
+      if (smallest > bestSmallest) {
+        bestSmallest = smallest;
+        apex         = a;
+      }
+    }
+  }
+
+  Real   bestMinimum     = -std::numeric_limits<Real>::max();
+  Real   bestWeights[3]  = {1.0, 0.0, 0.0};
+  size_t bestVertices[3] = {face[apex], face[apex], face[apex]};
+
+  const size_t ia = face[apex];
+  const Vec3&  a  = m_vertices[ia];
+
+  for (size_t i = 1; i + 1 < numVertices; i++) {
+    const size_t ib = face[(apex + i) % numVertices];
+    const size_t ic = face[(apex + i + 1) % numVertices];
+
+    const Vec3 v0 = m_vertices[ib] - a;
+    const Vec3 v1 = m_vertices[ic] - a;
     const Vec3 v2 = p - a;
 
     const Real d00   = dot(v0, v0);
@@ -104,11 +135,28 @@ TriangleCollection::interpolate(const Vec3& a_point) const noexcept
 
     if (minimum > bestMinimum) {
       bestMinimum = minimum;
-      bestValue   = u * m_vertexData[face[0]] + v * m_vertexData[face[i]] + w * m_vertexData[face[i + 1]];
+
+      bestWeights[0] = u;
+      bestWeights[1] = v;
+      bestWeights[2] = w;
+
+      bestVertices[0] = ia;
+      bestVertices[1] = ib;
+      bestVertices[2] = ic;
     }
   }
 
-  return bestValue;
+  Real sum   = 0.0;
+  Real value = 0.0;
+
+  for (int k = 0; k < 3; k++) {
+    const Real weight = std::max(bestWeights[k], Real(0.0));
+
+    sum += weight;
+    value += weight * m_vertexData[bestVertices[k]];
+  }
+
+  return value / sum;
 }
 
 #include <CD_NamespaceFooter.H>

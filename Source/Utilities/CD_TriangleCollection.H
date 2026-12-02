@@ -19,6 +19,9 @@
 #include <string>
 #include <vector>
 
+// Chombo includes
+#include <REAL.H>
+
 // EBGeometry includes
 #include <EBGeometry.hpp>
 
@@ -33,9 +36,10 @@
  *
  * **Interpolation.** interpolate() finds the point of the mesh closest to the query point and interpolates the vertex
  * values of the face it lies on with barycentric coordinates. The closest point lies on the face, so the weights lie
- * in [0, 1] and the result is a convex combination of the face's vertex values. Faces are taken to be planar and
- * convex. A face with more than three vertices is fan-triangulated from its first vertex, which covers a convex face
- * exactly, and the fan triangle the point lies in is used.
+ * in [0, 1] and the result is a convex combination of the face's vertex values. A face with more than three vertices
+ * is cut into the same fan triangles that EBGeometry cuts it into, and the triangle the point lies on is used. A face
+ * that is not planar has no triangle the closest point lies on; the weights in the nearest one are clipped to [0, 1]
+ * and renormalized, so the result is still a convex combination of its vertex values.
  *
  * **Reading.** The file is cleaned on reading: vertices at the same position merge into one, which keeps the value of
  * the first of them in the file. A mesh with topology defects is loaded with a warning.
