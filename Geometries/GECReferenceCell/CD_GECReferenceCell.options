@@ -1,6 +1,8 @@
 # ====================================================================================================
 # GECReferenceCell class options
 #
-# This class does not have any options since the geometry is hardwired into a simplified version
-# of the GEC reference cell.
+# The geometry is hardwired into a simplified version of the GEC reference cell. Only the vessel's
+# edge curvature and the fillets where the electrodes pass through the vessel wall can be set.
 # ====================================================================================================
+GECReferenceCell.vessel_curvature     = 1E-3    ## Edge curvature of the vessel (must be > 0)
+GECReferenceCell.wall_smooth          = 0.0     ## Fillet radius where electrodes meet the vessel wall (0 = sharp)

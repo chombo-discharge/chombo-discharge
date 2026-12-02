@@ -19,6 +19,10 @@
 
 /**
  * @brief Simplified GEC reference cell geometry.
+ * @details The vessel is a rounded cylinder whose edge curvature is GECReferenceCell.vessel_curvature. Where the
+ * electrodes pass through the vessel wall, the corner between the wall and the electrode is filled with a fillet of
+ * about GECReferenceCell.wall_smooth in radius; zero gives a sharp corner. The insulators always meet the wall with a
+ * sharp edge.
  */
 class GECReferenceCell : public ComputationalGeometry
 {
