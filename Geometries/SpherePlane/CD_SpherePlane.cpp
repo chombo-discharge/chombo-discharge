@@ -23,8 +23,8 @@ SpherePlane::SpherePlane() noexcept
 {
   CH_TIME("SpherePlane::SpherePlane");
 
-  using ImpFunc = EBGeometry::ImplicitFunction<Real>;
-  using Vec3    = EBGeometry::Vec3T<Real>;
+  using Expr = EBGeometry::Expr<Real>;
+  using Vec3 = EBGeometry::Vec3T<Real>;
 
   bool useSphere;
   bool useDisk;
@@ -73,35 +73,29 @@ SpherePlane::SpherePlane() noexcept
   pp.get("disk_curvature", diskCurvature);
 
   if (useSphere) {
-    std::shared_ptr<ImpFunc> sphere;
-    std::shared_ptr<ImpFunc> holder;
-    std::shared_ptr<ImpFunc> arrangement;
+    const Expr sphere = EBGeometry::SphereSDF<Real>(Vec3::zeros(), sphereRadius);
+    const Expr holder = EBGeometry::CylinderSDF<Real>(Vec3::zeros(),
+                                                      sphereHolderLength * Vec3::unit(1),
+                                                      sphereHolderRadius);
 
-    sphere = std::make_shared<EBGeometry::SphereSDF<Real>>(Vec3::zeros(), sphereRadius);
-    holder = std::make_shared<EBGeometry::CylinderSDF<Real>>(Vec3::zeros(),
-                                                             sphereHolderLength * Vec3::unit(1),
-                                                             sphereHolderRadius);
+    const Expr body        = useSphereHolder ? EBGeometry::SmoothUnion(sphere, holder, sphereHolderSmooth) : sphere;
+    const Expr arrangement = EBGeometry::Translate(body, sphereCenter * Vec3::unit(1));
 
-    arrangement = useSphereHolder ? EBGeometry::SmoothUnion<Real>(sphere, holder, sphereHolderSmooth) : sphere;
-    arrangement = EBGeometry::Translate<Real>(arrangement, sphereCenter * Vec3::unit(1));
-
-    m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(arrangement, true)), liveSphere));
+    m_electrodes.push_back(
+      Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, arrangement, true, 0.0)), liveSphere));
   }
 
   if (useDisk) {
-    std::shared_ptr<ImpFunc> disk;
-    std::shared_ptr<ImpFunc> holder;
-    std::shared_ptr<ImpFunc> arrangement;
+    const Expr disk   = EBGeometry::RoundedCylinderSDF<Real>(Vec3::zeros(), diskRadius, diskCurvature, diskThickness);
+    const Expr holder = EBGeometry::CylinderSDF<Real>(Vec3::zeros(),
+                                                      -diskHolderLength * Vec3::unit(1),
+                                                      diskHolderRadius);
 
-    disk   = std::make_shared<EBGeometry::RoundedCylinderSDF<Real>>(diskRadius, diskCurvature, diskThickness);
-    holder = std::make_shared<EBGeometry::CylinderSDF<Real>>(Vec3::zeros(),
-                                                             -diskHolderLength * Vec3::unit(1),
-                                                             diskHolderRadius);
+    const Expr body        = useDiskHolder ? EBGeometry::SmoothUnion(disk, holder, diskHolderSmooth) : disk;
+    const Expr arrangement = EBGeometry::Translate(body, -(diskCenter + 0.5 * diskThickness) * Vec3::unit(1));
 
-    arrangement = useDiskHolder ? EBGeometry::SmoothUnion<Real>(disk, holder, diskHolderSmooth) : disk;
-    arrangement = EBGeometry::Translate<Real>(arrangement, -(diskCenter + 0.5 * diskThickness) * Vec3::unit(1));
-
-    m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(arrangement, true)), liveDisk));
+    m_electrodes.push_back(
+      Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, arrangement, true, 0.0)), liveDisk));
   }
 }
 
