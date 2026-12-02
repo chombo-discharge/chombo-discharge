@@ -474,16 +474,15 @@ using NNWalkCell = IntVect;
  * via buildNNSpatialIndex() and reused across every internal a_iterateLocalTierToConvergence pass
  * via lazy deletion (see findNearestNeighborCandidates()'s own docs). A patch with no crowded cell
  * gets no index at all (pointCloud stays null -- see buildNNSpatialIndex()'s per-cell pre-filter).
- * The point cloud's metadata is each point's globalID; a hit's cloud index c decodes ownership
- * directly: c < pointCloudNLocal => local valid a_localValid[c], else ghost
- * a_ghosts[c - pointCloudNLocal].
+ * A hit's cloud index c decodes ownership directly: c < pointCloudNLocal => local valid
+ * a_localValid[c], else ghost a_ghosts[c - pointCloudNLocal].
  * @tparam Packed See MergeParticle.
- * @tparam Cloud EBGeometry point-cloud index type -- @c EBGeometry::PointCloudBVH<Real,ParticleID> (default, used
- * by mergeNearestNeighborsTree()) or @c EBGeometry::PointCloudHashGrid<Real,ParticleID> (used by
+ * @tparam Cloud EBGeometry point-cloud index type -- @c EBGeometry::PointCloudBVH<Real> (default, used
+ * by mergeNearestNeighborsTree()) or @c EBGeometry::PointCloudHashGrid<Real> (used by
  * mergeNearestNeighborsHash()). The two expose an identical query interface (same @c Hit shape, same method names),
  * so every consumer of this struct is written once and works for either.
  */
-template <typename Packed, typename Cloud = EBGeometry::PointCloudBVH<Real, ParticleID>>
+template <typename Packed, typename Cloud = EBGeometry::PointCloudBVH<Real>>
 struct NNSpatialIndex
 {
   /**
@@ -519,7 +518,7 @@ struct NNSpatialIndex
  * @brief Build a patch's spatial index for one round: an EBGeometry point-cloud index (see @c Cloud) over the whole
  * patch (every local valid particle then every ghost) plus its precomputed k-nearest-neighbor graph -- UNLESS no
  * cell in this patch could possibly be crowded, in which case nothing is built.
- * @details The point cloud carries each point's globalID as metadata; a hit's cloud index decodes
+ * @details A hit's cloud index decodes
  * ownership (c < nLocal => local valid, else ghost). After the cloud is built, its whole
  * a_kNearest-nearest-neighbor graph is precomputed once via @c Cloud::allNearestNeighbors()
  * (batched, own-locality-seeded) into a_index.pointCloudGraph and reused across
@@ -535,11 +534,12 @@ struct NNSpatialIndex
  * a lightweight per-cell tally of the patch's own particles, keyed exactly as the crowding trigger
  * (cellKeyOf(pos, probLo, dx), local and ghost alike), decides it directly.
  * @tparam Packed See MergeParticle.
- * @tparam Cloud See NNSpatialIndex. Constructed with its two-argument constructor (positions, metadata), so this
- * function relies on each @c Cloud's own default for whatever third construction parameter it takes (target leaf
+ * @tparam Cloud See NNSpatialIndex. Built with its static build(pool, positions), so this
+ * function relies on each @c Cloud's own default for whatever further build parameter it takes (target leaf
  * size for PointCloudBVH, target points per cell for PointCloudHashGrid) -- both defaults are reasonable, general
  * choices, so neither backend needs bespoke construction logic here.
  * @param[out] a_index The resulting spatial index.
+ * @param[in,out] a_pool Pool the cloud is built in; must outlive a_index, and no other thread may use it meanwhile.
  * @param[in] a_localValid This patch's own full valid-particle set.
  * @param[in] a_ghosts Every ghost shipped to this patch this round.
  * @param[in] a_probLo Physical position of the domain's low corner.
@@ -549,9 +549,10 @@ struct NNSpatialIndex
  * @param[in] a_kNearest k = 1 + a_maxFallbackCandidates -- the neighbor count to precompute per point into
  * NNSpatialIndex::pointCloudGraph.
  */
-template <typename Packed, typename Cloud = EBGeometry::PointCloudBVH<Real, ParticleID>>
+template <typename Packed, typename Cloud = EBGeometry::PointCloudBVH<Real>>
 inline void
 buildNNSpatialIndex(NNSpatialIndex<Packed, Cloud>&            a_index,
+                    EBGeometry::Pool&                         a_pool,
                     const std::vector<MergeParticle<Packed>>& a_localValid,
                     const std::vector<MergeParticle<Packed>>& a_ghosts,
                     const RealVect&                           a_probLo,
@@ -627,7 +628,7 @@ buildNNSpatialIndex(NNSpatialIndex<Packed, Cloud>&            a_index,
  * could wrongly drop a candidate resolveTrivialTier()/judgeProposals() would still have accepted. Safe but not
  * maximally tight.
  */
-template <typename Packed, typename Cloud = EBGeometry::PointCloudBVH<Real, ParticleID>>
+template <typename Packed, typename Cloud = EBGeometry::PointCloudBVH<Real>>
 inline void
 findNearestNeighborCandidates(std::vector<NNMergeEdge<Packed>>&                          a_edges,
                               const std::vector<MergeParticle<Packed>>&                  a_localValid,
@@ -642,11 +643,11 @@ findNearestNeighborCandidates(std::vector<NNMergeEdge<Packed>>&                 
                               const std::optional<int> a_maxCellDistance = std::nullopt) noexcept;
 
 /**
- * @brief Per-point metadata carried by a one-cell spatial index's PointCloudBVH: a particle's
- * global id and whether it is a local-valid particle of the patch the index was built for.
+ * @brief Per-point data kept next to a one-cell spatial index's PointCloudBVH, indexed by cloud index: a
+ * particle's global id and whether it is a local-valid particle of the patch the index was built for.
  * @details Unlike NNSpatialIndex (one whole-patch cloud, ownership decoded from cloud-index
  * position), each one-cell cloud is built independently per cell, so ownership is carried directly
- * as metadata instead.
+ * instead.
  */
 struct NNCellMeta
 {
@@ -675,15 +676,16 @@ struct NNCellMeta
  * @brief One cell's PointCloudBVH for the one-cell nearest-neighbor merge, over every local valid
  * and ghost particle whose cellKeyOf() falls in that cell.
  */
-using NNCellCloud = EBGeometry::PointCloudBVH<Real, NNCellMeta>;
+using NNCellCloud = EBGeometry::PointCloudBVH<Real>;
 
 /**
- * @brief A patch's one-cell spatial index: one NNCellCloud per occupied cell, keyed by NNWalkCell
- * (see its docs for the single-frame convention this uses).
+ * @brief A patch's one-cell spatial index: one NNCellCloud per occupied cell, with each point's NNCellMeta in cloud
+ * index order, keyed by NNWalkCell (see its docs for the single-frame convention this uses).
  * @details Empty (no entries) iff no cell in the patch could possibly be crowded -- the same
  * per-cell pre-filter as buildNNSpatialIndex(); see buildNNCellSpatialIndex().
  */
-using NNCellSpatialIndex = std::unordered_map<NNWalkCell, std::shared_ptr<NNCellCloud>, LevelTiles::TileHasher>;
+using NNCellSpatialIndex = std::
+  unordered_map<NNWalkCell, std::pair<std::shared_ptr<NNCellCloud>, std::vector<NNCellMeta>>, LevelTiles::TileHasher>;
 
 /**
  * @brief Build a patch's one-cell spatial index for the one-cell nearest-neighbor merge: one
@@ -695,6 +697,7 @@ using NNCellSpatialIndex = std::unordered_map<NNWalkCell, std::shared_ptr<NNCell
  * buildNNSpatialIndex() to decide whether to build anything at all for this patch.
  * @tparam Packed See MergeParticle.
  * @param[out] a_index The resulting one-cell spatial index.
+ * @param[in,out] a_pool Pool the clouds are built in; must outlive a_index, and no other thread may use it meanwhile.
  * @param[in] a_localValid This patch's own full valid-particle set.
  * @param[in] a_ghosts Every ghost shipped to this patch this round.
  * @param[in] a_probLo Physical position of the domain's low corner.
@@ -705,6 +708,7 @@ using NNCellSpatialIndex = std::unordered_map<NNWalkCell, std::shared_ptr<NNCell
 template <typename Packed>
 inline void
 buildNNCellSpatialIndex(NNCellSpatialIndex&                       a_index,
+                        EBGeometry::Pool&                         a_pool,
                         const std::vector<MergeParticle<Packed>>& a_localValid,
                         const std::vector<MergeParticle<Packed>>& a_ghosts,
                         const RealVect&                           a_probLo,
@@ -1228,8 +1232,8 @@ finishMergeRound(ParticleContainer<P, Traits>&                             a_par
  * spatial search.
  * @details Identical algorithm and public contract to mergeNearestNeighborsTree() (see its own docs for the full
  * step-by-step description) -- the only difference between the two public entry points is which @c Cloud this
- * function is instantiated with: @c EBGeometry::PointCloudBVH<Real,ParticleID> for
- * mergeNearestNeighborsTree(), @c EBGeometry::PointCloudHashGrid<Real,ParticleID> for
+ * function is instantiated with: @c EBGeometry::PointCloudBVH<Real> for
+ * mergeNearestNeighborsTree(), @c EBGeometry::PointCloudHashGrid<Real> for
  * mergeNearestNeighborsHash(). Both point-cloud types expose an identical query interface, so this one
  * implementation serves both without any backend-specific branching.
  * @tparam Cloud EBGeometry point-cloud index type (see NNSpatialIndex).

@@ -317,6 +317,7 @@ nnMergeAnyCellCrowded(const std::vector<MergeParticle<Packed>>& a_localValid,
 template <typename Packed, typename Cloud>
 inline void
 buildNNSpatialIndex(NNSpatialIndex<Packed, Cloud>&            a_index,
+                    EBGeometry::Pool&                         a_pool,
                     const std::vector<MergeParticle<Packed>>& a_localValid,
                     const std::vector<MergeParticle<Packed>>& a_ghosts,
                     const RealVect&                           a_probLo,
@@ -342,16 +343,14 @@ buildNNSpatialIndex(NNSpatialIndex<Packed, Cloud>&            a_index,
     return;
   }
 
-  // Assemble the whole-patch point cloud (local valid first, then ghosts). Metadata is each
-  // point's globalID; a hit's cloud index decodes ownership (< nLocal => local valid, else
-  // ghost). Positions are embedded into 3D (z = 0 in 2D) for EBGeometry's Vec3T.
+  // Assemble the whole-patch point cloud (local valid first, then ghosts). A hit's cloud index
+  // decodes ownership (< nLocal => local valid, else ghost). Positions are embedded into 3D (z = 0
+  // in 2D) for EBGeometry's Vec3T.
   const std::size_t nLocal = a_localValid.size();
 
   std::vector<EBGeometry::Vec3T<Real>> positions;
-  std::vector<ParticleID>              metadata;
 
   positions.reserve(total);
-  metadata.reserve(total);
 
   auto pushPoint = [&](const MergeParticle<Packed>& a_p) {
     EBGeometry::Vec3T<Real> v(0.0, 0.0, 0.0);
@@ -361,7 +360,6 @@ buildNNSpatialIndex(NNSpatialIndex<Packed, Cloud>&            a_index,
     }
 
     positions.push_back(v);
-    metadata.push_back(a_p.globalID);
   };
 
   for (const auto& p : a_localValid) {
@@ -372,7 +370,7 @@ buildNNSpatialIndex(NNSpatialIndex<Packed, Cloud>&            a_index,
     pushPoint(p);
   }
 
-  a_index.pointCloud       = std::make_shared<Cloud>(positions, metadata);
+  a_index.pointCloud       = std::make_shared<Cloud>(Cloud::build(a_pool, positions));
   a_index.pointCloudNLocal = nLocal;
 
   // Precompute the whole kNN graph in one batched pass, reused across every internal
@@ -483,8 +481,8 @@ findNearestNeighborCandidates(std::vector<NNMergeEdge<Packed>>&                 
       for (int h = 0; h < Kgraph; h++) {
         const typename Cloud::Hit& hit = a_spatialIndex.pointCloudGraph[rowStart + static_cast<std::size_t>(h)];
 
-        // A hit with distanceSquared == max() is an empty slot (fewer than k neighbors existed).
-        if (hit.distanceSquared == std::numeric_limits<Real>::max()) {
+        // An invalid hit is an empty slot (fewer than k neighbors existed).
+        if (!hit.valid()) {
           break;
         }
         const std::size_t c       = hit.index;
@@ -534,6 +532,7 @@ findNearestNeighborCandidates(std::vector<NNMergeEdge<Packed>>&                 
 template <typename Packed>
 inline void
 buildNNCellSpatialIndex(NNCellSpatialIndex&                       a_index,
+                        EBGeometry::Pool&                         a_pool,
                         const std::vector<MergeParticle<Packed>>& a_localValid,
                         const std::vector<MergeParticle<Packed>>& a_ghosts,
                         const RealVect&                           a_probLo,
@@ -590,7 +589,8 @@ buildNNCellSpatialIndex(NNCellSpatialIndex&                       a_index,
   a_index.reserve(perCell.size());
 
   for (auto& kv : perCell) {
-    a_index[kv.first] = std::make_shared<NNCellCloud>(kv.second.first, kv.second.second);
+    a_index[kv.first] = std::make_pair(std::make_shared<NNCellCloud>(NNCellCloud::build(a_pool, kv.second.first)),
+                                       std::move(kv.second.second));
   }
 }
 
@@ -720,11 +720,12 @@ findNearestNeighborCandidatesOneCell(std::vector<NNMergeEdge<Packed>>&          
 
       const auto it = a_cellIndex.find(ranked.second);
 
-      if (it == a_cellIndex.end() || it->second == nullptr) {
+      if (it == a_cellIndex.end() || it->second.first == nullptr) {
         continue;
       }
 
-      const PCBVH& cloud = *(it->second);
+      const PCBVH&                   cloud = *(it->second.first);
+      const std::vector<NNCellMeta>& metas = it->second.second;
 
       // The own cell also matches the query itself, so one extra neighbor is requested and the
       // self match filtered out below; a neighbor cell can never contain the query, so no extra
@@ -738,7 +739,7 @@ findNearestNeighborCandidatesOneCell(std::vector<NNMergeEdge<Packed>>&          
 
       for (std::size_t h = 0; h < found; h++) {
         const typename PCBVH::Hit& hit  = hitBuf[h];
-        const NNCellMeta&          meta = cloud.metadata(hit.index);
+        const NNCellMeta&          meta = metas[hit.index];
 
         if (meta.globalID == q.globalID) {
           continue;
@@ -1654,6 +1655,9 @@ mergeNearestNeighborsRoundImpl(ParticleContainer<P, Traits>& a_particles,
   // round, over the FULL localValid/ghosts sets, before any consumption this round -- and reused
   // across every internal a_iterateLocalTierToConvergence pass via lazy deletion (see
   // findNearestNeighborCandidates()'s docs).
+  // Every patch's cloud is built in one pool for this round, declared first so that it outlives them.
+  EBGeometry::Pool cloudPool(EBGeometry::hostMemoryResource());
+
   std::vector<NNSpatialIndex<Packed, Cloud>> patchSpatialIndex;
   patchSpatialIndex.reserve(patchWork.size());
 
@@ -1661,6 +1665,7 @@ mergeNearestNeighborsRoundImpl(ParticleContainer<P, Traits>& a_particles,
     NNSpatialIndex<Packed, Cloud> spatialIndex;
 
     buildNNSpatialIndex(spatialIndex,
+                        cloudPool,
                         patchLocalValid[pw],
                         patchGhosts[pw],
                         probLo,
@@ -1802,7 +1807,7 @@ mergeNearestNeighborsTree(ParticleContainer<P, Traits>& a_particles,
 {
   CH_TIME("ParticleManagement::mergeNearestNeighborsTree");
 
-  detail::mergeNearestNeighborsRoundImpl<P, Packed, Traits, EBGeometry::PointCloudBVH<Real, ParticleID>>(
+  detail::mergeNearestNeighborsRoundImpl<P, Packed, Traits, EBGeometry::PointCloudBVH<Real>>(
     a_particles,
     a_crossLevelMergeCount,
     a_amr,
@@ -1846,7 +1851,7 @@ mergeNearestNeighborsHash(ParticleContainer<P, Traits>& a_particles,
 {
   CH_TIME("ParticleManagement::mergeNearestNeighborsHash");
 
-  detail::mergeNearestNeighborsRoundImpl<P, Packed, Traits, EBGeometry::PointCloudHashGrid<Real, ParticleID>>(
+  detail::mergeNearestNeighborsRoundImpl<P, Packed, Traits, EBGeometry::PointCloudHashGrid<Real>>(
     a_particles,
     a_crossLevelMergeCount,
     a_amr,
@@ -1930,13 +1935,22 @@ mergeNearestNeighborsOneCell(ParticleContainer<P, Traits>& a_particles,
 
   // Backend-specific: one PointCloudBVH per OCCUPIED cell (not per patch), built once here, per
   // round, over the FULL localValid/ghosts sets -- see buildNNCellSpatialIndex()'s own docs.
+  // Every cell's cloud is built in one pool for this round, declared first so that it outlives them.
+  EBGeometry::Pool cloudPool(EBGeometry::hostMemoryResource());
+
   std::vector<NNCellSpatialIndex> patchCellSpatialIndex;
   patchCellSpatialIndex.reserve(patchWork.size());
 
   for (std::size_t pw = 0; pw < patchWork.size(); pw++) {
     NNCellSpatialIndex cellIndex;
 
-    buildNNCellSpatialIndex(cellIndex, patchLocalValid[pw], patchGhosts[pw], probLo, patchWork[pw].dx, a_cellBudget);
+    buildNNCellSpatialIndex(cellIndex,
+                            cloudPool,
+                            patchLocalValid[pw],
+                            patchGhosts[pw],
+                            probLo,
+                            patchWork[pw].dx,
+                            a_cellBudget);
 
     patchCellSpatialIndex.push_back(std::move(cellIndex));
   }
