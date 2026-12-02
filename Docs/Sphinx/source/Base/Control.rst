@@ -263,7 +263,8 @@ Parallel processor verbosity
 ____________________________
 
 By default, ``Chombo`` will write a process output file *per MPI process* and this file will be named :file:`pout.n` where ``n`` is the MPI rank.
-``chombo-discharge`` writes these files to :file:`pout/segment_<s>/` in the output directory (``Driver.output_directory``), where ``<s>`` is the run segment of the launch (see :ref:`Chap:RunSegments`), so that every launch keeps its own files.
+With MPI, ``chombo-discharge`` writes these files to :file:`pout/segment_<s>/` in the output directory (``Driver.output_directory``), where ``<s>`` is the run segment of the launch (see :ref:`Chap:RunSegments`), so that every launch keeps its own files.
+A serial run writes no process output files: its output goes to standard output.
 They are *not* related to plot files or checkpoint files.
 However, ``chombo-discharge`` prints information to these files as simulations advance (for example by displaying information of the current time step, or convergence rates for multigrid solvers).
 To see information regarding the latest time steps, simply print a few lines in these files, e.g.
@@ -366,10 +367,12 @@ The input ``Driver.superseded`` says what happens to the superseded files:
   A superseded checkpoint file of a simulation with polyhedral geometry reads its graph file from its own directory, so the graph file goes with it: it is copied on a restart, which still reads it, and moved on a fresh start, which writes a new one.
 * ``keep``: they are left where they are.
 * ``delete``: they are deleted.
+  The graph file of a simulation with polyhedral geometry is not deleted, because every checkpoint file of the simulation reads the same graph file: a restart still reads it, and a fresh start replaces it.
 
 Either way, the ``superseded`` record lists them.
 No file is ever overwritten.
-If a file cannot be moved or deleted, the launch stops with an error before it writes any output, and the files are left as they were; :file:`pout/segment_<s>/pout.0` lists them.
+If a file cannot be moved or deleted, the launch stops with an error before it writes any output.
+No file is overwritten or lost: the files handled before the failure are listed in the ``superseded`` record, and the files that could not be handled in :file:`pout/segment_<s>/pout.0` (standard output for a serial run).
 A launch with ``Driver.geometry_only = true`` supersedes nothing.
 
 To restart from a superseded checkpoint file, copy it back into :file:`chk` in the output directory, together with its graph file for polyhedral geometry, and restart as usual.

@@ -1719,9 +1719,14 @@ Driver::startRunSegment(const bool a_restart, const std::string& a_restartFile)
 #endif
 
     if (numFailures > 0) {
+#ifdef CH_MPI
+      const std::string poutName = "pout/segment_" + std::to_string(segment) + "/pout.0";
+#else
+      const std::string poutName = "the standard output";
+#endif
+
       MayDay::Error(("Driver::startRunSegment - could not " + m_superseded +
-                     " the outputs of earlier run segments, see pout/segment_" + std::to_string(segment) +
-                     "/pout.0. No file was overwritten")
+                     " the outputs of earlier run segments, see " + poutName + ". No file was overwritten or lost")
                       .c_str());
     }
   }

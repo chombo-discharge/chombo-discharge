@@ -28,8 +28,10 @@
 #include <SPMD.H>
 #include <MayDay.H>
 
-// Our includes
+// Third-party includes
 #include <nlohmann/json.hpp>
+
+// Our includes
 #include <CD_RunLog.H>
 #include <CD_DischargeIO.H>
 #include <CD_NamespaceHeader.H>
