@@ -72,20 +72,27 @@ GECReferenceCell::GECReferenceCell()
 
   // Cylindrical vessel -- subtract all the other parts. Where the electrodes pass through the wall, the corner between
   // the wall and the electrode is filled with a fillet of about wall_smooth in radius: the wall is smoothly unioned
-  // with the electrodes, which are then cut out again with a sharp edge so that the vessel never overlaps them. The
-  // insulators meet the wall with a sharp edge.
+  // with each electrode on its own, so that no two electrodes blend into each other, and the electrodes are then cut
+  // out again with a sharp edge so that the vessel never overlaps them. The insulators meet the wall with a sharp edge.
   const Expr wall = Complement(RoundedCylinderSDF<Real>(zero, r4, vesselCurvature, H));
 
-  const std::vector<Expr> wallAndElectrodes = {wall,
-                                               innerElectrodeLo,
-                                               outerElectrodeLo,
-                                               innerElectrodeHi,
-                                               outerElectrodeHi};
+  const std::vector<Expr> electrodes = {innerElectrodeLo, outerElectrodeLo, innerElectrodeHi, outerElectrodeHi};
   const std::vector<Expr> parts =
     {innerElectrodeLo, outerElectrodeLo, insulatorLo, innerElectrodeHi, outerElectrodeHi, insulatorHi};
 
-  const Expr filleted = (wallSmooth > 0.0) ? SmoothUnion(wallAndElectrodes, wallSmooth) : wall;
-  const Expr vessel   = Difference(filleted, parts);
+  Expr filleted = wall;
+
+  if (wallSmooth > 0.0) {
+    std::vector<Expr> filletedWalls;
+
+    for (const Expr& electrode : electrodes) {
+      filletedWalls.push_back(SmoothUnion(wall, electrode, wallSmooth));
+    }
+
+    filleted = Union(filletedWalls);
+  }
+
+  const Expr vessel = Difference(filleted, parts);
 
   // Create electrodes and dielectrics with associated BCs for chombo-discharge
   const auto implicitFunction = [this](const Expr& a_expr) -> RefCountedPtr<BaseIF> {
