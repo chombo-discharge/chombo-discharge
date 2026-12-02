@@ -14,6 +14,8 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <optional>
+#include <vector>
 
 // Chombo includes
 #include <ParmParse.H>
@@ -22,15 +24,14 @@
 
 // Our includes
 #include <CD_MechanicalShaft.H>
-#include <CD_PerlinSphereSdf.H>
 #include <CD_CylinderSdf.H>
 #include <CD_EBGeometryIF.H>
 #include <CD_RoundedCylinderIF.H>
 #include <CD_NamespaceHeader.H>
 
 /// @cond DOXYGEN_SKIP
-using Vec3    = EBGeometry::Vec3T<Real>;
-using ImpFunc = EBGeometry::ImplicitFunction<Real>;
+using Vec3 = EBGeometry::Vec3T<Real>;
+using Expr = EBGeometry::Expr<Real>;
 /// @endcond
 
 MechanicalShaft::MechanicalShaft() noexcept
@@ -101,45 +102,46 @@ MechanicalShaft::defineElectrode() noexcept
   CH_assert(outerRadius > innerRadius);
   CH_assert(curvature > 0.0);
 
-  std::shared_ptr<ImpFunc> outerCylinder;
-  std::shared_ptr<ImpFunc> innerCylinder;
-  std::shared_ptr<ImpFunc> outerTorus;
-  std::shared_ptr<ImpFunc> innerTorus;
-  std::shared_ptr<ImpFunc> hollowCylinder;
-
   const Vec3 zHi(0.0, 0.0, 0.5 * curvature);
   const Vec3 zLo(0.0, 0.0, -0.5 * curvature);
 
   const Real halfCurv = 0.5 * curvature;
 
-  outerCylinder = std::make_shared<EBGeometry::CylinderSDF<Real>>(zLo, zHi, outerRadius - halfCurv);
-  innerCylinder = std::make_shared<EBGeometry::CylinderSDF<Real>>(zLo, zHi, innerRadius + halfCurv);
-  outerTorus    = std::make_shared<EBGeometry::TorusSDF<Real>>(Vec3::zeros(), outerRadius - halfCurv, halfCurv);
-  innerTorus    = std::make_shared<EBGeometry::TorusSDF<Real>>(Vec3::zeros(), innerRadius + halfCurv, halfCurv);
+  // The torus ring lies in the xz-plane; turning it by 90 degrees about x puts it in the xy-plane.
+  const Expr outerCylinder = EBGeometry::CylinderSDF<Real>(zLo, zHi, outerRadius - halfCurv);
+  const Expr innerCylinder = EBGeometry::CylinderSDF<Real>(zLo, zHi, innerRadius + halfCurv);
+  const Expr outerTorus    = EBGeometry::Rotate(
+    EBGeometry::TorusSDF<Real>(Vec3::zeros(), outerRadius - halfCurv, halfCurv),
+    90.0,
+    0);
+  const Expr innerTorus = EBGeometry::Rotate(
+    EBGeometry::TorusSDF<Real>(Vec3::zeros(), innerRadius + halfCurv, halfCurv),
+    90.0,
+    0);
 
-  hollowCylinder = EBGeometry::Difference<Real>(outerCylinder, innerCylinder);
-  hollowCylinder = EBGeometry::Union<Real>(hollowCylinder, outerTorus);
-  hollowCylinder = EBGeometry::Union<Real>(hollowCylinder, innerTorus);
+  Expr hollowCylinder = EBGeometry::Union(
+    EBGeometry::Union(EBGeometry::Difference(outerCylinder, innerCylinder), outerTorus),
+    innerTorus);
 
   if (length - curvature > 0.0) {
-    hollowCylinder = EBGeometry::Elongate<Real>(hollowCylinder, Vec3(0.0, 0.0, 0.5 * (length - curvature)));
+    hollowCylinder = EBGeometry::Elongate(hollowCylinder, Vec3(0.0, 0.0, 0.5 * (length - curvature)));
   }
 
   // Rotate into place and translate
   if (orientation == "+x") {
-    hollowCylinder = EBGeometry::Rotate<Real>(hollowCylinder, 90.0, 1);
+    hollowCylinder = EBGeometry::Rotate(hollowCylinder, 90.0, 1);
   }
   else if (orientation == "-x") {
-    hollowCylinder = EBGeometry::Rotate<Real>(hollowCylinder, -90.0, 1);
+    hollowCylinder = EBGeometry::Rotate(hollowCylinder, -90.0, 1);
   }
   else if (orientation == "+y") {
-    hollowCylinder = EBGeometry::Rotate<Real>(hollowCylinder, -90.0, 0);
+    hollowCylinder = EBGeometry::Rotate(hollowCylinder, -90.0, 0);
   }
   else if (orientation == "-y") {
-    hollowCylinder = EBGeometry::Rotate<Real>(hollowCylinder, 90.0, 0);
+    hollowCylinder = EBGeometry::Rotate(hollowCylinder, 90.0, 0);
   }
   else if (orientation == "+z") {
-    hollowCylinder = EBGeometry::Rotate<Real>(hollowCylinder, 180.0, 0);
+    hollowCylinder = EBGeometry::Rotate(hollowCylinder, 180.0, 0);
   }
   else if (orientation == "-z") {
   }
@@ -148,15 +150,15 @@ MechanicalShaft::defineElectrode() noexcept
   }
 
   // Translate to user-specified position.
-  hollowCylinder = EBGeometry::Translate<Real>(hollowCylinder, translate);
+  hollowCylinder = EBGeometry::Translate(hollowCylinder, translate);
 
   // Stretch along z-axis if this is a 2D geometry.
   if (SpaceDim == 2) {
-    hollowCylinder = EBGeometry::Elongate<Real>(hollowCylinder, std::numeric_limits<Real>::max() * Vec3::unit(2));
+    hollowCylinder = EBGeometry::Elongate(hollowCylinder, std::numeric_limits<Real>::max() * Vec3::unit(2));
   }
 
   // Turn into Chombo-speak.
-  RefCountedPtr<BaseIF> elec = RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(hollowCylinder, true));
+  RefCountedPtr<BaseIF> elec = RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, hollowCylinder, true, 0.0));
 
   m_electrodes.resize(1);
   m_electrodes[0].define(elec, live);
@@ -186,39 +188,40 @@ MechanicalShaft::defineDielectric() noexcept
     translate[dir] = v[dir];
   }
 
-  std::shared_ptr<ImpFunc> shaft;
+  std::optional<Expr> shapeExpr;
 
   if (shape == "cylinder") {
-    shaft = this->getSimpleCylinder();
+    shapeExpr.emplace(this->getSimpleCylinder());
   }
   else if (shape == "polygon") {
-    shaft = this->getPolygon();
+    shapeExpr.emplace(this->getPolygon());
   }
   else if (shape == "circular_profiles") {
-    shaft = this->getCircularProfiles();
+    shapeExpr.emplace(this->getCircularProfiles());
   }
   else {
     MayDay::Abort("MechanicalShaft::defineDielectric - unknown argument 'dielectric.shape'");
   }
 
   CH_assert(eps >= 1.0);
-  CH_assert(shaft != nullptr);
+
+  Expr shaft = *shapeExpr;
 
   // Rotate into place and translate
   if (orientation == "+x") {
-    shaft = EBGeometry::Rotate<Real>(shaft, 90.0, 1);
+    shaft = EBGeometry::Rotate(shaft, 90.0, 1);
   }
   else if (orientation == "-x") {
-    shaft = EBGeometry::Rotate<Real>(shaft, -90.0, 1);
+    shaft = EBGeometry::Rotate(shaft, -90.0, 1);
   }
   else if (orientation == "+y") {
-    shaft = EBGeometry::Rotate<Real>(shaft, -90.0, 0);
+    shaft = EBGeometry::Rotate(shaft, -90.0, 0);
   }
   else if (orientation == "-y") {
-    shaft = EBGeometry::Rotate<Real>(shaft, 90.0, 0);
+    shaft = EBGeometry::Rotate(shaft, 90.0, 0);
   }
   else if (orientation == "+z") {
-    shaft = EBGeometry::Rotate<Real>(shaft, 180.0, 0);
+    shaft = EBGeometry::Rotate(shaft, 180.0, 0);
   }
   else if (orientation == "-z") {
   }
@@ -227,20 +230,20 @@ MechanicalShaft::defineDielectric() noexcept
   }
 
   // Translate to user-specified position.
-  shaft = EBGeometry::Translate<Real>(shaft, translate);
+  shaft = EBGeometry::Translate(shaft, translate);
 
   // Stretch along z-axis if this is a 2D geometry.
   if (SpaceDim == 2) {
-    shaft = EBGeometry::Elongate<Real>(shaft, std::numeric_limits<Real>::max() * Vec3::unit(2));
+    shaft = EBGeometry::Elongate(shaft, std::numeric_limits<Real>::max() * Vec3::unit(2));
   }
 
-  RefCountedPtr<BaseIF> diel = RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(shaft, true));
+  RefCountedPtr<BaseIF> diel = RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, shaft, true, 0.0));
 
   m_dielectrics.resize(1);
   m_dielectrics[0].define(diel, eps);
 }
 
-std::shared_ptr<ImpFunc>
+EBGeometry::Expr<Real>
 MechanicalShaft::getSimpleCylinder() const noexcept
 {
   CH_TIME("MechanicalShaft::getSimpleCylinder");
@@ -253,10 +256,10 @@ MechanicalShaft::getSimpleCylinder() const noexcept
 
   CH_assert(radius > 0.0);
 
-  return std::make_shared<EBGeometry::InfiniteCylinderSDF<Real>>(Vec3::zeros(), radius, 2);
+  return EBGeometry::InfiniteCylinderSDF<Real>(Vec3::zeros(), radius, 2);
 }
 
-std::shared_ptr<ImpFunc>
+EBGeometry::Expr<Real>
 MechanicalShaft::getPolygon() const noexcept
 {
   ParmParse pp("MechanicalShaft");
@@ -281,22 +284,19 @@ MechanicalShaft::getPolygon() const noexcept
   const Real r      = curv;
   const Real R      = radius - r + r / b;
 
-  std::vector<std::shared_ptr<ImpFunc>> planes;
+  std::vector<EBGeometry::PlaneSDF<Real>> planes;
   for (int iside = 0; iside < numSides; iside++) {
     const Real theta  = iside * dTheta;
     const Vec3 normal = Vec3(cos(theta + 0.5 * dTheta), sin(theta + 0.5 * dTheta), 0.0);
     const Vec3 point  = R * Vec3(cos(theta), sin(theta), 0.0);
 
-    planes.emplace_back(std::make_shared<EBGeometry::PlaneSDF<Real>>(point, -normal));
+    planes.emplace_back(point, -normal);
   }
 
-  auto polygon = EBGeometry::SmoothUnion(planes, curv);
-  polygon      = EBGeometry::Complement<Real>(polygon);
-
-  return polygon;
+  return EBGeometry::Complement(EBGeometry::SmoothUnion(planes, curv));
 }
 
-std::shared_ptr<EBGeometry::ImplicitFunction<Real>>
+EBGeometry::Expr<Real>
 MechanicalShaft::getCircularProfiles() const noexcept
 {
   CH_TIME("MechanicalShaft::getCircularProfiles");
@@ -329,9 +329,6 @@ MechanicalShaft::getCircularProfiles() const noexcept
   CH_assert(profileRepHi > 0.0);
   CH_assert(profileSmooth >= 0.0);
 
-  std::shared_ptr<ImpFunc> cylinder;
-  std::shared_ptr<ImpFunc> profiles;
-
   const Real inf = std::numeric_limits<Real>::max();
 
   const Vec3 center = Vec3::zeros();
@@ -340,12 +337,15 @@ MechanicalShaft::getCircularProfiles() const noexcept
   const Vec3 repLo  = profileRepLo * Vec3::unit(2);
   const Vec3 repHi  = profileRepHi * Vec3::unit(2);
 
-  cylinder = std::make_shared<EBGeometry::InfiniteCylinderSDF<Real>>(center, cylinderRadius, 2);
-  profiles = std::make_shared<EBGeometry::TorusSDF<Real>>(center, profileMajorRadius, profileMinorRadius);
-  profiles = EBGeometry::FiniteRepetition<Real>(profiles, period, repLo, repHi);
-  profiles = EBGeometry::Translate<Real>(profiles, transl);
+  // The torus ring lies in the xz-plane; turning it by 90 degrees about x puts it in the xy-plane.
+  const Expr cylinder = EBGeometry::InfiniteCylinderSDF<Real>(center, cylinderRadius, 2);
+  const Expr torus    = EBGeometry::Rotate(EBGeometry::TorusSDF<Real>(center, profileMajorRadius, profileMinorRadius),
+                                        90.0,
+                                        0);
+  const Expr profiles = EBGeometry::Translate(EBGeometry::FiniteRepetition(torus, period, repLo, repHi), transl);
 
-  return EBGeometry::SmoothDifference(cylinder, profiles, profileSmooth);
+  return (profileSmooth > 0.0) ? EBGeometry::SmoothDifference(cylinder, profiles, profileSmooth)
+                               : EBGeometry::Difference(cylinder, profiles);
 }
 
 #include <CD_NamespaceFooter.H>
