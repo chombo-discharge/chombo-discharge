@@ -253,10 +253,13 @@ factor applied to the interpolated result, and ``<arg4>`` depends on the spatial
      FieldSolverGMG.bc.y.low = file dirichlet /path/to/data.txt 100 1.0
 
 * **3D**: ``<arg4>`` is a string naming the per-vertex scalar property in a PLY or VTK
-  triangle mesh file (see :ref:`Chap:DataParser`).
+  mesh file.
   The mesh is loaded into a ``TriangleCollection``; for each boundary point the closest
-  triangle is found, the point is projected onto the triangle plane, and the vertex metadata
-  is interpolated using barycentric coordinates.
+  point on the mesh is found, and the vertex values of the face it lies on are interpolated
+  there using barycentric coordinates.
+  The mesh is cleaned on reading: vertices at the same position merge into one, keeping the
+  value of the first of them in the file, and a mesh with topology defects is loaded with a
+  warning.
 
   Example:
 

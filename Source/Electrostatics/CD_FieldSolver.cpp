@@ -954,11 +954,8 @@ FieldSolver::parseDomainBc()
           curFunc = [triColl, &voltage = this->m_voltage, &time = this->m_time, val](const RealVect a_pos,
                                                                                      const Real     a_time) {
             const TriangleCollection::Vec3 queryPt{a_pos[0], a_pos[1], a_pos[2]};
-            const auto                     closest   = triColl->getClosestTriangles(queryPt);
-            const auto&                    tri       = closest.front().first;
-            const auto                     projected = tri->projectToTrianglePlane(queryPt);
 
-            return tri->interpolate(projected) * voltage(time) * val;
+            return triColl->interpolate(queryPt) * voltage(time) * val;
           };
 
           break;
@@ -966,11 +963,8 @@ FieldSolver::parseDomainBc()
         case ElectrostaticDomainBc::BcType::Neumann: {
           curFunc = [triColl, val](const RealVect a_pos, const Real a_time) {
             const TriangleCollection::Vec3 queryPt{a_pos[0], a_pos[1], a_pos[2]};
-            const auto                     closest   = triColl->getClosestTriangles(queryPt);
-            const auto&                    tri       = closest.front().first;
-            const auto                     projected = tri->projectToTrianglePlane(queryPt);
 
-            return tri->interpolate(projected) * val;
+            return triColl->interpolate(queryPt) * val;
           };
 
           break;

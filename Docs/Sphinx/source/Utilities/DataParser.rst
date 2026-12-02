@@ -37,23 +37,3 @@ Currently, three types of file reads are supported:
       :language: c++
       :lines: 72-92
 
-#. Read triangle mesh data from PLY or VTK files, returning a list of ``Triangle`` objects
-   with per-vertex scalar metadata.
-   The file type is inferred from the extension (``.ply``/``.PLY`` or ``.vtk``/``.VTK``).
-   A named per-vertex scalar property (e.g., a PLY vertex property or VTK point-data scalar)
-   is read as the vertex metadata; if the identifier is not found, a warning is issued and
-   metadata defaults to zero.
-   Non-triangular facets are skipped with a warning.
-
-   The function signature is:
-
-   .. literalinclude:: ../../../../Source/Utilities/CD_DataParser.H
-      :language: c++
-      :lines: 94-112
-
-   .. note::
-
-      ``Triangle`` objects are returned in file order.
-      To perform efficient spatial queries (e.g., finding the closest triangle to a point),
-      pass the result to a ``TriangleCollection``.
-

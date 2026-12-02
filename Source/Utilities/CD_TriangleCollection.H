@@ -14,80 +14,57 @@
 #define CD_TRIANGLECOLLECTION_H
 
 // Std includes
-#include <vector>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
+
+// EBGeometry includes
+#include <EBGeometry.hpp>
 
 // Our includes
-#include <CD_Triangle.H>
-#include <CD_DataParser.H>
 #include <CD_NamespaceHeader.H>
 
 /**
- * @brief Class that represents a set of triangles.
- * @details This class uses the bounding volume hierarchies supplied by EBGeometry to organize and
- * query a collection of Triangle objects.
+ * @brief A triangle mesh read from a file, with a scalar value at each vertex, that interpolates the value at the
+ * mesh point closest to a query point.
+ * @details The mesh is read through EBGeometry's parser and held as a triangle mesh under a BVH, which finds the face
+ * closest to a query point and the closest point on it.
  *
- * **Interpolation.** Each Triangle carries a scalar value at each of its three vertices. Given a
- * query point, the typical workflow is:
- * 1. Call getClosestTriangles() to obtain the nearest triangle (first entry of the returned list).
- * 2. Call Triangle::interpolate() on that triangle to evaluate the scalar field at the query point.
+ * **Interpolation.** interpolate() finds the point of the mesh closest to the query point and interpolates the vertex
+ * values of the face it lies on with barycentric coordinates. The closest point lies on the face, so the weights lie
+ * in [0, 1] and the result is a convex combination of the face's vertex values. A face with more than three vertices
+ * is fan-triangulated from its first vertex, and the fan triangle the point lies in is used.
  *
- * Triangle::interpolate() uses two different strategies depending on where the query point falls:
- * - **Inside the triangle**: barycentric interpolation via area ratios. Weights u, v, w satisfy
- *   u + v + w = 1 and lie in [0, 1], so the result is a convex combination of the vertex values.
- * - **Outside the triangle**: inverse-distance weighting (IDW, Shepard power = 1) over the two
- *   nearest vertices. If d_i and d_j are the distances to the two closest vertices, the weights are
- *   w_i = d_j/(d_i+d_j) and w_j = d_i/(d_i+d_j). These always sum to one and lie in [0, 1], so
- *   the interpolated value is guaranteed to stay within the range of the vertex data. When d_i = d_j
- *   = 0, equal weights of 0.5 are used to avoid division by zero.
- *
- * The outside-triangle path is therefore a bounded, range-preserving extrapolation rather than an
- * unconstrained linear extrapolation. Degenerate triangles (zero area) always return zero.
+ * **Reading.** The file is cleaned on reading: vertices at the same position merge into one, which keeps the value of
+ * the first of them in the file. A mesh with topology defects is loaded with a warning.
  */
 class TriangleCollection
 {
 public:
   /**
-   * @brief 3D vector type, re-exported from Triangle for convenience.
+   * @brief 3D vector type.
    */
-  using Vec3 = Triangle::Vec3;
+  using Vec3 = EBGeometry::Vec3T<Real>;
 
   /**
-   * @brief Branching factor for BVH tree
+   * @brief Triangle mesh under a BVH, with EBGeometry's default branching factor and triangle group width.
    */
-  static constexpr int K = 4;
+  using Mesh = EBGeometry::
+    TriMeshSDF<Real, EBGeometry::BVH::DefaultBranchingRatio<Real>(), EBGeometry::TriangleSoA::DefaultWidth<Real>()>;
 
   /**
-   * @brief Bounding volume type
+   * @brief Disallowed default constructor.
    */
-  using BV = EBGeometry::BoundingVolumes::AABBT<Real>;
+  TriangleCollection() = delete;
 
   /**
-   * @brief Default constructor.
-   * @details Leaves the object in an undefined state (m_isDefined = false). define() must be called
-   * before getClosestTriangles() can be used.
-   */
-  TriangleCollection() noexcept;
-
-  /**
-   * @brief Full constructor. Takes the input triangles and stores them in a BVH-tree.
-   * @details Calls define(). The object is ready for use immediately after construction.
-   * @param[in] a_triangles Input triangles. Must be non-empty and must already have their vertex
-   * positions and meta-data set.
-   */
-  TriangleCollection(const std::vector<std::shared_ptr<Triangle>>& a_triangles) noexcept;
-
-  /**
-   * @brief File-reading constructor. Reads a PLY or VTK mesh file and builds the BVH.
-   * @details Calls DataParser::readTriangles() to parse the file and populate Triangle vertex
-   * positions and metadata, then calls define() to build the BVH. Equivalent to constructing
-   * with the default constructor and then calling define(DataParser::readTriangles(a_filename,
-   * a_vertexDataIdentifier)). Issues a fatal error for unsupported file types and a warning if
-   * the vertex data identifier is not found in the file (vertex data defaults to zero in that case).
-   * @param[in] a_filename             Path to the input mesh file (.ply or .vtk).
-   * @param[in] a_vertexDataIdentifier Name of the per-vertex scalar property to read as
-   *                                   Triangle vertex metadata.
+   * @brief File-reading constructor. Reads a mesh file and builds the BVH.
+   * @details Issues a fatal error if the file cannot be read, and a warning if the vertex data identifier is not
+   * found in the file, in which case every vertex value is zero.
+   * @param[in] a_filename             Path to the input mesh file (.ply, .vtk, .stl or .obj).
+   * @param[in] a_vertexDataIdentifier Name of the per-vertex scalar property to interpolate (a PLY vertex property
+   *                                   or a VTK point-data scalar).
    */
   TriangleCollection(const std::string& a_filename, const std::string& a_vertexDataIdentifier);
 
@@ -97,43 +74,38 @@ public:
   virtual ~TriangleCollection() noexcept;
 
   /**
-   * @brief Build the BVH tree from a set of triangles.
-   * @details Packs each triangle into an axis-aligned bounding box, constructs a K-ary BVH using
-   * top-down partitioning, and flattens it into a linear layout for cache-friendly traversal. Sets
-   * m_isDefined to true on success. This is the same operation performed by the full constructor;
-   * use it to (re-)initialize an object that was default-constructed or needs to be rebuilt.
-   * @param[in] a_triangles Input triangles. Must be non-empty and must already have their vertex
-   * positions and meta-data set.
-   */
-  virtual void
-  define(const std::vector<std::shared_ptr<Triangle>>& a_triangles) noexcept;
-
-  /**
-   * @brief Hierarchical BVH search that returns candidate closest triangles to a query point.
-   * @details Traverses the BVH closest-node-first, pruning any node whose bounding volume distance
-   * exceeds the shortest triangle distance found so far. At each leaf the pruning threshold is
-   * tightened as each closer triangle is encountered, so the returned list contains every triangle
-   * that was the shortest-distance-so-far at the moment it was evaluated. As a result the list may
-   * include triangles that are not among the globally closest once the full traversal is complete;
-   * callers should use the first entry (index 0) as the definitive closest triangle.
-   * Requires define() to have been called first.
+   * @brief Interpolate the vertex values at the mesh point closest to a query point.
    * @param[in] a_point Query point in 3D space.
-   * @return Candidate triangles paired with their unsigned distance to a_point, sorted ascending by
-   * distance. The first entry is the closest triangle found.
+   * @return The interpolated value.
    */
-  virtual std::vector<std::pair<std::shared_ptr<const Triangle>, Real>>
-  getClosestTriangles(const Vec3& a_point) const noexcept;
+  virtual Real
+  interpolate(const Vec3& a_point) const noexcept;
 
 protected:
   /**
-   * @brief Is defined or not
+   * @brief Pool that the mesh's BVH is built in.
    */
-  bool m_isDefined = false;
+  std::shared_ptr<EBGeometry::Pool> m_pool;
 
   /**
-   * @brief Triangle collection -- stored in a BVH-tree for faster lookup
+   * @brief The mesh under a BVH, used to find the closest face and point.
    */
-  std::shared_ptr<EBGeometry::BVH::PackedBVH<Real, Triangle, K>> m_bvh;
+  std::optional<Mesh> m_mesh;
+
+  /**
+   * @brief Vertex positions of the cleaned mesh.
+   */
+  std::vector<Vec3> m_vertices;
+
+  /**
+   * @brief Vertex indices of each face of the cleaned mesh, in the order of the face ids the mesh reports.
+   */
+  std::vector<std::vector<size_t>> m_faces;
+
+  /**
+   * @brief Scalar value at each vertex.
+   */
+  std::vector<Real> m_vertexData;
 };
 
 #include <CD_NamespaceFooter.H>
