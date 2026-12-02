@@ -10,14 +10,17 @@
  * @author Robert Marskar
  */
 
+// Std includes
+#include <vector>
+
 // Our includes
 #include <CD_EBGeometryIF.H>
 #include <CD_GECReferenceCell.H>
 #include <CD_NamespaceHeader.H>
 
 /// @cond DOXYGEN_SKIP
-using Vec3    = EBGeometry::Vec3T<Real>;
-using ImpFunc = std::shared_ptr<EBGeometry::ImplicitFunction<Real>>;
+using Vec3 = EBGeometry::Vec3T<Real>;
+using Expr = EBGeometry::Expr<Real>;
 /// @endcond
 
 GECReferenceCell::GECReferenceCell()
@@ -37,44 +40,40 @@ GECReferenceCell::GECReferenceCell()
   const Vec3 zero = Vec3::zeros();
   const Vec3 yhat = Vec3::unit(1);
 
-  ImpFunc innerElectrodeLo, insulatorLo, outerElectrodeLo;
-  ImpFunc innerElectrodeHi, insulatorHi, outerElectrodeHi;
-  ImpFunc vessel;
-
-  // Lower electrode and insulator objects
-  innerElectrodeLo = std::make_shared<RoundedCylinderSDF<Real>>(r1, c, 1.0);
-  innerElectrodeLo = EBGeometry::Translate<Real>(innerElectrodeLo, -0.5 * yhat - 0.5 * g * yhat);
-  insulatorLo      = std::make_shared<CylinderSDF<Real>>(-yhat, -0.5 * g * yhat, 0.5 * (r2 + r3));
-  outerElectrodeLo = std::make_shared<TorusSDF<Real>>(zero, r3 - c, c);
-  outerElectrodeLo = EBGeometry::Rotate<Real>(outerElectrodeLo, 90, 0);
-  outerElectrodeLo = EBGeometry::Elongate<Real>(outerElectrodeLo, 0.5 * yhat);
-  outerElectrodeLo = EBGeometry::Translate<Real>(outerElectrodeLo, -0.5 * yhat - 0.5 * (g + 2 * c) * yhat);
+  // Lower electrode and insulator objects. The torus ring lies in the xz-plane, around the y-axis.
+  const Expr innerElectrodeLo = Translate(RoundedCylinderSDF<Real>(zero, r1, c, 1.0), -0.5 * yhat - 0.5 * g * yhat);
+  const Expr insulatorLo      = CylinderSDF<Real>(-yhat, -0.5 * g * yhat, 0.5 * (r2 + r3));
+  const Expr outerElectrodeLo = Translate(Elongate(TorusSDF<Real>(zero, r3 - c, c), 0.5 * yhat),
+                                          -0.5 * yhat - 0.5 * (g + 2 * c) * yhat);
 
   // Upper objects -- simple reflections of the lower objects.
-  innerElectrodeHi = EBGeometry::Reflect<Real>(innerElectrodeLo, 1);
-  insulatorHi      = EBGeometry::Reflect<Real>(insulatorLo, 1);
-  outerElectrodeHi = EBGeometry::Reflect<Real>(outerElectrodeLo, 1);
+  const Expr innerElectrodeHi = Reflect(innerElectrodeLo, 1);
+  const Expr insulatorHi      = Reflect(insulatorLo, 1);
+  const Expr outerElectrodeHi = Reflect(outerElectrodeLo, 1);
 
   // Cylindrical vessel -- subtract all the other parts.
-  vessel = std::make_shared<RoundedCylinderSDF<Real>>(r4, 1E-3, H);
-  vessel = EBGeometry::Complement<Real>(vessel);
-  vessel = EBGeometry::Difference<Real>(vessel, innerElectrodeLo);
-  vessel = EBGeometry::Difference<Real>(vessel, outerElectrodeLo);
-  vessel = EBGeometry::Difference<Real>(vessel, insulatorLo);
-  vessel = EBGeometry::Difference<Real>(vessel, innerElectrodeHi);
-  vessel = EBGeometry::Difference<Real>(vessel, outerElectrodeHi);
-  vessel = EBGeometry::Difference<Real>(vessel, insulatorHi);
+  const Expr vessel = Difference(Complement(RoundedCylinderSDF<Real>(zero, r4, 1E-3, H)),
+                                 std::vector<Expr>{innerElectrodeLo,
+                                                   outerElectrodeLo,
+                                                   insulatorLo,
+                                                   innerElectrodeHi,
+                                                   outerElectrodeHi,
+                                                   insulatorHi});
 
   // Create electrodes and dielectrics with associated BCs for chombo-discharge
-  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(innerElectrodeLo, true)), true));
-  m_dielectrics.push_back(Dielectric(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(insulatorLo, true)), eps));
-  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(outerElectrodeLo, true)), false));
+  const auto implicitFunction = [this](const Expr& a_expr) -> RefCountedPtr<BaseIF> {
+    return RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, a_expr, true, 0.0));
+  };
 
-  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(innerElectrodeHi, true)), false));
-  m_dielectrics.push_back(Dielectric(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(insulatorHi, true)), eps));
-  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(outerElectrodeHi, true)), false));
+  m_electrodes.push_back(Electrode(implicitFunction(innerElectrodeLo), true));
+  m_dielectrics.push_back(Dielectric(implicitFunction(insulatorLo), eps));
+  m_electrodes.push_back(Electrode(implicitFunction(outerElectrodeLo), false));
 
-  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(vessel, true)), false));
+  m_electrodes.push_back(Electrode(implicitFunction(innerElectrodeHi), false));
+  m_dielectrics.push_back(Dielectric(implicitFunction(insulatorHi), eps));
+  m_electrodes.push_back(Electrode(implicitFunction(outerElectrodeHi), false));
+
+  m_electrodes.push_back(Electrode(implicitFunction(vessel), false));
 }
 
 GECReferenceCell::~GECReferenceCell()
