@@ -58,6 +58,7 @@
 
 ComputationalGeometry::ComputationalGeometry()
   : m_generator(Generator::GeometryShop),
+    m_ebgPool(std::make_shared<EBGeometry::Pool>(EBGeometry::hostMemoryResource())),
     m_probLo(RealVect::Zero),
     m_eps0(1.0),
     m_refineAngle(0.0),

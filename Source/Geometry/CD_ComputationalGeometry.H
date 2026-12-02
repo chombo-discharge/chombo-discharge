@@ -566,6 +566,13 @@ protected:
   Vector<Electrode> m_electrodes;
 
   /**
+   * @brief Pool that the geometries compile their EBGeometry expressions and meshes into.
+   * @details Shared with every EBGeometryIF built in it, so that their tapes cannot outlive it. Builds into it must
+   * all happen before the geometry is generated, since the generator queries the tapes from several threads.
+   */
+  std::shared_ptr<EBGeometry::Pool> m_ebgPool;
+
+  /**
    * @brief Grid level where we begin using ScanShop
    */
   ProblemDomain m_scanDomain;
