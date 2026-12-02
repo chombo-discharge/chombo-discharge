@@ -425,6 +425,10 @@ ComputationalGeometry::buildImplicitFunctions()
     pout() << "ComputationalGeometry::buildImplicitFunctions()" << endl;
   }
 
+  // Every tape and mesh is compiled into the geometry pool by now, and the generators query them from several
+  // threads. Freezing the pool turns any later build into it into an abort rather than a race.
+  m_ebgPool->freeze();
+
   Vector<BaseIF*> dielectricParts;
   Vector<BaseIF*> electrodeParts;
   Vector<BaseIF*> allParts;
