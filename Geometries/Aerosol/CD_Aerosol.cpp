@@ -55,7 +55,8 @@ Aerosol::Aerosol()
   m_dielectrics.resize(0);
   m_electrodes.resize(0);
 
-  // Construct the CSG union of spheres
+  // Construct the CSG union of spheres, evaluated through a BVH over the spheres so that a query visits only the
+  // spheres near it.
   if (numSpheres > 0) {
     std::vector<EBGeometry::SphereSDF<Real>> spheres;
 
@@ -76,7 +77,7 @@ Aerosol::Aerosol()
     }
 
     const auto unionChombo = RefCountedPtr<BaseIF>(
-      new EBGeometryIF(m_ebgPool, EBGeometry::Union(spheres), !invert, 0.0));
+      new EBGeometryIF(m_ebgPool, EBGeometry::Union(spheres, EBGeometry::Accelerate::BVH), !invert, 0.0));
 
     m_dielectrics.push_back(Dielectric(unionChombo, solidPermittivity));
   }
