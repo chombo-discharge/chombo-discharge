@@ -76,6 +76,8 @@ Aerosol::Aerosol()
       spheres.emplace_back(c, radius);
     }
 
+    // The union goes through a BVH, so a query visits only the spheres near it. This pays for many spheres; for a
+    // handful, the plain union costs about the same.
     const auto unionChombo = RefCountedPtr<BaseIF>(
       new EBGeometryIF(m_ebgPool, EBGeometry::Union(spheres, EBGeometry::Accelerate::BVH), !invert, 0.0));
 

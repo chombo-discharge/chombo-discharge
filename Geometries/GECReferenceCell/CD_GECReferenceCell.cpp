@@ -47,8 +47,9 @@ GECReferenceCell::GECReferenceCell()
   pp.get("vessel_curvature", vesselCurvature);
   pp.get("wall_smooth", wallSmooth);
 
-  if (vesselCurvature <= 0.0) {
-    MayDay::Error("GECReferenceCell::GECReferenceCell - 'vessel_curvature' must be > 0");
+  if (vesselCurvature <= 0.0 || vesselCurvature >= r4 || 2.0 * vesselCurvature >= H) {
+    MayDay::Error("GECReferenceCell::GECReferenceCell - 'vessel_curvature' must be > 0, less than the vessel radius, "
+                  "and less than half of the vessel height");
   }
   if (wallSmooth < 0.0) {
     MayDay::Error("GECReferenceCell::GECReferenceCell - 'wall_smooth' must be >= 0");
