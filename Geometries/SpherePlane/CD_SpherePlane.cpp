@@ -12,6 +12,7 @@
 
 // Chombo includes
 #include <CH_Timer.H>
+#include <MayDay.H>
 #include <ParmParse.H>
 
 // Our includes
@@ -78,7 +79,9 @@ SpherePlane::SpherePlane() noexcept
                                                       sphereHolderLength * Vec3::unit(1),
                                                       sphereHolderRadius);
 
-    const Expr body        = useSphereHolder ? EBGeometry::SmoothUnion(sphere, holder, sphereHolderSmooth) : sphere;
+    const Expr joined      = (sphereHolderSmooth > 0.0) ? EBGeometry::SmoothUnion(sphere, holder, sphereHolderSmooth)
+                                                        : EBGeometry::Union(sphere, holder);
+    const Expr body        = useSphereHolder ? joined : sphere;
     const Expr arrangement = EBGeometry::Translate(body, sphereCenter * Vec3::unit(1));
 
     m_electrodes.push_back(
@@ -86,12 +89,19 @@ SpherePlane::SpherePlane() noexcept
   }
 
   if (useDisk) {
+    if (diskCurvature <= 0.0 || diskCurvature >= diskRadius || 2.0 * diskCurvature >= diskThickness) {
+      MayDay::Error("SpherePlane::SpherePlane - 'disk_curvature' must be > 0, less than 'disk_radius', and less than "
+                    "half of 'disk_thickness'");
+    }
+
     const Expr disk   = EBGeometry::RoundedCylinderSDF<Real>(Vec3::zeros(), diskRadius, diskCurvature, diskThickness);
     const Expr holder = EBGeometry::CylinderSDF<Real>(Vec3::zeros(),
                                                       -diskHolderLength * Vec3::unit(1),
                                                       diskHolderRadius);
 
-    const Expr body        = useDiskHolder ? EBGeometry::SmoothUnion(disk, holder, diskHolderSmooth) : disk;
+    const Expr joined      = (diskHolderSmooth > 0.0) ? EBGeometry::SmoothUnion(disk, holder, diskHolderSmooth)
+                                                      : EBGeometry::Union(disk, holder);
+    const Expr body        = useDiskHolder ? joined : disk;
     const Expr arrangement = EBGeometry::Translate(body, -(diskCenter + 0.5 * diskThickness) * Vec3::unit(1));
 
     m_electrodes.push_back(

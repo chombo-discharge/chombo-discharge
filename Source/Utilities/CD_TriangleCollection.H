@@ -33,8 +33,9 @@
  *
  * **Interpolation.** interpolate() finds the point of the mesh closest to the query point and interpolates the vertex
  * values of the face it lies on with barycentric coordinates. The closest point lies on the face, so the weights lie
- * in [0, 1] and the result is a convex combination of the face's vertex values. A face with more than three vertices
- * is fan-triangulated from its first vertex, and the fan triangle the point lies in is used.
+ * in [0, 1] and the result is a convex combination of the face's vertex values. Faces are taken to be planar and
+ * convex. A face with more than three vertices is fan-triangulated from its first vertex, which covers a convex face
+ * exactly, and the fan triangle the point lies in is used.
  *
  * **Reading.** The file is cleaned on reading: vertices at the same position merge into one, which keeps the value of
  * the first of them in the file. A mesh with topology defects is loaded with a warning.

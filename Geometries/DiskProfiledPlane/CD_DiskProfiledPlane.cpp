@@ -157,7 +157,6 @@ DiskProfiledPlane::defineDielectric() noexcept
   const Vec3 profilePer(profilePeriod[0], profilePeriod[1], profilePeriod[2]);
   const Vec3 squareDim(squareDimensions[0], squareDimensions[1], squareDimensions[2]);
 
-  // Basic rounded box.
   // Basic rounded box, with its outer side lengths given.
   Expr roundedBox = Translate(RoundedBoxSDF<Real>(Vec3::zeros(), boxDims, boxCurvature),
                               -0.5 * boxDimensions[1] * Vec3::unit(1));
@@ -197,7 +196,7 @@ DiskProfiledPlane::defineDielectric() noexcept
   roundedBox = Translate(roundedBox, Vec3(boxTranslation[0], boxTranslation[1], boxTranslation[2]));
 
   if (SpaceDim == 2) {
-    roundedBox = Elongate(roundedBox, std::numeric_limits<Real>::max() * Vec3::unit(2));
+    roundedBox = Elongate(roundedBox, inf * Vec3::unit(2));
   }
 
   // Finally, create our dielectric.
