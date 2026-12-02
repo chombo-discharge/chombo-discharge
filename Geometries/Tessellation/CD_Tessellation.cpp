@@ -10,6 +10,10 @@
  * @author Robert Marskar
  */
 
+// Std includes
+#include <optional>
+#include <string>
+
 // Chombo includes
 #include <ParmParse.H>
 
@@ -20,10 +24,6 @@
 #include <CD_Tessellation.H>
 #include <CD_EBGeometryIF.H>
 #include <CD_NamespaceHeader.H>
-
-/// @cond DOXYGEN_SKIP
-using T = float;
-/// @endcond
 
 Tessellation::Tessellation()
 {
@@ -39,11 +39,21 @@ Tessellation::Tessellation()
   pp.get("z_coord", zCoord);
   pp.get("flip_inside", flipInside);
 
-  // Read the PLY file and put it in a linearized BVH hierarchy.
-  auto implicitFunction = EBGeometry::Parser::readIntoTriangleBVH<T>(filename);
+  // Read the mesh into a triangle mesh under a BVH. A mesh with topology defects is loaded with a warning; a file that
+  // cannot be read at all stops the run.
+  std::optional<EBGeometry::Expr<Real>> mesh;
+
+  try {
+    mesh.emplace(EBGeometry::Parser::readIntoTriMeshSDF<Real>(filename,
+                                                              *m_ebgPool,
+                                                              EBGeometry::BVH::Construction::SAH,
+                                                              EBGeometry::Parser::OnDefect::Warn));
+  } catch (const EBGeometry::Parser::ParseError& e) {
+    MayDay::Error(("Tessellation::Tessellation -- could not read mesh file '" + filename + "': " + e.what()).c_str());
+  }
 
   // Put our level-set into Chombo datastructures.
-  RefCountedPtr<BaseIF> baseIF = RefCountedPtr<BaseIF>(new EBGeometryIF<T>(implicitFunction, flipInside, zCoord));
+  RefCountedPtr<BaseIF> baseIF = RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, *mesh, flipInside, zCoord));
 
   m_electrodes.push_back(Electrode(baseIF, true));
 }
