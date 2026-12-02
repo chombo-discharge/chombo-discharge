@@ -13,6 +13,11 @@
 #ifndef CD_DRIVER_H
 #define CD_DRIVER_H
 
+// Std includes
+#include <string>
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <RefCountedPtr.H>
 
@@ -24,6 +29,7 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_Initialize.H>
 #include <CD_CheckpointData.H>
+#include <CD_RunLog.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -195,6 +201,17 @@ protected:
    * batched into one data set.
    */
   bool m_useOldCheckpoint;
+
+  /**
+   * @brief What a new run segment does with the outputs of earlier segments that it supersedes: "move", "keep" or
+   * "delete".
+   */
+  std::string m_superseded;
+
+  /**
+   * @brief Log of the run segments in the output directory.
+   */
+  RefCountedPtr<RunLog> m_runLog;
 
   /**
    * @brief Number of initial regrids
@@ -445,6 +462,41 @@ protected:
    */
   void
   createOutputDirectories();
+
+  /**
+   * @brief Start the run segment of this launch.
+   * @details Records the start of the segment in the run log and, unless only the geometry is generated, handles the
+   * outputs of earlier segments with a time step beyond the one the segment starts from, as Driver.superseded says.
+   * @param[in] a_restart     True if the simulation restarts from a checkpoint file.
+   * @param[in] a_restartFile Checkpoint file the simulation restarts from.
+   */
+  void
+  startRunSegment(const bool a_restart, const std::string& a_restartFile);
+
+#ifdef CH_USE_HDF5
+  /**
+   * @brief Read the polyhedral graph file that a checkpoint file reads its geometry from.
+   * @details Reads the file directly, without MPI, so it is called on one rank.
+   * @param[in] a_checkpointFile Checkpoint file.
+   * @return The graph file relative to the checkpoint file's directory, or an empty string if the checkpoint file has
+   * none or cannot be read.
+   */
+  std::string
+  readGraphReference(const std::string& a_checkpointFile) const;
+#endif
+
+  /**
+   * @brief Find the outputs of earlier run segments with a time step beyond a given one.
+   * @details These are the files in the plt, chk, regrid, restart, crash, mpi/memory and mpi/loads directories of the
+   * output directory named &lt;output_names&gt;.&lt;tag&gt;&lt;step&gt;.&lt;dim&gt;d.&lt;extension&gt; as Driver writes
+   * them, and the particle plot files named
+   * particles/&lt;species&gt;/&lt;species&gt;.step&lt;step&gt;.&lt;dim&gt;d.h5part in the working directory. Only files
+   * of this dimension are returned.
+   * @param[in] a_step Files with a time step beyond this are returned.
+   * @return Paths of the files, and the path of each relative to the directory it is moved from.
+   */
+  std::vector<std::pair<std::string, std::string>>
+  findSupersededOutputs(const int a_step) const;
 
   /**
    * @brief Allocate internal storage for Driver.

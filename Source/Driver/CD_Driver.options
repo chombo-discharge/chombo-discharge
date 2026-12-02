@@ -26,6 +26,7 @@ Driver.max_chk_depth                = -1                  ## Restrict checkpoint
 Driver.num_plot_ghost               = 1                   ## Number of ghost cells to include in plots.
 Driver.plt_vars                     = levelset            ## 'tags', 'mpi_rank', 'levelset', 'loads'.
 Driver.restart                      = 0                   ## Restart step (less or equal to 0 implies fresh simulation).
+Driver.superseded                   = move                ## Outputs of earlier run segments beyond the start step: 'move', 'keep' or 'delete'.
 Driver.allow_coarsening             = true                ## Allows removal of grid levels according to CellTagger.
 Driver.grow_geo_tags                = 2                   ## How much to grow tags when using geometry-based refinement.
 Driver.refine_angles                = 30.                 ## Refine cells if angle between elements exceed this value.

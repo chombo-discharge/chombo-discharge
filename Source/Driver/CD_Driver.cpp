@@ -11,10 +11,16 @@
  */
 
 // Std includes
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <regex>
 #include <sstream>
+#include <system_error>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 // Chombo includes
 #include <BRMeshRefine.H>
@@ -61,6 +67,11 @@ constexpr const char* graphFileKey = "polyhedral_graph_file";
  * @brief HDF5 checkpoint header key holding the identifier of the polyhedral graph file.
  */
 constexpr const char* graphIdKey = "polyhedral_graph_id";
+
+/**
+ * @brief HDF5 checkpoint header key holding the run segment that wrote the file.
+ */
+constexpr const char* runSegmentKey = "run_segment";
 
 /**
  * @brief HDF5 checkpoint header key that is present if the solver data is written in the batched format.
@@ -752,6 +763,10 @@ Driver::regrid(const int a_lmin, const int a_lmax, const bool a_useInitialData)
 
   m_needsNewGeometricTags = false;
 
+  if (!m_runLog.isNull()) {
+    m_runLog->regrid(m_timeStep, m_time, newFinestLevel);
+  }
+
   if (m_profile) {
     timer.eventReport(pout(), true);
   }
@@ -908,6 +923,10 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
         }
         this->writeCrashFile();
 
+        if (!m_runLog.isNull()) {
+          m_runLog->segmentEnd("aborted", m_timeStep, m_time, "the time step became too small");
+        }
+
         MayDay::Error("Driver::run(Real, Real, int) - the time step became too small.");
       }
 
@@ -1030,6 +1049,24 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     }
   }
 
+  // Why the segment ended: no steps were allowed, the time stepper stopped it, the maximum number of steps, or the
+  // stop time.
+  std::string reason = "stop_time";
+
+  if (a_maxSteps <= 0) {
+    reason = "max_steps";
+  }
+  else if (!m_timeStepper->keepGoing()) {
+    reason = "time_stepper";
+  }
+  else if (m_timeStep >= a_maxSteps) {
+    reason = "max_steps";
+  }
+
+  if (!m_runLog.isNull()) {
+    m_runLog->segmentEnd(reason, m_timeStep, m_time, "");
+  }
+
   if (m_verbosity > 0) {
     pout() << "==================================" << endl;
     pout() << "Driver::run -- ending run  " << endl;
@@ -1064,6 +1101,11 @@ Driver::setupAndRun()
   // Run the simulation.
   if (!m_geometryOnly) {
     this->run(m_startTime, m_stopTime, m_maxSteps);
+  }
+  else {
+    if (!m_runLog.isNull()) {
+      m_runLog->segmentEnd("geometry_only", m_timeStep, m_time, "");
+    }
   }
 }
 
@@ -1193,6 +1235,14 @@ Driver::parseOptions()
 
   m_useOldCheckpoint = false;
   ppIO.query("use_old_checkpoint", m_useOldCheckpoint);
+
+  // What a new run segment does with the outputs of earlier segments that it supersedes.
+  m_superseded = "move";
+  pp.query("superseded", m_superseded);
+
+  if (!(m_superseded == "move" || m_superseded == "keep" || m_superseded == "delete")) {
+    MayDay::Error("Driver::parseOptions - Driver.superseded must be 'move', 'keep' or 'delete'");
+  }
 
   m_restart = (m_restartStep > 0) ? true : false;
 
@@ -1437,6 +1487,393 @@ Driver::createOutputDirectories()
 }
 
 void
+Driver::startRunSegment(const bool a_restart, const std::string& a_restartFile)
+{
+  CH_TIME("Driver::startRunSegment");
+  if (m_verbosity > 5) {
+    pout() << "Driver::startRunSegment" << endl;
+  }
+
+  // The segment number was found by initialize() when it set up the pout files, unless it could not read the output
+  // directory there.
+  const int segment = (dischargeRunSegment >= 0) ? dischargeRunSegment : RunLog::findNewSegment(m_outputDirectory);
+
+  m_runLog = RefCountedPtr<RunLog>(new RunLog(m_outputDirectory, segment));
+
+  // The step, time and run segment of the checkpoint file a restart starts from. A checkpoint file written without a
+  // run segment has an unknown parent.
+  int  startStep     = -1;
+  int  parentSegment = -1;
+  Real startTime     = 0.0;
+
+#ifdef CH_USE_HDF5
+  if (a_restart) {
+
+    // The restart file must exist and be an HDF5 file before anything is superseded. Rank 0 checks and broadcasts.
+    int restartFileOk = 0;
+
+    if (procID() == 0) {
+      std::error_code error;
+
+      if (std::filesystem::is_regular_file(a_restartFile, error) && H5Fis_hdf5(a_restartFile.c_str()) > 0) {
+        restartFileOk = 1;
+      }
+    }
+
+#ifdef CH_MPI
+    MPI_Bcast(&restartFileOk, 1, MPI_INT, 0, Chombo_MPI::comm);
+#endif
+
+    if (restartFileOk == 0) {
+      MayDay::Error(("Driver::startRunSegment - cannot open the restart file '" + a_restartFile + "'").c_str());
+    }
+
+    HDF5Handle     handle(a_restartFile, HDF5Handle::OPEN_RDONLY);
+    HDF5HeaderData header;
+
+    header.readFromFile(handle);
+    handle.close();
+
+    startStep = header.m_int["step"];
+    startTime = header.m_real["time"];
+
+    if (header.m_int.find(runSegmentKey) != header.m_int.end()) {
+      parentSegment = header.m_int[runSegmentKey];
+    }
+  }
+#endif
+
+  m_runLog->segmentStart(m_inputFile,
+                         a_restart,
+                         parentSegment,
+                         std::filesystem::path(a_restartFile).lexically_normal().string(),
+                         startStep,
+                         startTime);
+
+  // Outputs of earlier segments with a time step beyond the one this segment starts from would otherwise be overwritten
+  // one at a time, or left mixed with the outputs of this segment. A fresh start supersedes all of them. Generating
+  // only the geometry writes no such outputs, and supersedes nothing. Rank 0 handles the files and broadcasts the
+  // number of failures, so that all ranks stop together, before any output is written, if a file could not be handled.
+  if (!m_geometryOnly) {
+    const std::filesystem::path supersededDirectory = (std::filesystem::path(m_outputDirectory) / "superseded" /
+                                                       ("segment_" + std::to_string(segment)))
+                                                        .lexically_normal();
+
+    int numFailures = 0;
+
+    if (procID() == 0) {
+      std::vector<std::string> handled;
+      std::vector<std::string> failed;
+
+      try {
+        const std::vector<std::pair<std::string, std::string>> superseded = this->findSupersededOutputs(startStep);
+
+        // The files to handle, each with its destination and whether it is copied rather than moved. A superseded
+        // checkpoint file reads its polyhedral graph from a path relative to its own directory, so the graph goes to
+        // the superseded checkpoint's directory too: copied on a restart, which reads the graph itself, and moved on a
+        // fresh start, which writes a new one.
+        std::vector<std::tuple<std::filesystem::path, std::filesystem::path, bool>> transfers;
+
+        for (const auto& file : superseded) {
+          transfers.emplace_back(std::filesystem::path(file.first), supersededDirectory / file.second, false);
+        }
+
+#ifdef CH_USE_HDF5
+        if (m_superseded == "move") {
+          std::vector<std::filesystem::path> graphs;
+
+          for (const auto& file : superseded) {
+            const std::filesystem::path source(file.first);
+
+            if (source.parent_path().filename() == "chk") {
+              const std::string graph = this->readGraphReference(source.string());
+
+              if (!graph.empty()) {
+                const std::filesystem::path relative = std::filesystem::path(graph).lexically_normal();
+
+                // Only a graph in the checkpoint's own directory can be carried along under the same relative path.
+                if (relative.has_parent_path() || relative.is_absolute()) {
+                  MayDay::Warning(("Driver::startRunSegment - the superseded checkpoint file '" + file.first +
+                                   "' reads its graph from '" + graph + "', which is not moved with it")
+                                    .c_str());
+                }
+                else {
+                  const std::filesystem::path graphSource = source.parent_path() / relative;
+
+                  std::error_code error;
+
+                  if (std::filesystem::exists(graphSource, error) &&
+                      std::find(graphs.begin(), graphs.end(), graphSource) == graphs.end()) {
+                    graphs.emplace_back(graphSource);
+
+                    transfers.emplace_back(graphSource,
+                                           supersededDirectory / std::filesystem::path(file.second).parent_path() /
+                                             relative,
+                                           a_restart);
+                  }
+                }
+              }
+            }
+          }
+        }
+#endif
+
+        if (m_superseded == "move") {
+
+          // No destination may exist, and all destination directories must be creatable, before any file is moved.
+          for (const auto& transfer : transfers) {
+            const std::filesystem::path& destination = std::get<1>(transfer);
+
+            std::error_code error;
+
+            if (std::filesystem::exists(destination, error) || error) {
+              failed.emplace_back(destination.string() + " (exists)");
+            }
+            else {
+              std::filesystem::create_directories(destination.parent_path(), error);
+
+              if (error) {
+                failed.emplace_back(destination.parent_path().string() + " (" + error.message() + ")");
+              }
+            }
+          }
+
+          if (failed.empty()) {
+            for (const auto& transfer : transfers) {
+              const std::filesystem::path& source      = std::get<0>(transfer);
+              const std::filesystem::path& destination = std::get<1>(transfer);
+              const bool                   copyOnly    = std::get<2>(transfer);
+
+              std::error_code error;
+
+              bool done = false;
+
+              if (!copyOnly) {
+                std::filesystem::rename(source, destination, error);
+
+                done = !error;
+              }
+
+              // A copy, or a move that a rename cannot do because it crosses file systems: copy without overwriting,
+              // and for a move remove the source only once the copy exists.
+              if (!done) {
+                error.clear();
+
+                std::filesystem::copy_file(source, destination, std::filesystem::copy_options::none, error);
+
+                if (!error && !copyOnly) {
+                  std::filesystem::remove(source, error);
+                }
+
+                done = !error;
+              }
+
+              if (done) {
+                handled.emplace_back(source.lexically_normal().string());
+              }
+              else {
+                failed.emplace_back(source.string() + " (" + error.message() + ")");
+
+                break;
+              }
+            }
+          }
+        }
+        else if (m_superseded == "delete") {
+          for (const auto& file : superseded) {
+            std::error_code error;
+
+            std::filesystem::remove(file.first, error);
+
+            if (error) {
+              failed.emplace_back(file.first + " (" + error.message() + ")");
+
+              break;
+            }
+
+            handled.emplace_back(std::filesystem::path(file.first).lexically_normal().string());
+          }
+        }
+        else {
+          for (const auto& file : superseded) {
+            handled.emplace_back(std::filesystem::path(file.first).lexically_normal().string());
+          }
+        }
+      } catch (const std::exception& e) {
+        failed.emplace_back(e.what());
+      }
+
+      if (!handled.empty()) {
+        m_runLog->superseded(m_superseded, supersededDirectory.string(), handled);
+      }
+
+      for (const auto& f : failed) {
+        pout() << "Driver::startRunSegment - could not " << m_superseded << " " << f << endl;
+      }
+
+      numFailures = static_cast<int>(failed.size());
+    }
+
+#ifdef CH_MPI
+    MPI_Bcast(&numFailures, 1, MPI_INT, 0, Chombo_MPI::comm);
+#endif
+
+    if (numFailures > 0) {
+#ifdef CH_MPI
+      const std::string poutName = "pout/segment_" + std::to_string(segment) + "/pout.0";
+#else
+      const std::string poutName = "the standard output";
+#endif
+
+      MayDay::Error(("Driver::startRunSegment - could not " + m_superseded +
+                     " the outputs of earlier run segments, see " + poutName + ". No file was overwritten or lost")
+                      .c_str());
+    }
+  }
+}
+
+#ifdef CH_USE_HDF5
+std::string
+Driver::readGraphReference(const std::string& a_checkpointFile) const
+{
+  CH_TIME("Driver::readGraphReference");
+  if (m_verbosity > 5) {
+    pout() << "Driver::readGraphReference" << endl;
+  }
+
+  std::string reference;
+
+  // Read without the HDF5 error stack being printed for files that have no graph.
+  H5E_auto2_t errorFunction;
+  void*       errorData;
+
+  H5Eget_auto2(H5E_DEFAULT, &errorFunction, &errorData);
+  H5Eset_auto2(H5E_DEFAULT, nullptr, nullptr);
+
+  const hid_t file = H5Fopen(a_checkpointFile.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+
+  if (file >= 0) {
+    if (H5Aexists_by_name(file, "/", graphFileKey, H5P_DEFAULT) > 0) {
+      const hid_t attribute = H5Aopen_by_name(file, "/", graphFileKey, H5P_DEFAULT, H5P_DEFAULT);
+      const hid_t type      = H5Aget_type(attribute);
+
+      if (H5Tget_class(type) == H5T_STRING && !H5Tis_variable_str(type)) {
+        std::string buffer(H5Tget_size(type), '\0');
+
+        if (H5Aread(attribute, type, &buffer[0]) >= 0) {
+          reference = buffer.substr(0, buffer.find('\0'));
+        }
+      }
+
+      H5Tclose(type);
+      H5Aclose(attribute);
+    }
+
+    H5Fclose(file);
+  }
+
+  H5Eset_auto2(H5E_DEFAULT, errorFunction, errorData);
+
+  return reference;
+}
+#endif
+
+std::vector<std::pair<std::string, std::string>>
+Driver::findSupersededOutputs(const int a_step) const
+{
+  CH_TIME("Driver::findSupersededOutputs");
+  if (m_verbosity > 5) {
+    pout() << "Driver::findSupersededOutputs" << endl;
+  }
+
+  std::vector<std::pair<std::string, std::string>> superseded;
+
+  // The time step in a file name that matches a pattern with the step as its second group, or a negative number if the
+  // name does not match.
+  auto stepOf = [](const std::string& a_name, const std::regex& a_pattern) -> int {
+    std::smatch match;
+
+    int step = -1;
+
+    if (std::regex_match(a_name, match, a_pattern)) {
+      step = std::stoi(match[2].str());
+    }
+
+    return step;
+  };
+
+  // Escape the characters of a name that have a meaning in a regular expression.
+  auto escape = [](const std::string& a_name) -> std::string {
+    static const std::regex special(R"([.^$|()\[\]{}*+?\\])");
+
+    return std::regex_replace(a_name, special, R"(\$&)");
+  };
+
+  const std::string dim = std::to_string(SpaceDim) + "d";
+
+  // The outputs Driver writes in the output directory: <output_names>.<tag><step>.<dim>d.<extension>.
+  const std::regex driverPattern(
+    "^" + escape(m_outputFileNames) +
+    R"(\.(step|check|preRegrid|postRegrid|restart|crash|memory\.step|loads\.step)([0-9]{7})\.)" + dim +
+    R"(\.(hdf5|dat)$)");
+
+  const std::vector<std::string> directories = {"plt", "chk", "regrid", "restart", "crash", "mpi/memory", "mpi/loads"};
+
+  for (const auto& directory : directories) {
+    const std::filesystem::path path = std::filesystem::path(m_outputDirectory) / directory;
+
+    std::error_code error;
+
+    if (std::filesystem::is_directory(path, error)) {
+      for (std::filesystem::directory_iterator it(path, error); !error && it != std::filesystem::directory_iterator();
+           it.increment(error)) {
+        const std::string name = it->path().filename().string();
+
+        std::error_code fileError;
+
+        if (it->is_regular_file(fileError) && stepOf(name, driverPattern) > a_step) {
+          superseded.emplace_back(it->path().string(), (std::filesystem::path(directory) / name).string());
+        }
+      }
+    }
+  }
+
+  // The particle plot files, which the time steppers write to particles/<species>/<species>.step<step>.<dim>d.h5part in
+  // the working directory. Their names do not carry Driver.output_names, so they belong to whichever run writes to the
+  // working directory.
+  const std::filesystem::path particles("particles");
+
+  std::error_code error;
+
+  if (std::filesystem::is_directory(particles, error)) {
+    for (std::filesystem::directory_iterator dirIt(particles, error);
+         !error && dirIt != std::filesystem::directory_iterator();
+         dirIt.increment(error)) {
+      std::error_code dirError;
+
+      if (dirIt->is_directory(dirError)) {
+        const std::string species = dirIt->path().filename().string();
+        const std::regex  particlePattern("^" + escape(species) + R"(\.(step)([0-9]{7})\.)" + dim + R"(\.h5part$)");
+
+        for (std::filesystem::directory_iterator it(dirIt->path(), dirError);
+             !dirError && it != std::filesystem::directory_iterator();
+             it.increment(dirError)) {
+          const std::string name = it->path().filename().string();
+
+          std::error_code fileError;
+
+          if (it->is_regular_file(fileError) && stepOf(name, particlePattern) > a_step) {
+            superseded.emplace_back(it->path().string(), it->path().string());
+          }
+        }
+      }
+    }
+  }
+
+  return superseded;
+}
+
+void
 Driver::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh)
 {
   CH_TIME("Driver::setAmr(RefCountedPtr<AmrMesh>)");
@@ -1468,6 +1905,8 @@ Driver::setup(const std::string& a_inputFile,
   m_inputFileContents.clear();
 
   this->createOutputDirectories();
+
+  this->startRunSegment(a_restart, a_restartFile);
 
   // The levels finer than max_eb_depth have their cut cells cut from the polyhedra of the resolved levels. The
   // geometry generator refines every cell that would fall into more than one piece when cut to max_eb_depth, but
@@ -2473,6 +2912,10 @@ Driver::writePlotFile()
 
   // Write.
   this->writePlotFile(fname);
+
+  if (!m_runLog.isNull()) {
+    m_runLog->outputFile("plot", "plt/" + m_outputFileNames + suffix, m_timeStep, m_time);
+  }
 }
 
 void
@@ -2891,8 +3334,12 @@ Driver::writeCheckpointFile()
   header.m_int["step"]          = m_timeStep;
   header.m_int["finestLevel"]   = finestLevel;
 
-  // Provenance -- the git description of the executable that wrote this file.
+  // Provenance -- the git description of the executable that wrote this file, and the run segment.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
+
+  if (!m_runLog.isNull()) {
+    header.m_int[runSegmentKey] = m_runLog->getSegment();
+  }
 
   // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
   if (!m_useOldCheckpoint) {
@@ -2993,6 +3440,10 @@ Driver::writeCheckpointFile()
   }
 
   handleOut.close();
+
+  if (!m_runLog.isNull()) {
+    m_runLog->outputFile("checkpoint", "chk/" + m_outputFileNames + suffix, m_timeStep, m_time);
+  }
 
   if (m_profile) {
     timer.stopEvent("Close file");
