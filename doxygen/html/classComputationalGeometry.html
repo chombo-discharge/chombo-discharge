@@ -3221,7 +3221,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 </div><div class="memdoc">
 
 <p>Pool that the geometries compile their EBGeometry expressions and meshes into. </p>
-<p>Shared with every <a class="el" href="classEBGeometryIF.html" title="Binding of an EBGeometry expression to Chombo&#39;s implicit functions.">EBGeometryIF</a> built in it, so that their tapes cannot outlive it. Builds into it must all happen before the geometry is generated, since the generator queries the tapes from several threads. </p>
+<p>Shared with every <a class="el" href="classEBGeometryIF.html" title="Binding of an EBGeometry expression to Chombo&#39;s implicit functions.">EBGeometryIF</a> built in it, so that their tapes cannot outlive it. Builds into it must all happen before the geometry is generated, since the generator queries the tapes from several threads; <a class="el" href="#aa7754939440ae2736b68a5bb94b3010e" title="Build the composite implicit functions of the two phases from the electrodes and dielectrics.">buildImplicitFunctions()</a> freezes it, after which a build into it aborts. </p>
 
 </div>
 </div>

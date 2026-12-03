@@ -230,7 +230,8 @@ Several pre-defined geometries are included in <code class="file docutils litera
 <span class="cm">/**</span>
 <span class="cm"> * @brief Pool that the geometries compile their EBGeometry expressions and meshes into.</span>
 <span class="cm"> * @details Shared with every EBGeometryIF built in it, so that their tapes cannot outlive it. Builds into it must</span>
-<span class="cm"> * all happen before the geometry is generated, since the generator queries the tapes from several threads.</span>
+<span class="cm"> * all happen before the geometry is generated, since the generator queries the tapes from several threads;</span>
+<span class="cm"> * buildImplicitFunctions() freezes it, after which a build into it aborts.</span>
 <span class="cm"> */</span>
 <span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">EBGeometry</span><span class="o">::</span><span class="n">Pool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_ebgPool</span><span class="p">;</span>
 
