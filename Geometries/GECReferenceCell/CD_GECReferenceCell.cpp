@@ -13,6 +13,9 @@
 // Std includes
 #include <vector>
 
+// Chombo includes
+#include <ParmParse.H>
+
 // Our includes
 #include <CD_EBGeometryIF.H>
 #include <CD_GECReferenceCell.H>
@@ -36,6 +39,22 @@ GECReferenceCell::GECReferenceCell()
   const Real c   = (r2 - r1) / 2.0;
   const Real eps = 2.1;
 
+  Real vesselCurvature = 0.0;
+  Real wallSmooth      = 0.0;
+
+  ParmParse pp("GECReferenceCell");
+
+  pp.get("vessel_curvature", vesselCurvature);
+  pp.get("wall_smooth", wallSmooth);
+
+  if (vesselCurvature <= 0.0 || vesselCurvature >= r4 || 2.0 * vesselCurvature >= H) {
+    MayDay::Error("GECReferenceCell::GECReferenceCell - 'vessel_curvature' must be > 0, less than the vessel radius, "
+                  "and less than half of the vessel height");
+  }
+  if (wallSmooth < 0.0) {
+    MayDay::Error("GECReferenceCell::GECReferenceCell - 'wall_smooth' must be >= 0");
+  }
+
   // Construct the lower (non-powered) electrode parts.
   const Vec3 zero = Vec3::zeros();
   const Vec3 yhat = Vec3::unit(1);
@@ -51,14 +70,29 @@ GECReferenceCell::GECReferenceCell()
   const Expr insulatorHi      = Reflect(insulatorLo, 1);
   const Expr outerElectrodeHi = Reflect(outerElectrodeLo, 1);
 
-  // Cylindrical vessel -- subtract all the other parts.
-  const Expr vessel = Difference(Complement(RoundedCylinderSDF<Real>(zero, r4, 1E-3, H)),
-                                 std::vector<Expr>{innerElectrodeLo,
-                                                   outerElectrodeLo,
-                                                   insulatorLo,
-                                                   innerElectrodeHi,
-                                                   outerElectrodeHi,
-                                                   insulatorHi});
+  // Cylindrical vessel -- subtract all the other parts. Where the electrodes pass through the wall, the corner between
+  // the wall and the electrode is filled with a fillet of about wall_smooth in radius: the wall is smoothly unioned
+  // with each electrode on its own, so that no two electrodes blend into each other, and the electrodes are then cut
+  // out again with a sharp edge so that the vessel never overlaps them. The insulators meet the wall with a sharp edge.
+  const Expr wall = Complement(RoundedCylinderSDF<Real>(zero, r4, vesselCurvature, H));
+
+  const std::vector<Expr> electrodes = {innerElectrodeLo, outerElectrodeLo, innerElectrodeHi, outerElectrodeHi};
+  const std::vector<Expr> parts =
+    {innerElectrodeLo, outerElectrodeLo, insulatorLo, innerElectrodeHi, outerElectrodeHi, insulatorHi};
+
+  Expr filleted = wall;
+
+  if (wallSmooth > 0.0) {
+    std::vector<Expr> filletedWalls;
+
+    for (const Expr& electrode : electrodes) {
+      filletedWalls.push_back(SmoothUnion(wall, electrode, wallSmooth));
+    }
+
+    filleted = Union(filletedWalls);
+  }
+
+  const Expr vessel = Difference(filleted, parts);
 
   // Create electrodes and dielectrics with associated BCs for chombo-discharge
   const auto implicitFunction = [this](const Expr& a_expr) -> RefCountedPtr<BaseIF> {

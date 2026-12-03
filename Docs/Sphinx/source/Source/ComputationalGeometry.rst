@@ -21,8 +21,8 @@ Making a non-empty ``ComputationalGeometry`` class requires that you inherit fro
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of the ``ComputationalGeometry`` base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.
-   :lines: 507-588
-   :emphasize-lines: 55, 60, 82
+   :lines: 507-589
+   :emphasize-lines: 55, 60, 83
    :dedent: 2
 
 Here, ``m_eps0`` is the *relative gas permittivity* (which is virtually always 1), ``m_electrodes`` are the electrodes for the geometry and ``m_dielectrics`` are the dielectrics for the geometry.
