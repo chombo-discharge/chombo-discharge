@@ -45,9 +45,7 @@ var searchData=
   ['phaserealm_42',['PhaseRealm',['../classPhaseRealm.html',1,'']]],
   ['photon_43',['Photon',['../structPhoton.html',1,'']]],
   ['polygon_44',['Polygon',['../structPolyhedralEB_1_1CutCellBody_1_1Polygon.html',1,'PolyhedralEB::CutCellBody']]],
-  ['polygonrodif_45',['PolygonRodIF',['../classPolygonRodIF.html',1,'']]],
-  ['polyhedralebgraph_46',['PolyhedralEBGraph',['../classPolyhedralEBGraph.html',1,'']]],
-  ['polyhedralgeometryshop_47',['PolyhedralGeometryShop',['../classPolyhedralGeometryShop.html',1,'']]],
-  ['profilecylinderif_48',['ProfileCylinderIF',['../classProfileCylinderIF.html',1,'']]],
-  ['profileplaneif_49',['ProfilePlaneIF',['../classProfilePlaneIF.html',1,'']]]
+  ['polyhedralebgraph_45',['PolyhedralEBGraph',['../classPolyhedralEBGraph.html',1,'']]],
+  ['polyhedralgeometryshop_46',['PolyhedralGeometryShop',['../classPolyhedralGeometryShop.html',1,'']]],
+  ['profileplaneif_47',['ProfilePlaneIF',['../classProfilePlaneIF.html',1,'']]]
 ];

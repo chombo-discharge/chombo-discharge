@@ -1,9 +1,7 @@
 <map id="Source/ImplicitFunctions/CD_BoundedNoisePlane.H" name="Source/ImplicitFunctions/CD_BoundedNoisePlane.H">
-<area shape="rect" id="Node000001" title="Declaration of a signed distance function for a noisy plane." alt="" coords="212,5,408,50"/>
+<area shape="rect" id="Node000001" title="Declaration of a signed distance function for a noisy plane." alt="" coords="103,5,298,50"/>
 <area shape="rect" id="Node000002" href="$CD__NoisePlane_8cpp.html" title="Implementation of CD_NoisePlane.H." alt="" coords="5,98,180,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="246,56,145,100,144,95,241,57"/>
-<area shape="rect" id="Node000003" href="$CD__RandomInterface_8cpp.html" title="Implementation of CD_RandomInterface.H." alt="" coords="203,98,416,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="312,64,312,99,308,96,308,68"/>
-<area shape="rect" id="Node000004" href="$CD__BoundedNoisePlane_8cpp.html" title="Declaration of a signed distance function for a noisy plane." alt="" coords="440,98,649,143"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="380,53,491,97,486,98,379,59"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="166,59,120,100,117,95,161,61"/>
+<area shape="rect" id="Node000003" href="$CD__BoundedNoisePlane_8cpp.html" title="Declaration of a signed distance function for a noisy plane." alt="" coords="204,98,413,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="238,57,285,98,280,97,237,62"/>
 </map>

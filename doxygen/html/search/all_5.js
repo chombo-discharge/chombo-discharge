@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['face_0',['Face',['../classSignedDistanceBVH.html#aa89e4a554d128a7b03e5c62acfd0b7db',1,'SignedDistanceBVH::Face'],['../namespaceLocation.html#a839860d8662841b5e2744450c097002c',1,'Location::Face']]],
+  ['face_0',['Face',['../namespaceLocation.html#a839860d8662841b5e2744450c097002c',1,'Location']]],
   ['face_1',['face',['../classPolyhedralEB_1_1CutCellFaceOverrides.html#aaf6644fef89bbef46b832bac7e4abd6f',1,'PolyhedralEB::CutCellFaceOverrides']]],
   ['facecentroid_2',['faceCentroid',['../classPolyhedralEB_1_1CutCellBody.html#a2c89b4537642f9936c0fbbcadb861e56',1,'PolyhedralEB::CutCellBody']]],
   ['facecorners_3',['faceCorners',['../namespacePolyhedralEB_1_1detail.html#aad97c615a8764c56c5f6821a2352b7fb',1,'PolyhedralEB::detail']]],

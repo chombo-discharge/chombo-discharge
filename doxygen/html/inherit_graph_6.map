@@ -1,61 +1,37 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,681,71,709"/>
-<area shape="rect" id="Node000001" href="$classBoundedNoisePlane.html" title="Infinite plane with spatially bounded surface noise (Perlin noise)." alt="" coords="140,5,292,33"/>
-<area shape="poly" id="edge3_Node000000_Node000001" title=" " alt="" coords="36,666,36,535,45,349,54,254,69,166,89,94,102,66,117,44,141,28,138,33,121,48,107,68,94,96,74,167,60,254,50,349,42,535,41,666"/>
-<area shape="rect" id="Node000002" href="$classBoxSdf.html" title="Class for defining a two&#45; or three&#45;dimensional box with arbitrary centroid and orientation." alt="" coords="182,57,250,85"/>
-<area shape="poly" id="edge4_Node000000_Node000002" title=" " alt="" coords="36,665,38,543,48,373,58,286,72,207,91,142,103,116,117,96,131,84,147,76,183,70,180,74,149,81,134,89,121,100,108,119,96,143,77,208,63,287,53,373,44,543,42,665"/>
-<area shape="rect" id="Node000003" href="$classCylinderSdf.html" title="Declaration of a cylinder IF class." alt="" coords="168,109,264,137"/>
-<area shape="poly" id="edge5_Node000000_Node000003" title=" " alt="" coords="37,666,40,553,51,398,61,320,75,248,93,189,117,148,140,131,169,124,166,128,142,136,121,152,98,191,80,250,67,321,57,399,45,553,42,666"/>
-<area shape="rect" id="Node000004" href="$classEBGeometryIF.html" title="Shallow binding of EBGeometry signed distance functions to Chombo." alt="" coords="139,161,292,189"/>
-<area shape="poly" id="edge6_Node000000_Node000004" title=" " alt="" coords="37,666,42,563,54,424,65,354,78,290,95,237,117,200,140,185,138,189,121,204,100,239,83,291,70,355,60,425,47,563,43,666"/>
-<area shape="rect" id="Node000005" href="$classHollowCylinderIF.html" title="This class is used to generate a hollow cylinder with rounded edges." alt="" coords="150,213,282,241"/>
-<area shape="poly" id="edge7_Node000000_Node000005" title=" " alt="" coords="38,666,44,572,58,449,68,387,81,331,97,284,117,252,131,240,151,233,148,237,134,245,121,256,102,287,86,332,73,388,63,450,50,573,43,666"/>
-<area shape="rect" id="Node000006" href="$classHyperboloidIF.html" title="Declaration of a two&#45;sheet hyperboloid." alt="" coords="160,265,272,293"/>
-<area shape="poly" id="edge8_Node000000_Node000006" title=" " alt="" coords="39,666,47,583,61,475,84,372,99,332,117,304,136,290,161,282,158,286,139,294,121,308,104,334,89,374,67,476,52,583,44,666"/>
-<area shape="rect" id="Node000007" href="$classHyperboloidOneIF.html" title="Declaration of a one&#45;sheet hyperboloid." alt="" coords="147,317,285,345"/>
-<area shape="poly" id="edge9_Node000000_Node000007" title=" " alt="" coords="40,666,49,593,65,501,87,414,101,380,117,356,147,338,145,343,121,360,106,382,92,415,70,502,54,594,45,666"/>
-<area shape="rect" id="Node000008" href="$classHyperboloidTwoIF.html" title="Declaration of a two&#45;sheet hyperboloid." alt="" coords="147,369,284,397"/>
-<area shape="poly" id="edge10_Node000000_Node000008" title=" " alt="" coords="36,666,39,611,50,542,60,506,74,470,93,437,117,408,148,390,145,395,120,412,97,440,79,473,65,508,55,543,44,612,41,666"/>
-<area shape="rect" id="Node000009" href="$classMushroomIF.html" title="&quot;Mushroom&quot; implicit function. Consists of a cylinder with a circular plate on top." alt="" coords="165,421,267,449"/>
-<area shape="poly" id="edge11_Node000000_Node000009" title=" " alt="" coords="38,665,44,620,57,565,80,509,97,483,117,460,139,445,166,438,162,442,141,450,120,464,101,486,85,511,62,566,49,621,44,666"/>
-<area shape="rect" id="Node000010" href="$classNeedleIF.html" title="Cylinder with one pointed end and one circular end." alt="" coords="176,473,256,501"/>
-<area shape="poly" id="edge12_Node000000_Node000010" title=" " alt="" coords="41,666,50,631,65,589,86,547,117,512,145,496,178,488,174,492,147,501,120,516,91,550,69,591,55,632,47,667"/>
-<area shape="rect" id="Node000011" href="$classNewIntersectionIF.html" title="New intersection IF which does not mess up the return value function when there are no implicit funct..." alt="" coords="146,525,286,553"/>
-<area shape="poly" id="edge13_Node000000_Node000011" title=" " alt="" coords="47,666,74,613,93,587,117,564,147,549,144,554,120,568,97,590,78,616,52,667"/>
-<area shape="rect" id="Node000012" href="$classPerlinPlaneSdf.html" title="Infinite plane with surface noise (Perlin noise)." alt="" coords="158,577,274,605"/>
-<area shape="poly" id="edge14_Node000000_Node000012" title=" " alt="" coords="57,668,84,640,117,616,159,600,156,604,120,620,88,644,62,671"/>
-<area shape="rect" id="Node000013" href="$classPerlinSdf.html" title="Class that implements the improved Perlin noise function." alt="" coords="176,629,256,657"/>
-<area shape="poly" id="edge15_Node000000_Node000013" title=" " alt="" coords="84,678,118,667,177,652,174,656,119,672,88,682"/>
-<area shape="rect" id="Node000014" href="$classPerlinSlabSdf.html" title="Implicit function class describing a slab (box) with surface noise on the top." alt="" coords="162,681,270,709"/>
-<area shape="poly" id="edge16_Node000000_Node000014" title=" " alt="" coords="85,693,164,693,160,697,88,697"/>
-<area shape="rect" id="Node000015" href="$classPerlinSphereSdf.html" title="Noisy sphere geometry (with Perlin noise)." alt="" coords="154,733,278,761"/>
-<area shape="poly" id="edge17_Node000000_Node000015" title=" " alt="" coords="85,708,119,718,163,731,159,734,118,723,87,713"/>
-<area shape="rect" id="Node000018" href="$classPolygonRodIF.html" title="Implicit function class describing a rod with a polygonal cross section." alt="" coords="161,785,271,813"/>
-<area shape="poly" id="edge20_Node000000_Node000018" title=" " alt="" coords="59,718,88,746,120,770,163,788,158,791,117,775,84,750,60,723"/>
-<area shape="rect" id="Node000019" href="$classProfileCylinderIF.html" title="Implicit function which takes the form of a cylinder with a surface profiles (grooves)." alt="" coords="152,837,280,865"/>
-<area shape="poly" id="edge21_Node000000_Node000019" title=" " alt="" coords="49,721,78,774,97,800,120,822,153,840,149,842,117,827,93,804,74,777,50,727"/>
-<area shape="rect" id="Node000020" href="$classProfilePlaneIF.html" title="Implicit function which represents an infinite half&#45;plane with &quot;holes&quot;." alt="" coords="161,889,271,917"/>
-<area shape="poly" id="edge22_Node000000_Node000020" title=" " alt="" coords="44,721,55,758,69,799,91,840,120,874,139,887,163,895,158,898,137,891,117,879,86,843,65,801,50,760,44,727"/>
-<area shape="rect" id="Node000021" href="$classRodIF.html" title="Cylinder with rounded caps at its ends." alt="" coords="187,941,245,969"/>
-<area shape="poly" id="edge23_Node000000_Node000021" title=" " alt="" coords="41,722,49,769,62,824,85,879,101,904,120,927,135,937,152,944,189,953,184,956,151,950,133,942,117,930,97,908,80,882,57,825,44,770,41,728"/>
-<area shape="rect" id="Node000022" href="$classRoundedBoxIF.html" title="A box with rounded corners and edges." alt="" coords="158,993,274,1021"/>
-<area shape="poly" id="edge24_Node000000_Node000022" title=" " alt="" coords="39,722,44,779,55,847,65,883,79,918,97,950,120,979,138,991,160,1000,155,1003,136,996,117,982,93,953,74,920,60,884,50,848,39,779,39,727"/>
-<area shape="rect" id="Node000023" href="$classRoundedCylinderIF.html" title="Cylinder object with rounded edges (no endcaps)." alt="" coords="144,1045,288,1073"/>
-<area shape="poly" id="edge25_Node000000_Node000023" title=" " alt="" coords="42,722,54,797,70,889,92,975,106,1008,121,1031,146,1048,141,1050,117,1034,101,1011,87,977,65,890,49,797,42,727"/>
-<area shape="rect" id="Node000024" href="$classSignedDistanceBVH.html" title="Signed distance function for a DCEL mesh." alt="" coords="135,1097,296,1142"/>
-<area shape="poly" id="edge26_Node000000_Node000024" title=" " alt="" coords="42,722,53,807,68,914,90,1016,105,1056,121,1083,137,1097,132,1099,117,1086,100,1058,85,1017,62,915,47,808,42,727"/>
-<area shape="rect" id="Node000025" href="$classSignedDistanceDCEL.html" title="Signed distance function from a DCEL mesh." alt="" coords="119,1165,313,1193"/>
-<area shape="poly" id="edge27_Node000000_Node000025" title=" " alt="" coords="40,722,49,821,62,949,72,1014,85,1072,101,1120,121,1152,135,1164,130,1165,117,1156,96,1122,80,1074,67,1015,57,950,43,821,40,727"/>
-<area shape="rect" id="Node000026" href="$classSphereArray.html" title="A Cartesian array of spheres." alt="" coords="165,1217,266,1245"/>
-<area shape="poly" id="edge28_Node000000_Node000026" title=" " alt="" coords="40,722,47,830,59,974,69,1046,82,1112,99,1166,121,1203,141,1218,167,1227,162,1229,139,1222,117,1206,95,1168,77,1114,64,1047,54,974,42,831,40,727"/>
-<area shape="rect" id="Node000027" href="$classSphereSdf.html" title="Signed distance function for sphere." alt="" coords="172,1269,260,1297"/>
-<area shape="poly" id="edge29_Node000000_Node000027" title=" " alt="" coords="39,721,45,839,56,999,65,1080,79,1153,98,1214,108,1237,121,1255,144,1271,174,1281,169,1282,142,1276,117,1258,104,1240,93,1216,74,1155,60,1080,50,999,40,840,39,727"/>
-<area shape="rect" id="Node000028" href="$classTorusSdf.html" title="Signed distance function for a torus (oriented along z)." alt="" coords="178,1321,254,1349"/>
-<area shape="poly" id="edge30_Node000000_Node000028" title=" " alt="" coords="39,722,43,850,52,1024,62,1113,76,1195,96,1262,107,1287,121,1307,133,1317,147,1324,180,1334,175,1335,145,1329,130,1321,117,1310,103,1290,91,1263,71,1196,57,1114,47,1025,38,850,39,727"/>
-<area shape="rect" id="Node000029" href="$classWedgeIF.html" title="Implicit function for a wedge." alt="" coords="177,1373,254,1401"/>
-<area shape="poly" id="edge31_Node000000_Node000029" title=" " alt="" coords="39,722,41,859,49,1049,59,1147,73,1236,94,1309,106,1337,121,1359,132,1369,146,1376,180,1386,174,1386,145,1381,129,1373,117,1362,102,1340,89,1311,68,1237,53,1147,44,1050,36,859,39,727"/>
-<area shape="rect" id="Node000016" href="$classGradedPerlinSphereSdf.html" title="GradedPerlinSphereSdf function." alt="" coords="361,708,532,736"/>
-<area shape="poly" id="edge18_Node000015_Node000016" title=" " alt="" coords="292,736,363,730,358,733,295,741"/>
-<area shape="rect" id="Node000017" href="$classPerlinRodSdf.html" title="A rod geometry, but with noise on one of the end caps." alt="" coords="394,760,499,788"/>
-<area shape="poly" id="edge19_Node000015_Node000017" title=" " alt="" coords="292,754,396,766,392,769,294,759"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,369,71,397"/>
+<area shape="rect" id="Node000001" href="$classBoundedNoisePlane.html" title="Infinite plane with spatially bounded surface noise (Perlin noise)." alt="" coords="120,5,271,33"/>
+<area shape="poly" id="edge3_Node000000_Node000001" title=" " alt="" coords="40,354,50,281,66,189,88,102,102,68,117,44,136,31,133,36,121,48,106,70,93,104,71,190,55,282,45,354"/>
+<area shape="rect" id="Node000002" href="$classCylinderSdf.html" title="Declaration of a cylinder IF class." alt="" coords="147,57,244,85"/>
+<area shape="poly" id="edge4_Node000000_Node000002" title=" " alt="" coords="36,354,40,300,51,231,61,195,75,159,94,126,117,96,130,85,148,78,145,82,133,90,121,100,98,129,80,162,66,197,56,232,45,300,42,354"/>
+<area shape="rect" id="Node000003" href="$classEBGeometryIF.html" title="Shallow binding of EBGeometry signed distance functions to Chombo." alt="" coords="119,109,272,137"/>
+<area shape="poly" id="edge5_Node000000_Node000003" title=" " alt="" coords="39,354,45,309,58,254,81,198,97,171,117,148,137,135,134,140,120,152,102,174,86,200,63,256,50,310,44,354"/>
+<area shape="rect" id="Node000004" href="$classMushroomIF.html" title="&quot;Mushroom&quot; implicit function. Consists of a cylinder with a circular plate on top." alt="" coords="144,161,246,189"/>
+<area shape="poly" id="edge6_Node000000_Node000004" title=" " alt="" coords="42,353,51,318,66,277,87,236,117,200,145,184,142,189,120,204,92,239,71,279,56,320,47,354"/>
+<area shape="rect" id="Node000005" href="$classNewIntersectionIF.html" title="New intersection IF which does not mess up the return value function when there are no implicit funct..." alt="" coords="126,213,265,241"/>
+<area shape="poly" id="edge7_Node000000_Node000005" title=" " alt="" coords="47,354,74,302,94,275,117,252,140,239,137,244,120,256,98,279,79,305,52,356"/>
+<area shape="rect" id="Node000006" href="$classPerlinPlaneSdf.html" title="Infinite plane with surface noise (Perlin noise)." alt="" coords="138,265,253,293"/>
+<area shape="poly" id="edge8_Node000000_Node000006" title=" " alt="" coords="58,356,85,329,117,304,145,291,142,296,120,308,88,333,63,359"/>
+<area shape="rect" id="Node000007" href="$classPerlinSdf.html" title="Class that implements the improved Perlin noise function." alt="" coords="156,317,235,345"/>
+<area shape="poly" id="edge9_Node000000_Node000007" title=" " alt="" coords="83,366,157,342,154,346,87,370"/>
+<area shape="rect" id="Node000008" href="$classPerlinSlabSdf.html" title="Implicit function class describing a slab (box) with surface noise on the top." alt="" coords="142,369,249,397"/>
+<area shape="poly" id="edge10_Node000000_Node000008" title=" " alt="" coords="85,381,143,381,139,385,88,385"/>
+<area shape="rect" id="Node000009" href="$classPerlinSphereSdf.html" title="Noisy sphere geometry (with Perlin noise)." alt="" coords="133,421,258,449"/>
+<area shape="poly" id="edge11_Node000000_Node000009" title=" " alt="" coords="85,396,153,419,149,422,86,401"/>
+<area shape="rect" id="Node000012" href="$classProfilePlaneIF.html" title="Implicit function which represents an infinite half&#45;plane with &quot;holes&quot;." alt="" coords="140,473,250,501"/>
+<area shape="poly" id="edge14_Node000000_Node000012" title=" " alt="" coords="60,406,88,434,120,458,146,472,141,474,117,463,85,438,61,411"/>
+<area shape="rect" id="Node000013" href="$classRodIF.html" title="Cylinder with rounded caps at its ends." alt="" coords="166,525,224,553"/>
+<area shape="poly" id="edge15_Node000000_Node000013" title=" " alt="" coords="50,409,79,461,98,488,120,510,143,523,168,533,163,535,140,528,117,515,94,491,74,464,50,414"/>
+<area shape="rect" id="Node000014" href="$classRoundedBoxIF.html" title="A box with rounded corners and edges." alt="" coords="138,577,253,605"/>
+<area shape="poly" id="edge16_Node000000_Node000014" title=" " alt="" coords="45,410,56,447,71,487,92,527,120,563,140,576,135,578,117,566,87,530,66,489,51,448,45,415"/>
+<area shape="rect" id="Node000015" href="$classRoundedCylinderIF.html" title="Cylinder object with rounded edges (no endcaps)." alt="" coords="123,629,268,657"/>
+<area shape="poly" id="edge17_Node000000_Node000015" title=" " alt="" coords="41,410,50,456,63,511,86,566,102,592,120,615,138,628,133,629,117,618,97,595,81,569,58,512,45,457,41,415"/>
+<area shape="rect" id="Node000016" href="$classSphereSdf.html" title="Signed distance function for sphere." alt="" coords="152,681,239,709"/>
+<area shape="poly" id="edge18_Node000000_Node000016" title=" " alt="" coords="39,410,45,466,56,534,66,570,80,605,98,637,121,667,135,678,154,687,149,688,132,682,117,670,94,640,75,607,61,571,51,535,40,467,39,415"/>
+<area shape="rect" id="Node000017" href="$classTorusSdf.html" title="Signed distance function for a torus (oriented along z)." alt="" coords="157,733,234,761"/>
+<area shape="poly" id="edge19_Node000000_Node000017" title=" " alt="" coords="43,410,55,485,71,576,93,662,106,696,121,719,138,731,159,742,154,742,135,736,117,722,102,698,88,664,66,577,50,486,42,415"/>
+<area shape="rect" id="Node000010" href="$classGradedPerlinSphereSdf.html" title="GradedPerlinSphereSdf function." alt="" coords="320,396,491,424"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="272,423,322,419,317,422,274,428"/>
+<area shape="rect" id="Node000011" href="$classPerlinRodSdf.html" title="A rod geometry, but with noise on one of the end caps." alt="" coords="354,448,458,476"/>
+<area shape="poly" id="edge13_Node000009_Node000011" title=" " alt="" coords="272,442,355,454,351,456,273,448"/>
 </map>

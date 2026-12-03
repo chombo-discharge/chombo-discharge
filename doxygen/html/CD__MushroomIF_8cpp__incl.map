@@ -1,38 +1,33 @@
 <map id="Source/ImplicitFunctions/CD_MushroomIF.cpp" name="Source/ImplicitFunctions/CD_MushroomIF.cpp">
-<area shape="rect" id="Node000001" title="Implementation of CD_MushroomIF.H." alt="" coords="470,5,650,50"/>
+<area shape="rect" id="Node000001" title="Implementation of CD_MushroomIF.H." alt="" coords="400,5,581,50"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,98,168,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="469,47,178,97,177,92,469,42"/>
-<area shape="rect" id="Node000003" href="$CD__MushroomIF_8H.html" title="Declaration of a &quot;mushroom&quot; implicit function, i.e. a cylinder with a circular flat plate on top." alt="" coords="243,98,383,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="497,50,368,95,366,90,492,51"/>
-<area shape="rect" id="Node000006" href="$CD__NamespaceHeader_8H_source.html" title=" " alt="" coords="390,174,575,201"/>
-<area shape="poly" id="edge24_Node000001_Node000006" title=" " alt="" coords="467,36,400,46,329,59,269,76,247,87,233,100,227,112,232,124,252,134,291,145,396,170,391,171,290,151,250,139,229,127,222,112,228,96,244,83,267,72,328,54,399,41,472,35"/>
-<area shape="rect" id="Node000007" href="$CD__NamespaceFooter_8H_source.html" title=" " alt="" coords="700,174,878,201"/>
-<area shape="poly" id="edge25_Node000001_Node000007" title=" " alt="" coords="650,25,764,28,889,37,947,46,999,59,1041,75,1070,96,1083,119,1080,138,1065,154,1040,165,972,180,894,187,894,182,971,175,1038,160,1062,149,1075,136,1077,120,1066,100,1039,80,998,64,946,52,888,43,763,33,651,30"/>
-<area shape="rect" id="Node000008" href="$CD__RoundedBoxIF_8H.html" title="Declaration of an implicit function describing a rectangle with rounded corners (and edges in 3D)." alt="" coords="407,98,560,126"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="542,49,508,89,505,84,538,52"/>
-<area shape="rect" id="Node000009" href="$CD__BoxSdf_8H.html" title="Declare an interface for defining an axis&#45;aligned box." alt="" coords="584,98,690,126"/>
-<area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="581,48,617,87,612,86,579,53"/>
-<area shape="rect" id="Node000010" href="$CD__CylinderSdf_8H.html" title="Declaration of a cylindrical signed distance function." alt="" coords="715,98,850,126"/>
-<area shape="poly" id="edge16_Node000001_Node000010" title=" " alt="" coords="619,48,735,92,730,92,619,53"/>
-<area shape="rect" id="Node000011" href="$CD__RoundedCylinderIF_8H.html" title="Declaration of a cylindrical implicit function with rounded edges." alt="" coords="874,98,1056,126"/>
-<area shape="poly" id="edge20_Node000001_Node000011" title=" " alt="" coords="650,45,888,94,883,95,650,50"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="598,174,676,201"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="375,124,586,172,581,173,374,129"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="271,174,363,201"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="316,124,318,159,313,156,312,128"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="344,124,441,167,436,167,343,129"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="384,121,691,170,686,172,384,127"/>
-<area shape="poly" id="edge9_Node000008_Node000004" title=" " alt="" coords="512,124,599,167,594,166,511,129"/>
-<area shape="poly" id="edge8_Node000008_Node000005" title=" " alt="" coords="457,126,362,170,360,165,451,127"/>
-<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="485,124,485,160,481,156,482,128"/>
-<area shape="poly" id="edge11_Node000008_Node000007" title=" " alt="" coords="539,124,722,169,717,170,538,129"/>
-<area shape="poly" id="edge13_Node000009_Node000004" title=" " alt="" coords="639,124,639,160,635,156,635,128"/>
-<area shape="poly" id="edge14_Node000009_Node000006" title=" " alt="" coords="612,126,524,169,523,164,607,127"/>
-<area shape="poly" id="edge15_Node000009_Node000007" title=" " alt="" coords="665,124,751,167,746,166,664,129"/>
-<area shape="poly" id="edge17_Node000010_Node000004" title=" " alt="" coords="759,126,677,169,676,164,754,127"/>
-<area shape="poly" id="edge18_Node000010_Node000006" title=" " alt="" coords="731,126,552,172,551,167,726,127"/>
-<area shape="poly" id="edge19_Node000010_Node000007" title=" " alt="" coords="785,124,789,160,785,156,782,128"/>
-<area shape="poly" id="edge21_Node000011_Node000004" title=" " alt="" coords="905,126,692,176,691,170,900,126"/>
-<area shape="poly" id="edge22_Node000011_Node000006" title=" " alt="" coords="881,126,585,173,584,168,876,126"/>
-<area shape="poly" id="edge23_Node000011_Node000007" title=" " alt="" coords="936,126,835,170,834,165,931,127"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="399,50,167,97,166,92,400,45"/>
+<area shape="rect" id="Node000003" href="$CD__MushroomIF_8H.html" title="Declaration of a &quot;mushroom&quot; implicit function, i.e. a cylinder with a circular flat plate on top." alt="" coords="420,98,561,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="492,48,493,84,488,81,489,52"/>
+<area shape="rect" id="Node000006" href="$CD__NamespaceHeader_8H_source.html" title=" " alt="" coords="396,174,580,201"/>
+<area shape="poly" id="edge20_Node000001_Node000006" title=" " alt="" coords="397,34,327,45,262,61,239,73,225,87,222,104,232,124,252,134,292,146,399,170,393,171,290,151,250,139,229,128,217,104,220,84,236,69,260,56,327,39,402,32"/>
+<area shape="rect" id="Node000007" href="$CD__NamespaceFooter_8H_source.html" title=" " alt="" coords="705,174,884,201"/>
+<area shape="poly" id="edge21_Node000001_Node000007" title=" " alt="" coords="581,27,680,31,787,43,837,51,881,63,916,78,940,96,948,109,949,121,943,132,933,142,905,159,869,172,868,166,902,154,930,138,939,129,943,120,943,110,937,100,914,82,879,68,836,57,787,48,680,37,581,32"/>
+<area shape="rect" id="Node000008" href="$CD__RoundedBoxIF_8H.html" title="Declaration of an implicit function describing a rectangle with rounded corners (and edges in 3D)." alt="" coords="243,98,396,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="448,50,362,93,360,88,443,52"/>
+<area shape="rect" id="Node000009" href="$CD__CylinderSdf_8H.html" title="Declaration of a cylindrical signed distance function." alt="" coords="791,98,926,126"/>
+<area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="581,46,787,94,782,95,581,52"/>
+<area shape="rect" id="Node000010" href="$CD__RoundedCylinderIF_8H.html" title="Declaration of a cylindrical implicit function with rounded edges." alt="" coords="585,98,767,126"/>
+<area shape="poly" id="edge16_Node000001_Node000010" title=" " alt="" coords="540,48,635,91,630,91,539,53"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="604,174,681,201"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="518,124,605,167,599,166,517,129"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="278,174,370,201"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="463,126,368,170,367,165,458,127"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="492,124,491,160,487,156,488,128"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="546,124,728,169,722,170,545,129"/>
+<area shape="poly" id="edge9_Node000008_Node000004" title=" " alt="" coords="381,124,591,172,586,173,380,129"/>
+<area shape="poly" id="edge8_Node000008_Node000005" title=" " alt="" coords="322,124,324,159,320,156,319,128"/>
+<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="350,124,447,167,442,167,349,129"/>
+<area shape="poly" id="edge11_Node000008_Node000007" title=" " alt="" coords="397,122,697,170,692,172,397,128"/>
+<area shape="poly" id="edge13_Node000009_Node000004" title=" " alt="" coords="823,126,696,171,695,166,817,127"/>
+<area shape="poly" id="edge14_Node000009_Node000006" title=" " alt="" coords="794,126,570,173,569,167,789,127"/>
+<area shape="poly" id="edge15_Node000009_Node000007" title=" " alt="" coords="849,125,817,164,815,159,845,127"/>
+<area shape="poly" id="edge17_Node000010_Node000004" title=" " alt="" coords="672,125,656,162,653,157,668,128"/>
+<area shape="poly" id="edge18_Node000010_Node000006" title=" " alt="" coords="645,126,536,170,535,165,640,127"/>
+<area shape="poly" id="edge19_Node000010_Node000007" title=" " alt="" coords="698,124,763,166,758,165,696,129"/>
 </map>
