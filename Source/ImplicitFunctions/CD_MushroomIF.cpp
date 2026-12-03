@@ -16,7 +16,6 @@
 // Our includes
 #include <CD_MushroomIF.H>
 #include <CD_RoundedBoxIF.H>
-#include <CD_BoxSdf.H>
 #include <CD_CylinderSdf.H>
 #include <CD_RoundedCylinderIF.H>
 #include <CD_NamespaceHeader.H>

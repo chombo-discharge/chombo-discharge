@@ -18,7 +18,6 @@
 #include <CD_RodNeedleDisk.H>
 #include <CD_RodIF.H>
 #include <CD_Units.H>
-#include <CD_NeedleIF.H>
 #include <CD_EBGeometryIF.H>
 #include <CD_RoundedCylinderIF.H>
 #include <CD_NamespaceHeader.H>

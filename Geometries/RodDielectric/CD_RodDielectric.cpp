@@ -19,7 +19,6 @@
 #include <CD_RodIF.H>
 #include <CD_PerlinSlabSdf.H>
 #include <CD_SphereSdf.H>
-#include <CD_WedgeIF.H>
 #include <CD_RoundedBoxIF.H>
 #include <CD_NamespaceHeader.H>
 

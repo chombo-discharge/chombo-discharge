@@ -25,7 +25,6 @@
 #include <CD_ProfilePlaneIF.H>
 #include <CD_RodIF.H>
 #include <CD_SphereSdf.H>
-#include <CD_BoxSdf.H>
 #include <CD_RoundedBoxIF.H>
 #include <CD_NamespaceHeader.H>
 
