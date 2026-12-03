@@ -1,19 +1,17 @@
 <map id="Source/ImplicitFunctions/CD_PerlinSphereSdf.H" name="Source/ImplicitFunctions/CD_PerlinSphereSdf.H">
-<area shape="rect" id="Node000001" title="Declaration of noisy sphere." alt="" coords="353,5,533,50"/>
-<area shape="rect" id="Node000002" href="$CD__MechanicalShaft_8cpp.html" title="Implementation of CD_MechanicalShaft.H." alt="" coords="5,98,214,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="347,56,190,100,188,95,350,52"/>
-<area shape="rect" id="Node000003" href="$CD__RoughSphere_8cpp.html" title="Implementation of CD_RoughSphere.H." alt="" coords="237,98,424,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="407,58,359,100,356,95,402,61"/>
-<area shape="rect" id="Node000004" href="$CD__GradedPerlinSphereSdf_8H.html" title="Declaration of a graded noisy sphere." alt="" coords="449,98,663,143"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="482,57,532,98,526,97,481,62"/>
-<area shape="rect" id="Node000009" href="$CD__PerlinSphereSdf_8cpp.html" title="Implementation of CD_PerlinSphereSdf.H." alt="" coords="687,98,868,143"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="538,52,700,97,695,98,538,57"/>
-<area shape="rect" id="Node000005" href="$CD__GradedPerlinSphereSdf_8cpp.html" title="Implementation of CD_GradedPerlinSphereSdf.H." alt="" coords="328,191,555,235"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="520,151,470,192,468,188,515,153"/>
-<area shape="rect" id="Node000006" href="$CD__PerlinRodSdf_8H.html" title="Declaration of a rod with a rounded, noisy tip." alt="" coords="579,191,760,235"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="596,150,645,191,640,190,594,155"/>
-<area shape="rect" id="Node000007" href="$CD__RoughRod_8cpp.html" title="Implementation of CD_RoughRod.H." alt="" coords="487,283,654,328"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="637,245,596,285,593,280,632,247"/>
-<area shape="rect" id="Node000008" href="$CD__PerlinRodSdf_8cpp.html" title="Implementation of CD_PerlinRodSdf.H." alt="" coords="678,283,858,328"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="705,243,747,284,742,282,703,248"/>
+<area shape="rect" id="Node000001" title="Declaration of noisy sphere." alt="" coords="234,5,414,50"/>
+<area shape="rect" id="Node000002" href="$CD__RoughSphere_8cpp.html" title="Implementation of CD_RoughSphere.H." alt="" coords="5,98,193,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="254,58,154,100,152,95,258,54"/>
+<area shape="rect" id="Node000003" href="$CD__GradedPerlinSphereSdf_8H.html" title="Declaration of a graded noisy sphere." alt="" coords="217,98,432,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="326,63,327,99,322,97,323,68"/>
+<area shape="rect" id="Node000008" href="$CD__PerlinSphereSdf_8cpp.html" title="Implementation of CD_PerlinSphereSdf.H." alt="" coords="456,98,636,143"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="391,54,495,97,490,98,391,59"/>
+<area shape="rect" id="Node000004" href="$CD__GradedPerlinSphereSdf_8cpp.html" title="Implementation of CD_GradedPerlinSphereSdf.H." alt="" coords="96,191,323,235"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="288,151,239,192,235,188,283,154"/>
+<area shape="rect" id="Node000005" href="$CD__PerlinRodSdf_8H.html" title="Declaration of a rod with a rounded, noisy tip." alt="" coords="348,191,528,235"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="364,150,413,190,408,190,363,155"/>
+<area shape="rect" id="Node000006" href="$CD__RoughRod_8cpp.html" title="Implementation of CD_RoughRod.H." alt="" coords="255,283,423,328"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="406,245,364,285,361,281,401,247"/>
+<area shape="rect" id="Node000007" href="$CD__PerlinRodSdf_8cpp.html" title="Implementation of CD_PerlinRodSdf.H." alt="" coords="446,283,626,328"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="473,243,515,283,510,282,471,248"/>
 </map>

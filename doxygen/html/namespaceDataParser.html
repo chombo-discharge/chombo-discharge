@@ -95,8 +95,6 @@ Functions</h2></td></tr>
 <tr class="memdesc:aa6a9db8ed9d53eb6d9bc4fe7698800ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simple ASCII file parser which reads a file and puts the data into two columns (a lookup table).  <br /></td></tr>
 <tr class="memitem:af15c1b334715c3c875a9519d946dc1fc" id="r_af15c1b334715c3c875a9519d946dc1fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structNoPayload.html">NoPayload</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af15c1b334715c3c875a9519d946dc1fc">readPointParticlesASCII</a> (const std::string &amp;a_fileName, const unsigned int a_xColumn=0, const unsigned int a_yColumn=1, const unsigned int a_zColumn=2, const unsigned int a_wColumn=3, const std::vector&lt; char &gt; &amp;a_ignoreChars={'#', '/'})</td></tr>
 <tr class="memdesc:af15c1b334715c3c875a9519d946dc1fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simple file parser which will read particles (position/weight) from an ASCII file.  <br /></td></tr>
-<tr class="memitem:afeaf9cd26072d14a5a9bcf4d35c80125" id="r_afeaf9cd26072d14a5a9bcf4d35c80125"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classTriangle.html">Triangle</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeaf9cd26072d14a5a9bcf4d35c80125">readTriangles</a> (const std::string &amp;a_filename, const std::string &amp;a_vertexDataIdentifier)</td></tr>
-<tr class="memdesc:afeaf9cd26072d14a5a9bcf4d35c80125"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a PLY or VTK triangle mesh file and return a list of <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> objects.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Class for simple data parsing from IO files. </p>
@@ -208,39 +206,6 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Return value </dd></dl>
-
-</div>
-</div>
-<a id="afeaf9cd26072d14a5a9bcf4d35c80125" name="afeaf9cd26072d14a5a9bcf4d35c80125"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afeaf9cd26072d14a5a9bcf4d35c80125">&#9670;&#160;</a></span>readTriangles()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classTriangle.html">Triangle</a> &gt; &gt; DataParser::readTriangles </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_filename</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_vertexDataIdentifier</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Read a PLY or VTK triangle mesh file and return a list of <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> objects. </p>
-<p>Reads vertex positions and face connectivity from the file. If a_vertexDataIdentifier matches a named per-vertex scalar property in the file (a PLY vertex property or a VTK point-data scalar), that data is stored as the vertex metadata on each <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> via setVertexData(). If the identifier is not found, a warning is issued and all vertex data values are set to zero.</p>
-<p>Non-triangular facets are skipped with a warning. The file type is inferred from the extension (.ply / .PLY or .vtk / .VTK); any other extension results in a fatal error.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_filename</td><td>Path to the input mesh file. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_vertexDataIdentifier</td><td>Name of the per-vertex scalar property to read as <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> vertex metadata. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Vector of fully initialised <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> objects, sorted in file order. </dd></dl>
 
 </div>
 </div>

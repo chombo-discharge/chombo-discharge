@@ -5,6 +5,6 @@ var searchData=
   ['bcoefptr_2',['BcoefPtr',['../classMFHelmholtzSaturationChargeJumpBCFactory.html#a5f93381bae73642b13ce71f9d2346f34',1,'MFHelmholtzSaturationChargeJumpBCFactory::BcoefPtr'],['../classMFHelmholtzJumpBC.html#a27cfe436f43f9894cddf1c6c84199ff9',1,'MFHelmholtzJumpBC::BcoefPtr'],['../classMFHelmholtzJumpBCFactory.html#a7b4f9b0c7d21098c0ecf39bafb8a281c',1,'MFHelmholtzJumpBCFactory::BcoefPtr']]],
   ['binaryparticlereconcile_3',['BinaryParticleReconcile',['../namespaceParticleManagement.html#a32903a913e71468b7cd8a1e1ed7ee759',1,'ParticleManagement']]],
   ['boxids_4',['BoxIDs',['../classLevelTiles.html#adbfa720456d7a7a78206e3f5f2d4decf',1,'LevelTiles']]],
-  ['boxtree_5',['BoxTree',['../classComputationalGeometry.html#a9d0a769d88ff5b643f91a1484a319bb5',1,'ComputationalGeometry']]],
-  ['bv_6',['BV',['../classComputationalGeometry.html#aceb58f01ea346562d544e2183d2223e0',1,'ComputationalGeometry::BV'],['../classTriangleCollection.html#a0ff4c4a67cc7f532d28dacca0801a250',1,'TriangleCollection::BV']]]
+  ['boxtree_5',['BoxTree',['../classComputationalGeometry.html#a894dcbc12f457428d64c824a4e3ffa7d',1,'ComputationalGeometry']]],
+  ['bv_6',['BV',['../classComputationalGeometry.html#aceb58f01ea346562d544e2183d2223e0',1,'ComputationalGeometry']]]
 ];

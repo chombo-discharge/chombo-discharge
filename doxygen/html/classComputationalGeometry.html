@@ -153,9 +153,9 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>Vec3</b> = EBGeometr
 <tr class="memitem:aceb58f01ea346562d544e2183d2223e0" id="r_aceb58f01ea346562d544e2183d2223e0"><td class="memItemLeft" align="right" valign="top"><a id="aceb58f01ea346562d544e2183d2223e0" name="aceb58f01ea346562d544e2183d2223e0"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>BV</b> = EBGeometry::BoundingVolumes::AABBT&lt;Real&gt;</td></tr>
 <tr class="memdesc:aceb58f01ea346562d544e2183d2223e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounding volume of the spatial index over the boxes of a level. <br /></td></tr>
-<tr class="memitem:a9d0a769d88ff5b643f91a1484a319bb5" id="r_a9d0a769d88ff5b643f91a1484a319bb5"><td class="memItemLeft" align="right" valign="top"><a id="a9d0a769d88ff5b643f91a1484a319bb5" name="a9d0a769d88ff5b643f91a1484a319bb5"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>BoxTree</b> = EBGeometry::BVH::PackedBVH&lt;Real, int, <a class="el" href="#af0ca155efadab242a7de241c3b09a08a">K</a>, EBGeometry::BVH::ValueStorage&lt;int&gt;&gt;</td></tr>
-<tr class="memdesc:a9d0a769d88ff5b643f91a1484a319bb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spatial index over the boxes of one level. The primitives are the boxes' indices into that level's list, stored by value, and every bounding volume is the box itself in index space, so a query answers with candidates that the exact box test then filters. <br /></td></tr>
+<tr class="memitem:a894dcbc12f457428d64c824a4e3ffa7d" id="r_a894dcbc12f457428d64c824a4e3ffa7d"><td class="memItemLeft" align="right" valign="top"><a id="a894dcbc12f457428d64c824a4e3ffa7d" name="a894dcbc12f457428d64c824a4e3ffa7d"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>BoxTree</b> = EBGeometry::BVH::PackedBVH&lt;Real, int, <a class="el" href="#af0ca155efadab242a7de241c3b09a08a">K</a>&gt;</td></tr>
+<tr class="memdesc:a894dcbc12f457428d64c824a4e3ffa7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spatial index over the boxes of one level. The primitives are the boxes' indices into that level's list, stored by value, and every bounding volume is the box itself in index space, so a query answers with candidates that the exact box test then filters. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -324,7 +324,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>closeGraphFile</b> ()
 <tr class="memdesc:a981c403f5f279bdcb0d8177e258eacfd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Step 3: place every tile of every level in the boxes and classify it in both phases.  <br /></td></tr>
 <tr class="memitem:a32f6514239713043ad1956941a616828" id="r_a32f6514239713043ad1956941a616828"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32f6514239713043ad1956941a616828">buildBoxTrees</a> ()</td></tr>
 <tr class="memdesc:a32f6514239713043ad1956941a616828"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the spatial index over the boxes of every level.  <br /></td></tr>
-<tr class="memitem:a0a8c8a9f62e2c87b1ebbd519b77bbe62" id="r_a0a8c8a9f62e2c87b1ebbd519b77bbe62"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="#a9d0a769d88ff5b643f91a1484a319bb5">BoxTree</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a8c8a9f62e2c87b1ebbd519b77bbe62">buildTree</a> (const Vector&lt; Box &gt; &amp;a_boxes) const</td></tr>
+<tr class="memitem:a0a8c8a9f62e2c87b1ebbd519b77bbe62" id="r_a0a8c8a9f62e2c87b1ebbd519b77bbe62"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="#a894dcbc12f457428d64c824a4e3ffa7d">BoxTree</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a8c8a9f62e2c87b1ebbd519b77bbe62">buildTree</a> (const Vector&lt; Box &gt; &amp;a_boxes) const</td></tr>
 <tr class="memdesc:a0a8c8a9f62e2c87b1ebbd519b77bbe62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build one spatial index over a list of boxes.  <br /></td></tr>
 <tr class="memitem:a032ee891ee437332cf29cf2efdb355bc" id="r_a032ee891ee437332cf29cf2efdb355bc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a032ee891ee437332cf29cf2efdb355bc">tagUnresolvedSeams</a> (Vector&lt; IntVectSet &gt; &amp;a_tags) const</td></tr>
 <tr class="memdesc:a032ee891ee437332cf29cf2efdb355bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tag the cells on the coarse side of a level boundary that the level above it would cross twice, or pierce through the middle of a shared face.  <br /></td></tr>
@@ -351,7 +351,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>closeGraphFile</b> ()
 Static Protected Member Functions</h2></td></tr>
 <tr class="memitem:a88f4afb1c236dbf2991fa023096eef7e" id="r_a88f4afb1c236dbf2991fa023096eef7e"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#aceb58f01ea346562d544e2183d2223e0">BV</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88f4afb1c236dbf2991fa023096eef7e">boundingVolume</a> (const Box &amp;a_box) noexcept</td></tr>
 <tr class="memdesc:a88f4afb1c236dbf2991fa023096eef7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bounding volume of a box in index space, its cells taken as the unit cubes they are.  <br /></td></tr>
-<tr class="memitem:a30d9106ab6e09c0a23147348d8412170" id="r_a30d9106ab6e09c0a23147348d8412170"><td class="memItemLeft" align="right" valign="top">static Vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30d9106ab6e09c0a23147348d8412170">meeting</a> (const std::shared_ptr&lt; <a class="el" href="#a9d0a769d88ff5b643f91a1484a319bb5">BoxTree</a> &gt; &amp;a_tree, const Vector&lt; Box &gt; &amp;a_boxes, const Box &amp;a_box)</td></tr>
+<tr class="memitem:a30d9106ab6e09c0a23147348d8412170" id="r_a30d9106ab6e09c0a23147348d8412170"><td class="memItemLeft" align="right" valign="top">static Vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30d9106ab6e09c0a23147348d8412170">meeting</a> (const std::shared_ptr&lt; <a class="el" href="#a894dcbc12f457428d64c824a4e3ffa7d">BoxTree</a> &gt; &amp;a_tree, const Vector&lt; Box &gt; &amp;a_boxes, const Box &amp;a_box)</td></tr>
 <tr class="memdesc:a30d9106ab6e09c0a23147348d8412170"><td class="mdescLeft">&#160;</td><td class="mdescRight">The boxes of a list that intersect a box, through the list's spatial index.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
@@ -377,6 +377,8 @@ Vector&lt; <a class="el" href="classDielectric.html">Dielectric</a> &gt;&#160;</
 <tr class="memitem:a61099d985f6c96a5248f059b5b1fb0a0" id="r_a61099d985f6c96a5248f059b5b1fb0a0"><td class="memItemLeft" align="right" valign="top"><a id="a61099d985f6c96a5248f059b5b1fb0a0" name="a61099d985f6c96a5248f059b5b1fb0a0"></a>
 Vector&lt; <a class="el" href="classElectrode.html">Electrode</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_electrodes</b></td></tr>
 <tr class="memdesc:a61099d985f6c96a5248f059b5b1fb0a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of electrodes. <br /></td></tr>
+<tr class="memitem:adf81b14c32895981949e25cda139c48d" id="r_adf81b14c32895981949e25cda139c48d"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; EBGeometry::Pool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf81b14c32895981949e25cda139c48d">m_ebgPool</a></td></tr>
+<tr class="memdesc:adf81b14c32895981949e25cda139c48d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pool that the geometries compile their EBGeometry expressions and meshes into.  <br /></td></tr>
 <tr class="memitem:a41de3703e788c14c666cfc941b4d6f00" id="r_a41de3703e788c14c666cfc941b4d6f00"><td class="memItemLeft" align="right" valign="top"><a id="a41de3703e788c14c666cfc941b4d6f00" name="a41de3703e788c14c666cfc941b4d6f00"></a>
 ProblemDomain&#160;</td><td class="memItemRight" valign="bottom"><b>m_scanDomain</b></td></tr>
 <tr class="memdesc:a41de3703e788c14c666cfc941b4d6f00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid level where we begin using <a class="el" href="classScanShop.html" title="Derived version of GeometryShop that load balances based on the cut cells themselves.">ScanShop</a>. <br /></td></tr>
@@ -444,10 +446,10 @@ Vector&lt; Vector&lt; Box &gt; &gt;&#160;</td><td class="memItemRight" valign="b
 Vector&lt; Vector&lt; Box &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_boxes</b></td></tr>
 <tr class="memdesc:ab437e6bdb6be6f075076e0ab281b5818"><td class="mdescLeft">&#160;</td><td class="mdescRight">Boxes per level, common to both phases. <br /></td></tr>
 <tr class="memitem:a107bd05ee6c412738b6a3c6200630162" id="r_a107bd05ee6c412738b6a3c6200630162"><td class="memItemLeft" align="right" valign="top"><a id="a107bd05ee6c412738b6a3c6200630162" name="a107bd05ee6c412738b6a3c6200630162"></a>
-Vector&lt; std::shared_ptr&lt; <a class="el" href="#a9d0a769d88ff5b643f91a1484a319bb5">BoxTree</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_boxTrees</b></td></tr>
+Vector&lt; std::shared_ptr&lt; <a class="el" href="#a894dcbc12f457428d64c824a4e3ffa7d">BoxTree</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_boxTrees</b></td></tr>
 <tr class="memdesc:a107bd05ee6c412738b6a3c6200630162"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spatial index over the boxes of every level, one tree per level, holding the boxes' indices into m_boxes. Null on a level with no boxes, and on every level until buildBoxTrees has run. <br /></td></tr>
 <tr class="memitem:a224f500660df6d50cc097f4cd4006ee0" id="r_a224f500660df6d50cc097f4cd4006ee0"><td class="memItemLeft" align="right" valign="top"><a id="a224f500660df6d50cc097f4cd4006ee0" name="a224f500660df6d50cc097f4cd4006ee0"></a>
-Vector&lt; std::shared_ptr&lt; <a class="el" href="#a9d0a769d88ff5b643f91a1484a319bb5">BoxTree</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_tileTrees</b></td></tr>
+Vector&lt; std::shared_ptr&lt; <a class="el" href="#a894dcbc12f457428d64c824a4e3ffa7d">BoxTree</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_tileTrees</b></td></tr>
 <tr class="memdesc:a224f500660df6d50cc097f4cd4006ee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spatial index over the cut tiles of every level, one tree per level, holding the tiles' indices into m_cutTiles. Null on a level with no tiles, and on every level until buildTileTrees has run. <br /></td></tr>
 <tr class="memitem:adbc8057d3a3f0e5a18fc358a6e99c2b0" id="r_adbc8057d3a3f0e5a18fc358a6e99c2b0"><td class="memItemLeft" align="right" valign="top"><a id="adbc8057d3a3f0e5a18fc358a6e99c2b0" name="adbc8057d3a3f0e5a18fc358a6e99c2b0"></a>
 Vector&lt; Vector&lt; int &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_splitCounts</b></td></tr>
@@ -1005,7 +1007,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::shared_ptr&lt; <a class="el" href="#a9d0a769d88ff5b643f91a1484a319bb5">ComputationalGeometry::BoxTree</a> &gt; ComputationalGeometry::buildTree </td>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="#a894dcbc12f457428d64c824a4e3ffa7d">ComputationalGeometry::BoxTree</a> &gt; ComputationalGeometry::buildTree </td>
           <td>(</td>
           <td class="paramtype">const Vector&lt; Box &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_boxes</em></span></td><td>)</td>
           <td> const</td>
@@ -2550,7 +2552,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
         <tr>
           <td class="memname">Vector&lt; int &gt; ComputationalGeometry::meeting </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="#a9d0a769d88ff5b643f91a1484a319bb5">BoxTree</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_tree</em></span>, </td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="#a894dcbc12f457428d64c824a4e3ffa7d">BoxTree</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_tree</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -3198,6 +3200,31 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="adf81b14c32895981949e25cda139c48d" name="adf81b14c32895981949e25cda139c48d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf81b14c32895981949e25cda139c48d">&#9670;&#160;</a></span>m_ebgPool</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;EBGeometry::Pool&gt; ComputationalGeometry::m_ebgPool</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Pool that the geometries compile their EBGeometry expressions and meshes into. </p>
+<p>Shared with every <a class="el" href="classEBGeometryIF.html" title="Binding of an EBGeometry expression to Chombo&#39;s implicit functions.">EBGeometryIF</a> built in it, so that their tapes cannot outlive it. Builds into it must all happen before the geometry is generated, since the generator queries the tapes from several threads. </p>
+
+</div>
+</div>
 <a id="a4b69e0d4a3dc9facb98601a071f6b6d8" name="a4b69e0d4a3dc9facb98601a071f6b6d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4b69e0d4a3dc9facb98601a071f6b6d8">&#9670;&#160;</a></span>m_inputRefineAngle</h2>
 

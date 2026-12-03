@@ -81,134 +81,83 @@ $(function() {
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classTriangleCollection-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">TriangleCollection Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Class that represents a set of triangles.  
+<p>A triangle mesh read from a file, with a scalar value at each vertex, that interpolates the value at the mesh point closest to a query point.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="CD__TriangleCollection_8H_source.html">CD_TriangleCollection.H</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a431a440c6d3b678a215b120d74cd104d" id="r_a431a440c6d3b678a215b120d74cd104d"><td class="memItemLeft" align="right" valign="top"><a id="a431a440c6d3b678a215b120d74cd104d" name="a431a440c6d3b678a215b120d74cd104d"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Vec3</b> = <a class="el" href="classTriangle.html#a5b560671d6c13da47a96a30044447801">Triangle::Vec3</a></td></tr>
-<tr class="memdesc:a431a440c6d3b678a215b120d74cd104d"><td class="mdescLeft">&#160;</td><td class="mdescRight">3D vector type, re-exported from <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> for convenience. <br /></td></tr>
-<tr class="memitem:a0ff4c4a67cc7f532d28dacca0801a250" id="r_a0ff4c4a67cc7f532d28dacca0801a250"><td class="memItemLeft" align="right" valign="top"><a id="a0ff4c4a67cc7f532d28dacca0801a250" name="a0ff4c4a67cc7f532d28dacca0801a250"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>BV</b> = EBGeometry::BoundingVolumes::AABBT&lt;Real&gt;</td></tr>
-<tr class="memdesc:a0ff4c4a67cc7f532d28dacca0801a250"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounding volume type. <br /></td></tr>
+<tr class="memitem:a1ff6c8c7240209e9d6e5c5e865469529" id="r_a1ff6c8c7240209e9d6e5c5e865469529"><td class="memItemLeft" align="right" valign="top"><a id="a1ff6c8c7240209e9d6e5c5e865469529" name="a1ff6c8c7240209e9d6e5c5e865469529"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>Vec3</b> = EBGeometry::Vec3T&lt;Real&gt;</td></tr>
+<tr class="memdesc:a1ff6c8c7240209e9d6e5c5e865469529"><td class="mdescLeft">&#160;</td><td class="mdescRight">3D vector type. <br /></td></tr>
+<tr class="memitem:a8da27f0a38af06829de4346642a109f9" id="r_a8da27f0a38af06829de4346642a109f9"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8da27f0a38af06829de4346642a109f9">Mesh</a></td></tr>
+<tr class="memdesc:a8da27f0a38af06829de4346642a109f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Triangle mesh under a BVH, with EBGeometry's default branching factor and triangle group width.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aad2a0f2a00836af4b857d68b45a5f14a" id="r_aad2a0f2a00836af4b857d68b45a5f14a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad2a0f2a00836af4b857d68b45a5f14a">TriangleCollection</a> () noexcept</td></tr>
-<tr class="memdesc:aad2a0f2a00836af4b857d68b45a5f14a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor.  <br /></td></tr>
-<tr class="memitem:af84389532d447a554080062ccecc4b81" id="r_af84389532d447a554080062ccecc4b81"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af84389532d447a554080062ccecc4b81">TriangleCollection</a> (const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classTriangle.html">Triangle</a> &gt; &gt; &amp;a_triangles) noexcept</td></tr>
-<tr class="memdesc:af84389532d447a554080062ccecc4b81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Takes the input triangles and stores them in a BVH-tree.  <br /></td></tr>
+<tr class="memitem:aefe4feff26133b55bccabf76d03d16a7" id="r_aefe4feff26133b55bccabf76d03d16a7"><td class="memItemLeft" align="right" valign="top"><a id="aefe4feff26133b55bccabf76d03d16a7" name="aefe4feff26133b55bccabf76d03d16a7"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>TriangleCollection</b> ()=delete</td></tr>
+<tr class="memdesc:aefe4feff26133b55bccabf76d03d16a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed default constructor. <br /></td></tr>
 <tr class="memitem:a088c5283f0b816083fc42c1a5ab31d98" id="r_a088c5283f0b816083fc42c1a5ab31d98"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a088c5283f0b816083fc42c1a5ab31d98">TriangleCollection</a> (const std::string &amp;a_filename, const std::string &amp;a_vertexDataIdentifier)</td></tr>
-<tr class="memdesc:a088c5283f0b816083fc42c1a5ab31d98"><td class="mdescLeft">&#160;</td><td class="mdescRight">File-reading constructor. Reads a PLY or VTK mesh file and builds the BVH.  <br /></td></tr>
+<tr class="memdesc:a088c5283f0b816083fc42c1a5ab31d98"><td class="mdescLeft">&#160;</td><td class="mdescRight">File-reading constructor. Reads a mesh file and builds the BVH.  <br /></td></tr>
 <tr class="memitem:abda8aa951c63ebdeddac3047f6809963" id="r_abda8aa951c63ebdeddac3047f6809963"><td class="memItemLeft" align="right" valign="top"><a id="abda8aa951c63ebdeddac3047f6809963" name="abda8aa951c63ebdeddac3047f6809963"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~TriangleCollection</b> () noexcept</td></tr>
 <tr class="memdesc:abda8aa951c63ebdeddac3047f6809963"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
-<tr class="memitem:a8bd7b91a436f88d9ad3166cb506bec4d" id="r_a8bd7b91a436f88d9ad3166cb506bec4d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bd7b91a436f88d9ad3166cb506bec4d">define</a> (const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classTriangle.html">Triangle</a> &gt; &gt; &amp;a_triangles) noexcept</td></tr>
-<tr class="memdesc:a8bd7b91a436f88d9ad3166cb506bec4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the BVH tree from a set of triangles.  <br /></td></tr>
-<tr class="memitem:a779bcdf8b39439d28f8f5f7375bd1bb8" id="r_a779bcdf8b39439d28f8f5f7375bd1bb8"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; std::pair&lt; std::shared_ptr&lt; const <a class="el" href="classTriangle.html">Triangle</a> &gt;, Real &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a779bcdf8b39439d28f8f5f7375bd1bb8">getClosestTriangles</a> (const <a class="el" href="#a431a440c6d3b678a215b120d74cd104d">Vec3</a> &amp;a_point) const noexcept</td></tr>
-<tr class="memdesc:a779bcdf8b39439d28f8f5f7375bd1bb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hierarchical BVH search that returns candidate closest triangles to a query point.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
-Static Public Attributes</h2></td></tr>
-<tr class="memitem:a98297b7febe918ac49520ef2454f9011" id="r_a98297b7febe918ac49520ef2454f9011"><td class="memItemLeft" align="right" valign="top"><a id="a98297b7febe918ac49520ef2454f9011" name="a98297b7febe918ac49520ef2454f9011"></a>
-static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>K</b> = 4</td></tr>
-<tr class="memdesc:a98297b7febe918ac49520ef2454f9011"><td class="mdescLeft">&#160;</td><td class="mdescRight">Branching factor for BVH tree. <br /></td></tr>
+<tr class="memitem:a0305ac4a1494904e12a5ab01e6568ae6" id="r_a0305ac4a1494904e12a5ab01e6568ae6"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0305ac4a1494904e12a5ab01e6568ae6">interpolate</a> (const <a class="el" href="#a1ff6c8c7240209e9d6e5c5e865469529">Vec3</a> &amp;a_point) const noexcept</td></tr>
+<tr class="memdesc:a0305ac4a1494904e12a5ab01e6568ae6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolate the vertex values at the mesh point closest to a query point.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:a7aa4cba43dfe8f497b01c323237fcb00" id="r_a7aa4cba43dfe8f497b01c323237fcb00"><td class="memItemLeft" align="right" valign="top"><a id="a7aa4cba43dfe8f497b01c323237fcb00" name="a7aa4cba43dfe8f497b01c323237fcb00"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b> = false</td></tr>
-<tr class="memdesc:a7aa4cba43dfe8f497b01c323237fcb00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is defined or not. <br /></td></tr>
-<tr class="memitem:a3459e0d96df5c4bc6943b282ecac10f7" id="r_a3459e0d96df5c4bc6943b282ecac10f7"><td class="memItemLeft" align="right" valign="top"><a id="a3459e0d96df5c4bc6943b282ecac10f7" name="a3459e0d96df5c4bc6943b282ecac10f7"></a>
-std::shared_ptr&lt; EBGeometry::BVH::PackedBVH&lt; Real, <a class="el" href="classTriangle.html">Triangle</a>, <a class="el" href="#a98297b7febe918ac49520ef2454f9011">K</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_bvh</b></td></tr>
-<tr class="memdesc:a3459e0d96df5c4bc6943b282ecac10f7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> collection &ndash; stored in a BVH-tree for faster lookup. <br /></td></tr>
+<tr class="memitem:ae2057e12eaf1882769661c33131d59cf" id="r_ae2057e12eaf1882769661c33131d59cf"><td class="memItemLeft" align="right" valign="top"><a id="ae2057e12eaf1882769661c33131d59cf" name="ae2057e12eaf1882769661c33131d59cf"></a>
+std::shared_ptr&lt; EBGeometry::Pool &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_pool</b></td></tr>
+<tr class="memdesc:ae2057e12eaf1882769661c33131d59cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pool that the mesh's BVH is built in. <br /></td></tr>
+<tr class="memitem:a56f53fc0e6d41eb25be0b84538ac782d" id="r_a56f53fc0e6d41eb25be0b84538ac782d"><td class="memItemLeft" align="right" valign="top"><a id="a56f53fc0e6d41eb25be0b84538ac782d" name="a56f53fc0e6d41eb25be0b84538ac782d"></a>
+std::optional&lt; <a class="el" href="#a8da27f0a38af06829de4346642a109f9">Mesh</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_mesh</b></td></tr>
+<tr class="memdesc:a56f53fc0e6d41eb25be0b84538ac782d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mesh under a BVH, used to find the closest face and point. <br /></td></tr>
+<tr class="memitem:abb5411a5e40cccf0f897b86128c22db4" id="r_abb5411a5e40cccf0f897b86128c22db4"><td class="memItemLeft" align="right" valign="top"><a id="abb5411a5e40cccf0f897b86128c22db4" name="abb5411a5e40cccf0f897b86128c22db4"></a>
+std::vector&lt; <a class="el" href="#a1ff6c8c7240209e9d6e5c5e865469529">Vec3</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_vertices</b></td></tr>
+<tr class="memdesc:abb5411a5e40cccf0f897b86128c22db4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Vertex positions of the cleaned mesh. <br /></td></tr>
+<tr class="memitem:a4267edf6ba8cf2846139f0e705388988" id="r_a4267edf6ba8cf2846139f0e705388988"><td class="memItemLeft" align="right" valign="top"><a id="a4267edf6ba8cf2846139f0e705388988" name="a4267edf6ba8cf2846139f0e705388988"></a>
+std::vector&lt; std::vector&lt; size_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_faces</b></td></tr>
+<tr class="memdesc:a4267edf6ba8cf2846139f0e705388988"><td class="mdescLeft">&#160;</td><td class="mdescRight">Vertex indices of each face of the cleaned mesh, in the order of the face ids the mesh reports. <br /></td></tr>
+<tr class="memitem:a382806bc687a77b9747695fd0ea941d4" id="r_a382806bc687a77b9747695fd0ea941d4"><td class="memItemLeft" align="right" valign="top"><a id="a382806bc687a77b9747695fd0ea941d4" name="a382806bc687a77b9747695fd0ea941d4"></a>
+std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_vertexData</b></td></tr>
+<tr class="memdesc:a382806bc687a77b9747695fd0ea941d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scalar value at each vertex. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Class that represents a set of triangles. </p>
-<p>This class uses the bounding volume hierarchies supplied by EBGeometry to organize and query a collection of <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> objects.</p>
-<p><b>Interpolation.</b> Each <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> carries a scalar value at each of its three vertices. Given a query point, the typical workflow is:</p><ol type="1">
-<li>Call <a class="el" href="#a779bcdf8b39439d28f8f5f7375bd1bb8" title="Hierarchical BVH search that returns candidate closest triangles to a query point.">getClosestTriangles()</a> to obtain the nearest triangle (first entry of the returned list).</li>
-<li>Call <a class="el" href="classTriangle.html#a828045d94c3f50443bc8d17bf886218b" title="Interpolate vertex data at a point using barycentric coordinates or IDW fallback.">Triangle::interpolate()</a> on that triangle to evaluate the scalar field at the query point.</li>
-</ol>
-<p><a class="el" href="classTriangle.html#a828045d94c3f50443bc8d17bf886218b" title="Interpolate vertex data at a point using barycentric coordinates or IDW fallback.">Triangle::interpolate()</a> uses two different strategies depending on where the query point falls:</p><ul>
-<li><b>Inside the triangle</b>: barycentric interpolation via area ratios. Weights u, v, w satisfy u + v + w = 1 and lie in [0, 1], so the result is a convex combination of the vertex values.</li>
-<li><b>Outside the triangle</b>: inverse-distance weighting (IDW, Shepard power = 1) over the two nearest vertices. If d_i and d_j are the distances to the two closest vertices, the weights are w_i = d_j/(d_i+d_j) and w_j = d_i/(d_i+d_j). These always sum to one and lie in [0, 1], so the interpolated value is guaranteed to stay within the range of the vertex data. When d_i = d_j = 0, equal weights of 0.5 are used to avoid division by zero.</li>
-</ul>
-<p>The outside-triangle path is therefore a bounded, range-preserving extrapolation rather than an unconstrained linear extrapolation. Degenerate triangles (zero area) always return zero. </p>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="aad2a0f2a00836af4b857d68b45a5f14a" name="aad2a0f2a00836af4b857d68b45a5f14a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aad2a0f2a00836af4b857d68b45a5f14a">&#9670;&#160;</a></span>TriangleCollection() <span class="overload">[1/3]</span></h2>
+<div class="textblock"><p>A triangle mesh read from a file, with a scalar value at each vertex, that interpolates the value at the mesh point closest to a query point. </p>
+<p>The mesh is read through EBGeometry's parser and held as a triangle mesh under a BVH, which finds the face closest to a query point and the closest point on it.</p>
+<p><b>Interpolation.</b> <a class="el" href="#a0305ac4a1494904e12a5ab01e6568ae6" title="Interpolate the vertex values at the mesh point closest to a query point.">interpolate()</a> finds the point of the mesh closest to the query point and interpolates the vertex values of the face it lies on with barycentric coordinates. The closest point lies on the face, so the weights lie in [0, 1] and the result is a convex combination of the face's vertex values. A face with more than three vertices is cut into the same fan triangles that EBGeometry cuts it into, and the triangle the point lies on is used. A face that is not planar has no triangle the closest point lies on; the weights in the nearest one are clipped to [0, 1] and renormalized, so the result is still a convex combination of its vertex values.</p>
+<p><b>Reading.</b> The file is cleaned on reading: vertices at the same position merge into one, which keeps the value of the first of them in the file. A mesh with topology defects is loaded with a warning. </p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="a8da27f0a38af06829de4346642a109f9" name="a8da27f0a38af06829de4346642a109f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8da27f0a38af06829de4346642a109f9">&#9670;&#160;</a></span>Mesh</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">TriangleCollection::TriangleCollection </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
+          <td class="memname">using <a class="el" href="#a8da27f0a38af06829de4346642a109f9">TriangleCollection::Mesh</a></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
-
-<p>Default constructor. </p>
-<p>Leaves the object in an undefined state (m_isDefined = false). <a class="el" href="#a8bd7b91a436f88d9ad3166cb506bec4d" title="Build the BVH tree from a set of triangles.">define()</a> must be called before <a class="el" href="#a779bcdf8b39439d28f8f5f7375bd1bb8" title="Hierarchical BVH search that returns candidate closest triangles to a query point.">getClosestTriangles()</a> can be used. </p>
-
-</div>
-</div>
-<a id="af84389532d447a554080062ccecc4b81" name="af84389532d447a554080062ccecc4b81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af84389532d447a554080062ccecc4b81">&#9670;&#160;</a></span>TriangleCollection() <span class="overload">[2/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">TriangleCollection::TriangleCollection </td>
-          <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classTriangle.html">Triangle</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_triangles</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Full constructor. Takes the input triangles and stores them in a BVH-tree. </p>
-<p>Calls <a class="el" href="#a8bd7b91a436f88d9ad3166cb506bec4d" title="Build the BVH tree from a set of triangles.">define()</a>. The object is ready for use immediately after construction. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_triangles</td><td>Input triangles. Must be non-empty and must already have their vertex positions and meta-data set. </td></tr>
-  </table>
-  </dd>
-</dl>
+<b>Initial value:</b><div class="fragment"><div class="line"> EBGeometry::</div>
+<div class="line">    TriMeshSDF&lt;Real, EBGeometry::BVH::DefaultBranchingRatio&lt;Real&gt;(), EBGeometry::TriangleSoA::DefaultWidth&lt;Real&gt;()&gt;</div>
+</div><!-- fragment -->
+<p>Triangle mesh under a BVH, with EBGeometry's default branching factor and triangle group width. </p>
 
 </div>
 </div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a088c5283f0b816083fc42c1a5ab31d98" name="a088c5283f0b816083fc42c1a5ab31d98"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a088c5283f0b816083fc42c1a5ab31d98">&#9670;&#160;</a></span>TriangleCollection() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a088c5283f0b816083fc42c1a5ab31d98">&#9670;&#160;</a></span>TriangleCollection()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -226,12 +175,11 @@ std::shared_ptr&lt; EBGeometry::BVH::PackedBVH&lt; Real, <a class="el" href="cla
       </table>
 </div><div class="memdoc">
 
-<p>File-reading constructor. Reads a PLY or VTK mesh file and builds the BVH. </p>
-<p>Calls <a class="el" href="namespaceDataParser.html#afeaf9cd26072d14a5a9bcf4d35c80125" title="Read a PLY or VTK triangle mesh file and return a list of Triangle objects.">DataParser::readTriangles()</a> to parse the file and populate <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> vertex positions and metadata, then calls <a class="el" href="#a8bd7b91a436f88d9ad3166cb506bec4d" title="Build the BVH tree from a set of triangles.">define()</a> to build the BVH. Equivalent to constructing with the default constructor and then calling define(DataParser::readTriangles(a_filename,
-a_vertexDataIdentifier)). Issues a fatal error for unsupported file types and a warning if the vertex data identifier is not found in the file (vertex data defaults to zero in that case). </p><dl class="params"><dt>Parameters</dt><dd>
+<p>File-reading constructor. Reads a mesh file and builds the BVH. </p>
+<p>Issues a fatal error if the file cannot be read, and a warning if the vertex data identifier is not found in the file, in which case every vertex value is zero. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_filename</td><td>Path to the input mesh file (.ply or .vtk). </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_vertexDataIdentifier</td><td>Name of the per-vertex scalar property to read as <a class="el" href="classTriangle.html" title="Class that represents a single triangle together with associated metadata on the vertices (one float ...">Triangle</a> vertex metadata. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_filename</td><td>Path to the input mesh file (.ply, .vtk, .stl or .obj). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_vertexDataIdentifier</td><td>Name of the per-vertex scalar property to interpolate (a PLY vertex property or a VTK point-data scalar). </td></tr>
   </table>
   </dd>
 </dl>
@@ -239,8 +187,8 @@ a_vertexDataIdentifier)). Issues a fatal error for unsupported file types and a 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a8bd7b91a436f88d9ad3166cb506bec4d" name="a8bd7b91a436f88d9ad3166cb506bec4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8bd7b91a436f88d9ad3166cb506bec4d">&#9670;&#160;</a></span>define()</h2>
+<a id="a0305ac4a1494904e12a5ab01e6568ae6" name="a0305ac4a1494904e12a5ab01e6568ae6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0305ac4a1494904e12a5ab01e6568ae6">&#9670;&#160;</a></span>interpolate()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,42 +197,9 @@ a_vertexDataIdentifier)). Issues a fatal error for unsupported file types and a 
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void TriangleCollection::define </td>
+          <td class="memname">Real TriangleCollection::interpolate </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classTriangle.html">Triangle</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_triangles</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Build the BVH tree from a set of triangles. </p>
-<p>Packs each triangle into an axis-aligned bounding box, constructs a K-ary BVH using top-down partitioning, and flattens it into a linear layout for cache-friendly traversal. Sets m_isDefined to true on success. This is the same operation performed by the full constructor; use it to (re-)initialize an object that was default-constructed or needs to be rebuilt. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_triangles</td><td>Input triangles. Must be non-empty and must already have their vertex positions and meta-data set. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="a779bcdf8b39439d28f8f5f7375bd1bb8" name="a779bcdf8b39439d28f8f5f7375bd1bb8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a779bcdf8b39439d28f8f5f7375bd1bb8">&#9670;&#160;</a></span>getClosestTriangles()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; std::pair&lt; std::shared_ptr&lt; const <a class="el" href="classTriangle.html">Triangle</a> &gt;, Real &gt; &gt; TriangleCollection::getClosestTriangles </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a431a440c6d3b678a215b120d74cd104d">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_point</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a1ff6c8c7240209e9d6e5c5e865469529">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_point</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -295,14 +210,14 @@ a_vertexDataIdentifier)). Issues a fatal error for unsupported file types and a 
 </table>
 </div><div class="memdoc">
 
-<p>Hierarchical BVH search that returns candidate closest triangles to a query point. </p>
-<p>Traverses the BVH closest-node-first, pruning any node whose bounding volume distance exceeds the shortest triangle distance found so far. At each leaf the pruning threshold is tightened as each closer triangle is encountered, so the returned list contains every triangle that was the shortest-distance-so-far at the moment it was evaluated. As a result the list may include triangles that are not among the globally closest once the full traversal is complete; callers should use the first entry (index 0) as the definitive closest triangle. Requires <a class="el" href="#a8bd7b91a436f88d9ad3166cb506bec4d" title="Build the BVH tree from a set of triangles.">define()</a> to have been called first. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Interpolate the vertex values at the mesh point closest to a query point. </p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_point</td><td>Query point in 3D space. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Candidate triangles paired with their unsigned distance to a_point, sorted ascending by distance. The first entry is the closest triangle found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The interpolated value. </dd></dl>
 
 </div>
 </div>

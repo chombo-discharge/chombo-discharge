@@ -1,3 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structParticleManagement_1_1detail_1_1NNCellKeyHasher.html" title="Hash functor for NNCellKey – REQUIRED whenever NNCellKey is used as a hash&#45;map key; NNCellKey must ne..." alt="" coords="5,5,195,50"/>
+<area shape="rect" id="Node000000" href="$structParticleManagement_1_1detail_1_1NNCellMeta.html" title="Per&#45;point data kept next to a one&#45;cell spatial index&#39;s PointCloudBVH, indexed by cloud index: a parti..." alt="" coords="5,5,161,50"/>
 </map>

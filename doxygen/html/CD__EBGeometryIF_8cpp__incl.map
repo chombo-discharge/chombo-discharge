@@ -1,10 +1,19 @@
 <map id="Source/ImplicitFunctions/CD_EBGeometryIF.cpp" name="Source/ImplicitFunctions/CD_EBGeometryIF.cpp">
-<area shape="rect" id="node1" title="Implementation of CD_EBGeometryIF.H." alt="" coords="513,5,695,47"/>
-<area shape="rect" id="node2" href="$CD__EBGeometryIF_8H.html" title="Binding of EBGeometry signed distance functions to Chombo objcts." alt="" coords="371,95,525,121"/>
-<area shape="rect" id="node7" href="$CD__NamespaceHeader_8H_source.html" title=" " alt="" coords="511,169,697,196"/>
-<area shape="rect" id="node8" href="$CD__NamespaceFooter_8H_source.html" title=" " alt="" coords="721,169,900,196"/>
-<area shape="rect" id="node3" title=" " alt="" coords="307,169,384,196"/>
-<area shape="rect" id="node4" title=" " alt="" coords="409,169,487,196"/>
-<area shape="rect" id="node5" title=" " alt="" coords="5,169,128,196"/>
-<area shape="rect" id="node6" title=" " alt="" coords="152,169,283,196"/>
+<area shape="rect" id="Node000001" title="Implementation of CD_EBGeometryIF.H." alt="" coords="307,5,487,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="141,98,239,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="340,52,238,94,236,89,344,50"/>
+<area shape="rect" id="Node000003" href="$CD__EBGeometryIF_8H.html" title="Binding of EBGeometry signed distance functions to Chombo objects." alt="" coords="263,98,416,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="384,49,359,87,356,83,380,52"/>
+<area shape="rect" id="Node000007" href="$CD__NamespaceHeader_8H_source.html" title=" " alt="" coords="362,174,546,201"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="409,48,431,97,450,160,445,157,426,99,406,53"/>
+<area shape="rect" id="Node000008" href="$CD__NamespaceFooter_8H_source.html" title=" " alt="" coords="570,174,749,201"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="434,48,627,165,622,166,432,53"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,174,82,201"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="287,129,97,176,96,170,286,124"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="106,174,184,201"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="307,126,194,170,193,165,302,127"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="208,174,338,201"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="330,125,296,164,293,160,325,127"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="361,124,424,165,418,165,359,129"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="397,124,590,169,584,170,397,129"/>
 </map>

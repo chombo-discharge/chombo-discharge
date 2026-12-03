@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>chombo-discharge: EBGeometryIF&lt; T &gt; Class Template Reference</title>
+<title>chombo-discharge: EBGeometryIF Class Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -79,84 +79,96 @@ $(function() {
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classEBGeometryIF-members.html">List of all members</a>  </div>
-  <div class="headertitle"><div class="title">EBGeometryIF&lt; T &gt; Class Template Reference</div></div>
+  <div class="headertitle"><div class="title">EBGeometryIF Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Shallow binding of EBGeometry signed distance functions to Chombo.  
+<p>Binding of an EBGeometry expression to Chombo's implicit functions.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="CD__EBGeometryIF_8H_source.html">CD_EBGeometryIF.H</a>&gt;</code></p>
 <div class="dynheader">
-Inheritance diagram for EBGeometryIF&lt; T &gt;:</div>
+Inheritance diagram for EBGeometryIF:</div>
 <div class="dyncontent">
-<div class="center"><img src="classEBGeometryIF__inherit__graph.png" border="0" usemap="#aEBGeometryIF_3_01T_01_4_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
-<map name="aEBGeometryIF_3_01T_01_4_inherit__map" id="aEBGeometryIF_3_01T_01_4_inherit__map">
-<area shape="rect" title="Shallow binding of EBGeometry signed distance functions to Chombo." alt="" coords="5,81,159,109"/>
-<area shape="rect" title=" " alt="" coords="49,5,115,33"/>
-<area shape="poly" title=" " alt="" coords="84,47,85,81,79,80,80,51"/>
+<div class="center"><img src="classEBGeometryIF__inherit__graph.png" border="0" usemap="#aEBGeometryIF_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
+<map name="aEBGeometryIF_inherit__map" id="aEBGeometryIF_inherit__map">
+<area shape="rect" title="Binding of an EBGeometry expression to Chombo&#39;s implicit functions." alt="" coords="5,81,121,109"/>
+<area shape="rect" title=" " alt="" coords="30,5,96,33"/>
+<area shape="poly" title=" " alt="" coords="65,47,66,81,60,80,61,51"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
-Collaboration diagram for EBGeometryIF&lt; T &gt;:</div>
+Collaboration diagram for EBGeometryIF:</div>
 <div class="dyncontent">
-<div class="center"><img src="classEBGeometryIF__coll__graph.png" border="0" usemap="#aEBGeometryIF_3_01T_01_4_coll__map" loading="lazy" alt="Collaboration graph"/></div>
-<map name="aEBGeometryIF_3_01T_01_4_coll__map" id="aEBGeometryIF_3_01T_01_4_coll__map">
-<area shape="rect" title="Shallow binding of EBGeometry signed distance functions to Chombo." alt="" coords="5,81,159,109"/>
-<area shape="rect" title=" " alt="" coords="49,5,115,33"/>
-<area shape="poly" title=" " alt="" coords="84,47,85,81,79,80,80,51"/>
+<div class="center"><img src="classEBGeometryIF__coll__graph.png" border="0" usemap="#aEBGeometryIF_coll__map" loading="lazy" alt="Collaboration graph"/></div>
+<map name="aEBGeometryIF_coll__map" id="aEBGeometryIF_coll__map">
+<area shape="rect" title="Binding of an EBGeometry expression to Chombo&#39;s implicit functions." alt="" coords="5,81,121,109"/>
+<area shape="rect" title=" " alt="" coords="30,5,96,33"/>
+<area shape="poly" title=" " alt="" coords="65,47,66,81,60,80,61,51"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a807388788cba10eca045a1130cae4a6e" id="r_a807388788cba10eca045a1130cae4a6e"><td class="memItemLeft" align="right" valign="top"><a id="a807388788cba10eca045a1130cae4a6e" name="a807388788cba10eca045a1130cae4a6e"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>Tape</b> = EBGeometry::Tape&lt;Real&gt;</td></tr>
+<tr class="memdesc:a807388788cba10eca045a1130cae4a6e"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a807388788cba10eca045a1130cae4a6e" title="Tape type that every EBGeometry expression is compiled into.">Tape</a> type that every EBGeometry expression is compiled into. <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6b871eafdbc6aa90e4e0922b29edc23d" id="r_a6b871eafdbc6aa90e4e0922b29edc23d"><td class="memItemLeft" align="right" valign="top"><a id="a6b871eafdbc6aa90e4e0922b29edc23d" name="a6b871eafdbc6aa90e4e0922b29edc23d"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>EBGeometryIF</b> ()</td></tr>
-<tr class="memdesc:a6b871eafdbc6aa90e4e0922b29edc23d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. Sets shape to nullptr. <br /></td></tr>
-<tr class="memitem:a210462a5ba16c663fa8759a133fffe34" id="r_a210462a5ba16c663fa8759a133fffe34"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a210462a5ba16c663fa8759a133fffe34">EBGeometryIF</a> (const std::shared_ptr&lt; EBGeometry::ImplicitFunction&lt; T &gt; &gt; &amp;a_sdf, const bool a_flipInside, const Real a_zCoord=0.0)</td></tr>
-<tr class="memdesc:a210462a5ba16c663fa8759a133fffe34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor.  <br /></td></tr>
-<tr class="memitem:a1c24e562fb932033d76e10db03263398" id="r_a1c24e562fb932033d76e10db03263398"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c24e562fb932033d76e10db03263398">EBGeometryIF</a> (const <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a> &amp;a_inputIF)</td></tr>
-<tr class="memdesc:a1c24e562fb932033d76e10db03263398"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor.  <br /></td></tr>
-<tr class="memitem:a020737b78f1a337d9b90ef788cd8eb9f" id="r_a020737b78f1a337d9b90ef788cd8eb9f"><td class="memItemLeft" align="right" valign="top"><a id="a020737b78f1a337d9b90ef788cd8eb9f" name="a020737b78f1a337d9b90ef788cd8eb9f"></a>
+<tr class="memitem:a31d4d230620953047a972af540628010" id="r_a31d4d230620953047a972af540628010"><td class="memItemLeft" align="right" valign="top"><a id="a31d4d230620953047a972af540628010" name="a31d4d230620953047a972af540628010"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>EBGeometryIF</b> ()=delete</td></tr>
+<tr class="memdesc:a31d4d230620953047a972af540628010"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed default constructor. <br /></td></tr>
+<tr class="memitem:ad70f2b4016599277e727a6f0275cc331" id="r_ad70f2b4016599277e727a6f0275cc331"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad70f2b4016599277e727a6f0275cc331">EBGeometryIF</a> (const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;a_pool, const EBGeometry::Expr&lt; Real &gt; &amp;a_expression, const bool a_flipInside, const Real a_zCoord)</td></tr>
+<tr class="memdesc:ad70f2b4016599277e727a6f0275cc331"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Compiles the expression into the pool.  <br /></td></tr>
+<tr class="memitem:a7ba553c6da91793cad6b9c196cce86c9" id="r_a7ba553c6da91793cad6b9c196cce86c9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ba553c6da91793cad6b9c196cce86c9">EBGeometryIF</a> (const <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a> &amp;a_inputIF)</td></tr>
+<tr class="memdesc:a7ba553c6da91793cad6b9c196cce86c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor. The copy shares the tape and the pool.  <br /></td></tr>
+<tr class="memitem:a881322bb980fed032406e0477a7d259e" id="r_a881322bb980fed032406e0477a7d259e"><td class="memItemLeft" align="right" valign="top"><a id="a881322bb980fed032406e0477a7d259e" name="a881322bb980fed032406e0477a7d259e"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBGeometryIF</b> ()</td></tr>
-<tr class="memdesc:a020737b78f1a337d9b90ef788cd8eb9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. Does nothing. <br /></td></tr>
-<tr class="memitem:aa6b4fec5d4d1c753dfb4c441a3fc8643" id="r_aa6b4fec5d4d1c753dfb4c441a3fc8643"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6b4fec5d4d1c753dfb4c441a3fc8643">value</a> (const RealVect &amp;a_point) const override</td></tr>
-<tr class="memdesc:aa6b4fec5d4d1c753dfb4c441a3fc8643"><td class="mdescLeft">&#160;</td><td class="mdescRight">Value function. Returns distance to object.  <br /></td></tr>
-<tr class="memitem:a6ccc89aeab23871fa611845c26b0506b" id="r_a6ccc89aeab23871fa611845c26b0506b"><td class="memItemLeft" align="right" valign="top">virtual BaseIF *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ccc89aeab23871fa611845c26b0506b">newImplicitFunction</a> () const override</td></tr>
-<tr class="memdesc:a6ccc89aeab23871fa611845c26b0506b"><td class="mdescLeft">&#160;</td><td class="mdescRight">IF factory method.  <br /></td></tr>
+<tr class="memdesc:a881322bb980fed032406e0477a7d259e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:aad58dae0f17a0eb992d75336dd6aafaa" id="r_aad58dae0f17a0eb992d75336dd6aafaa"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad58dae0f17a0eb992d75336dd6aafaa">value</a> (const RealVect &amp;a_point) const override</td></tr>
+<tr class="memdesc:aad58dae0f17a0eb992d75336dd6aafaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Value function. Returns the signed distance to the object, negative on the inside unless flipped.  <br /></td></tr>
+<tr class="memitem:a7ee9d7866f2c8aaaef19d4fcfab34a71" id="r_a7ee9d7866f2c8aaaef19d4fcfab34a71"><td class="memItemLeft" align="right" valign="top">virtual BaseIF *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ee9d7866f2c8aaaef19d4fcfab34a71">newImplicitFunction</a> () const override</td></tr>
+<tr class="memdesc:a7ee9d7866f2c8aaaef19d4fcfab34a71"><td class="mdescLeft">&#160;</td><td class="mdescRight">IF factory method.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:a020df2ebd7e50904444afdfc1dcf7d05" id="r_a020df2ebd7e50904444afdfc1dcf7d05"><td class="memItemLeft" align="right" valign="top"><a id="a020df2ebd7e50904444afdfc1dcf7d05" name="a020df2ebd7e50904444afdfc1dcf7d05"></a>
-std::shared_ptr&lt; const EBGeometry::ImplicitFunction&lt; T &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_sdf</b></td></tr>
-<tr class="memdesc:a020df2ebd7e50904444afdfc1dcf7d05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Signed distance function. <br /></td></tr>
-<tr class="memitem:afb799c8aa4b8ed4f447e76ca4f05dc7f" id="r_afb799c8aa4b8ed4f447e76ca4f05dc7f"><td class="memItemLeft" align="right" valign="top"><a id="afb799c8aa4b8ed4f447e76ca4f05dc7f" name="afb799c8aa4b8ed4f447e76ca4f05dc7f"></a>
+<tr class="memitem:aad59e194549f1b16fe410d0156a5b9cc" id="r_aad59e194549f1b16fe410d0156a5b9cc"><td class="memItemLeft" align="right" valign="top"><a id="aad59e194549f1b16fe410d0156a5b9cc" name="aad59e194549f1b16fe410d0156a5b9cc"></a>
+std::shared_ptr&lt; EBGeometry::Pool &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_pool</b></td></tr>
+<tr class="memdesc:aad59e194549f1b16fe410d0156a5b9cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pool that holds the tape. <br /></td></tr>
+<tr class="memitem:a7e030d6ecf8c14732ade3ef2eaa18a7e" id="r_a7e030d6ecf8c14732ade3ef2eaa18a7e"><td class="memItemLeft" align="right" valign="top"><a id="a7e030d6ecf8c14732ade3ef2eaa18a7e" name="a7e030d6ecf8c14732ade3ef2eaa18a7e"></a>
+<a class="el" href="#a807388788cba10eca045a1130cae4a6e">Tape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_tape</b></td></tr>
+<tr class="memdesc:a7e030d6ecf8c14732ade3ef2eaa18a7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiled expression. <br /></td></tr>
+<tr class="memitem:a9a93e32b83f542b94e5d41a67f2d6bfb" id="r_a9a93e32b83f542b94e5d41a67f2d6bfb"><td class="memItemLeft" align="right" valign="top"><a id="a9a93e32b83f542b94e5d41a67f2d6bfb" name="a9a93e32b83f542b94e5d41a67f2d6bfb"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_flipInside</b></td></tr>
-<tr class="memdesc:afb799c8aa4b8ed4f447e76ca4f05dc7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hook for making outside -&gt; inside. <br /></td></tr>
-<tr class="memitem:aa396aa2ffee6ca26127135902750da00" id="r_aa396aa2ffee6ca26127135902750da00"><td class="memItemLeft" align="right" valign="top"><a id="aa396aa2ffee6ca26127135902750da00" name="aa396aa2ffee6ca26127135902750da00"></a>
+<tr class="memdesc:a9a93e32b83f542b94e5d41a67f2d6bfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hook for making outside -&gt; inside. <br /></td></tr>
+<tr class="memitem:a528dbb315b8579c1311aacda6d9ba79a" id="r_a528dbb315b8579c1311aacda6d9ba79a"><td class="memItemLeft" align="right" valign="top"><a id="a528dbb315b8579c1311aacda6d9ba79a" name="a528dbb315b8579c1311aacda6d9ba79a"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_zCoord</b></td></tr>
-<tr class="memdesc:aa396aa2ffee6ca26127135902750da00"><td class="mdescLeft">&#160;</td><td class="mdescRight">z-coordinate through which the object is sliced. <br /></td></tr>
+<tr class="memdesc:a528dbb315b8579c1311aacda6d9ba79a"><td class="mdescLeft">&#160;</td><td class="mdescRight">z-coordinate through which the object is sliced. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><div class="compoundTemplParams">template&lt;typename T = Real&gt;<br />
-class EBGeometryIF&lt; T &gt;</div><p>Shallow binding of EBGeometry signed distance functions to Chombo. </p>
-<p>Since EBGeometry is inherently 3D and chombo-discharge is both 2D and 3D, the object will be sliced through a specified z-coordinate doing 2D simulations. </p><dl class="section note"><dt>Note</dt><dd>T is the precision used in EBGeometry. </dd></dl>
+<div class="textblock"><p>Binding of an EBGeometry expression to Chombo's implicit functions. </p>
+<p>The expression is compiled into a tape in the pool given to the constructor. Copies share the tape and the pool, and each copy holds the pool so that the tape cannot outlive it. Since EBGeometry is inherently 3D and chombo-discharge is both 2D and 3D, the object is sliced through a specified z-coordinate in 2D simulations. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a210462a5ba16c663fa8759a133fffe34" name="a210462a5ba16c663fa8759a133fffe34"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a210462a5ba16c663fa8759a133fffe34">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[1/2]</span></h2>
+<a id="ad70f2b4016599277e727a6f0275cc331" name="ad70f2b4016599277e727a6f0275cc331"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad70f2b4016599277e727a6f0275cc331">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classEBGeometryIF.html">EBGeometryIF</a>&lt; T &gt;::EBGeometryIF </td>
+          <td class="memname">EBGeometryIF::EBGeometryIF </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; EBGeometry::ImplicitFunction&lt; T &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_sdf</em></span>, </td>
+          <td class="paramtype">const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_pool</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const EBGeometry::Expr&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_expression</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -166,41 +178,40 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_zCoord</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0</span>&#160;)</td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_zCoord</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Full constructor. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Full constructor. Compiles the expression into the pool. </p>
+<p>Compiling writes to the pool, so no other thread may use the pool while this constructor runs. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_pool</td><td>Pool that the tape is compiled into. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_expression</td><td>Expression describing the object. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_flipInside</td><td>Hook for making inside -&gt; outside. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_zCoord</td><td>z-coordinate through which the object is sliced. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_sdf</td><td>Sdf </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_zCoord</td><td>z-coordinate through which the object is sliced in 2D. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="a1c24e562fb932033d76e10db03263398" name="a1c24e562fb932033d76e10db03263398"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1c24e562fb932033d76e10db03263398">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[2/2]</span></h2>
+<a id="a7ba553c6da91793cad6b9c196cce86c9" name="a7ba553c6da91793cad6b9c196cce86c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ba553c6da91793cad6b9c196cce86c9">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classEBGeometryIF.html">EBGeometryIF</a>&lt; T &gt;::EBGeometryIF </td>
+          <td class="memname">EBGeometryIF::EBGeometryIF </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_inputIF</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_inputIF</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Copy constructor. </p>
+<p>Copy constructor. The copy shares the tape and the pool. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_inputIF</td><td>Other implicit function. </td></tr>
@@ -211,19 +222,17 @@ template&lt;typename T&gt; </div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a6ccc89aeab23871fa611845c26b0506b" name="a6ccc89aeab23871fa611845c26b0506b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ccc89aeab23871fa611845c26b0506b">&#9670;&#160;</a></span>newImplicitFunction()</h2>
+<a id="a7ee9d7866f2c8aaaef19d4fcfab34a71" name="a7ee9d7866f2c8aaaef19d4fcfab34a71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ee9d7866f2c8aaaef19d4fcfab34a71">&#9670;&#160;</a></span>newImplicitFunction()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">BaseIF * <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a>&lt; T &gt;::newImplicitFunction </td>
+          <td class="memname">BaseIF * EBGeometryIF::newImplicitFunction </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -241,19 +250,17 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="aa6b4fec5d4d1c753dfb4c441a3fc8643" name="aa6b4fec5d4d1c753dfb4c441a3fc8643"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa6b4fec5d4d1c753dfb4c441a3fc8643">&#9670;&#160;</a></span>value()</h2>
+<a id="aad58dae0f17a0eb992d75336dd6aafaa" name="aad58dae0f17a0eb992d75336dd6aafaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad58dae0f17a0eb992d75336dd6aafaa">&#9670;&#160;</a></span>value()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Real <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a>&lt; T &gt;::value </td>
+          <td class="memname">Real EBGeometryIF::value </td>
           <td>(</td>
           <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_point</em></span></td><td>)</td>
           <td> const</td>
@@ -266,7 +273,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Value function. Returns distance to object. </p>
+<p>Value function. Returns the signed distance to the object, negative on the inside unless flipped. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_point</td><td>Physical position. </td></tr>
@@ -279,7 +286,7 @@ template&lt;typename T&gt; </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>Source/ImplicitFunctions/<a class="el" href="CD__EBGeometryIF_8H_source.html">CD_EBGeometryIF.H</a></li>
-<li>Source/ImplicitFunctions/<a class="el" href="CD__EBGeometryIFImplem_8H_source.html">CD_EBGeometryIFImplem.H</a></li>
+<li>Source/ImplicitFunctions/<a class="el" href="CD__EBGeometryIF_8cpp.html">CD_EBGeometryIF.cpp</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

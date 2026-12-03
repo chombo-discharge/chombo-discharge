@@ -59,7 +59,7 @@ var searchData=
   ['_7eebcoarsefineparticlemesh_56',['~EBCoarseFineParticleMesh',['../classEBCoarseFineParticleMesh.html#a91ac30302ad4f8fac7f26d3a1b3cad6c',1,'EBCoarseFineParticleMesh']]],
   ['_7eebcoarsetofineinterp_57',['~EBCoarseToFineInterp',['../classEBCoarseToFineInterp.html#a8974321e51732f1ea528e9b83983eaeb',1,'EBCoarseToFineInterp']]],
   ['_7eebfluxredistribution_58',['~EBFluxRedistribution',['../classEBFluxRedistribution.html#a753ca7e5d0639c3cff5666f496245337',1,'EBFluxRedistribution']]],
-  ['_7eebgeometryif_59',['~EBGeometryIF',['../classEBGeometryIF.html#a020737b78f1a337d9b90ef788cd8eb9f',1,'EBGeometryIF']]],
+  ['_7eebgeometryif_59',['~EBGeometryIF',['../classEBGeometryIF.html#a881322bb980fed032406e0477a7d259e',1,'EBGeometryIF']]],
   ['_7eebghostcellinterpolator_60',['~EBGhostCellInterpolator',['../classEBGhostCellInterpolator.html#aebae2d8159ae7a0e1e04bfba2c26c07c',1,'EBGhostCellInterpolator']]],
   ['_7eebgradient_61',['~EBGradient',['../classEBGradient.html#a0399a518e78fe4c6a7e5ada3614e855f',1,'EBGradient']]],
   ['_7eebhelmholtzdirichletdomainbc_62',['~EBHelmholtzDirichletDomainBC',['../classEBHelmholtzDirichletDomainBC.html#a19c65984418c5d46507fd4d927210970',1,'EBHelmholtzDirichletDomainBC']]],
@@ -241,8 +241,7 @@ var searchData=
   ['_7etorussdf_238',['~TorusSdf',['../classTorusSdf.html#aa1bdfd16306e1cae220cb8eab6f4d9dd',1,'TorusSdf']]],
   ['_7etracerparticlesolver_239',['~TracerParticleSolver',['../classTracerParticleSolver.html#a6d13309aeb59fb4e1c4f7a2db008ffb8',1,'TracerParticleSolver']]],
   ['_7etracerparticlestepper_240',['~TracerParticleStepper',['../classPhysics_1_1TracerParticle_1_1TracerParticleStepper.html#ac15ea9b5e47ebbe3b8f54f22c57e0dd1',1,'Physics::TracerParticle::TracerParticleStepper']]],
-  ['_7etriangle_241',['~Triangle',['../classTriangle.html#abb3865cf1726d8a755c330a7afc25655',1,'Triangle']]],
-  ['_7etrianglecollection_242',['~TriangleCollection',['../classTriangleCollection.html#abda8aa951c63ebdeddac3047f6809963',1,'TriangleCollection']]],
-  ['_7evessel_243',['~Vessel',['../classVessel.html#a307b24669d894fc8834ff4166f277cd8',1,'Vessel']]],
-  ['_7ewirewire_244',['~WireWire',['../classWireWire.html#a41ea002186aa61b91cd5d65d4972da37',1,'WireWire']]]
+  ['_7etrianglecollection_241',['~TriangleCollection',['../classTriangleCollection.html#abda8aa951c63ebdeddac3047f6809963',1,'TriangleCollection']]],
+  ['_7evessel_242',['~Vessel',['../classVessel.html#a307b24669d894fc8834ff4166f277cd8',1,'Vessel']]],
+  ['_7ewirewire_243',['~WireWire',['../classWireWire.html#a41ea002186aa61b91cd5d65d4972da37',1,'WireWire']]]
 ];

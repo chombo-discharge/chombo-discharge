@@ -392,10 +392,13 @@ domain side.</p>
 </div>
 </li>
 <li><p><strong>3D</strong>: <code class="docutils literal notranslate"><span class="pre">&lt;arg4&gt;</span></code> is a string naming the per-vertex scalar property in a PLY or VTK
-triangle mesh file (see <a class="reference internal" href="../Utilities/DataParser.html#chap-dataparser"><span class="std std-ref">Data parsing</span></a>).
+mesh file.
 The mesh is loaded into a <code class="docutils literal notranslate"><span class="pre">TriangleCollection</span></code>; for each boundary point the closest
-triangle is found, the point is projected onto the triangle plane, and the vertex metadata
-is interpolated using barycentric coordinates.</p>
+point on the mesh is found, and the vertex values of the face it lies on are interpolated
+there using barycentric coordinates.
+The mesh is cleaned on reading: vertices at the same position merge into one, keeping the
+value of the first of them in the file, and a mesh with topology defects is loaded with a
+warning.</p>
 <p>Example:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>FieldSolverGMG.bc.y.low = file dirichlet /path/to/mesh.ply scalarprop 1.0
 </pre></div>
