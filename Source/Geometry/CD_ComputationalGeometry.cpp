@@ -58,6 +58,7 @@
 
 ComputationalGeometry::ComputationalGeometry()
   : m_generator(Generator::GeometryShop),
+    m_ebgPool(std::make_shared<EBGeometry::Pool>(EBGeometry::hostMemoryResource())),
     m_probLo(RealVect::Zero),
     m_eps0(1.0),
     m_refineAngle(0.0),
@@ -1195,32 +1196,22 @@ ComputationalGeometry::classify(const Box& a_box, const int a_level, const phase
   bool anyCovered = false;
   bool decided    = false;
 
-  // The boxes the query meets. The tree pads its K-ary nodes by repeating a child, so a box can be met more than once.
+  // The boxes the query meets, each once: every node of the tree has one parent.
   std::vector<int> met;
 
-  // The query box as a bounding volume, its cells taken as the unit cubes they are. A node is entered if its
-  // bounds meet it; the exact box test then filters the candidates, which a touching node can produce.
-  const BV query = this->boundingVolume(a_box);
+  // The query box as a bounding volume, its cells taken as the unit cubes they are. A node is entered if its bounds
+  // come within the box's half-diagonal of the box's center, which every node meeting the box does; the exact box
+  // test then filters the candidates. Once decided, the bound drops below every key and the walk ends.
+  const BV                          query = this->boundingVolume(a_box);
+  const EBGeometry::BVH::PointQuery center{0.5 * (query.getLowCorner() + query.getHighCorner())};
+  const Real                        reach2 = 0.25 * (query.getHighCorner() - query.getLowCorner()).length2();
 
-  using Node = BoxTree::Node;
+  const BoxTree& tree       = *m_boxTrees[a_level];
+  const auto     primitives = tree.getPrimitives();
 
-  EBGeometry::BVH::NodeKeyFactory<Node, bool> nodeKey = [&query](const Node& a_node) noexcept -> bool {
-    return a_node.m_bv.intersects(query);
-  };
-
-  EBGeometry::BVH::PrunePredicate<Node, bool> prune = [&decided](const Node& /*a_node*/,
-                                                                 const bool& a_meets) noexcept -> bool {
-    return a_meets && !decided;
-  };
-
-  EBGeometry::BVH::PackedChildOrderer<bool, K> orderer =
-    [](std::array<std::pair<uint32_t, bool>, K>& /*a_children*/) noexcept -> void {
-  };
-
-  EBGeometry::BVH::PackedLeafEvaluator<int, EBGeometry::BVH::ValueStorage<int>> evaluate =
-    [&](const std::vector<int>& a_indices, size_t a_offset, size_t a_count) noexcept -> void {
-    for (size_t i = a_offset; i < a_offset + a_count && !decided; i++) {
-      const int index = a_indices[i];
+  auto evaluate = [&](bool& a_decided, size_t a_offset, size_t a_count) noexcept -> void {
+    for (size_t i = a_offset; i < a_offset + a_count && !a_decided; i++) {
+      const int index = primitives[i];
 
       if (!boxes[index].intersectsNotEmpty(a_box)) {
         continue;
@@ -1240,18 +1231,22 @@ ComputationalGeometry::classify(const Box& a_box, const int a_level, const phase
         break;
       }
       default: {
-        decided = true;
+        a_decided = true;
 
         break;
       }
       }
 
       // a box that meets both a regular and a covered box has the surface between them
-      decided = decided || (anyRegular && anyCovered);
+      a_decided = a_decided || (anyRegular && anyCovered);
     }
   };
 
-  m_boxTrees[a_level]->traverse(evaluate, prune, orderer, nodeKey);
+  auto bound = [reach2](const bool& a_decided) noexcept -> Real {
+    return a_decided ? -std::numeric_limits<Real>::infinity() : reach2;
+  };
+
+  tree.traverse(center, decided, evaluate, bound);
 
   if (decided) {
     return GeometryService::Irregular;
@@ -1260,11 +1255,7 @@ ComputationalGeometry::classify(const Box& a_box, const int a_level, const phase
   // A level holds boxes only where the level below refined, which a box regular or covered in both phases always
   // does and an irregular leaf never does. The cells of the query the level does not hold lie under such a leaf,
   // and the level below answers for them, coarsening outward as the empty level above does. The boxes of a level
-  // are disjoint, so the overlaps of the distinct boxes met add up to the cells held.
-  std::sort(met.begin(), met.end());
-
-  met.erase(std::unique(met.begin(), met.end()), met.end());
-
+  // are disjoint, so the overlaps of the boxes met, each once, add up to the cells held.
   long long numHeld = 0;
 
   for (const int index : met) {
@@ -2668,7 +2659,14 @@ ComputationalGeometry::buildTree(const Vector<Box>& a_boxes) const
     primitives.emplace_back(i, ComputationalGeometry::boundingVolume(a_boxes[i]));
   }
 
-  return std::make_shared<BoxTree>(std::move(primitives), s_treeLeafSize);
+  // Each tree has a pool of its own, which lives as long as the tree: the trees are rebuilt at every regrid, and the
+  // pool only grows.
+  auto pool = std::make_shared<EBGeometry::Pool>(EBGeometry::hostMemoryResource());
+  auto tree = new BoxTree(BoxTree::buildBottomUp(*pool, std::move(primitives), s_treeLeafSize));
+
+  return std::shared_ptr<BoxTree>(tree, [pool](BoxTree* a_tree) {
+    delete a_tree;
+  });
 }
 
 Vector<int>
@@ -2680,40 +2678,32 @@ ComputationalGeometry::meeting(const std::shared_ptr<BoxTree>& a_tree, const Vec
     return found;
   }
 
-  using Node = BoxTree::Node;
+  // A node is entered if its bounds come within the box's half-diagonal of the box's center, which every node
+  // meeting the box does; the exact box test then filters the candidates.
+  const BV                          query = ComputationalGeometry::boundingVolume(a_box);
+  const EBGeometry::BVH::PointQuery center{0.5 * (query.getLowCorner() + query.getHighCorner())};
+  const Real                        reach2 = 0.25 * (query.getHighCorner() - query.getLowCorner()).length2();
 
-  const BV query = ComputationalGeometry::boundingVolume(a_box);
+  const auto primitives = a_tree->getPrimitives();
 
-  EBGeometry::BVH::NodeKeyFactory<Node, bool> nodeKey = [&query](const Node& a_node) noexcept -> bool {
-    return a_node.m_bv.intersects(query);
-  };
-
-  EBGeometry::BVH::PrunePredicate<Node, bool> prune = [](const Node& /*a_node*/, const bool& a_meets) noexcept -> bool {
-    return a_meets;
-  };
-
-  EBGeometry::BVH::PackedChildOrderer<bool, K> orderer =
-    [](std::array<std::pair<uint32_t, bool>, K>& /*a_children*/) noexcept -> void {
-  };
-
-  EBGeometry::BVH::PackedLeafEvaluator<int, EBGeometry::BVH::ValueStorage<int>> evaluate =
-    [&](const std::vector<int>& a_indices, size_t a_offset, size_t a_count) noexcept -> void {
+  auto evaluate = [&](Vector<int>& a_found, size_t a_offset, size_t a_count) noexcept -> void {
     for (size_t i = a_offset; i < a_offset + a_count; i++) {
-      if (a_boxes[a_indices[i]].intersectsNotEmpty(a_box)) {
-        found.push_back(a_indices[i]);
+      if (a_boxes[primitives[i]].intersectsNotEmpty(a_box)) {
+        a_found.push_back(primitives[i]);
       }
     }
   };
 
-  a_tree->traverse(evaluate, prune, orderer, nodeKey);
+  auto bound = [reach2](const Vector<int>& /*a_found*/) noexcept -> Real {
+    return reach2;
+  };
 
-  // The tree pads its K-ary nodes by repeating a child, so a leaf can be entered more than once and a box be
-  // found more than once; the caller is answered with each box once, in increasing index order.
+  a_tree->traverse(center, found, evaluate, bound);
+
+  // The caller is answered in increasing index order. Every box is met at most once.
   std::vector<int>& hits = found.stdVector();
 
   std::sort(hits.begin(), hits.end());
-
-  hits.erase(std::unique(hits.begin(), hits.end()), hits.end());
 
   return found;
 }

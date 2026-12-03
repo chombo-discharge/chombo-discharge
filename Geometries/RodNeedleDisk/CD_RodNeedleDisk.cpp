@@ -23,8 +23,8 @@
 #include <CD_NamespaceHeader.H>
 
 /// @cond DOXYGEN_SKIP
-using Vec3    = EBGeometry::Vec3T<Real>;
-using ImpFunc = EBGeometry::ImplicitFunction<Real>;
+using Vec3 = EBGeometry::Vec3T<Real>;
+using Expr = EBGeometry::Expr<Real>;
 /// @endcond
 
 RodNeedleDisk::RodNeedleDisk() noexcept
@@ -101,7 +101,7 @@ RodNeedleDisk::defineRodNeedle() noexcept
   CH_assert(needleRadius > needleTipRadius);
   CH_assert(needleTipRadius > 0.0);
 
-  std::vector<std::shared_ptr<ImpFunc>> implicitFunctions;
+  std::vector<Expr> implicitFunctions;
 
   // Create the needle implicit function.
   if (useNeedle) {
@@ -114,14 +114,13 @@ RodNeedleDisk::defineRodNeedle() noexcept
     const Vec3 bodyFrontPosition(0.0, 0.0, -needleLength + needleTipRadius);
     const Vec3 needleTipCenter(0.0, 0.0, -needleTipRadius);
 
-    std::shared_ptr<ImpFunc> cone;
-    std::shared_ptr<ImpFunc> cylinder;
-    std::shared_ptr<ImpFunc> needle;
-
-    cylinder = std::make_shared<EBGeometry::CylinderSDF<Real>>(bodyBackPosition, bodyFrontPosition, bodyRadius);
-    cone     = std::make_shared<EBGeometry::InfiniteConeSDF<Real>>(needleTipCenter, needleAngle);
-    needle   = EBGeometry::SmoothIntersection<Real>(cylinder, cone, transitionRadius);
-    needle   = EBGeometry::Offset<Real>(needle, needleTipRadius);
+    // The cone opens along -y around its tip; turning it by 90 degrees about x makes it open along -z.
+    const Expr cylinder = EBGeometry::CylinderSDF<Real>(bodyBackPosition, bodyFrontPosition, bodyRadius);
+    const Expr cone     = EBGeometry::Translate(
+      EBGeometry::Rotate(EBGeometry::InfiniteConeSDF<Real>(Vec3::zeros(), needleAngle), 90.0, 0),
+      needleTipCenter);
+    const Expr needle = EBGeometry::Offset(EBGeometry::SmoothIntersection(cylinder, cone, transitionRadius),
+                                           needleTipRadius);
 
     implicitFunctions.emplace_back(needle);
   }
@@ -141,39 +140,34 @@ RodNeedleDisk::defineRodNeedle() noexcept
     const Vec3 z2(0.0, 0.0, -0.5 * bigCapsuleLength);
     const Vec3 z3(0.0, 0.0, +0.5 * bigCapsuleLength);
 
-    std::shared_ptr<ImpFunc> smallCapsule;
-    std::shared_ptr<ImpFunc> bigCapsule;
-    std::shared_ptr<ImpFunc> rod;
-
-    smallCapsule = std::make_shared<EBGeometry::CapsuleSDF<Real>>(z1, z0, smallRadius);
-    bigCapsule   = std::make_shared<EBGeometry::CapsuleSDF<Real>>(z2, z3, bigRadius);
-
-    smallCapsule = EBGeometry::Translate<Real>(smallCapsule, smallCapsuleTranslate);
-    bigCapsule   = EBGeometry::Translate<Real>(bigCapsule, bigCapsuleTranslate);
-    rod          = EBGeometry::SmoothUnion<Real>(smallCapsule, bigCapsule, rodSmooth);
+    const Expr smallCapsule = EBGeometry::Translate(EBGeometry::CapsuleSDF<Real>(z1, z0, smallRadius),
+                                                    smallCapsuleTranslate);
+    const Expr bigCapsule = EBGeometry::Translate(EBGeometry::CapsuleSDF<Real>(z2, z3, bigRadius), bigCapsuleTranslate);
+    const Expr rod        = EBGeometry::SmoothUnion(smallCapsule, bigCapsule, rodSmooth);
 
     implicitFunctions.emplace_back(rod);
   }
 
   // Combine the rod and the needle using a CSG union. Then orient and translate them into the user-specified position.
   if (!implicitFunctions.empty()) {
-    auto rodNeedleUnion = EBGeometry::SmoothUnion<Real>(implicitFunctions, rodNeedleSmooth);
+    Expr rodNeedleUnion = (rodNeedleSmooth > 0.0) ? EBGeometry::SmoothUnion(implicitFunctions, rodNeedleSmooth)
+                                                  : EBGeometry::Union(implicitFunctions);
 
     // Rotate into user-specified orientation.
     if (orientation == "+x") {
-      rodNeedleUnion = EBGeometry::Rotate<Real>(rodNeedleUnion, 90.0, 1);
+      rodNeedleUnion = EBGeometry::Rotate(rodNeedleUnion, 90.0, 1);
     }
     else if (orientation == "-x") {
-      rodNeedleUnion = EBGeometry::Rotate<Real>(rodNeedleUnion, -90.0, 1);
+      rodNeedleUnion = EBGeometry::Rotate(rodNeedleUnion, -90.0, 1);
     }
     else if (orientation == "+y") {
-      rodNeedleUnion = EBGeometry::Rotate<Real>(rodNeedleUnion, -90.0, 0);
+      rodNeedleUnion = EBGeometry::Rotate(rodNeedleUnion, -90.0, 0);
     }
     else if (orientation == "-y") {
-      rodNeedleUnion = EBGeometry::Rotate<Real>(rodNeedleUnion, 90.0, 0);
+      rodNeedleUnion = EBGeometry::Rotate(rodNeedleUnion, 90.0, 0);
     }
     else if (orientation == "+z") {
-      rodNeedleUnion = EBGeometry::Rotate<Real>(rodNeedleUnion, 180.0, 0);
+      rodNeedleUnion = EBGeometry::Rotate(rodNeedleUnion, 180.0, 0);
     }
     else if (orientation == "-z") {
     }
@@ -182,10 +176,11 @@ RodNeedleDisk::defineRodNeedle() noexcept
     }
 
     // Translate to user-specified position.
-    rodNeedleUnion = EBGeometry::Translate<Real>(rodNeedleUnion, translate);
+    rodNeedleUnion = EBGeometry::Translate(rodNeedleUnion, translate);
 
     // Turn the geometry into Chombo-speak.
-    const RefCountedPtr<BaseIF> implicitFunction = RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(rodNeedleUnion, true));
+    const RefCountedPtr<BaseIF> implicitFunction = RefCountedPtr<BaseIF>(
+      new EBGeometryIF(m_ebgPool, rodNeedleUnion, true, 0.0));
 
     m_electrodes.push_back(Electrode(implicitFunction, rodLive));
   }
@@ -231,31 +226,31 @@ RodNeedleDisk::defineDisk()
     const Vec3 zHi(0.0, 0.0, 0.5 * diskCurvature);
     const Vec3 zLo(0.0, 0.0, -0.5 * diskCurvature);
 
-    std::shared_ptr<ImpFunc> cylinder;
-    std::shared_ptr<ImpFunc> torus;
-    std::shared_ptr<ImpFunc> disk;
+    // The torus ring lies in the xz-plane; turning it by 90 degrees about x puts it in the xy-plane.
+    const Expr cylinder = EBGeometry::CylinderSDF<Real>(zLo, zHi, diskRadius);
+    const Expr torus    = EBGeometry::Rotate(EBGeometry::TorusSDF<Real>(Vec3::zeros(), diskRadius, 0.5 * diskCurvature),
+                                          90.0,
+                                          0);
 
-    cylinder = std::make_shared<EBGeometry::CylinderSDF<Real>>(zLo, zHi, diskRadius);
-    torus    = std::make_shared<EBGeometry::TorusSDF<Real>>(Vec3::zeros(), diskRadius, 0.5 * diskCurvature);
-    disk     = EBGeometry::Union<Real>(cylinder, torus);
-    disk     = EBGeometry::Elongate<Real>(disk, Vec3(0.0, 0.0, 0.5 * diskThickness));
-    disk     = EBGeometry::Translate<Real>(disk, Vec3(0.0, 0.0, -diskPoint));
+    Expr disk = EBGeometry::Translate(
+      EBGeometry::Elongate(EBGeometry::Union(cylinder, torus), Vec3(0.0, 0.0, 0.5 * diskThickness)),
+      Vec3(0.0, 0.0, -diskPoint));
 
     // Rotate into user-specified orientation.
     if (orientation == "+x") {
-      disk = EBGeometry::Rotate<Real>(disk, 90.0, 1);
+      disk = EBGeometry::Rotate(disk, 90.0, 1);
     }
     else if (orientation == "-x") {
-      disk = EBGeometry::Rotate<Real>(disk, -90.0, 1);
+      disk = EBGeometry::Rotate(disk, -90.0, 1);
     }
     else if (orientation == "+y") {
-      disk = EBGeometry::Rotate<Real>(disk, -90.0, 0);
+      disk = EBGeometry::Rotate(disk, -90.0, 0);
     }
     else if (orientation == "-y") {
-      disk = EBGeometry::Rotate<Real>(disk, 90.0, 0);
+      disk = EBGeometry::Rotate(disk, 90.0, 0);
     }
     else if (orientation == "+z") {
-      disk = EBGeometry::Rotate<Real>(disk, 180.0, 0);
+      disk = EBGeometry::Rotate(disk, 180.0, 0);
     }
     else if (orientation == "-z") {
     }
@@ -264,10 +259,10 @@ RodNeedleDisk::defineDisk()
     }
 
     // Translate to user-specified position.
-    disk = EBGeometry::Translate<Real>(disk, translate);
+    disk = EBGeometry::Translate(disk, translate);
 
     // Turn the geometry into Chombo-speak.
-    const RefCountedPtr<BaseIF> implicitFunction = RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(disk, true));
+    const RefCountedPtr<BaseIF> implicitFunction = RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, disk, true, 0.0));
 
     m_electrodes.push_back(Electrode(implicitFunction, diskLive));
   }

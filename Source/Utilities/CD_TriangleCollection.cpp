@@ -10,126 +10,153 @@
  * @author Robert Marskar
  */
 
+// Std includes
+#include <algorithm>
+#include <limits>
+
 // Chombo includes
 #include <CH_Timer.H>
+#include <MayDay.H>
 
 // Our includes
-#include <CD_DataParser.H>
 #include <CD_TriangleCollection.H>
 #include <CD_NamespaceHeader.H>
 
-TriangleCollection::TriangleCollection() noexcept = default;
-
-TriangleCollection::TriangleCollection(const std::vector<std::shared_ptr<Triangle>>& a_triangles) noexcept
-{
-  this->define(a_triangles);
-}
-
 TriangleCollection::TriangleCollection(const std::string& a_filename, const std::string& a_vertexDataIdentifier)
+  : m_pool(std::make_shared<EBGeometry::Pool>(EBGeometry::hostMemoryResource()))
 {
-  this->define(DataParser::readTriangles(a_filename, a_vertexDataIdentifier));
-}
+  CH_TIME("TriangleCollection::TriangleCollection");
 
-TriangleCollection::~TriangleCollection() noexcept = default;
+  try {
+    const EBGeometry::PolygonSoup<Real> soup = EBGeometry::Parser::readIntoPolygonSoup<Real>(a_filename);
 
-void
-TriangleCollection::define(const std::vector<std::shared_ptr<Triangle>>& a_triangles) noexcept
-{
-  CH_assert(!a_triangles.empty());
-  if (a_triangles.empty()) {
-    return;
+    m_vertices = soup.getVertexCoordinates();
+    m_faces    = soup.getFacets();
+
+    if (soup.hasVertexProperty(a_vertexDataIdentifier)) {
+      m_vertexData = soup.getVertexProperty(a_vertexDataIdentifier);
+    }
+    else {
+      MayDay::Warning(("TriangleCollection::TriangleCollection - vertex property '" + a_vertexDataIdentifier +
+                       "' not found in file '" + a_filename + "'. Vertex data is zero.")
+                        .c_str());
+
+      m_vertexData.assign(m_vertices.size(), 0.0);
+    }
+
+    const auto triangles = soup.convertToTriangles(EBGeometry::Parser::OnDefect::Warn);
+
+    m_mesh.emplace(triangles, *m_pool, EBGeometry::BVH::Construction::SAH, Mesh::defaultConstructionOptions(4));
+  } catch (const EBGeometry::Parser::ParseError& e) {
+    MayDay::Error(
+      ("TriangleCollection::TriangleCollection - could not read mesh file '" + a_filename + "': " + e.what()).c_str());
   }
 
-  // Pack triangles and their bounding volumes into a list.
-  using TriAndBVList = std::vector<std::pair<std::shared_ptr<const Triangle>, BV>>;
-
-  TriAndBVList triList;
-
-  for (const auto& tri : a_triangles) {
-    const auto& v = tri->getVertexPositions();
-
-    std::vector<Vec3> vertices{v[0], v[1], v[2]};
-
-    triList.emplace_back(std::make_pair(tri, BV(vertices)));
+  if (m_faces.empty()) {
+    MayDay::Error(
+      ("TriangleCollection::TriangleCollection - no faces were read from file '" + a_filename + "'.").c_str());
   }
-
-  // Create the root BVH node.
-  auto bvh = std::make_shared<EBGeometry::BVH::TreeBVH<Real, Triangle, BV, K>>(triList);
-
-  // Sort the BVH tree.
-  bvh->topDownSortAndPartition();
-
-  // Flatten the tree onto a linear representation.
-  m_bvh = bvh->pack();
-
-  m_isDefined = true;
 }
 
-std::vector<std::pair<std::shared_ptr<const Triangle>, Real>>
-TriangleCollection::getClosestTriangles(const Vec3& a_point) const noexcept
+TriangleCollection::~TriangleCollection() noexcept
+{}
+
+Real
+TriangleCollection::interpolate(const Vec3& a_point) const noexcept
 {
-  CH_assert(m_isDefined);
+  const auto closest = m_mesh->closestPoint(a_point);
 
-  using BVHMeta    = Real;
-  using TriAndDist = std::pair<std::shared_ptr<const Triangle>, Real>;
-  using Node       = EBGeometry::BVH::PackedBVH<Real, Triangle, K>::Node;
+  const std::vector<size_t>& face = m_faces[closest.faceId];
+  const Vec3&                p    = closest.point;
 
-  BVHMeta shortestDistanceSoFar = std::numeric_limits<Real>::max();
+  // The face is cut into the fan EBGeometry cuts it into: from the vertex whose smallest fan triangle is largest, the
+  // first such vertex on a tie. On a planar face the closest point lies on one of its triangles, so in that triangle
+  // every barycentric weight is non-negative up to rounding; the triangle whose smallest weight is largest is that one.
+  // A face that is not planar has no such triangle, so the weights are clipped to zero and renormalized, which keeps
+  // the value between the values of the face's vertices.
+  const size_t numVertices = face.size();
 
-  std::vector<TriAndDist> candidates;
-
-  // Visitation pattern. Go into the node if the point is inside or the distance to the BV is shorter than the shortest
-  // distance that we've found so far.
-  EBGeometry::BVH::PrunePredicate<Node, Real> prunePredicate =
-    [&shortestDistanceSoFar](const Node& /*a_node*/, const BVHMeta& a_bvDist) noexcept -> bool {
-    return a_bvDist <= 0.0 || a_bvDist <= shortestDistanceSoFar;
+  const auto position = [&](const size_t a_i) -> const Vec3& {
+    return m_vertices[face[a_i % numVertices]];
   };
 
-  // Ordering for BVH nodes. When visiting an internal node, we sort its children based on the distance to the
-  // respective bounding volumes. In the BVH traversel, we then visit the closest nodes first.
-  EBGeometry::BVH::PackedChildOrderer<Real, K> childOrderer =
-    [](std::array<std::pair<uint32_t, Real>, K>& a_leaves) noexcept -> void {
-    std::sort(a_leaves.begin(),
-              a_leaves.end(),
-              [](const std::pair<uint32_t, Real>& n1, const std::pair<uint32_t, Real>& n2) -> bool {
-                return n1.second > n2.second;
-              });
-  };
+  size_t apex = 0;
 
-  // Node-key factory for the BVH nodes. This enters into the traversal where we attach the distance to each
-  // BVH node. This is important when we want to check if we should actually go into the node.
-  EBGeometry::BVH::NodeKeyFactory<Node, BVHMeta> nodeKeyFactory = [&a_point](const Node& a_node) noexcept -> BVHMeta {
-    return a_node.getDistanceToBoundingVolume(a_point);
-  };
+  if (numVertices > 3) {
+    Real bestSmallest = -1.0;
 
-  // Evaluation rule for the BVH leaf nodes. This is called at each leaf node, and provides some logic as to what to do
-  // when we finally get to the bottom of the tree. Here, we compute the distance to the triangles and if the distance
-  // is shorter than the smallest distance we've found so far, we append those triangles to the list of triangles that
-  // will be returned to the user.
-  EBGeometry::BVH::PackedLeafEvaluator<Triangle> leafEvaluator =
-    [&shortestDistanceSoFar, &a_point, &candidates](const std::vector<std::shared_ptr<const Triangle>>& a_triangles,
-                                                    size_t                                              a_offset,
-                                                    size_t a_count) noexcept -> void {
-    for (size_t i = a_offset; i < a_offset + a_count; i++) {
-      const auto& f         = a_triangles[i];
-      const Real  distToTri = std::abs(f->signedDistance(a_point));
+    for (size_t a = 0; a < numVertices; a++) {
+      Real smallest = std::numeric_limits<Real>::max();
 
-      if (distToTri <= shortestDistanceSoFar) {
-        candidates.emplace_back(f, distToTri);
-        shortestDistanceSoFar = distToTri;
+      for (size_t j = 1; j + 1 < numVertices; j++) {
+        const Real area2 = (position(a + j) - position(a)).cross(position(a + j + 1) - position(a)).length();
+
+        smallest = std::min(smallest, area2);
+      }
+
+      if (smallest > bestSmallest) {
+        bestSmallest = smallest;
+        apex         = a;
       }
     }
-  };
+  }
 
-  // Traverse the BVH tree with the above rules. This builds the candidate list.
-  m_bvh->traverse(leafEvaluator, prunePredicate, childOrderer, nodeKeyFactory);
+  Real   bestMinimum     = -std::numeric_limits<Real>::max();
+  Real   bestWeights[3]  = {1.0, 0.0, 0.0};
+  size_t bestVertices[3] = {face[apex], face[apex], face[apex]};
 
-  // Sort the candidate triangles based on their distance.
-  std::sort(candidates.begin(), candidates.end(), [](const TriAndDist& a, const TriAndDist& b) {
-    return a.second < b.second;
-  });
+  const size_t ia = face[apex];
+  const Vec3&  a  = m_vertices[ia];
 
-  return candidates;
+  for (size_t i = 1; i + 1 < numVertices; i++) {
+    const size_t ib = face[(apex + i) % numVertices];
+    const size_t ic = face[(apex + i + 1) % numVertices];
+
+    const Vec3 v0 = m_vertices[ib] - a;
+    const Vec3 v1 = m_vertices[ic] - a;
+    const Vec3 v2 = p - a;
+
+    const Real d00   = dot(v0, v0);
+    const Real d01   = dot(v0, v1);
+    const Real d11   = dot(v1, v1);
+    const Real d20   = dot(v2, v0);
+    const Real d21   = dot(v2, v1);
+    const Real denom = d00 * d11 - d01 * d01;
+
+    if (denom <= 0.0) {
+      continue;
+    }
+
+    const Real v = (d11 * d20 - d01 * d21) / denom;
+    const Real w = (d00 * d21 - d01 * d20) / denom;
+    const Real u = 1.0 - v - w;
+
+    const Real minimum = std::min(u, std::min(v, w));
+
+    if (minimum > bestMinimum) {
+      bestMinimum = minimum;
+
+      bestWeights[0] = u;
+      bestWeights[1] = v;
+      bestWeights[2] = w;
+
+      bestVertices[0] = ia;
+      bestVertices[1] = ib;
+      bestVertices[2] = ic;
+    }
+  }
+
+  Real sum   = 0.0;
+  Real value = 0.0;
+
+  for (int k = 0; k < 3; k++) {
+    const Real weight = std::max(bestWeights[k], Real(0.0));
+
+    sum += weight;
+    value += weight * m_vertexData[bestVertices[k]];
+  }
+
+  return value / sum;
 }
 
 #include <CD_NamespaceFooter.H>

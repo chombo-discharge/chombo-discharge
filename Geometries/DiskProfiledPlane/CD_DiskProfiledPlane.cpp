@@ -13,6 +13,8 @@
 // Std includes
 #include <string>
 #include <iostream>
+#include <limits>
+#include <optional>
 
 // Chombo includes
 #include <CH_Timer.H>
@@ -27,8 +29,8 @@
 using namespace EBGeometry;
 
 /// @cond DOXYGEN_SKIP
-using Vec3    = EBGeometry::Vec3T<Real>;
-using ImpFunc = EBGeometry::ImplicitFunction<Real>;
+using Vec3 = EBGeometry::Vec3T<Real>;
+using Expr = EBGeometry::Expr<Real>;
 /// @endcond
 
 DiskProfiledPlane::DiskProfiledPlane() noexcept
@@ -82,29 +84,29 @@ DiskProfiledPlane::defineElectrode() noexcept
   // Create disk electrode using EBGeometry. This is an elongation of the union of a torus and a cylinder. Created
   // in the xy-plane and then put into place later.
 
-  auto torus    = std::make_shared<TorusSDF<Real>>(Vec3::zeros(), wheelRadius, wheelCurvature);
-  auto cylinder = std::make_shared<CylinderSDF<Real>>(Vec3::unit(2) * wheelCurvature,
-                                                      -Vec3::unit(2) * wheelCurvature,
-                                                      wheelRadius);
+  // The torus ring lies in the xz-plane; turning it by 90 degrees about x puts it in the xy-plane.
+  const Expr torus    = Rotate(TorusSDF<Real>(Vec3::zeros(), wheelRadius, wheelCurvature), 90.0, 0);
+  const Expr cylinder = CylinderSDF<Real>(Vec3::unit(2) * wheelCurvature, -Vec3::unit(2) * wheelCurvature, wheelRadius);
 
   // Make smooth union and put into place.
-  auto wheel = Union<Real>(torus, cylinder);
+  Expr wheel = Union(torus, cylinder);
   if (stemRadius > 0.0) {
-    auto holder = std::make_shared<CapsuleSDF<Real>>(Vec3::zeros(), 1.E10 * Vec3::unit(1), stemRadius);
-    wheel       = SmoothUnion<Real>(wheel, holder, wheelSmooth);
+    const Expr holder = CapsuleSDF<Real>(Vec3::zeros(), 1.E10 * Vec3::unit(1), stemRadius);
+
+    wheel = (wheelSmooth > 0.0) ? SmoothUnion(wheel, holder, wheelSmooth) : Union(wheel, holder);
   }
   if (wheelThickness > 0.0) {
-    wheel = Elongate<Real>(wheel, 0.5 * wheelThickness * Vec3::unit(2));
+    wheel = Elongate(wheel, 0.5 * wheelThickness * Vec3::unit(2));
   }
-  wheel = Rotate<Real>(wheel, 90.0, 1);
-  wheel = Translate<Real>(wheel, Vec3(v[0], v[1], v[2]));
+  wheel = Rotate(wheel, 90.0, 1);
+  wheel = Translate(wheel, Vec3(v[0], v[1], v[2]));
 
   if (SpaceDim == 2) {
-    wheel = Elongate<Real>(wheel, std::numeric_limits<Real>::max() * Vec3::unit(2));
+    wheel = Elongate(wheel, std::numeric_limits<Real>::max() * Vec3::unit(2));
   }
 
   // Turn EBGeometry into Chombo
-  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(wheel, true)), isLive));
+  m_electrodes.push_back(Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, wheel, true, 0.0)), isLive));
 }
 
 void
@@ -148,40 +150,34 @@ DiskProfiledPlane::defineDielectric() noexcept
     MayDay::Error("DiskProfiledPlane::defineDielectric - must have 'box_curvature' > 0.0");
   }
 
-  const Vec3 boxDims(boxDimensions[0] - 2 * boxCurvature,
-                     boxDimensions[1] - 2 * boxCurvature,
-                     boxDimensions[2] - 2 * boxCurvature);
+  const Vec3 boxDims(boxDimensions[0], boxDimensions[1], boxDimensions[2]);
   const Vec3 profileTra(profileTranslate[0], profileTranslate[1], profileTranslate[2]);
   const Vec3 profileRepLo(profileRepetitionLo[0], profileRepetitionLo[1], profileRepetitionLo[2]);
   const Vec3 profileRepHi(profileRepetitionHi[0], profileRepetitionHi[1], profileRepetitionHi[2]);
   const Vec3 profilePer(profilePeriod[0], profilePeriod[1], profilePeriod[2]);
-  const Vec3 squareDim(squareDimensions[0] - 2 * boxCurvature,
-                       squareDimensions[1] - 2 * boxCurvature,
-                       squareDimensions[2] - 2 * boxCurvature);
+  const Vec3 squareDim(squareDimensions[0], squareDimensions[1], squareDimensions[2]);
 
-  // Basic rounded box.
-  std::shared_ptr<ImpFunc> roundedBox = std::make_shared<RoundedBoxSDF<Real>>(boxDims, boxCurvature);
-  roundedBox                          = Translate<Real>(roundedBox, -0.5 * boxDimensions[1] * Vec3::unit(1));
+  // Basic rounded box, with its outer side lengths given.
+  Expr roundedBox = Translate(RoundedBoxSDF<Real>(Vec3::zeros(), boxDims, boxCurvature),
+                              -0.5 * boxDimensions[1] * Vec3::unit(1));
 
   // Determine the requested profile type.
-  std::shared_ptr<ImpFunc> profile;
+  const Real          inf = std::numeric_limits<Real>::max();
+  std::optional<Expr> profile;
   if (str == "square") {
-    profile = std::make_shared<RoundedBoxSDF<Real>>(squareDim, boxCurvature);
+    profile.emplace(RoundedBoxSDF<Real>(Vec3::zeros(), squareDim, boxCurvature));
   }
   else if (str == "sphere") {
-    profile = std::make_shared<SphereSDF<Real>>(Vec3::zeros(), sphereRadius);
+    profile.emplace(SphereSDF<Real>(Vec3::zeros(), sphereRadius));
   }
   else if (str == "cylinder_x") {
-    profile = std::make_shared<SphereSDF<Real>>(Vec3::zeros(), cylinderRadius);
-    profile = Elongate<Real>(profile, std::numeric_limits<Real>::max() * Vec3::unit(0));
+    profile.emplace(Elongate(SphereSDF<Real>(Vec3::zeros(), cylinderRadius), inf * Vec3::unit(0)));
   }
   else if (str == "cylinder_y") {
-    profile = std::make_shared<SphereSDF<Real>>(Vec3::zeros(), cylinderRadius);
-    profile = Elongate<Real>(profile, std::numeric_limits<Real>::max() * Vec3::unit(1));
+    profile.emplace(Elongate(SphereSDF<Real>(Vec3::zeros(), cylinderRadius), inf * Vec3::unit(1)));
   }
   else if (str == "cylinder_z") {
-    profile = std::make_shared<SphereSDF<Real>>(Vec3::zeros(), cylinderRadius);
-    profile = Elongate<Real>(profile, std::numeric_limits<Real>::max() * Vec3::unit(2));
+    profile.emplace(Elongate(SphereSDF<Real>(Vec3::zeros(), cylinderRadius), inf * Vec3::unit(2)));
   }
   else if (str == "none") {
   }
@@ -189,22 +185,23 @@ DiskProfiledPlane::defineDielectric() noexcept
     MayDay::Abort("DiskProfiledPlane::defineDielectric - unsupported profile type requested");
   }
 
-  // Translate and repeat the profiles. Then do a smooth union
-  if (str != "none") {
-    profile    = Translate<Real>(profile, profileTra);
-    profile    = FiniteRepetition<Real>(profile, profilePer, profileRepLo, profileRepHi);
-    roundedBox = SmoothDifference<Real>(roundedBox, profile, boxCurvature);
+  // Translate and repeat the profiles. Then do a smooth difference.
+  if (profile) {
+    const Expr profiles = FiniteRepetition(Translate(*profile, profileTra), profilePer, profileRepLo, profileRepHi);
+
+    roundedBox = SmoothDifference(roundedBox, profiles, boxCurvature);
   }
 
   // Translate box into place.
-  roundedBox = Translate<Real>(roundedBox, Vec3(boxTranslation[0], boxTranslation[1], boxTranslation[2]));
+  roundedBox = Translate(roundedBox, Vec3(boxTranslation[0], boxTranslation[1], boxTranslation[2]));
 
   if (SpaceDim == 2) {
-    roundedBox = Elongate<Real>(roundedBox, std::numeric_limits<Real>::max() * Vec3::unit(2));
+    roundedBox = Elongate(roundedBox, inf * Vec3::unit(2));
   }
 
   // Finally, create our dielectric.
-  m_dielectrics.push_back(Dielectric(RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(roundedBox, true)), permittivity));
+  m_dielectrics.push_back(
+    Dielectric(RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, roundedBox, true, 0.0)), permittivity));
 }
 
 #include <CD_NamespaceFooter.H>

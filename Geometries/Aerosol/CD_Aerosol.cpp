@@ -57,7 +57,7 @@ Aerosol::Aerosol()
 
   // Construct the CSG union of spheres
   if (numSpheres > 0) {
-    std::vector<std::shared_ptr<EBGeometry::ImplicitFunction<Real>>> spheres;
+    std::vector<EBGeometry::SphereSDF<Real>> spheres;
 
     for (int i = 0; i < numSpheres; i++) {
       const std::string str = "Aerosol.sphere" + std::to_string(1 + i);
@@ -72,10 +72,11 @@ Aerosol::Aerosol()
         c[dir] = v[dir];
       }
 
-      spheres.emplace_back(std::make_shared<EBGeometry::SphereSDF<Real>>(c, radius));
+      spheres.emplace_back(c, radius);
     }
 
-    const auto unionChombo = RefCountedPtr<BaseIF>(new EBGeometryIF<>(EBGeometry::Union<Real>(spheres), !invert, 0.0));
+    const auto unionChombo = RefCountedPtr<BaseIF>(
+      new EBGeometryIF(m_ebgPool, EBGeometry::Union(spheres), !invert, 0.0));
 
     m_dielectrics.push_back(Dielectric(unionChombo, solidPermittivity));
   }

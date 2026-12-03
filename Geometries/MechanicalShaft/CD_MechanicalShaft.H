@@ -49,23 +49,23 @@ protected:
 
   /**
    * @brief Get a cylinder oriented along the z-axis.
-   * @return Implicit function for a cylinder.
+   * @return Expression for a cylinder.
    */
-  virtual std::shared_ptr<EBGeometry::ImplicitFunction<Real>>
+  virtual EBGeometry::Expr<Real>
   getSimpleCylinder() const noexcept;
 
   /**
    * @brief Get a polygonal shaft oriented along the z-axis.
-   * @return Implicit function for a polygonal shaft.
+   * @return Expression for a polygonal shaft.
    */
-  virtual std::shared_ptr<EBGeometry::ImplicitFunction<Real>>
+  virtual EBGeometry::Expr<Real>
   getPolygon() const noexcept;
 
   /**
    * @brief Get a profiled shaft oriented along the z-axis.
-   * @return Implicit function for a circular profiled shaft.
+   * @return Expression for a circular profiled shaft.
    */
-  virtual std::shared_ptr<EBGeometry::ImplicitFunction<Real>>
+  virtual EBGeometry::Expr<Real>
   getCircularProfiles() const noexcept;
 };
 

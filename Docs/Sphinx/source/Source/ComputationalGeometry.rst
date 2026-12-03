@@ -21,11 +21,12 @@ Making a non-empty ``ComputationalGeometry`` class requires that you inherit fro
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of the ``ComputationalGeometry`` base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.
-   :lines: 507-581
-   :emphasize-lines: 55, 60, 75
+   :lines: 507-588
+   :emphasize-lines: 55, 60, 82
    :dedent: 2
 
 Here, ``m_eps0`` is the *relative gas permittivity* (which is virtually always 1), ``m_electrodes`` are the electrodes for the geometry and ``m_dielectrics`` are the dielectrics for the geometry.
+A geometry built from EBGeometry expressions compiles them into ``m_ebgPool`` by passing it to ``EBGeometryIF``.
 These are described in detail below.
 
 Implicit functions and compound geometries

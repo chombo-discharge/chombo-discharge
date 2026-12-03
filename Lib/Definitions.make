@@ -52,8 +52,9 @@ TRACERPARTICLE_INCLUDE     := $(foreach dir, $(TRACERPARTICLE_DIRS),    $(addpre
 XTRACPPFLAGS += $(SOURCE_INCLUDE) 
 XTRACPPFLAGS += $(GEOMETRIES_INCLUDE)
 
-# EBGeometry submodule needs to be visible.
+# EBGeometry submodule needs to be visible. Its headers use std::thread, so linking needs -pthread.
 XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/EBGeometry
+XTRALIBFLAGS += -pthread
 
 # Build provenance. GenerateGitHash.sh writes CD_GIT_HASH -- the git description of this source tree
 # -- into a generated header, which CD_DischargeIO.cpp turns into DischargeIO::gitHash(). The header

@@ -75,7 +75,7 @@ public:
    * list, stored by value, and every bounding volume is the box itself in index space, so a query answers with
    * candidates that the exact box test then filters.
    */
-  using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K, EBGeometry::BVH::ValueStorage<int>>;
+  using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K>;
 
   /**
    * @brief Constructor. Sets a blank geometry.
@@ -564,6 +564,13 @@ protected:
    * @brief List of electrodes
    */
   Vector<Electrode> m_electrodes;
+
+  /**
+   * @brief Pool that the geometries compile their EBGeometry expressions and meshes into.
+   * @details Shared with every EBGeometryIF built in it, so that their tapes cannot outlive it. Builds into it must
+   * all happen before the geometry is generated, since the generator queries the tapes from several threads.
+   */
+  std::shared_ptr<EBGeometry::Pool> m_ebgPool;
 
   /**
    * @brief Grid level where we begin using ScanShop

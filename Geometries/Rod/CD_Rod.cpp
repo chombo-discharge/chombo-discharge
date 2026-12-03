@@ -18,8 +18,7 @@
 #include <CD_NamespaceHeader.H>
 
 /// @cond DOXYGEN_SKIP
-using Vec3    = EBGeometry::Vec3T<Real>;
-using ImpFunc = EBGeometry::ImplicitFunction<Real>;
+using Vec3 = EBGeometry::Vec3T<Real>;
 /// @endcond
 
 Rod::Rod() noexcept
@@ -42,9 +41,9 @@ Rod::Rod() noexcept
   point1 = Vec3(vec1[0], vec1[1], vec1[2]);
   point2 = Vec3(vec2[0], vec2[1], vec2[2]);
 
-  std::shared_ptr<ImpFunc> rod = std::make_shared<EBGeometry::CapsuleSDF<Real>>(point1, point2, radius);
+  const EBGeometry::Expr<Real> rod = EBGeometry::CapsuleSDF<Real>(point1, point2, radius);
 
-  const auto implicitFunction = RefCountedPtr<BaseIF>(new EBGeometryIF<Real>(rod, true));
+  const auto implicitFunction = RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, rod, true, 0.0));
 
   m_electrodes.push_back(Electrode(implicitFunction, live));
 }
