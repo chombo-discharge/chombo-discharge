@@ -36,12 +36,12 @@ EBHelmholtzEBBC::define(const Location::Cell a_dataLocation,
                         const EBLevelGrid&   a_eblg,
                         const AmrMask&       a_validCells,
                         const RealVect&      a_probLo,
-                        const Real&          a_dx,
+                        const RealVect&      a_dx,
                         const int            a_ghostCF)
 {
   CH_TIME("EBHelmholtzEBBC::define");
 
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx > RealVect::Zero);
   CH_assert(a_ghostCF >= 0);
 
   m_dataLocation = a_dataLocation;

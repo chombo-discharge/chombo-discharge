@@ -217,10 +217,10 @@ namespace detail {
 /**
  * @brief Build a KD partition of a list of particles and return the leaf particle ranges.
  * @details Partitions the input particles into at most @c a_maxLeaves spatial groups ("leaves"). Each split
- * divides the node along the longest bounding-box axis, at the weight median while the node is no wider
- * than @c a_weightMedianLength and at the count median above that -- the same size-dependent rule the
- * whole-patch build uses, and the same one a fixed 'weight' or 'count' setting expresses as a crossover
- * above or below every node's size. Under the weight median the halves carry as nearly equal a weight as
+ * divides the node along the longest bounding-box axis, at the weight median while the node is no wider along
+ * that axis than the axis' component of @c a_weightMedianLength and at the count median above that -- the same
+ * size-dependent rule the whole-patch build uses, and the same one a fixed 'weight' or 'count' setting expresses as a
+ * crossover above or below every node's size. Under the weight median the halves carry as nearly equal a weight as
  * possible (differing by at most one physical particle), which may require dividing the median particle
  * itself, in which case @c a_particleReconcile fixes up the daughters' non-weight members; the count
  * median never divides a particle. This is the partitioning primitive behind super-particle merging:
@@ -242,8 +242,9 @@ namespace detail {
  *
  * @param[in]  a_particles         Input particles (copied into internal scratch; not modified).
  * @param[in]  a_maxLeaves         Maximum number of leaf nodes (the per-cell target particle count).
- * @param[in]  a_weightMedianLength Node size, as a length, at or below which the split plane is the weight
- *                                  median rather than the count median. Negative disables the weight
+ * @param[in]  a_weightMedianLength Node size in each direction, as a length, at or below which the split
+ *                                  plane along that direction is the weight median rather than the count
+ *                                  median. Negative disables the weight
  *                                  median entirely; a huge value selects it everywhere.
  * @param[in]  a_capWeights        If true, divide every input particle heavier than the target leaf
  *                                  weight (total weight / @a a_maxLeaves) into co-located integer pieces
@@ -260,7 +261,7 @@ template <class P, Real P::*weight, RealVect P::*position>
 inline void
 buildKDCellLeaves(const std::vector<P>&                           a_particles,
                   const int                                       a_maxLeaves,
-                  const Real                                      a_weightMedianLength,
+                  const RealVect&                                 a_weightMedianLength,
                   const bool                                      a_capWeights,
                   const std::function<RealVect(const RealVect&)>& a_splitPosition,
                   const BinaryParticleReconcile<P>&               a_particleReconcile,

@@ -94,7 +94,7 @@ template <class T>
 void
 KrylovSolver<T>::define(AMRMultiGrid<LevelData<T>>*                            a_mg,
                         const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_validCells,
-                        const Vector<Real>&                                    a_dx,
+                        const Vector<RealVect>&                                a_dx,
                         const int                                              a_lbase,
                         const int                                              a_lmax,
                         const int                                              a_numVCycles)

@@ -31,11 +31,11 @@ fillNodeValues(BaseFab<Real>&  a_nodeValues,
                const BaseIF&   a_function,
                const Box&      a_region,
                const RealVect& a_probLo,
-               const Real&     a_dx)
+               const RealVect& a_dx)
 {
   CH_TIME("PolyhedralEB::fillNodeValues");
 
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
   Box nodeBox = a_region;
   nodeBox.surroundingNodes();
@@ -48,7 +48,7 @@ fillNodeValues(BaseFab<Real>&  a_nodeValues,
     RealVect x = a_probLo;
 
     for (int d = 0; d < SpaceDim; d++) {
-      x[d] += a_dx * static_cast<Real>(iv[d]);
+      x[d] += a_dx[d] * static_cast<Real>(iv[d]);
     }
 
     a_nodeValues(iv, 0) = snappedValue(a_function, x, a_dx);
@@ -78,9 +78,9 @@ edgeCrossing(const BaseIF&   a_function,
              const Real      a_lo,
              const Real      a_hi,
              const RealVect& a_probLo,
-             const Real&     a_dx)
+             const RealVect& a_dx)
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
   CH_assert(a_edge >= 0 && a_edge < PolyhedralEB::CutCellSurface::s_numEdges);
   CH_assert(PolyhedralEB::isFluid(a_lo) != PolyhedralEB::isFluid(a_hi));
 
@@ -122,13 +122,13 @@ isDust(const PolyhedralEB::CutCellBody& a_body) noexcept
 }
 
 Real
-snappedValue(const BaseIF& a_function, const RealVect& a_point, const Real a_dx) noexcept
+snappedValue(const BaseIF& a_function, const RealVect& a_point, const RealVect& a_dx) noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
   const Real value = a_function.value(a_point);
 
-  if (std::abs(value) > s_snapTolerance * a_dx) {
+  if (std::abs(value) > s_snapTolerance * a_dx[a_dx.minDir(false)]) {
     return value;
   }
 
@@ -136,17 +136,17 @@ snappedValue(const BaseIF& a_function, const RealVect& a_point, const Real a_dx)
 }
 
 Real
-resolveTangency(const BaseIF& a_function, const RealVect& a_point, const Real a_dx) noexcept
+resolveTangency(const BaseIF& a_function, const RealVect& a_point, const RealVect& a_dx) noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
-  const Real delta    = s_probeSpacing * a_dx;
-  const Real zeroBand = s_snapTolerance * a_dx;
+  const Real zeroBand = s_snapTolerance * a_dx[a_dx.minDir(false)];
 
   Real probe[2 * SpaceDim];
 
   for (int dir = 0; dir < SpaceDim; dir++) {
-    const RealVect e = BASISREALV(dir);
+    const RealVect e     = BASISREALV(dir);
+    const Real     delta = s_probeSpacing * a_dx[dir];
 
     probe[2 * dir]     = a_function.value(a_point - delta * e);
     probe[2 * dir + 1] = a_function.value(a_point + delta * e);
@@ -182,15 +182,15 @@ edgeRoot(const BaseIF&   a_function,
          const Real      a_loValue,
          const Real      a_hiValue,
          const RealVect& a_probLo,
-         const Real      a_dx) noexcept
+         const RealVect& a_dx) noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
   CH_assert(a_dir >= 0 && a_dir < SpaceDim);
 
   RealVect lowPoint = a_probLo;
 
   for (int d = 0; d < SpaceDim; d++) {
-    lowPoint[d] += a_dx * static_cast<Real>(a_edgeIV[d]);
+    lowPoint[d] += a_dx[d] * static_cast<Real>(a_edgeIV[d]);
   }
 
   // An edge whose ends are both away from zero and of opposite sign carries one plain root, and Brent's method
@@ -202,7 +202,7 @@ edgeRoot(const BaseIF&   a_function,
     const auto alongEdge = [&](const Real a_t) -> Real {
       RealVect x = lowPoint;
 
-      x[a_dir] += a_dx * a_t;
+      x[a_dir] += a_dx[a_dir] * a_t;
 
       return snappedValue(a_function, x, a_dx);
     };
@@ -222,7 +222,7 @@ edgeRoot(const BaseIF&   a_function,
     const Real mid = 0.5 * (lo + hi);
 
     RealVect x = lowPoint;
-    x[a_dir] += a_dx * mid;
+    x[a_dir] += a_dx[a_dir] * mid;
 
     const Real value = snappedValue(a_function, x, a_dx);
 
@@ -275,9 +275,9 @@ buildSurface(BaseFab<Real>                 a_intercept[SpaceDim],
              const BaseFab<Real>&          a_nodeValues,
              const IntVect&                a_cell,
              const RealVect&               a_probLo,
-             const Real&                   a_dx)
+             const RealVect&               a_dx)
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
   a_surface = PolyhedralEB::CutCellSurface();
 
@@ -312,9 +312,9 @@ decideFaces(PolyhedralEB::CutCellSurface& a_surface,
             const BaseIF&                 a_function,
             const IntVect&                a_cell,
             const RealVect&               a_probLo,
-            const Real                    a_dx) noexcept
+            const RealVect&               a_dx) noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
   using PolyhedralEB::isFluid;
 
@@ -357,7 +357,7 @@ decideFaces(PolyhedralEB::CutCellSurface& a_surface,
       for (int d = 0; d < SpaceDim; d++) {
         const Real offset = (d == dir) ? static_cast<Real>(side) : 0.5;
 
-        centre[d] += a_dx * (static_cast<Real>(a_cell[d]) + offset);
+        centre[d] += a_dx[d] * (static_cast<Real>(a_cell[d]) + offset);
       }
 
       bool alternating = false;
@@ -378,7 +378,7 @@ decideFaces(PolyhedralEB::CutCellSurface& a_surface,
   RealVect centre = a_probLo;
 
   for (int d = 0; d < SpaceDim; d++) {
-    centre[d] += a_dx * (static_cast<Real>(a_cell[d]) + 0.5);
+    centre[d] += a_dx[d] * (static_cast<Real>(a_cell[d]) + 0.5);
   }
 
   bool alternating = false;

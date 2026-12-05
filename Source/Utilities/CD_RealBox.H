@@ -42,10 +42,10 @@ public:
    * @brief Full constructor. Sets corners from input box
    * @param[in] a_box    IntVect-box
    * @param[in] a_origin Lower-left corner of physical domain
-   * @param[in] a_dx     Grid resolution.
+   * @param[in] a_dx     Grid resolution in each direction.
    * @details This sets the low corner as a_probLo + a_box.lowEnd()*a_dx
    */
-  RealBox(const Box& a_box, const RealVect& a_origin, const Real a_dx);
+  RealBox(const Box& a_box, const RealVect& a_origin, const RealVect& a_dx);
 
   /**
    * @brief Destructor (does nothing)

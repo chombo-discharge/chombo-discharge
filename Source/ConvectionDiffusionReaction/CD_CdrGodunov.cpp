@@ -90,7 +90,7 @@ CdrGodunov::computeAdvectionDt()
   if (m_isMobile) {
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
-      const Real               dx  = m_amr->getDx()[lvl];
+      const RealVect           dx  = m_amr->getDx()[lvl];
       const DataIterator&      dit = dbl.dataIterator();
 
       const int nbox = dit.size();
@@ -111,29 +111,27 @@ CdrGodunov::computeAdvectionDt()
         const BaseFab<Real>& veloReg    = velo.getSingleValuedFAB();
         const BaseFab<Real>& notCovered = (*m_amr->getNotCoveredCells(m_realm, m_phase)[lvl])[din].getSingleValuedFAB();
 
-        // Compute dt = dx/(|vx|+|vy|+|vz|) and check if it's smaller than the smallest so far.
+        // Compute dt = min(dx/|vx|, dy/|vy|, dz/|vz|) and check if it's smaller than the smallest so far.
         auto regularKernel = [&](const IntVect& iv) -> void {
-          Real velMax = 0.0;
           if (notCovered(iv, m_comp) > 0.0) {
             for (int dir = 0; dir < SpaceDim; dir++) {
-              velMax = std::max(velMax, std::abs(veloReg(iv, dir)));
-            }
-          }
+              const Real vel = std::abs(veloReg(iv, dir));
 
-          if (velMax > 0.0) {
-            minDt = std::min(dx / velMax, minDt);
+              if (vel > 0.0) {
+                minDt = std::min(dx[dir] / vel, minDt);
+              }
+            }
           }
         };
 
         // Same kernel, but for cut-cells.
         auto irregularKernel = [&](const VolIndex& vof) -> void {
-          Real velMax = 0.0;
           for (int dir = 0; dir < SpaceDim; dir++) {
-            velMax = std::max(velMax, std::abs(velo(vof, dir)));
-          }
+            const Real vel = std::abs(velo(vof, dir));
 
-          if (velMax > 0.0) {
-            minDt = std::min(dx / velMax, minDt);
+            if (vel > 0.0) {
+              minDt = std::min(dx[dir] / vel, minDt);
+            }
           }
         };
 
@@ -189,7 +187,7 @@ CdrGodunov::allocate()
   if (m_isMobile) {
     const Vector<RefCountedPtr<EBLevelGrid>>& eblgs       = m_amr->getEBLevelGrid(m_realm, m_phase);
     const Vector<int>&                        refRatios   = m_amr->getRefinementRatios();
-    const Vector<Real>&                       dx          = m_amr->getDx();
+    const Vector<RealVect>&                   dx          = m_amr->getDx();
     const int                                 finestLevel = m_amr->getFinestLevel();
 
     m_levelAdvect.resize(1 + finestLevel);
@@ -221,7 +219,7 @@ CdrGodunov::allocate()
       m_levelAdvect[lvl] = RefCountedPtr<EBAdvectLevelIntegrator>(new EBAdvectLevelIntegrator(*eblgs[lvl],
                                                                                               coarEblg,
                                                                                               refRat,
-                                                                                              dx[lvl] * RealVect::Unit,
+                                                                                              dx[lvl],
                                                                                               hasCoar,
                                                                                               hasFine,
                                                                                               false,

@@ -228,7 +228,7 @@ FieldSolver::computeDisplacementField(MFAMRCellData& a_displacementField, const 
 
     // Iterate through data
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real               dx     = m_amr->getDx()[lvl];
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, phase::solid)[lvl];
@@ -313,11 +313,11 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
     Real energy = 0.0;
 
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real               dx    = m_amr->getDx()[lvl];
+      const RealVect           dx    = m_amr->getDx()[lvl];
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, a_phase)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
-      const Real               dV    = std::pow(dx, SpaceDim);
+      const Real               dV    = dx.product();
 
       const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -1130,7 +1130,7 @@ FieldSolver::setPermittivities()
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit    = dbl.dataIterator();
-      const Real               dx     = m_amr->getDx()[lvl];
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
 
       LevelData<EBCellFAB>       cellPerm;
@@ -1249,7 +1249,7 @@ FieldSolver::setCellPermittivities(EBCellFAB&      a_relPerm,
                                    const Box&      a_cellBox,
                                    const EBISBox&  a_ebisbox,
                                    const RealVect& a_probLo,
-                                   const Real&     a_dx,
+                                   const RealVect& a_dx,
                                    VoFIterator&    a_vofit)
 {
   CH_TIME("FieldSolver::setCellPermittivities(EBCellFAB, Box, EBISBox, RealVect, Real)");
@@ -1286,7 +1286,7 @@ FieldSolver::setFacePermittivities(EBFluxFAB&                          a_relPerm
                                    const Box&                          a_cellBox,
                                    const EBISBox&                      a_ebisbox,
                                    const RealVect&                     a_probLo,
-                                   const Real&                         a_dx,
+                                   const RealVect&                     a_dx,
                                    std::array<FaceIterator, SpaceDim>& a_faceIter)
 {
   CH_TIME("FieldSolver::setFacePermittivities(EBFluxFAB, Box, EBISBox, RealVect, Real)");
@@ -1328,8 +1328,8 @@ FieldSolver::setEbPermittivities(BaseIVFAB<Real>& a_relPerm,
                                  const Box& /*a_cellBox*/,
                                  const EBISBox& a_ebisbox,
                                  const RealVect& /*a_probLo*/,
-                                 const Real&  a_dx,
-                                 VoFIterator& a_vofit)
+                                 const RealVect& a_dx,
+                                 VoFIterator&    a_vofit)
 {
   CH_TIME("FieldSolver::setEbPermittivities(BaseIVFAB<Real>, Box, EBISBox, RealVect, Real)");
   if (m_verbosity > 10) {
@@ -2059,7 +2059,7 @@ FieldSolver::fillCoveredPotential(MFAMRCellData& a_phi) const noexcept
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit    = dbl.dataIterator();
       const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, phase::gas)[lvl];
-      const Real               dx     = m_amr->getDx()[lvl];
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
 
       const int nbox = dit.size();

@@ -296,8 +296,8 @@ SurfaceODESolver<N>::computeMass(const EBAMRIVData& a_data, const int a_comp) co
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx     = m_amr->getDx()[lvl];
-    const Real               dxArea = std::pow(dx, SpaceDim - 1);
+    const RealVect           dx     = m_amr->getDx()[lvl];
+    const Real               dxArea = D_TERM(1.0, *dx[1], *dx[2]);
 
     CH_assert(a_data[lvl]->nComp() > a_comp);
 

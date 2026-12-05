@@ -124,7 +124,7 @@ ItoKMCFieldTagger<S>::computeTagFields() const noexcept
     const DisjointBoxLayout& dbl   = this->m_amr->getGrids(this->m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->m_amr->getEBISLayout(this->m_realm, this->m_phase)[lvl];
-    const Real               dx    = this->m_amr->getDx()[lvl];
+    const RealVect           dx    = this->m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -150,7 +150,7 @@ ItoKMCFieldTagger<S>::computeTagFields() const noexcept
 
       auto regularKernel = [&](const IntVect& iv) -> void {
         if (ebisbox.isRegular(iv)) {
-          const RealVect pos = probLo + RealVect(iv) * dx;
+          const RealVect pos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
 
           const RealVect E = RealVect(
             D_DECL(electricFieldReg(iv, 0), electricFieldReg(iv, 1), electricFieldReg(iv, 2)));

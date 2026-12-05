@@ -193,7 +193,7 @@ MFHelmholtzRobinEBBC::defineSinglePhase()
         // The normal derivative is dphi/dn = (A*phi - C)/B and the (stencil) flux is
         // kappaDivF = area*b*dphidn/Delta x. Scale accordingly.
         if (std::abs(B) > 0.0) {
-          fluxStencil *= A * areaFrac / (B * m_dx);
+          fluxStencil *= A * areaFrac / (B * m_dx[0]);
         }
         else {
           fluxStencil.clear();
@@ -253,7 +253,7 @@ MFHelmholtzRobinEBBC::applyEBFluxSinglePhase(VoFIterator& a_singlePhaseVofs,
       const EBISBox& ebisbox   = m_eblg.getEBISL()[a_dit];
       const Real     areaFrac  = ebisbox.bndryArea(vof);
       const Real     helmBco   = a_Bcoef(vof, m_comp);
-      const Real     kappaDivF = -a_beta * helmBco * areaFrac * C / (m_dx * B);
+      const Real     kappaDivF = -a_beta * helmBco * areaFrac * C / (m_dx[0] * B);
 
       if (std::abs(B) > 0.0) {
         a_Lphi(vof, m_comp) += kappaDivF;
@@ -288,9 +288,10 @@ MFHelmholtzRobinEBBC::getInterpolationStencil(const VolIndex&              a_vof
   Vector<VolIndex> vofs;
   switch (a_neighborhood) {
   case VofUtils::Neighborhood::Quadrant: {
+    // The quadrant is selected in the unit cell.
     vofs = VofUtils::getVofsInQuadrant(a_vof,
                                        ebisbox,
-                                       ebisbox.normal(a_vof),
+                                       Location::unitCellNormal(ebisbox.normal(a_vof), m_dx),
                                        radius,
                                        VofUtils::Connectivity::MonotonePath,
                                        useStartVof);

@@ -74,13 +74,17 @@ public:
    * x, and V is a grid cell volume.
    * @param[in] E Electric field magnitude in SI units.
    * @param[in] V Volume
-   * @param[in] dx Grid resolution
+   * @param[in] dx Grid resolution in each direction
    * @param[in] dt Time step
    * @param[in] x Physical coordinate
    * @param[in] numParticles Number of reactive particles in the cell, per plasma species.
    */
-  using FunctionEVXTP = std::function<
-    Real(const Real E, const Real V, const Real dx, const Real dt, const RealVect& x, const Vector<FPR>& numParticles)>;
+  using FunctionEVXTP = std::function<Real(const Real         E,
+                                           const Real         V,
+                                           const RealVect&    dx,
+                                           const Real         dt,
+                                           const RealVect&    x,
+                                           const Vector<FPR>& numParticles)>;
 
   /**
    * @brief Function alias for f = f(N) where N is the number of reactive particles in the cell, per plasma species.
@@ -156,7 +160,7 @@ public:
    * @param[in] a_pos     Physical position
    * @param[in] a_phi     Plasma species densities
    * @param[in] a_gradPhi Density gradients for plasma species.
-   * @param[in] a_dx      Grid resolution
+   * @param[in] a_dx      Grid resolution in each direction
    * @param[in] a_kappa   Cut-cell volume fraction
    *         @return Plot variables
    */
@@ -165,7 +169,7 @@ public:
                    const RealVect&         a_pos,
                    const Vector<Real>&     a_phi,
                    const Vector<RealVect>& a_gradPhi,
-                   const Real              a_dx,
+                   const RealVect&         a_dx,
                    const Real              a_kappa) const noexcept override;
 
   /**
@@ -290,7 +294,7 @@ public:
    * @param[in]  a_physicalCellCenter   Physical position of the cell center.
    * @param[in]  a_bndryNormal          Gas-side cut-cell normal vector.
    * @param[in]  a_bndryArea            Gas-side cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).
-   * @param[in]  a_dx                   Grid resolution on this level.
+   * @param[in]  a_dx                   Grid resolution on this level in each direction.
    * @param[in]  a_dt                   Time step.
    */
   virtual void
@@ -302,7 +306,7 @@ public:
                          const RealVect&     a_physicalCellCenter,
                          const RealVect&     a_bndryNormal,
                          const Real          a_bndryArea,
-                         const Real          a_dx,
+                         const RealVect&     a_dx,
                          const Real          a_dt) const noexcept override;
 
   /**
@@ -320,7 +324,7 @@ public:
    * @param[in]  a_bndryCentroid      EB face centroid relative to the cell center (not multiplied by dx)
    * @param[in]  a_bndryNormal        Cut-cell normal vector.
    * @param[in]  a_bndryArea          Cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D)
-   * @param[in]  a_dx                 Grid resolution on this level.
+   * @param[in]  a_dx                 Grid resolution on this level in each direction.
    * @param[in]  a_dt                 Time step
    * @param[in]  a_isDielectric       Dielectric or electrode.
    * @param[in]  a_matIndex           Material index (taken from computationalGeometry)
@@ -339,7 +343,7 @@ public:
                       const RealVect&                         a_bndryCentroid,
                       const RealVect&                         a_bndryNormal,
                       const Real                              a_bndryArea,
-                      const Real                              a_dx,
+                      const RealVect&                         a_dx,
                       const Real                              a_dt,
                       const bool                              a_isDielectric,
                       const int                               a_matIndex) const noexcept override;
@@ -369,7 +373,7 @@ public:
    * @param[in]  a_bndryCentroid        EB face centroid relative to the cell center (not multiplied by dx)
    * @param[in]  a_bndryNormal          Cut-cell normal vector.
    * @param[in]  a_bndryArea            Cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D)
-   * @param[in]  a_dx                   Grid resolution on this level.
+   * @param[in]  a_dx                   Grid resolution on this level in each direction.
    * @param[in]  a_dt                   Time step
    * @param[in]  a_isDielectric         Dielectric or electrode.
    * @param[in]  a_matIndex             Material index (taken from computationalGeometry)
@@ -389,7 +393,7 @@ public:
                     const RealVect&                         a_bndryCentroid,
                     const RealVect&                         a_bndryNormal,
                     const Real                              a_bndryArea,
-                    const Real                              a_dx,
+                    const RealVect&                         a_dx,
                     const Real                              a_dt,
                     const bool                              a_isDielectric,
                     const int                               a_matIndex) const noexcept override;
@@ -411,7 +415,7 @@ public:
    * @param[in]  a_dir                Coordinate direction normal to the domain face.
    * @param[in]  a_side               Low or high side of the domain in a_dir.
    * @param[in]  a_faceArea           Area fraction of the cell's domain face that is open to the gas.
-   * @param[in]  a_dx                 Grid resolution on this level.
+   * @param[in]  a_dx                 Grid resolution on this level in each direction.
    * @param[in]  a_dt                 Time step.
    */
   virtual void
@@ -427,7 +431,7 @@ public:
                           const int                               a_dir,
                           const Side::LoHiSide                    a_side,
                           const Real                              a_faceArea,
-                          const Real                              a_dx,
+                          const RealVect&                         a_dx,
                           const Real                              a_dt) const noexcept override;
 
 protected:
@@ -1044,8 +1048,7 @@ protected:
    * @param[in]     a_fieldEmission      Field emission reactions on this surface.
    * @param[in]     a_E                  Electric field.
    * @param[in]     a_position           Physical position where emitted particles are released.
-   * @param[in]     a_areaFraction       Surface area, not multiplied by dx (2D) or dx^2 (3D).
-   * @param[in]     a_dx                 Grid resolution.
+   * @param[in]     a_area               Physical area of the emitting surface.
    * @param[in]     a_dt                 Time step.
    */
   virtual void
@@ -1053,8 +1056,7 @@ protected:
                       const std::vector<std::pair<int, FunctionEN>>& a_fieldEmission,
                       const RealVect&                                a_E,
                       const RealVect&                                a_position,
-                      const Real                                     a_areaFraction,
-                      const Real                                     a_dx,
+                      const Real                                     a_area,
                       const Real                                     a_dt) const noexcept;
 
   /**
@@ -1170,7 +1172,7 @@ protected:
    * @param[in] a_phi     Plasma species densities
    * @param[in] a_gradPhi Density gradients for plasma species.
    * @param[in] a_dt      Time step
-   * @param[in] a_dx      Grid resolution
+   * @param[in] a_dx      Grid resolution in each direction
    * @param[in] a_kappa   Cut-cell volume fraction
    */
   virtual void
@@ -1181,7 +1183,7 @@ protected:
                       const Vector<Real>&                              a_phi,
                       const Vector<RealVect>&                          a_gradPhi,
                       const Real                                       a_dt,
-                      const Real                                       a_dx,
+                      const RealVect&                                  a_dx,
                       const Real                                       a_kappa) const noexcept override;
 
   /**
