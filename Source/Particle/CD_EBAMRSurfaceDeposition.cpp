@@ -271,8 +271,10 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
     const EBISLayout&        ebisl  = m_ebGrids[lvl]->getEBISL();
     const ProblemDomain&     domain = m_ebGrids[lvl]->getDomain();
     const DataIterator&      dit    = dbl.dataIterator();
-    const Real               dx     = m_dx[lvl][0];
     const int                nbox   = dit.size();
+
+    // The boundary area is stored in units of the area of an x-face.
+    const Real xFaceArea = D_TERM(1.0, *m_dx[lvl][1], *m_dx[lvl][2]);
 
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
@@ -307,7 +309,7 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
           for (int i = 0; i < vofs.size(); i++) {
             const Real areaEB = ebisBox.bndryArea(vofs[i]);
             if (areaEB > std::numeric_limits<Real>::min()) {
-              totalArea += areaEB * std::pow(dx, SpaceDim - 1);
+              totalArea += areaEB * xFaceArea;
 
               stencilVoFs.push_back(vofs[i]);
             }
