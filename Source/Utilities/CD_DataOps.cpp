@@ -3112,9 +3112,12 @@ DataOps::setValue(LevelData<EBFluxFAB>&                           a_lhs,
       const EBISBox& ebisbox = lhs.getEBISBox();
       const Box      facebox = surroundingNodes(box, dir);
 
+      // The face centre: on the low face of the cell in direction dir, and at the cell centre in the other directions.
+      const RealVect faceOffset = 0.5 * (RealVect::Unit - BASISREALV(dir));
+
       // Not auto-vectorizable: the std::function callback cannot be inlined into the SIMD loop.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        const RealVect pos = a_probLo + RealVect(iv) * a_dx;
+        const RealVect pos = a_probLo + (RealVect(iv) + faceOffset) * a_dx;
 
         lhsFAB(iv, a_comp) = a_function(pos);
       };
