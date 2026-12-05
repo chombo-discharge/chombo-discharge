@@ -3727,7 +3727,7 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
     const RealVect           dx    = m_amr->getDx()[lvl];
 
     const Real vol  = dx.product();
-    const Real area = std::pow(dx[0], SpaceDim - 1);
+    const Real area = D_TERM(1.0, *dx[1], *dx[2]);
 
     const int nbox = dit.size();
 
@@ -4882,10 +4882,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaStationary() noexcept
             const Real boundaryArea = ebisbox.bndryArea(vof);
 
             if (inceptionIntegralPlus(vof, 0) >= m_inceptionK || townsendCriterionPlus(vof, 0) >= 1.0) {
-              criticalAreaPlus += boundaryArea * std::pow(dx[0], SpaceDim - 1);
+              criticalAreaPlus += boundaryArea * D_TERM(1.0, *dx[1], *dx[2]);
             }
             if (inceptionIntegralMinu(vof, 0) >= m_inceptionK || townsendCriterionMinu(vof, 0) >= 1.0) {
-              criticalAreaMinu += boundaryArea * std::pow(dx[0], SpaceDim - 1);
+              criticalAreaMinu += boundaryArea * D_TERM(1.0, *dx[1], *dx[2]);
             }
           }
         };
@@ -4921,7 +4921,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaTransient() const noexcep
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
     const RealVect dx   = m_amr->getDx()[lvl];
-    const Real     area = std::pow(dx[0], SpaceDim - 1);
+    const Real     area = D_TERM(1.0, *dx[1], *dx[2]);
 
     const int nbox = dit.size();
 

@@ -275,7 +275,9 @@ A test of which side of the EB such a position lies on uses the normal of the sa
 This includes the selection of neighbours for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.
 
 The elliptic operators use the spacing of each direction in the regular stencils and on the domain faces, and the boundary area divided by :math:`\Delta x` on the EB.
+Physical areas of the EB, for example for surface charge and currents, are the stored boundary area times :math:`\Delta y\Delta z` in 3D and :math:`\Delta y` in 2D.
 The test ``Exec/Tests/Electrostatics/Anisotropic`` solves for the potential in a coaxial cable with a dielectric on a grid whose spacing differs between directions, and requires the error against the exact solution to converge at an order of at least 1.8.
+The suites also run a number of tests on a grid with twice the spacing in :math:`y` (the tests named ``*Stretched2d``), covering advection and diffusion, radiative transfer, particles, and the CdrPlasma, ItoKMC and DischargeInception modules.
 
 One sheet to a cell
 ~~~~~~~~~~~~~~~~~~~

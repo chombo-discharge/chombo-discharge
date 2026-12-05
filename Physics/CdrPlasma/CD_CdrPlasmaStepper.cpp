@@ -4147,9 +4147,9 @@ CdrPlasmaStepper::computeElectrodeCurrent()
     BoxLoops::loop(vofit, irregularKernel);
   }
 
-  // Normalize by surface area.
+  // Normalize by surface area. The boundary area is stored in units of the area of an x-face.
   const RealVect dx = m_amr->getDx()[integrationLevel];
-  current *= pow(dx[0], SpaceDim - 1);
+  current *= D_TERM(1.0, *dx[1], *dx[2]);
 
   // Sum over ranks
   current = ParallelOps::sum(current);
@@ -4241,9 +4241,9 @@ CdrPlasmaStepper::computeDielectricCurrent()
     BoxLoops::loop(vofit, irregularKernel);
   }
 
-  // Normalize by surface area.
+  // Normalize by surface area. The boundary area is stored in units of the area of an x-face.
   const RealVect dx = m_amr->getDx()[integrationLevel];
-  current *= pow(dx[0], SpaceDim - 1);
+  current *= D_TERM(1.0, *dx[1], *dx[2]);
 
   // Sum over ranks
   current = ParallelOps::sum(current);

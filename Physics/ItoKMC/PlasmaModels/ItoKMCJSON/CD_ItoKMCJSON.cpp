@@ -4510,7 +4510,7 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
     a_solidInjection[i] = 0.0;
   }
 
-  const Real physicalArea = a_bndryArea * std::pow(a_dx[0], SpaceDim - 1);
+  const Real physicalArea = a_bndryArea * D_TERM(1.0, *a_dx[1], *a_dx[2]);
 
   if (physicalArea > 0.0) {
 
@@ -4694,7 +4694,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
   // Surface species only live on dielectrics. There, the densities are turned into whole numbers of surface
   // particles. The small tolerance keeps a density that holds a whole number of particles from losing one to
   // round-off.
-  const Real physicalArea      = a_bndryArea * std::pow(a_dx[0], SpaceDim - 1);
+  const Real physicalArea      = a_bndryArea * D_TERM(1.0, *a_dx[1], *a_dx[2]);
   const bool hasSurfaceSpecies = a_isDielectric && numSurfaceSpecies > 0 && physicalArea > 0.0;
 
   std::vector<long long> surfaceAvailable(numSurfaceSpecies, 0LL);
