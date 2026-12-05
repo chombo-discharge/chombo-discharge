@@ -37,17 +37,7 @@ public:
    * @brief Get the cell index corresponding to the particle position
    * @param[in] a_particlePosition Particle position
    * @param[in] a_probLo Lower-left corner of computational domain
-   * @param[in] a_dx Grid resolution
-   * @return Particle cell index
-   */
-  static inline IntVect
-  getParticleCellIndex(const RealVect& a_particlePosition, const RealVect& a_probLo, const Real& a_dx) noexcept;
-
-  /**
-   * @brief Get the cell index corresponding to the particle position
-   * @param[in] a_particlePosition Particle position
-   * @param[in] a_probLo Lower-left corner of computational domain
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    * @return Particle cell index
    */
   static inline IntVect
@@ -80,7 +70,7 @@ public:
    * @brief Get the grid cell where the particle lives
    * @param[in] a_particlePosition Physical particle position
    * @param[in] a_probLo           Lower-left physical corner of simulation domain
-   * @param[in] a_dx               Grid resolution.
+   * @param[in] a_dx               Grid resolution in each direction.
    * @return Particle grid cell
    */
   static inline IntVect

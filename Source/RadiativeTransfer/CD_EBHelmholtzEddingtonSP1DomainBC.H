@@ -83,14 +83,14 @@ public:
    * @param[in] a_dataLocation Data location
    * @param[in] a_eblg         Level grids
    * @param[in] a_probLo       Lower-left corner of computational domain
-   * @param[in] a_dx           Grid resolution
+   * @param[in] a_dx           Grid resolution in each direction
    * @note Overriding because this is a wrapper class for Dirichlet/Neumann, and those objects need defining.
    */
   void
   define(const Location::Cell a_dataLocation,
          const EBLevelGrid&   a_eblg,
          const RealVect&      a_probLo,
-         const Real           a_dx) override final;
+         const RealVect&      a_dx) override final;
 
   /**
    * @brief Get face flux. This is for regular cells.

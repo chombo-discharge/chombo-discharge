@@ -333,8 +333,8 @@ EBReflux::reflux(LevelData<EBCellFAB>&       a_Lphi,
                  const LevelData<EBFluxFAB>& a_flux,
                  const LevelData<EBFluxFAB>& a_fineFlux,
                  const Interval              a_variables,
-                 const Real                  a_scaleCoarFlux,
-                 const Real                  a_scaleFineFlux) const noexcept
+                 const RealVect&             a_scaleCoarFlux,
+                 const RealVect&             a_scaleFineFlux) const noexcept
 {
   CH_TIME("EBReflux::reflux");
 
@@ -477,8 +477,8 @@ EBReflux::refluxIntoCoarse(LevelData<EBCellFAB>&       a_Lphi,
                            const int                   a_phiVar,
                            const int                   a_oldFluxVar,
                            const int                   a_newFluxVar,
-                           const Real                  a_scaleCoarFlux,
-                           const Real                  a_scaleFineFlux) const noexcept
+                           const RealVect&             a_scaleCoarFlux,
+                           const RealVect&             a_scaleFineFlux) const noexcept
 {
   CH_TIMERS("EBReflux::refluxIntoCoarse");
   CH_TIMER("EBReflux::refluxIntoCoarse::regular_cells", t1);
@@ -515,8 +515,8 @@ EBReflux::refluxIntoCoarse(LevelData<EBCellFAB>&       a_Lphi,
         const IntVect shift = (sit() == Side::Lo) ? BASISV(dir) : IntVect::Zero;
 
         auto regularKernel = [&](const IntVect& iv) -> void {
-          LphiReg(iv, a_phiVar) -= iHiLo * a_scaleCoarFlux * oldFluxReg(iv + shift, a_oldFluxVar);
-          LphiReg(iv, a_phiVar) += iHiLo * a_scaleFineFlux * newFluxReg(iv + shift, a_newFluxVar);
+          LphiReg(iv, a_phiVar) -= iHiLo * a_scaleCoarFlux[dir] * oldFluxReg(iv + shift, a_oldFluxVar);
+          LphiReg(iv, a_phiVar) += iHiLo * a_scaleFineFlux[dir] * newFluxReg(iv + shift, a_newFluxVar);
         };
 
         auto irregularKernel = [&](const VolIndex& vof) -> void {
@@ -526,8 +526,8 @@ EBReflux::refluxIntoCoarse(LevelData<EBCellFAB>&       a_Lphi,
             const FaceIndex& face     = faces[iface];
             const Real       faceArea = ebisBox.areaFrac(face);
 
-            Lphi(vof, a_phiVar) -= iHiLo * faceArea * a_scaleCoarFlux * oldFlux(face, a_oldFluxVar);
-            Lphi(vof, a_phiVar) += iHiLo * faceArea * a_scaleFineFlux * newFlux(face, a_newFluxVar);
+            Lphi(vof, a_phiVar) -= iHiLo * faceArea * a_scaleCoarFlux[dir] * oldFlux(face, a_oldFluxVar);
+            Lphi(vof, a_phiVar) += iHiLo * faceArea * a_scaleFineFlux[dir] * newFlux(face, a_newFluxVar);
           }
         };
 

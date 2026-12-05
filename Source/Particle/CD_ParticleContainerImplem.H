@@ -547,7 +547,7 @@ template <typename P, typename Traits>
 inline void
 ParticleContainer<P, Traits>::regrid(const Vector<DisjointBoxLayout>&         a_grids,
                                      const Vector<ProblemDomain>&             a_domains,
-                                     const Vector<Real>&                      a_dx,
+                                     const Vector<RealVect>&                  a_dx,
                                      const Vector<int>&                       a_refRat,
                                      const int                                a_minBlockSize,
                                      const Vector<RefCountedPtr<LevelTiles>>& a_levelTiles,
@@ -570,7 +570,7 @@ ParticleContainer<P, Traits>::regrid(const Vector<DisjointBoxLayout>&         a_
 
   m_dx.resize(a_newFinestLevel + 1);
   for (int lvl = 0; lvl <= a_newFinestLevel; lvl++) {
-    m_dx[lvl] = a_dx[lvl] * RealVect::Unit;
+    m_dx[lvl] = a_dx[lvl];
   }
 
   // ---- re-allocate the (empty) holders over the new grids ----

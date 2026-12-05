@@ -103,7 +103,16 @@ main(int argc, char* argv[])
 
       Real physicsDt = std::numeric_limits<Real>::max();
 
-      physics->advanceKMC(particles, photons, physicsDt, phi, gradPhi, dt, RealVect::Zero, RealVect::Zero, 1.0, 1.0);
+      physics->advanceKMC(particles,
+                          photons,
+                          physicsDt,
+                          phi,
+                          gradPhi,
+                          dt,
+                          RealVect::Zero,
+                          RealVect::Zero,
+                          RealVect::Unit,
+                          1.0);
 
       t = times[k];
 

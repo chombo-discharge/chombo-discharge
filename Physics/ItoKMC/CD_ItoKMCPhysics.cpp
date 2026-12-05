@@ -44,7 +44,7 @@ ItoKMCPhysics::getPlotVariables(const RealVect& /*a_E*/,
                                 const RealVect& /*a_pos*/,
                                 const Vector<Real>& /*a_phi*/,
                                 const Vector<RealVect>& /*a_gradPhi*/,
-                                const Real /*a_dx*/,
+                                const RealVect& /*a_dx*/,
                                 const Real /*a_kappa*/) const noexcept
 {
   return Vector<Real>(0);
@@ -81,7 +81,7 @@ ItoKMCPhysics::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>&       a_secon
                                  const RealVect& a_bndryCentroid,
                                  const RealVect& a_bndryNormal,
                                  const Real      a_bndryArea,
-                                 const Real      a_dx,
+                                 const RealVect& a_dx,
                                  const Real      a_dt,
                                  const bool      a_isDielectric,
                                  const int       a_matIndex) const noexcept
@@ -151,7 +151,7 @@ ItoKMCPhysics::surfaceSolidExchangeEB(Vector<Real>& a_surfaceDensityChange,
                                       const RealVect& /*a_physicalCellCenter*/,
                                       const RealVect& /*a_bndryNormal*/,
                                       const Real /*a_bndryArea*/,
-                                      const Real /*a_dx*/,
+                                      const RealVect& /*a_dx*/,
                                       const Real /*a_dt*/) const noexcept
 {
   for (int i = 0; i < a_surfaceDensityChange.size(); i++) {

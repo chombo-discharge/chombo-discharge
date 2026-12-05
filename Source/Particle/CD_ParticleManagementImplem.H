@@ -235,7 +235,7 @@ namespace detail {
  * @param[in] a_parent    The parent particle's position.
  * @param[in] a_cellLo    Low corner of the cell the parent lives in.
  * @param[in] a_dx        Cell spacing, per direction.
- * @param[in] a_spacing   Jitter bandwidth -- the local mean interparticle spacing.
+ * @param[in] a_spacing   Jitter bandwidth in each direction -- the local mean interparticle spacing.
  * @return The piece's position, always inside the parent's cell.
  */
 inline RealVect
@@ -243,7 +243,7 @@ kdSplitDisplace(const KDSplitPlacement a_placement,
                 const RealVect&        a_parent,
                 const RealVect&        a_cellLo,
                 const RealVect&        a_dx,
-                const Real             a_spacing) noexcept
+                const RealVect&        a_spacing) noexcept
 {
   if (a_placement == KDSplitPlacement::Center) {
     return a_parent;
@@ -260,8 +260,8 @@ kdSplitDisplace(const KDSplitPlacement a_placement,
 
     if (a_placement == KDSplitPlacement::Jitter) {
       // Truncate the kernel to the cell rather than folding it back in -- see the details above.
-      lo = std::max(cellLo, a_parent[dir] - 0.5 * a_spacing);
-      hi = std::min(cellHi, a_parent[dir] + 0.5 * a_spacing);
+      lo = std::max(cellLo, a_parent[dir] - 0.5 * a_spacing[dir]);
+      hi = std::min(cellHi, a_parent[dir] + 0.5 * a_spacing[dir]);
     }
 
     x[dir] = (hi > lo) ? (lo + (hi - lo) * Random::getUniformReal01()) : lo;
@@ -274,7 +274,7 @@ template <class P, Real P::*weight, RealVect P::*position>
 inline void
 buildKDCellLeaves(const std::vector<P>&                           a_particles,
                   const int                                       a_maxLeaves,
-                  const Real                                      a_weightMedianLength,
+                  const RealVect&                                 a_weightMedianLength,
                   const bool                                      a_capWeights,
                   const std::function<RealVect(const RealVect&)>& a_splitPosition,
                   const BinaryParticleReconcile<P>&               a_particleReconcile,
@@ -404,7 +404,7 @@ buildKDCellLeaves(const std::vector<P>&                           a_particles,
       // A node narrower than the crossover splits at the weight median, a wider one at the count median.
       // The caller passes a length, not a rule: 'weight' is a crossover at infinity and 'count' one below
       // zero, so a fixed rule and the size-dependent one are the same knob (see KDPartition).
-      const bool weightMedian = (hiCorner[splitDir] - loCorner[splitDir]) <= a_weightMedianLength;
+      const bool weightMedian = (hiCorner[splitDir] - loCorner[splitDir]) <= a_weightMedianLength[splitDir];
 
       // What makes a node splittable depends on the rule that was just chosen for it. The weight median
       // needs at least two units of weight to divide; the count median needs at least two particles, and
@@ -619,20 +619,20 @@ makeKDCellMerger(
 
     // Where a split particle's pieces go. Center is the identity, so the default costs nothing. In a cut
     // cell every rule falls back to Center: a displaced piece could otherwise land inside the boundary.
-    const Real     dxCell  = a_cellInfo.getDx();
+    const RealVect dxCell  = a_cellInfo.getDx();
     const RealVect cellLo  = a_probLo() + dxCell * RealVect(a_cellInfo.getGridIndex());
     const bool     regular = a_cellInfo.getVolFrac() >= 1.0;
 
     // Local mean interparticle spacing -- the finest scale this cell's population can resolve, and so the
     // natural jitter bandwidth. No free parameter.
-    const Real spacing = dxCell / std::pow(static_cast<Real>(std::max(1, a_ppc)), 1.0 / SpaceDim);
+    const RealVect spacing = dxCell / std::pow(static_cast<Real>(std::max(1, a_ppc)), 1.0 / SpaceDim);
 
     const std::function<RealVect(const RealVect&)> splitPosition = [=](const RealVect& a_parent) -> RealVect {
       if (!regular || a_splitPlacement == KDSplitPlacement::Center) {
         return a_parent;
       }
 
-      return detail::kdSplitDisplace(a_splitPlacement, a_parent, cellLo, dxCell * RealVect::Unit, spacing);
+      return detail::kdSplitDisplace(a_splitPlacement, a_parent, cellLo, dxCell, spacing);
     };
 
     thread_local std::vector<std::pair<const Packed*, const Packed*>> leaves;
@@ -672,7 +672,7 @@ makeReinitializeMerger(std::function<std::pair<long long, Context>(const Particl
 
     const std::vector<long long> weights = partitionParticleWeights(numPhysical, (long long)a_ppc);
 
-    const Real      dx            = a_cellInfo.getDx();
+    const RealVect  dx            = a_cellInfo.getDx();
     const Real      kappa         = a_cellInfo.getVolFrac();
     const RealVect  cellPos       = a_probLo() + dx * (a_cellInfo.getGridIndex() + 0.5 * RealVect::Unit);
     const RealVect& validLo       = a_cellInfo.getValidLo();

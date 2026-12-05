@@ -692,7 +692,7 @@ CdrPlasmaStepper::advanceReactionNetwork(Vector<LevelData<EBCellFAB>*>&       a_
   // Grids and EBIS information for this grid level.
   const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[a_lvl];
   const DataIterator&      dit = dbl.dataIterator();
-  const Real               dx  = m_amr->getDx()[a_lvl];
+  const RealVect           dx  = m_amr->getDx()[a_lvl];
 
   // The kernels use the densities, gradients and electric field on the cell centroids. Interpolate them once for the
   // whole level, into temporaries from the scratch pool. The regular cells hold the cell-centered values.
@@ -854,7 +854,7 @@ CdrPlasmaStepper::advanceReactionNetworkRegularCells(Vector<FArrayBox*>&       a
                                                      const FArrayBox&          a_E,
                                                      const Real&               a_time,
                                                      const Real&               a_dt,
-                                                     const Real&               a_dx,
+                                                     const RealVect&           a_dx,
                                                      const Box&                a_cellBox)
 {
   CH_TIME("CdrPlasmaStepper::advanceReactionNetworkRegularCells(Vector<FArrayBox*>x5, FArrayBox, Realx3, Box)");
@@ -865,7 +865,7 @@ CdrPlasmaStepper::advanceReactionNetworkRegularCells(Vector<FArrayBox*>&       a
 
   CH_assert(a_E.nComp() == SpaceDim);
   CH_assert(a_dt >= 0.0);
-  CH_assert(a_dx >= 0.0);
+  CH_assert(a_dx >= RealVect::Zero);
   CH_assert(a_cellBox.cellCentered());
 
   constexpr int comp = 0;
@@ -980,7 +980,7 @@ CdrPlasmaStepper::advanceReactionNetworkIrreg(Vector<EBCellFAB*>&       a_cdrSou
                                               const EBCellFAB&          a_E,
                                               const Real&               a_time,
                                               const Real&               a_dt,
-                                              const Real&               a_dx,
+                                              const RealVect&           a_dx,
                                               const Box&                a_cellBox,
                                               const int                 a_lvl,
                                               const DataIndex&          a_dit)
@@ -992,7 +992,7 @@ CdrPlasmaStepper::advanceReactionNetworkIrreg(Vector<EBCellFAB*>&       a_cdrSou
 
   CH_assert(a_E.nComp() == SpaceDim);
   CH_assert(a_dt >= 0.0);
-  CH_assert(a_dx >= 0.0);
+  CH_assert(a_dx >= RealVect::Zero);
   CH_assert(a_cellBox.cellCentered());
 
   switch (m_whichSourceTermComputation) {
@@ -1046,7 +1046,7 @@ CdrPlasmaStepper::advanceReactionNetworkIrregInterp(Vector<EBCellFAB*>&       a_
                                                     const EBCellFAB&          a_E,
                                                     const Real&               a_time,
                                                     const Real&               a_dt,
-                                                    const Real&               a_dx,
+                                                    const RealVect&           a_dx,
                                                     const Box&                a_cellBox,
                                                     const int                 a_lvl,
                                                     const DataIndex&          a_dit)
@@ -1058,7 +1058,7 @@ CdrPlasmaStepper::advanceReactionNetworkIrregInterp(Vector<EBCellFAB*>&       a_
 
   CH_assert(a_E.nComp() == SpaceDim);
   CH_assert(a_dt >= 0.0);
-  CH_assert(a_dx >= 0.0);
+  CH_assert(a_dx >= RealVect::Zero);
   CH_assert(a_cellBox.cellCentered());
 
   constexpr int  comp = 0;
@@ -1150,7 +1150,7 @@ CdrPlasmaStepper::advanceReactionNetworkIrregUpwind(Vector<EBCellFAB*>&       a_
                                                     const EBCellFAB&          a_E,
                                                     const Real&               a_time,
                                                     const Real&               a_dt,
-                                                    const Real&               a_dx,
+                                                    const RealVect&           a_dx,
                                                     const Box& /*a_cellBox*/,
                                                     const int        a_lvl,
                                                     const DataIndex& a_dit)
@@ -1512,7 +1512,7 @@ CdrPlasmaStepper::computeCdrDiffusionCellRegular(Vector<FArrayBox*>&       a_cdr
                                                  const Vector<FArrayBox*>& a_cdrDensities,
                                                  const FArrayBox&          a_electricFieldCell,
                                                  const Box                 a_cellBox,
-                                                 const Real                a_dx,
+                                                 const RealVect&           a_dx,
                                                  const Real                a_time)
 {
   CH_TIME("CdrPlasmaStepper::computeCdrDiffusionCellRegular(Vector<FArrayBox*>x2, FArrayBox, Box, Real, Real)");
@@ -1587,7 +1587,7 @@ void
 CdrPlasmaStepper::computeCdrDiffusionCellIrregular(Vector<EBCellFAB*>&       a_cdrDcoCell,
                                                    const Vector<EBCellFAB*>& a_cdrDensities,
                                                    const EBCellFAB&          a_electricFieldCell,
-                                                   const Real                a_dx,
+                                                   const RealVect&           a_dx,
                                                    const Real&               a_time,
                                                    const int                 a_lvl,
                                                    const DataIndex&          a_dit)
@@ -1834,7 +1834,7 @@ CdrPlasmaStepper::computeCdrDiffusionEb(Vector<LevelData<BaseIVFAB<Real>>*>&    
   const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[a_lvl];
   const DataIterator&      dit   = dbl.dataIterator();
   const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_cdr->getPhase())[a_lvl];
-  const Real               dx    = m_amr->getDx()[a_lvl];
+  const RealVect           dx    = m_amr->getDx()[a_lvl];
 
   // Grid patch loop.
   const int nbox = dit.size();
@@ -1978,7 +1978,7 @@ CdrPlasmaStepper::computeCdrDriftVelocities(Vector<LevelData<EBCellFAB>*>&      
   // Grid level and resolution
   const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[a_lvl];
   const DataIterator&      dit = dbl.dataIterator();
-  const Real               dx  = m_amr->getDx()[a_lvl];
+  const RealVect           dx  = m_amr->getDx()[a_lvl];
 
   // The irregular kernels need the electric field and the densities on the cell centroids. Interpolate them once for
   // the whole level, into temporaries from the scratch pool.
@@ -2077,7 +2077,7 @@ CdrPlasmaStepper::computeCdrDriftVelocitiesRegular(Vector<FArrayBox*>&       a_c
                                                    const FArrayBox&          a_electricField,
                                                    const Box&                a_cellBox,
                                                    const Real&               a_time,
-                                                   const Real&               a_dx)
+                                                   const RealVect&           a_dx)
 {
   CH_TIME("CdrPlasmaStepper::computeCdrDriftVelocitiesRegular(Vector<FArrayBox*>x2, FArrayBox, Box, Real, Real)");
   if (m_verbosity > 5) {
@@ -2148,7 +2148,7 @@ CdrPlasmaStepper::computeCdrDriftVelocitiesIrregular(Vector<EBCellFAB*>&       a
                                                      const Vector<EBCellFAB*>& a_cdrDensities,
                                                      const EBCellFAB&          a_electricField,
                                                      const Real&               a_time,
-                                                     const Real&               a_dx,
+                                                     const RealVect&           a_dx,
                                                      const int                 a_lvl,
                                                      const DataIndex&          a_dit)
 {
@@ -2331,7 +2331,7 @@ CdrPlasmaStepper::computeCdrFluxes(Vector<LevelData<BaseIVFAB<Real>>*>&       a_
   const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[a_lvl];
   const DataIterator&      dit   = dbl.dataIterator();
   const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_cdr->getPhase())[a_lvl];
-  const Real               dx    = m_amr->getDx()[a_lvl];
+  const RealVect           dx    = m_amr->getDx()[a_lvl];
   const MFLevelGrid&       mflg  = *(m_amr->getMFLevelGrid(m_realm)[a_lvl]);
 
   // Patch loop
@@ -2556,7 +2556,7 @@ CdrPlasmaStepper::computeCdrDomainFluxes(Vector<LevelData<DomainFluxIFFAB>*>    
   const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[a_lvl];
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_cdr->getPhase())[a_lvl];
-  const Real               dx     = m_amr->getDx()[a_lvl];
+  const RealVect           dx     = m_amr->getDx()[a_lvl];
   const RealVect           probLo = m_amr->getProbLo();
 
   // Cached iterators over the domain faces of each valid box.
@@ -3462,7 +3462,7 @@ CdrPlasmaStepper::initialSigma()
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, phase::gas)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     // Patch loop.
     const int nbox = dit.size();
@@ -4148,8 +4148,8 @@ CdrPlasmaStepper::computeElectrodeCurrent()
   }
 
   // Normalize by surface area.
-  const Real dx = m_amr->getDx()[integrationLevel];
-  current *= pow(dx, SpaceDim - 1);
+  const RealVect dx = m_amr->getDx()[integrationLevel];
+  current *= pow(dx[0], SpaceDim - 1);
 
   // Sum over ranks
   current = ParallelOps::sum(current);
@@ -4242,8 +4242,8 @@ CdrPlasmaStepper::computeDielectricCurrent()
   }
 
   // Normalize by surface area.
-  const Real dx = m_amr->getDx()[integrationLevel];
-  current *= pow(dx, SpaceDim - 1);
+  const RealVect dx = m_amr->getDx()[integrationLevel];
+  current *= pow(dx[0], SpaceDim - 1);
 
   // Sum over ranks
   current = ParallelOps::sum(current);
@@ -4291,7 +4291,8 @@ CdrPlasmaStepper::computeDomainCurrent()
   const DataIterator&      dit = dbl.dataIterator();
 
   // Iterate through patches on the integration level.
-  const int nbox = dit.size();
+  const int      nbox = dit.size();
+  const RealVect dx   = m_amr->getDx()[integrationLevel];
 
 #pragma omp parallel for schedule(runtime) reduction(+ : current)
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -4301,15 +4302,17 @@ CdrPlasmaStepper::computeDomainCurrent()
     const DomainFluxIFFAB& flux    = (*currentDensity[integrationLevel])[din];
 
     for (int dir = 0; dir < SpaceDim; dir++) {
+      const Real faceArea = dx.product() / dx[dir];
+
       for (SideIterator sit; sit.ok(); ++sit) {
         const BaseIFFAB<Real>& fluxdir = flux(dir, sit());
 
         // -1 on the low side and +1 on the high side.
         const int s = sign(sit());
 
-        // This is our kernel.
+        // This is our kernel. A face normal to dir has the volume of the cell divided by its width along dir as area.
         auto kernel = [&](const FaceIndex& face) -> void {
-          current += s * fluxdir(face, comp);
+          current += s * fluxdir(face, comp) * faceArea;
         };
 
         // Kernel region. We only do boundary faces and no ghost faces.
@@ -4325,10 +4328,6 @@ CdrPlasmaStepper::computeDomainCurrent()
       }
     }
   }
-
-  // Normalize by surface area.
-  const Real dx = m_amr->getDx()[integrationLevel];
-  current *= pow(dx, SpaceDim - 1);
 
   // Sum over MPI ranks.
   current = ParallelOps::sum(current);
@@ -4381,8 +4380,8 @@ CdrPlasmaStepper::computeOhmicInductionCurrent()
                     *m_amr->getVofIterator(m_realm, m_phase)[integrationLevel]);
 
   // kappaSum only does the sum, we need int(dV) so multiply by dx^SpaceDim.
-  const Real dx = m_amr->getDx()[integrationLevel];
-  current *= pow(dx, SpaceDim);
+  const RealVect dx = m_amr->getDx()[integrationLevel];
+  current *= dx.product();
 
   return current;
 }
@@ -4788,7 +4787,7 @@ CdrPlasmaStepper::computePhysicsPlotVars(EBAMRCellData& a_plotVars) const noexce
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, phase::gas)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
+      const RealVect           dx    = m_amr->getDx()[lvl];
 
       // Patch loop.
       const int nbox = dit.size();

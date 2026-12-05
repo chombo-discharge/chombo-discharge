@@ -162,7 +162,7 @@ void
 DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
                               const LevelData<EBCellFAB>& a_outputData,
                               const ProblemDomain&        a_domain,
-                              const Real                  a_dx,
+                              const RealVect&             a_dx,
                               const Real                  a_dt,
                               const Real                  a_time,
                               const int                   a_level,
@@ -321,7 +321,7 @@ DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
 
         // Set distance unless the length of the normal is zero.
         if (normal.vectorLength() > 0.0) {
-          levelFAB(iv, indexDist) = -PolyGeom::computeAlpha(volFrac, normal) * a_dx;
+          levelFAB(iv, indexDist) = -PolyGeom::computeAlpha(volFrac, normal) * a_dx[0];
         }
       }
     };
@@ -359,7 +359,7 @@ DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
   const int success = writeLevel(a_handleH5,
                                  a_level,
                                  levelData,
-                                 a_dx,
+                                 a_dx[0],
                                  a_dt,
                                  a_time,
                                  a_domain.domainBox(),
@@ -380,7 +380,7 @@ DischargeIO::writeEBHDF5(const std::string&                   a_filename,
                          const Vector<DisjointBoxLayout>&     a_grids,
                          const Vector<LevelData<EBCellFAB>*>& a_data,
                          const Vector<ProblemDomain>&         a_domains,
-                         const Vector<Real>&                  a_dx,
+                         const Vector<RealVect>&              a_dx,
                          const Vector<int>&                   a_refinementRatios,
                          const Real                           a_dt,
                          const Real                           a_time,

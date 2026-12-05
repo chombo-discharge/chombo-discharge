@@ -894,8 +894,8 @@ McPhoto::computeNumPhysicalPhotons(EBAMRCellData&       a_numPhysPhotonsTotal,
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
-    const Real               vol   = pow(dx, SpaceDim);
+    const RealVect           dx    = m_amr->getDx()[lvl];
+    const Real               vol   = dx.product();
 
     const int nbox = dit.size();
 
@@ -1018,7 +1018,7 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           probLo = m_amr->getProbLo();
-    const Real               dx     = m_amr->getDx()[lvl];
+    const RealVect           dx     = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -1047,7 +1047,7 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
                                                                                                    a_maxPhotonsPerCell);
 
             const RealVect lo = probLo + RealVect(iv) * dx;
-            const RealVect hi = lo + RealVect::Unit * dx;
+            const RealVect hi = lo + dx;
 
             for (unsigned long photonWeight : photonWeights) {
 
@@ -1145,7 +1145,7 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           probLo = m_amr->getProbLo();
-    const Real               dx     = m_amr->getDx()[lvl];
+    const RealVect           dx     = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -1174,7 +1174,7 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
                                                                                                    a_maxPhotonsPerCell);
 
             const RealVect lo = probLo + RealVect(iv) * dx;
-            const RealVect hi = lo + RealVect::Unit * dx;
+            const RealVect hi = lo + dx;
 
             for (unsigned long photonWeight : photonWeights) {
 
@@ -1255,7 +1255,7 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit    = dbl.dataIterator();
       const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real               dx     = m_amr->getDx()[lvl];
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
 
       const int nbox = dit.size();
@@ -1267,7 +1267,7 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
         const Box      cellBox = dbl[din];
         const EBISBox& ebisbox = ebisl[din];
 
-        EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+        EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx, probLo);
 
         EBCellFAB&                    output  = (*a_phi[lvl])[din];
         const ParticleSoA<NoPayload>& photons = a_photons[lvl][din];
@@ -1426,7 +1426,7 @@ McPhoto::depositPhotonsNGP(LevelData<EBCellFAB>&            a_output,
   const DisjointBoxLayout& dbl    = m_amr->getGrids(a_photons.getRealm())[a_level];
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_amr->getEBISLayout(a_photons.getRealm(), m_phase)[a_level];
-  const Real               dx     = m_amr->getDx()[a_level];
+  const RealVect           dx     = m_amr->getDx()[a_level];
   const RealVect           probLo = m_amr->getProbLo();
 
   CH_assert(a_output.disjointBoxLayout() == dbl);
@@ -1440,7 +1440,7 @@ McPhoto::depositPhotonsNGP(LevelData<EBCellFAB>&            a_output,
     const Box      cellBox = dbl[din];
     const EBISBox& ebisbox = ebisl[din];
 
-    EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+    EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx, probLo);
 
     EBCellFAB&                 output = a_output[din];
     const ParticleSoA<Photon>& leaf   = a_photons[a_level][din];
@@ -1495,7 +1495,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = m_amr->getDx()[lvl];
+    const RealVect           dx  = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -1574,7 +1574,11 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
           if (checkEB) {
             switch (m_intersectionEB) {
             case IntersectionEB::Raycast: {
-              contactEB = ParticleOps::ebIntersectionRaycast(impFunc, oldPos, newPos, 1.E-3 * dx, sEB);
+              contactEB = ParticleOps::ebIntersectionRaycast(impFunc,
+                                                             oldPos,
+                                                             newPos,
+                                                             1.E-3 * dx[dx.minDir(false)],
+                                                             sEB);
 
               break;
             }
@@ -1663,7 +1667,7 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = m_amr->getDx()[lvl];
+    const RealVect           dx  = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -1749,7 +1753,7 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
         if (checkEB) {
           switch (m_intersectionEB) {
           case IntersectionEB::Raycast: {
-            absorbedEB = ParticleOps::ebIntersectionRaycast(impFunc, oldPos, newPos, 1.E-3 * dx, sEB);
+            absorbedEB = ParticleOps::ebIntersectionRaycast(impFunc, oldPos, newPos, 1.E-3 * dx[dx.minDir(false)], sEB);
 
             break;
           }

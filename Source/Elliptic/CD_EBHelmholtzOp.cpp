@@ -52,7 +52,7 @@ EBHelmholtzOp::EBHelmholtzOp(const Location::Cell                             a_
                              const RefCountedPtr<EBHelmholtzDomainBC>&        a_domainBc,
                              const RefCountedPtr<EBHelmholtzEBBC>&            a_ebBc,
                              const RealVect&                                  a_probLo,
-                             const Real&                                      a_dx,
+                             const RealVect&                                  a_dx,
                              const int&                                       a_refToFine,
                              const int&                                       a_refToCoar,
                              const bool&                                      a_hasFine,
@@ -641,8 +641,8 @@ EBHelmholtzOp::defineStencils()
 
           // Sign explanation. For vofLo, faceIt() is the face on the "high" side and
           // vice versa for vofHi
-          loKappaDivFSten *= ebisbox.areaFrac(face) / m_dx;
-          hiKappaDivFSten *= -ebisbox.areaFrac(face) / m_dx;
+          loKappaDivFSten *= ebisbox.areaFrac(face) / m_dx[face.direction()];
+          hiKappaDivFSten *= -ebisbox.areaFrac(face) / m_dx[face.direction()];
 
           // 4. Note that we prune storage here.
           if (stencIVS.contains(vofLo.gridIndex())) {
@@ -1171,7 +1171,7 @@ EBHelmholtzOp::refluxFreeAMROperator(LevelData<EBCellFAB>&             a_Lphi,
 
   // The above calls replaced the fluxes on this level by (conservative) averages of the fluxes on
   // the finer level. We can proceed as usual now, ignoring the fine level.
-  const Real inverseDx = 1.0 / m_dx;
+  const RealVect inverseDx = 1.0 / m_dx;
 #pragma omp parallel for schedule(runtime)
   for (int mybox = 0; mybox < nbox; mybox++) {
     const DataIndex& din = dit[mybox];
@@ -1203,7 +1203,7 @@ EBHelmholtzOp::refluxFreeAMROperator(LevelData<EBCellFAB>&             a_Lphi,
       const IntVect    shift   = BASISV(dir); // Hoisted so the offset is loop-invariant.
 
       auto regularKernel = [&](const IntVect& iv) -> void {
-        LphiReg(iv, m_comp) += inverseDx * (fluxReg(iv + shift, m_comp) - fluxReg(iv, m_comp));
+        LphiReg(iv, m_comp) += inverseDx[dir] * (fluxReg(iv + shift, m_comp) - fluxReg(iv, m_comp));
       };
 
       BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
@@ -1246,7 +1246,7 @@ EBHelmholtzOp::refluxFreeAMROperator(LevelData<EBCellFAB>&             a_Lphi,
               curFlux *= m_beta;
             }
 
-            Lphi(vof, m_comp) += isign * inverseDx * faceArea * curFlux;
+            Lphi(vof, m_comp) += isign * inverseDx[dir] * faceArea * curFlux;
           }
         }
       }
@@ -1513,19 +1513,19 @@ EBHelmholtzOp::applyOpRegular(EBCellFAB&       a_Lphi,
 #endif
 
   // This is the C++ kernel. It adds the diagonal and the Laplacian part.
-  const Real factor = m_beta / (m_dx * m_dx);
+  const RealVect factor = m_beta / (m_dx * m_dx);
 
   auto kernel = [&](const IntVect& iv) -> void {
     Lphi(iv, m_comp) = m_alpha * aco(iv, m_comp) * phi(iv, m_comp) +
-                       factor * (bcoX(iv + BASISV(0), m_comp) * (phi(iv + BASISV(0), m_comp) - phi(iv, m_comp)) -
-                                 bcoX(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(0), m_comp)) +
-                                 bcoY(iv + BASISV(1), m_comp) * (phi(iv + BASISV(1), m_comp) - phi(iv, m_comp)) -
-                                 bcoY(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(1), m_comp))
+                       factor[0] * (bcoX(iv + BASISV(0), m_comp) * (phi(iv + BASISV(0), m_comp) - phi(iv, m_comp)) -
+                                    bcoX(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(0), m_comp))) +
+                       factor[1] * (bcoY(iv + BASISV(1), m_comp) * (phi(iv + BASISV(1), m_comp) - phi(iv, m_comp)) -
+                                    bcoY(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(1), m_comp)))
 #if CH_SPACEDIM == 3
-                                 + bcoZ(iv + BASISV(2), m_comp) * (phi(iv + BASISV(2), m_comp) - phi(iv, m_comp)) -
-                                 bcoZ(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(2), m_comp))
+                       + factor[2] * (bcoZ(iv + BASISV(2), m_comp) * (phi(iv + BASISV(2), m_comp) - phi(iv, m_comp)) -
+                                      bcoZ(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(2), m_comp)))
 #endif
-                                );
+      ;
   };
 
   // Launch the kernel.
@@ -1595,7 +1595,7 @@ EBHelmholtzOp::applyDomainFlux(EBCellFAB&       a_phi,
         else {
           scaledFlux = 0.0;
         }
-        phiFAB(iv, m_comp) = phiFAB(iv + BASISV(dir), m_comp) - scaledFlux * m_dx;
+        phiFAB(iv, m_comp) = phiFAB(iv + BASISV(dir), m_comp) - scaledFlux * m_dx[dir];
       };
 
       BoxLoops::loop<D_DECL(1, 1, 1)>(ghostBox, kernel);
@@ -1627,7 +1627,7 @@ EBHelmholtzOp::applyDomainFlux(EBCellFAB&       a_phi,
         else {
           scaledFlux = 0.0;
         }
-        phiFAB(iv, m_comp) = phiFAB(iv - BASISV(dir), m_comp) + scaledFlux * m_dx;
+        phiFAB(iv, m_comp) = phiFAB(iv - BASISV(dir), m_comp) + scaledFlux * m_dx[dir];
       };
 
       BoxLoops::loop<D_DECL(1, 1, 1)>(ghostBox, kernel);
@@ -1768,12 +1768,12 @@ EBHelmholtzOp::applyOpIrregular(EBCellFAB&       a_Lphi,
     // Kernels for high and low sides.
     auto kernelLo = [&](const VolIndex& vof) -> void {
       const Real flux = m_domainBc->getFaceFlux(vof, a_phi, Bcoef, dir, Side::Lo, a_dit, a_homogeneousPhysBC);
-      a_Lphi(vof, m_comp) -= flux * m_beta / m_dx;
+      a_Lphi(vof, m_comp) -= flux * m_beta / m_dx[dir];
     };
 
     auto kernelHi = [&](const VolIndex& vof) -> void {
       const Real flux = m_domainBc->getFaceFlux(vof, a_phi, Bcoef, dir, Side::Hi, a_dit, a_homogeneousPhysBC);
-      a_Lphi(vof, m_comp) += flux * m_beta / m_dx;
+      a_Lphi(vof, m_comp) += flux * m_beta / m_dx[dir];
     };
 
     // Execute kernels on lo and hi side
@@ -2420,7 +2420,7 @@ EBHelmholtzOp::computeDiagWeight()
             Real              weightedAreaFrac = 0.0;
             Vector<FaceIndex> faces            = ebisbox.getFaces(vof, dir, sit());
             for (auto& f : faces.stdVector()) {
-              weightedAreaFrac += ebisbox.areaFrac(f) * (*m_Bcoef)[din][dir](f, m_comp) / (m_dx * m_dx);
+              weightedAreaFrac += ebisbox.areaFrac(f) * (*m_Bcoef)[din][dir](f, m_comp) / (m_dx[dir] * m_dx[dir]);
             }
             betaWeight += -bcWeight * weightedAreaFrac;
           }
@@ -2467,7 +2467,7 @@ EBHelmholtzOp::computeRelaxationCoefficient()
       // Regular kernel for adding -beta*(bcoef(loFace) + bcoef(hiFace))/dx^2 to the relaxation term.
       BaseFab<Real>& regBcoDir = (*m_Bcoef)[din][dir].getSingleValuedFAB();
 
-      const Real    factor = m_beta / (m_dx * m_dx);
+      const Real    factor = m_beta / (m_dx[dir] * m_dx[dir]);
       const IntVect shift  = BASISV(dir); // Hoisted so the offset is loop-invariant (a runtime
                                           // BASISV(dir) inside the kernel blocks vectorization).
       auto regularKernel = [&](const IntVect& iv) -> void {
@@ -2614,8 +2614,8 @@ EBHelmholtzOp::getFaceCenterFluxStencil(const FaceIndex& a_face, const DataIndex
 
   // BC handles the boundary fluxes.
   if (!a_face.isBoundary()) {
-    fluxStencil.add(a_face.getVoF(Side::Hi), 1.0 / m_dx);
-    fluxStencil.add(a_face.getVoF(Side::Lo), -1.0 / m_dx);
+    fluxStencil.add(a_face.getVoF(Side::Hi), 1.0 / m_dx[a_face.direction()]);
+    fluxStencil.add(a_face.getVoF(Side::Lo), -1.0 / m_dx[a_face.direction()]);
     fluxStencil *= (*m_Bcoef)[a_dit][a_face.direction()](a_face, m_comp);
   }
 
@@ -2711,7 +2711,7 @@ EBHelmholtzOp::computeFaceCenteredFlux(EBFaceFAB&       a_fluxCenter,
 
   // This kernel does centered differencing, setting the face flux to flux = beta*B*(phi(high) - phi(lo))/dx. Recall
   // that regFlux is face centered but phi lives on in the cell.
-  const Real    inverseDx = 1. / m_dx;
+  const Real    inverseDx = 1. / m_dx[a_dir];
   const IntVect shift     = BASISV(a_dir); // Hoisted so the offset is loop-invariant (a runtime
                                            // BASISV(a_dir) inside the kernel blocks vectorization).
 
@@ -2893,7 +2893,7 @@ EBHelmholtzOp::computeFaceFlux(EBFaceFAB&       a_flux,
   const BaseFab<Real>& regPhi  = a_phi.getSingleValuedFAB();
   const BaseFab<Real>& regBco  = (*m_Bcoef)[a_dit][a_dir].getSingleValuedFAB();
 
-  const Real inverseDx = 1. / m_dx;
+  const Real inverseDx = 1. / m_dx[a_dir];
 
   const IntVect ivLo = a_face.gridIndex(Side::Lo);
   const IntVect ivHi = a_face.gridIndex(Side::Hi);
@@ -2953,7 +2953,7 @@ EBHelmholtzOp::reflux(LevelData<EBCellFAB>&             a_Lphi,
   finerOp.computeFineCoarseFlux(a_phiFine, *m_fluxReg);
   CH_STOP(t2);
 
-  const Real scale = 1.0 / m_dx;
+  const RealVect scale = 1.0 / m_dx;
 
   m_fluxReg->reflux(a_Lphi, m_flux, finerOp.getFlux(), Interval(0, 0), scale, scale);
 }

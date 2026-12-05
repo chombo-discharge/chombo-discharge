@@ -135,7 +135,7 @@ nnMergeWeightedCentroid(RealVect&       a_mergedPos,
  * @param[in] a_point  Physical position.
  * @param[in] a_cell   Cell index.
  * @param[in] a_probLo Physical position of the domain's low corner.
- * @param[in] a_dx     Cell spacing.
+ * @param[in] a_dx     Cell spacing in each direction.
  * @return Squared distance from a_point to [a_probLo + a_cell*a_dx, a_probLo + (a_cell + 1)*a_dx].
  */
 inline Real
@@ -272,7 +272,7 @@ cellKeyOf(const RealVect& a_position, const RealVect& a_probLo, const RealVect& 
  * @param[in] a_localValid This patch's own full valid-particle set.
  * @param[in] a_ghosts Every ghost shipped to this patch this round.
  * @param[in] a_probLo Physical position of the domain's low corner.
- * @param[in] a_dx Cell spacing of THIS PATCH's own level.
+ * @param[in] a_dx Cell spacing of THIS PATCH's own level in each direction.
  * @param[in] a_cellBudget The count each cell is drained down to -- see NNCellBudget.
  * @return True iff some cell holds strictly more particles than its own budget allows.
  */
@@ -1618,7 +1618,7 @@ mergeNearestNeighborsRoundImpl(ParticleContainer<P, Traits>& a_particles,
   std::vector<RealVect> dxByLevel(finestLevel + 1);
 
   for (int lvl = 0; lvl <= finestLevel; lvl++) {
-    dxByLevel[lvl] = a_amr.getDx()[lvl] * RealVect::Unit;
+    dxByLevel[lvl] = a_amr.getDx()[lvl];
   }
 
   CH_assert(a_ghostWidth >= 1);
@@ -1904,7 +1904,7 @@ mergeNearestNeighborsOneCell(ParticleContainer<P, Traits>& a_particles,
   std::vector<RealVect> dxByLevel(finestLevel + 1);
 
   for (int lvl = 0; lvl <= finestLevel; lvl++) {
-    dxByLevel[lvl] = a_amr.getDx()[lvl] * RealVect::Unit;
+    dxByLevel[lvl] = a_amr.getDx()[lvl];
   }
 
   // Structurally fixed at 1 -- findNearestNeighborCandidatesOneCell() only ever visits the query's
