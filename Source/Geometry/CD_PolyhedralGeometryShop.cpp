@@ -668,19 +668,20 @@ PolyhedralGeometryShop::cellSignature(FArrayBox&     a_signature,
 
 PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
                                                const int            a_verbosity,
-                                               const Real           a_dx,
+                                               const RealVect&      a_dx,
                                                const RealVect&      a_probLo,
                                                const ProblemDomain& a_finestDomain,
                                                const ProblemDomain& a_scanLevel,
                                                const int            a_ebGhost,
                                                const Real           a_thrshdVoF,
                                                const bool           a_strict)
-  : ScanShop(a_localGeom, a_verbosity, a_dx, a_probLo, a_finestDomain, a_scanLevel, a_ebGhost, a_thrshdVoF)
+  : ScanShop(a_localGeom, a_verbosity, a_dx[0], a_probLo, a_finestDomain, a_scanLevel, a_ebGhost, a_thrshdVoF)
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
   CH_assert(a_thrshdVoF >= 0.0 && a_thrshdVoF <= 1.0);
 
   m_strict          = a_strict;
+  m_finestDx        = a_dx;
   m_volumeThreshold = a_thrshdVoF;
   m_compGeom        = nullptr;
   m_phase           = phase::gas;
@@ -1428,7 +1429,7 @@ PolyhedralGeometryShop::extendLevel(LevelData<EBGraph>&      a_graph,
         graph.setToAllCovered();
       }
 
-      data.define(graph, Vector<IrregNode>(), box);
+      data.define(graph, Vector<IrregNode>(), box, this->levelDx(graph.getDomain()));
 
       continue;
     }
@@ -1503,7 +1504,7 @@ PolyhedralGeometryShop::extendLevel(LevelData<EBGraph>&      a_graph,
           graph.setToAllCovered();
         }
 
-        data.define(graph, Vector<IrregNode>(), box);
+        data.define(graph, Vector<IrregNode>(), box, this->levelDx(graph.getDomain()));
 
         numSkipped++;
 
@@ -1518,7 +1519,7 @@ PolyhedralGeometryShop::extendLevel(LevelData<EBGraph>&      a_graph,
 
     all.setVal(true);
 
-    copy.fillNodes(flags, nodes, numCollapsed, numFiner, 0, din, all, true);
+    copy.fillNodes(flags, nodes, numCollapsed, numFiner, 0, din, all, true, this->levelDx(copy.getDomain(0)));
 
     Vector<IrregNode> held;
 
@@ -1538,7 +1539,7 @@ PolyhedralGeometryShop::extendLevel(LevelData<EBGraph>&      a_graph,
 
     graph.buildGraph(flags, held, region, a_domain);
 
-    data.define(graph, held, box);
+    data.define(graph, held, box, this->levelDx(graph.getDomain()));
   }
 
   if (ParallelOps::sum(numFiner) > 0) {
@@ -1990,7 +1991,7 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
     }
 
     a_coarGraph[din].buildGraph(flags, nodes, around, a_domains[k]);
-    a_coarData[din].define(a_coarGraph[din], nodes, box);
+    a_coarData[din].define(a_coarGraph[din], nodes, box, this->levelDx(a_coarGraph[din].getDomain()));
   }
 
   // Each coarse cell against its children: its volume, its first moment and its apertures are the children's,
@@ -2315,7 +2316,7 @@ PolyhedralGeometryShop::assembleLevel(long long&                            a_nu
         graph.setToAllCovered();
       }
 
-      (*m_ebData[lvl])[din].define(graph, Vector<IrregNode>(), box);
+      (*m_ebData[lvl])[din].define(graph, Vector<IrregNode>(), box, this->levelDx(graph.getDomain()));
 
       continue;
     }
@@ -2329,7 +2330,7 @@ PolyhedralGeometryShop::assembleLevel(long long&                            a_nu
 
     // Only this box's moments are kept, so the ghost cells need no moments of their own: a ghost cell cut from a
     // coarser ancestor is left for the box's own cells to settle below, rather than cut.
-    a_copy.fillNodes(flags, nodes, numCollapsed, numFiner, lvl, din, all, false);
+    a_copy.fillNodes(flags, nodes, numCollapsed, numFiner, lvl, din, all, false, this->levelDx(a_copy.getDomain(lvl)));
 
     Vector<IrregNode> held;
 
@@ -2454,7 +2455,7 @@ PolyhedralGeometryShop::assembleLevel(long long&                            a_nu
       graph.buildGraph(flags, held, region, domain);
     }
 
-    data.define(graph, held, box);
+    data.define(graph, held, box, this->levelDx(graph.getDomain()));
   }
 
   a_numPromoted += numPromoted;
@@ -3014,7 +3015,7 @@ PolyhedralGeometryShop::collectFacets(Vector<Real>& a_facets, const int a_level)
 
   const PolyhedralEBGraph& graph = *m_graphs[a_level];
 
-  const Real dx = graph.getDx();
+  const RealVect dx = graph.getDx();
 
   const DisjointBoxLayout&                 grids    = graph.getGrids();
   const LayoutData<IntVectSet>&            cutCells = graph.getCutCells();
@@ -3467,8 +3468,8 @@ PolyhedralGeometryShop::defineBodyFromFunction(PolyhedralEB::CutCellBody&       
 
   const BaseIF& f = *m_baseIF;
 
-  const Real dx     = a_graph.getDx();
-  const Box& domain = a_graph.getDomain().domainBox();
+  const RealVect dx     = a_graph.getDx();
+  const Box&     domain = a_graph.getDomain().domainBox();
 
   CutCellSurface surface = a_surface;
 
@@ -6241,7 +6242,7 @@ PolyhedralGeometryShop::testCopyBodies() const
 
           all.setVal(true);
 
-          dest.fillNodes(flags, nodes, numCollapsed, numFiner, i, din, all, true);
+          dest.fillNodes(flags, nodes, numCollapsed, numFiner, i, din, all, true, this->levelDx(dest.getDomain(i)));
 
           for (BoxIterator bit(flags.box()); bit.ok(); ++bit) {
             const int state = dest.getState(i, din, bit());
@@ -6274,7 +6275,7 @@ PolyhedralGeometryShop::testCopyBodies() const
             const bool built = bodies.size() == 1;
 
             if (built) {
-              bodies.front().fillNode(expected, flags, node.m_cell, a_domains[i]);
+              bodies.front().fillNode(expected, flags, node.m_cell, a_domains[i], this->levelDx(a_domains[i]));
             }
 
             // whether the node's cell is owned at its level, rather than cut from an ancestor
@@ -6533,7 +6534,7 @@ PolyhedralGeometryShop::testMoments() const
 
       all.setVal(true);
 
-      copy.fillNodes(flags, nodes, numCollapsed, numFiner, lvl, din, all, true);
+      copy.fillNodes(flags, nodes, numCollapsed, numFiner, lvl, din, all, true, this->levelDx(copy.getDomain(lvl)));
 
       const EBGraph& graph = (*m_ebGraphs[lvl])[din];
       const EBData&  data  = (*m_ebData[lvl])[din];
@@ -7026,7 +7027,8 @@ PolyhedralGeometryShop::testFill() const
 
   EBIndexSpace ebis;
 
-  ebis.define(domains, m_probLo, m_compGeom->getDx(numLevels - 1), filler);
+  // EBIndexSpace uses the spacing only to label its levels, which one component of it does.
+  ebis.define(domains, m_probLo, m_compGeom->getDx(numLevels - 1)[0], filler);
 
   for (int lvl = 0; lvl < numLevels; lvl++) {
     const ProblemDomain&    domain = m_compGeom->getDomain(lvl);
@@ -7489,7 +7491,7 @@ PolyhedralGeometryShop::writeGraph(const std::string& a_fileName) const
     if (m_graphs[lvl]->isDefined()) {
       const PolyhedralEBGraph& graph = *m_graphs[lvl];
 
-      const Real dx = graph.getDx();
+      const RealVect dx = graph.getDx();
 
       const DisjointBoxLayout& grids = graph.getGrids();
 
@@ -7533,7 +7535,7 @@ PolyhedralGeometryShop::writeGraph(const std::string& a_fileName) const
           RealVect centre = m_probLo;
 
           for (int d = 0; d < SpaceDim; d++) {
-            centre[d] += dx * (static_cast<Real>(iv[d]) + 0.5);
+            centre[d] += dx[d] * (static_cast<Real>(iv[d]) + 0.5);
           }
 
           CutCellBody body;
@@ -7634,9 +7636,13 @@ PolyhedralGeometryShop::writeGraph(const std::string& a_fileName) const
         append(edgeOverridden, boxEdgeOverridden[mybox]);
       }
 
-      const double levelDx = dx;
+      double levelDx[SpaceDim];
 
-      PolyhedralGeometryShop::writeH5Attribute(group, "dx", H5T_NATIVE_DOUBLE, 1, &levelDx);
+      for (int d = 0; d < SpaceDim; d++) {
+        levelDx[d] = dx[d];
+      }
+
+      PolyhedralGeometryShop::writeH5Attribute(group, "dx", H5T_NATIVE_DOUBLE, SpaceDim, levelDx);
     }
 
     const long long mineNodes = nodeKappa.size();
@@ -8064,10 +8070,16 @@ PolyhedralGeometryShop::writeSurface(const std::string& a_fileName, const Vector
 
     const hid_t group = H5Gcreate2(file, name.c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 
-    const double dx        = m_compGeom->getDx(lvl);
-    const double tolerance = s_weldSpacing * dx;
+    const RealVect levelDx   = m_compGeom->getDx(lvl);
+    const double   tolerance = s_weldSpacing * levelDx[levelDx.minDir(false)];
 
-    writeAttribute(group, "dx", H5T_NATIVE_DOUBLE, 1, &dx);
+    double dx[SpaceDim];
+
+    for (int d = 0; d < SpaceDim; d++) {
+      dx[d] = levelDx[d];
+    }
+
+    writeAttribute(group, "dx", H5T_NATIVE_DOUBLE, SpaceDim, dx);
     writeAttribute(group, "weldTolerance", H5T_NATIVE_DOUBLE, 1, &tolerance);
 
     std::vector<Real> vertices;
@@ -8567,7 +8579,7 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
   // the spacing of the level being checked that sets the scale, since that is the cell the round-off is a
   // fraction of; measuring every level against the finest one asks the coarse levels to agree far closer than
   // the arithmetic that built them can.
-  Real tolerance = s_weldSpacing * a_graphs[finest]->getDx();
+  Real tolerance = s_weldSpacing * a_graphs[finest]->getDx()[a_graphs[finest]->getDx().minDir(false)];
 
   using Edge = std::array<int, 2>;
 
@@ -8578,10 +8590,10 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
       continue;
     }
 
-    const Real dx     = graph.getDx();
-    const Box& domain = graph.getDomain().domainBox();
+    const RealVect dx     = graph.getDx();
+    const Box&     domain = graph.getDomain().domainBox();
 
-    tolerance = s_weldSpacing * dx;
+    tolerance = s_weldSpacing * dx[dx.minDir(false)];
 
     const DisjointBoxLayout&                 grids      = graph.getGrids();
     const LayoutData<IntVectSet>&            cutCells   = graph.getCutCells();
@@ -8716,7 +8728,7 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
 
       // whether a vertex lies in a face plane of a cell of this level, for reading which plane an edge lies in
       auto inPlane = [&](const int a_vertex, const int a_cellCoordinate, const int a_dir, const int a_side) -> bool {
-        const Real plane = m_probLo[a_dir] + dx * static_cast<Real>(a_cellCoordinate + a_side);
+        const Real plane = m_probLo[a_dir] + dx[a_dir] * static_cast<Real>(a_cellCoordinate + a_side);
 
         return std::abs(vertexPoint[SpaceDim * a_vertex + a_dir] - plane) <= tolerance;
       };
@@ -9134,6 +9146,28 @@ PolyhedralGeometryShop::testGraphCopy() const
 PolyhedralGeometryShop::~PolyhedralGeometryShop()
 {}
 
+RealVect
+PolyhedralGeometryShop::levelDx(const ProblemDomain& a_domain) const noexcept
+{
+  const int finestSize = m_domains[0].domainBox().size(0);
+  const int size       = a_domain.domainBox().size(0);
+
+  RealVect dx = m_finestDx;
+
+  if (size >= finestSize) {
+    CH_assert(size % finestSize == 0);
+
+    dx /= static_cast<Real>(size / finestSize);
+  }
+  else {
+    CH_assert(finestSize % size == 0);
+
+    dx *= static_cast<Real>(finestSize / size);
+  }
+
+  return dx;
+}
+
 GeometryService::InOut
 PolyhedralGeometryShop::InsideOutside(const Box&           a_region,
                                       const ProblemDomain& a_domain,
@@ -9144,6 +9178,12 @@ PolyhedralGeometryShop::InsideOutside(const Box&           a_region,
   CH_TIME("PolyhedralGeometryShop::InsideOutside");
 
   if (m_compGeom == nullptr) {
+    // ScanShop reads the implicit function as a distance in units of one spacing for every direction.
+    if (m_finestDx != m_finestDx[0] * RealVect::Unit) {
+      MayDay::Error("PolyhedralGeometryShop::InsideOutside - the scan without grids needs the same grid spacing in "
+                    "every direction");
+    }
+
     return ScanShop::InsideOutside(a_region, a_domain, a_probLo, a_dx, a_dit);
   }
 
@@ -9202,11 +9242,19 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
   CH_assert(a_ghostRegion.contains(a_validRegion));
   CH_assert(a_dx > 0.0);
 
+  // Chombo hands over one spacing, that of the first direction. The others are in the same ratio to it as on the
+  // finest level, because the refinement ratios are the same in every direction.
+  RealVect dx;
+
+  for (int d = 0; d < SpaceDim; d++) {
+    dx[d] = a_dx * (m_finestDx[d] / m_finestDx[0]);
+  }
+
   a_regIrregCovered.resize(a_ghostRegion, 1);
   a_nodes.resize(0);
 
   BaseFab<Real> nodeValues;
-  PolyhedralEB::fillNodeValues(nodeValues, *m_baseIF, a_ghostRegion, a_probLo, a_dx);
+  PolyhedralEB::fillNodeValues(nodeValues, *m_baseIF, a_ghostRegion, a_probLo, dx);
 
   // The same reading the graph takes: a cell one body cannot describe, or that is mostly a gap of fluid, is filled
   // rather than built. Decided for the whole region before any cell is classified. Nothing is
@@ -9220,7 +9268,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
                                          a_ghostRegion,
                                          Vector<Box>(),
                                          a_probLo,
-                                         a_dx,
+                                         dx,
                                          m_fillSplitFluid);
 
   IntVectSet irregularCells;
@@ -9297,7 +9345,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
     const IntVect iv = ivsIt();
 
     PolyhedralEB::CutCellSurface surface;
-    PolyhedralEB::buildSurface(intercept, surface, *m_baseIF, nodeValues, iv, a_probLo, a_dx);
+    PolyhedralEB::buildSurface(intercept, surface, *m_baseIF, nodeValues, iv, a_probLo, dx);
 
     PolyhedralEB::CutCellBody body;
 
@@ -9340,7 +9388,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
     }
 
     IrregNode node;
-    body.fillNode(node, a_regIrregCovered, iv, a_domain);
+    body.fillNode(node, a_regIrregCovered, iv, a_domain, dx);
 
     a_nodes.push_back(node);
 

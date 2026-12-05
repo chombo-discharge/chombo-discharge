@@ -308,7 +308,7 @@ void
 ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
                                        const ProblemDomain& a_finestMeshDomain,
                                        const RealVect&      a_probLo,
-                                       const Real           a_finestDx,
+                                       const RealVect&      a_finestDx,
                                        const int            a_nCellMax,
                                        const int            a_maxGhostEB,
                                        const int            a_maxCoarsen)
@@ -325,6 +325,13 @@ ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
   if (m_generator != Generator::PolyhedralShop && a_finestMeshDomain.domainBox() != a_finestDomain.domainBox()) {
     MayDay::Error("ComputationalGeometry::buildGeometries - only the polyhedral generator supports mesh levels finer "
                   "than the geometry's finest level");
+  }
+
+  // Chombo's GeometryShop and ScanShop compute the EB normals and boundary areas in index space, which are the
+  // physical ones only for a grid spacing that is the same in every direction.
+  if (m_generator != Generator::PolyhedralShop && a_finestDx != a_finestDx[0] * RealVect::Unit) {
+    MayDay::Error("ComputationalGeometry::buildGeometries - only the polyhedral generator supports a grid spacing "
+                  "that differs between directions (Driver.geometry_generation = polyhedral)");
   }
 
   // Build the composite implicit functions and then the GeometryService* objects which can be passed to Chombo.
@@ -352,7 +359,7 @@ ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
     Vector<ProblemDomain> domains;
 
     ProblemDomain finer = a_finestDomain;
-    Real          dx    = a_finestDx;
+    RealVect      dx    = a_finestDx;
 
     while (finer.domainBox().size(0) < a_finestMeshDomain.domainBox().size(0)) {
       finer.refine(2);
@@ -391,7 +398,9 @@ ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
       };
     }
 
-    m_multifluidIndexSpace->define(domains, a_probLo, dx, fillers);
+    // EBIndexSpace uses the spacing only to label its levels, which one component of it does because the refinement
+    // ratios are the same in every direction.
+    m_multifluidIndexSpace->define(domains, a_probLo, dx[0], fillers);
   }
   else {
     // Define the multifluid index space.
@@ -399,7 +408,7 @@ ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
 
     m_multifluidIndexSpace->define(a_finestDomain.domainBox(), // Define MF
                                    a_probLo,
-                                   a_finestDx,
+                                   a_finestDx[0],
                                    geoServices,
                                    useDistributedData,
                                    a_nCellMax,
@@ -471,7 +480,7 @@ ComputationalGeometry::makeGrids(const ProblemDomain& a_startDomain,
                                  const ProblemDomain& a_electrodeDomain,
                                  const ProblemDomain& a_dielectricDomain,
                                  const RealVect&      a_probLo,
-                                 const Real           a_startDx,
+                                 const RealVect&      a_startDx,
                                  const Real           a_refineAngle,
                                  const int            a_maxGhostEB,
                                  const int            a_minBlockSize,
@@ -521,7 +530,7 @@ ComputationalGeometry::generateGrids(const ProblemDomain& a_startDomain,
                                      const ProblemDomain& a_electrodeDomain,
                                      const ProblemDomain& a_dielectricDomain,
                                      const RealVect&      a_probLo,
-                                     const Real           a_startDx,
+                                     const RealVect&      a_startDx,
                                      const Real           a_refineAngle,
                                      const int            a_maxGhostEB,
                                      const int            a_minBlockSize,
@@ -537,7 +546,7 @@ ComputationalGeometry::generateGrids(const ProblemDomain& a_startDomain,
   if (a_startDomain.domainBox().isEmpty()) {
     MayDay::Error("ComputationalGeometry::generateGrids - the start domain is empty");
   }
-  if (a_startDx <= 0.0) {
+  if (a_startDx[a_startDx.minDir(false)] <= 0.0) {
     MayDay::Error("ComputationalGeometry::generateGrids - the grid spacing must be positive");
   }
   if (a_refineAngle < 0.0) {
@@ -690,7 +699,7 @@ ComputationalGeometry::generateGrids(const ProblemDomain& a_startDomain,
 void
 ComputationalGeometry::defineLevels(const ProblemDomain& a_startDomain,
                                     const ProblemDomain& a_stopDomain,
-                                    const Real           a_startDx)
+                                    const RealVect&      a_startDx)
 {
   CH_TIME("ComputationalGeometry::defineLevels");
   if (m_verbose) {
@@ -852,7 +861,7 @@ ComputationalGeometry::writeGrids()
   header.m_box["start_domain"]     = m_domains[m_startLevel].domainBox();
   header.m_box["stop_domain"]      = m_domains[m_stopLevel].domainBox();
   header.m_realvect["prob_lo"]     = m_probLo;
-  header.m_real["start_dx"]        = m_dx[m_startLevel];
+  header.m_realvect["start_dx"]    = m_dx[m_startLevel];
   header.m_real["refine_angle"]    = m_refineAngle;
   header.m_int["max_ghost_eb"]     = m_maxGhostEB;
   header.m_int["min_block_size"]   = m_minBlockSize;
@@ -909,7 +918,7 @@ ComputationalGeometry::readGrids(const ProblemDomain& a_startDomain,
                                  const ProblemDomain& a_electrodeDomain,
                                  const ProblemDomain& a_dielectricDomain,
                                  const RealVect&      a_probLo,
-                                 const Real           a_startDx,
+                                 const RealVect&      a_startDx,
                                  const Real           a_refineAngle,
                                  const int            a_maxGhostEB,
                                  const int            a_minBlockSize,
@@ -959,8 +968,19 @@ ComputationalGeometry::readGrids(const ProblemDomain& a_startDomain,
     requireKey(header.m_int.find(key) != header.m_int.end(), key);
   }
 
-  for (const std::string key : {"start_dx", "refine_angle"}) {
-    requireKey(header.m_real.find(key) != header.m_real.end(), key);
+  requireKey(header.m_real.find("refine_angle") != header.m_real.end(), "refine_angle");
+
+  // The spacing per direction, or the one spacing of a graph file written before the spacing could differ between
+  // directions.
+  RealVect startDx;
+
+  if (header.m_realvect.find("start_dx") != header.m_realvect.end()) {
+    startDx = header.m_realvect["start_dx"];
+  }
+  else {
+    requireKey(header.m_real.find("start_dx") != header.m_real.end(), "start_dx");
+
+    startDx = header.m_real["start_dx"] * RealVect::Unit;
   }
 
   for (const std::string key : {"start_domain", "stop_domain"}) {
@@ -987,13 +1007,15 @@ ComputationalGeometry::readGrids(const ProblemDomain& a_startDomain,
     }
   };
 
-  const Real dxTolerance = 1.E-10 * header.m_real["start_dx"];
-
   mustMatch(header.m_box["start_domain"] == a_startDomain.domainBox(),
             "the domain the geometry is generated on (Driver.geometry_scan_level, AmrMesh.coarsest_domain)");
   mustMatch(header.m_box["stop_domain"] == a_stopDomain.domainBox(), "AmrMesh.max_eb_depth");
   mustMatch(header.m_realvect["prob_lo"] == a_probLo, "AmrMesh.lo_corner");
-  mustMatch(std::abs(header.m_real["start_dx"] - a_startDx) <= dxTolerance, "the grid spacing (AmrMesh.hi_corner)");
+
+  for (int dir = 0; dir < SpaceDim; dir++) {
+    mustMatch(std::abs(startDx[dir] - a_startDx[dir]) <= 1.E-10 * startDx[dir], "the grid spacing (AmrMesh.hi_corner)");
+  }
+
   if (a_maxGhostEB > header.m_int["max_ghost_eb"]) {
     MayDay::Error("ComputationalGeometry::readGrids - the inputs ask for more EB ghost cells than the graph file was "
                   "written with");
@@ -1123,8 +1145,8 @@ ComputationalGeometry::holdsConductorCell(const Box& a_box, const int a_level) c
     return true;
   }
 
-  const Real dx    = m_dx[a_level];
-  const Box  valid = a_box & m_domains[a_level].domainBox();
+  const RealVect dx    = m_dx[a_level];
+  const Box      valid = a_box & m_domains[a_level].domainBox();
 
   // Whether each cell of the box is cut by a phase's surface, decided as the polyhedral shop decides it.
   const auto cutCells = [&](BaseFab<int>& a_isCut, const BaseIF& a_function) -> void {
@@ -1703,7 +1725,7 @@ ComputationalGeometry::irregGrids(const phase::which_phase a_phase, const Proble
   return ebis->getIrregGrids(a_domain);
 }
 
-Real
+RealVect
 ComputationalGeometry::getDx(const int a_level) const noexcept
 {
   CH_assert(a_level >= 0 && a_level < m_domains.size());
@@ -1995,9 +2017,9 @@ ComputationalGeometry::classifyBox(const Box& a_box, const int a_level, const ph
   // is exact for what it builds, whatever the function does away from its zero set.
   const BaseIF& f = *implicitFunction;
 
-  const Real dx = m_dx[a_level];
+  const RealVect dx = m_dx[a_level];
 
-  CH_assert(dx > 0.0);
+  CH_assert(dx[dx.minDir(false)] > 0.0);
   const Box grown = grow(a_box, m_maxGhostEB) & m_domains[a_level].domainBox();
 
   Box nodeBox = grown;
@@ -2015,7 +2037,7 @@ ComputationalGeometry::classifyBox(const Box& a_box, const int a_level, const ph
     RealVect x = m_probLo;
 
     for (int dir = 0; dir < SpaceDim; dir++) {
-      x[dir] += dx * static_cast<Real>(iv[dir]);
+      x[dir] += dx[dir] * static_cast<Real>(iv[dir]);
     }
 
     const Real value = PolyhedralEB::snappedValue(f, x, dx);
@@ -2042,13 +2064,14 @@ ComputationalGeometry::classifyBox(const Box& a_box, const int a_level, const ph
   //
   // The finest level is left alone: nothing finer describes it, so the answer would cost tiles and buy nothing.
   // Away from the surface nothing is evaluated at all: a midpoint can only disagree with two agreeing ends if
-  // the surface comes within half a cell of the edge, so a box whose nearest node value exceeds a cell width is
-  // done -- the same reading of the implicit function as a distance that the scan-based pruning already makes.
-  if (a_level >= m_stopLevel || closest > dx) {
+  // the surface comes within half a cell of the edge, so a box whose nearest node value exceeds the largest cell
+  // width is done -- the same reading of the implicit function as a distance that the scan-based pruning already
+  // makes.
+  if (a_level >= m_stopLevel || closest > dx[dx.maxDir(false)]) {
     return anySolid ? GeometryService::Covered : GeometryService::Regular;
   }
 
-  const Real fineDx = 0.5 * dx;
+  const RealVect fineDx = 0.5 * dx;
 
   for (BoxIterator bit(nodeBox); bit.ok(); ++bit) {
     const IntVect iv = bit();
@@ -2063,10 +2086,10 @@ ComputationalGeometry::classifyBox(const Box& a_box, const int a_level, const ph
       RealVect x = m_probLo;
 
       for (int d = 0; d < SpaceDim; d++) {
-        x[d] += dx * static_cast<Real>(iv[d]);
+        x[d] += dx[d] * static_cast<Real>(iv[d]);
       }
 
-      x[dir] += fineDx;
+      x[dir] += fineDx[dir];
 
       // the midpoint is a node of the level above, and is read at that level's spacing
       if (PolyhedralEB::isFluid(PolyhedralEB::snappedValue(f, x, fineDx)) != anyFluid) {
@@ -2094,11 +2117,11 @@ ComputationalGeometry::doublyCrossedEdge(const Box& a_box, const int a_level, co
 
   const BaseIF& f = *implicitFunction;
 
-  const Real dx = m_dx[a_level];
+  const RealVect dx = m_dx[a_level];
 
-  CH_assert(dx > 0.0);
-  const Real fineDx = 0.5 * dx;
-  const Box  valid  = a_box & m_domains[a_level].domainBox();
+  CH_assert(dx[dx.minDir(false)] > 0.0);
+  const RealVect fineDx = 0.5 * dx;
+  const Box      valid  = a_box & m_domains[a_level].domainBox();
 
   // The node values of this level, as the cells of the box are built from, and the midpoint of every edge
   // between two of them, which is a node of the level above. The midpoint is snapped at the finer spacing,
@@ -2141,10 +2164,10 @@ ComputationalGeometry::doublyCrossedEdge(const Box& a_box, const int a_level, co
       RealVect x = m_probLo;
 
       for (int d = 0; d < SpaceDim; d++) {
-        x[d] += dx * static_cast<Real>(iv[d]);
+        x[d] += dx[d] * static_cast<Real>(iv[d]);
       }
 
-      x[dir] += 0.5 * dx;
+      x[dir] += 0.5 * dx[dir];
 
       const Real midValue = PolyhedralEB::snappedValue(f, x, fineDx);
 
@@ -2186,10 +2209,10 @@ ComputationalGeometry::piercedSeamFace(const IntVect&           a_cell,
 
   const BaseIF& f = *implicitFunction;
 
-  const Real dx = m_dx[a_level];
+  const RealVect dx = m_dx[a_level];
 
-  CH_assert(dx > 0.0);
-  const Real fineDx = 0.5 * dx;
+  CH_assert(dx[dx.minDir(false)] > 0.0);
+  const RealVect fineDx = 0.5 * dx;
 
   // The node values of the cell, as it is built from, and the middle of each face toward the level above, which
   // is a node of that level and is snapped at its spacing.
@@ -2218,7 +2241,7 @@ ComputationalGeometry::piercedSeamFace(const IntVect&           a_cell,
       RealVect x = m_probLo;
 
       for (int d = 0; d < SpaceDim; d++) {
-        x[d] += fineDx * static_cast<Real>(middle[d]);
+        x[d] += fineDx[d] * static_cast<Real>(middle[d]);
       }
 
       const Real midValue = PolyhedralEB::snappedValue(f, x, fineDx);
@@ -2276,8 +2299,8 @@ ComputationalGeometry::fallsApartWhenCut(const Box& a_box, const int a_level, co
 
   const BaseIF& f = *implicitFunction;
 
-  const Real dx       = m_dx[a_level];
-  const int  refRatio = 1 << (m_stopLevel - a_level);
+  const RealVect dx       = m_dx[a_level];
+  const int      refRatio = 1 << (m_stopLevel - a_level);
 
   const Box valid = a_box & m_domains[a_level].domainBox();
 
@@ -2332,9 +2355,9 @@ ComputationalGeometry::exceedsCurvature(const Box& a_box, const int a_level, con
   // bisected once, shared by the cells around it, as the shop does when it builds the graph.
   const BaseIF& f = *implicitFunction;
 
-  const Real dx = m_dx[a_level];
+  const RealVect dx = m_dx[a_level];
 
-  CH_assert(dx > 0.0);
+  CH_assert(dx[dx.minDir(false)] > 0.0);
   const Box valid = a_box & m_domains[a_level].domainBox();
   const Box grown = grow(a_box, 1) & m_domains[a_level].domainBox();
 
@@ -2346,6 +2369,12 @@ ComputationalGeometry::exceedsCurvature(const Box& a_box, const int a_level, con
 
   BaseFab<Real> normal(grown, SpaceDim);
   BaseFab<int>  isCut(grown, 1);
+
+  RealVect normalScale;
+
+  for (int dir = 0; dir < SpaceDim; dir++) {
+    normalScale[dir] = dx[0] / dx[dir];
+  }
 
   isCut.setVal(0);
 
@@ -2368,7 +2397,14 @@ ComputationalGeometry::exceedsCurvature(const Box& a_box, const int a_level, con
       continue;
     }
 
-    const RealVect n = body.normal();
+    // The body's normal is in the unit cell. The physical normal scales its component d by dx[0]/dx[d] and is
+    // renormalized; with the same spacing in every direction the body's normal is the physical one as it is.
+    RealVect n = body.normal();
+
+    if (n.vectorLength() > 0.0 && normalScale != RealVect::Unit) {
+      n *= normalScale;
+      n /= n.vectorLength();
+    }
 
     if (n.vectorLength() > 0.0) {
       isCut(iv, 0) = 1;
@@ -3054,7 +3090,7 @@ void
 ComputationalGeometry::buildGasGeometry(GeometryService*&    a_geoserver,
                                         const ProblemDomain& a_finestDomain,
                                         const RealVect&      a_probLo,
-                                        const Real           a_finestDx)
+                                        const RealVect&      a_finestDx)
 {
   CH_TIME("ComputationalGeometry::buildGasGeometry(GeometryService, ProblemDomain, RealVect, Real)");
   if (m_verbose) {
@@ -3088,7 +3124,7 @@ ComputationalGeometry::buildGasGeometry(GeometryService*&    a_geoserver,
   else if (m_generator == Generator::ScanShop) {
     auto* scanShop = new ScanShop(*m_implicitFunctionGas,
                                   0,
-                                  a_finestDx,
+                                  a_finestDx[0],
                                   a_probLo,
                                   a_finestDomain,
                                   m_scanDomain,
@@ -3100,8 +3136,7 @@ ComputationalGeometry::buildGasGeometry(GeometryService*&    a_geoserver,
     a_geoserver = static_cast<GeometryService*>(scanShop);
   }
   else { // Chombo geometry generation
-    a_geoserver = static_cast<GeometryService*>(
-      new GeometryShop(*m_implicitFunctionGas, 0, a_finestDx * RealVect::Unit, s_thresh));
+    a_geoserver = static_cast<GeometryService*>(new GeometryShop(*m_implicitFunctionGas, 0, a_finestDx, s_thresh));
   }
 }
 
@@ -3109,7 +3144,7 @@ void
 ComputationalGeometry::buildSolidGeometry(GeometryService*&    a_geoserver,
                                           const ProblemDomain& a_finestDomain,
                                           const RealVect&      a_probLo,
-                                          const Real           a_finestDx)
+                                          const RealVect&      a_finestDx)
 {
   CH_TIME("ComputationalGeometry::buildSolidGeometry(GeometryService, ProblemDomain, RealVect, Real)");
   if (m_verbose) {
@@ -3147,7 +3182,7 @@ ComputationalGeometry::buildSolidGeometry(GeometryService*&    a_geoserver,
     else if (m_generator == Generator::ScanShop) {
       auto* scanShop = new ScanShop(*m_implicitFunctionSolid,
                                     0,
-                                    a_finestDx,
+                                    a_finestDx[0],
                                     a_probLo,
                                     a_finestDomain,
                                     m_scanDomain,
@@ -3159,8 +3194,7 @@ ComputationalGeometry::buildSolidGeometry(GeometryService*&    a_geoserver,
       a_geoserver = static_cast<GeometryService*>(scanShop);
     }
     else { // Chombo geometry generation
-      a_geoserver = static_cast<GeometryService*>(
-        new GeometryShop(*m_implicitFunctionSolid, 0, a_finestDx * RealVect::Unit, s_thresh));
+      a_geoserver = static_cast<GeometryService*>(new GeometryShop(*m_implicitFunctionSolid, 0, a_finestDx, s_thresh));
     }
   }
 }

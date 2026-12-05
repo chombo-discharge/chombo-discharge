@@ -3119,30 +3119,6 @@ AmrMesh::sanityCheck() const
     }
   }
 
-  bool badRes = false;
-
-  Vector<Real> dx(SpaceDim);
-  for (int dir = 0; dir < SpaceDim; dir++) {
-    dx[dir] = (m_probHi[dir] - m_probLo[dir]) / m_numCells[dir];
-  }
-
-  for (int dir = 0; dir < SpaceDim; dir++) {
-    if (std::abs(dx[dir] / dx[(dir + 1) % SpaceDim] - 1.0) > std::numeric_limits<Real>::epsilon()) {
-      badRes = true;
-    }
-  }
-
-  if (badRes) {
-    pout() << "Bad resolution request - I got:" << endl;
-    pout() << "dx = " + std::to_string(dx[0]) << endl;
-    pout() << "dy = " + std::to_string(dx[1]) << endl;
-#if CH_SPACEDIM == 3
-    pout() << "dz = " + std::to_string(dx[2]) << endl;
-#endif
-
-    MayDay::Abort("AmrMesh::sanityCheck -- non-uniform resolution detected but I must have dx = dy = dz");
-  }
-
 #if 0
   // Comment, Robert M, Dec 2025:
   // ----------------------------
