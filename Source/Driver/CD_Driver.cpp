@@ -1556,7 +1556,7 @@ Driver::setupGeometryOnly()
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
                                            m_amr->getProbLo(),
-                                           m_amr->getFinestDx()[0],
+                                           m_amr->getFinestDx(),
                                            m_amr->getMaxEbisBoxSize(),
                                            m_amr->getNumberOfEbGhostCells(),
                                            numCoarsenings);
@@ -1605,7 +1605,8 @@ Driver::buildGeometryGrids(const ProblemDomain& a_startDomain)
   const int            stopLevel  = m_amr->getMaxEbDepth();
   const ProblemDomain& stopDomain = m_amr->getDomains()[stopLevel];
   const RealVect       stopDx     = m_amr->getDx()[stopLevel];
-  const Real           startDx    = stopDx[0] * (stopDomain.domainBox().size(0) / a_startDomain.domainBox().size(0));
+  const RealVect       startDx    = stopDx *
+                           static_cast<Real>(stopDomain.domainBox().size(0) / a_startDomain.domainBox().size(0));
 
   // The geometric tags refine electrode and dielectric surfaces down to these levels, so the geometry resolves them
   // there too.
@@ -1742,7 +1743,7 @@ Driver::setupFresh(const int a_initialRegrids)
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
                                            m_amr->getProbLo(),
-                                           m_amr->getFinestDx()[0],
+                                           m_amr->getFinestDx(),
                                            m_amr->getMaxEbisBoxSize(),
                                            m_amr->getNumberOfEbGhostCells(),
                                            numCoarsenings);
@@ -1892,7 +1893,7 @@ Driver::setupForRestart(const int a_initialRegrids, const std::string& a_restart
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
                                            m_amr->getProbLo(),
-                                           m_amr->getFinestDx()[0],
+                                           m_amr->getFinestDx(),
                                            m_amr->getMaxEbisBoxSize(),
                                            m_amr->getNumberOfEbGhostCells(),
                                            numCoarsenings);

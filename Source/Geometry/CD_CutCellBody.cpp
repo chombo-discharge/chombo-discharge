@@ -1364,9 +1364,9 @@ void
 CutCellBody::appendInterfaceFacets(Vector<Real>&   a_facets,
                                    const IntVect&  a_cell,
                                    const RealVect& a_probLo,
-                                   const Real      a_dx) const noexcept
+                                   const RealVect& a_dx) const noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
   // a body that is not cut holds no interface polygon, so the loop appends nothing for it
   for (int ip = 0; ip < m_numPolygons; ip++) {
@@ -1391,7 +1391,7 @@ CutCellBody::appendInterfaceFacets(Vector<Real>&   a_facets,
         for (int d = 0; d < SpaceDim; d++) {
           // a face vertex sits at local 0.5 exactly, so this is an integer times the spacing from
           // either side of the face; a shared edge crossing has the same local offset in both cells
-          a_facets.push_back(a_probLo[d] + a_dx * (static_cast<Real>(a_cell[d]) + ((*corner[k])[d] + 0.5)));
+          a_facets.push_back(a_probLo[d] + a_dx[d] * (static_cast<Real>(a_cell[d]) + ((*corner[k])[d] + 0.5)));
         }
       }
     }
@@ -1403,9 +1403,9 @@ void
 CutCellBody::appendInterfaceFacets(Vector<Real>&   a_facets,
                                    const IntVect&  a_cell,
                                    const RealVect& a_probLo,
-                                   const Real      a_dx) const noexcept
+                                   const RealVect& a_dx) const noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
 
   // the segments of the polygon that lie in no cell face, each as its two ends, with a third coordinate of zero
   for (int ip = 0; ip < m_numPolygons; ip++) {
@@ -1425,7 +1425,7 @@ CutCellBody::appendInterfaceFacets(Vector<Real>&   a_facets,
 
       for (const RealVect* end : {&a, &b}) {
         for (int d = 0; d < SpaceDim; d++) {
-          a_facets.push_back(a_probLo[d] + a_dx * (static_cast<Real>(a_cell[d]) + ((*end)[d] + 0.5)));
+          a_facets.push_back(a_probLo[d] + a_dx[d] * (static_cast<Real>(a_cell[d]) + ((*end)[d] + 0.5)));
         }
 
         a_facets.push_back(0.0);
@@ -2734,6 +2734,74 @@ CutCellBody::boundaryCentroid() const noexcept
   return m_boundaryCentroid;
 }
 
+RealVect
+CutCellBody::boundaryCentroid(const RealVect& a_dx) const noexcept
+{
+  RealVect scale;
+
+  for (int d = 0; d < SpaceDim; d++) {
+    scale[d] = a_dx[0] / a_dx[d];
+  }
+
+  Real     weight = 0.0;
+  RealVect moment = RealVect::Zero;
+
+#if CH_SPACEDIM == 2
+
+  for (int ip = 0; ip < m_numPolygons; ip++) {
+    const Polygon& polygon = m_polygon[ip];
+
+    for (int i = 0; i < polygon.m_numVertices; i++) {
+      if (polygon.m_segmentFace[i] >= 0) {
+        continue;
+      }
+
+      const RealVect& a = polygon.m_vertex[i];
+      const RealVect& b = polygon.m_vertex[(i + 1) % polygon.m_numVertices];
+
+      const RealVect outward = RealVect(D_DECL(b[1] - a[1], a[0] - b[0], 0.0));
+      const Real     length  = (b - a).vectorLength();
+
+      if (length <= 0.0) {
+        continue;
+      }
+
+      const Real w = length * ((outward * scale).vectorLength() / outward.vectorLength());
+
+      weight += w;
+      moment += w * (0.5 * (a + b));
+    }
+  }
+
+#else
+
+  for (int ip = 0; ip < m_numPolygons; ip++) {
+    const Polygon& polygon = m_polygon[ip];
+
+    if (polygon.m_face >= 0) {
+      continue;
+    }
+
+    Real     area = 0.0;
+    RealVect vector;
+    RealVect centroid;
+
+    detail::polygonMoments(polygon.m_vertex, polygon.m_numVertices, area, vector, centroid);
+
+    if (area > 0.0) {
+      const Real length = vector.vectorLength();
+      const Real w      = (length > 0.0) ? area * ((vector * scale).vectorLength() / length) : area;
+
+      weight += w;
+      moment += w * centroid;
+    }
+  }
+
+#endif
+
+  return (weight > 0.0) ? moment / weight : m_boundaryCentroid;
+}
+
 Real
 CutCellBody::closureResidual() const noexcept
 {
@@ -2859,7 +2927,8 @@ void
 CutCellBody::fillNode(IrregNode&           a_node,
                       const BaseFab<int>&  a_regIrregCovered,
                       const IntVect&       a_cell,
-                      const ProblemDomain& a_domain) const
+                      const ProblemDomain& a_domain,
+                      const RealVect&      a_dx) const
 {
   CH_assert(a_regIrregCovered.box().contains(a_cell));
   CH_assert(a_regIrregCovered(a_cell, 0) == 0);
@@ -2883,7 +2952,7 @@ CutCellBody::fillNode(IrregNode&           a_node,
   a_node.m_cellIndex     = 0;
   a_node.m_volFrac       = clamp(this->volumeFraction());
   a_node.m_volCentroid   = this->volumeCentroid();
-  a_node.m_bndryCentroid = this->boundaryCentroid();
+  a_node.m_bndryCentroid = this->boundaryCentroid(a_dx);
 
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
