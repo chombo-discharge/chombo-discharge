@@ -35,11 +35,11 @@ void
 EBHelmholtzDomainBC::define(const Location::Cell a_dataLocation,
                             const EBLevelGrid&   a_eblg,
                             const RealVect&      a_probLo,
-                            const Real           a_dx)
+                            const RealVect&      a_dx)
 {
   CH_TIME("EBHelmholtzDomainBC::define(Location::Cell, EBLevelGrid, RefCountedPtr<LD<EBFluxFAB> >, RealVect, Real)");
 
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx > RealVect::Zero);
 
   m_dataLocation = a_dataLocation;
   m_eblg         = a_eblg;

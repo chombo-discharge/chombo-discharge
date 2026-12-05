@@ -209,7 +209,7 @@ ItoKMCTagger<S>::tagCells(EBAMRTags& a_tags) noexcept
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
+      const RealVect           dx    = m_amr->getDx()[lvl];
 
       const int nbox = dit.size();
 
@@ -278,7 +278,7 @@ ItoKMCTagger<S>::tagCellsBox(DenseIntVectSet&          a_refinedCells,
                              const Box                 a_box,
                              const EBISBox&            a_ebisbox,
                              const Real                a_time,
-                             const Real                a_dx,
+                             const RealVect&           a_dx,
                              const RealVect            a_probLo) const noexcept
 {
   CH_TIME("ItoKMCTagger::refineCellsBox");

@@ -544,8 +544,8 @@ AmrMesh::removeCoveredParticlesIF(ParticleContainer<P, Traits>& a_particles,
   for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
     const DisjointBoxLayout& dbl = this->getGrids(whichRealm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = this->getDx()[lvl];
-    const Real               tol = a_tolerance * dx;
+    const RealVect           dx  = this->getDx()[lvl];
+    const Real               tol = a_tolerance * dx[dx.minDir(false)];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -585,8 +585,8 @@ AmrMesh::removeCoveredParticlesDiscrete(ParticleContainer<P, Traits>& a_particle
     const DisjointBoxLayout& dbl   = this->getGrids(whichRealm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->getEBISLayout(whichRealm, a_phase)[lvl];
-    const Real               dx    = this->getDx()[lvl];
-    const Real               tol   = a_tolerance * dx;
+    const RealVect           dx    = this->getDx()[lvl];
+    const Real               tol   = a_tolerance * dx[dx.minDir(false)];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -664,7 +664,7 @@ AmrMesh::removeCoveredParticlesVoxels(ParticleContainer<P, Traits>& a_particles,
     const DisjointBoxLayout& dbl   = this->getGrids(whichRealm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->getEBISLayout(whichRealm, a_phase)[lvl];
-    const Real               dx    = this->getDx()[lvl];
+    const RealVect           dx    = this->getDx()[lvl];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -742,8 +742,8 @@ AmrMesh::transferCoveredParticlesIF(ParticleContainer<P, Traits>& a_particlesFro
   for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
     const DisjointBoxLayout& dbl = this->getGrids(realmFrom)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = this->getDx()[lvl];
-    const Real               tol = a_tolerance * dx;
+    const RealVect           dx  = this->getDx()[lvl];
+    const Real               tol = a_tolerance * dx[dx.minDir(false)];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -789,8 +789,8 @@ AmrMesh::transferCoveredParticlesDiscrete(ParticleContainer<P, Traits>& a_partic
     const DisjointBoxLayout& dbl   = this->getGrids(realmFrom)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->getEBISLayout(realmFrom, a_phase)[lvl];
-    const Real               dx    = this->getDx()[lvl];
-    const Real               tol   = a_tolerance * dx;
+    const RealVect           dx    = this->getDx()[lvl];
+    const Real               tol   = a_tolerance * dx[dx.minDir(false)];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -875,7 +875,7 @@ AmrMesh::transferCoveredParticlesVoxels(ParticleContainer<P, Traits>& a_particle
     const DisjointBoxLayout& dbl   = this->getGrids(realmFrom)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->getEBISLayout(realmFrom, a_phase)[lvl];
-    const Real               dx    = this->getDx()[lvl];
+    const RealVect           dx    = this->getDx()[lvl];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -977,8 +977,9 @@ AmrMesh::intersectParticlesRaycastIF(
 
     // The ray march converges on the surface geometrically and never reaches it, so the hit has to be declared
     // within some distance of the surface rather than on it. That distance is a resolution and not a length, which
-    // is why the tolerance is taken relative to dx -- the same scaling McPhoto applies at its own call sites.
-    const Real tolerance = a_tolerance * m_dx[lvl];
+    // is why the tolerance is taken relative to the smallest grid spacing -- the same scaling McPhoto applies at its
+    // own call sites.
+    const Real tolerance = a_tolerance * m_dx[lvl][m_dx[lvl].minDir(false)];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -1056,8 +1057,8 @@ AmrMesh::intersectParticlesRaycastIF(
               RealVect intersectionPos = oldPos + sDomain * path;
 
               for (int dir = 0; dir < SpaceDim; dir++) {
-                intersectionPos[dir] = std::max(intersectionPos[dir], m_probLo[dir] + safety * m_dx[lvl]);
-                intersectionPos[dir] = std::min(intersectionPos[dir], m_probHi[dir] - safety * m_dx[lvl]);
+                intersectionPos[dir] = std::max(intersectionPos[dir], m_probLo[dir] + safety * m_dx[lvl][dir]);
+                intersectionPos[dir] = std::min(intersectionPos[dir], m_probHi[dir] - safety * m_dx[lvl][dir]);
               }
 
               active.setPosition(i, intersectionPos);
@@ -1228,8 +1229,8 @@ AmrMesh::intersectParticlesBisectIF(
               RealVect intersectionPos = oldPos + sDomain * path;
 
               for (int dir = 0; dir < SpaceDim; dir++) {
-                intersectionPos[dir] = std::max(intersectionPos[dir], m_probLo[dir] + safety * m_dx[lvl]);
-                intersectionPos[dir] = std::min(intersectionPos[dir], m_probHi[dir] - safety * m_dx[lvl]);
+                intersectionPos[dir] = std::max(intersectionPos[dir], m_probLo[dir] + safety * m_dx[lvl][dir]);
+                intersectionPos[dir] = std::min(intersectionPos[dir], m_probHi[dir] - safety * m_dx[lvl][dir]);
               }
 
               active.setPosition(i, intersectionPos);
@@ -1280,7 +1281,7 @@ AmrMesh::transferIrregularParticles(ParticleContainer<P, Traits>& a_dstParticles
     const DisjointBoxLayout& dbl   = this->getGrids(realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->getEBISLayout(realm, a_phase)[lvl];
-    const Real               dx    = m_dx[lvl];
+    const RealVect           dx    = m_dx[lvl];
 
     const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)

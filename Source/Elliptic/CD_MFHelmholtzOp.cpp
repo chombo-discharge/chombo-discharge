@@ -50,7 +50,7 @@ MFHelmholtzOp::MFHelmholtzOp(const Location::Cell                             a_
                              const RefCountedPtr<MFHelmholtzEBBCFactory>&     a_ebBcFactory,
                              const RefCountedPtr<MFHelmholtzJumpBCFactory>&   a_jumpBcFactory,
                              const RealVect&                                  a_probLo,
-                             const Real&                                      a_dx,
+                             const RealVect&                                  a_dx,
                              const int&                                       a_refToFine,
                              const int&                                       a_refToCoar,
                              const bool&                                      a_hasFine,

@@ -97,7 +97,7 @@ template <typename S>
 Vector<Real>
 ItoKMCStreamerTagger<S>::computeTagFields(const RealVect& a_pos,
                                           const Real      a_time,
-                                          const Real      a_dx,
+                                          const RealVect& a_dx,
                                           const RealVect& a_E,
                                           const Real      a_minE,
                                           const Real      a_maxE,
@@ -109,8 +109,8 @@ ItoKMCStreamerTagger<S>::computeTagFields(const RealVect& a_pos,
 
   const Real E = a_E.vectorLength();
   tagFields[0] = E / a_maxE;
-  tagFields[1] = this->m_physics->computeAlpha(E, a_pos) * a_dx;
-  tagFields[1] -= this->m_physics->computeEta(E, a_pos) * a_dx;
+  tagFields[1] = this->m_physics->computeAlpha(E, a_pos) * a_dx[a_dx.maxDir(false)];
+  tagFields[1] -= this->m_physics->computeEta(E, a_pos) * a_dx[a_dx.maxDir(false)];
 
   return tagFields;
 }
@@ -119,7 +119,7 @@ template <typename S>
 bool
 ItoKMCStreamerTagger<S>::coarsenCell(const RealVect&         a_pos,
                                      const Real              a_time,
-                                     const Real              a_dx,
+                                     const RealVect&         a_dx,
                                      const int               a_lvl,
                                      const Vector<Real>&     a_tagFields,
                                      const Vector<RealVect>& a_gradTagFields) const noexcept
@@ -131,7 +131,7 @@ ItoKMCStreamerTagger<S>::coarsenCell(const RealVect&         a_pos,
     const Real     alphaDx = a_tagFields[1];
     const RealVect gradE   = a_gradTagFields[0];
 
-    const bool coarsenCurv  = gradE.vectorLength() * a_dx / E < m_coarsenCurvature;
+    const bool coarsenCurv  = gradE.vectorLength() * a_dx[a_dx.maxDir(false)] / E < m_coarsenCurvature;
     const bool coarsenAlpha = alphaDx < m_coarsenAlpha;
 
     coarsen = coarsenCurv && coarsenAlpha;
@@ -147,7 +147,7 @@ template <typename S>
 bool
 ItoKMCStreamerTagger<S>::refineCell(const RealVect&         a_pos,
                                     const Real              a_time,
-                                    const Real              a_dx,
+                                    const RealVect&         a_dx,
                                     const int               a_lvl,
                                     const Vector<Real>&     a_tagFields,
                                     const Vector<RealVect>& a_gradTagFields) const noexcept
@@ -156,7 +156,7 @@ ItoKMCStreamerTagger<S>::refineCell(const RealVect&         a_pos,
   const Real     alphaDx = a_tagFields[1];
   const RealVect gradE   = a_gradTagFields[0];
 
-  const bool refineCurv   = gradE.vectorLength() * a_dx / E > m_refineCurvature;
+  const bool refineCurv   = gradE.vectorLength() * a_dx[a_dx.maxDir(false)] / E > m_refineCurvature;
   const bool refineAlpha  = alphaDx > m_refineAlpha;
   const bool refineManual = (a_lvl < this->getManualRefinementLevel(a_pos));
 

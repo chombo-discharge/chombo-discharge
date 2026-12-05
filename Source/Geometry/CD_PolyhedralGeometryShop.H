@@ -116,7 +116,7 @@ public:
    * @brief Constructor.
    * @param[in] a_localGeom    The implicit function for the geometry
    * @param[in] a_verbosity    Verbosity
-   * @param[in] a_dx           Resolution on the finest level
+   * @param[in] a_dx           Resolution on the finest level in each direction
    * @param[in] a_probLo       Physical coordinates of the lower-left corner of the domain
    * @param[in] a_finestDomain Finest grid level
    * @param[in] a_scanLevel    Level on which to initiate the load balancing sequence
@@ -126,7 +126,7 @@ public:
    */
   PolyhedralGeometryShop(const BaseIF&        a_localGeom,
                          const int            a_verbosity,
-                         const Real           a_dx,
+                         const RealVect&      a_dx,
                          const RealVect&      a_probLo,
                          const ProblemDomain& a_finestDomain,
                          const ProblemDomain& a_scanLevel,
@@ -1247,6 +1247,20 @@ protected:
    * @brief Whether a declined cell aborts the run rather than falling back.
    */
   bool m_strict;
+
+  /**
+   * @brief Grid spacing on the finest level in each direction.
+   */
+  RealVect m_finestDx;
+
+  /**
+   * @brief Grid spacing in each direction of a domain the shop builds on.
+   * @details The finest spacing scaled by the ratio of the finest domain's size to the domain's, a power of two.
+   * @param[in] a_domain A refinement or coarsening by a power of two of the finest domain.
+   * @return The spacing.
+   */
+  RealVect
+  levelDx(const ProblemDomain& a_domain) const noexcept;
 
   /**
    * @brief Volume fraction below which a cut cell carries no fluid worth keeping.

@@ -319,7 +319,7 @@ RealVect
 ItoKMCGodunovStepper<I, C, R, F>::reflectDiffusionHop(const RealVect&      a_pos,
                                                       const RealVect&      a_disp,
                                                       const Real           a_fOld,
-                                                      const Real           a_dx,
+                                                      const RealVect&      a_dx,
                                                       const EBIntersection a_intersectionAlg,
                                                       const Real           a_bisectStep) const noexcept
 {
@@ -327,7 +327,8 @@ ItoKMCGodunovStepper<I, C, R, F>::reflectDiffusionHop(const RealVect&      a_pos
   // for concave corners and thin features. There is no third: the fallback is always available and always safe.
   constexpr int numAttempts = 2;
 
-  // Ray-cast collision tolerance, relative to dx. Same value the solvers use for their own intersection tests.
+  // Ray-cast collision tolerance, relative to the smallest grid spacing. Same value the solvers use for their own
+  // intersection tests.
   constexpr Real raycastTolerance = 1.E-3;
 
   const RefCountedPtr<BaseIF>& baseif = (this->m_amr)->getBaseImplicitFunction(this->m_plasmaPhase);
@@ -335,7 +336,8 @@ ItoKMCGodunovStepper<I, C, R, F>::reflectDiffusionHop(const RealVect&      a_pos
   // Which sign of the implicit function is the fluid, taken from a position known to be in it. Nothing here assumes
   // which side the implicit function calls positive.
   const Real fluidSign = (a_fOld > 0.0) ? 1.0 : -1.0;
-  const Real h         = 1.E-2 * a_dx;
+  const Real dxMin     = a_dx[a_dx.minDir(false)];
+  const Real h         = 1.E-2 * dxMin;
 
   const auto inFluid = [&](const RealVect& a_x) -> bool {
     return fluidSign * baseif->value(a_x) > 0.0;
@@ -349,7 +351,7 @@ ItoKMCGodunovStepper<I, C, R, F>::reflectDiffusionHop(const RealVect&      a_pos
       return ParticleOps::ebIntersectionBisect(baseif, a_pos, a_end, a_bisectStep, a_s);
     }
     case EBIntersection::Raycast: {
-      return ParticleOps::ebIntersectionRaycast(baseif, a_pos, a_end, raycastTolerance * a_dx, a_s);
+      return ParticleOps::ebIntersectionRaycast(baseif, a_pos, a_end, raycastTolerance * dxMin, a_s);
     }
     default: {
       MayDay::Abort("ItoKMCGodunovStepper::reflectDiffusionHop - unsupported EB intersection requested");
@@ -2210,7 +2212,7 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
       // from the solver that owns the particles, so that the crossing point reflection mirrors about and the one the
       // absorption test finds later in the advance are located the same way.
       const RefCountedPtr<BaseIF>& baseif          = (this->m_amr)->getBaseImplicitFunction(this->m_plasmaPhase);
-      const Real                   dx              = (this->m_amr)->getDx()[lvl];
+      const RealVect               dx              = (this->m_amr)->getDx()[lvl];
       const EBIntersection         intersectionAlg = solver->getIntersectionAlgorithm();
       const Real                   bisectStep      = solver->getBisectionStep();
 

@@ -92,7 +92,7 @@ protected:
    * @brief Compute per-cell tagging fields from the electric field and its gradient.
    * @param[in] a_pos      Physical coordinates.
    * @param[in] a_time     Current simulation time.
-   * @param[in] a_dx       Grid resolution.
+   * @param[in] a_dx       Grid resolution in each direction.
    * @param[in] a_E        Electric field vector at this cell.
    * @param[in] a_minE     Minimum |E| over the domain.
    * @param[in] a_maxE     Maximum |E| over the domain.
@@ -104,7 +104,7 @@ protected:
   virtual Vector<Real>
   computeTagFields(const RealVect& a_pos,
                    const Real      a_time,
-                   const Real      a_dx,
+                   const RealVect& a_dx,
                    const RealVect& a_E,
                    const Real      a_minE,
                    const Real      a_maxE,
@@ -116,7 +116,7 @@ protected:
    * @brief Determine if a particular cell should be coarsened.
    * @param[in] a_pos           Physical position.
    * @param[in] a_time          Current simulation time.
-   * @param[in] a_dx            Grid resolution.
+   * @param[in] a_dx            Grid resolution in each direction.
    * @param[in] a_lvl           Grid level.
    * @param[in] a_tagFields     Cell tagging field values.
    * @param[in] a_gradTagFields Gradient of cell tagging fields.
@@ -125,7 +125,7 @@ protected:
   virtual bool
   coarsenCell(const RealVect&         a_pos,
               const Real              a_time,
-              const Real              a_dx,
+              const RealVect&         a_dx,
               const int               a_lvl,
               const Vector<Real>&     a_tagFields,
               const Vector<RealVect>& a_gradTagFields) const noexcept override;
@@ -134,7 +134,7 @@ protected:
    * @brief Determine if a particular cell should be refined.
    * @param[in] a_pos           Physical position.
    * @param[in] a_time          Current simulation time.
-   * @param[in] a_dx            Grid resolution.
+   * @param[in] a_dx            Grid resolution in each direction.
    * @param[in] a_lvl           Grid level.
    * @param[in] a_tagFields     Cell tagging field values.
    * @param[in] a_gradTagFields Gradient of cell tagging fields.
@@ -143,7 +143,7 @@ protected:
   virtual bool
   refineCell(const RealVect&         a_pos,
              const Real              a_time,
-             const Real              a_dx,
+             const RealVect&         a_dx,
              const int               a_lvl,
              const Vector<Real>&     a_tagFields,
              const Vector<RealVect>& a_gradTagFields) const noexcept override;

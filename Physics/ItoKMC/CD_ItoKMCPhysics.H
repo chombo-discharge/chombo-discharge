@@ -200,7 +200,7 @@ public:
    * @param[in] a_pos     Physical position
    * @param[in] a_phi     Plasma species densities
    * @param[in] a_gradPhi Density gradients for plasma species.
-   * @param[in] a_dx      Grid resolution
+   * @param[in] a_dx      Grid resolution in each direction
    * @param[in] a_kappa   Cut-cell volume fraction
    *         @return Plot variables
    */
@@ -209,7 +209,7 @@ public:
                    const RealVect&         a_pos,
                    const Vector<Real>&     a_phi,
                    const Vector<RealVect>& a_gradPhi,
-                   const Real              a_dx,
+                   const RealVect&         a_dx,
                    const Real              a_kappa) const noexcept;
 
   /**
@@ -413,7 +413,7 @@ public:
    * @param[in]  a_bndryCentroid      EB face centroid relative to the cell center (not multiplied by dx).
    * @param[in]  a_bndryNormal        Cut-cell normal vector.
    * @param[in]  a_bndryArea          Cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).
-   * @param[in]  a_dx                 Grid resolution on this level.
+   * @param[in]  a_dx                 Grid resolution on this level in each direction.
    * @param[in]  a_dt                 Time step.
    * @param[in]  a_isDielectric       Dielectric or electrode.
    * @param[in]  a_matIndex           Material index (taken from computationalGeometry).
@@ -432,7 +432,7 @@ public:
                       const RealVect&                         a_bndryCentroid,
                       const RealVect&                         a_bndryNormal,
                       const Real                              a_bndryArea,
-                      const Real                              a_dx,
+                      const RealVect&                         a_dx,
                       const Real                              a_dt,
                       const bool                              a_isDielectric,
                       const int                               a_matIndex) const noexcept = 0;
@@ -464,7 +464,7 @@ public:
    * @param[in]  a_bndryCentroid          EB face centroid relative to the cell center (not multiplied by dx).
    * @param[in]  a_bndryNormal            Cut-cell normal vector.
    * @param[in]  a_bndryArea              Cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).
-   * @param[in]  a_dx                     Grid resolution on this level.
+   * @param[in]  a_dx                     Grid resolution on this level in each direction.
    * @param[in]  a_dt                     Time step.
    * @param[in]  a_isDielectric           Dielectric or electrode.
    * @param[in]  a_matIndex               Material index (taken from computationalGeometry).
@@ -484,7 +484,7 @@ public:
                     const RealVect&                         a_bndryCentroid,
                     const RealVect&                         a_bndryNormal,
                     const Real                              a_bndryArea,
-                    const Real                              a_dx,
+                    const RealVect&                         a_dx,
                     const Real                              a_dt,
                     const bool                              a_isDielectric,
                     const int                               a_matIndex) const noexcept;
@@ -516,7 +516,7 @@ public:
    * @param[in]  a_physicalCellCenter   Physical position of the cell center.
    * @param[in]  a_bndryNormal          Gas-side cut-cell normal vector, pointing into the gas.
    * @param[in]  a_bndryArea            Gas-side cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).
-   * @param[in]  a_dx                   Grid resolution on this level.
+   * @param[in]  a_dx                   Grid resolution on this level in each direction.
    * @param[in]  a_dt                   Time step.
    */
   virtual void
@@ -528,7 +528,7 @@ public:
                          const RealVect&     a_physicalCellCenter,
                          const RealVect&     a_bndryNormal,
                          const Real          a_bndryArea,
-                         const Real          a_dx,
+                         const RealVect&     a_dx,
                          const Real          a_dt) const noexcept;
 
   /**
@@ -549,7 +549,7 @@ public:
    * @param[in]  a_dir                Coordinate direction normal to the domain face.
    * @param[in]  a_side               Low or high side of the domain in a_dir.
    * @param[in]  a_faceArea           Area fraction of the cell's domain face that is open to the gas.
-   * @param[in]  a_dx                 Grid resolution on this level.
+   * @param[in]  a_dx                 Grid resolution on this level in each direction.
    * @param[in]  a_dt                 Time step.
    */
   virtual void
@@ -565,7 +565,7 @@ public:
                           const int                               a_dir,
                           const Side::LoHiSide                    a_side,
                           const Real                              a_faceArea,
-                          const Real                              a_dx,
+                          const RealVect&                         a_dx,
                           const Real                              a_dt) const noexcept = 0;
 
   /**
@@ -578,7 +578,7 @@ public:
    * @param[in]    a_dt            Time step
    * @param[in]    a_E             Electric field
    * @param[in]    a_pos           Physical position
-   * @param[in]    a_dx            Grid resolution
+   * @param[in]    a_dx            Grid resolution in each direction
    * @param[in]    a_kappa         Cut-cell volume fraction.
    */
   inline void
@@ -590,7 +590,7 @@ public:
              const Real              a_dt,
              const RealVect          a_E,
              const RealVect          a_pos,
-             const Real              a_dx,
+             const RealVect&         a_dx,
              const Real              a_kappa) const;
 
   /**
@@ -604,7 +604,7 @@ public:
    * @param[in]    a_centroidPos     Cell centroid position
    * @param[in]    a_bndryCentroid   Cut-cell boundary centroid
    * @param[in]    a_bndryNormal     Cut-cell normal (pointing into the domain)
-   * @param[in]    a_dx              Grid resolution
+   * @param[in]    a_dx              Grid resolution in each direction
    * @param[in]    a_kappa           Cut-cell volume fraction.
    * @note Public because this is called by ItoKMCStepper
    *         @param[in] a_lo Lo
@@ -621,7 +621,7 @@ public:
                      const RealVect                     a_hi,
                      const RealVect                     a_bndryCentroid,
                      const RealVect                     a_bndryNormal,
-                     const Real                         a_dx,
+                     const RealVect&                    a_dx,
                      const Real                         a_kappa) const noexcept;
 
   /**
@@ -633,7 +633,7 @@ public:
    * @param[in] a_centroidPos     Cell centroid position
    * @param[in] a_bndryCentroid   Cut-cell boundary centroid
    * @param[in] a_bndryNormal     Cut-cell normal (pointing into the domain)
-   * @param[in] a_dx              Grid resolution
+   * @param[in] a_dx              Grid resolution in each direction
    * @param[in] a_kappa           Cut-cell volume fraction.
    * @note Public because this is called by ItoKMCStepper
    *         @param[in] a_lo Lo
@@ -648,7 +648,7 @@ public:
                    const RealVect                a_hi,
                    const RealVect                a_bndryCentroid,
                    const RealVect                a_bndryNormal,
-                   const Real                    a_dx,
+                   const RealVect&               a_dx,
                    const Real                    a_kappa) const noexcept;
 
   /**
@@ -682,7 +682,7 @@ public:
    * @param[in]     a_hi               Upper corner of the valid region of the cell, in unit coordinates
    * @param[in]     a_bndryCentroid    Cut-cell boundary centroid
    * @param[in]     a_bndryNormal      Cut-cell normal (pointing into the domain)
-   * @param[in]     a_dx               Grid resolution
+   * @param[in]     a_dx               Grid resolution in each direction
    * @param[in]     a_kappa            Cut-cell volume fraction.
    * @note Public because this is called by ItoKMCStepper
    */
@@ -697,7 +697,7 @@ public:
                         const RealVect                           a_hi,
                         const RealVect                           a_bndryCentroid,
                         const RealVect                           a_bndryNormal,
-                        const Real                               a_dx,
+                        const RealVect&                          a_dx,
                         const Real                               a_kappa) const noexcept;
 
 protected:
@@ -987,7 +987,7 @@ protected:
    * @param[in] a_phi     Plasma species densities
    * @param[in] a_gradPhi Density gradients for plasma species.
    * @param[in] a_dt      Time step
-   * @param[in] a_dx      Grid resolution
+   * @param[in] a_dx      Grid resolution in each direction
    * @param[in] a_kappa   Cut-cell volume fraction
    * @note Must be implemented by the user.
    */
@@ -999,7 +999,7 @@ protected:
                       const Vector<Real>&                              a_phi,
                       const Vector<RealVect>&                          a_gradPhi,
                       const Real                                       a_dt,
-                      const Real                                       a_dx,
+                      const RealVect&                                  a_dx,
                       const Real                                       a_kappa) const noexcept = 0;
 
   /**
@@ -1029,26 +1029,26 @@ protected:
    * @param[in] a_hi                  Upper corner of the valid region of the cell, in unit coordinates
    * @param[in] a_bndryCentroid       Cut-cell boundary centroid
    * @param[in] a_bndryNormal         Cut-cell normal (pointing into the domain)
-   * @param[in] a_dx                  Grid resolution
+   * @param[in] a_dx                  Grid resolution in each direction
    * @param[in] a_kappa               Cut-cell volume fraction
    * @return Physical position for the new particle.
    */
   inline RealVect
-  drawNewParticlePosition(const bool     a_hasParent,
-                          const bool     a_hasDownstream,
-                          const RealVect a_parentPos,
-                          const RealVect a_upstreamPos,
-                          const RealVect a_upstreamLo,
-                          const RealVect a_upstreamHi,
-                          const RealVect a_downstreamDirection,
-                          const RealVect a_cellPos,
-                          const RealVect a_centroidPos,
-                          const RealVect a_lo,
-                          const RealVect a_hi,
-                          const RealVect a_bndryCentroid,
-                          const RealVect a_bndryNormal,
-                          const Real     a_dx,
-                          const Real     a_kappa) const noexcept;
+  drawNewParticlePosition(const bool      a_hasParent,
+                          const bool      a_hasDownstream,
+                          const RealVect  a_parentPos,
+                          const RealVect  a_upstreamPos,
+                          const RealVect  a_upstreamLo,
+                          const RealVect  a_upstreamHi,
+                          const RealVect  a_downstreamDirection,
+                          const RealVect  a_cellPos,
+                          const RealVect  a_centroidPos,
+                          const RealVect  a_lo,
+                          const RealVect  a_hi,
+                          const RealVect  a_bndryCentroid,
+                          const RealVect  a_bndryNormal,
+                          const RealVect& a_dx,
+                          const Real      a_kappa) const noexcept;
 
   /**
    * @brief Draw the position of a parent particle, with probability proportional to particle weight.
@@ -1090,7 +1090,7 @@ protected:
    * @param[in] a_particles Particles where we look for an upstream position.
    * @param[in] a_electricField Electric field vector
    * @param[in] a_cellPos Physical location of the cell center
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    *         @return Computed upstream position
    */
   inline bool
@@ -1101,7 +1101,7 @@ protected:
                           const ParticleSoA<ItoParticle>& a_particles,
                           const RealVect&                 a_electricField,
                           const RealVect&                 a_cellPos,
-                          const Real&                     a_dx) const noexcept;
+                          const RealVect&                 a_dx) const noexcept;
 
   /**
    * @brief No diffusion function for a particle

@@ -806,7 +806,7 @@ protected:
    * @param[in]     a_cellBox Computation box
    * @param[in]     a_ebisbox EBIS box
    * @param[in]     a_probLo  Lower-left corner of computational domain
-   * @param[in]     a_dx      Resolution
+   * @param[in]     a_dx      Resolution in each direction
    * @param[in,out] a_vofit   Pre-built VoF iterator covering all cut-cells (singly- and multiply-cut) in
    * grow(a_cellBox, 1). Obtain via m_grownCellVofIter.
    */
@@ -815,7 +815,7 @@ protected:
                         const Box&      a_cellBox,
                         const EBISBox&  a_ebisbox,
                         const RealVect& a_probLo,
-                        const Real&     a_dx,
+                        const RealVect& a_dx,
                         VoFIterator&    a_vofit);
 
   /**
@@ -824,7 +824,7 @@ protected:
    * @param[in]     a_cellBox  Computation box
    * @param[in]     a_ebisbox  EBIS box
    * @param[in]     a_probLo   Lower-left corner of computational domain
-   * @param[in]     a_dx       Resolution
+   * @param[in]     a_dx       Resolution in each direction
    * @param[in,out] a_faceIter Pre-built face iterators with FaceStop::SurroundingWithBoundary over all cut-cell faces
    * in a_cellBox, one per coordinate direction. Obtain via AmrMesh::getFaceIterator.
    */
@@ -833,7 +833,7 @@ protected:
                         const Box&                          a_cellBox,
                         const EBISBox&                      a_ebisbox,
                         const RealVect&                     a_probLo,
-                        const Real&                         a_dx,
+                        const RealVect&                     a_dx,
                         std::array<FaceIterator, SpaceDim>& a_faceIter);
 
   /**
@@ -842,7 +842,7 @@ protected:
    * @param[in]     a_cellBox Computation box
    * @param[in]     a_ebisbox EBIS box
    * @param[in]     a_origin  Origin
-   * @param[in]     a_dx      Resolution
+   * @param[in]     a_dx      Resolution in each direction
    * @param[in,out] a_vofit   Pre-built VoF iterator covering all cut-cells (singly- and multiply-cut) in a_cellBox.
    * Obtain via AmrMesh::getVofIterator.
    */
@@ -851,7 +851,7 @@ protected:
                       const Box&       a_cellBox,
                       const EBISBox&   a_ebisbox,
                       const RealVect&  a_origin,
-                      const Real&      a_dx,
+                      const RealVect&  a_dx,
                       VoFIterator&     a_vofit);
 
   /**

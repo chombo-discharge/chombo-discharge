@@ -76,12 +76,12 @@ public:
    * @param[in] a_maxGradElectricField Maximum value of |grad(|E|)|
    * @return This should return a Vector of values whose length is equal to the number of tracer fields the subclasses
    * uses.
-   *         @param[in] a_dx Description
+   *         @param[in] a_dx Grid resolution in each direction
    */
   virtual Vector<Real>
   tracer(const RealVect& a_pos,
          const Real      a_time,
-         const Real      a_dx,
+         const RealVect& a_dx,
          const RealVect& a_electricField,
          const Real      a_minElectricField,
          const Real      a_maxElectricField,
@@ -93,7 +93,7 @@ public:
    * @brief Cell-coarsening method.
    * @param[in] a_pos         Physical position
    * @param[in] a_time        Current time
-   * @param[in] a_dx          Grid resolution
+   * @param[in] a_dx          Grid resolution in each direction
    * @param[in] a_lvl         Grid level
    * @param[in] a_tracers     Tracer fields
    * @param[in] a_gradTracers Gradient of tracer fields
@@ -102,7 +102,7 @@ public:
   virtual bool
   coarsenCell(const RealVect&         a_pos,
               const Real              a_time,
-              const Real              a_dx,
+              const RealVect&         a_dx,
               const int               a_lvl,
               const Vector<Real>&     a_tracers,
               const Vector<RealVect>& a_gradTracers) const override;
@@ -111,7 +111,7 @@ public:
    * @brief Cell-refinement method.
    * @param[in] a_pos         Physical position
    * @param[in] a_time        Current time
-   * @param[in] a_dx          Grid resolution
+   * @param[in] a_dx          Grid resolution in each direction
    * @param[in] a_lvl         Grid level
    * @param[in] a_tracers     Tracer fields
    * @param[in] a_gradTracers Gradient of tracer fields
@@ -120,7 +120,7 @@ public:
   virtual bool
   refineCell(const RealVect&         a_pos,
              const Real              a_time,
-             const Real              a_dx,
+             const RealVect&         a_dx,
              const int               a_lvl,
              const Vector<Real>&     a_tracers,
              const Vector<RealVect>& a_gradTracers) const override;

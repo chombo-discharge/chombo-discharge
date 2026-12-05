@@ -1523,7 +1523,7 @@ protected:
    * @param[in]    a_level                 Grid level
    * @param[in]    a_din                   Grid index.
    * @param[in]    a_box                   Grid box
-   * @param[in]    a_dx                    Grid resolution.
+   * @param[in]    a_dx                    Grid resolution in each direction.
    * @param[in]    a_dt                    Time increment
    * @note This should be called through the AMR signature. All data should be defined on the fluid realm. The kernel
    * will only run over valid grid cells (not covered by a finer grid.
@@ -1539,7 +1539,7 @@ protected:
                          const int                           a_level,
                          const DataIndex                     a_din,
                          const Box                           a_box,
-                         const Real                          a_dx,
+                         const RealVect&                     a_dx,
                          const Real                          a_dt) const noexcept;
 
   /**
@@ -1586,7 +1586,7 @@ protected:
    * @param[in] a_level                Grid level
    * @param[in] a_din                  Grid index
    * @param[in] a_box                  Grid box
-   * @param[in] a_dx                   Grid resolution.
+   * @param[in] a_dx                   Grid resolution in each direction.
    * @note All data should be defined on the particle realm since this is where the particle reconciliation takes place.
    */
   inline void
@@ -1598,7 +1598,7 @@ protected:
                      const int        a_level,
                      const DataIndex  a_din,
                      const Box        a_box,
-                     const Real       a_dx) const noexcept;
+                     const RealVect&  a_dx) const noexcept;
 
   /**
    * @brief Reconcile the results from photoionization reactions
@@ -1647,7 +1647,7 @@ protected:
    * @param[in] a_level     Grid level
    * @param[in] a_din       Grid index
    * @param[in] a_box       Grid box
-   * @param[in] a_dx        Grid resolution.
+   * @param[in] a_dx        Grid resolution in each direction.
    * @param[in] a_dt        Time step
    */
   virtual void
@@ -1655,7 +1655,7 @@ protected:
                         const int        a_level,
                         const DataIndex  a_din,
                         const Box        a_box,
-                        const Real       a_dx,
+                        const RealVect&  a_dx,
                         const Real       a_dt) noexcept;
 
   /**

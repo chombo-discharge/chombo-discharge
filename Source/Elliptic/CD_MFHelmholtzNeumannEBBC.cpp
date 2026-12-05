@@ -121,7 +121,7 @@ MFHelmholtzNeumannEBBC::applyEBFluxSinglePhase(VoFIterator& a_singlePhaseVofs,
       // beta is not.
       const Real areaFrac  = ebisbox.bndryArea(vof);
       const Real B         = m_multByBco ? a_Bcoef(vof, m_comp) : 1;
-      const Real kappaDivF = a_beta * B * value * areaFrac / m_dx;
+      const Real kappaDivF = a_beta * B * value * areaFrac / m_dx[0];
 
       a_Lphi(vof, m_comp) += kappaDivF;
     };
