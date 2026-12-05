@@ -416,7 +416,7 @@ EBHelmholtzOpFactory::MGnewOp(const ProblemDomain& a_fineDomain, int a_depth, bo
 
   // Make the operator
   if (foundMgLevel) {
-    const Real dx = m_amrResolutions[amrLevel] * std::pow(mgRefRat, a_depth); //
+    const RealVect dx = m_amrResolutions[amrLevel] * std::pow(mgRefRat, a_depth); //
 
     auto domBC = m_domainBcFactory->create();
     auto ebBC  = m_ebBcFactory->create();
@@ -485,7 +485,7 @@ EBHelmholtzOpFactory::AMRnewOp(const ProblemDomain& a_domain)
   RefCountedPtr<EBMGRestrict> restrictOpMG;
   RefCountedPtr<EBMGProlong>  prolongOpMG;
 
-  Real dx;
+  RealVect dx;
 
   eblg = *m_amrLevelGrids[amrLevel];
   dx   = m_amrResolutions[amrLevel];

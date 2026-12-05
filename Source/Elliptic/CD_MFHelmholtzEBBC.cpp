@@ -100,8 +100,8 @@ MFHelmholtzEBBC::defineMultiPhase()
         weights(vof, m_comp)  = jumpWeights(vof, m_comp);
         stencils(vof, m_comp) = jumpStencils(vof, m_comp);
 
-        weights(vof, m_comp) *= areaFrac / m_dx;
-        stencils(vof, m_comp) *= areaFrac / m_dx;
+        weights(vof, m_comp) *= areaFrac / m_dx[0];
+        stencils(vof, m_comp) *= areaFrac / m_dx[0];
       };
 
       BoxLoops::loop(multiPhaseVofs, kernel);
@@ -194,19 +194,20 @@ MFHelmholtzEBBC::getLeastSquaresBoundaryGradStencil(std::pair<Real, VoFStencil>&
 
   const Real coordDx = 1.0 / lsqRadius;
 
-  // We use normalized coordinates when doing the least squares solve. This also means that
-  // we need to scale back after getting the stencil.
+  // We use normalized coordinates when doing the least squares solve, scaled per direction by the
+  // ratio of the spacing to the spacing in x. This means that we need to scale back after getting
+  // the stencil.
   VoFStencil gradStencil = LeastSquares::getBndryGradSten(a_vof,
                                                           a_neighborhood,
                                                           m_dataLocation,
                                                           ebisbox,
-                                                          coordDx,
+                                                          m_dx / m_dx[0] * coordDx,
                                                           lsqRadius,
                                                           lsqWeight,
                                                           lsqOrder,
                                                           addStartVof);
 
-  gradStencil *= coordDx / m_dx;
+  gradStencil *= coordDx / m_dx[0];
 
   if (gradStencil.size() > 0 && normal != RealVect::Zero) {
 

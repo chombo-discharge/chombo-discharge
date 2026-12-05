@@ -40,6 +40,7 @@ The following options are available for running the various tests:
 * ``--benchmark`` Generate benchmark files.
 * ``--no_exec`` Compile, but do not run the test.
 * ``--compare`` Run, and compare with benchmark files.
+* ``-tolerance <number>`` With ``--compare``, accept differences up to this fraction of the largest value of each plotted variable: the files match if :math:`\max|a-b| \leq \epsilon \max|b|` for every variable, where :math:`b` is the benchmark and the maxima are over the finite values. NaNs and infinities must be at the same places, and the grids must be identical. This needs the Python modules ``h5py`` and ``numpy``. Without it, the comparison is exact.
 * ``-dim <number>`` Run only the specified 2D or 3D tests.  
 * ``-mpi <true/false>`` Use MPI or not.
 * ``-hdf <true/false>`` Use HDF5 or not.  

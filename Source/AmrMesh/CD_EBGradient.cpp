@@ -36,7 +36,7 @@ EBGradient::EBGradient(const EBLevelGrid&                             a_eblg,
                        const EBLevelGrid&                             a_eblgFiCo,
                        const RefCountedPtr<LevelData<BaseFab<bool>>>& a_fiCoFineCells,
                        const bool                                     a_hasFine,
-                       const Real                                     a_dx,
+                       const RealVect&                                a_dx,
                        const int                                      a_refRat,
                        const int                                      a_order,
                        const int                                      a_weighting,
@@ -62,7 +62,7 @@ EBGradient::define(const EBLevelGrid&                             a_eblg,
                    const EBLevelGrid&                             a_eblgFiCo,
                    const RefCountedPtr<LevelData<BaseFab<bool>>>& a_fiCoFineCells,
                    const bool                                     a_hasFine,
-                   const Real                                     a_dx,
+                   const RealVect&                                a_dx,
                    const int                                      a_refRat,
                    const int                                      a_order,
                    const int                                      a_weighting,
@@ -97,7 +97,7 @@ EBGradient::define(const EBLevelGrid&                             a_eblg,
     m_dxFine = m_dx / m_refRat;
   }
   else {
-    m_dxFine = 1;
+    m_dxFine = RealVect::Unit;
   }
 
   // Define the level stencils. These are regular finite-difference stencils.
@@ -178,11 +178,11 @@ EBGradient::computeLevelGradient(LevelData<EBCellFAB>& a_gradient, const LevelDa
       // for the first derivative.
       BaseFab<Real>&       gradFAB = grad.getSingleValuedFAB();
       const BaseFab<Real>& phiFAB  = phi.getSingleValuedFAB();
-      const Real           idx     = 1. / (2.0 * m_dx);
+      const RealVect       idx     = 1. / (2.0 * m_dx);
 
       auto regularKernel = [&](const IntVect& iv) -> void {
         for (int dir = 0; dir < SpaceDim; dir++) {
-          gradFAB(iv, dir) = idx * (phiFAB(iv + BASISV(dir), m_comp) - phiFAB(iv - BASISV(dir), m_comp));
+          gradFAB(iv, dir) = idx[dir] * (phiFAB(iv + BASISV(dir), m_comp) - phiFAB(iv - BASISV(dir), m_comp));
         }
       };
 
@@ -225,7 +225,7 @@ EBGradient::computeNormalDerivative(LevelData<EBFluxFAB>& a_gradient, const Leve
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_eblg.getEBISL();
   const ProblemDomain&     domain = m_eblg.getDomain();
-  const Real               idx    = 1. / m_dx; // Needed for the kernels.
+  const RealVect           idx    = 1. / m_dx; // Needed for the kernels.
   const int                nbox   = dit.size();
 
 #pragma omp parallel for schedule(runtime)
@@ -259,7 +259,7 @@ EBGradient::computeNormalDerivative(LevelData<EBFluxFAB>& a_gradient, const Leve
       const IntVect shift = BASISV(dir);
 
       auto regularFaceDerivative = [&](const IntVect& iv) -> void {
-        regGradient(iv, dir) = idx * (regPhi(iv, m_comp) - regPhi(iv - shift, m_comp));
+        regGradient(iv, dir) = idx[dir] * (regPhi(iv, m_comp) - regPhi(iv - shift, m_comp));
       };
 
       // Cut-cell version of the above.
@@ -267,7 +267,7 @@ EBGradient::computeNormalDerivative(LevelData<EBFluxFAB>& a_gradient, const Leve
         const VolIndex& vofHi = face.getVoF(Side::Hi);
         const VolIndex& vofLo = face.getVoF(Side::Lo);
 
-        grad(face, dir) = idx * (phi(vofHi, m_comp) - phi(vofLo, m_comp));
+        grad(face, dir) = idx[dir] * (phi(vofHi, m_comp) - phi(vofLo, m_comp));
       };
 
       // Launch our C++ kernels.
@@ -789,7 +789,7 @@ EBGradient::defineStencilsEBCF(const LevelData<FArrayBox>& a_coarMaskInvalid) no
 
         for (int dir = 0; dir < SpaceDim; dir++) {
           VoFStencil derivDirStencil;
-          EBArith::getFirstDerivStencilWidthOne(derivDirStencil, vof, ebisBox, dir, m_dx, nullptr, dir);
+          EBArith::getFirstDerivStencilWidthOne(derivDirStencil, vof, ebisBox, dir, m_dx[dir], nullptr, dir);
           coarStencil += derivDirStencil;
         }
 
@@ -835,10 +835,16 @@ EBGradient::getFiniteDifferenceStencil(VoFStencil&     a_stencil,
   for (int dir = 0; dir < SpaceDim; dir++) {
     auto derivative = [&](VoFStencil& a_derivStencil, IntVectSet* a_excludedCells) -> int {
       if (m_stencilWidth > 1) {
-        return EBArith::getFirstDerivStencil(a_derivStencil, a_vof, a_ebisBox, dir, m_dx, a_excludedCells, dir);
+        return EBArith::getFirstDerivStencil(a_derivStencil, a_vof, a_ebisBox, dir, m_dx[dir], a_excludedCells, dir);
       }
 
-      return EBArith::getFirstDerivStencilWidthOne(a_derivStencil, a_vof, a_ebisBox, dir, m_dx, a_excludedCells, dir);
+      return EBArith::getFirstDerivStencilWidthOne(a_derivStencil,
+                                                   a_vof,
+                                                   a_ebisBox,
+                                                   dir,
+                                                   m_dx[dir],
+                                                   a_excludedCells,
+                                                   dir);
     };
 
     VoFStencil derivStencil;
@@ -877,8 +883,8 @@ EBGradient::getLeastSquaresStencil(VoFStencil&            a_stencilCoar,
                                    const DataIndex&       a_dit,
                                    const DenseIntVectSet& a_validCellsCoar,
                                    const DenseIntVectSet& a_validCellsFine,
-                                   const Real&            a_dxCoar,
-                                   const Real&            a_dxFine,
+                                   const RealVect&        a_dxCoar,
+                                   const RealVect&        a_dxFine,
                                    const int&             a_order,
                                    const int&             a_weight) const noexcept
 {

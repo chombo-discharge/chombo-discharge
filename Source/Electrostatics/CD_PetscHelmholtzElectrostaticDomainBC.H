@@ -87,7 +87,7 @@ public:
   void
   define(const RefCountedPtr<PetscGrid>& a_petscGrid,
          const RealVect&                 a_probLo,
-         const Vector<Real>&             a_dx) override final;
+         const Vector<RealVect>&         a_dx) override final;
 
   /**
    * @brief Get the face flux stencil from the BC object on the domain side.

@@ -104,7 +104,7 @@ PetscHelmholtzOp::define(const RefCountedPtr<PetscGrid>&              a_petscGri
                          const MFAMRFluxData&                         a_bCoef,
                          const MFAMRIVData&                           a_bCoefIrreg,
                          const RealVect&                              a_probLo,
-                         const Vector<Real>&                          a_dx,
+                         const Vector<RealVect>&                      a_dx,
                          const Real                                   a_alpha,
                          const Real                                   a_beta) noexcept
 {
@@ -205,7 +205,7 @@ PetscHelmholtzOp::getRowWeight(const int a_level) const noexcept
 
   CH_assert(a_level >= 0 && a_level < m_dx.size());
 
-  return std::pow(m_dx[a_level] / m_dx[0], SpaceDim);
+  return m_dx[a_level].product() / m_dx[0].product();
 }
 
 void
@@ -379,7 +379,7 @@ PetscHelmholtzOp::getCutFaceFluxStencil(const FaceIndex&  a_face,
   const EBLevelGrid& eblg    = m_petscGrid->getMFLevelGrids()[a_level]->getEBLevelGrid(a_phase);
   const EBISBox&     ebisbox = eblg.getEBISL()[a_din];
   const EBFaceFAB&   bco     = (*m_bCoef[a_level])[a_din].getPhase(a_phase)[a_face.direction()];
-  const Real         dx      = m_dx[a_level];
+  const Real         dx      = m_dx[a_level][a_face.direction()];
 
   const FaceStencil interp = EBArith::getInterpStencil(a_face, a_coveredCells, ebisbox, eblg.getDomain());
 
@@ -562,7 +562,7 @@ PetscHelmholtzOp::fillMatrix() noexcept
   // The rows of each phase. The interface faces couple them.
   for (int phase = 0; phase < numPhases; phase++) {
     for (int lvl = 0; lvl < numLevels; lvl++) {
-      const Real dx = m_dx[lvl];
+      const RealVect dx = m_dx[lvl];
 
       const EBLevelGrid&       eblg   = mflg[lvl]->getEBLevelGrid(phase);
       const DisjointBoxLayout& dbl    = eblg.getDBL();
@@ -648,7 +648,7 @@ PetscHelmholtzOp::fillMatrix() noexcept
                 // Domain face of a cut cell: the domain BC fluxes of the face and its neighbouring domain face,
                 // interpolated to the face centroid, as EBHelmholtzDomainBC does.
                 const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) *
-                                    ebisbox.areaFrac(face) / dx;
+                                    ebisbox.areaFrac(face) / dx[dir];
 
                 const FaceStencil interp = EBArith::getInterpStencil(face, coveredCells, ebisbox, domain);
 
@@ -689,7 +689,7 @@ PetscHelmholtzOp::fillMatrix() noexcept
                 boundaryWeights(dir, side)(face, 0) = 0.0;
               }
               else if (!domain.contains(ivNeigh)) {
-                const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx;
+                const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx[dir];
 
                 VoFStencil bcStencilCoar;
                 VoFStencil bcStencil;
@@ -728,7 +728,7 @@ PetscHelmholtzOp::fillMatrix() noexcept
                 // Face of a cut cell: the flux at the face centroid, as in EBHelmholtzOp. b is in the flux stencil. The
                 // stencil can hold coarse-fine ghost cells, also when the neighbor is a row. The faces of regular cells
                 // are whole, with the centroid at the center, so they take the two-point flux below.
-                const Real factor = m_beta * s * ebisbox.areaFrac(face) / dx;
+                const Real factor = m_beta * s * ebisbox.areaFrac(face) / dx[dir];
 
                 VoFStencil flux = this->getCutFaceFluxStencil(face, coveredCells, lvl, din, phase);
                 VoFStencil fluxCoar;
@@ -769,14 +769,14 @@ PetscHelmholtzOp::fillMatrix() noexcept
                 }
               }
               else if (cells(ivNeigh).getPetscRow(phase) >= 0) {
-                const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx;
+                const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx[dir];
 
                 // F = s * (phi(ivNeigh) - phi(iv))/dx, with both cells rows on this level.
-                stencil.add(VolIndex(ivNeigh, 0), factor * s / dx);
-                stencil.add(vof, -factor * s / dx);
+                stencil.add(VolIndex(ivNeigh, 0), factor * s / dx[dir]);
+                stencil.add(vof, -factor * s / dx[dir]);
               }
               else if (cells(ivNeigh).isGhostCF()) {
-                const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx;
+                const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx[dir];
 
                 // The neighbor is a coarse-fine ghost cell, filled from this level and the coarser level. F is then
                 // over both levels, and the same fine face flux also enters the coarse cell on the other side of the
@@ -790,8 +790,8 @@ PetscHelmholtzOp::fillMatrix() noexcept
                 VoFStencil fluxCoar = ghost.second;
 
                 fluxFine.add(vof, -1.0);
-                fluxFine *= s / dx;
-                fluxCoar *= s / dx;
+                fluxFine *= s / dx[dir];
+                fluxCoar *= s / dx[dir];
 
                 const PetscStencil flux = m_petscGrid->getPetscStencilWithCoarserLevel(fluxFine,
                                                                                        fluxCoar,
@@ -835,12 +835,12 @@ PetscHelmholtzOp::fillMatrix() noexcept
                                                 (*m_bCoefIrreg[lvl])[din].getIVFAB(0)(vof, 0),
                                                 (*m_bCoefIrreg[lvl])[din].getIVFAB(1)(vof, 0));
 
-              ebStencil *= m_beta * ebisbox.bndryArea(vof) / dx;
+              ebStencil *= m_beta * ebisbox.bndryArea(vof) / dx[0];
             }
             else {
               m_ebBc->getEBFluxStencil(ebWeight, ebStencil, phase, lvl, din, vof);
 
-              ebStencil *= m_beta * (*m_bCoefIrreg[lvl])[din].getIVFAB(phase)(vof, 0) * ebisbox.bndryArea(vof) / dx;
+              ebStencil *= m_beta * (*m_bCoefIrreg[lvl])[din].getIVFAB(phase)(vof, 0) * ebisbox.bndryArea(vof) / dx[0];
             }
 
             rowStencil += ebStencil;
@@ -906,7 +906,7 @@ PetscHelmholtzOp::addBoundaryConditionsToRHS(Vec& a_rhs, const EBAMRIVData& a_si
 
   for (int phase = 0; phase < numPhases; phase++) {
     for (int lvl = 0; lvl < numLevels; lvl++) {
-      const Real dx = m_dx[lvl];
+      const RealVect dx = m_dx[lvl];
 
       const EBLevelGrid&       eblg   = mflg[lvl]->getEBLevelGrid(phase);
       const DisjointBoxLayout& dbl    = eblg.getDBL();
@@ -999,14 +999,15 @@ PetscHelmholtzOp::addBoundaryConditionsToRHS(Vec& a_rhs, const EBAMRIVData& a_si
                 }
 
                 const Real area = ebisbox.areaFrac(faces[0]);
-                const Real c = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) * area / dx * weightedData;
+                const Real c    = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) * area / dx[dir] *
+                               weightedData;
 
                 rhs[row - rowBegin] -= c;
               }
               else {
                 const Real weight = boundaryWeights(dir, side)(faces[0], 0);
                 const Real data   = m_domainBc->getBoundaryData(phase, lvl, din, vof, dir, side);
-                const Real c      = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx * weight * data;
+                const Real c = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) / dx[dir] * weight * data;
 
                 rhs[row - rowBegin] -= c;
               }
@@ -1044,7 +1045,7 @@ PetscHelmholtzOp::addBoundaryConditionsToRHS(Vec& a_rhs, const EBAMRIVData& a_si
 
               const Real data = m_jumpBc->getJumpData(lvl, din, iv, a_sigma);
 
-              rhs[row - rowBegin] -= m_beta * ebisbox.bndryArea(vof) / dx * ebWeight * data;
+              rhs[row - rowBegin] -= m_beta * ebisbox.bndryArea(vof) / dx[0] * ebWeight * data;
             }
             else {
               m_ebBc->getEBFluxStencil(ebWeight, ebStencil, phase, lvl, din, vof);
@@ -1052,7 +1053,7 @@ PetscHelmholtzOp::addBoundaryConditionsToRHS(Vec& a_rhs, const EBAMRIVData& a_si
               const Real bco  = (*m_bCoefIrreg[lvl])[din].getIVFAB(phase)(vof, 0);
               const Real data = m_ebBc->getBoundaryData(phase, lvl, din, vof);
 
-              rhs[row - rowBegin] -= m_beta * bco * ebisbox.bndryArea(vof) / dx * ebWeight * data;
+              rhs[row - rowBegin] -= m_beta * bco * ebisbox.bndryArea(vof) / dx[0] * ebWeight * data;
             }
           }
         }

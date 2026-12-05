@@ -808,8 +808,8 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx     = m_amr->getDx()[lvl];
-    const Real               vol    = std::pow(dx, SpaceDim);
+    const RealVect           dx     = m_amr->getDx()[lvl];
+    const Real               vol    = dx.product();
     const RealVect           probLo = m_amr->getProbLo();
 
     const int nbox = dit.size();
@@ -854,7 +854,7 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
           RealVect lo = -0.5 * RealVect::Unit;
           RealVect hi = +0.5 * RealVect::Unit;
 
-          DataOps::computeMinValidBox(lo, hi, normal, bndryCentroid);
+          DataOps::computeMinValidBox(lo, hi, normal, bndryCentroid, dx);
 
           // Partition particle weights.
           const std::vector<long long> particleWeights = sampleParticles(kappa * vol, phi, ppc);
@@ -1360,7 +1360,7 @@ ItoSolver::writeCheckPointLevelFluid(CheckpointData& a_checkpoint, const int a_l
   const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[a_level];
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[a_level];
-  const RealVect           dx     = m_amr->getDx()[a_level] * RealVect::Unit;
+  const RealVect           dx     = m_amr->getDx()[a_level];
   const RealVect           probLo = m_amr->getProbLo();
 
   // Handle to the particles that will be checkpointed.
@@ -1390,7 +1390,7 @@ ItoSolver::writeCheckPointLevelFluid(CheckpointData& a_checkpoint, const int a_l
     const std::size_t numParticles = leaf.size();
     for (std::size_t i = 0; i < numParticles; i++) {
       const RealVect pos = leaf.position(i);
-      const IntVect  iv  = ParticleOps::getParticleCellIndex(pos, probLo, dx[0]);
+      const IntVect  iv  = ParticleOps::getParticleCellIndex(pos, probLo, dx);
 
       if (cellBox.contains(iv)) {
         particleNumbersFAB(iv, m_comp) += leaf.weight(i);
@@ -1493,7 +1493,7 @@ ItoSolver::drawNewParticles(const LevelData<EBCellFAB>& a_particlesPerCell, cons
 
   // Handle to grid information.
   const RealVect           probLo = m_amr->getProbLo();
-  const Real               dx     = m_amr->getDx()[a_level];
+  const RealVect           dx     = m_amr->getDx()[a_level];
   const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[a_level];
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[a_level];
@@ -1567,7 +1567,7 @@ ItoSolver::drawNewParticles(const LevelData<EBCellFAB>& a_particlesPerCell, cons
         RealVect minLo = -0.5 * RealVect::Unit;
         RealVect minHi = 0.5 * RealVect::Unit;
         if (kappa < 1.0) {
-          DataOps::computeMinValidBox(minLo, minHi, norm, cent);
+          DataOps::computeMinValidBox(minLo, minHi, norm, cent, dx);
         }
 
         // This bit of code will take the number of physical particles and divide them into a_newPPC particles with
@@ -2168,7 +2168,7 @@ ItoSolver::depositWeightNGP(LevelData<EBCellFAB>&                 a_output,
   const DisjointBoxLayout& dbl    = m_amr->getGrids(a_particles.getRealm())[a_level];
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_amr->getEBISLayout(a_particles.getRealm(), m_phase)[a_level];
-  const Real               dx     = m_amr->getDx()[a_level];
+  const RealVect           dx     = m_amr->getDx()[a_level];
   const RealVect           probLo = m_amr->getProbLo();
 
   CH_assert(a_output.disjointBoxLayout() == dbl);
@@ -2182,7 +2182,7 @@ ItoSolver::depositWeightNGP(LevelData<EBCellFAB>&                 a_output,
     const Box      cellBox = dbl[din];
     const EBISBox& ebisbox = ebisl[din];
 
-    EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+    EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx, probLo);
 
     EBCellFAB&                      output = a_output[din];
     const ParticleSoA<ItoParticle>& leaf   = a_particles[a_level][din];
@@ -2576,7 +2576,7 @@ ItoSolver::interpolateVelocities(const int a_lvl, const DataIndex& a_dit)
     const ProblemDomain& domain  = m_amr->getDomains()[a_lvl];
     const Box            cellBox = m_amr->getGrids(m_realm)[a_lvl][a_dit];
     const EBISBox&       ebisbox = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl][a_dit];
-    const Real           dx      = m_amr->getDx()[a_lvl];
+    const RealVect       dx      = m_amr->getDx()[a_lvl];
     const RealVect       probLo  = m_amr->getProbLo();
 
     const EBCellFAB& velo_func = (*m_velocityFunction[a_lvl])[a_dit];
@@ -2584,7 +2584,7 @@ ItoSolver::interpolateVelocities(const int a_lvl, const DataIndex& a_dit)
     ParticleSoA<ItoParticle>& leaf = particles[a_lvl][a_dit];
 
     // Interpolate the velocity function onto the particle velocity columns.
-    EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+    EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx, probLo);
 
     meshInterp.interpolate<D_DECL(&ItoParticle::vx, &ItoParticle::vy, &ItoParticle::vz)>(leaf,
                                                                                          velo_func,
@@ -2696,7 +2696,7 @@ ItoSolver::interpolateMobilitiesDirect(const int a_lvl, const DataIndex& a_dit) 
   const ProblemDomain& domain  = m_amr->getDomains()[a_lvl];
   const Box            cellBox = m_amr->getGrids(m_realm)[a_lvl][a_dit];
   const EBISBox&       ebisbox = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl][a_dit];
-  const Real           dx      = m_amr->getDx()[a_lvl];
+  const RealVect       dx      = m_amr->getDx()[a_lvl];
   const RealVect       probLo  = m_amr->getProbLo();
 
   const EBCellFAB& mobilityFunction = (*m_mobilityFunction[a_lvl])[a_dit];
@@ -2704,7 +2704,7 @@ ItoSolver::interpolateMobilitiesDirect(const int a_lvl, const DataIndex& a_dit) 
   ParticleSoA<ItoParticle>& leaf = particles[a_lvl][a_dit];
 
   // Interpolate the scalar mobility field onto the particle mobility column.
-  EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+  EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx, probLo);
 
   meshInterp.interpolate<&ItoParticle::mobility>(leaf, mobilityFunction, m_deposition, m_forceIrregInterpolationNGP);
 }
@@ -2731,7 +2731,7 @@ ItoSolver::interpolateMobilitiesVelocity(const int        a_lvl,
   const ProblemDomain& domain  = m_amr->getDomains()[a_lvl];
   const Box            cellBox = m_amr->getGrids(m_realm)[a_lvl][a_dit];
   const EBISBox&       ebisbox = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl][a_dit];
-  const Real           dx      = m_amr->getDx()[a_lvl];
+  const RealVect       dx      = m_amr->getDx()[a_lvl];
   const RealVect       probLo  = m_amr->getProbLo();
 
   const EBCellFAB& mobilityFunction = (*m_mobilityFunction[a_lvl])[a_dit];
@@ -2739,7 +2739,7 @@ ItoSolver::interpolateMobilitiesVelocity(const int        a_lvl,
   ParticleContainer<ItoParticle>& particles = m_particleContainers.at(WhichContainer::Bulk);
   ParticleSoA<ItoParticle>&       leaf      = particles[a_lvl][a_dit];
 
-  EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+  EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx, probLo);
 
   // Compute mu*|V| on the mesh
   EBCellFAB muV;
@@ -2851,13 +2851,13 @@ ItoSolver::interpolateDiffusion(const int a_lvl, const DataIndex& a_dit)
     const ProblemDomain& domain  = m_amr->getDomains()[a_lvl];
     const Box            cellBox = m_amr->getGrids(m_realm)[a_lvl][a_dit];
     const EBISBox&       ebisbox = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl][a_dit];
-    const Real           dx      = m_amr->getDx()[a_lvl];
+    const RealVect       dx      = m_amr->getDx()[a_lvl];
     const RealVect       probLo  = m_amr->getProbLo();
 
     // Create the particle interpolator and interpolate the diffusion field onto the diffusion column.
     const EBCellFAB& Dcoef = (*m_diffusionFunction[a_lvl])[a_dit];
 
-    EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+    EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx, probLo);
 
     meshInterp.interpolate<&ItoParticle::diffusion>(leaf, Dcoef, m_deposition, m_forceIrregInterpolationNGP);
   }
@@ -2921,11 +2921,11 @@ ItoSolver::interpolateDiffusionGradient(const int a_lvl, const DataIndex& a_dit,
     const ProblemDomain& domain  = m_amr->getDomains()[a_lvl];
     const Box            cellBox = m_amr->getGrids(m_realm)[a_lvl][a_dit];
     const EBISBox&       ebisbox = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl][a_dit];
-    const Real           dx      = m_amr->getDx()[a_lvl];
+    const RealVect       dx      = m_amr->getDx()[a_lvl];
     const RealVect       probLo  = m_amr->getProbLo();
 
     // Interpolate grad(D) onto the scratch vector columns, using the same interpolation the velocities get.
-    EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+    EBParticleMesh meshInterp(domain, cellBox, ebisbox, dx, probLo);
 
     meshInterp.interpolate<D_DECL(&ItoParticle::scratch_x, &ItoParticle::scratch_y, &ItoParticle::scratch_z)>(
       leaf,
@@ -3063,8 +3063,9 @@ ItoSolver::computeDt(const int a_lvl, const DataIndex& a_dit) const
   // Return value.
   Real dt = std::numeric_limits<Real>::max();
 
-  // Grid resolution on this level.
-  const Real dx = m_amr->getDx()[a_lvl];
+  // Grid resolution on this level, and the sum of 1/dx^2 over the directions that sets the diffusive limit.
+  const RealVect dx        = m_amr->getDx()[a_lvl];
+  const Real     invDx2Sum = D_TERM(1. / (dx[0] * dx[0]), +1. / (dx[1] * dx[1]), +1. / (dx[2] * dx[2]));
 
   // Particles to iterate over.
   const ParticleContainer<ItoParticle>& particles = this->getParticles(WhichContainer::Bulk);
@@ -3077,24 +3078,23 @@ ItoSolver::computeDt(const int a_lvl, const DataIndex& a_dit) const
 
   if (m_isMobile && !m_isDiffusive) {
 
-    // Advection but no diffusion - set the time step as dt = dx/vMax where vMax is the largest velocity component.
+    // Advection but no diffusion - set the time step as dt = min(dx/|vx|, dy/|vy|, dz/|vz|).
     for (std::size_t i = 0; i < n; i++) {
-      Real vMax = 0.0;
       for (int dir = 0; dir < SpaceDim; dir++) {
-        vMax = std::max(vMax, std::abs(static_cast<Real>(v[dir][i])));
+        const Real vel = std::abs(static_cast<Real>(v[dir][i]));
+
+        if (vel > 0.0) {
+          dt = std::min(dt, dx[dir] / vel);
+        }
       }
-
-      const Real thisDt = (vMax > 0.0) ? dx / vMax : std::numeric_limits<Real>::max();
-
-      dt = std::min(dt, thisDt);
     }
   }
   else if (!m_isMobile && m_isDiffusive) {
-    // Diffusion but no advection -- set the time step as dt = dx*dx/(2*D)
+    // Diffusion but no advection -- set the time step as dt = 1/(2*D*sum(1/dx^2))
 
     for (std::size_t i = 0; i < n; i++) {
       const Real Di     = static_cast<Real>(D[i]);
-      const Real thisDt = (Di > 0.0) ? dx * dx / (2.0 * SpaceDim * Di) : std::numeric_limits<Real>::max();
+      const Real thisDt = (Di > 0.0) ? 1. / (2.0 * Di * invDx2Sum) : std::numeric_limits<Real>::max();
 
       dt = std::min(dt, thisDt);
     }
@@ -3103,15 +3103,15 @@ ItoSolver::computeDt(const int a_lvl, const DataIndex& a_dit) const
 
     // Both advection and diffusion. Compute dt = 1/(1/dtA + 1/dtD) where dtA and dtD are as in the code bits above.
     for (std::size_t i = 0; i < n; i++) {
-      Real vMax = 0.0;
+      Real vOverDx = 0.0;
       for (int dir = 0; dir < SpaceDim; dir++) {
-        vMax += std::abs(static_cast<Real>(v[dir][i]));
+        vOverDx += std::abs(static_cast<Real>(v[dir][i])) / dx[dir];
       }
 
       const Real Di = static_cast<Real>(D[i]);
 
-      const Real dtAdvect  = (vMax > 0.0) ? dx / vMax : std::numeric_limits<Real>::max();
-      const Real dtDiffuse = (Di > 0.0) ? dx * dx / (2.0 * SpaceDim * Di) : std::numeric_limits<Real>::max();
+      const Real dtAdvect  = (vOverDx > 0.0) ? 1. / vOverDx : std::numeric_limits<Real>::max();
+      const Real dtDiffuse = (Di > 0.0) ? 1. / (2.0 * Di * invDx2Sum) : std::numeric_limits<Real>::max();
 
       const Real thisDt = 1. / (1. / dtAdvect + 1. / dtDiffuse);
 
@@ -3202,10 +3202,10 @@ ItoSolver::computeHopDt(const Real a_maxCellsToMove, const int a_lvl, const Data
   Real dt = std::numeric_limits<Real>::max();
 
   // Grid resolution on this level.
-  const Real dx = m_amr->getDx()[a_lvl];
+  const RealVect dx = m_amr->getDx()[a_lvl];
 
   // Some shortcuts.
-  const Real dMax  = a_maxCellsToMove * dx;
+  const Real dMax  = a_maxCellsToMove * dx[dx.minDir(false)];
   const Real dMax2 = dMax * dMax;
   const Real W0    = m_normalDistributionTruncation;
   const Real W02   = m_normalDistributionTruncation * m_normalDistributionTruncation;
@@ -3233,7 +3233,7 @@ ItoSolver::computeHopDt(const Real a_maxCellsToMove, const int a_lvl, const Data
     // Advection but no diffusion
 
     for (std::size_t i = 0; i < n; i++) {
-      // Compute the regular time step -- recall that dMax = a_maxCellsToMove*dx
+      // Compute the regular time step -- recall that dMax is a_maxCellsToMove times the smallest grid spacing
       const Real thisDt = dMax / vMaxOf(i);
 
       dt = std::min(dt, thisDt);
@@ -3353,7 +3353,7 @@ ItoSolver::computeAdvectiveDt(const int a_lvl, const DataIndex& a_dit) const
 
   if (m_isMobile) {
 
-    const Real dx = m_amr->getDx()[a_lvl];
+    const RealVect dx = m_amr->getDx()[a_lvl];
 
     // Particles that we iterate over.
     const ParticleContainer<ItoParticle>& particles = m_particleContainers.at(WhichContainer::Bulk);
@@ -3364,15 +3364,14 @@ ItoSolver::computeAdvectiveDt(const int a_lvl, const DataIndex& a_dit) const
       D_DECL(leaf.column<&ItoParticle::vx>(), leaf.column<&ItoParticle::vy>(), leaf.column<&ItoParticle::vz>())};
 
     for (std::size_t i = 0; i < n; i++) {
-      // Get maximum velocity component magnitude.
-      Real vMax = 0.0;
+      // dt = min(dx/|vx|, dy/|vy|, dz/|vz|).
       for (int dir = 0; dir < SpaceDim; dir++) {
-        vMax = std::max(vMax, std::abs(static_cast<Real>(v[dir][i])));
+        const Real vel = std::abs(static_cast<Real>(v[dir][i]));
+
+        if (vel > 0.0) {
+          dt = std::min(dt, dx[dir] / vel);
+        }
       }
-
-      const Real thisDt = (vMax > 0.0) ? (dx / vMax) : std::numeric_limits<Real>::max();
-
-      dt = std::min(dt, thisDt);
     }
   }
 
@@ -3441,13 +3440,13 @@ ItoSolver::computeDiffusiveDt(const int a_lvl, const DataIndex& a_dit) const
 
   CH_assert(a_lvl >= 0);
 
-  // TLDR: Compute dt = dx*dx/(2*D) for all particles in the input grid patch.
+  // TLDR: Compute dt = 1/(2*D*sum(1/dx^2)) for all particles in the input grid patch.
 
   Real dt = std::numeric_limits<Real>::max();
 
   if (m_isDiffusive) {
-    const Real dx  = m_amr->getDx()[a_lvl];
-    const Real dx2 = dx * dx / (2.0 * SpaceDim);
+    const RealVect dx       = m_amr->getDx()[a_lvl];
+    const Real     dtTimesD = 1. / (2.0 * D_TERM(1. / (dx[0] * dx[0]), +1. / (dx[1] * dx[1]), +1. / (dx[2] * dx[2])));
 
     // These are the particles we iterate over.
     const ParticleContainer<ItoParticle>& particles = this->getParticles(WhichContainer::Bulk);
@@ -3459,7 +3458,7 @@ ItoSolver::computeDiffusiveDt(const int a_lvl, const DataIndex& a_dit) const
     for (std::size_t i = 0; i < n; i++) {
       const Real Di = static_cast<Real>(D[i]);
 
-      const Real thisDt = (Di > 0.0) ? dx2 / Di : std::numeric_limits<Real>::max();
+      const Real thisDt = (Di > 0.0) ? dtTimesD / Di : std::numeric_limits<Real>::max();
 
       dt = std::min(dt, thisDt);
     }
@@ -3766,7 +3765,7 @@ ItoSolver::applyCellMerger(ParticleContainer<ItoMergeParticle>&                 
     const DataIterator&      dit  = dbl.dataIterator();
     const int                nbox = dit.size();
 
-    const Real dx = m_amr->getDx()[lvl];
+    const RealVect dx = m_amr->getDx()[lvl];
 
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
@@ -4776,7 +4775,7 @@ ItoSolver::mergeKDSkinNn(ParticleContainer<ItoMergeParticle>& merge, const Vecto
           }
         }
 
-        const RealVect dx = m_amr->getDx()[originLevel] * RealVect::Unit;
+        const RealVect dx = m_amr->getDx()[originLevel];
 
         cellBudget.reserveOne(originLevel, leaf.position(i), m_amr->getProbLo(), dx);
       }

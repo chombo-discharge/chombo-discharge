@@ -124,7 +124,7 @@ ItoKMCFieldTagger<S>::computeTagFields() const noexcept
     const DisjointBoxLayout& dbl   = this->m_amr->getGrids(this->m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = this->m_amr->getEBISLayout(this->m_realm, this->m_phase)[lvl];
-    const Real               dx    = this->m_amr->getDx()[lvl];
+    const RealVect           dx    = this->m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 

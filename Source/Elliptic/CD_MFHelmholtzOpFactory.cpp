@@ -557,7 +557,7 @@ MFHelmholtzOpFactory::MGnewOp(const ProblemDomain& a_fineDomain, int a_depth, bo
 
   // Make the operator
   if (foundMgLevel) {
-    const Real dx = m_amrResolutions[amrLevel] * std::pow(mgRefRat, a_depth); //
+    const RealVect dx = m_amrResolutions[amrLevel] * std::pow(mgRefRat, a_depth); //
 
     constexpr int bogusRef = 2;
 
@@ -630,7 +630,7 @@ MFHelmholtzOpFactory::AMRnewOp(const ProblemDomain& a_domain)
   PhaseRestrictions  restrictOpsMG;
   PhaseProlongations prolongOpsMG;
 
-  Real dx;
+  RealVect dx;
 
   mflg = m_amrLevelGrids[amrLevel];
   dx   = m_amrResolutions[amrLevel];

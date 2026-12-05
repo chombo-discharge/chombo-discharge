@@ -193,7 +193,7 @@ public:
   void
   define(const Vector<DisjointBoxLayout>&                       a_grids,
          const Vector<ProblemDomain>&                           a_domains,
-         const Vector<Real>&                                    a_dx,
+         const Vector<RealVect>&                                a_dx,
          const Vector<int>&                                     a_refRat,
          const RealVect&                                        a_probLo,
          const int                                              a_minBlockSize,
@@ -222,11 +222,11 @@ public:
 
     m_dx.resize(a_finestLevel + 1);
     for (int lvl = 0; lvl <= a_finestLevel; lvl++) {
-      m_dx[lvl] = a_dx[lvl] * RealVect::Unit;
+      m_dx[lvl] = a_dx[lvl];
     }
 
     for (int dir = 0; dir < SpaceDim; dir++) {
-      m_probHi[dir] = m_probLo[dir] + a_domains[0].domainBox().size(dir) * a_dx[0];
+      m_probHi[dir] = m_probLo[dir] + a_domains[0].domainBox().size(dir) * a_dx[0][dir];
     }
 
     // Alias the Realm's per-level tile->box maps (the single source of truth); never build our own.
@@ -624,7 +624,7 @@ public:
   void
   regrid(const Vector<DisjointBoxLayout>&         a_grids,
          const Vector<ProblemDomain>&             a_domains,
-         const Vector<Real>&                      a_dx,
+         const Vector<RealVect>&                  a_dx,
          const Vector<int>&                       a_refRat,
          const int                                a_minBlockSize,
          const Vector<RefCountedPtr<LevelTiles>>& a_levelTiles,
@@ -1164,21 +1164,21 @@ protected:
   /**
    * @brief Move a position that lies on, or within roundoff of, a domain face to just inside it.
    * @details Cells are half-open, so a position exactly on the high face maps to the cell beyond the domain, and a
-   * position a roundoff distance outside either face maps to no cell. Each coordinate within 1E-6 of a finest-level
-   * cell of a domain face, but outside the half-open range [probLo, probHi), is set to 1E-6 of a finest-level cell
-   * inside that face. This is the same margin AmrMesh uses for particles that hit the domain. Coordinates further out
-   * are left alone, so particles that left the domain stay outside it.
+   * position a roundoff distance outside either face maps to no cell. Each coordinate within a margin of a domain face,
+   * but outside the half-open range [probLo, probHi), is set to that margin inside the face. The margin is 1E-6 of the
+   * finest-level spacing in that direction. This is the same margin AmrMesh uses for particles that hit the domain.
+   * Coordinates further out are left alone, so particles that left the domain stay outside it.
    * @param[in,out] a_pos Position.
    * @return True if any coordinate was moved.
    */
   inline bool
   moveInsideDomain(RealVect& a_pos) const noexcept
   {
-    const Real margin = 1.E-6 * m_dx[m_finestLevel][0];
-
     bool moved = false;
 
     for (int dir = 0; dir < SpaceDim; dir++) {
+      const Real margin = 1.E-6 * m_dx[m_finestLevel][dir];
+
       if (a_pos[dir] < m_probLo[dir] && a_pos[dir] >= m_probLo[dir] - margin) {
         a_pos[dir] = m_probLo[dir] + margin;
         moved      = true;

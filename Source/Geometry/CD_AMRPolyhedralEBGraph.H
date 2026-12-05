@@ -220,6 +220,8 @@ public:
    * faces from it: a caller that keeps a node must fill every cell across its faces too.
    * @param[in]  a_cutRing         Whether the ghost cells are filled as the box's own cells are. If false, only the
    * box's own cells are filled in full, and the ring is left as described above.
+   * @param[in]  a_dx              Grid spacing of the destination level in each direction, which weights the pieces of
+   * the interface in the boundary centroids.
    */
   void
   fillNodes(BaseFab<int>&        a_regIrregCovered,
@@ -229,7 +231,8 @@ public:
             const int            a_level,
             const DataIndex&     a_dit,
             const BaseFab<bool>& a_compute,
-            const bool           a_cutRing) const;
+            const bool           a_cutRing,
+            const RealVect&      a_dx) const;
 
   /**
    * @brief The pieces a destination box holds of a geometry level: boxes of cells, each owned by one of its tiles.
