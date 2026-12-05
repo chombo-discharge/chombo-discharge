@@ -85,9 +85,9 @@ PetscHelmholtzDirichletDomainBC::getFaceFluxStencil(Real&       a_boundaryWeight
   a_stencil.clear();
   a_stencilFine.clear();
 
-  a_stencil.add(a_vof, -sign(a_side) * 2.0 / m_dx[a_level]);
+  a_stencil.add(a_vof, -sign(a_side) * 2.0 / m_dx[a_level][0]);
 
-  a_boundaryWeight = sign(a_side) * 2.0 / m_dx[a_level];
+  a_boundaryWeight = sign(a_side) * 2.0 / m_dx[a_level][0];
 }
 
 Real

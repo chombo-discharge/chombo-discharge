@@ -399,7 +399,7 @@ Driver::getGeometryTags()
     // Let the geometry restrict where, and how far, geometric tags refine.
     if (!geomTags.isEmpty()) {
       const RealVect probLo = m_amr->getProbLo();
-      const Real     dx     = m_amr->getDx()[lvl];
+      const RealVect dx     = m_amr->getDx()[lvl];
 
       IntVectSet rejected;
 
@@ -520,7 +520,7 @@ Driver::gridReport()
 
   const int                    finestLevel = m_amr->getFinestLevel();
   const Vector<ProblemDomain>& domains     = m_amr->getDomains();
-  const Vector<Real>           dx          = m_amr->getDx();
+  const Vector<RealVect>       dx          = m_amr->getDx();
 
   // Grid stuff goes into here
   long long totalCells;
@@ -1604,8 +1604,9 @@ Driver::buildGeometryGrids(const ProblemDomain& a_startDomain)
   // coarsest AMR level, so its spacing is scaled off the stop domain's.
   const int            stopLevel  = m_amr->getMaxEbDepth();
   const ProblemDomain& stopDomain = m_amr->getDomains()[stopLevel];
-  const Real           stopDx     = m_amr->getDx()[stopLevel];
-  const Real           startDx    = stopDx * (stopDomain.domainBox().size(0) / a_startDomain.domainBox().size(0));
+  const RealVect       stopDx     = m_amr->getDx()[stopLevel];
+  const RealVect       startDx    = stopDx *
+                           static_cast<Real>(stopDomain.domainBox().size(0) / a_startDomain.domainBox().size(0));
 
   // The geometric tags refine electrode and dielectric surfaces down to these levels, so the geometry resolves them
   // there too.
@@ -2792,7 +2793,7 @@ Driver::writeLevelset(LevelData<EBCellFAB>& a_output, int& a_comp, const int a_l
   const RefCountedPtr<BaseIF>& lsf2 = m_computationalGeometry->getSolidImplicitFunction();
 
   const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[a_level];
-  const Real               dx     = m_amr->getDx()[a_level];
+  const RealVect           dx     = m_amr->getDx()[a_level];
   const RealVect           probLo = m_amr->getProbLo();
   const DataIterator&      dit    = dbl.dataIterator();
 
@@ -2884,12 +2885,12 @@ Driver::writeCheckpointFile()
 
   // Write header containing time step information, grid resolution, etc.
   HDF5HeaderData header;
-  header.m_int["finest_eb_lvl"] = m_amr->getMaxEbDepth();
-  header.m_real["coarsest_dx"]  = m_amr->getDx()[0];
-  header.m_real["time"]         = m_time;
-  header.m_real["dt"]           = m_dt;
-  header.m_int["step"]          = m_timeStep;
-  header.m_int["finestLevel"]   = finestLevel;
+  header.m_int["finest_eb_lvl"]    = m_amr->getMaxEbDepth();
+  header.m_realvect["coarsest_dx"] = m_amr->getDx()[0];
+  header.m_real["time"]            = m_time;
+  header.m_real["dt"]              = m_dt;
+  header.m_int["step"]             = m_timeStep;
+  header.m_int["finestLevel"]      = finestLevel;
 
   // Provenance -- the git description of the executable that wrote this file.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
@@ -3085,10 +3086,15 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
   m_dt       = header.m_real["dt"];
   m_timeStep = header.m_int["step"];
 
-  const Real coarsestDx  = header.m_real["coarsest_dx"];
-  const int  baseLevel   = 0;
-  const int  finestLevel = header.m_int["finestLevel"];
-  const int  prevMaxEB   = header.m_int["finest_eb_lvl"];
+  // The coarsest spacing per direction, or the one spacing of a checkpoint written before the spacing could differ
+  // between directions.
+  const RealVect coarsestDx = (header.m_realvect.find("coarsest_dx") != header.m_realvect.end())
+                                ? header.m_realvect["coarsest_dx"]
+                                : header.m_real["coarsest_dx"] * RealVect::Unit;
+
+  const int baseLevel   = 0;
+  const int finestLevel = header.m_int["finestLevel"];
+  const int prevMaxEB   = header.m_int["finest_eb_lvl"];
 
   if (prevMaxEB != m_amr->getMaxEbDepth()) {
     const std::string err = "Driver::readCheckpointFile -- max EB level changed. Proceed at your own peril";
@@ -3140,7 +3146,7 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
   m_timeStepper->readCheckpointHeader(header);
 
   // Abort if base resolution has changed.
-  if (!(coarsestDx == m_amr->getDx()[0])) {
+  if (coarsestDx != m_amr->getDx()[0]) {
     MayDay::Error(
       "Driver::readCheckpointFile - coarsestDx != dx[0], did you change the base level resolution when restarting?!?");
   }

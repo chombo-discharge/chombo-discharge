@@ -162,7 +162,7 @@ void
 DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
                               const LevelData<EBCellFAB>& a_outputData,
                               const ProblemDomain&        a_domain,
-                              const Real                  a_dx,
+                              const RealVect&             a_dx,
                               const Real                  a_dt,
                               const Real                  a_time,
                               const int                   a_level,
@@ -179,6 +179,13 @@ DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
 
   CH_assert(a_refRatio > 0);
   CH_assert(a_numGhost >= 0);
+
+  // The spacing in each direction relative to the spacing in x.
+  RealVect scale;
+
+  for (int dir = 0; dir < SpaceDim; dir++) {
+    scale[dir] = a_dx[dir] / a_dx[0];
+  }
 
   const int numInputVars      = a_outputData.nComp();
   const int indexVolFrac      = numInputVars;
@@ -319,9 +326,23 @@ DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
           levelFAB(iv, indexNormal + dir) = normal[dir];
         }
 
-        // Set distance unless the length of the normal is zero.
+        // Set distance unless the length of the normal is zero. The plane is found in the unit cell, whose normal
+        // has component d scaled by dx[d]/dx[0] from the physical one; the plane's offset alpha there is a physical
+        // distance of alpha * dx[0]/|n_unit / scale|. With the same spacing in every direction the scale is one and
+        // the stored normal is used as it is.
         if (normal.vectorLength() > 0.0) {
-          levelFAB(iv, indexDist) = -PolyGeom::computeAlpha(volFrac, normal) * a_dx;
+          if (scale == RealVect::Unit) {
+            levelFAB(iv, indexDist) = -PolyGeom::computeAlpha(volFrac, normal) * a_dx[0];
+          }
+          else {
+            RealVect unitNormal = normal * scale;
+
+            unitNormal /= unitNormal.vectorLength();
+
+            const Real alpha = PolyGeom::computeAlpha(volFrac, unitNormal);
+
+            levelFAB(iv, indexDist) = -alpha * a_dx[0] / (unitNormal / scale).vectorLength();
+          }
         }
       }
     };
@@ -356,16 +377,34 @@ DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
     CH_STOP(t6);
   }
 
-  const int success = writeLevel(a_handleH5,
-                                 a_level,
-                                 levelData,
-                                 a_dx,
-                                 a_dt,
-                                 a_time,
-                                 a_domain.domainBox(),
-                                 a_refRatio,
-                                 a_numGhost * IntVect::Unit,
-                                 Interval(0, numCompTotal - 1));
+  // A spacing that differs between directions is written as Chombo's anisotropic format, which visualization tools
+  // read as a vector spacing and ratio; the same spacing in every direction keeps the plain format.
+  int success = 0;
+
+  if (scale == RealVect::Unit) {
+    success = writeLevel(a_handleH5,
+                         a_level,
+                         levelData,
+                         a_dx[0],
+                         a_dt,
+                         a_time,
+                         a_domain.domainBox(),
+                         a_refRatio,
+                         a_numGhost * IntVect::Unit,
+                         Interval(0, numCompTotal - 1));
+  }
+  else {
+    success = writeLevel(a_handleH5,
+                         a_level,
+                         levelData,
+                         a_dx,
+                         a_dt,
+                         a_time,
+                         a_domain.domainBox(),
+                         a_refRatio * IntVect::Unit,
+                         a_numGhost * IntVect::Unit,
+                         Interval(0, numCompTotal - 1));
+  }
 
   if (success != 0) {
     MayDay::Error("DischargeIO::writeEBHDF5 -- error in writeLevel");
@@ -380,7 +419,7 @@ DischargeIO::writeEBHDF5(const std::string&                   a_filename,
                          const Vector<DisjointBoxLayout>&     a_grids,
                          const Vector<LevelData<EBCellFAB>*>& a_data,
                          const Vector<ProblemDomain>&         a_domains,
-                         const Vector<Real>&                  a_dx,
+                         const Vector<RealVect>&              a_dx,
                          const Vector<int>&                   a_refinementRatios,
                          const Real                           a_dt,
                          const Real                           a_time,

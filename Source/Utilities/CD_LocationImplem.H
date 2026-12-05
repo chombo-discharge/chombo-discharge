@@ -18,7 +18,10 @@
 #include <CD_NamespaceHeader.H>
 
 inline RealVect
-Location::position(const Location::Cell a_position, const VolIndex& a_vof, const EBISBox& a_ebisbox, const Real& a_dx)
+Location::position(const Location::Cell a_position,
+                   const VolIndex&      a_vof,
+                   const EBISBox&       a_ebisbox,
+                   const RealVect&      a_dx)
 {
 
   RealVect ret;
@@ -52,7 +55,10 @@ Location::position(const Location::Cell a_position, const VolIndex& a_vof, const
 }
 
 inline RealVect
-Location::position(const Location::Face a_position, const FaceIndex& a_face, const EBISBox& a_ebisbox, const Real& a_dx)
+Location::position(const Location::Face a_position,
+                   const FaceIndex&     a_face,
+                   const EBISBox&       a_ebisbox,
+                   const RealVect&      a_dx)
 {
   RealVect      ret;
   const IntVect iv = a_face.gridIndex(Side::Hi);

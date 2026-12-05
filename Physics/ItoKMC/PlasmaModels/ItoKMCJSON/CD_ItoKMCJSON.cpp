@@ -3644,10 +3644,13 @@ ItoKMCJSON::getReactionSpecies(std::list<size_t>&              a_backgroundReact
   }
 }
 
-std::pair<
-  std::function<
-    Real(const Real E, const Real V, const Real dx, const Real dt, const RealVect& x, const Vector<FPR>& numParticles)>,
-  std::function<Real(const Real E, const RealVect& x)>>
+std::pair<std::function<Real(const Real         E,
+                             const Real         V,
+                             const RealVect&    dx,
+                             const Real         dt,
+                             const RealVect&    x,
+                             const Vector<FPR>& numParticles)>,
+          std::function<Real(const Real E, const RealVect& x)>>
 ItoKMCJSON::parsePlasmaReactionRate(const nlohmann::json&    a_reactionJSON,
                                     const std::list<size_t>& a_backgroundReactants,
                                     const std::list<size_t>& a_plasmaReactants) const
@@ -4072,7 +4075,7 @@ ItoKMCJSON::parsePlasmaReactionRate(const nlohmann::json&    a_reactionJSON,
                            &S = this->m_backgroundSpecies,
                            &N = this->m_gasNumberDensity](const Real         E,
                                                           const Real         V,
-                                                          const Real         dx,
+                                                          const RealVect&    dx,
                                                           const Real         dt,
                                                           const RealVect&    x,
                                                           const Vector<FPR>& numParticles) -> Real {
@@ -4483,9 +4486,9 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
                                    const RealVect& /*a_E*/,
                                    const RealVect& /*a_physicalCellCenter*/,
                                    const RealVect& /*a_bndryNormal*/,
-                                   const Real a_bndryArea,
-                                   const Real a_dx,
-                                   const Real a_dt) const noexcept
+                                   const Real      a_bndryArea,
+                                   const RealVect& a_dx,
+                                   const Real      a_dt) const noexcept
 {
   if (m_verbose) {
     pout() << m_className + "::surfaceSolidExchangeEB" << endl;
@@ -4507,7 +4510,7 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
     a_solidInjection[i] = 0.0;
   }
 
-  const Real physicalArea = a_bndryArea * std::pow(a_dx, SpaceDim - 1);
+  const Real physicalArea = a_bndryArea * std::pow(a_dx[0], SpaceDim - 1);
 
   if (physicalArea > 0.0) {
 
@@ -4584,7 +4587,7 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
                                 const Vector<Real>&                              a_phi,
                                 const Vector<RealVect>&                          a_gradPhi,
                                 const Real                                       a_dt,
-                                const Real                                       a_dx,
+                                const RealVect&                                  a_dx,
                                 const Real /*a_kappa*/) const noexcept
 {
 #ifndef NDEBUG
@@ -4593,7 +4596,7 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
 
   // Update basic reaction rates.
   const Real E = a_E.vectorLength();
-  const Real V = std::pow(a_dx, SpaceDim);
+  const Real V = a_dx.product();
 
   for (int i = 0; i < a_kmcReactions.size(); i++) {
     a_kmcReactions[i]->rate() = m_kmcReactionRates[i](E, V, a_dx, a_dt, a_pos, a_numParticles);
@@ -4634,7 +4637,7 @@ ItoKMCJSON::secondaryEmissionEB(Vector<ParticleSoA<ItoParticle>>&       a_second
                                 const RealVect&                         a_bndryCentroid,
                                 const RealVect&                         a_bndryNormal,
                                 const Real                              a_bndryArea,
-                                const Real                              a_dx,
+                                const RealVect&                         a_dx,
                                 const Real                              a_dt,
                                 const bool                              a_isDielectric,
                                 const int                               a_matIndex) const noexcept
@@ -4678,7 +4681,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
                               const RealVect&                         a_bndryCentroid,
                               const RealVect&                         a_bndryNormal,
                               const Real                              a_bndryArea,
-                              const Real                              a_dx,
+                              const RealVect&                         a_dx,
                               const Real                              a_dt,
                               const bool                              a_isDielectric,
                               const int /*a_matIndex*/) const noexcept
@@ -4691,7 +4694,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
   // Surface species only live on dielectrics. There, the densities are turned into whole numbers of surface
   // particles. The small tolerance keeps a density that holds a whole number of particles from losing one to
   // round-off.
-  const Real physicalArea      = a_bndryArea * std::pow(a_dx, SpaceDim - 1);
+  const Real physicalArea      = a_bndryArea * std::pow(a_dx[0], SpaceDim - 1);
   const bool hasSurfaceSpecies = a_isDielectric && numSurfaceSpecies > 0 && physicalArea > 0.0;
 
   std::vector<long long> surfaceAvailable(numSurfaceSpecies, 0LL);
@@ -4747,8 +4750,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
                               fieldEmission,
                               a_E,
                               a_cellCenter + a_cellCentroid * a_dx,
-                              a_bndryArea,
-                              a_dx,
+                              physicalArea,
                               a_dt);
   }
 
@@ -4780,7 +4782,7 @@ ItoKMCJSON::secondaryEmissionDomain(Vector<ParticleSoA<ItoParticle>>& a_secondar
                                     const int                               a_dir,
                                     const Side::LoHiSide                    a_side,
                                     const Real                              a_faceArea,
-                                    const Real                              a_dx,
+                                    const RealVect&                         a_dx,
                                     const Real                              a_dt) const noexcept
 {
   // Normal of the domain face, pointing into the domain.
@@ -4827,8 +4829,7 @@ ItoKMCJSON::secondaryEmissionDomain(Vector<ParticleSoA<ItoParticle>>& a_secondar
                               m_domainFieldEmission[faceIndex],
                               a_E,
                               a_cellCenter + a_cellCentroid * a_dx,
-                              a_faceArea,
-                              a_dx,
+                              a_faceArea * a_dx.product() / a_dx[a_dir],
                               a_dt);
   }
 }
@@ -5008,8 +5009,7 @@ ItoKMCJSON::sampleFieldEmission(Vector<ParticleSoA<ItoParticle>>&              a
                                 const std::vector<std::pair<int, FunctionEN>>& a_fieldEmission,
                                 const RealVect&                                a_E,
                                 const RealVect&                                a_position,
-                                const Real                                     a_areaFraction,
-                                const Real                                     a_dx,
+                                const Real                                     a_area,
                                 const Real                                     a_dt) const noexcept
 {
   for (const auto& fieldEmissionFunction : a_fieldEmission) {
@@ -5019,7 +5019,7 @@ ItoKMCJSON::sampleFieldEmission(Vector<ParticleSoA<ItoParticle>>&              a
     if (m_itoSpecies[species]->getChargeNumber() < 0) {
 
       const Real N     = m_gasNumberDensity(a_position);
-      const Real JdAdt = J(a_E.vectorLength(), N) * std::pow(a_dx, SpaceDim - 1) * a_areaFraction * a_dt;
+      const Real JdAdt = J(a_E.vectorLength(), N) * a_area * a_dt;
 
       const auto numEmission = Random::getPoisson<long long>(JdAdt);
 
@@ -5187,7 +5187,7 @@ ItoKMCJSON::getPlotVariables(const RealVect& a_E,
                              const RealVect& a_pos,
                              const Vector<Real>& /*a_phi*/,
                              const Vector<RealVect>& /*a_gradPhi*/,
-                             const Real /*a_dx*/,
+                             const RealVect& /*a_dx*/,
                              const Real /*a_kappa*/) const noexcept
 {
   Vector<Real> plotVars;

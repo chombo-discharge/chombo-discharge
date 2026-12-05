@@ -19,7 +19,7 @@ MFHelmholtzSaturationChargeJumpBC::MFHelmholtzSaturationChargeJumpBC(const phase
                                                                      const MFLevelGrid&       a_mflg,
                                                                      const BcoefPtr&          a_Bcoef,
                                                                      const AmrMask&           a_validCells,
-                                                                     const Real               a_dx,
+                                                                     const RealVect&          a_dx,
                                                                      const int                a_order,
                                                                      const int                a_weight,
                                                                      const int                a_radius,

@@ -500,7 +500,7 @@ public:
    * @param[in]  a_E            Cell-centered electric field.
    * @param[in]  a_time         Time
    * @param[in]  a_dt           Time step.
-   * @param[in]  a_dx           Grid resolution.
+   * @param[in]  a_dx           Grid resolution in each direction.
    * @param[in]  a_cellBox      Cell-centered computational region.
    */
   virtual void
@@ -512,7 +512,7 @@ public:
                                      const FArrayBox&          a_E,
                                      const Real&               a_time,
                                      const Real&               a_dt,
-                                     const Real&               a_dx,
+                                     const RealVect&           a_dx,
                                      const Box&                a_cellBox);
 
   /**
@@ -526,7 +526,7 @@ public:
    * @param[in]  a_E              Cell-centered electric field.
    * @param[in]  a_time           Time
    * @param[in]  a_dt             Time step.
-   * @param[in]  a_dx             Grid resolution.
+   * @param[in]  a_dx             Grid resolution in each direction.
    * @param[in]  a_cellBox        Cell-centered computational region.
    * @param[in]  a_lvl            Grid level
    * @param[in]  a_dit            Grid patch index
@@ -542,7 +542,7 @@ public:
                               const EBCellFAB&          a_E,
                               const Real&               a_time,
                               const Real&               a_dt,
-                              const Real&               a_dx,
+                              const RealVect&           a_dx,
                               const Box&                a_cellBox,
                               const int                 a_lvl,
                               const DataIndex&          a_dit);
@@ -559,7 +559,7 @@ public:
    * @param[in]  a_E              Cell-centered electric field.
    * @param[in]  a_time           Time
    * @param[in]  a_dt             Time step.
-   * @param[in]  a_dx      Grid resolution.
+   * @param[in]  a_dx      Grid resolution in each direction.
    * @param[in]  a_lvl     Grid level.
    * @param[in]  a_cellBox Grid patch box.
    * @param[in]  a_dit     Grid patch index.
@@ -574,7 +574,7 @@ public:
                                     const EBCellFAB&          a_E,
                                     const Real&               a_time,
                                     const Real&               a_dt,
-                                    const Real&               a_dx,
+                                    const RealVect&           a_dx,
                                     const Box&                a_cellBox,
                                     const int                 a_lvl,
                                     const DataIndex&          a_dit);
@@ -593,7 +593,7 @@ public:
    * @param[in]  a_E              Cell-centered electric field.
    * @param[in]  a_time           Time
    * @param[in]  a_dt             Time step.
-   * @param[in]  a_dx             Grid resolution.
+   * @param[in]  a_dx             Grid resolution in each direction.
    * @param[in]  a_lvl            Grid level
    * @param[in]  a_dit            Grid patch index
    * @param[in] a_box Box
@@ -608,7 +608,7 @@ public:
                                     const EBCellFAB&          a_E,
                                     const Real&               a_time,
                                     const Real&               a_dt,
-                                    const Real&               a_dx,
+                                    const RealVect&           a_dx,
                                     const Box&                a_box,
                                     const int                 a_lvl,
                                     const DataIndex&          a_dit);
@@ -663,7 +663,7 @@ public:
    * @param[in]  a_cdrDensities      Cell-centered CDR densities
    * @param[in]  a_electricFieldCell Cell-centered electric field
    * @param[in]  a_cellBox           Kernel region
-   * @param[in]  a_dx                Grid resolution
+   * @param[in]  a_dx                Grid resolution in each direction
    * @param[in]  a_time              Time
    */
   virtual void
@@ -671,7 +671,7 @@ public:
                                  const Vector<FArrayBox*>& a_cdrDensities,
                                  const FArrayBox&          a_electricFieldCell,
                                  const Box                 a_cellBox,
-                                 const Real                a_dx,
+                                 const RealVect&           a_dx,
                                  const Real                a_time);
 
   /**
@@ -679,7 +679,7 @@ public:
    * @param[out] a_cdrDcoCell        CDR diffusion coefficients on cell centers.
    * @param[in]  a_cdrDensities      CDR densities, holding the cell centroid values in the irregular cells
    * @param[in]  a_electricFieldCell Electric field, holding the cell centroid values in the irregular cells
-   * @param[in]  a_dx                Grid resolution
+   * @param[in]  a_dx                Grid resolution in each direction
    * @param[in]  a_time              Time
    * @param[in]  a_lvl               Grid level
    * @param[in]  a_dit               Grid patch index
@@ -688,7 +688,7 @@ public:
   computeCdrDiffusionCellIrregular(Vector<EBCellFAB*>&       a_cdrDcoCell,
                                    const Vector<EBCellFAB*>& a_cdrDensities,
                                    const EBCellFAB&          a_electricFieldCell,
-                                   const Real                a_dx,
+                                   const RealVect&           a_dx,
                                    const Real&               a_time,
                                    const int                 a_lvl,
                                    const DataIndex&          a_dit);
@@ -780,7 +780,7 @@ public:
    * @param[in]  a_electricField The cell-centered electric field
    * @param[in]  a_cellBox       Computational region.
    * @param[in]  a_time          Time
-   * @param[in]  a_dx            Grid resolution
+   * @param[in]  a_dx            Grid resolution in each direction
    */
   virtual void
   computeCdrDriftVelocitiesRegular(Vector<FArrayBox*>&       a_cdrVelocities,
@@ -788,7 +788,7 @@ public:
                                    const FArrayBox&          a_electricField,
                                    const Box&                a_cellBox,
                                    const Real&               a_time,
-                                   const Real&               a_dx);
+                                   const RealVect&           a_dx);
 
   /**
    * @brief Compute the cell-centered CDR velocities.
@@ -797,7 +797,7 @@ public:
    * @param[in]  a_cdrDensities  CDR densities, holding the cell centroid values in the irregular cells.
    * @param[in]  a_electricField Electric field, holding the cell centroid values in the irregular cells.
    * @param[in]  a_time          Time.
-   * @param[in]  a_dx            Grid resolution.
+   * @param[in]  a_dx            Grid resolution in each direction.
    * @param[in]  a_lvl           Grid level.
    * @param[in]  a_dit           Grid index.
    */
@@ -806,7 +806,7 @@ public:
                                      const Vector<EBCellFAB*>& a_cdrDensities,
                                      const EBCellFAB&          a_electricField,
                                      const Real&               a_time,
-                                     const Real&               a_dx,
+                                     const RealVect&           a_dx,
                                      const int                 a_lvl,
                                      const DataIndex&          a_dit);
 

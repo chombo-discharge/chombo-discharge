@@ -33,6 +33,7 @@ parser.add_argument('-debug',      help="Build with debug symbols (DEBUG=TRUE/FA
 parser.add_argument('-opt',        help="Optimisation level (OPT=HIGH/FALSE)",         type=str, default=None, required=False)
 parser.add_argument('-particle_precision', help="Particle payload precision (PARTICLE_PRECISION=DOUBLE/FLOAT)", type=str, default=None, required=False)
 parser.add_argument('-dim',        help="Test dimensionality",    type=int, default=None,       required=False)
+parser.add_argument('-tolerance',  help="Tolerance for --compare, relative to the largest value of each variable (default: exact)", type=float, default=None, required=False)
 parser.add_argument('-cores',      help="Number of cores to use", type=int, default=2,        required=False)
 parser.add_argument('-exec_mpi',   help="MPI run command.",       type=str, default="mpirun", required=False)
 parser.add_argument('-suites',     help="Test suite (e.g. 'geometry' or 'field')", nargs='+', default="all")
@@ -190,6 +191,115 @@ else:
 # --------------------------------------------------
 # Run all tests
 # --------------------------------------------------
+def compare_with_tolerance(regFile, benFile, tolerance, silent):
+    """
+    Compare a plot file with its benchmark, allowing round-off.
+
+    Each variable of a level data set is compared relative to the largest magnitude of that variable in the benchmark,
+    over all levels: the files match if max|a-b| <= tolerance * max|b| for every variable, over the finite values. NaNs
+    and infinities must be at the same places in both files, with the same signs. Every other data set (boxes, offsets) must match exactly. The attributes are compared with the
+    same relative tolerance, except those of the root group, which carry the git description of the executable.
+
+    Returns 0 if the files match and 1 otherwise.
+    """
+    try:
+        import h5py
+        import numpy as np
+    except ImportError:
+        print("\t -tolerance needs the Python modules h5py and numpy")
+        exit(1)
+
+    reg = h5py.File(regFile, "r")
+    ben = h5py.File(benFile, "r")
+
+    try:
+        numComp = int(ben.attrs["num_components"])
+        names   = [str(ben.attrs["component_" + str(i)], "utf-8") if isinstance(ben.attrs["component_" + str(i)], bytes) else str(ben.attrs["component_" + str(i)]) for i in range(numComp)]
+        errors  = []
+
+        # Data sets and attributes in either file, below the root group.
+        regItems = []
+        benItems = []
+        reg.visititems(lambda name, obj: regItems.append(name))
+        ben.visititems(lambda name, obj: benItems.append(name))
+
+        if sorted(regItems) != sorted(benItems):
+            errors.append("the files hold different groups or data sets")
+        else:
+            maxDiff  = np.zeros(numComp)
+            maxValue = np.zeros(numComp)
+
+            for name in benItems:
+                regObj = reg[name]
+                benObj = ben[name]
+
+                for key in benObj.attrs:
+                    if key not in regObj.attrs:
+                        errors.append("attribute " + name + "/" + key + " is missing")
+                        continue
+
+                    a = regObj.attrs[key]
+                    b = benObj.attrs[key]
+
+                    if np.issubdtype(np.asarray(b).dtype, np.number) or np.asarray(b).dtype.names is not None:
+                        a = np.asarray(a.tolist() if np.asarray(a).dtype.names is not None else a, dtype=float)
+                        b = np.asarray(b.tolist() if np.asarray(b).dtype.names is not None else b, dtype=float)
+
+                        if a.shape != b.shape or np.any(np.abs(a - b) > tolerance * np.abs(b)):
+                            errors.append("attribute " + name + "/" + key + " differs")
+                    elif not np.array_equal(np.asarray(a), np.asarray(b)):
+                        errors.append("attribute " + name + "/" + key + " differs")
+
+                if not isinstance(benObj, h5py.Dataset):
+                    continue
+
+                a = regObj[()]
+                b = benObj[()]
+
+                if name.endswith("data:datatype=0") and name.startswith("level_"):
+                    offsets = ben[name.replace("data:datatype=0", "data:offsets=0")][()]
+
+                    if a.shape != b.shape:
+                        errors.append(name + " has a different size")
+                        continue
+
+                    # The data of each box is stored one variable after the other.
+                    for box in range(len(offsets) - 1):
+                        numCells = (offsets[box + 1] - offsets[box]) // numComp
+                        boxA     = a[offsets[box]:offsets[box + 1]].reshape(numComp, numCells)
+                        boxB     = b[offsets[box]:offsets[box + 1]].reshape(numComp, numCells)
+
+                        finiteA = np.isfinite(boxA)
+                        finiteB = np.isfinite(boxB)
+
+                        if np.any(np.isnan(boxA) != np.isnan(boxB)):
+                            errors.append(name + " has NaNs at different places")
+
+                        if np.any(np.isposinf(boxA) != np.isposinf(boxB)) or np.any(np.isneginf(boxA) != np.isneginf(boxB)):
+                            errors.append(name + " has infinities at different places")
+
+                        diff = np.abs(np.where(finiteA & finiteB, boxA, 0.0) - np.where(finiteA & finiteB, boxB, 0.0))
+                        vals = np.abs(np.where(finiteB, boxB, 0.0))
+
+                        maxDiff  = np.maximum(maxDiff, diff.max(axis=1, initial=0.0))
+                        maxValue = np.maximum(maxValue, vals.max(axis=1, initial=0.0))
+                elif not np.array_equal(a, b):
+                    errors.append(name + " differs")
+
+            for comp in range(numComp):
+                if maxDiff[comp] > tolerance * maxValue[comp]:
+                    relative = maxDiff[comp] / maxValue[comp] if maxValue[comp] > 0.0 else float("inf")
+                    errors.append("variable '" + names[comp] + "' differs by " + "%.3e" % relative + " of its largest value")
+
+        if not silent:
+            for error in errors:
+                print("\t " + error)
+
+        return 1 if errors else 0
+    finally:
+        reg.close()
+        ben.close()
+
 for test in config.sections():
 
     # --------------------------------------------------
@@ -452,11 +562,16 @@ for test in config.sections():
                                         # object only: everything under /level_N -- the data sets and
                                         # their dt/dx/time/prob_domain/ref_ratio attributes -- is
                                         # still compared, as is /Chombo_global.
-                                        compare_command = "h5diff --exclude-attribute / " + regFile + " " + benFile
-                                        if args.silent:
-                                            compare_code = subprocess.call(compare_command, shell=True, stdout=DEVNULL, stderr=DEVNULL)
+                                        #
+                                        # With -tolerance, the files are compared by compare_with_tolerance instead.
+                                        if args.tolerance is not None:
+                                            compare_code = compare_with_tolerance(regFile, benFile, args.tolerance, args.silent)
                                         else:
-                                            compare_code = subprocess.call(compare_command, shell=True)
+                                            compare_command = "h5diff --exclude-attribute / " + regFile + " " + benFile
+                                            if args.silent:
+                                                compare_code = subprocess.call(compare_command, shell=True, stdout=DEVNULL, stderr=DEVNULL)
+                                            else:
+                                                compare_code = subprocess.call(compare_command, shell=True)
 
                                         # The result must be acted on whether or not --silent was passed. It used to be
                                         # examined only in the else branch above, so under --silent a mismatch produced

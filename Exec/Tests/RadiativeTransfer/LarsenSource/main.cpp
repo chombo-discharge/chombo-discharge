@@ -70,8 +70,8 @@ main(int argc, char* argv[])
   }
 
   for (int lvl = 0; lvl <= amr->getFinestLevel(); lvl++) {
-    const Real               dx   = amr->getDx()[lvl];
-    const Real               dV   = std::pow(dx, SpaceDim);
+    const RealVect           dx   = amr->getDx()[lvl];
+    const Real               dV   = dx.product();
     const DisjointBoxLayout& dbl  = amr->getGrids(realm)[lvl];
     const DataIterator&      dit  = dbl.dataIterator();
     const int                nbox = dit.size();

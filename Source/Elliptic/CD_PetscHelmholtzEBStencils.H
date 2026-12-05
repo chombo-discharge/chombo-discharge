@@ -142,7 +142,7 @@ public:
   define(const RefCountedPtr<PetscGrid>&        a_petscGrid,
          const Vector<MFMultigridInterpolator>& a_interpolators,
          const RealVect&                        a_probLo,
-         const Vector<Real>&                    a_dx) noexcept;
+         const Vector<RealVect>&                a_dx) noexcept;
 
 protected:
   /**
@@ -188,7 +188,7 @@ protected:
   /**
    * @brief Grid resolution on each level.
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief The stencils of the one-sided normal derivatives, over PETSc rows.
