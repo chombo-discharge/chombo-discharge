@@ -32,7 +32,7 @@
 #include <CD_NamespaceHeader.H>
 
 PolyhedralEBGraph::PolyhedralEBGraph()
-  : m_isDefined(false), m_numGhost(0), m_dx(0.0), m_probLo(RealVect::Zero), m_domain(ProblemDomain())
+  : m_isDefined(false), m_numGhost(0), m_dx(RealVect::Zero), m_probLo(RealVect::Zero), m_domain(ProblemDomain())
 {
   CH_TIME("PolyhedralEBGraph::PolyhedralEBGraph");
 }
@@ -47,7 +47,7 @@ PolyhedralEBGraph::define(const BaseIF&            a_function,
                           const Vector<Box>&       a_cutTiles,
                           const ProblemDomain&     a_domain,
                           const RealVect&          a_probLo,
-                          const Real               a_dx,
+                          const RealVect&          a_dx,
                           const int                a_numGhost,
                           const Vector<Box>&       a_covered,
                           const PolyhedralEBGraph* a_coarser,
@@ -56,7 +56,7 @@ PolyhedralEBGraph::define(const BaseIF&            a_function,
 {
   CH_TIME("PolyhedralEBGraph::define");
 
-  if (a_dx <= 0.0) {
+  if (a_dx[a_dx.minDir(false)] <= 0.0) {
     MayDay::Error("PolyhedralEBGraph::define - the grid spacing must be positive");
   }
   if (a_numGhost < 1) {
@@ -95,7 +95,7 @@ PolyhedralEBGraph::define(HDF5Handle&          a_handle,
                           const Vector<Box>&   a_cutTiles,
                           const ProblemDomain& a_domain,
                           const RealVect&      a_probLo,
-                          const Real           a_dx,
+                          const RealVect&      a_dx,
                           const int            a_numGhost,
                           const Vector<Box>&   a_covered)
 {
@@ -103,7 +103,7 @@ PolyhedralEBGraph::define(HDF5Handle&          a_handle,
 
   using PolyhedralEB::CutCellSurface;
 
-  if (a_dx <= 0.0) {
+  if (a_dx[a_dx.minDir(false)] <= 0.0) {
     MayDay::Error("PolyhedralEBGraph::define(file) - the grid spacing must be positive");
   }
   if (a_numGhost < 1) {
@@ -324,12 +324,12 @@ PolyhedralEBGraph::findUnresolvedCells(BaseFab<signed char>& a_unresolved,
                                        const Box&            a_region,
                                        const Vector<Box>&    a_covered,
                                        const RealVect&       a_probLo,
-                                       const Real            a_dx,
+                                       const RealVect&       a_dx,
                                        const bool            a_fillSplitFluid)
 {
   CH_TIME("PolyhedralEBGraph::findUnresolvedCells");
 
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx[a_dx.minDir(false)] > 0.0);
   CH_assert(a_nodeValues.box().contains(surroundingNodes(a_region)));
   CH_assert(a_unresolved.box().contains(a_region));
 
@@ -1267,7 +1267,7 @@ PolyhedralEBGraph::defineGhostCells(const BaseIF& a_function, const LevelData<Ba
             RealVect x = m_probLo;
 
             for (int d = 0; d < SpaceDim; d++) {
-              x[d] += m_dx * static_cast<Real>(node[d]);
+              x[d] += m_dx[d] * static_cast<Real>(node[d]);
             }
 
             nodeValues(node, 0) = PolyhedralEB::snappedValue(a_function, x, m_dx);
@@ -1918,7 +1918,7 @@ PolyhedralEBGraph::getDomain() const noexcept
   return m_domain;
 }
 
-Real
+RealVect
 PolyhedralEBGraph::getDx() const noexcept
 {
   return m_dx;

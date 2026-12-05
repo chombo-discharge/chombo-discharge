@@ -34,7 +34,7 @@ template <class T>
 void
 AMRMultigridKrylovOp<T>::define(AMRMultiGrid<LevelData<T>>*                            a_mg,
                                 const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_validCells,
-                                const Vector<Real>&                                    a_dx,
+                                const Vector<RealVect>&                                a_dx,
                                 const int                                              a_lbase,
                                 const int                                              a_lmax,
                                 const int                                              a_numVCycles)
@@ -61,7 +61,7 @@ AMRMultigridKrylovOp<T>::define(AMRMultiGrid<LevelData<T>>*                     
   // AMR inner-product weight dx^SpaceDim per level.
   m_dxScale.resize(a_lmax + 1, 1.0);
   for (int lvl = 0; lvl <= a_lmax; lvl++) {
-    m_dxScale[lvl] = D_TERM(a_dx[lvl], *a_dx[lvl], *a_dx[lvl]);
+    m_dxScale[lvl] = D_TERM(a_dx[lvl][0], *a_dx[lvl][1], *a_dx[lvl][2]);
   }
 
   // Per-level "valid" mask (true except where covered by a finer level), used so the AMR inner product counts each

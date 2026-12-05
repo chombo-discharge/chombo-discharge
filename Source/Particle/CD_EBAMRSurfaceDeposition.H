@@ -50,7 +50,7 @@ public:
                          const Vector<RefCountedPtr<EBLevelGrid>>&                             a_ebGridsCoarsenedFine,
                          const Vector<RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>>& a_finerVoFs,
                          const Vector<int>&                                                    a_refRat,
-                         const Vector<Real>&                                                   a_dx,
+                         const Vector<RealVect>&                                               a_dx,
                          const RealVect&                                                       a_probLo,
                          const int                                                             a_finestLevel,
                          const int                                                             a_radius) noexcept;
@@ -77,7 +77,7 @@ public:
          const Vector<RefCountedPtr<EBLevelGrid>>&                             a_ebGridsCoarsenedFine,
          const Vector<RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>>& a_finerVoFs,
          const Vector<int>&                                                    a_refRat,
-         const Vector<Real>&                                                   a_dx,
+         const Vector<RealVect>&                                               a_dx,
          const RealVect&                                                       a_probLo,
          const int                                                             a_finestLevel,
          const int                                                             a_radius) noexcept;
@@ -152,7 +152,7 @@ protected:
   /**
    * @brief Grid resolutions.
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Deposition weights for each irregular cell. This contains 1.0/sum(alpha * dx^(D-1)) and the cells

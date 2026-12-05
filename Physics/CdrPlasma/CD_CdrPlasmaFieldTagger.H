@@ -95,7 +95,7 @@ protected:
    * @brief Per-cell tracer field evaluation. Must be implemented by subclasses.
    * @param[in] a_pos                  Cell centroid position.
    * @param[in] a_time                 Current simulation time.
-   * @param[in] a_dx                   Grid cell spacing.
+   * @param[in] a_dx                   Grid cell spacing in each direction.
    * @param[in] a_electricField        Electric field vector at this cell.
    * @param[in] a_minElectricField     Global minimum of |E| over the AMR hierarchy.
    * @param[in] a_maxElectricField     Global maximum of |E| over the AMR hierarchy.
@@ -107,7 +107,7 @@ protected:
   virtual Vector<Real>
   tracer(const RealVect& a_pos,
          const Real      a_time,
-         const Real      a_dx,
+         const RealVect& a_dx,
          const RealVect& a_electricField,
          const Real      a_minElectricField,
          const Real      a_maxElectricField,
@@ -119,7 +119,7 @@ protected:
    * @brief Decide whether a cell should be coarsened based on tracer fields.
    * @param[in] a_pos         Cell centroid position.
    * @param[in] a_time        Current simulation time.
-   * @param[in] a_dx          Grid cell spacing.
+   * @param[in] a_dx          Grid cell spacing in each direction.
    * @param[in] a_lvl         AMR level of this cell.
    * @param[in] a_tracers     Tracer field values at this cell.
    * @param[in] a_gradTracers Gradient of tracer fields at this cell.
@@ -128,7 +128,7 @@ protected:
   virtual bool
   coarsenCell(const RealVect&         a_pos,
               const Real              a_time,
-              const Real              a_dx,
+              const RealVect&         a_dx,
               const int               a_lvl,
               const Vector<Real>&     a_tracers,
               const Vector<RealVect>& a_gradTracers) const override = 0;
@@ -137,7 +137,7 @@ protected:
    * @brief Decide whether a cell should be refined based on tracer fields.
    * @param[in] a_pos         Cell centroid position.
    * @param[in] a_time        Current simulation time.
-   * @param[in] a_dx          Grid cell spacing.
+   * @param[in] a_dx          Grid cell spacing in each direction.
    * @param[in] a_lvl         AMR level of this cell.
    * @param[in] a_tracers     Tracer field values at this cell.
    * @param[in] a_gradTracers Gradient of tracer fields at this cell.
@@ -146,7 +146,7 @@ protected:
   virtual bool
   refineCell(const RealVect&         a_pos,
              const Real              a_time,
-             const Real              a_dx,
+             const RealVect&         a_dx,
              const int               a_lvl,
              const Vector<Real>&     a_tracers,
              const Vector<RealVect>& a_gradTracers) const override = 0;

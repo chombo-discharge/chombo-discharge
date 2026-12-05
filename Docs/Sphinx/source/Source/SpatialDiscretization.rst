@@ -248,6 +248,35 @@ There is deliberately no input-file option for this, so that relaxing it is an e
    Output from ``polyhedral`` is not comparable with output from the other methods on curved geometry, by design.
    Benchmark files must be regenerated rather than compared across the switch.
 
+Grid spacing per direction
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The polyhedral method also generates the geometry on grids whose spacing differs between directions, and it is the only method that does: with the others the run stops if the spacing is not the same in every direction.
+The surface is reconstructed in the unit cell as before, from the implicit function evaluated at the physical positions of the corners and along the physical edges.
+Volume fractions, apertures and their centroids are unchanged by a stretch of the cell along the axes, so they keep their meaning.
+The boundary area and normal are not, and are computed from the physical face areas instead.
+By the divergence theorem, a constant field has zero divergence over the cell only if
+
+.. math::
+   :nowrap:
+
+   \begin{equation}
+   \frac{a_B\mathbf{n}}{V} = -\sum_{d}\frac{\alpha_{d,\text{hi}} - \alpha_{d,\text{lo}}}{\Delta x_d}\mathbf{e}_d,
+   \end{equation}
+
+where :math:`V` is the volume of the cell and :math:`a_B` the physical boundary area.
+The normal :math:`\mathbf{n}` is the physical unit normal.
+The boundary area is stored in units of the area of a face normal to :math:`x`, :math:`\Delta y\Delta z` in 3D and :math:`\Delta y` in 2D, so that the stored area divided by :math:`\Delta x` is the boundary area per unit volume.
+With the same spacing in every direction this is the boundary area ``Chombo`` stores.
+The boundary centroid weights the pieces of the interface in a cell by their physical areas.
+
+Positions relative to a cell, such as the boundary centroid, stay in the unit cell.
+A test of which side of the EB such a position lies on uses the normal of the same plane in the unit cell, with components :math:`n_d\Delta x_d`, normalized (``Location::unitCellNormal``).
+This includes the selection of neighbours for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.
+
+The elliptic operators use the spacing of each direction in the regular stencils and on the domain faces, and the boundary area divided by :math:`\Delta x` on the EB.
+The test ``Exec/Tests/Electrostatics/Anisotropic`` solves for the potential in a coaxial cable with a dielectric on a grid whose spacing differs between directions, and requires the error against the exact solution to converge at an order of at least 1.8.
+
 One sheet to a cell
 ~~~~~~~~~~~~~~~~~~~
 

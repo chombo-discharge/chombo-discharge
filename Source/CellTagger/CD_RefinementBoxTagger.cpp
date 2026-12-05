@@ -73,7 +73,7 @@ RefinementBoxTagger::tagCells(EBAMRTags& a_tags)
 
   for (int lvl = 0; lvl < numTagLevels; lvl++) {
     const DisjointBoxLayout& dbl  = m_amr->getGrids(m_realm)[lvl];
-    const Real               dx   = m_amr->getDx()[lvl];
+    const RealVect           dx   = m_amr->getDx()[lvl];
     const DataIterator&      dit  = dbl.dataIterator();
     const int                nbox = dit.size();
 

@@ -68,7 +68,7 @@ main(int argc, char* argv[])
   EBISLayout fineEBISL;
 
   ProblemDomain coarDomain;
-  Real          coarDx = 0.0;
+  RealVect      coarDx = RealVect::Zero;
 
   bool notCoarsest = false;
 
@@ -114,7 +114,7 @@ main(int argc, char* argv[])
       Real L1   = 0.0;
       Real L2   = 0.0;
 
-      const Real dV = std::pow(coarDx, SpaceDim);
+      const Real dV = coarDx.product();
 
       for (DataIterator dit = coarDBL.dataIterator(); dit.ok(); ++dit) {
         const EBCellFAB& err     = (*finePhi[0])[dit()];

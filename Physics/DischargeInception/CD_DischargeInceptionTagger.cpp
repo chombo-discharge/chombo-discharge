@@ -102,7 +102,7 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -204,7 +204,7 @@ DischargeInceptionTagger::computeTracerField() const noexcept
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = m_amr->getDx()[lvl];
+    const RealVect           dx  = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -225,7 +225,7 @@ DischargeInceptionTagger::computeTracerField() const noexcept
         const RealVect EE = RealVect(D_DECL(electricFieldReg(iv, 0), electricFieldReg(iv, 1), electricFieldReg(iv, 2)));
         const Real     E  = EE.vectorLength();
 
-        tracerFieldReg(iv, 0) = m_alphaEff(m_maxVoltage * E, x) * dx;
+        tracerFieldReg(iv, 0) = m_alphaEff(m_maxVoltage * E, x) * dx[dx.maxDir(false)];
       };
 
       auto irregularKernel = [&](const VolIndex& vof) -> void {
@@ -233,7 +233,7 @@ DischargeInceptionTagger::computeTracerField() const noexcept
         const RealVect EE = RealVect(D_DECL(electricField(vof, 0), electricField(vof, 1), electricField(vof, 2)));
         const Real     E  = EE.vectorLength();
 
-        tracerField(vof, 0) = m_alphaEff(m_maxVoltage * E, x) * dx;
+        tracerField(vof, 0) = m_alphaEff(m_maxVoltage * E, x) * dx[dx.maxDir(false)];
       };
 
       Box          cellBox = dbl[din];

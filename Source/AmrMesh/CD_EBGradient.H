@@ -83,7 +83,7 @@ public:
    * @param[in] a_fiCoFineCells Cells of a_eblgFiCo that hold the fine level's geometry, for assertions (null without a
    * fine level and in release builds).
    * @param[in] a_hasFine      Has fine level or not
-   * @param[in] a_dx           Resolution
+   * @param[in] a_dx           Resolution in each direction
    * @param[in] a_refRat       Refinement ratio
    * @param[in] a_order        Interpolation order for modified gradients.
    * @param[in] a_weighting    Weighting factor least squares.
@@ -94,7 +94,7 @@ public:
              const EBLevelGrid&                             a_eblgFiCo,
              const RefCountedPtr<LevelData<BaseFab<bool>>>& a_fiCoFineCells,
              const bool                                     a_hasFine,
-             const Real                                     a_dx,
+             const RealVect&                                a_dx,
              const int                                      a_refRat,
              const int                                      a_order,
              const int                                      a_weighting,
@@ -115,7 +115,7 @@ public:
    * @param[in] a_fiCoFineCells Cells of a_eblgFiCo that hold the fine level's geometry, for assertions (null without a
    * fine level and in release builds).
    * @param[in] a_hasFine      Has fine level or not
-   * @param[in] a_dx           Resolution
+   * @param[in] a_dx           Resolution in each direction
    * @param[in] a_refRat       Refinement ratio
    * @param[in] a_order        Interpolation order for modified gradients.
    * @param[in] a_weighting    Weighting factor least squares.
@@ -127,7 +127,7 @@ public:
          const EBLevelGrid&                             a_eblgFiCo,
          const RefCountedPtr<LevelData<BaseFab<bool>>>& a_fiCoFineCells,
          const bool                                     a_hasFine,
-         const Real                                     a_dx,
+         const RealVect&                                a_dx,
          const int                                      a_refRat,
          const int                                      a_order,
          const int                                      a_weighting,
@@ -217,12 +217,12 @@ protected:
   /**
    * @brief Resolution on this level.
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Resolution on finer level.
    */
-  Real m_dxFine;
+  RealVect m_dxFine;
 
   /**
    * @brief Desired order for least squares stencils.
@@ -370,8 +370,8 @@ protected:
    * @param[in]  a_dit               Data index
    * @param[in]  a_validCellsCoar    Map of cells that are valid on the coarse domain.
    * @param[in]  a_validCellsFine    Map of cells that are valid on the fine domain.
-   * @param[in]  a_dxCoar            Grid resolution on the coarse level
-   * @param[in]  a_dxFine            Grid resolution on the fine level
+   * @param[in]  a_dxCoar            Grid resolution on the coarse level in each direction
+   * @param[in]  a_dxFine            Grid resolution on the fine level in each direction
    * @param[in]  a_order             Interpolation order
    * @param[in]  a_weight            Equation weighting for least squares reconstruction.
    * @return Returns true if a stencil was found, in which case it is defined in a_stencilFine and a_stencilCoar.
@@ -386,8 +386,8 @@ protected:
                          const DataIndex&       a_dit,
                          const DenseIntVectSet& a_validCellsCoar,
                          const DenseIntVectSet& a_validCellsFine,
-                         const Real&            a_dxCoar,
-                         const Real&            a_dxFine,
+                         const RealVect&        a_dxCoar,
+                         const RealVect&        a_dxFine,
                          const int&             a_order,
                          const int&             a_weight) const noexcept;
 

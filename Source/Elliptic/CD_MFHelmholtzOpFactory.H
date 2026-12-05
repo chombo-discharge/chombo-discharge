@@ -81,7 +81,7 @@ public:
   /**
    * @brief alias type alias.
    */
-  using AmrResolutions = Vector<Real>;
+  using AmrResolutions = Vector<RealVect>;
 
   /**
    * @brief alias type alias.

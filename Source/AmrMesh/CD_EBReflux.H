@@ -90,8 +90,8 @@ public:
    * @param[in]    a_flux      Fluxes
    * @param[in]    a_fineFlux  Fine-grid flux.
    * @param[in]    a_variables Variables to reflux.
-   * @param[in]    a_scaleCoarFlux Scaling constant for fine-grid fluxes
-   * @param[in]    a_scaleFineFlux Scaling constant for fine-grid fluxes
+   * @param[in]    a_scaleCoarFlux Scaling constant for coarse-grid fluxes, per face direction
+   * @param[in]    a_scaleFineFlux Scaling constant for fine-grid fluxes, per face direction
    * @param[in] a_Lphi Lphi
    */
   virtual void
@@ -99,8 +99,8 @@ public:
          const LevelData<EBFluxFAB>& a_flux,
          const LevelData<EBFluxFAB>& a_fineFlux,
          const Interval              a_variables,
-         const Real                  a_scaleCoarFlux,
-         const Real                  a_scaleFineFlux) const noexcept;
+         const RealVect&             a_scaleCoarFlux,
+         const RealVect&             a_scaleFineFlux) const noexcept;
 
   /**
    * @brief Get the regular coarse-grid cells on the refinement boundary.
@@ -244,8 +244,8 @@ protected:
    * @param[in]    a_phiVar        Variable in a_Lphi to reflux
    * @param[in]    a_oldFluxVar    Variable in a_oldFluxes to subtract
    * @param[in]    a_newFluxVar    Variable in a_newFluxes to add
-   * @param[in]    a_scaleCoarFlux Scaling constant for fine-grid fluxes
-   * @param[in]    a_scaleFineFlux Scaling constant for fine-grid fluxes
+   * @param[in]    a_scaleCoarFlux Scaling constant for coarse-grid fluxes, per face direction
+   * @param[in]    a_scaleFineFlux Scaling constant for fine-grid fluxes, per face direction
    */
   virtual void
   refluxIntoCoarse(LevelData<EBCellFAB>&       a_Lphi,
@@ -254,8 +254,8 @@ protected:
                    const int                   a_phiVar,
                    const int                   a_oldFluxVar,
                    const int                   a_newFluxVar,
-                   const Real                  a_scaleCoarFlux,
-                   const Real                  a_scaleFineFlux) const noexcept;
+                   const RealVect&             a_scaleCoarFlux,
+                   const RealVect&             a_scaleFineFlux) const noexcept;
 };
 
 #include <CD_NamespaceFooter.H>

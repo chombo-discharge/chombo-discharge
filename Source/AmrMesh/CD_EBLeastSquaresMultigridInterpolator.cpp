@@ -512,8 +512,8 @@ EBLeastSquaresMultigridInterpolator::defineStencilsEBCF() noexcept
   // This routine defines stencils for all the ghost cells we need to fill across the EBCF boundary.
   const int comp = 0;
 
-  const Real dxFine = 1.0;
-  const Real dxCoar = dxFine * m_refRat;
+  const RealVect dxFine = RealVect::Unit;
+  const RealVect dxCoar = dxFine * m_refRat;
 
   const ProblemDomain& domFine = m_eblgFine.getDomain();
   const ProblemDomain& domCoar = m_eblgCoFi.getDomain();
@@ -669,8 +669,8 @@ EBLeastSquaresMultigridInterpolator::getStencil(VoFStencil&            a_stencil
                                                 const EBISBox&         a_ebisboxCoar,
                                                 const DenseIntVectSet& a_validFineCells,
                                                 const DenseIntVectSet& a_validCoarCells,
-                                                const Real&            a_dxFine,
-                                                const Real&            a_dxCoar,
+                                                const RealVect&        a_dxFine,
+                                                const RealVect&        a_dxCoar,
                                                 const int&             a_order,
                                                 const int&             a_weight) const noexcept
 {

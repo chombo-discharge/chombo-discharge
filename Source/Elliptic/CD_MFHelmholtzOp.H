@@ -90,7 +90,7 @@ public:
    * @param[in] a_ebBC          Boundary conditions on EBs
    * @param[in] a_jumpBcFactory Factory class for making jump BCs
    * @param[in] a_probLo        Lower-left corner of computational domain
-   * @param[in] a_dx            Grid resolution
+   * @param[in] a_dx            Grid resolution in each direction
    * @param[in] a_refToFine     Refinement ratio to fine level
    * @param[in] a_refToCoar     Refinement ratio to coarse level
    * @param[in] a_hasFine       Has fine level or not
@@ -134,7 +134,7 @@ public:
                 const RefCountedPtr<MFHelmholtzEBBCFactory>&     a_ebBC,
                 const RefCountedPtr<MFHelmholtzJumpBCFactory>&   a_jumpBcFactory,
                 const RealVect&                                  a_probLo,
-                const Real&                                      a_dx,
+                const RealVect&                                  a_dx,
                 const int&                                       a_refToFine,
                 const int&                                       a_refToCoar,
                 const bool&                                      a_hasFine,

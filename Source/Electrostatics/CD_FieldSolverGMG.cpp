@@ -1018,7 +1018,7 @@ FieldSolverGMG::setupMultigrid()
 
     Vector<DisjointBoxLayout> grids  = m_amr->getGrids(m_realm);
     Vector<int>               refRat = m_amr->getRefinementRatios();
-    Vector<Real>              dxScal = m_amr->getDx();
+    Vector<RealVect>          dxScal = m_amr->getDx();
 
     grids.resize(1 + finestLevel);
     refRat.resize(1 + finestLevel);

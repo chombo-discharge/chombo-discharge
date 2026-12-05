@@ -163,7 +163,7 @@ static constexpr Real s_kdMaxLeafExtent = 1.0;
  * produce exactly this kind of elongated cluster.
  * @param[in] a_boxLo Low corner.
  * @param[in] a_boxHi High corner.
- * @param[in] a_dx    Cell spacing.
+ * @param[in] a_dx    Cell spacing in each direction.
  * @return max_dir (a_boxHi[dir] - a_boxLo[dir]) / a_dx[dir].
  */
 inline Real
@@ -184,7 +184,7 @@ kdMaxAxisSpan(const RealVect& a_boxLo, const RealVect& a_boxHi, const RealVect& 
  * patch's box, so positions in different patches' local frames stay directly comparable.
  * @param[in] a_position Physical position.
  * @param[in] a_probLo Physical position of the domain's low corner.
- * @param[in] a_dx Cell spacing.
+ * @param[in] a_dx Cell spacing in each direction.
  * @return floor((a_position - a_probLo) / a_dx), component-wise.
  */
 inline IntVect
@@ -237,7 +237,7 @@ kdIntVectLess(const IntVect& a_lhs, const IntVect& a_rhs) noexcept
  * @param[out] a_counts Per-cell counts, zeroed here before tallying.
  * @param[in] a_particles Gathered particles for this patch.
  * @param[in] a_probLo Physical position of the domain's low corner.
- * @param[in] a_dx This patch's own cell spacing.
+ * @param[in] a_dx This patch's own cell spacing in each direction.
  */
 template <typename Packed>
 inline void
@@ -289,7 +289,7 @@ kdFillCellHistogram(FArrayBox&                                a_counts,
  * @param[in] a_ppc Target particles per cell.
  * @param[in] a_splitPlacement Where each piece goes -- see ParticleManagement::KDSplitPlacement.
  * @param[in] a_probLo Physical position of the domain's low corner.
- * @param[in] a_dx This patch's own cell spacing.
+ * @param[in] a_dx This patch's own cell spacing in each direction.
  * @param[in] a_isPositionValid Predicate rejecting positions inside the embedded boundary.
  */
 template <typename Packed, typename PosValid>
@@ -307,7 +307,7 @@ kdCapCellWeights(std::vector<MergeParticle<Packed>>& a_particles,
     return;
   }
 
-  const Real spacing = a_dx[0] / std::pow(static_cast<Real>(a_ppc), 1.0 / SpaceDim);
+  const RealVect spacing = a_dx / std::pow(static_cast<Real>(a_ppc), 1.0 / SpaceDim);
 
   const std::size_t numOriginal = a_particles.size();
 
@@ -661,8 +661,16 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
     RealVect nodeBoxLo, nodeBoxHi;
     kdBBox(nodeBoxLo, nodeBoxHi, a_particles, node.lo, node.hi);
 
-    const Real nodeSpan  = kdMaxAxisSpan(nodeBoxLo, nodeBoxHi, a_dx);
-    const int  splitAxis = (nodeBoxHi - nodeBoxLo).maxDir(true);
+    const Real nodeSpan = kdMaxAxisSpan(nodeBoxLo, nodeBoxHi, a_dx);
+    // The longest axis in cells, as nodeSpan measures it. The extent is scaled by dx[0]/dx[dir], which is exactly one
+    // when the spacing is the same in every direction.
+    RealVect nodeExtent = nodeBoxHi - nodeBoxLo;
+
+    for (int dir = 0; dir < SpaceDim; dir++) {
+      nodeExtent[dir] *= a_dx[0] / a_dx[dir];
+    }
+
+    const int splitAxis = nodeExtent.maxDir(true);
 
     // While a node spans several cells a split apportions leaves BETWEEN cells, which is a question
     // of counts; once it is narrow the weight median is what drives the super-particles toward equal
@@ -732,7 +740,7 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
  * @param[out] a_boxLo  Low corner (inclusive).
  * @param[out] a_boxHi  High corner (exclusive).
  * @param[in]  a_box    Box whose bounds are wanted.
- * @param[in]  a_dx     Grid spacing at the box's level.
+ * @param[in]  a_dx     Grid spacing at the box's level in each direction.
  * @param[in]  a_probLo Lower-left corner of the physical domain.
  */
 inline void
@@ -1085,7 +1093,7 @@ mergeKDCarve(ParticleContainer<P, Traits>& a_particles,
     const DisjointBoxLayout& dbl = a_amr.getGrids(realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
 
-    const RealVect dx = a_amr.getDx()[lvl] * RealVect::Unit;
+    const RealVect dx = a_amr.getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -2002,7 +2010,7 @@ mergeKDInterior(ParticleContainer<P, Traits>& a_particles,
     const DisjointBoxLayout& dbl = a_amr.getGrids(realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
 
-    const RealVect dx = a_amr.getDx()[lvl] * RealVect::Unit;
+    const RealVect dx = a_amr.getDx()[lvl];
 
     const int nbox = dit.size();
 

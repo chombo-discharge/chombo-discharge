@@ -11,7 +11,6 @@
 */
 
 // Chombo includes
-#include <EBArith.H>
 #include <CH_Timer.H>
 #include <NeighborIterator.H>
 
@@ -202,8 +201,8 @@ EBHelmholtzDirichletEBBC::define()
 
         // Stencil and weight must also be scaled by the B-coefficient, dx (because it's used in kappa*Div(F)) and the
         // area fraction.
-        weights(vof, m_comp) *= areaFrac / m_dx;
-        stencils(vof, m_comp) *= areaFrac / m_dx;
+        weights(vof, m_comp) *= areaFrac / m_dx[0];
+        stencils(vof, m_comp) *= areaFrac / m_dx[0];
       }
       else {
         // Dead cell. No flux.
@@ -305,96 +304,6 @@ EBHelmholtzDirichletEBBC::getLeastSquaresStencil(std::pair<Real, VoFStencil>& a_
   }
 
   return foundStencil;
-}
-
-bool
-EBHelmholtzDirichletEBBC::getJohansenStencil(std::pair<Real, VoFStencil>& a_stencil,
-                                             const VolIndex&              a_vof,
-                                             const DataIndex&             a_dit,
-                                             const int                    a_order) const
-{
-  CH_assert(a_order == 1 || m_order == 2);
-
-  // Also issue run-time error if the assertions break.
-  if (!(a_order == 1 || a_order == 2)) {
-    MayDay::Error("EBHelmholtzDirichletEBBC::getJohansenStencil - only order 1 and 2 is supported!");
-  }
-
-  bool foundStencil = false;
-
-  const EBISBox& ebisbox  = m_eblg.getEBISL()[a_dit];
-  const RealVect normal   = ebisbox.normal(a_vof);
-  const RealVect centroid = ebisbox.bndryCentroid(a_vof);
-
-  bool               dropOrder;
-  Vector<VoFStencil> pointStencils;
-  Vector<Real>       distanceAlongLine;
-  EBArith::dataRayCast(dropOrder,
-                       pointStencils,
-                       distanceAlongLine,
-                       normal,
-                       centroid,
-                       a_vof,
-                       ebisbox,
-                       m_dx * RealVect::Unit,
-                       IntVectSet(),
-                       m_comp,
-                       a_order);
-
-  if (!dropOrder) {
-    Real       weight;
-    VoFStencil stencil;
-
-    if (a_order == 1) {
-      const Real x1 = distanceAlongLine[0];
-
-      weight  = 1. / x1;
-      stencil = pointStencils[0];
-      stencil *= -1. / x1;
-    }
-    else if (a_order == 2) {
-      const Real x1    = distanceAlongLine[0];
-      const Real x2    = distanceAlongLine[1];
-      const Real denom = x2 * x2 * x1 - x1 * x1 * x2;
-
-      VoFStencil phi1Sten = pointStencils[0];
-      VoFStencil phi2Sten = pointStencils[1];
-
-      phi1Sten *= -x2 * x2 / denom;
-      phi2Sten *= x1 * x1 / denom;
-
-      weight = -x1 * x1 / denom + x2 * x2 / denom;
-      stencil += phi1Sten;
-      stencil += phi2Sten;
-    }
-
-    a_stencil = std::make_pair(weight, stencil);
-
-    foundStencil = true;
-  }
-
-  return foundStencil;
-}
-
-bool
-EBHelmholtzDirichletEBBC::getChomboLsqStencil(std::pair<Real, VoFStencil>& a_stencil,
-                                              const VolIndex&              a_vof,
-                                              const DataIndex&             a_dit) const
-{
-  VoFStencil sten;
-  Real       bndryWeight;
-
-  EBArith::getLeastSquaresGradSten(sten,
-                                   bndryWeight,
-                                   a_vof,
-                                   m_eblg.getEBISL()[a_dit],
-                                   m_dx * RealVect::Unit,
-                                   m_eblg.getDomain(),
-                                   m_comp);
-
-  a_stencil = std::make_pair(bndryWeight, sten);
-
-  return (sten.size() > 0);
 }
 
 #include <CD_NamespaceFooter.H>

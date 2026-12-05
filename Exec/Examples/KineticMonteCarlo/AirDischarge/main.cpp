@@ -54,7 +54,16 @@ main(int argc, char* argv[])
   while (t < stopTime) {
     printToFile();
 
-    physics->advanceKMC(particles, photons, physicsDt, phi, gradPhi, dt, E * RealVect::Unit, RealVect::Zero, 1.0, 1.0);
+    physics->advanceKMC(particles,
+                        photons,
+                        physicsDt,
+                        phi,
+                        gradPhi,
+                        dt,
+                        E * RealVect::Unit,
+                        RealVect::Zero,
+                        RealVect::Unit,
+                        1.0);
 
     t += dt;
   }

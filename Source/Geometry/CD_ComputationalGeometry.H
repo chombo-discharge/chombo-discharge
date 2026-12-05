@@ -212,7 +212,7 @@ public:
    * @param[in] a_dielectricDomain Domain the geometric tags refine dielectric surfaces down to, one of the levels. A
    * box on a coarser level that holds a dielectric surface is split.
    * @param[in] a_probLo       Lower-left corner of the domain.
-   * @param[in] a_startDx      Grid spacing on a_startDomain.
+   * @param[in] a_startDx      Grid spacing on a_startDomain in each direction.
    * @param[in] a_refineAngle  Driver's tag angle, in degrees; boxes split by it unless refine_angle is set.
    * @param[in] a_maxGhostEB   Ghost cells a box is grown by when it is classified. At most half the tile size.
    * @param[in] a_minBlockSize Tile the grids are built with, from AmrMesh.eb_min_block_size.
@@ -228,7 +228,7 @@ public:
             const ProblemDomain& a_electrodeDomain,
             const ProblemDomain& a_dielectricDomain,
             const RealVect&      a_probLo,
-            const Real           a_startDx,
+            const RealVect&      a_startDx,
             const Real           a_refineAngle,
             const int            a_maxGhostEB,
             const int            a_minBlockSize,
@@ -472,11 +472,11 @@ public:
   irregGrids(const phase::which_phase a_phase, const ProblemDomain& a_domain) const;
 
   /**
-   * @brief Grid spacing of a level.
+   * @brief Grid spacing of a level in each direction.
    * @param[in] a_level Level, 0 being the coarsest.
    * @return The spacing.
    */
-  Real
+  RealVect
   getDx(const int a_level) const noexcept;
 
   /**
@@ -486,7 +486,7 @@ public:
    * finer than a_finestDomain only with the polyhedral generator, whose index space cuts those levels from the finest
    * resolved one.
    * @param[in] a_probLo       Lower-left corner
-   * @param[in] a_finestDx     Finest grid resolution
+   * @param[in] a_finestDx     Finest grid resolution in each direction
    * @param[in] a_nCellMax     Patch size
    * @param[in] a_maxGhostEB   Maximum number of EB ghosts that will be encountered.
    * @param[in] a_maxCoarsen   Max coarsenings to run. If = -1 then coarsen all the way down.
@@ -498,7 +498,7 @@ public:
   buildGeometries(const ProblemDomain& a_finestDomain,
                   const ProblemDomain& a_finestMeshDomain,
                   const RealVect&      a_probLo,
-                  const Real           a_finestDx,
+                  const RealVect&      a_finestDx,
                   const int            a_nCellMax,
                   const int            a_maxGhostEB,
                   const int            a_maxCoarsen = -1);
@@ -682,9 +682,9 @@ protected:
   Vector<ProblemDomain> m_domains;
 
   /**
-   * @brief Grid spacings of the levels makeGrids builds, coarsest first.
+   * @brief Grid spacings in each direction of the levels makeGrids builds, coarsest first.
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Cut-cell tiles per level, common to both phases.
@@ -771,7 +771,7 @@ protected:
    * @param[in] a_electrodeDomain  Domain the geometric tags refine electrode surfaces down to.
    * @param[in] a_dielectricDomain Domain the geometric tags refine dielectric surfaces down to.
    * @param[in] a_probLo           Lower-left corner of the domain.
-   * @param[in] a_startDx          Grid spacing on a_startDomain.
+   * @param[in] a_startDx          Grid spacing on a_startDomain in each direction.
    * @param[in] a_refineAngle      Angle, in degrees, between neighbouring normals above which a box is split.
    * @param[in] a_maxGhostEB       Ghost cells a box is grown by when it is classified.
    * @param[in] a_minBlockSize     Tile size.
@@ -783,7 +783,7 @@ protected:
                 const ProblemDomain& a_electrodeDomain,
                 const ProblemDomain& a_dielectricDomain,
                 const RealVect&      a_probLo,
-                const Real           a_startDx,
+                const RealVect&      a_startDx,
                 const Real           a_refineAngle,
                 const int            a_maxGhostEB,
                 const int            a_minBlockSize,
@@ -801,7 +801,7 @@ protected:
    * @param[in] a_electrodeDomain  Domain the inputs refine electrode surfaces down to.
    * @param[in] a_dielectricDomain Domain the inputs refine dielectric surfaces down to.
    * @param[in] a_probLo           Lower-left corner of the domain.
-   * @param[in] a_startDx          Grid spacing on a_startDomain.
+   * @param[in] a_startDx          Grid spacing on a_startDomain in each direction.
    * @param[in] a_refineAngle      Refinement angle of the inputs.
    * @param[in] a_maxGhostEB       EB ghost cells of the inputs.
    * @param[in] a_minBlockSize     Tile size of the inputs.
@@ -813,7 +813,7 @@ protected:
             const ProblemDomain& a_electrodeDomain,
             const ProblemDomain& a_dielectricDomain,
             const RealVect&      a_probLo,
-            const Real           a_startDx,
+            const RealVect&      a_startDx,
             const Real           a_refineAngle,
             const int            a_maxGhostEB,
             const int            a_minBlockSize,
@@ -836,10 +836,10 @@ protected:
    * @brief Set the levels, their domains and grid spacings from the start and stop domains.
    * @param[in] a_startDomain Domain the upward pass starts from.
    * @param[in] a_stopDomain  Finest domain, a factor-two refinement of a_startDomain some number of times.
-   * @param[in] a_startDx     Grid spacing on a_startDomain.
+   * @param[in] a_startDx     Grid spacing on a_startDomain in each direction.
    */
   void
-  defineLevels(const ProblemDomain& a_startDomain, const ProblemDomain& a_stopDomain, const Real a_startDx);
+  defineLevels(const ProblemDomain& a_startDomain, const ProblemDomain& a_stopDomain, const RealVect& a_startDx);
 
   /**
    * @brief Step 0: build and classify the start level.
@@ -1294,26 +1294,26 @@ protected:
    * @param[in,out] a_geoserver     Geometry service object which is later used for making build the EB information.
    * @param[in]    a_finestDomain  Finest domain which will be used
    * @param[in]    a_probLo        Lower-left corner of simulation domain.
-   * @param[in]    a_finestDx      Finest resolution which will be used.
+   * @param[in]    a_finestDx      Finest resolution which will be used, in each direction.
    */
   void
   buildGasGeometry(GeometryService*&    a_geoserver,
                    const ProblemDomain& a_finestDomain,
                    const RealVect&      a_probLo,
-                   const Real           a_finestDx);
+                   const RealVect&      a_finestDx);
 
   /**
    * @brief Set up the geometry generation tool for the solid phase, i.e. the part inside the dielectrics.
    * @param[in,out] a_geoserver     Geometry service object which is later used for making build the EB information.
    * @param[in]    a_finestDomain  Finest domain which will be used
    * @param[in]    a_probLo        Lower-left corner of simulation domain.
-   * @param[in]    a_finestDx      Finest resolution which will be used.
+   * @param[in]    a_finestDx      Finest resolution which will be used, in each direction.
    */
   void
   buildSolidGeometry(GeometryService*&    a_geoserver,
                      const ProblemDomain& a_finestDomain,
                      const RealVect&      a_probLo,
-                     const Real           a_finestDx);
+                     const RealVect&      a_finestDx);
 };
 
 #include <CD_NamespaceFooter.H>

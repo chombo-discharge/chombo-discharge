@@ -64,7 +64,7 @@ void
 PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
                    const Vector<ProblemDomain>&          a_domains,
                    const Vector<int>&                    a_refRat,
-                   const Vector<Real>&                   a_dx,
+                   const Vector<RealVect>&               a_dx,
                    const RealVect&                       a_probLo,
                    const int                             a_finestLevel,
                    const int                             a_ebGhost,
@@ -582,9 +582,10 @@ PhaseRealm::defineEBLevelGridFiCo()
 
   m_ebisFiCo = RefCountedPtr<EBIndexSpace>(new EBIndexSpace());
 
+  // EBIndexSpace uses dx only to label its levels, so one component of the spacing serves.
   m_ebisFiCo->define(domains,
                      m_probLo,
-                     m_dx[m_finestLevel],
+                     m_dx[m_finestLevel][0],
                      [this](LevelData<EBGraph>&      a_graph,
                             LevelData<EBData>&       a_data,
                             const DisjointBoxLayout& a_grids,
@@ -1158,7 +1159,7 @@ PhaseRealm::defineLevelSet(const int a_lmin, const int a_numGhost)
     const int ncomp = 1;
 
     for (int lvl = a_lmin; lvl <= m_finestLevel; lvl++) {
-      const Real dx = m_dx[lvl];
+      const RealVect dx = m_dx[lvl];
 
       const DisjointBoxLayout& dbl = m_grids[lvl];
       const DataIterator&      dit = dbl.dataIterator();
@@ -1464,6 +1465,7 @@ PhaseRealm::defineStateRedistribution(const Vector<RefCountedPtr<LevelData<BaseF
 
     m_stateRedistribution = RefCountedPtr<EBStateRedistribution>(new EBStateRedistribution(m_eblg,
                                                                                            m_eblgCoFi,
+                                                                                           m_dx[0],
                                                                                            m_refinementRatios,
                                                                                            m_finestLevel,
                                                                                            m_srdOrder,
@@ -1625,7 +1627,8 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
     const DisjointBoxLayout& dbl   = m_grids[lvl];
     const EBISLayout&        ebisl = m_ebisl[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
-    const Real               dx    = m_dx[lvl];
+    const RealVect           dx    = m_dx[lvl];
+    const Real               dxMin = dx[dx.minDir(false)];
 
     m_mirrorSurfaceData[lvl] = RefCountedPtr<LevelData<EBCellFAB>>(
       new LevelData<EBCellFAB>(dbl, MirrorDeposition::numComp, m_numGhostCells * IntVect::Unit, EBCellFactory(ebisl)));
@@ -1678,7 +1681,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
         // Gated on the switch as well as on the implicit function existing: the comparison below evaluates
         // BaseIF::value whether or not the result is used.
         if (useImplicitFunctionGeometry && !m_baseif.isNull()) {
-          const Real h = gradientStep * dx;
+          const Real h = gradientStep * dxMin;
 
           const auto gradientAt = [&](const RealVect& a_x) -> RealVect {
             RealVect g = RealVect::Zero;
@@ -1702,7 +1705,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
           // One Newton step onto phi = 0.
           if (gradLen > 0.0) {
             const RealVect xProj = xc - (m_baseif->value(xc) / (gradLen * gradLen)) * grad;
-            const Real     shift = (xProj - xc).vectorLength() / dx;
+            const Real     shift = (xProj - xc).vectorLength() / dxMin;
 
             sumCentroidShift += shift;
             maxCentroidShift = std::max(maxCentroidShift, shift);
@@ -1902,7 +1905,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
           else {
             // Condition test on A, normalized so the threshold is dimensionless. A healthy neighbour count is not
             // sufficient -- collinear cut cells, as on a ridge or a fin, leave A near-singular.
-            const Real scale = 1.0 / (numUsable * dx * dx);
+            const Real scale = 1.0 / (numUsable * dxMin * dxMin);
 
 #if CH_SPACEDIM == 2
             const Real lambdaMin = A[0][0] * scale;
@@ -1993,7 +1996,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
                 }
               }
 
-              const Real residual = (uNormSq > 0.0) ? dx * std::sqrt(residualSq / uNormSq) : 0.0;
+              const Real residual = (uNormSq > 0.0) ? dxMin * std::sqrt(residualSq / uNormSq) : 0.0;
 
               if (residual > m_mirrorCreaseTolerance) {
                 fitCrease++;
@@ -2373,7 +2376,7 @@ PhaseRealm::getRefinementRatios() const
   return m_refinementRatios;
 }
 
-const Vector<Real>&
+const Vector<RealVect>&
 PhaseRealm::getDx() const
 {
   return m_dx;
