@@ -321,9 +321,10 @@ EBHelmholtzRobinEBBC::getInterpolationStencil(const VolIndex&              a_vof
   Vector<VolIndex> vofs;
   switch (a_neighborhood) {
   case VofUtils::Neighborhood::Quadrant:
+    // The quadrant is selected in the unit cell.
     vofs = VofUtils::getVofsInQuadrant(a_vof,
                                        ebisbox,
-                                       ebisbox.normal(a_vof),
+                                       Location::unitCellNormal(ebisbox.normal(a_vof), m_dx),
                                        radius,
                                        VofUtils::Connectivity::MonotonePath,
                                        useStartVof);

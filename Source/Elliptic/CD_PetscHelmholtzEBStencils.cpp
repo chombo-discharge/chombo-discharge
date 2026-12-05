@@ -271,6 +271,9 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   const EBISBox& ebisbox = m_petscGrid->getMFLevelGrids()[a_level]->getEBLevelGrid(a_phase).getEBISL()[a_din];
   const RealVect normal  = ebisbox.normal(a_vof);
 
+  // The neighbourhoods are selected in the unit cell.
+  const RealVect unitNormal = Location::unitCellNormal(normal, dx);
+
   const BaseFab<PetscAMRCell>& cells = (*m_petscGrid->getAMRToPetsc()[a_level])[a_din];
 
   // The neighbourhood on this level, as in LeastSquares::getBndryGradSten.
@@ -280,7 +283,7 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   case VofUtils::Neighborhood::Quadrant: {
     vofs = VofUtils::getVofsInQuadrant(a_vof,
                                        ebisbox,
-                                       normal,
+                                       unitNormal,
                                        a_order,
                                        VofUtils::Connectivity::MonotonePath,
                                        addStartVof);
@@ -295,7 +298,7 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   case VofUtils::Neighborhood::SemiCircle: {
     vofs = VofUtils::getVofsInSemiCircle(a_vof,
                                          ebisbox,
-                                         normal,
+                                         unitNormal,
                                          a_order,
                                          deltaThresh,
                                          VofUtils::Connectivity::MonotonePath,

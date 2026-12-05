@@ -274,6 +274,9 @@ Positions relative to a cell, such as the boundary centroid, stay in the unit ce
 A test of which side of the EB such a position lies on uses the normal of the same plane in the unit cell, with components :math:`n_d\Delta x_d`, normalized (``Location::unitCellNormal``).
 This includes the selection of neighbours for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.
 
+The elliptic operators use the spacing of each direction in the regular stencils and on the domain faces, and the boundary area divided by :math:`\Delta x` on the EB.
+The test ``Exec/Tests/Electrostatics/Anisotropic`` solves for the potential in a coaxial cable with a dielectric on a grid whose spacing differs between directions, and requires the error against the exact solution to converge at an order of at least 1.8.
+
 One sheet to a cell
 ~~~~~~~~~~~~~~~~~~~
 
