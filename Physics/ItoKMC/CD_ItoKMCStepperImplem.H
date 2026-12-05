@@ -1256,7 +1256,7 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
       const EBISLayout&        ebislGas   = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
       const EBISLayout&        ebislSolid = m_amr->getEBISLayout(m_fluidRealm, phase::solid)[lvl];
       const RealVect           dx         = m_amr->getDx()[lvl];
-      const Real               dxArea     = std::pow(dx[0], SpaceDim - 1);
+      const Real               dxArea     = D_TERM(1.0, *dx[1], *dx[2]);
       const Real               dxVol      = dx.product();
 
       const int nbox = dit.size();

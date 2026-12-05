@@ -385,8 +385,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateElectrodeSurfaceCharge() const n
     const DisjointBoxLayout& dbl   = (this->m_amr)->getGrids(this->m_fluidRealm)[lvl];
     const EBISLayout&        ebisl = (this->m_amr)->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
-    const Real               dx    = (this->m_amr)->getDx()[lvl][0];
-    const Real               dA    = std::pow(dx, SpaceDim - 1);
+    const RealVect           dx    = (this->m_amr)->getDx()[lvl];
+    const Real               dA    = D_TERM(1.0, *dx[1], *dx[2]);
 
     const int numBoxes = dit.size();
 
