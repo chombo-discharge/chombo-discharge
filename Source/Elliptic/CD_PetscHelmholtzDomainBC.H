@@ -96,7 +96,7 @@ public:
    * @param[in] a_dx        Grid resolution on each level
    */
   virtual void
-  define(const RefCountedPtr<PetscGrid>& a_petscGrid, const RealVect& a_probLo, const Vector<Real>& a_dx);
+  define(const RefCountedPtr<PetscGrid>& a_petscGrid, const RealVect& a_probLo, const Vector<RealVect>& a_dx);
 
   /**
    * @brief Get the stencil of the face flux through a domain face, and the weight of the boundary data.
@@ -176,7 +176,7 @@ protected:
   /**
    * @brief Grid resolution on each level.
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Get the physical position of the centroid of a domain face.

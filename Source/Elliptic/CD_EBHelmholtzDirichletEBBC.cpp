@@ -202,8 +202,8 @@ EBHelmholtzDirichletEBBC::define()
 
         // Stencil and weight must also be scaled by the B-coefficient, dx (because it's used in kappa*Div(F)) and the
         // area fraction.
-        weights(vof, m_comp) *= areaFrac / m_dx;
-        stencils(vof, m_comp) *= areaFrac / m_dx;
+        weights(vof, m_comp) *= areaFrac / m_dx[0];
+        stencils(vof, m_comp) *= areaFrac / m_dx[0];
       }
       else {
         // Dead cell. No flux.
@@ -336,7 +336,7 @@ EBHelmholtzDirichletEBBC::getJohansenStencil(std::pair<Real, VoFStencil>& a_sten
                        centroid,
                        a_vof,
                        ebisbox,
-                       m_dx * RealVect::Unit,
+                       m_dx,
                        IntVectSet(),
                        m_comp,
                        a_order);
@@ -388,7 +388,7 @@ EBHelmholtzDirichletEBBC::getChomboLsqStencil(std::pair<Real, VoFStencil>& a_ste
                                    bndryWeight,
                                    a_vof,
                                    m_eblg.getEBISL()[a_dit],
-                                   m_dx * RealVect::Unit,
+                                   m_dx,
                                    m_eblg.getDomain(),
                                    m_comp);
 

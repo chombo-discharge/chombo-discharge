@@ -84,7 +84,7 @@ EBHelmholtzDirichletDomainBC::getFaceFlux(BaseFab<Real>&        a_faceFlux,
   // TLDR: This fill the regular flux on the domain edge/face.
 
   // Spatial step is dx/2 because the finite difference goes between cell center and domain edge (so half a cell).
-  const Real ihdx = 2.0 / m_dx;
+  const Real ihdx = 2.0 / m_dx[a_dir];
   const Real sign = (a_side == Side::Lo) ? -1 : 1; // For getting the direction of the derivative correctly.
 
   // Need to figure which kernel we should compute. If we have homogeneous BCs then the boundary value is zero.
@@ -138,7 +138,7 @@ EBHelmholtzDirichletDomainBC::getFaceFlux(const VolIndex&       a_vof,
   CH_assert(m_useConstant || m_useFunction);
 
   const int            isign   = (a_side == Side::Lo) ? -1 : 1;
-  const Real           ihdx    = 2.0 / m_dx;
+  const Real           ihdx    = 2.0 / m_dx[a_dir];
   const EBISBox&       ebisbox = m_eblg.getEBISL()[a_dit];
   const ProblemDomain& domain  = m_eblg.getDomain();
 

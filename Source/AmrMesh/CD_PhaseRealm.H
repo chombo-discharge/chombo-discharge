@@ -146,7 +146,7 @@ public:
   define(const Vector<DisjointBoxLayout>&      a_grids,
          const Vector<ProblemDomain>&          a_domains,
          const Vector<int>&                    a_refRat,
-         const Vector<Real>&                   a_dx,
+         const Vector<RealVect>&               a_dx,
          const RealVect&                       a_probLo,
          const int                             a_finestLevel,
          const int                             a_ebGhost,
@@ -257,7 +257,7 @@ public:
    * @brief Returns resolutions
    * @return Returns m_dx
    */
-  const Vector<Real>&
+  const Vector<RealVect>&
   getDx() const;
 
   /**
@@ -724,7 +724,7 @@ protected:
   /**
    * @brief Grid resolutions
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Refinement ratios between levels

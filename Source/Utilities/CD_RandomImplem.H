@@ -238,7 +238,7 @@ Random::randomPosition(const RealVect& a_cellPos,
                        const RealVect& a_hi,
                        const RealVect& a_bndryCentroid,
                        const RealVect& a_bndryNormal,
-                       const Real      a_dx,
+                       const RealVect& a_dx,
                        const Real      a_kappa) noexcept
 {
 

@@ -143,11 +143,11 @@ VofUtils::restrictVofsToSemiCircle(const Vector<VolIndex>& a_vofs,
   Vector<VolIndex> vofs;
 
   if (a_normal != RealVect::Zero) {
-    const RealVect x0 = Location::position(a_vofLocation, a_startVof, a_ebisbox, 1.0);
+    const RealVect x0 = Location::position(a_vofLocation, a_startVof, a_ebisbox, RealVect::Unit);
 
     for (int i = 0; i < a_vofs.size(); i++) {
       const VolIndex& curVoF = a_vofs[i];
-      const RealVect  delta  = Location::position(a_cellLocation, curVoF, a_ebisbox, 1.0) - x0;
+      const RealVect  delta  = Location::position(a_cellLocation, curVoF, a_ebisbox, RealVect::Unit) - x0;
 
       if (delta.dotProduct(a_normal) > a_deltaThresh) {
         vofs.push_back(curVoF);

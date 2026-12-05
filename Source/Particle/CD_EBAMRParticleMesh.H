@@ -139,7 +139,7 @@ public:
   void
   define(const Vector<RefCountedPtr<EBLevelGrid>>& a_eblgs,
          const Vector<int>&                        a_refRat,
-         const Vector<Real>&                       a_dx,
+         const Vector<RealVect>&                   a_dx,
          const RealVect&                           a_probLo,
          const int                                 a_ghost,
          const int                                 a_finestLevel)
@@ -656,7 +656,7 @@ protected:
   /**
    * @brief Per-level grid spacing (isotropic).
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Lower-left corner of the physical domain.
@@ -731,7 +731,7 @@ protected:
       for (int mybox = 0; mybox < nbox; mybox++) {
         const DataIndex& din = dit[mybox];
 
-        (*m_ebParticleMesh[lvl])[din].define(domain, dbl[din], ebisl[din], m_dx[lvl] * RealVect::Unit, m_probLo);
+        (*m_ebParticleMesh[lvl])[din].define(domain, dbl[din], ebisl[din], m_dx[lvl], m_probLo);
       }
     }
   }

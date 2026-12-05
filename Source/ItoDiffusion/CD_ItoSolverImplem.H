@@ -110,7 +110,7 @@ ItoSolver::depositGatheredNGP(LevelData<EBCellFAB>&                 a_output,
   const DisjointBoxLayout& dbl    = m_amr->getGrids(a_particles.getRealm())[a_level];
   const DataIterator&      dit    = dbl.dataIterator();
   const EBISLayout&        ebisl  = m_amr->getEBISLayout(a_particles.getRealm(), m_phase)[a_level];
-  const Real               dx     = m_amr->getDx()[a_level];
+  const RealVect           dx     = m_amr->getDx()[a_level];
   const RealVect           probLo = m_amr->getProbLo();
 
   CH_assert(a_output.disjointBoxLayout() == dbl);
@@ -124,7 +124,7 @@ ItoSolver::depositGatheredNGP(LevelData<EBCellFAB>&                 a_output,
     const Box      cellBox = dbl[din];
     const EBISBox& ebisbox = ebisl[din];
 
-    EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx * RealVect::Unit, probLo);
+    EBParticleMesh particleMesh(domain, cellBox, ebisbox, dx, probLo);
 
     EBCellFAB&                      output = a_output[din];
     const ParticleSoA<ItoParticle>& leaf   = a_particles[a_level][din];
@@ -229,7 +229,7 @@ ItoSolver::mirrorPass(EBAMRCellData&                      a_phi,
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = m_amr->getDx()[lvl];
+    const RealVect           dx  = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 

@@ -177,7 +177,7 @@ public:
    * cell.
    * @param[in] a_bndryCentroid EB centroid position
    * @param[in] a_bndryNormal   EB normal (points into the fluid region)
-   * @param[in] a_dx            Grid resolution
+   * @param[in] a_dx            Grid resolution in each direction
    * @param[in] a_kappa         Cell volume
    * @return Return value
    */
@@ -187,7 +187,7 @@ public:
                  const RealVect& a_hi,
                  const RealVect& a_bndryCentroid,
                  const RealVect& a_bndryNormal,
-                 const Real      a_dx,
+                 const RealVect& a_dx,
                  const Real      a_kappa) noexcept;
 
   /**

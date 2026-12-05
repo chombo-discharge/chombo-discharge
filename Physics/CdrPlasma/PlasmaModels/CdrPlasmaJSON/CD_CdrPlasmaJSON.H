@@ -151,7 +151,7 @@ public:
    * @param[in]  a_cdrGradients  Grid-based gradients for particle species.
    * @param[in]  a_rteDensities  Grid-based densities for photons.
    * @param[in]  a_E             Electric field.
-   * @param[in]  a_dx            Grid resolution.
+   * @param[in]  a_dx            Grid resolution in each direction.
    * @param[in]  a_dt            Advanced time.
    * @param[in]  a_time          Current time.
    * @param[in]  a_kappa         Grid cell unit volume.
@@ -164,7 +164,7 @@ public:
                    const Vector<Real>&     a_rteDensities,
                    const RealVect&         a_E,
                    const RealVect&         a_position,
-                   const Real              a_dx,
+                   const RealVect&         a_dx,
                    const Real              a_dt,
                    const Real              a_time,
                    const Real              a_kappa) const noexcept override;
@@ -201,7 +201,7 @@ public:
    * @param[in]  a_rteDensities  Grid-based densities for photons.
    * @param[in]  a_E             Electric field.
    * @param[in]  a_pos           Position in space.
-   * @param[in]  a_dx            Grid resolution.
+   * @param[in]  a_dx            Grid resolution in each direction.
    * @param[in]  a_dt            Advanced time.
    * @param[in]  a_time          Current time.
    * @param[in]  a_kappa         Grid cell unit volume.
@@ -214,7 +214,7 @@ public:
                          const Vector<Real>&     a_rteDensities,
                          const RealVect&         a_E,
                          const RealVect&         a_pos,
-                         const Real              a_dx,
+                         const RealVect&         a_dx,
                          const Real              a_dt,
                          const Real              a_time,
                          const Real              a_kappa) const noexcept override;
@@ -1558,7 +1558,7 @@ protected:
    * @param[in]    a_position     Physical coordinates
    * @param[in]    a_E            Electric field (SI units)
    * @param[in]    a_dt           Time step
-   * @param[in]    a_dx           Grid resolution.
+   * @param[in]    a_dx           Grid resolution in each direction.
    */
   virtual void
   addPhotoIonization(std::vector<Real>&       a_cdrSources,
@@ -1566,7 +1566,7 @@ protected:
                      const RealVect&          a_position,
                      const Real               a_E,
                      const Real               a_dt,
-                     const Real               a_dx) const;
+                     const RealVect&          a_dx) const;
 
   /**
    * @brief Routine for integrating the reactive-only problem using various algorithms.
@@ -1577,7 +1577,7 @@ protected:
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
-   * @param[in]    a_dx               Grid resolution
+   * @param[in]    a_dx               Grid resolution in each direction
    * @param[in]    a_dt               Time step
    * @param[in]    a_kappa            Volume fraction
    * @param[in] a_time Description
@@ -1589,7 +1589,7 @@ protected:
                      const std::vector<RealVect>& a_cdrGradients,
                      const RealVect&              a_E,
                      const RealVect&              a_pos,
-                     const Real                   a_dx,
+                     const RealVect&              a_dx,
                      const Real                   a_dt,
                      const Real                   a_time,
                      const Real                   a_kappa) const;
@@ -1603,7 +1603,7 @@ protected:
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
-   * @param[in]    a_dx               Grid resolution
+   * @param[in]    a_dx               Grid resolution in each direction
    * @param[in]    a_time             Time
    * @param[in]    a_kappa            Volume fraction
    */
@@ -1615,7 +1615,7 @@ protected:
                   const std::vector<RealVect>& a_cdrGradients,
                   const RealVect&              a_E,
                   const RealVect&              a_pos,
-                  const Real                   a_dx,
+                  const RealVect&              a_dx,
                   const Real                   a_time,
                   const Real                   a_kappa) const;
 
@@ -1628,7 +1628,7 @@ protected:
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
-   * @param[in]    a_dx               Grid resolution
+   * @param[in]    a_dx               Grid resolution in each direction
    * @param[in]    a_dt               Time step
    * @param[in]    a_time             Time
    * @param[in]    a_kappa            Volume fraction
@@ -1640,7 +1640,7 @@ protected:
                                   const std::vector<RealVect>& a_cdrGradients,
                                   const RealVect&              a_E,
                                   const RealVect&              a_pos,
-                                  const Real                   a_dx,
+                                  const RealVect&              a_dx,
                                   const Real                   a_dt,
                                   const Real                   a_time,
                                   const Real                   a_kappa) const;
@@ -1653,7 +1653,7 @@ protected:
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
-   * @param[in]    a_dx               Grid resolution
+   * @param[in]    a_dx               Grid resolution in each direction
    * @param[in]    a_dt               Time step
    * @param[in]    a_time             Time
    * @param[in]    a_kappa            Volume fraction
@@ -1664,7 +1664,7 @@ protected:
                                   const std::vector<RealVect>& a_cdrGradients,
                                   const RealVect&              a_E,
                                   const RealVect&              a_pos,
-                                  const Real                   a_dx,
+                                  const RealVect&              a_dx,
                                   const Real                   a_dt,
                                   const Real                   a_time,
                                   const Real                   a_kappa) const;
@@ -1679,7 +1679,7 @@ protected:
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
-   * @param[in]    a_dx               Grid resolution
+   * @param[in]    a_dx               Grid resolution in each direction
    * @param[in]    a_dt               Time step
    * @param[in]    a_time             Time
    * @param[in]    a_kappa            Volume fraction
@@ -1692,7 +1692,7 @@ protected:
                                 const std::vector<RealVect>& a_cdrGradients,
                                 const RealVect&              a_E,
                                 const RealVect&              a_pos,
-                                const Real                   a_dx,
+                                const RealVect&              a_dx,
                                 const Real                   a_dt,
                                 const Real                   a_time,
                                 const Real                   a_kappa,
@@ -1707,7 +1707,7 @@ protected:
    * @param[in]    a_cdrGradients     CDR gradients at time a_time
    * @param[in]    a_E                Electric field
    * @param[in]    a_pos              Physical coordinates
-   * @param[in]    a_dx               Grid resolution
+   * @param[in]    a_dx               Grid resolution in each direction
    * @param[in]    a_dt               Time step
    * @param[in]    a_time             Time
    * @param[in]    a_kappa            Volume fraction
@@ -1719,7 +1719,7 @@ protected:
                                 const std::vector<RealVect>& a_cdrGradients,
                                 const RealVect&              a_E,
                                 const RealVect&              a_pos,
-                                const Real                   a_dx,
+                                const RealVect&              a_dx,
                                 const Real                   a_dt,
                                 const Real                   a_time,
                                 const Real                   a_kappa) const;

@@ -90,7 +90,7 @@ public:
    * @param[in] a_domainBC      Domain BC
    * @param[in] a_ebBC          Boundary conditions on EBs
    * @param[in] a_probLo        Lower-left corner of computational domain
-   * @param[in] a_dx            Grid resolution
+   * @param[in] a_dx            Grid resolution in each direction
    * @param[in] a_refToFine     Refinement ratio to fine level
    * @param[in] a_refToCoar     Refinement ratio to coarse level
    * @param[in] a_hasFine       Has fine level or not
@@ -129,7 +129,7 @@ public:
                 const RefCountedPtr<EBHelmholtzDomainBC>&        a_domainBC,
                 const RefCountedPtr<EBHelmholtzEBBC>&            a_ebBC,
                 const RealVect&                                  a_probLo,
-                const Real&                                      a_dx,
+                const RealVect&                                  a_dx,
                 const int&                                       a_refToFine,
                 const int&                                       a_refToCoar,
                 const bool&                                      a_hasFine,
@@ -1124,7 +1124,7 @@ protected:
   /**
    * @brief Grid resolution;
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Successive over-relaxation factor (Must be >= 1).

@@ -2340,12 +2340,12 @@ DataOps::kappaScale(LevelData<MFCellFAB>&                         a_data,
 }
 
 void
-DataOps::volumeScale(EBAMRCellData& a_data, const Vector<Real>& a_dx)
+DataOps::volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx)
 {
   CH_TIME("DataOps::volumeScale(EBAMRCellData, Vector<Real>");
 
   for (int lvl = 0; lvl < a_data.size(); lvl++) {
-    DataOps::scale(*a_data[lvl], std::pow(a_dx[lvl], SpaceDim));
+    DataOps::scale(*a_data[lvl], a_dx[lvl].product());
   }
 }
 
@@ -2942,7 +2942,7 @@ void
 DataOps::setValue(MFAMRCellData&                                        a_lhs,
                   const std::function<Real(const RealVect)>&            a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const int                                             a_comp,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIterPhase0,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIterPhase1)
@@ -2964,7 +2964,7 @@ void
 DataOps::setValue(LevelData<MFCellFAB>&                         a_lhs,
                   const std::function<Real(const RealVect)>&    a_function,
                   const RealVect                                a_probLo,
-                  const Real                                    a_dx,
+                  const RealVect&                               a_dx,
                   const int                                     a_comp,
                   const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase0,
                   const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase1)
@@ -3013,7 +3013,7 @@ void
 DataOps::setValue(EBAMRCellData&                                        a_lhs,
                   const std::function<Real(const RealVect)>&            a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const int                                             a_comp,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter)
 {
@@ -3028,7 +3028,7 @@ void
 DataOps::setValue(LevelData<EBCellFAB>&                      a_lhs,
                   const std::function<Real(const RealVect)>& a_function,
                   const RealVect                             a_probLo,
-                  const Real                                 a_dx,
+                  const RealVect&                            a_dx,
                   const int                                  a_comp,
                   LayoutData<VoFIterator>&                   a_vofIter)
 {
@@ -3075,7 +3075,7 @@ void
 DataOps::setValue(EBAMRFluxData&                                                         a_lhs,
                   const std::function<Real(const RealVect)>&                             a_function,
                   const RealVect&                                                        a_probLo,
-                  const Vector<Real>&                                                    a_dx,
+                  const Vector<RealVect>&                                                a_dx,
                   const int                                                              a_comp,
                   Vector<RefCountedPtr<LayoutData<std::array<FaceIterator, SpaceDim>>>>& a_faceIter)
 {
@@ -3090,7 +3090,7 @@ void
 DataOps::setValue(LevelData<EBFluxFAB>&                           a_lhs,
                   const std::function<Real(const RealVect)>&      a_function,
                   const RealVect                                  a_probLo,
-                  const Real                                      a_dx,
+                  const RealVect&                                 a_dx,
                   const int                                       a_comp,
                   LayoutData<std::array<FaceIterator, SpaceDim>>& a_faceIter)
 {
@@ -3135,7 +3135,7 @@ void
 DataOps::setValue(EBAMRIVData&                                          a_lhs,
                   const std::function<Real(const RealVect)>&            a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const int                                             a_comp,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter)
 {
@@ -3150,7 +3150,7 @@ void
 DataOps::setValue(LevelData<BaseIVFAB<Real>>&                a_lhs,
                   const std::function<Real(const RealVect)>& a_function,
                   const RealVect                             a_probLo,
-                  const Real                                 a_dx,
+                  const RealVect&                            a_dx,
                   const int                                  a_comp,
                   LayoutData<VoFIterator>&                   a_vofIter)
 {
@@ -3182,7 +3182,7 @@ void
 DataOps::setValue(EBAMRCellData&                                        a_lhs,
                   const std::function<RealVect(const RealVect)>&        a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter)
 {
   CH_TIME("DataOps::setValue(EBAMRCellData, std::function<RealVect>)");
@@ -3196,7 +3196,7 @@ void
 DataOps::setValue(LevelData<EBCellFAB>&                          a_lhs,
                   const std::function<RealVect(const RealVect)>& a_function,
                   const RealVect                                 a_probLo,
-                  const Real                                     a_dx,
+                  const RealVect&                                a_dx,
                   LayoutData<VoFIterator>&                       a_vofIter)
 {
   CH_TIME("DataOps::setValue(LD<EBCellFAB>, std::function<RealVect>)");
