@@ -166,7 +166,8 @@ LeastSquares::getBndryGradSten(const VolIndex&    a_vof,
 {
   VoFStencil bndrySten;
 
-  const RealVect normal = a_ebisbox.normal(a_vof);
+  // The neighbourhoods are selected in the unit cell.
+  const RealVect normal = Location::unitCellNormal(a_ebisbox.normal(a_vof), a_dx);
 
   if (normal != RealVect::Zero) { // Can only do this if we actual have a normal vector.
     const int numUnknowns = LeastSquares::getTaylorExpansionSize(a_order) - 1;

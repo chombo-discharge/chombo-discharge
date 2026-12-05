@@ -854,7 +854,7 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
           RealVect lo = -0.5 * RealVect::Unit;
           RealVect hi = +0.5 * RealVect::Unit;
 
-          DataOps::computeMinValidBox(lo, hi, normal, bndryCentroid);
+          DataOps::computeMinValidBox(lo, hi, normal, bndryCentroid, dx);
 
           // Partition particle weights.
           const std::vector<long long> particleWeights = sampleParticles(kappa * vol, phi, ppc);
@@ -1567,7 +1567,7 @@ ItoSolver::drawNewParticles(const LevelData<EBCellFAB>& a_particlesPerCell, cons
         RealVect minLo = -0.5 * RealVect::Unit;
         RealVect minHi = 0.5 * RealVect::Unit;
         if (kappa < 1.0) {
-          DataOps::computeMinValidBox(minLo, minHi, norm, cent);
+          DataOps::computeMinValidBox(minLo, minHi, norm, cent, dx);
         }
 
         // This bit of code will take the number of physical particles and divide them into a_newPPC particles with

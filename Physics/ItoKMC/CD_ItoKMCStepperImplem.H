@@ -5867,7 +5867,7 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBCellFAB& a_newParticlesPer
       RealVect lo = -0.5 * RealVect::Unit;
       RealVect hi = 0.5 * RealVect::Unit;
       if (kappa < 1.0) {
-        DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid);
+        DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid, a_dx);
       }
 
       // Populate the per-cell particle data.

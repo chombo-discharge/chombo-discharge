@@ -97,6 +97,8 @@ public:
    * @param[in] a_eblg             Grids on each level
    * @param[in] a_eblgCoFi         Coarsening of the grids of each level: entry l is the coarsening of the grids on
    * level l + 1.
+   * @param[in] a_dx               Grid spacing on the coarsest level. Only the ratios between its components are
+   * used.
    * @param[in] a_refinementRatios Refinement ratios between levels
    * @param[in] a_finestLevel      Finest grid level
    * @param[in] a_order            Order of the reconstruction in the neighbourhoods: 0 (constant) or 2 (linear,
@@ -110,6 +112,7 @@ public:
    */
   EBStateRedistribution(const Vector<RefCountedPtr<EBLevelGrid>>&              a_eblg,
                         const Vector<RefCountedPtr<EBLevelGrid>>&              a_eblgCoFi,
+                        const RealVect&                                        a_dx,
                         const Vector<int>&                                     a_refinementRatios,
                         const int                                              a_finestLevel,
                         const int                                              a_order,
@@ -178,6 +181,11 @@ protected:
    * @brief Target volume fraction.
    */
   Real m_targetVolFrac;
+
+  /**
+   * @brief Grid spacing on the coarsest level, for the EB normal in the unit cell.
+   */
+  RealVect m_dx;
 
   /**
    * @brief Grids on each level.
@@ -353,7 +361,7 @@ protected:
    * @brief Find the neighbours that a small cut cell merges with.
    * @param[out] a_offsets   Offsets of the merged neighbours.
    * @param[in]  a_iv        Cell
-   * @param[in]  a_normal    EB normal of the cell, pointing into the fluid.
+   * @param[in]  a_normal    EB normal of the cell in the unit cell, pointing into the fluid.
    * @param[in]  a_ebisbox   EB geometry of the grid box.
    * @param[in]  a_coveredByFiner  Cells covered by the finer level, around the grid box.
    * @param[in]  a_coarseFineGhost Cells inside the domain but outside the grids of the level, around the grid box.

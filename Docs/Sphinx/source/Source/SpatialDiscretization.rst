@@ -270,6 +270,10 @@ The boundary area is stored in units of the area of a face normal to :math:`x`, 
 With the same spacing in every direction this is the boundary area ``Chombo`` stores.
 The boundary centroid weights the pieces of the interface in a cell by their physical areas.
 
+Positions relative to a cell, such as the boundary centroid, stay in the unit cell.
+A test of which side of the EB such a position lies on uses the normal of the same plane in the unit cell, with components :math:`n_d\Delta x_d`, normalized (``Location::unitCellNormal``).
+This includes the selection of neighbours for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.
+
 One sheet to a cell
 ~~~~~~~~~~~~~~~~~~~
 
