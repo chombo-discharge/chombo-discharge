@@ -65,12 +65,15 @@ public:
    * @brief Define function
    * @param[in] a_eblg   Level grids
    * @param[in] a_probLo Lower-left corner of computational domain
-   * @param[in] a_dx     Grid resolution
+   * @param[in] a_dx     Grid resolution in each direction
    * @note This sets the internals for the BC object. This is called by EBHelmholtzOp when it defines stencils.
    * @param[in] a_dataLocation Description
    */
   virtual void
-  define(const Location::Cell a_dataLocation, const EBLevelGrid& a_eblg, const RealVect& a_probLo, const Real a_dx);
+  define(const Location::Cell a_dataLocation,
+         const EBLevelGrid&   a_eblg,
+         const RealVect&      a_probLo,
+         const RealVect&      a_dx);
 
   /**
    * @brief Get face flux. This is for regular cells.
@@ -158,7 +161,7 @@ protected:
   /**
    * @brief Grid resolution
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Lower-left corner of computational domain

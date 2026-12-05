@@ -306,6 +306,20 @@ public:
   boundaryCentroid() const noexcept;
 
   /**
+   * @brief Interface centroid on a grid with a spacing per direction, relative to the cell centre, in units of the
+   * cell size in each direction.
+   * @details boundaryCentroid() weights the pieces of the interface by their areas in the unit cell. On a grid whose
+   * spacing differs between directions, the weights must be the physical areas instead. A piece with unit-cell area
+   * vector v has physical area proportional to |v * s|, with s[d] = a_dx[0]/a_dx[d], so its unit-cell area is scaled
+   * by |v * s|/|v|. The centroid of each piece is unchanged, because a planar piece's centroid stretches with the
+   * cell. With the same spacing in every direction this is boundaryCentroid().
+   * @param[in] a_dx Grid spacing in each direction.
+   * @return Centroid of the interface, relative to the cell centre.
+   */
+  RealVect
+  boundaryCentroid(const RealVect& a_dx) const noexcept;
+
+  /**
    * @brief How far the assembled polygons are from enclosing a volume.
    * @details The sum of the outward area vectors over every polygon, which vanishes for a
    * closed surface. Non-zero means the face polygons and the interface patch disagree about
@@ -327,13 +341,13 @@ public:
    * @param[in,out] a_facets Coordinates to append to.
    * @param[in]     a_cell   Index of this cell.
    * @param[in]     a_probLo Lower-left corner of the domain.
-   * @param[in]     a_dx     Grid spacing of the level this cell belongs to.
+   * @param[in]     a_dx     Grid spacing of the level this cell belongs to, in each direction.
    */
   void
   appendInterfaceFacets(Vector<Real>&   a_facets,
                         const IntVect&  a_cell,
                         const RealVect& a_probLo,
-                        const Real      a_dx) const noexcept;
+                        const RealVect& a_dx) const noexcept;
 
 #if CH_SPACEDIM == 3
 
@@ -553,12 +567,15 @@ public:
    * inside the domain.
    * @param[in]  a_cell            The cell, flagged irregular.
    * @param[in]  a_domain          Domain.
+   * @param[in]  a_dx              Grid spacing in each direction, which weights the pieces of the interface in the
+   * boundary centroid. See boundaryCentroid(const RealVect&).
    */
   void
   fillNode(IrregNode&           a_node,
            const BaseFab<int>&  a_regIrregCovered,
            const IntVect&       a_cell,
-           const ProblemDomain& a_domain) const;
+           const ProblemDomain& a_domain,
+           const RealVect&      a_dx) const;
 
 protected:
   /**

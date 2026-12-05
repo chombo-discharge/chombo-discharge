@@ -21,13 +21,13 @@
 #include <CD_BoxLoops.H>
 #include <CD_NamespaceHeader.H>
 
-EBCentroidInterpolation::EBCentroidInterpolation() noexcept : m_isDefined(false), m_dx(-1.0)
+EBCentroidInterpolation::EBCentroidInterpolation() noexcept : m_isDefined(false), m_dx(-RealVect::Unit)
 {
   CH_TIME("EBCentroidInterpolation:EBCentroidInterpolation(weak)");
 }
 
 EBCentroidInterpolation::EBCentroidInterpolation(const EBLevelGrid& a_eblg,
-                                                 const Real&        a_dx,
+                                                 const RealVect&    a_dx,
                                                  const Type&        a_interpolationType) noexcept
   : EBCentroidInterpolation()
 {
@@ -43,12 +43,14 @@ EBCentroidInterpolation::~EBCentroidInterpolation() noexcept
 }
 
 void
-EBCentroidInterpolation::define(const EBLevelGrid& a_eblg, const Real& a_dx, const Type& a_interpolationType) noexcept
+EBCentroidInterpolation::define(const EBLevelGrid& a_eblg,
+                                const RealVect&    a_dx,
+                                const Type&        a_interpolationType) noexcept
 {
   CH_TIME("EBCentroidInterpolation::define");
 
   CH_assert(a_eblg.isDefined());
-  CH_assert(a_dx >= 0.0);
+  CH_assert(a_dx >= RealVect::Zero);
 
   m_eblg              = a_eblg;
   m_dx                = a_dx;
@@ -213,7 +215,7 @@ EBCentroidInterpolation::getTaylorExtrapolationStencil(VoFStencil&     a_stencil
 {
   const int order = EBArith::getFirstOrderExtrapolationStencil(a_stencil,
                                                                a_ebisBox.bndryCentroid(a_vof) * m_dx,
-                                                               m_dx * RealVect::Unit,
+                                                               m_dx,
                                                                a_vof,
                                                                a_ebisBox,
                                                                -1,

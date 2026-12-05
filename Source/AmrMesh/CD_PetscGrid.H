@@ -80,7 +80,7 @@ public:
          const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_coarHaloCF,
          const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_fineHaloCF,
          const Vector<int>&                                     a_refinementRatios,
-         const Vector<Real>&                                    a_dx,
+         const Vector<RealVect>&                                a_dx,
          const int                                              a_finestLevel,
          const int                                              a_numGhost) noexcept;
 
@@ -448,7 +448,7 @@ protected:
   /**
    * @brief Grid resolutions
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Mapping structure for moving between AMR cells and PETSc rows.

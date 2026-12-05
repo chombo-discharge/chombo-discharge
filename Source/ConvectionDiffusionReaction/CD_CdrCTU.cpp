@@ -182,8 +182,8 @@ CdrCTU::computeAdvectionDt()
   }
   else {
 
-    // TLDR: For advection, Bell, Collela, and Glaz says we must have dt <= dx/max(|vx|, |vy|, |vz|). See these three
-    // papers for details:
+    // TLDR: For advection, Bell, Collela, and Glaz says we must have dt <= min(dx/|vx|, dy/|vy|, dz/|vz|). See these
+    // three papers for details:
     //
     //       Colella, J. Comp. Phys. 87 (171-200), 1990
     //       Bell, Colella, Glaz, J. Comp. Phys 85 (257), 1989
@@ -191,7 +191,7 @@ CdrCTU::computeAdvectionDt()
     if (m_isMobile) {
       for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
         const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
-        const Real               dx  = m_amr->getDx()[lvl];
+        const RealVect           dx  = m_amr->getDx()[lvl];
         const DataIterator&      dit = dbl.dataIterator();
 
         const int nbox = dit.size();
@@ -214,29 +214,27 @@ CdrCTU::computeAdvectionDt()
           const BaseFab<Real>& notCovered = (*m_amr->getNotCoveredCells(m_realm, m_phase)[lvl])[din]
                                               .getSingleValuedFAB();
 
-          // Compute dt = dx/(|vx|+|vy|+|vz|) and check if it's smaller than the smallest so far.
+          // Compute dt = min(dx/|vx|, dy/|vy|, dz/|vz|) and check if it's smaller than the smallest so far.
           auto regularKernel = [&](const IntVect& iv) -> void {
-            Real velMax = 0.0;
             if (notCovered(iv, m_comp) > 0.0) {
               for (int dir = 0; dir < SpaceDim; dir++) {
-                velMax = std::max(velMax, std::abs(veloReg(iv, dir)));
-              }
-            }
+                const Real vel = std::abs(veloReg(iv, dir));
 
-            if (velMax > 0.0) {
-              minDt = std::min(dx / velMax, minDt);
+                if (vel > 0.0) {
+                  minDt = std::min(dx[dir] / vel, minDt);
+                }
+              }
             }
           };
 
           // Same kernel, but for cut-cells.
           auto irregularKernel = [&](const VolIndex& vof) -> void {
-            Real velMax = 0.0;
             for (int dir = 0; dir < SpaceDim; dir++) {
-              velMax = std::max(velMax, std::abs(velo(vof, dir)));
-            }
+              const Real vel = std::abs(velo(vof, dir));
 
-            if (velMax > 0.0) {
-              minDt = std::min(dx / velMax, minDt);
+              if (vel > 0.0) {
+                minDt = std::min(dx[dir] / vel, minDt);
+              }
             }
           };
 
@@ -669,9 +667,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
   //       want phi_[(i+1/2),j,k]^(k+1/2). The normal slopes (slopes that are normal to the face normal)
   //       come into this routine through a_normalSlopes, and the transverse slopes are added in this method.
 
-  const Real dt  = m_useCTU ? a_dt : 0.0;
-  const Real dx  = m_amr->getDx()[a_level];
-  const Real dtx = dt / dx;
+  const Real     dt  = m_useCTU ? a_dt : 0.0;
+  const RealVect dx  = m_amr->getDx()[a_level];
+  const RealVect dtx = dt / dx;
 
   const Box& domainBox = a_domain.domainBox();
 
@@ -733,7 +731,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
           return term;
         }
 
-        term = dtx * dtx * std::abs(vt) * std::abs(vs) *
+        term = dtx[t] * dtx[s] * std::abs(vt) * std::abs(vs) *
                (regStates(a_cell, m_comp) - regStates(a_cell + et, m_comp) - regStates(a_cell + es, m_comp) +
                 regStates(a_cell + et + es, m_comp)) /
                3.0;
@@ -806,7 +804,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
 
       if (vt != 0.0 && vs != 0.0 && upwindNeighbour(vofT, a_vof, t, vt) && upwindNeighbour(vofS, a_vof, s, vs) &&
           upwindNeighbour(vofTS, vofT, s, vs)) {
-        term = dtx * dtx * std::abs(vt) * std::abs(vs) *
+        term = dtx[t] * dtx[s] * std::abs(vt) * std::abs(vs) *
                (a_cellPhi(a_vof, m_comp) - a_cellPhi(vofT, m_comp) - a_cellPhi(vofS, m_comp) +
                 a_cellPhi(vofTS, m_comp)) /
                3.0;
@@ -826,9 +824,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
 
       // Normal extrapolation.
       Real primLeft = regStates(cellLeft, m_comp) +
-                      0.5 * std::min(1.0, 1.0 - regCellVel(cellLeft, dir) * dtx) * regSlopes(cellLeft, dir);
+                      0.5 * std::min(1.0, 1.0 - regCellVel(cellLeft, dir) * dtx[dir]) * regSlopes(cellLeft, dir);
       Real primRigh = regStates(cellRigh, m_comp) -
-                      0.5 * std::min(1.0, 1.0 + regCellVel(cellRigh, dir) * dtx) * regSlopes(cellRigh, dir);
+                      0.5 * std::min(1.0, 1.0 + regCellVel(cellRigh, dir) * dtx[dir]) * regSlopes(cellRigh, dir);
 
       // Compute the transverse (CTU) terms.
       for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
@@ -852,8 +850,8 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
             slopeRigh = regStates(cellRigh, m_comp) - regStates(cellRigh - BASISV(transverseDir), m_comp);
           }
 
-          primLeft -= 0.5 * dtx * regCellVel(cellLeft, transverseDir) * slopeLeft;
-          primRigh -= 0.5 * dtx * regCellVel(cellRigh, transverseDir) * slopeRigh;
+          primLeft -= 0.5 * dtx[transverseDir] * regCellVel(cellLeft, transverseDir) * slopeLeft;
+          primRigh -= 0.5 * dtx[transverseDir] * regCellVel(cellRigh, transverseDir) * slopeRigh;
         }
       }
 
@@ -888,7 +886,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
             slope = regStates(a_cell, m_comp) - regStates(a_cell - BASISV(transverseDir), m_comp);
           }
 
-          a_prim -= 0.5 * dtx * regCellVel(a_cell, transverseDir) * slope;
+          a_prim -= 0.5 * dtx[transverseDir] * regCellVel(a_cell, transverseDir) * slope;
         }
       }
 
@@ -901,7 +899,8 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     auto boundaryKernelLo = [&](const IntVect& iv) -> void {
       // Normal extrapolation from the cell to the right of the face, and the transverse terms.
       Real primLeft = 0.0;
-      Real primRigh = regStates(iv, m_comp) - 0.5 * std::min(1.0, 1.0 + regCellVel(iv, dir) * dtx) * regSlopes(iv, dir);
+      Real primRigh = regStates(iv, m_comp) -
+                      0.5 * std::min(1.0, 1.0 + regCellVel(iv, dir) * dtx[dir]) * regSlopes(iv, dir);
 
       addTransverseTerms(primRigh, iv);
 
@@ -926,7 +925,8 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     // both the face index and the cell index to the right of the face.
     auto boundaryKernelHi = [&](const IntVect& iv) -> void {
       // Normal extrapolation from the cell to the left of the face, and the transverse terms.
-      Real primLeft = regStates(iv, m_comp) + 0.5 * std::min(1.0, 1.0 - regCellVel(iv, dir) * dtx) * regSlopes(iv, dir);
+      Real primLeft = regStates(iv, m_comp) +
+                      0.5 * std::min(1.0, 1.0 - regCellVel(iv, dir) * dtx[dir]) * regSlopes(iv, dir);
       Real primRigh = 0.0;
 
       addTransverseTerms(primLeft, iv);
@@ -957,9 +957,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
         CH_assert(a_domain.contains(vofRigh.gridIndex()));
 
         Real primLeft = a_cellPhi(vofLeft, m_comp) +
-                        0.5 * std::min(1.0, 1.0 - a_cellVel(vofLeft, dir) * dtx) * a_normalSlopes(vofLeft, dir);
+                        0.5 * std::min(1.0, 1.0 - a_cellVel(vofLeft, dir) * dtx[dir]) * a_normalSlopes(vofLeft, dir);
         Real primRigh = a_cellPhi(vofRigh, m_comp) -
-                        0.5 * std::min(1.0, 1.0 + a_cellVel(vofRigh, dir) * dtx) * a_normalSlopes(vofRigh, dir);
+                        0.5 * std::min(1.0, 1.0 + a_cellVel(vofRigh, dir) * dtx[dir]) * a_normalSlopes(vofRigh, dir);
 
         // Compute the transverse (CTU) terms.
         if (m_useCTU) {
@@ -1043,8 +1043,8 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
                 }
               }
 
-              primLeft -= 0.5 * dtx * a_cellVel(vofLeft, transverseDir) * slopeLeft;
-              primRigh -= 0.5 * dtx * a_cellVel(vofRigh, transverseDir) * slopeRigh;
+              primLeft -= 0.5 * dtx[transverseDir] * a_cellVel(vofLeft, transverseDir) * slopeLeft;
+              primRigh -= 0.5 * dtx[transverseDir] * a_cellVel(vofRigh, transverseDir) * slopeRigh;
             }
           }
 
@@ -1107,7 +1107,7 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
-    const Real               dtx   = a_dt / m_amr->getDx()[lvl];
+    const RealVect           dtx   = a_dt / m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -1140,14 +1140,12 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
 
           const IntVect hi = iv + BASISV(dir);
 
-          netLow += fv(hi, m_comp) * fl(hi, m_comp) - fv(iv, m_comp) * fl(iv, m_comp);
-          removed += std::max(0.0, fv(hi, m_comp) * (fh(hi, m_comp) - fl(hi, m_comp)));
-          removed += std::max(0.0, -fv(iv, m_comp) * (fh(iv, m_comp) - fl(iv, m_comp)));
+          netLow += dtx[dir] * (fv(hi, m_comp) * fl(hi, m_comp) - fv(iv, m_comp) * fl(iv, m_comp));
+          removed += dtx[dir] * std::max(0.0, fv(hi, m_comp) * (fh(hi, m_comp) - fl(hi, m_comp)));
+          removed += dtx[dir] * std::max(0.0, -fv(iv, m_comp) * (fh(iv, m_comp) - fl(iv, m_comp)));
         }
 
-        const Real massLow = std::max(0.0, phiReg(iv, m_comp) - dtx * netLow);
-
-        removed *= dtx;
+        const Real massLow = std::max(0.0, phiReg(iv, m_comp) - netLow);
 
         fracReg(iv, m_comp) = (removed > massLow) ? massLow / removed : 1.0;
       };
@@ -1157,7 +1155,7 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
       const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[lvl])[din];
 
       auto irregularKernel = [&](const VolIndex& vof) -> void {
-        Real netLow  = ebFlux(vof, m_comp) * ebisbox.bndryArea(vof);
+        Real netLow  = dtx[0] * ebFlux(vof, m_comp) * ebisbox.bndryArea(vof);
         Real removed = 0.0;
 
         for (int dir = 0; dir < SpaceDim; dir++) {
@@ -1170,15 +1168,14 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
               const Real       area = ebisbox.areaFrac(face);
               const Real       v    = faceVel[dir](face, m_comp);
 
-              netLow += isign * area * v * phiLow[dir](face, m_comp);
-              removed += std::max(0.0, isign * area * v * (phiHigh[dir](face, m_comp) - phiLow[dir](face, m_comp)));
+              netLow += dtx[dir] * isign * area * v * phiLow[dir](face, m_comp);
+              removed += dtx[dir] *
+                         std::max(0.0, isign * area * v * (phiHigh[dir](face, m_comp) - phiLow[dir](face, m_comp)));
             }
           }
         }
 
-        const Real massLow = std::max(0.0, ebisbox.volFrac(vof) * phi(vof, m_comp) - dtx * netLow);
-
-        removed *= dtx;
+        const Real massLow = std::max(0.0, ebisbox.volFrac(vof) * phi(vof, m_comp) - netLow);
 
         frac(vof, m_comp) = (removed > massLow) ? massLow / removed : 1.0;
       };
@@ -1286,7 +1283,8 @@ CdrCTU::ebInflowState(EBFaceFAB&       a_facePhi,
     pout() << m_name + "::ebInflowState" << endl;
   }
 
-  const Real     dx      = m_amr->getDx()[a_level];
+  const RealVect dx      = m_amr->getDx()[a_level];
+  const RealVect scale   = dx / dx[0];
   const EBISBox& ebisbox = a_cellVel.getEBISBox();
   const Box      faceBox = surroundingNodes(a_cellBox, a_dir);
 
@@ -1332,13 +1330,15 @@ CdrCTU::ebInflowState(EBFaceFAB&       a_facePhi,
           continue;
         }
 
-        // Face centroid relative to the cell center, and its distance from the EB plane, in units of dx.
+        // Face centroid relative to the cell center, and its distance from the EB plane in units of dx[0]. The offset
+        // is in the unit cell, so its components are scaled by the spacing in their direction before the projection on
+        // the physical normal.
         RealVect xf = ebisbox.centroid(face);
 
         xf[a_dir] = 0.5 * isign;
 
-        const Real s   = std::max(0.0, (xf - ebisbox.bndryCentroid(vof)).dotProduct(n));
-        const Real tEB = s * dx / vn;
+        const Real s   = std::max(0.0, ((xf - ebisbox.bndryCentroid(vof)) * scale).dotProduct(n));
+        const Real tEB = s * dx[0] / vn;
         const Real f   = std::min(1.0, tEB / a_dt);
 
         a_facePhi(face, m_comp) = f * a_facePhi(face, m_comp) + (1.0 - f) * phiEB;

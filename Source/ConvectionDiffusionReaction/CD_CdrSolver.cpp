@@ -602,8 +602,8 @@ CdrSolver::computeDiffusionFlux(LevelData<EBFluxFAB>& a_flux, const LevelData<EB
   //
   // clang-format on
 
-  const Real               dx        = m_amr->getDx()[a_lvl];
-  const Real               inverseDx = 1. / dx;
+  const RealVect           dx        = m_amr->getDx()[a_lvl];
+  const RealVect           inverseDx = 1. / dx;
   const DisjointBoxLayout& dbl       = m_amr->getGrids(m_realm)[a_lvl];
   const EBISLayout&        ebisl     = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl];
   const ProblemDomain&     domain    = m_amr->getDomains()[a_lvl];
@@ -651,7 +651,7 @@ CdrSolver::computeDiffusionFlux(LevelData<EBFluxFAB>& a_flux, const LevelData<EB
       const IntVect shift = BASISV(dir);
 
       auto regularKernel = [&](const IntVect& iv) -> void {
-        regFlux(iv, m_comp) = inverseDx * regDco(iv, m_comp) * (regPhi(iv, m_comp) - regPhi(iv - shift, m_comp));
+        regFlux(iv, m_comp) = inverseDx[dir] * regDco(iv, m_comp) * (regPhi(iv, m_comp) - regPhi(iv - shift, m_comp));
       };
 
       // Cut-cell kernel. Basically the same as the above but we need to explicitly get vofs on the low/high side
@@ -661,7 +661,7 @@ CdrSolver::computeDiffusionFlux(LevelData<EBFluxFAB>& a_flux, const LevelData<EB
           const VolIndex hiVoF = face.getVoF(Side::Hi);
           const VolIndex loVoF = face.getVoF(Side::Lo);
 
-          flux(face, m_comp) = dco(face, m_comp) * (phi(hiVoF, m_comp) - phi(loVoF, m_comp)) / dx;
+          flux(face, m_comp) = dco(face, m_comp) * (phi(hiVoF, m_comp) - phi(loVoF, m_comp)) / dx[dir];
         }
       };
 
@@ -691,8 +691,8 @@ CdrSolver::computeAdvectionDiffusionFlux(EBAMRFluxData&       a_flux,
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
     const ProblemDomain&     domain = m_amr->getDomains()[lvl];
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx     = m_amr->getDx()[lvl];
-    const Real               idx    = 1. / dx;
+    const RealVect           dx     = m_amr->getDx()[lvl];
+    const RealVect           idx    = 1. / dx;
     const DataIterator&      dit    = dbl.dataIterator();
 
     const int nbox = dit.size();
@@ -747,7 +747,7 @@ CdrSolver::computeAdvectionDiffusionFlux(EBAMRFluxData&       a_flux,
           const Real& cellPhiHi = regPhiCell(iv, m_comp);
           const Real& faceDco   = regDcoFace(iv, m_comp);
 
-          faceFlux -= idx * faceDco * (cellPhiHi - cellPhiLo);
+          faceFlux -= idx[dir] * faceDco * (cellPhiHi - cellPhiLo);
         };
 
         // Cut-cell kernel. Basically the same as the above but we need to explicitly get vofs on the low/high side
@@ -760,7 +760,7 @@ CdrSolver::computeAdvectionDiffusionFlux(EBAMRFluxData&       a_flux,
           const Real& cellPhiHi = phiCell(hiVoF, m_comp);
           const Real& faceDco   = dcoFace(face, m_comp);
 
-          fluxFace(face, m_comp) -= idx * faceDco * (cellPhiHi - cellPhiLo);
+          fluxFace(face, m_comp) -= idx[dir] * faceDco * (cellPhiHi - cellPhiLo);
         };
 
         // Execute kernels.
@@ -1032,7 +1032,7 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
 
   const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[a_lvl];
   const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl];
-  const Real               dx    = m_amr->getDx()[a_lvl];
+  const RealVect           dx    = m_amr->getDx()[a_lvl];
   const DataIterator&      dit   = dbl.dataIterator();
 
   const int nbox = dit.size();
@@ -1052,8 +1052,8 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
     auto kernel = [&](const VolIndex& vof) -> void {
       const Real ebArea = ebisbox.bndryArea(vof);
 
-      // Add the EB flux contribution to our sum(fluxes)
-      divG(vof, m_comp) = ebflux(vof, m_comp) * ebArea;
+      // Add the EB flux contribution, divided by the cell volume but not by kappa.
+      divG(vof, m_comp) = ebflux(vof, m_comp) * ebArea / dx[0];
 
       // Add face flux contributions to our sum(fluxes).
       for (int dir = 0; dir < SpaceDim; dir++) {
@@ -1069,13 +1069,10 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
             const FaceIndex& face     = faces.face(iface);
             const Real       faceArea = ebisbox.areaFrac(face);
 
-            divG(vof, m_comp) += isign * faceArea * flux(face, m_comp);
+            divG(vof, m_comp) += isign * faceArea * flux(face, m_comp) / dx[dir];
           }
         }
       }
-
-      // Scale divG by dx but not by kappa.
-      divG(vof, m_comp) *= 1. / dx;
     };
 
     BoxLoops::loop(vofit, kernel);
@@ -1101,8 +1098,8 @@ CdrSolver::conservativeDivergenceRegular(LevelData<EBCellFAB>&       a_divJ,
   const DisjointBoxLayout dbl       = m_amr->getGrids(m_realm)[a_lvl];
   const DataIterator&     dit       = dbl.dataIterator();
   const ProblemDomain     domain    = m_amr->getDomains()[a_lvl];
-  const Real              dx        = m_amr->getDx()[a_lvl];
-  const Real              inverseDx = 1. / dx;
+  const RealVect          dx        = m_amr->getDx()[a_lvl];
+  const RealVect          inverseDx = 1. / dx;
 
   const int nbox = dit.size();
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -1124,7 +1121,7 @@ CdrSolver::conservativeDivergenceRegular(LevelData<EBCellFAB>&       a_divJ,
       const IntVect shift = BASISV(dir);
 
       auto regularKernel = [&](const IntVect& iv) -> void {
-        divJReg(iv, m_comp) += inverseDx * (fluxReg(iv + shift, m_comp) - fluxReg(iv, m_comp));
+        divJReg(iv, m_comp) += inverseDx[dir] * (fluxReg(iv + shift, m_comp) - fluxReg(iv, m_comp));
       };
 
       // Execute the kernel.
@@ -1283,7 +1280,7 @@ CdrSolver::initialDataParticles()
 
     // Deposit onto mesh.
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const RealVect           dx     = m_amr->getDx()[lvl] * RealVect::Unit;
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
       const ProblemDomain&     domain = m_amr->getDomains()[lvl];
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
@@ -1785,7 +1782,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
 
       aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
 
-      DataOps::scale(alias, std::pow(m_amr->getDx()[a_level], SpaceDim));
+      DataOps::scale(alias, m_amr->getDx()[a_level].product());
     }
   }
 
@@ -1816,7 +1813,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
 
       aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
 
-      DataOps::scale(alias, std::pow(m_amr->getDx()[a_level], SpaceDim));
+      DataOps::scale(alias, m_amr->getDx()[a_level].product());
     }
   }
 
@@ -1941,7 +1938,7 @@ CdrSolver::computeAdvectionDt()
   if (m_isMobile) {
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
-      const Real               dx  = m_amr->getDx()[lvl];
+      const RealVect           dx  = m_amr->getDx()[lvl];
       const DataIterator&      dit = dbl.dataIterator();
 
       const int nbox = dit.size();
@@ -1963,15 +1960,15 @@ CdrSolver::computeAdvectionDt()
         const BaseFab<Real>& veloReg    = velo.getSingleValuedFAB();
         const BaseFab<Real>& notCovered = (*m_amr->getNotCoveredCells(m_realm, m_phase)[lvl])[din].getSingleValuedFAB();
 
-        // Compute dt = dx/(|vx|+|vy|+|vz|) and check if it's smaller than the smallest so far.
+        // Compute dt = 1/(|vx|/dx + |vy|/dy + |vz|/dz) and check if it's smaller than the smallest so far.
         auto regularKernel = [&](const IntVect& iv) -> void {
           if (notCovered(iv, m_comp) > 0.0) {
             Real vel = 0.0;
             for (int dir = 0; dir < SpaceDim; dir++) {
-              vel += std::abs(veloReg(iv, dir));
+              vel += std::abs(veloReg(iv, dir)) / dx[dir];
             }
 
-            minDt = std::min(dx / vel, minDt);
+            minDt = std::min(1. / vel, minDt);
           }
         };
 
@@ -1979,10 +1976,10 @@ CdrSolver::computeAdvectionDt()
         auto irregularKernel = [&](const VolIndex& vof) -> void {
           Real vel = 0.0;
           for (int dir = 0; dir < SpaceDim; dir++) {
-            vel += std::abs(velo(vof, dir));
+            vel += std::abs(velo(vof, dir)) / dx[dir];
           }
 
-          minDt = std::min(dx / vel, minDt);
+          minDt = std::min(1. / vel, minDt);
         };
 
         // Execute the kernels.
@@ -2018,11 +2015,11 @@ CdrSolver::computeDiffusionDt()
   if (m_isDiffusive) {
 
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
-      const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
-      const Real               dx2   = dx * dx;
-      const DataIterator&      dit   = dbl.dataIterator();
+      const DisjointBoxLayout& dbl       = m_amr->getGrids(m_realm)[lvl];
+      const EBISLayout&        ebisl     = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
+      const RealVect           dx        = m_amr->getDx()[lvl];
+      const Real               invDx2Sum = D_TERM(1. / (dx[0] * dx[0]), +1. / (dx[1] * dx[1]), +1. / (dx[2] * dx[2]));
+      const DataIterator&      dit       = dbl.dataIterator();
 
       const int nbox = dit.size();
 
@@ -2058,7 +2055,7 @@ CdrSolver::computeDiffusionDt()
               const Real loD = diffCoReg(iv, m_comp);
               const Real hiD = diffCoReg(iv + BASISV(dir), m_comp);
 
-              minDt = std::min(minDt, dx2 / (2 * SpaceDim * std::max(loD, hiD)));
+              minDt = std::min(minDt, 1. / (2 * std::max(loD, hiD) * invDx2Sum));
             }
           };
 
@@ -2082,7 +2079,7 @@ CdrSolver::computeDiffusionDt()
             }
           }
 
-          minDt = std::min(minDt, dx2 / (2 * SpaceDim * D));
+          minDt = std::min(minDt, 1. / (2 * D * invDx2Sum));
         };
 
         // Execute the kernel
@@ -2131,11 +2128,11 @@ CdrSolver::computeAdvectionDiffusionDt()
   else if (m_isMobile && m_isDiffusive) {
 
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
-      const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
-      const Real               dx2   = dx * dx;
-      const DataIterator&      dit   = dbl.dataIterator();
+      const DisjointBoxLayout& dbl       = m_amr->getGrids(m_realm)[lvl];
+      const EBISLayout&        ebisl     = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
+      const RealVect           dx        = m_amr->getDx()[lvl];
+      const Real               invDx2Sum = D_TERM(1. / (dx[0] * dx[0]), +1. / (dx[1] * dx[1]), +1. / (dx[2] * dx[2]));
+      const DataIterator&      dit       = dbl.dataIterator();
 
       const int nbox = dit.size();
 
@@ -2164,9 +2161,9 @@ CdrSolver::computeAdvectionDiffusionDt()
             Real v = 0.0;
             Real D = 0.0;
 
-            // Compute |v|
+            // Compute sum(|v|/dx) over the directions.
             for (int dir = 0; dir < SpaceDim; dir++) {
-              v += std::abs(veloReg(iv, dir));
+              v += std::abs(veloReg(iv, dir)) / dx[dir];
             }
 
             // Get biggest diffusion coefficient in this cell.
@@ -2175,7 +2172,7 @@ CdrSolver::computeAdvectionDiffusionDt()
               D = std::max(D, diffCoFace[dir].getSingleValuedFAB()(iv + BASISV(dir), m_comp));
             }
 
-            const Real curDt = 1. / (v / dx + 2 * D * SpaceDim / dx2);
+            const Real curDt = 1. / (v + 2 * D * invDx2Sum);
 
             minDt = std::min(minDt, curDt);
           }
@@ -2186,9 +2183,9 @@ CdrSolver::computeAdvectionDiffusionDt()
           Real v = 0.0;
           Real D = 0.0;
 
-          // Compute |v|
+          // Compute sum(|v|/dx) over the directions.
           for (int dir = 0; dir < SpaceDim; dir++) {
-            v += std::abs(velo(vof, dir));
+            v += std::abs(velo(vof, dir)) / dx[dir];
           }
 
           // Compute largest D
@@ -2204,7 +2201,7 @@ CdrSolver::computeAdvectionDiffusionDt()
             }
           }
 
-          const Real curDt = 1. / (v / dx + 2 * D * SpaceDim / dx2);
+          const Real curDt = 1. / (v + 2 * D * invDx2Sum);
 
           minDt = std::min(minDt, curDt);
         };
@@ -2494,8 +2491,8 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
-    const Real               dxVol = std::pow(dx, SpaceDim);
+    const RealVect           dx    = m_amr->getDx()[lvl];
+    const Real               dxVol = dx.product();
 
     const DataIterator& dit = dbl.dataIterator();
 
@@ -2984,8 +2981,8 @@ CdrSolver::smoothHeavisideFaces(EBAMRFluxData& a_facePhi, const EBAMRCellData& a
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
-    const Real               vol   = pow(dx, SpaceDim);
+    const RealVect           dx    = m_amr->getDx()[lvl];
+    const Real               vol   = dx.product();
     const DataIterator&      dit   = dbl.dataIterator();
 
     const int nbox = dit.size();
@@ -3117,8 +3114,8 @@ CdrSolver::fillGwn(EBAMRFluxData& a_noise, const Real a_sigma)
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
-    const Real               vol   = pow(dx, SpaceDim);
+    const RealVect           dx    = m_amr->getDx()[lvl];
+    const Real               vol   = dx.product();
     const Real               ivol  = sqrt(1. / vol);
     const DataIterator&      dit   = dbl.dataIterator();
 

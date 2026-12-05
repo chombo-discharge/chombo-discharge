@@ -300,11 +300,6 @@ protected:
   bool m_multigridRefluxFree;
 
   /**
-   * @brief Use default multigrid settings
-   */
-  bool m_multigridUseDefaultSettings;
-
-  /**
    * @brief Verbosity for geometric multigrid
    */
   int m_multigridVerbosity;
@@ -454,13 +449,6 @@ protected:
    */
   virtual void
   parseStencilSettings();
-
-  /**
-   * @brief Parse gmg_use_default_settings, and if it is true, replace the multigrid and stencil settings by the
-   * defaults.
-   */
-  virtual void
-  parseDefaultSettings();
 
   /**
    * @brief Parse the solver chain and the settings of the outer Krylov solvers.

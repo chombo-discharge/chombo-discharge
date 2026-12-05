@@ -221,7 +221,7 @@ public:
          const MFAMRFluxData&                         a_bCoef,
          const MFAMRIVData&                           a_bCoefIrreg,
          const RealVect&                              a_probLo,
-         const Vector<Real>&                          a_dx,
+         const Vector<RealVect>&                      a_dx,
          const Real                                   a_alpha,
          const Real                                   a_beta) noexcept;
 
@@ -270,7 +270,7 @@ public:
    * through a refinement boundary enters the coarse and fine rows with the same weight, and the row scale does not grow
    * by refRat^2 per level. The weight is 1 on level 0. The right-hand side must carry the same weights, see scaleRows.
    * @param[in] a_level Grid level
-   * @return (dx[a_level]/dx[0])^SpaceDim
+   * @return The cell volume on a_level divided by the cell volume on level 0
    */
   virtual Real
   getRowWeight(const int a_level) const noexcept;
@@ -359,7 +359,7 @@ protected:
   /**
    * @brief Grid resolution on each level.
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Operator alpha.

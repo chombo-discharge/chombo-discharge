@@ -33,21 +33,21 @@ public:
   /**
    * @brief Constructor which creates a regular cell
    * @param[in] a_gridIndex     Grid index
-   * @param[in] a_dx            Grid resolution
+   * @param[in] a_dx            Grid resolution in each direction
    */
-  CellInfo(const IntVect a_gridIndex, const Real a_dx) noexcept;
+  CellInfo(const IntVect a_gridIndex, const RealVect& a_dx) noexcept;
 
   /**
    * @brief Constructor which automatically constructs an approximation to the minimum box enclosing the valid region of
    * the cell
    * @param[in] a_gridIndex     Grid index
-   * @param[in] a_dx            Grid resolution
+   * @param[in] a_dx            Grid resolution in each direction
    * @param[in] a_volFrac       Volume fraction.
    * @param[in] a_bndryCentroid Boundary centroid
    * @param[in] a_bndryNormal   Boundary normal
    */
   CellInfo(const IntVect   a_gridIndex,
-           const Real      a_dx,
+           const RealVect& a_dx,
            const Real      a_volFrac,
            const RealVect& a_bndryCentroid,
            const RealVect& a_bndryNormal) noexcept;
@@ -73,16 +73,16 @@ public:
 
   /**
    * @brief Get the grid spacing
-   * @return Dx
+   * @return Grid spacing in each direction
    */
-  Real&
+  RealVect&
   getDx() noexcept;
 
   /**
    * @brief Get the grid spacing
-   * @return Dx
+   * @return Grid spacing in each direction
    */
-  const Real&
+  const RealVect&
   getDx() const noexcept;
 
   /**
@@ -164,7 +164,7 @@ protected:
   /**
    * @brief Grid spacing
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Volume fraction

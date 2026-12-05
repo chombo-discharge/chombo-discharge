@@ -195,7 +195,7 @@ protected:
    * @param[in]  a_box          Cell-centered box for this patch.
    * @param[in]  a_ebisbox      EB geometry information for this patch.
    * @param[in]  a_time         Current simulation time.
-   * @param[in]  a_dx           Grid cell spacing.
+   * @param[in]  a_dx           Grid cell spacing in each direction.
    * @param[in]  a_probLo       Lower-left corner of the simulation domain.
    */
   virtual void
@@ -207,7 +207,7 @@ protected:
                  const Box&                a_box,
                  const EBISBox&            a_ebisbox,
                  const Real                a_time,
-                 const Real                a_dx,
+                 const RealVect&           a_dx,
                  const RealVect&           a_probLo);
 
   /**
@@ -220,7 +220,7 @@ protected:
    * @param[in]  a_box            Cell-centered box for this patch.
    * @param[in]  a_ebisbox        EB geometry information for this patch.
    * @param[in]  a_time           Current simulation time.
-   * @param[in]  a_dx             Grid cell spacing.
+   * @param[in]  a_dx             Grid cell spacing in each direction.
    * @param[in]  a_probLo         Lower-left corner of the simulation domain.
    */
   virtual void
@@ -232,14 +232,14 @@ protected:
                   const Box&                a_box,
                   const EBISBox&            a_ebisbox,
                   const Real                a_time,
-                  const Real                a_dx,
+                  const RealVect&           a_dx,
                   const RealVect&           a_probLo);
 
   /**
    * @brief Decide whether a single cell should be coarsened. Must be implemented by subclasses.
    * @param[in] a_pos         Cell centroid position.
    * @param[in] a_time        Current simulation time.
-   * @param[in] a_dx          Grid cell spacing.
+   * @param[in] a_dx          Grid cell spacing in each direction.
    * @param[in] a_lvl         AMR level of this cell.
    * @param[in] a_tracers     Tracer field values at this cell.
    * @param[in] a_gradTracers Gradient of tracer fields at this cell.
@@ -248,7 +248,7 @@ protected:
   virtual bool
   coarsenCell(const RealVect&         a_pos,
               const Real              a_time,
-              const Real              a_dx,
+              const RealVect&         a_dx,
               const int               a_lvl,
               const Vector<Real>&     a_tracers,
               const Vector<RealVect>& a_gradTracers) const = 0;
@@ -257,7 +257,7 @@ protected:
    * @brief Decide whether a single cell should be refined. Must be implemented by subclasses.
    * @param[in] a_pos         Cell centroid position.
    * @param[in] a_time        Current simulation time.
-   * @param[in] a_dx          Grid cell spacing.
+   * @param[in] a_dx          Grid cell spacing in each direction.
    * @param[in] a_lvl         AMR level of this cell.
    * @param[in] a_tracers     Tracer field values at this cell.
    * @param[in] a_gradTracers Gradient of tracer fields at this cell.
@@ -266,7 +266,7 @@ protected:
   virtual bool
   refineCell(const RealVect&         a_pos,
              const Real              a_time,
-             const Real              a_dx,
+             const RealVect&         a_dx,
              const int               a_lvl,
              const Vector<Real>&     a_tracers,
              const Vector<RealVect>& a_gradTracers) const = 0;

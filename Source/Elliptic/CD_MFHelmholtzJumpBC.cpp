@@ -28,7 +28,7 @@ MFHelmholtzJumpBC::MFHelmholtzJumpBC(const Location::Cell a_dataLocation,
                                      const MFLevelGrid&   a_mflg,
                                      const BcoefPtr&      a_Bcoef,
                                      const AmrMask&       a_validCells,
-                                     const Real           a_dx,
+                                     const RealVect&      a_dx,
                                      const int            a_order,
                                      const int            a_weight,
                                      const int            a_radius,
@@ -517,8 +517,9 @@ MFHelmholtzJumpBC::getLeastSquaresBoundaryGradStencil(std::pair<Real, VoFStencil
 
   const RealVect normal = a_ebisbox.normal(a_vof);
 
-  // We use normalized coordinates when doing the least squares solve. This also means
-  // that we need to scale back the stencil weight after solving.
+  // We use normalized coordinates when doing the least squares solve, scaled per direction by
+  // the ratio of the spacing to the spacing in x. This also means that we need to scale back the
+  // stencil weight after solving.
   const int lsqRadius = a_order;
   const int lsqWeight = m_weight;
   const int lsqOrder  = a_order;
@@ -529,13 +530,13 @@ MFHelmholtzJumpBC::getLeastSquaresBoundaryGradStencil(std::pair<Real, VoFStencil
                                                           a_neighborhood,
                                                           m_dataLocation,
                                                           a_ebisbox,
-                                                          coordDx,
+                                                          m_dx / m_dx[0] * coordDx,
                                                           lsqRadius,
                                                           lsqWeight,
                                                           lsqOrder,
                                                           addStartVof);
 
-  gradStencil *= coordDx / m_dx;
+  gradStencil *= coordDx / m_dx[0];
 
   if (gradStencil.size() > 0 && normal != RealVect::Zero) {
 

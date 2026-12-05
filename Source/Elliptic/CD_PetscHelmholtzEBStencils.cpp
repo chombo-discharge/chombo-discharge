@@ -95,7 +95,7 @@ void
 PetscHelmholtzEBStencils::define(const RefCountedPtr<PetscGrid>&        a_petscGrid,
                                  const Vector<MFMultigridInterpolator>& a_interpolators,
                                  const RealVect&                        a_probLo,
-                                 const Vector<Real>&                    a_dx) noexcept
+                                 const Vector<RealVect>&                a_dx) noexcept
 {
   CH_TIME("PetscHelmholtzEBStencils::define");
   if (m_verbose) {
@@ -262,14 +262,17 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   constexpr bool addStartVof = false;
   constexpr Real deltaThresh = 0.5;
 
-  const int  finestLevel = m_petscGrid->getMFLevelGrids().size() - 1;
-  const bool hasFine     = a_level < finestLevel;
-  const Real dx          = m_dx[a_level];
-  const Real dxFine      = hasFine ? m_dx[a_level + 1] : 0.0;
-  const int  refRat      = hasFine ? m_petscGrid->getRefinementRatios()[a_level] : 1;
+  const int      finestLevel = m_petscGrid->getMFLevelGrids().size() - 1;
+  const bool     hasFine     = a_level < finestLevel;
+  const RealVect dx          = m_dx[a_level];
+  const RealVect dxFine      = hasFine ? m_dx[a_level + 1] : RealVect::Zero;
+  const int      refRat      = hasFine ? m_petscGrid->getRefinementRatios()[a_level] : 1;
 
   const EBISBox& ebisbox = m_petscGrid->getMFLevelGrids()[a_level]->getEBLevelGrid(a_phase).getEBISL()[a_din];
   const RealVect normal  = ebisbox.normal(a_vof);
+
+  // The neighbourhoods are selected in the unit cell.
+  const RealVect unitNormal = Location::unitCellNormal(normal, dx);
 
   const BaseFab<PetscAMRCell>& cells = (*m_petscGrid->getAMRToPetsc()[a_level])[a_din];
 
@@ -280,7 +283,7 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   case VofUtils::Neighborhood::Quadrant: {
     vofs = VofUtils::getVofsInQuadrant(a_vof,
                                        ebisbox,
-                                       normal,
+                                       unitNormal,
                                        a_order,
                                        VofUtils::Connectivity::MonotonePath,
                                        addStartVof);
@@ -295,7 +298,7 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   case VofUtils::Neighborhood::SemiCircle: {
     vofs = VofUtils::getVofsInSemiCircle(a_vof,
                                          ebisbox,
-                                         normal,
+                                         unitNormal,
                                          a_order,
                                          deltaThresh,
                                          VofUtils::Connectivity::MonotonePath,

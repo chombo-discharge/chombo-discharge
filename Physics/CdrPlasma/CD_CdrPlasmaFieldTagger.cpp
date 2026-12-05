@@ -128,7 +128,7 @@ CdrPlasmaFieldTagger::computeTracers() const
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     // Iterate through the grid patches.
     const int nbox = dit.size();

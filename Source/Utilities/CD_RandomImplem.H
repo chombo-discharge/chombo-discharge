@@ -26,6 +26,7 @@
 
 // Our includes
 #include <CD_Random.H>
+#include <CD_Location.H>
 #include <CD_NamespaceHeader.H>
 
 inline void
@@ -238,14 +239,14 @@ Random::randomPosition(const RealVect& a_cellPos,
                        const RealVect& a_hi,
                        const RealVect& a_bndryCentroid,
                        const RealVect& a_bndryNormal,
-                       const Real      a_dx,
+                       const RealVect& a_dx,
                        const Real      a_kappa) noexcept
 {
 
   RealVect pos;
 
-  if (a_kappa < 1.0) { // Rejection sampling.
-    pos = Random::randomPosition(a_lo, a_hi, a_bndryCentroid, a_bndryNormal);
+  if (a_kappa < 1.0) { // Rejection sampling, in the unit cell.
+    pos = Random::randomPosition(a_lo, a_hi, a_bndryCentroid, Location::unitCellNormal(a_bndryNormal, a_dx));
   }
   else { // Regular cell. Get a position.
     pos = Random::randomPosition(a_lo, a_hi);
