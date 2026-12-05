@@ -155,7 +155,9 @@ protected:
   Vector<RealVect> m_dx;
 
   /**
-   * @brief Deposition weights for each irregular cell. This contains 1.0/sum(alpha * dx^(D-1)) and the cells
+   * @brief Deposition stencils for each irregular cell: the cut cells in its neighbourhood, each weighted by
+   * 1/sum(alpha * A_x), where alpha is the stored boundary area of a cell in the neighbourhood and A_x the area of an
+   * x-face.
    */
   Vector<RefCountedPtr<LayoutData<BaseIVFAB<VoFStencil>>>> m_depositionStencils;
 
