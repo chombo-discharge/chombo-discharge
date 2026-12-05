@@ -50,7 +50,7 @@ void
 Realm::define(const Vector<DisjointBoxLayout>&                           a_grids,
               const Vector<ProblemDomain>&                               a_domains,
               const Vector<int>&                                         a_refRat,
-              const Vector<Real>&                                        a_dx,
+              const Vector<RealVect>&                                    a_dx,
               const RealVect&                                            a_probLo,
               const int                                                  a_finestLevel,
               const int                                                  a_minBlockSize,
@@ -2039,7 +2039,7 @@ Realm::getRefinementRatios() const
   return m_refinementRatios;
 }
 
-const Vector<Real>&
+const Vector<RealVect>&
 Realm::getDx() const
 {
   return m_dx;
@@ -2361,15 +2361,8 @@ Realm::getParticleGhostExposure(const int a_width) const noexcept
 LevelTiles::LevelAndBox
 Realm::getLevelAndBox(const RealVect& a_pos) const noexcept
 {
-  // Adapt the isotropic per-level scalar dx to the per-direction form the shared core takes, then delegate to
-  // LevelTiles::findDestination -- the single point->block core that ParticleContainer also routes through.
-  Vector<RealVect> dx(m_finestLevel + 1);
-
-  for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
-    dx[lvl] = m_dx[lvl] * RealVect::Unit;
-  }
-
-  return LevelTiles::findDestination(a_pos, m_probLo, dx, m_minBlockSize, m_levelTiles, m_finestLevel);
+  // Delegate to LevelTiles::findDestination -- the single point->block core that ParticleContainer also routes through.
+  return LevelTiles::findDestination(a_pos, m_probLo, m_dx, m_minBlockSize, m_levelTiles, m_finestLevel);
 }
 
 #ifdef CH_USE_PETSC

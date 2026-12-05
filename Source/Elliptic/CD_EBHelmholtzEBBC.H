@@ -62,7 +62,7 @@ public:
    * @param[in] a_validCells   Valid grid cells (might be null pointer)
    * @param[in] a_probLo       Lower-left corner of computational domain. Required if BC objects needs physical
    * position.
-   * @param[in] a_dx           Grid resolution.
+   * @param[in] a_dx           Grid resolution in each direction.
    * @param[in] a_ghostCF      Number of ghost cells that are filled across CF interface.
    */
   void
@@ -70,7 +70,7 @@ public:
          const EBLevelGrid&   a_eblg,
          const AmrMask&       a_validCells,
          const RealVect&      a_probLo,
-         const Real&          a_dx,
+         const RealVect&      a_dx,
          const int            a_ghostCF);
 
   /**
@@ -127,7 +127,7 @@ protected:
   /**
    * @brief Grid resolution
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Lower-left corner of computational domain

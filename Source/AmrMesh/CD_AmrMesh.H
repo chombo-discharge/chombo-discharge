@@ -1834,9 +1834,9 @@ public:
 
   /**
    * @brief Get resolution on level max_eb_depth, the finest level the geometry is resolved on.
-   * @return Grid spacing on level max_eb_depth
+   * @return Grid spacing in each direction on level max_eb_depth
    */
-  Real
+  RealVect
   getFinestDx() const;
 
   /**
@@ -1862,9 +1862,9 @@ public:
 
   /**
    * @brief Get spatial resolutions
-   * @return Grid spacings on all levels
+   * @return Grid spacings in each direction on all levels
    */
-  const Vector<Real>&
+  const Vector<RealVect>&
   getDx() const;
 
   /**
@@ -2736,9 +2736,9 @@ protected:
   Vector<int> m_refinementRatios;
 
   /**
-   * @brief Level resolutions
+   * @brief Level resolutions, in each direction
    */
-  Vector<Real> m_dx;
+  Vector<RealVect> m_dx;
 
   /**
    * @brief Define Realms

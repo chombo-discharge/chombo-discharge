@@ -4682,7 +4682,7 @@ CdrPlasmaJSON::getPlotVariables(Vector<Real>&           a_plotVariables,
                                 const Vector<Real>& /*a_rteDensities*/,
                                 const RealVect& a_E,
                                 const RealVect& a_pos,
-                                const Real /*a_dx*/,
+                                const RealVect& /*a_dx*/,
                                 const Real /*a_dt*/,
                                 const Real a_time,
                                 const Real /*a_kappa*/) const noexcept
@@ -5375,7 +5375,7 @@ CdrPlasmaJSON::advanceReactionNetwork(Vector<Real>&           a_cdrSources,
                                       const Vector<Real>&     a_rteDensities,
                                       const RealVect&         a_E,
                                       const RealVect&         a_pos,
-                                      const Real              a_dx,
+                                      const RealVect&         a_dx,
                                       const Real              a_dt,
                                       const Real              a_time,
                                       const Real              a_kappa) const noexcept
@@ -5464,7 +5464,7 @@ CdrPlasmaJSON::advanceReactionNetwork(Vector<Real>&           a_cdrSources,
   // If using stochastic photons -- then we need to run Poisson sampling of the photons.
   if (m_discretePhotons) {
     // Grid cell volume
-    const Real vol = std::pow(a_dx, SpaceDim);
+    const Real vol = a_dx.product();
 
     for (auto& S : rteSources) {
       const auto poissonSample = Random::getPoisson<unsigned long long>(S * vol * a_dt);
@@ -6007,7 +6007,7 @@ CdrPlasmaJSON::addPhotoIonization(std::vector<Real>&       a_cdrSources,
                                   const RealVect&          a_position,
                                   const Real               a_E,
                                   const Real               a_dt,
-                                  const Real /*a_dx*/) const
+                                  const RealVect& /*a_dx*/) const
 {
   // Add photo-ionization.
   for (int i = 0; i < m_photoReactions.size(); i++) {
@@ -6062,7 +6062,7 @@ CdrPlasmaJSON::integrateReactions(std::vector<Real>&           a_cdrDensities,
                                   const std::vector<RealVect>& a_cdrGradients,
                                   const RealVect&              a_E,
                                   const RealVect&              a_pos,
-                                  const Real                   a_dx,
+                                  const RealVect&              a_dx,
                                   const Real                   a_dt,
                                   const Real                   a_time,
                                   const Real                   a_kappa) const
@@ -6149,7 +6149,7 @@ CdrPlasmaJSON::fillSourceTerms(std::vector<Real>&           a_cdrSources,
                                const std::vector<RealVect>& a_cdrGradients,
                                const RealVect&              a_E,
                                const RealVect&              a_pos,
-                               const Real /*a_dx*/,
+                               const RealVect& /*a_dx*/,
                                const Real a_time,
                                const Real /*a_kappa*/) const
 {
@@ -6317,7 +6317,7 @@ CdrPlasmaJSON::integrateReactionsExplicitEuler(std::vector<Real>&           a_cd
                                                const std::vector<RealVect>& a_cdrGradients,
                                                const RealVect&              a_E,
                                                const RealVect&              a_pos,
-                                               const Real                   a_dx,
+                                               const RealVect&              a_dx,
                                                const Real                   a_dt,
                                                const Real                   a_time,
                                                const Real                   a_kappa) const
@@ -6357,7 +6357,7 @@ CdrPlasmaJSON::integrateReactionsExplicitRK2(std::vector<Real>&           a_cdrD
                                              const std::vector<RealVect>& a_cdrGradients,
                                              const RealVect&              a_E,
                                              const RealVect&              a_pos,
-                                             const Real                   a_dx,
+                                             const RealVect&              a_dx,
                                              const Real                   a_dt,
                                              const Real                   a_time,
                                              const Real                   a_kappa,
@@ -6416,7 +6416,7 @@ CdrPlasmaJSON::integrateReactionsExplicitRK4(std::vector<Real>&           a_cdrD
                                              const std::vector<RealVect>& a_cdrGradients,
                                              const RealVect&              a_E,
                                              const RealVect&              a_pos,
-                                             const Real                   a_dx,
+                                             const RealVect&              a_dx,
                                              const Real                   a_dt,
                                              const Real                   a_time,
                                              const Real                   a_kappa) const

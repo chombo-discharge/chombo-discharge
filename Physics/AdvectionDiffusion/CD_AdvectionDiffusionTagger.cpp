@@ -99,7 +99,7 @@ AdvectionDiffusionTagger::tagCells(EBAMRTags& a_tags) // NOLINT(readability-conv
   const int finestTagLevel = (finestLevel == maxLevel) ? maxLevel - 1 : finestLevel;
 
   for (int lvl = 0; lvl <= finestTagLevel; lvl++) {
-    DataOps::scale(*(*sca)[lvl], m_amr->getDx()[lvl]); // sca = |grad(phi)|*dx
+    DataOps::scale(*(*sca)[lvl], m_amr->getDx()[lvl][m_amr->getDx()[lvl].maxDir(false)]); // sca = |grad(phi)|*dx
 
     constexpr Real SAFETY = 1.E-6; // To avoid division by zero
 

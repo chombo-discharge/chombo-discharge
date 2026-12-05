@@ -641,7 +641,7 @@ TracerParticleSolver<P>::computeDt() const
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = m_amr->getDx()[lvl];
+    const RealVect           dx  = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -656,7 +656,7 @@ TracerParticleSolver<P>::computeDt() const
 
       for (std::size_t i = 0; i < n; i++) {
         for (int dir = 0; dir < SpaceDim; dir++) {
-          dt = std::min(dt, dx / std::abs(static_cast<Real>(v[dir][i])));
+          dt = std::min(dt, dx[dir] / std::abs(static_cast<Real>(v[dir][i])));
         }
       }
     }

@@ -172,7 +172,7 @@ maxDifference(const AmrMesh&       a_amr,
 
   for (int lvl = 0; lvl <= a_amr.getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl  = a_amr.getGrids(a_realm)[lvl];
-    const Real               dx   = a_amr.getDx()[lvl];
+    const RealVect           dx   = a_amr.getDx()[lvl];
     const DataIterator&      dit  = dbl.dataIterator();
     const int                nbox = dit.size();
 
@@ -242,7 +242,7 @@ main(int argc, char* argv[])
     const bool gmgConverged = gmg->solve(gmg->getPotential(), gmg->getRho(), sigma, true);
 
     // The error is set by the coarsest level, which also covers the domain boundary.
-    const Real dx       = amr->getDx()[0];
+    const Real dx       = amr->getDx()[0][amr->getDx()[0].maxDir(false)];
     const Real errorAMG = maxDifference(*amr, realm, amg->getPotential(), nullptr);
     const Real errorGMG = maxDifference(*amr, realm, gmg->getPotential(), nullptr);
     const Real diff     = maxDifference(*amr, realm, amg->getPotential(), &gmg->getPotential());

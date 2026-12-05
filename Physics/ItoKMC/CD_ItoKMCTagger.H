@@ -198,7 +198,7 @@ protected:
    * @param[in] a_box Cell-centered box
    * @param[in] a_ebisbox EBIS box
    * @param[in] a_time Current time
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    * @param[in] a_probLo Lower-left corner of physical domain
    */
   virtual void
@@ -211,14 +211,14 @@ protected:
               const Box                 a_box,
               const EBISBox&            a_ebisbox,
               const Real                a_time,
-              const Real                a_dx,
+              const RealVect&           a_dx,
               const RealVect            a_probLo) const noexcept;
 
   /**
    * @brief Determine if a particular cell should be coarsened or not.
    * @param[in] a_pos Physical position.
    * @param[in] a_time Current time
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    * @param[in] a_lvl Grid level
    * @param[in] a_tagFields Cell tagging fields
    * @param[in] a_gradTagFields Gradient of cell tagging fields
@@ -227,7 +227,7 @@ protected:
   virtual bool
   coarsenCell(const RealVect&         a_pos,
               const Real              a_time,
-              const Real              a_dx,
+              const RealVect&         a_dx,
               const int               a_lvl,
               const Vector<Real>&     a_tagFields,
               const Vector<RealVect>& a_gradTagFields) const noexcept = 0;
@@ -236,7 +236,7 @@ protected:
    * @brief Determine if a particular cell should be refined or not.
    * @param[in] a_pos Physical position.
    * @param[in] a_time Current time
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    * @param[in] a_lvl Grid level
    * @param[in] a_tagFields Cell tagging fields
    * @param[in] a_gradTagFields Gradient of cell tagging fields
@@ -245,7 +245,7 @@ protected:
   virtual bool
   refineCell(const RealVect&         a_pos,
              const Real              a_time,
-             const Real              a_dx,
+             const RealVect&         a_dx,
              const int               a_lvl,
              const Vector<Real>&     a_tagFields,
              const Vector<RealVect>& a_gradTagFields) const noexcept = 0;

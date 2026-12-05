@@ -67,7 +67,7 @@ public:
   define(const RefCountedPtr<PetscGrid>&        a_petscGrid,
          const Vector<MFMultigridInterpolator>& a_interpolators,
          const RealVect&                        a_probLo,
-         const Vector<Real>&                    a_dx) noexcept override;
+         const Vector<RealVect>&                a_dx) noexcept override;
 
   /**
    * @brief Get the flux through the EB face of a cut cell. The stencil is empty and w_B = 1.

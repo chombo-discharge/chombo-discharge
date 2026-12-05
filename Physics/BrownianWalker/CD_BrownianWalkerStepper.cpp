@@ -488,8 +488,8 @@ BrownianWalkerStepper::preRegrid(const int a_lbase, const int a_oldFinestLevel)
   m_solver->coarsenAndFillGhosts(m_regridPPC);
 
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-    const Real dx = m_amr->getDx()[lvl];
-    const Real dV = std::pow(dx, SpaceDim);
+    const RealVect dx = m_amr->getDx()[lvl];
+    const Real     dV = dx.product();
 
     DataOps::scale(*m_regridPPC[lvl], dV);
   }
@@ -859,8 +859,8 @@ BrownianWalkerStepper::loadBalanceBoxesMesh(Vector<Vector<int>>&             a_p
   for (int lvl = a_lmin; lvl <= a_finestLevel; lvl++) {
     const DisjointBoxLayout& dbl = a_grids[lvl];
     const DataIterator&      dit = dbl.dataIterator();
-    const Real               dx  = m_amr->getDx()[lvl];
-    const Real               dV  = std::pow(dx, SpaceDim);
+    const RealVect           dx  = m_amr->getDx()[lvl];
+    const Real               dV  = dx.product();
 
     // Boxes, loads, and ranks. This is stuff to be assigned. Note that the input boxes are lexicographically sorted
     // (this is what DisjointBoxLayout does).

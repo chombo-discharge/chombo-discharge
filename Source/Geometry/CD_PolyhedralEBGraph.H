@@ -140,7 +140,7 @@ public:
    * @param[in] a_cutTiles        The level's cut tiles, identical on every rank.
    * @param[in] a_domain          Domain of the level.
    * @param[in] a_probLo          Lower-left corner of the domain.
-   * @param[in] a_dx              Grid spacing of the level.
+   * @param[in] a_dx              Grid spacing of the level in each direction.
    * @param[in] a_numGhost        Ghost cells the cell states are kept for.
    * @param[in] a_covered         Cells of this level the finer level will carry, coarsened onto this level. A cell
    * in them is described up there and is not filled down here.
@@ -156,7 +156,7 @@ public:
          const Vector<Box>&       a_cutTiles,
          const ProblemDomain&     a_domain,
          const RealVect&          a_probLo,
-         const Real               a_dx,
+         const RealVect&          a_dx,
          const int                a_numGhost,
          const Vector<Box>&       a_covered,
          const PolyhedralEBGraph* a_coarser,
@@ -173,7 +173,7 @@ public:
    * @param[in]     a_cutTiles The level's cut tiles, identical on every rank.
    * @param[in]     a_domain   Domain of the level.
    * @param[in]     a_probLo   Lower-left corner of the domain.
-   * @param[in]     a_dx       Grid spacing of the level.
+   * @param[in]     a_dx       Grid spacing of the level in each direction.
    * @param[in]     a_numGhost Ghost cells the cell states are kept for.
    * @param[in]     a_covered  Cells of this level the finer level will carry, coarsened onto this level.
    */
@@ -182,7 +182,7 @@ public:
          const Vector<Box>&   a_cutTiles,
          const ProblemDomain& a_domain,
          const RealVect&      a_probLo,
-         const Real           a_dx,
+         const RealVect&      a_dx,
          const int            a_numGhost,
          const Vector<Box>&   a_covered);
 
@@ -297,7 +297,7 @@ public:
    * @param[in]  a_region     Cells to ask.
    * @param[in]  a_covered    Cells a finer level carries.
    * @param[in]  a_probLo     Lower-left corner of the domain.
-   * @param[in]  a_dx         Grid spacing.
+   * @param[in]  a_dx         Grid spacing in each direction.
    * @param[in]  a_fillSplitFluid True to fill every cell whose fluid falls into more than one piece. False to fill
    * such a cell only when its fluid is the larger part of it -- a thin solid sheet between fluid, which has to stay a
    * barrier -- and otherwise keep it as one body of several pieces.
@@ -309,7 +309,7 @@ public:
                       const Box&            a_region,
                       const Vector<Box>&    a_covered,
                       const RealVect&       a_probLo,
-                      const Real            a_dx,
+                      const RealVect&       a_dx,
                       const bool            a_fillSplitFluid);
 
   /**
@@ -345,10 +345,10 @@ public:
   getDomain() const noexcept;
 
   /**
-   * @brief The level's grid spacing.
+   * @brief The level's grid spacing in each direction.
    * @return The spacing.
    */
-  Real
+  RealVect
   getDx() const noexcept;
 
   /**
@@ -484,9 +484,9 @@ protected:
   int m_numGhost;
 
   /**
-   * @brief Grid spacing of the level.
+   * @brief Grid spacing of the level in each direction.
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Lower-left corner of the domain.

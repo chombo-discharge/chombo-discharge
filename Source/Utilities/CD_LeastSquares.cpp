@@ -22,7 +22,7 @@ LeastSquares::getInterpolationStencil(const CellLocation a_cellPos,
                                       const Connectivity a_connectivity,
                                       const VolIndex&    a_startVof,
                                       const EBISBox&     a_ebisbox,
-                                      const Real         a_dx,
+                                      const RealVect&    a_dx,
                                       const int          a_p,
                                       const int          a_radius,
                                       const int          a_order,
@@ -59,7 +59,7 @@ LeastSquares::getGradSten(const VolIndex&    a_vof,
                           const CellLocation a_gradLocation,
                           const CellLocation a_cellLocation,
                           const EBISBox&     a_ebisbox,
-                          const Real         a_dx,
+                          const RealVect&    a_dx,
                           const int          a_radius,
                           const int          a_p,
                           const int          a_order,
@@ -98,7 +98,7 @@ LeastSquares::getGradSten(const FaceIndex&   a_face,
                           const FaceLocation a_gradLocation,
                           const CellLocation a_cellLocation,
                           const EBISBox&     a_ebisbox,
-                          const Real         a_dx,
+                          const RealVect&    a_dx,
                           const int          a_radius,
                           const int          a_p,
                           const int          a_order,
@@ -158,7 +158,7 @@ LeastSquares::getBndryGradSten(const VolIndex&    a_vof,
                                const Neighborhood a_neighborhood,
                                const CellLocation a_cellPositions,
                                const EBISBox&     a_ebisbox,
-                               const Real         a_dx,
+                               const RealVect&    a_dx,
                                const int          a_radius,
                                const int          a_p,
                                const int          a_order,
@@ -166,7 +166,8 @@ LeastSquares::getBndryGradSten(const VolIndex&    a_vof,
 {
   VoFStencil bndrySten;
 
-  const RealVect normal = a_ebisbox.normal(a_vof);
+  // The neighbourhoods are selected in the unit cell.
+  const RealVect normal = Location::unitCellNormal(a_ebisbox.normal(a_vof), a_dx);
 
   if (normal != RealVect::Zero) { // Can only do this if we actual have a normal vector.
     const int numUnknowns = LeastSquares::getTaylorExpansionSize(a_order) - 1;
@@ -238,7 +239,7 @@ LeastSquares::displacement(const CellLocation a_from,
                            const VolIndex&    a_fromVof,
                            const VolIndex&    a_toVof,
                            const EBISBox&     a_ebisbox,
-                           const Real&        a_dx)
+                           const RealVect&    a_dx)
 {
 
   const RealVect a = Location::position(a_from, a_fromVof, a_ebisbox, a_dx);
@@ -253,7 +254,7 @@ LeastSquares::displacement(const FaceLocation a_fromLoc,
                            const FaceIndex&   a_fromFace,
                            const VolIndex&    a_toVof,
                            const EBISBox&     a_ebisbox,
-                           const Real&        a_dx)
+                           const RealVect&    a_dx)
 {
   const RealVect a = Location::position(a_fromLoc, a_fromFace, a_ebisbox, a_dx);
   const RealVect b = Location::position(a_toLoc, a_toVof, a_ebisbox, a_dx);
@@ -268,8 +269,8 @@ LeastSquares::displacement(const CellLocation a_from,
                            const VolIndex&    a_toVof,
                            const EBISBox&     a_ebisboxFrom,
                            const EBISBox&     a_ebisboxTo,
-                           const Real&        a_dxFrom,
-                           const Real&        a_dxTo)
+                           const RealVect&    a_dxFrom,
+                           const RealVect&    a_dxTo)
 {
 
   const RealVect a = Location::position(a_from, a_fromVof, a_ebisboxFrom, a_dxFrom);
@@ -284,7 +285,7 @@ LeastSquares::getDisplacements(const CellLocation      a_from,
                                const VolIndex&         a_fromVof,
                                const Vector<VolIndex>& a_toVofs,
                                const EBISBox&          a_ebisbox,
-                               const Real&             a_dx)
+                               const RealVect&         a_dx)
 {
 
   Vector<RealVect> ret;
@@ -304,7 +305,7 @@ LeastSquares::getDisplacements(const FaceLocation      a_fromLoc,
                                const FaceIndex&        a_fromFace,
                                const Vector<VolIndex>& a_toVofs,
                                const EBISBox&          a_ebisbox,
-                               const Real&             a_dx)
+                               const RealVect&         a_dx)
 {
   Vector<RealVect> ret;
 

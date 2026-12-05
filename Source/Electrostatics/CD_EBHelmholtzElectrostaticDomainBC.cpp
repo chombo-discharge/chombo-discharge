@@ -77,7 +77,7 @@ void
 EBHelmholtzElectrostaticDomainBC::define(const Location::Cell a_dataLocation,
                                          const EBLevelGrid&   a_eblg,
                                          const RealVect&      a_probLo,
-                                         const Real           a_dx)
+                                         const RealVect&      a_dx)
 {
   CH_TIME(
     "EBHelmholtzElectrostaticDomainBC::define(Location::Cell, EBLevelGrid, RefCountedPtr<LD<EBFluxFAB> >, RealVect, Real)");

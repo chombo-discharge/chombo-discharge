@@ -2340,12 +2340,12 @@ DataOps::kappaScale(LevelData<MFCellFAB>&                         a_data,
 }
 
 void
-DataOps::volumeScale(EBAMRCellData& a_data, const Vector<Real>& a_dx)
+DataOps::volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx)
 {
   CH_TIME("DataOps::volumeScale(EBAMRCellData, Vector<Real>");
 
   for (int lvl = 0; lvl < a_data.size(); lvl++) {
-    DataOps::scale(*a_data[lvl], std::pow(a_dx[lvl], SpaceDim));
+    DataOps::scale(*a_data[lvl], a_dx[lvl].product());
   }
 }
 
@@ -2942,7 +2942,7 @@ void
 DataOps::setValue(MFAMRCellData&                                        a_lhs,
                   const std::function<Real(const RealVect)>&            a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const int                                             a_comp,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIterPhase0,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIterPhase1)
@@ -2964,7 +2964,7 @@ void
 DataOps::setValue(LevelData<MFCellFAB>&                         a_lhs,
                   const std::function<Real(const RealVect)>&    a_function,
                   const RealVect                                a_probLo,
-                  const Real                                    a_dx,
+                  const RealVect&                               a_dx,
                   const int                                     a_comp,
                   const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase0,
                   const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase1)
@@ -3013,7 +3013,7 @@ void
 DataOps::setValue(EBAMRCellData&                                        a_lhs,
                   const std::function<Real(const RealVect)>&            a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const int                                             a_comp,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter)
 {
@@ -3028,7 +3028,7 @@ void
 DataOps::setValue(LevelData<EBCellFAB>&                      a_lhs,
                   const std::function<Real(const RealVect)>& a_function,
                   const RealVect                             a_probLo,
-                  const Real                                 a_dx,
+                  const RealVect&                            a_dx,
                   const int                                  a_comp,
                   LayoutData<VoFIterator>&                   a_vofIter)
 {
@@ -3075,7 +3075,7 @@ void
 DataOps::setValue(EBAMRFluxData&                                                         a_lhs,
                   const std::function<Real(const RealVect)>&                             a_function,
                   const RealVect&                                                        a_probLo,
-                  const Vector<Real>&                                                    a_dx,
+                  const Vector<RealVect>&                                                a_dx,
                   const int                                                              a_comp,
                   Vector<RefCountedPtr<LayoutData<std::array<FaceIterator, SpaceDim>>>>& a_faceIter)
 {
@@ -3090,7 +3090,7 @@ void
 DataOps::setValue(LevelData<EBFluxFAB>&                           a_lhs,
                   const std::function<Real(const RealVect)>&      a_function,
                   const RealVect                                  a_probLo,
-                  const Real                                      a_dx,
+                  const RealVect&                                 a_dx,
                   const int                                       a_comp,
                   LayoutData<std::array<FaceIterator, SpaceDim>>& a_faceIter)
 {
@@ -3112,9 +3112,12 @@ DataOps::setValue(LevelData<EBFluxFAB>&                           a_lhs,
       const EBISBox& ebisbox = lhs.getEBISBox();
       const Box      facebox = surroundingNodes(box, dir);
 
+      // The face centre: on the low face of the cell in direction dir, and at the cell centre in the other directions.
+      const RealVect faceOffset = 0.5 * (RealVect::Unit - BASISREALV(dir));
+
       // Not auto-vectorizable: the std::function callback cannot be inlined into the SIMD loop.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        const RealVect pos = a_probLo + RealVect(iv) * a_dx;
+        const RealVect pos = a_probLo + (RealVect(iv) + faceOffset) * a_dx;
 
         lhsFAB(iv, a_comp) = a_function(pos);
       };
@@ -3135,7 +3138,7 @@ void
 DataOps::setValue(EBAMRIVData&                                          a_lhs,
                   const std::function<Real(const RealVect)>&            a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const int                                             a_comp,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter)
 {
@@ -3150,7 +3153,7 @@ void
 DataOps::setValue(LevelData<BaseIVFAB<Real>>&                a_lhs,
                   const std::function<Real(const RealVect)>& a_function,
                   const RealVect                             a_probLo,
-                  const Real                                 a_dx,
+                  const RealVect&                            a_dx,
                   const int                                  a_comp,
                   LayoutData<VoFIterator>&                   a_vofIter)
 {
@@ -3182,7 +3185,7 @@ void
 DataOps::setValue(EBAMRCellData&                                        a_lhs,
                   const std::function<RealVect(const RealVect)>&        a_function,
                   const RealVect&                                       a_probLo,
-                  const Vector<Real>&                                   a_dx,
+                  const Vector<RealVect>&                               a_dx,
                   const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter)
 {
   CH_TIME("DataOps::setValue(EBAMRCellData, std::function<RealVect>)");
@@ -3196,7 +3199,7 @@ void
 DataOps::setValue(LevelData<EBCellFAB>&                          a_lhs,
                   const std::function<RealVect(const RealVect)>& a_function,
                   const RealVect                                 a_probLo,
-                  const Real                                     a_dx,
+                  const RealVect&                                a_dx,
                   LayoutData<VoFIterator>&                       a_vofIter)
 {
   CH_TIME("DataOps::setValue(LD<EBCellFAB>, std::function<RealVect>)");
@@ -3809,12 +3812,19 @@ DataOps::vectorLength2(EBCellFAB&       a_lhs,
 }
 
 void
-DataOps::computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_normal, const RealVect& a_centroid)
+DataOps::computeMinValidBox(RealVect&       a_lo,
+                            RealVect&       a_hi,
+                            const RealVect& a_normal,
+                            const RealVect& a_centroid,
+                            const RealVect& a_dx)
 {
   // TLDR: A stupid routine. The below code shifts planes until we "hit" the EB, but we
   //       should be able to compute up with a way better method of doing this.
 
   const int num_segments = 10;
+
+  // The box is found in the unit cell.
+  const RealVect normal = Location::unitCellNormal(a_normal, a_dx);
 
   // Default values
   a_lo = -0.5 * RealVect::Unit;
@@ -3844,7 +3854,7 @@ DataOps::computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_no
       // Shift corners in direction plane_normal with length base_shift. Keep track of the total
       // displacement of the plane.
       RealVect shift_vector = RealVect::Zero;
-      bool     allInside    = DataOps::allCornersInsideEb(corners, a_normal, a_centroid);
+      bool     allInside    = DataOps::allCornersInsideEb(corners, normal, a_centroid);
 
       int numIter = 0;
 
@@ -3855,7 +3865,7 @@ DataOps::computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_no
         shift_vector += base_shift;
 
         // Check if shifted corners are inside EB
-        allInside = DataOps::allCornersInsideEb(corners, a_normal, a_centroid);
+        allInside = DataOps::allCornersInsideEb(corners, normal, a_centroid);
 
         // If they are, we can change some components of a_lo
         if (allInside) {

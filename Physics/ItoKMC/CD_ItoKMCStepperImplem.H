@@ -49,10 +49,10 @@ inline void
 binLeafToCells(std::vector<ParticleSoA<P, Traits>>& a_cells,
                ParticleSoA<P, Traits>&              a_leaf,
                const Box&                           a_box,
-               const Real                           a_dx,
+               const RealVect&                      a_dx,
                const RealVect&                      a_probLo) noexcept
 {
-  a_leaf.sortByCell(a_box, a_dx * RealVect::Unit, a_probLo);
+  a_leaf.sortByCell(a_box, a_dx, a_probLo);
 
   a_cells.clear();
   a_cells.resize(a_box.numPts());
@@ -69,7 +69,7 @@ inline void
 rebuildLeafFromCells(ParticleSoA<P, Traits>&                    a_leaf,
                      const std::vector<ParticleSoA<P, Traits>>& a_cells,
                      const Box&                                 a_box,
-                     const Real                                 a_dx,
+                     const RealVect&                            a_dx,
                      const RealVect&                            a_probLo) noexcept
 {
   CH_assert(a_cells.size() == static_cast<std::size_t>(a_box.numPts()));
@@ -90,7 +90,7 @@ rebuildLeafFromCells(ParticleSoA<P, Traits>&                    a_leaf,
   }
 
   a_leaf.swap(rebuilt);
-  a_leaf.adoptCellSort(a_box, a_dx * RealVect::Unit, a_probLo, std::move(cellStart));
+  a_leaf.adoptCellSort(a_box, a_dx, a_probLo, std::move(cellStart));
 }
 
 } // namespace
@@ -780,7 +780,7 @@ ItoKMCStepper<I, C, R, F>::initialSigma() noexcept
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_sigmaSolver->getRealm())[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_sigmaSolver->getRealm(), m_sigmaSolver->getPhase())[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -838,7 +838,7 @@ ItoKMCStepper<I, C, R, F>::initialSurfaceSpecies() noexcept
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_fluidRealm)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
+      const RealVect           dx    = m_amr->getDx()[lvl];
 
       const int nbox = dit.size();
 
@@ -980,7 +980,7 @@ ItoKMCStepper<I, C, R, F>::computeSolidTransportCoefficients() noexcept
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_fluidRealm)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_fluidRealm, phase::solid)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
+      const RealVect           dx    = m_amr->getDx()[lvl];
 
       const int nbox = dit.size();
 
@@ -1255,9 +1255,9 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
       const DataIterator&      dit        = dbl.dataIterator();
       const EBISLayout&        ebislGas   = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
       const EBISLayout&        ebislSolid = m_amr->getEBISLayout(m_fluidRealm, phase::solid)[lvl];
-      const Real               dx         = m_amr->getDx()[lvl];
-      const Real               dxArea     = std::pow(dx, SpaceDim - 1);
-      const Real               dxVol      = std::pow(dx, SpaceDim);
+      const RealVect           dx         = m_amr->getDx()[lvl];
+      const Real               dxArea     = std::pow(dx[0], SpaceDim - 1);
+      const Real               dxVol      = dx.product();
 
       const int nbox = dit.size();
 
@@ -1433,7 +1433,7 @@ ItoKMCStepper<I, C, R, F>::computeSolidRelaxationTime() noexcept
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_fluidRealm)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_fluidRealm, phase::solid)[lvl];
-      const Real               dx    = m_amr->getDx()[lvl];
+      const RealVect           dx    = m_amr->getDx()[lvl];
 
       const int nbox = dit.size();
 
@@ -2784,7 +2784,7 @@ ItoKMCStepper<I, C, R, F>::fillNeutralDensity() noexcept
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_fluidRealm)[lvl];
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
     const DataIterator&      dit    = dbl.dataIterator();
-    const Real               dx     = m_amr->getDx()[lvl];
+    const RealVect           dx     = m_amr->getDx()[lvl];
     const RealVect           probLo = m_amr->getProbLo();
 
     const int nbox = dit.size();
@@ -4200,7 +4200,7 @@ ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<EBCellFAB*>& a_itoMobilities
   const int numCdrSpecies    = m_physics->getNumCdrSpecies();
   const int numPlasmaSpecies = m_physics->getNumPlasmaSpecies();
 
-  const Real     dx      = m_amr->getDx()[a_level];
+  const RealVect dx      = m_amr->getDx()[a_level];
   const RealVect probLo  = m_amr->getProbLo();
   const EBISBox& ebisbox = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[a_level][a_din];
 
@@ -4498,7 +4498,7 @@ ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<EBCellFAB*>& a_it
   CH_assert(a_cdrDiffusionCoefficients.size() == numCdrSpecies);
 
   // Geometric information that we need.
-  const Real     dx      = m_amr->getDx()[a_level];
+  const RealVect dx      = m_amr->getDx()[a_level];
   const RealVect probLo  = m_amr->getProbLo();
   const EBISBox& ebisbox = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[a_level][a_din];
 
@@ -4745,7 +4745,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBCellFAB&      a_
 
   CH_assert(a_ppc.nComp() == numItoSpecies);
 
-  const Real     dx     = m_amr->getDx()[a_level];
+  const RealVect dx     = m_amr->getDx()[a_level];
   const RealVect probLo = m_amr->getProbLo();
 
   // TLDR: We go through each solver and add the number of PHYSICAL particles per cell to a_ppc.
@@ -4761,7 +4761,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBCellFAB&      a_
     // Cell-sort the leaf and read each cell's particles straight out of its CSR range. This kernel only
     // sums weights, so there is nothing to extract into per-cell scratch containers.
     ParticleSoA<ItoParticle>& leaf = particles[a_level][a_din];
-    leaf.sortByCell(a_box, dx * RealVect::Unit, probLo);
+    leaf.sortByCell(a_box, dx, probLo);
 
     // Regular cells kernel.
     auto regularKernel = [&](const IntVect& iv) -> void {
@@ -4873,8 +4873,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_
 
   CH_assert(a_ppc.nComp() == numCdrSpecies);
 
-  const Real     dx     = m_amr->getDx()[a_level];
-  const Real     vol    = std::pow(dx, SpaceDim);
+  const RealVect dx     = m_amr->getDx()[a_level];
+  const Real     vol    = dx.product();
   const RealVect probLo = m_amr->getProbLo();
 
   // TLDR: We go through each solver and add the number of PHYSICAL particles per cell to a_ppc.
@@ -4977,7 +4977,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(EBCellFAB&      a_
 
   CH_assert(a_meanEnergies.nComp() == numPlasmaSpecies);
 
-  const Real     dx     = m_amr->getDx()[a_level];
+  const RealVect dx     = m_amr->getDx()[a_level];
   const RealVect probLo = m_amr->getProbLo();
 
   // Get single-valued data.
@@ -4992,7 +4992,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(EBCellFAB&      a_
     // Cell-sort the leaf and read each cell's particles straight out of its CSR range. This kernel only
     // accumulates weights and energies, so there is nothing to extract into per-cell scratch containers.
     ParticleSoA<ItoParticle>& leaf = particles[a_level][a_din];
-    leaf.sortByCell(a_box, dx * RealVect::Unit, probLo);
+    leaf.sortByCell(a_box, dx, probLo);
 
     // Regular grid cells.
     auto regularKernel = [&](const IntVect& iv) -> void {
@@ -5392,7 +5392,7 @@ ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(EBCellFAB&                    
                                                   const int                           a_level,
                                                   const DataIndex                     a_din,
                                                   const Box                           a_box,
-                                                  const Real                          a_dx,
+                                                  const RealVect&                     a_dx,
                                                   const Real                          a_dt) const noexcept
 {
   CH_TIME("ItoKMCStepper::advanceReactionNetwork(EBCellFABx3, int, DataIndex, Box, Realx2)");
@@ -5661,7 +5661,7 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBCellFAB& a_newParticlesPer
                                               const int        a_level,
                                               const DataIndex  a_din,
                                               const Box        a_box,
-                                              const Real       a_dx) const noexcept
+                                              const RealVect&  a_dx) const noexcept
 {
   CH_TIMERS("ItoKMCStepper::reconcileParticles(patch)");
   CH_TIMER("ItoKMCStepper::reconcileParticles(patch)::collect_ptr", t1);
@@ -5867,7 +5867,7 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBCellFAB& a_newParticlesPer
       RealVect lo = -0.5 * RealVect::Unit;
       RealVect hi = 0.5 * RealVect::Unit;
       if (kappa < 1.0) {
-        DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid);
+        DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid, a_dx);
       }
 
       // Populate the per-cell particle data.
@@ -6080,7 +6080,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBAMRCellData& a_cdrChang
           const DisjointBoxLayout& dbl   = m_amr->getGrids(m_fluidRealm)[lvl];
           const DataIterator&      dit   = dbl.dataIterator();
           const EBISLayout&        ebisl = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
-          const Real               dx    = m_amr->getDx()[lvl];
+          const RealVect           dx    = m_amr->getDx()[lvl];
 
           const int nbox = dit.size();
 
@@ -6098,7 +6098,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBAMRCellData& a_cdrChang
             auto kernel = [&](const VolIndex& vof) -> void {
               const Real kappa = ebisbox.volFrac(vof);
 
-              deltaMass(vof, 0) = change(vof, idx) * (1.0 - kappa) / std::pow(dx, SpaceDim);
+              deltaMass(vof, 0) = change(vof, idx) * (1.0 - kappa) / dx.product();
             };
 
             VoFIterator& vofit = (*m_amr->getVofIterator(m_fluidRealm, m_plasmaPhase)[lvl])[din];
@@ -6136,7 +6136,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const LevelData<EBCellFAB>& a_c
 
   const DisjointBoxLayout& dbl = m_amr->getGrids(m_fluidRealm)[a_level];
   const DataIterator&      dit = dbl.dataIterator();
-  const Real               dx  = m_amr->getDx()[a_level];
+  const RealVect           dx  = m_amr->getDx()[a_level];
 
   const int nbox = dit.size();
 
@@ -6154,7 +6154,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
                                                  const int        a_level,
                                                  const DataIndex  a_din,
                                                  const Box        a_box,
-                                                 const Real       a_dx,
+                                                 const RealVect&  a_dx,
                                                  const Real       a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::reconcileCdrDensities(EBCellFAB, int, DataIndex, Box, Realx2)");
@@ -6166,7 +6166,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
 
   CH_assert(a_cdrChange.nComp() == numCdrSpecies);
 
-  const Real volume = std::pow(a_dx, SpaceDim);
+  const Real volume = a_dx.product();
 
   for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
     RefCountedPtr<CdrSolver>& solver = solverIt();
@@ -6431,7 +6431,7 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_particleRealm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_particleRealm, m_plasmaPhase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -6944,7 +6944,7 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionDomain(
     const EBISLayout&        ebisl     = m_amr->getEBISLayout(m_particleRealm, m_plasmaPhase)[lvl];
     const ProblemDomain&     domain    = m_amr->getDomains()[lvl];
     const Box                domainBox = domain.domainBox();
-    const Real               dx        = m_amr->getDx()[lvl];
+    const RealVect           dx        = m_amr->getDx()[lvl];
 
     // All domain faces, and the non-periodic ones that emit. Periodic faces do not emit.
     std::vector<std::pair<int, Side::LoHiSide>> allFaces;
@@ -7865,7 +7865,7 @@ ItoKMCStepper<I, C, R, F>::computePhysicsPlotVariables(EBAMRCellData& a_physicsP
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_fluidRealm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
