@@ -3809,12 +3809,19 @@ DataOps::vectorLength2(EBCellFAB&       a_lhs,
 }
 
 void
-DataOps::computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_normal, const RealVect& a_centroid)
+DataOps::computeMinValidBox(RealVect&       a_lo,
+                            RealVect&       a_hi,
+                            const RealVect& a_normal,
+                            const RealVect& a_centroid,
+                            const RealVect& a_dx)
 {
   // TLDR: A stupid routine. The below code shifts planes until we "hit" the EB, but we
   //       should be able to compute up with a way better method of doing this.
 
   const int num_segments = 10;
+
+  // The box is found in the unit cell.
+  const RealVect normal = Location::unitCellNormal(a_normal, a_dx);
 
   // Default values
   a_lo = -0.5 * RealVect::Unit;
@@ -3844,7 +3851,7 @@ DataOps::computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_no
       // Shift corners in direction plane_normal with length base_shift. Keep track of the total
       // displacement of the plane.
       RealVect shift_vector = RealVect::Zero;
-      bool     allInside    = DataOps::allCornersInsideEb(corners, a_normal, a_centroid);
+      bool     allInside    = DataOps::allCornersInsideEb(corners, normal, a_centroid);
 
       int numIter = 0;
 
@@ -3855,7 +3862,7 @@ DataOps::computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_no
         shift_vector += base_shift;
 
         // Check if shifted corners are inside EB
-        allInside = DataOps::allCornersInsideEb(corners, a_normal, a_centroid);
+        allInside = DataOps::allCornersInsideEb(corners, normal, a_centroid);
 
         // If they are, we can change some components of a_lo
         if (allInside) {

@@ -39,7 +39,7 @@ CellInfo::CellInfo(const IntVect   a_gridIndex,
   m_validHi = 0.5 * RealVect::Unit;
 
   if (a_volFrac < 1.0) {
-    DataOps::computeMinValidBox(m_validLo, m_validHi, m_bndryNormal, m_bndryCentroid);
+    DataOps::computeMinValidBox(m_validLo, m_validHi, m_bndryNormal, m_bndryCentroid, m_dx);
   }
 }
 

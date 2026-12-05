@@ -1766,11 +1766,16 @@ public:
    * @brief Compute the tightest possible valid box around a cut-cell volume
    * @param[out] a_lo       Low corner
    * @param[out] a_hi       High corner
-   * @param[in]  a_normal   EB face normal
+   * @param[in]  a_normal   Physical normal of the EB face
    * @param[in]  a_centroid EB centroid
+   * @param[in]  a_dx       Grid spacing in each direction
    */
   static void
-  computeMinValidBox(RealVect& a_lo, RealVect& a_hi, const RealVect& a_normal, const RealVect& a_centroid);
+  computeMinValidBox(RealVect&       a_lo,
+                     RealVect&       a_hi,
+                     const RealVect& a_normal,
+                     const RealVect& a_centroid,
+                     const RealVect& a_dx);
 
   /**
    * @brief Check if all corners/points are inside an EB

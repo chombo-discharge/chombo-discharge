@@ -94,6 +94,26 @@ Location::position(const Location::Face a_position,
   return ret;
 }
 
+inline RealVect
+Location::unitCellNormal(const RealVect& a_normal, const RealVect& a_dx) noexcept
+{
+  const RealVect scale = a_dx / a_dx[0];
+
+  RealVect normal = a_normal;
+
+  if (scale != RealVect::Unit) {
+    normal *= scale;
+
+    const Real length = normal.vectorLength();
+
+    if (length > 0.0) {
+      normal /= length;
+    }
+  }
+
+  return normal;
+}
+
 #include <CD_NamespaceFooter.H>
 
 #endif

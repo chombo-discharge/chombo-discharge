@@ -4713,7 +4713,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
   RealVect lo = -0.5 * RealVect::Unit;
   RealVect hi = +0.5 * RealVect::Unit;
 
-  DataOps::computeMinValidBox(lo, hi, a_bndryNormal, a_bndryCentroid);
+  DataOps::computeMinValidBox(lo, hi, a_bndryNormal, a_bndryCentroid, a_dx);
 
   // Outflow for all CDR fluxes.
   for (int i = 0; i < a_primaryCDRFluxes.size(); i++) {
@@ -4798,7 +4798,7 @@ ItoKMCJSON::secondaryEmissionDomain(Vector<ParticleSoA<ItoParticle>>& a_secondar
   RealVect hi = +0.5 * RealVect::Unit;
 
   if (isCutCell) {
-    DataOps::computeMinValidBox(lo, hi, a_bndryNormal, a_bndryCentroid);
+    DataOps::computeMinValidBox(lo, hi, a_bndryNormal, a_bndryCentroid, a_dx);
   }
 
   auto releasePosition = [&]() -> RealVect {

@@ -1092,7 +1092,7 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
             RealVect lo = -0.5 * RealVect::Unit;
             RealVect hi = 0.5 * RealVect::Unit;
             if (volFrac < 1.0) {
-              DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid);
+              DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid, dx);
             }
 
             for (unsigned long photonWeight : photonWeights) {
@@ -1214,7 +1214,7 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
             RealVect lo = -0.5 * RealVect::Unit;
             RealVect hi = 0.5 * RealVect::Unit;
             if (volFrac < 1.0) {
-              DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid);
+              DataOps::computeMinValidBox(lo, hi, bndryNormal, bndryCentroid, dx);
             }
 
             for (unsigned long photonWeight : photonWeights) {
