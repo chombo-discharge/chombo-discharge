@@ -88,7 +88,7 @@ numberFmt(const Vector<long long>& a_numbers, char a_sep = ',') noexcept;
  * @param[in] a_grids            Grids on each AMR level
  * @param[in] a_data             Data on the AMR levels
  * @param[in] a_domains          Grid domains
- * @param[in] a_dx               Grid resolutions
+ * @param[in] a_dx               Grid resolutions in each direction
  * @param[in] a_refinementRatios Refinement ratios
  * @param[in] a_dt               Time step
  * @param[in] a_time             Time
@@ -102,7 +102,7 @@ writeEBHDF5(const std::string&                   a_filename,
             const Vector<DisjointBoxLayout>&     a_grids,
             const Vector<LevelData<EBCellFAB>*>& a_data,
             const Vector<ProblemDomain>&         a_domains,
-            const Vector<Real>&                  a_dx,
+            const Vector<RealVect>&              a_dx,
             const Vector<int>&                   a_refinementRatios,
             Real                                 a_dt,
             Real                                 a_time,
@@ -133,7 +133,7 @@ writeEBHDF5Header(HDF5Handle&                a_handleH5,
  * @param[in] a_handleH5 Handle to HDF5 data
  * @param[in] a_outputData Data to write
  * @param[in] a_domain Problem domain
- * @param[in] a_dx Grid resolution
+ * @param[in] a_dx Grid resolution in each direction
  * @param[in] a_dt Time step
  * @param[in] a_time Time
  * @param[in] a_level AMR level
@@ -144,7 +144,7 @@ void
 writeEBHDF5Level(HDF5Handle&                 a_handleH5,
                  const LevelData<EBCellFAB>& a_outputData,
                  const ProblemDomain&        a_domain,
-                 Real                        a_dx,
+                 const RealVect&             a_dx,
                  Real                        a_dt,
                  Real                        a_time,
                  int                         a_level,

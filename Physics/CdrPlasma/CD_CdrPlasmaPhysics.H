@@ -105,7 +105,7 @@ public:
    * @param[in] a_rteDensities  RTE photon densities at this point.
    * @param[in] a_E             Electric field vector at this point.
    * @param[in] a_position      Physical position.
-   * @param[in] a_dx            Grid cell spacing.
+   * @param[in] a_dx            Grid cell spacing in each direction.
    * @param[in] a_dt            Time step used in the last advance.
    * @param[in] a_time          Current simulation time.
    * @param[in] a_kappa         Volume fraction of the grid cell.
@@ -117,7 +117,7 @@ public:
                    const Vector<Real>&     a_rteDensities,
                    const RealVect&         a_E,
                    const RealVect&         a_position,
-                   const Real              a_dx,
+                   const RealVect&         a_dx,
                    const Real              a_dt,
                    const Real              a_time,
                    const Real              a_kappa) const noexcept
@@ -161,7 +161,7 @@ public:
    * @param[in]  a_rteDensities RTE photon densities at this point.
    * @param[in]  a_E            Electric field vector at this point.
    * @param[in]  a_pos          Physical position.
-   * @param[in]  a_dx           Grid cell spacing.
+   * @param[in]  a_dx           Grid cell spacing in each direction.
    * @param[in]  a_dt           Time step size.
    * @param[in]  a_time         Current simulation time.
    * @param[in]  a_kappa        Volume fraction of the grid cell.
@@ -174,7 +174,7 @@ public:
                          const Vector<Real>&     a_rteDensities,
                          const RealVect&         a_E,
                          const RealVect&         a_pos,
-                         const Real              a_dx,
+                         const RealVect&         a_dx,
                          const Real              a_dt,
                          const Real              a_time,
                          const Real              a_kappa) const noexcept = 0;

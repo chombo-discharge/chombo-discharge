@@ -50,8 +50,9 @@ Coarse-grid decomposition
 
 ``AmrMesh.lo_corner`` and ``AmrMesh.hi_corner`` are the physical corners of the simulation domain.
 ``AmrMesh.coarsest_domain`` is the number of grid cells on the coarsest grid level (i.e., without AMR).
-It is important that cell sizes are uniform, so one must always have :math:`\Delta x = \Delta y = \Delta z`.
-Usually, this means that ``AmrMesh.lo_corner``, ``AmrMesh.hi_corner``, and ``AmrMesh.coarsest_domain`` must all be consistently defined. Moreover, it is normally desirable to make ``AmrMesh.coarsest_domain`` a factor of 2 (e.g., 64, 128, 256, etc.), since this permits arbitrarily deep multigrid coarsening.
+The grid spacing in each direction is the domain length in that direction divided by the number of cells in it.
+With polyhedral geometry generation (``Driver.geometry_generation = polyhedral``) the spacing may differ between directions; with the other generators it must be the same, :math:`\Delta x = \Delta y = \Delta z`.
+This means that ``AmrMesh.lo_corner``, ``AmrMesh.hi_corner``, and ``AmrMesh.coarsest_domain`` must all be consistently defined. Moreover, it is normally desirable to make ``AmrMesh.coarsest_domain`` a factor of 2 (e.g., 64, 128, 256, etc.), since this permits arbitrarily deep multigrid coarsening.
 This is not a requirement, however, although we do note that ``AmrMesh.coarsest_domain`` *must* be divisible by ``AmrMesh.min_block_size``.
 
 Domain decomposition

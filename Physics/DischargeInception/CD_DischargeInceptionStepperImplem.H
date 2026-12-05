@@ -2189,7 +2189,7 @@ DischargeInceptionStepper<P, F, C>::seedUniformParticles() noexcept
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const Real dx = m_amr->getDx()[lvl];
+    const RealVect dx = m_amr->getDx()[lvl];
 
     auto& levelParticles = amrParticles[lvl];
 
@@ -2277,7 +2277,7 @@ DischargeInceptionStepper<P, F, C>::seedIonizationParticles(const Real a_voltage
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const Real     dx     = m_amr->getDx()[lvl];
+    const RealVect dx     = m_amr->getDx()[lvl];
     const RealVect probLo = m_amr->getProbLo();
 
     auto& levelParticles = amrParticles[lvl];
@@ -2719,7 +2719,7 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateEuler(const Real& a_voltag
 
     // Euler integration.
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit = dbl.dataIterator();
@@ -2760,8 +2760,8 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateEuler(const Real& a_voltag
           // Select a step size equal to the avalanche length, but never exceed the physical and grid hardcaps
           Real deltaX;
           deltaX = std::min(m_alphaDx / (tol + std::abs(alphaEff)), m_gradAlphaDx * std::abs(alphaEff / gradAlpha));
-          deltaX = std::max(deltaX, m_minGridDx * dx);
-          deltaX = std::min(deltaX, m_maxGridDx * dx);
+          deltaX = std::max(deltaX, m_minGridDx * dx[dx.minDir(false)]);
+          deltaX = std::min(deltaX, m_maxGridDx * dx[dx.minDir(false)]);
           deltaX = std::min(deltaX, m_maxPhysDx);
           deltaX = std::max(deltaX, m_minPhysDx);
 
@@ -2782,7 +2782,7 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateEuler(const Real& a_voltag
             // If the particle struck the EB or domain we finish off the integration with a partial step
             const RefCountedPtr<BaseIF>& impFunc = m_amr->getBaseImplicitFunction(m_phase);
 
-            if (ParticleOps::ebIntersectionBisect(impFunc, x, newPos, m_minGridDx * dx, s)) {
+            if (ParticleOps::ebIntersectionBisect(impFunc, x, newPos, m_minGridDx * dx[dx.minDir(false)], s)) {
               w[i] = w[i] + s * delta * alphaEff;
             }
 
@@ -2923,7 +2923,7 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_
 
     // Euler stage.
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit = dbl.dataIterator();
@@ -2967,8 +2967,8 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_
           // Select a step size equal to the avalanche length, but never exceed the physical and grid hardcaps
           Real deltaX;
           deltaX = std::min(m_alphaDx / (tol + std::abs(alphaEff)), m_gradAlphaDx * std::abs(alphaEff / gradAlpha));
-          deltaX = std::max(deltaX, m_minGridDx * dx);
-          deltaX = std::min(deltaX, m_maxGridDx * dx);
+          deltaX = std::max(deltaX, m_minGridDx * dx[dx.minDir(false)]);
+          deltaX = std::min(deltaX, m_maxGridDx * dx[dx.minDir(false)]);
           deltaX = std::min(deltaX, m_maxPhysDx);
           deltaX = std::max(deltaX, m_minPhysDx);
 
@@ -2989,7 +2989,7 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_
           else if (insideEB) {
             const RefCountedPtr<BaseIF>& impFunc = m_amr->getBaseImplicitFunction(m_phase);
 
-            if (ParticleOps::ebIntersectionBisect(impFunc, x, newPos, m_minGridDx * dx, s)) {
+            if (ParticleOps::ebIntersectionBisect(impFunc, x, newPos, m_minGridDx * dx[dx.minDir(false)], s)) {
               w[i] = w[i] + s * delta * alphaEff;
             }
 
@@ -3025,7 +3025,7 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_
 
     // Second stage.
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit = dbl.dataIterator();
@@ -3084,7 +3084,7 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_
           else if (insideEB) {
             const RefCountedPtr<BaseIF>& impFunc = m_amr->getBaseImplicitFunction(m_phase);
 
-            if (ParticleOps::ebIntersectionBisect(impFunc, oldPos, newPos, m_minGridDx * dx, s)) {
+            if (ParticleOps::ebIntersectionBisect(impFunc, oldPos, newPos, m_minGridDx * dx[dx.minDir(false)], s)) {
               w[i] = w[i] + s * delta * alphak;
             }
 
@@ -3395,7 +3395,7 @@ DischargeInceptionStepper<P, F, C>::townsendTrackEuler(const Real& a_voltage) no
 
     // Euler integration.
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       // Integrate particles until they leave alpha > 0 or strike a cathode surface.
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
@@ -3423,7 +3423,7 @@ DischargeInceptionStepper<P, F, C>::townsendTrackEuler(const Real& a_voltage) no
           const RealVect vec(D_DECL(vel[0][i], vel[1][i], vel[2][i]));
           const Real     v      = vec.vectorLength();
           const Real     E      = v;
-          const Real     deltaX = m_townsendGridDx * dx;
+          const Real     deltaX = m_townsendGridDx * dx[dx.minDir(false)];
           const Real     dt     = deltaX / v;
           const RealVect newPos = x + dt * vec;
 
@@ -3527,7 +3527,7 @@ DischargeInceptionStepper<P, F, C>::townsendTrackTrapezoidal(const Real& a_volta
 
     // Euler stage.
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       // First stage
       const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
@@ -3565,7 +3565,7 @@ DischargeInceptionStepper<P, F, C>::townsendTrackTrapezoidal(const Real& a_volta
           const Real     alphaEff = alpha - eta;
 
           // Compute a time step that we will use for the integration.
-          const Real     deltaX = m_townsendGridDx * dx;
+          const Real     deltaX = m_townsendGridDx * dx[dx.minDir(false)];
           const Real     dt     = deltaX / v;
           const RealVect newPos = x + vec * dt;
 
@@ -3724,10 +3724,10 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
-    const Real vol  = std::pow(dx, SpaceDim);
-    const Real area = std::pow(dx, SpaceDim - 1);
+    const Real vol  = dx.product();
+    const Real area = std::pow(dx[0], SpaceDim - 1);
 
     const int nbox = dit.size();
 
@@ -3910,7 +3910,7 @@ DischargeInceptionStepper<P, F, C>::computeBackgroundIonizationStationary() noex
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit    = dbl.dataIterator();
       const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real               dx     = m_amr->getDx()[lvl];
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
 
       const int nbox = dit.size();
@@ -3994,7 +3994,7 @@ DischargeInceptionStepper<P, F, C>::computeDetachmentStationary() noexcept
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit    = dbl.dataIterator();
       const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real               dx     = m_amr->getDx()[lvl];
+      const RealVect           dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
 
       const int nbox = dit.size();
@@ -4097,7 +4097,7 @@ DischargeInceptionStepper<P, F, C>::computeFieldEmissionStationary() noexcept
       const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
       const DataIterator&      dit    = dbl.dataIterator();
       const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-      const Real&              dx     = m_amr->getDx()[lvl];
+      const RealVect&          dx     = m_amr->getDx()[lvl];
       const RealVect           probLo = m_amr->getProbLo();
 
       const int nbox = dit.size();
@@ -4177,7 +4177,7 @@ DischargeInceptionStepper<P, F, C>::computeFieldEmission(EBAMRCellData& a_emissi
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx    = m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -4282,7 +4282,7 @@ DischargeInceptionStepper<P, F, C>::evaluateFunction(LevelData<EBCellFAB>& a_dat
   const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[a_level];
   const DataIterator&      dit   = dbl.dataIterator();
   const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[a_level];
-  const Real               dx    = m_amr->getDx()[a_level];
+  const RealVect           dx    = m_amr->getDx()[a_level];
 
   const int nbox = dit.size();
 
@@ -4620,7 +4620,7 @@ DischargeInceptionStepper<P, F, C>::computeMinimumInceptionVoltage(const EBAMRCe
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real&              dx    = m_amr->getDx()[lvl];
+    const RealVect&          dx    = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -4705,7 +4705,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
 
       const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       const int nbox = dit.size();
 
@@ -4731,10 +4731,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
         auto regularKernel = [&](const IntVect& iv) -> void {
           if (validCells(iv, 0) && ebisbox.isRegular(iv)) {
             if (inceptionIntegralPlusReg(iv, 0) >= m_inceptionK || townsendCritPlusReg(iv, 0) >= 1.0) {
-              criticalVolumePlus += std::pow(dx, SpaceDim);
+              criticalVolumePlus += dx.product();
             }
             if (inceptionIntegralMinuReg(iv, 0) >= m_inceptionK || townsendCritMinuReg(iv, 0) >= 1.0) {
-              criticalVolumeMinu += std::pow(dx, SpaceDim);
+              criticalVolumeMinu += dx.product();
             }
           }
         };
@@ -4744,10 +4744,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
             const Real kappa = ebisbox.volFrac(vof);
 
             if (inceptionIntegralPlus(vof, 0) >= m_inceptionK || townsendCritPlus(vof, 0) >= 1.0) {
-              criticalVolumePlus += kappa * std::pow(dx, SpaceDim);
+              criticalVolumePlus += kappa * dx.product();
             }
             if (inceptionIntegralMinu(vof, 0) >= m_inceptionK || townsendCritMinu(vof, 0) >= 1.0) {
-              criticalVolumeMinu += kappa * std::pow(dx, SpaceDim);
+              criticalVolumeMinu += kappa * dx.product();
             }
           }
         };
@@ -4784,8 +4784,8 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeTransient() const noexc
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const Real dx  = m_amr->getDx()[lvl];
-    const Real vol = std::pow(dx, SpaceDim);
+    const RealVect dx  = m_amr->getDx()[lvl];
+    const Real     vol = dx.product();
 
     const int nbox = dit.size();
 
@@ -4860,7 +4860,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaStationary() noexcept
 
       const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-      const Real dx = m_amr->getDx()[lvl];
+      const RealVect dx = m_amr->getDx()[lvl];
 
       const int nbox = dit.size();
 
@@ -4882,10 +4882,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaStationary() noexcept
             const Real boundaryArea = ebisbox.bndryArea(vof);
 
             if (inceptionIntegralPlus(vof, 0) >= m_inceptionK || townsendCriterionPlus(vof, 0) >= 1.0) {
-              criticalAreaPlus += boundaryArea * std::pow(dx, SpaceDim - 1);
+              criticalAreaPlus += boundaryArea * std::pow(dx[0], SpaceDim - 1);
             }
             if (inceptionIntegralMinu(vof, 0) >= m_inceptionK || townsendCriterionMinu(vof, 0) >= 1.0) {
-              criticalAreaMinu += boundaryArea * std::pow(dx, SpaceDim - 1);
+              criticalAreaMinu += boundaryArea * std::pow(dx[0], SpaceDim - 1);
             }
           }
         };
@@ -4920,8 +4920,8 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaTransient() const noexcep
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const Real dx   = m_amr->getDx()[lvl];
-    const Real area = std::pow(dx, SpaceDim - 1);
+    const RealVect dx   = m_amr->getDx()[lvl];
+    const Real     area = std::pow(dx[0], SpaceDim - 1);
 
     const int nbox = dit.size();
 
@@ -4991,7 +4991,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
 
       const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-      const Real     dx     = m_amr->getDx()[lvl];
+      const RealVect dx     = m_amr->getDx()[lvl];
       const RealVect probLo = m_amr->getProbLo();
 
       const int nbox = dit.size();
@@ -5017,7 +5017,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
             const Real eta   = m_eta(E, x);
 
             if (alpha >= eta) {
-              ionizationVolume += std::pow(dx, SpaceDim);
+              ionizationVolume += dx.product();
             }
           }
         };
@@ -5035,7 +5035,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
             const Real kappa = ebisbox.volFrac(vof);
 
             if (alpha >= eta) {
-              ionizationVolume += kappa * std::pow(dx, SpaceDim);
+              ionizationVolume += kappa * dx.product();
             }
           }
         };
@@ -5078,8 +5078,8 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeTransient(const Real&
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const Real     dx     = m_amr->getDx()[lvl];
-    const Real     vol    = std::pow(dx, SpaceDim);
+    const RealVect dx     = m_amr->getDx()[lvl];
+    const Real     vol    = dx.product();
     const RealVect probLo = m_amr->getProbLo();
 
     const int nbox = dit.size();
@@ -5556,7 +5556,7 @@ DischargeInceptionStepper<P, F, C>::getMaxValueAndLocation(Real&                
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
-    const Real               dx     = m_amr->getDx()[lvl];
+    const RealVect           dx     = m_amr->getDx()[lvl];
     const RealVect           probLo = m_amr->getProbLo();
 
     const LevelData<BaseFab<bool>>& validCellsLD = (*m_amr->getValidCells(m_realm)[lvl]);

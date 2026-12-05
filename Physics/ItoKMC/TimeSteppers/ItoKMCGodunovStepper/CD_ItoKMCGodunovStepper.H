@@ -400,7 +400,8 @@ protected:
    * @param[in] a_disp            Deposit displacement that crosses the boundary. This is not the particle's own
    * displacement -- the trajectory is never corrected, only where its charge is deposited.
    * @param[in] a_fOld            Implicit function at a_pos, so the fluid's sign is known without re-evaluating.
-   * @param[in] a_dx              Grid resolution, used to size the gradient stencil and the ray-cast tolerance.
+   * @param[in] a_dx              Grid resolution, used to size the gradient stencil and the ray-cast tolerance in each
+   * direction.
    * @param[in] a_intersectionAlg Intersection algorithm, taken from the solver that owns the particle.
    * @param[in] a_bisectStep      Bisection path-march length, taken from the solver that owns the particle.
    * @return The reflected displacement, or zero if reflection could not place the particle in the fluid.
@@ -409,7 +410,7 @@ protected:
   reflectDiffusionHop(const RealVect&      a_pos,
                       const RealVect&      a_disp,
                       const Real           a_fOld,
-                      const Real           a_dx,
+                      const RealVect&      a_dx,
                       const EBIntersection a_intersectionAlg,
                       const Real           a_bisectStep) const noexcept;
 

@@ -170,7 +170,7 @@ gatherStats(Stats&                          a_stats,
   {
     const int                lvl = a_level;
     const DisjointBoxLayout& dbl = a_amr->getGrids(a_realm)[lvl];
-    const Real               dx  = a_amr->getDx()[lvl];
+    const RealVect           dx  = a_amr->getDx()[lvl];
 
     for (DataIterator dit = dbl.dataIterator(); dit.ok(); ++dit) {
       const Box                       box        = dbl[dit()];
@@ -221,7 +221,7 @@ gatherStats(Stats&                          a_stats,
           a_stats.m_weightHist[std::max(0, std::min(Stats::s_maxWeight, static_cast<int>(std::lround(w))))] += 1.0;
 
           for (int dir = 0; dir < SpaceDim; dir++) {
-            const double u   = (x[dir] - probLo[dir]) / dx - static_cast<double>(iv[dir]);
+            const double u   = (x[dir] - probLo[dir]) / dx[dir] - static_cast<double>(iv[dir]);
             int          bin = static_cast<int>(u * Stats::s_numSubBins);
             bin              = std::max(0, std::min(Stats::s_numSubBins - 1, bin));
 
@@ -320,7 +320,7 @@ fillUniform(ParticleContainer<ItoParticle>& a_particles,
 
   for (int lvl = 0; lvl <= a_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = a_amr->getGrids(a_realm)[lvl];
-    const Real               dx  = a_amr->getDx()[lvl];
+    const RealVect           dx  = a_amr->getDx()[lvl];
     const DataIterator&      dit = dbl.dataIterator();
 
     const int nbox = dit.size();
@@ -348,7 +348,7 @@ fillUniform(ParticleContainer<ItoParticle>& a_particles,
 
         IntVect iv;
         for (int dir = 0; dir < SpaceDim; dir++) {
-          iv[dir] = static_cast<int>(std::floor((x[dir] - probLo[dir]) / dx));
+          iv[dir] = static_cast<int>(std::floor((x[dir] - probLo[dir]) / dx[dir]));
         }
 
         if (validCells(iv, 0)) {
@@ -400,17 +400,17 @@ report(const std::string& a_name, const std::vector<double>& a_hist)
  * @param[in] a_pre       Statistics gathered before the merge.
  * @param[in] a_post      Statistics gathered after the merge.
  * @param[in] a_level     AMR level the statistics belong to.
- * @param[in] a_dx        Grid spacing on that level.
+ * @param[in] a_dx        Grid spacing on that level in each direction.
  * @param[in] a_targetPPC Merge target, for the population and N_eff comparisons.
  * @param[in] a_blockSize Patch size in cells, for the block-phase comparison.
  */
 void
-reportLevel(const Stats& a_pre,
-            const Stats& a_post,
-            const int    a_level,
-            const Real   a_dx,
-            const int    a_targetPPC,
-            const int    a_blockSize)
+reportLevel(const Stats&    a_pre,
+            const Stats&    a_post,
+            const int       a_level,
+            const RealVect& a_dx,
+            const int       a_targetPPC,
+            const int       a_blockSize)
 {
   if (a_post.m_numCells <= 0.0 || a_pre.m_numCells <= 0.0 || a_post.m_totalParticle <= 0.0) {
     pout() << "   Level " << a_level << ": no valid cells on this rank's share of the level" << endl;

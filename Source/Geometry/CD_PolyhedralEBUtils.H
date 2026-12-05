@@ -291,14 +291,14 @@ isDust(const PolyhedralEB::CutCellBody& a_body) noexcept;
  * @param[in]  a_function   Implicit function
  * @param[in]  a_region     Cell-centred region whose nodes are wanted
  * @param[in]  a_probLo     Lower-left corner of computational domain
- * @param[in]  a_dx         Grid resolution
+ * @param[in]  a_dx         Grid resolution in each direction
  */
 void
 fillNodeValues(BaseFab<Real>&  a_nodeValues,
                const BaseIF&   a_function,
                const Box&      a_region,
                const RealVect& a_probLo,
-               const Real&     a_dx);
+               const RealVect& a_dx);
 
 /**
  * @brief Size the edge-crossing cache for a region and mark every edge as not yet bisected.
@@ -322,7 +322,7 @@ defineIntercepts(BaseFab<Real> a_intercept[SpaceDim], const Box& a_region);
  * @param[in]     a_lo        Implicit function at the edge's low corner
  * @param[in]     a_hi        Implicit function at the edge's high corner
  * @param[in]     a_probLo    Lower-left corner of computational domain
- * @param[in]     a_dx        Grid resolution
+ * @param[in]     a_dx        Grid resolution in each direction
  * @return Position along the edge, parameterised from its low corner.
  */
 Real
@@ -333,7 +333,7 @@ edgeCrossing(const BaseIF&   a_function,
              const Real      a_lo,
              const Real      a_hi,
              const RealVect& a_probLo,
-             const Real&     a_dx);
+             const RealVect& a_dx);
 
 /**
  * @brief Read one cell's corner values off the node values.
@@ -356,7 +356,7 @@ fillCorners(PolyhedralEB::CutCellSurface& a_surface, const BaseFab<Real>& a_node
  * @param[in]     a_nodeValues Node-centred implicit function values
  * @param[in]     a_cell       The cell
  * @param[in]     a_probLo     Lower-left corner of computational domain
- * @param[in]     a_dx         Grid resolution
+ * @param[in]     a_dx         Grid resolution in each direction
  */
 void
 buildSurface(BaseFab<Real>                 a_intercept[SpaceDim],
@@ -365,7 +365,7 @@ buildSurface(BaseFab<Real>                 a_intercept[SpaceDim],
              const BaseFab<Real>&          a_nodeValues,
              const IntVect&                a_cell,
              const RealVect&               a_probLo,
-             const Real&                   a_dx);
+             const RealVect&               a_dx);
 
 /**
  * @brief Decide, for every face of a cell whose corners alternate in sign, whether its fluid corners or its solid
@@ -380,14 +380,14 @@ buildSurface(BaseFab<Real>                 a_intercept[SpaceDim],
  * @param[in]     a_function Implicit function.
  * @param[in]     a_cell     The cell.
  * @param[in]     a_probLo   Lower-left corner of the domain.
- * @param[in]     a_dx       Grid spacing.
+ * @param[in]     a_dx       Grid spacing in each direction.
  */
 void
 decideFaces(PolyhedralEB::CutCellSurface& a_surface,
             const BaseIF&                 a_function,
             const IntVect&                a_cell,
             const RealVect&               a_probLo,
-            const Real                    a_dx) noexcept;
+            const RealVect&               a_dx) noexcept;
 
 /**
  * @brief Bisect one cell edge for the crossing on it.
@@ -401,7 +401,7 @@ decideFaces(PolyhedralEB::CutCellSurface& a_surface,
  * @param[in] a_loValue  Implicit function at the low end.
  * @param[in] a_hiValue  Implicit function at the high end.
  * @param[in] a_probLo   Lower-left corner of the domain.
- * @param[in] a_dx       Grid spacing.
+ * @param[in] a_dx       Grid spacing in each direction.
  * @return Position along the edge, in [0,1].
  */
 Real
@@ -411,10 +411,10 @@ edgeRoot(const BaseIF&   a_function,
          const Real      a_loValue,
          const Real      a_hiValue,
          const RealVect& a_probLo,
-         const Real      a_dx) noexcept;
+         const RealVect& a_dx) noexcept;
 
 /**
- * @brief Fraction of a cell width within which an implicit-function value is read as exactly zero.
+ * @brief Fraction of the smallest grid spacing within which an implicit-function value is read as exactly zero.
  */
 constexpr Real s_snapTolerance = 1.0E-12;
 
@@ -429,15 +429,15 @@ constexpr Real s_snapTolerance = 1.0E-12;
 constexpr Real s_rootSnap = 1.0E-4;
 
 /**
- * @brief Fraction of a cell width the implicit function is read at either side of a point, to tell a surface
- * through the point from a zero no surface passes through.
+ * @brief Fraction of the grid spacing along each axis the implicit function is read at either side of a point, to tell
+ * a surface through the point from a zero no surface passes through.
  * @details Large enough that a function of unit gradient reads well clear of s_snapTolerance beside the point, and
  * small enough that the reading belongs to the point rather than to its neighbourhood.
  */
 constexpr Real s_probeSpacing = 1.0E-6;
 
 /**
- * @brief Read the implicit function at a point, with a value within s_snapTolerance of a cell width of
+ * @brief Read the implicit function at a point, with a value within s_snapTolerance of the smallest grid spacing of
  * zero read as exactly zero, and a zero that is a tangency read from beside the point instead.
  * @details A face of the geometry lying in a node plane evaluates to zero there only up to round-off: the same face
  * comes back as plus zero, minus zero and a few parts in 1e19 at neighbouring nodes, and cells on either
@@ -447,11 +447,11 @@ constexpr Real s_probeSpacing = 1.0E-6;
  * that nothing downstream sees it.
  * @param[in] a_function Implicit function.
  * @param[in] a_point    Point to evaluate at.
- * @param[in] a_dx       Grid spacing that sets the scale.
+ * @param[in] a_dx       Grid spacing in each direction. The smallest sets the scale.
  * @return The value, or exactly zero.
  */
 Real
-snappedValue(const BaseIF& a_function, const RealVect& a_point, const Real a_dx) noexcept;
+snappedValue(const BaseIF& a_function, const RealVect& a_point, const RealVect& a_dx) noexcept;
 
 /**
  * @brief Read the implicit function beside a point where it is zero, when no surface passes through the point.
@@ -469,11 +469,12 @@ snappedValue(const BaseIF& a_function, const RealVect& a_point, const Real a_dx)
  * faces meeting at a convex edge return.
  * @param[in] a_function Implicit function.
  * @param[in] a_point    Point the function is zero at.
- * @param[in] a_dx       Grid spacing that sets the probe spacing.
+ * @param[in] a_dx       Grid spacing in each direction, which sets the probe spacing along each axis and, through the
+ *                       smallest, the zero band.
  * @return The reading beside the point, or exactly zero if a surface passes through it.
  */
 Real
-resolveTangency(const BaseIF& a_function, const RealVect& a_point, const Real a_dx) noexcept;
+resolveTangency(const BaseIF& a_function, const RealVect& a_point, const RealVect& a_dx) noexcept;
 } // namespace PolyhedralEB
 
 #include <CD_NamespaceFooter.H>

@@ -62,7 +62,7 @@ PetscGrid::define(const Vector<RefCountedPtr<MFLevelGrid>>&              a_level
                   const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_coarHaloCF,
                   const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_fineHaloCF,
                   const Vector<int>&                                     a_refinementRatios,
-                  const Vector<Real>&                                    a_dx,
+                  const Vector<RealVect>&                                a_dx,
                   const int                                              a_finestLevel,
                   const int                                              a_numGhost) noexcept
 {
@@ -1057,16 +1057,38 @@ PetscGrid::dumpPetscGrid(const std::string& a_filename) const noexcept
   }
 
 #ifdef CH_USE_HDF5
-  WriteAMRHierarchyHDF5(a_filename,
-                        amrGrids,
-                        amrData,
-                        varNames,
-                        m_levelGrids[0]->getDomain().domainBox(),
-                        m_dx[0],
-                        0.0,
-                        0.0,
-                        m_refRat,
-                        1 + m_finestLevel);
+  // The anisotropic format carries the spacing in every direction. With the same spacing in every direction the plain
+  // format is written, as before.
+  if (m_dx[0] == m_dx[0][0] * RealVect::Unit) {
+    WriteAMRHierarchyHDF5(a_filename,
+                          amrGrids,
+                          amrData,
+                          varNames,
+                          m_levelGrids[0]->getDomain().domainBox(),
+                          m_dx[0][0],
+                          0.0,
+                          0.0,
+                          m_refRat,
+                          1 + m_finestLevel);
+  }
+  else {
+    Vector<IntVect> refRatios(m_refRat.size());
+
+    for (int lvl = 0; lvl < m_refRat.size(); lvl++) {
+      refRatios[lvl] = m_refRat[lvl] * IntVect::Unit;
+    }
+
+    WriteAnisotropicAMRHierarchyHDF5(a_filename,
+                                     amrGrids,
+                                     amrData,
+                                     varNames,
+                                     m_levelGrids[0]->getDomain().domainBox(),
+                                     m_dx[0],
+                                     0.0,
+                                     0.0,
+                                     refRatios,
+                                     1 + m_finestLevel);
+  }
 #endif
 
   // Free memory

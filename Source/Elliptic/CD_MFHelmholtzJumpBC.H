@@ -65,7 +65,7 @@ public:
    * @param[in] a_mflg         Grids
    * @param[in] a_Bcoef        Helmholtz B-coefficient
    * @param[in] a_validCells   Valid grid cells (might be nullptr)
-   * @param[in] a_dx           Grid resolution
+   * @param[in] a_dx           Grid resolution in each direction
    * @param[in] a_order        Stencil approximation order
    * @param[in] a_weight       Weighting factor for least squares
    * @param[in] a_radius       Stencil radius
@@ -78,7 +78,7 @@ public:
                     const MFLevelGrid& a_mflg,
                     const BcoefPtr&    a_Bcoef,
                     const AmrMask&     a_validCells,
-                    Real               a_dx,
+                    const RealVect&    a_dx,
                     int                a_order,
                     int                a_weight,
                     int                a_radius,
@@ -241,7 +241,7 @@ protected:
   /**
    * @brief Grid resolution
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief Stencil order

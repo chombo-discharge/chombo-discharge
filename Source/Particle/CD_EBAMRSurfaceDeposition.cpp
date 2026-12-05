@@ -32,7 +32,7 @@ EBAMRSurfaceDeposition::EBAMRSurfaceDeposition(
   const Vector<RefCountedPtr<EBLevelGrid>>&                             a_ebGridsCoarsenedFine,
   const Vector<RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>>& a_finerVoFs,
   const Vector<int>&                                                    a_refRat,
-  const Vector<Real>&                                                   a_dx,
+  const Vector<RealVect>&                                               a_dx,
   const RealVect&                                                       a_probLo,
   const int                                                             a_finestLevel,
   const int                                                             a_radius) noexcept
@@ -52,7 +52,7 @@ EBAMRSurfaceDeposition::define(const Vector<RefCountedPtr<EBLevelGrid>>& a_ebGri
                                const Vector<RefCountedPtr<EBLevelGrid>>& a_ebGridsCoarsenedFine,
                                const Vector<RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>>& a_finerVoFs,
                                const Vector<int>&                                                    a_refRat,
-                               const Vector<Real>&                                                   a_dx,
+                               const Vector<RealVect>&                                               a_dx,
                                const RealVect&                                                       a_probLo,
                                const int                                                             a_finestLevel,
                                const int                                                             a_radius) noexcept
@@ -271,7 +271,7 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
     const EBISLayout&        ebisl  = m_ebGrids[lvl]->getEBISL();
     const ProblemDomain&     domain = m_ebGrids[lvl]->getDomain();
     const DataIterator&      dit    = dbl.dataIterator();
-    const Real               dx     = m_dx[lvl];
+    const Real               dx     = m_dx[lvl][0];
     const int                nbox   = dit.size();
 
 #pragma omp parallel for schedule(runtime)
@@ -344,8 +344,8 @@ EBAMRSurfaceDeposition::defineCoarseToFineStencils() noexcept
 
   for (int lvl = 1; lvl <= m_finestLevel; lvl++) {
     const int  refRat   = m_refRat[lvl - 1];
-    const Real dxCoar   = m_dx[lvl - 1];
-    const Real dxFine   = m_dx[lvl];
+    const Real dxCoar   = m_dx[lvl - 1][0];
+    const Real dxFine   = m_dx[lvl][0];
     const Real dxFactor = std::pow(dxCoar / dxFine, SpaceDim - 1);
 
     const DisjointBoxLayout& dblFine = m_ebGrids[lvl]->getDBL();
@@ -415,8 +415,8 @@ EBAMRSurfaceDeposition::defineFineToCoarseStencils() noexcept
   m_fineToCoarseStencils.resize(1 + m_finestLevel);
 
   for (int lvl = 1; lvl <= m_finestLevel; lvl++) {
-    const Real dxCoar   = m_dx[lvl - 1];
-    const Real dxFine   = m_dx[lvl];
+    const Real dxCoar   = m_dx[lvl - 1][0];
+    const Real dxFine   = m_dx[lvl][0];
     const Real dxFactor = std::pow(dxFine / dxCoar, SpaceDim - 1);
 
     const DisjointBoxLayout& dblCoar = m_ebGridsCoarsenedFine[lvl - 1]->getDBL();

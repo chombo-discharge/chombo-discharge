@@ -65,10 +65,10 @@ public:
   /**
    * @brief Defining constructor. This calls the define function.
    * @param[in] a_eblg Grids
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    * @param[in] a_interpolationType Interpolation type
    */
-  EBCentroidInterpolation(const EBLevelGrid& a_eblg, const Real& a_dx, const Type& a_interpolationType) noexcept;
+  EBCentroidInterpolation(const EBLevelGrid& a_eblg, const RealVect& a_dx, const Type& a_interpolationType) noexcept;
 
   /**
    * @brief Destructor. Does nothing.
@@ -78,11 +78,11 @@ public:
   /**
    * @brief Define function. Puts object in usable state.
    * @param[in] a_eblg Grids
-   * @param[in] a_dx Grid resolution
+   * @param[in] a_dx Grid resolution in each direction
    * @param[in] a_interpolationType Interpolation type
    */
   virtual void
-  define(const EBLevelGrid& a_eblg, const Real& a_dx, const Type& a_interpolationType) noexcept;
+  define(const EBLevelGrid& a_eblg, const RealVect& a_dx, const Type& a_interpolationType) noexcept;
 
   /**
    * @brief Function for interpolating data.
@@ -120,7 +120,7 @@ protected:
   /**
    * @brief Grid resolution
    */
-  Real m_dx;
+  RealVect m_dx;
 
   /**
    * @brief VoF iterator for iterating through the cut-cells.

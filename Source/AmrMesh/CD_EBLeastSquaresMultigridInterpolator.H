@@ -360,8 +360,8 @@ protected:
    * @param[in]  a_ghostVofCoar   Vof corresponding to a_ghostVofFine on the coarse grid
    * @param[in]  a_validFineCells Fine-grid region which we are allowed to use in the interpolation.
    * @param[in]  a_validCoarCells Coarse-grid region which we are allowed to use in the interpolation.
-   * @param[in]  a_dxFine         Grid resolution on the fine level
-   * @param[in]  a_dxCoar         Grid resolution on the coarse level
+   * @param[in]  a_dxFine         Grid resolution on the fine level in each direction
+   * @param[in]  a_dxCoar         Grid resolution on the coarse level in each direction
    * @param[in]  a_order          Interpolation order
    * @param[in]  a_weight         Equation weighting for least squares reconstruction.
    * @return Returns true if a stencil was found, in which case it is defined in a_stencilFine and a_stencilCoar.
@@ -378,8 +378,8 @@ protected:
              const EBISBox&         a_ebisboxCoar,
              const DenseIntVectSet& a_validFineCells,
              const DenseIntVectSet& a_validCoarCells,
-             const Real&            a_dxFine,
-             const Real&            a_dxCoar,
+             const RealVect&        a_dxFine,
+             const RealVect&        a_dxCoar,
              const int&             a_order,
              const int&             a_weight) const noexcept;
 

@@ -979,7 +979,7 @@ public:
    * @param[in] a_dx Description
    */
   static void
-  volumeScale(EBAMRCellData& a_data, const Vector<Real>& a_dx);
+  volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx);
 
   /**
    * @brief Multiply data holder by another data holder
@@ -1298,7 +1298,7 @@ public:
    * @param[out] a_lhs           Data to set.
    * @param[in]  a_function      Function to use for setting the value.
    * @param[in]  a_probLo        Lower-left corner of physical domain.
-   * @param[in]  a_dx            Grid resolutions.
+   * @param[in]  a_dx            Grid resolutions in each direction.
    * @param[in]  a_comp          Component to set.
    * @param[in]  a_vofIterPhase0 Pre-built VoF iterators (all cut-cells) for phase 0 (gas). May be null if phase 0 is
    * absent.
@@ -1309,7 +1309,7 @@ public:
   setValue(MFAMRCellData&                                        a_lhs,
            const std::function<Real(const RealVect)>&            a_function,
            const RealVect&                                       a_probLo,
-           const Vector<Real>&                                   a_dx,
+           const Vector<RealVect>&                               a_dx,
            const int                                             a_comp,
            const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIterPhase0,
            const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIterPhase1);
@@ -1320,7 +1320,7 @@ public:
    * @param[out] a_lhs           Data to set.
    * @param[in]  a_function      Function to use for setting the value.
    * @param[in]  a_probLo        Lower-left corner of physical domain.
-   * @param[in]  a_dx            Grid resolution.
+   * @param[in]  a_dx            Grid resolution in each direction.
    * @param[in]  a_comp          Component to set.
    * @param[in]  a_vofIterPhase0 Pre-built VoF iterator (all cut-cells) for phase 0 (gas). May be null if phase 0 is
    * absent.
@@ -1331,7 +1331,7 @@ public:
   setValue(LevelData<MFCellFAB>&                         a_lhs,
            const std::function<Real(const RealVect)>&    a_function,
            const RealVect                                a_probLo,
-           const Real                                    a_dx,
+           const RealVect&                               a_dx,
            const int                                     a_comp,
            const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase0,
            const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase1);
@@ -1342,7 +1342,7 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolutions.
+   * @param[in]  a_dx       Grid resolutions in each direction.
    * @param[in]  a_comp     Component to set.
    * @param[in]  a_vofIter  Pre-built VoF iterators (multiply-cut cells) for each level.
    */
@@ -1350,7 +1350,7 @@ public:
   setValue(EBAMRCellData&                                        a_lhs,
            const std::function<Real(const RealVect)>&            a_function,
            const RealVect&                                       a_probLo,
-           const Vector<Real>&                                   a_dx,
+           const Vector<RealVect>&                               a_dx,
            const int                                             a_comp,
            const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter);
 
@@ -1360,7 +1360,7 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolutions.
+   * @param[in]  a_dx       Grid resolutions in each direction.
    * @param[in]  a_comp     Component to set.
    * @param[in]  a_vofIter  Pre-built VoF iterator (multiply-cut cells).
    */
@@ -1368,7 +1368,7 @@ public:
   setValue(LevelData<EBCellFAB>&                      a_lhs,
            const std::function<Real(const RealVect)>& a_function,
            const RealVect                             a_probLo,
-           const Real                                 a_dx,
+           const RealVect&                            a_dx,
            const int                                  a_comp,
            LayoutData<VoFIterator>&                   a_vofIter);
 
@@ -1377,7 +1377,7 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolutions.
+   * @param[in]  a_dx       Grid resolutions in each direction.
    * @param[in]  a_comp     Component to set.
    * @param[in]  a_faceIter Pre-built face iterators with FaceStop::SurroundingWithBoundary over all cut-cell faces
    * (including domain-boundary faces) for each level. Obtain via AmrMesh::getFaceIterator.
@@ -1386,7 +1386,7 @@ public:
   setValue(EBAMRFluxData&                                                         a_lhs,
            const std::function<Real(const RealVect)>&                             a_function,
            const RealVect&                                                        a_probLo,
-           const Vector<Real>&                                                    a_dx,
+           const Vector<RealVect>&                                                a_dx,
            const int                                                              a_comp,
            Vector<RefCountedPtr<LayoutData<std::array<FaceIterator, SpaceDim>>>>& a_faceIter);
 
@@ -1395,7 +1395,7 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolution.
+   * @param[in]  a_dx       Grid resolution in each direction.
    * @param[in]  a_comp     Component to set.
    * @param[in]  a_faceIter Pre-built face iterators with FaceStop::SurroundingWithBoundary over all cut-cell faces
    * (including domain-boundary faces). Obtain via AmrMesh::getFaceIterator.
@@ -1404,7 +1404,7 @@ public:
   setValue(LevelData<EBFluxFAB>&                           a_lhs,
            const std::function<Real(const RealVect)>&      a_function,
            const RealVect                                  a_probLo,
-           const Real                                      a_dx,
+           const RealVect&                                 a_dx,
            const int                                       a_comp,
            LayoutData<std::array<FaceIterator, SpaceDim>>& a_faceIter);
 
@@ -1414,7 +1414,7 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolutions.
+   * @param[in]  a_dx       Grid resolutions in each direction.
    * @param[in]  a_comp     Component to set.
    * @param[in]  a_vofIter  Pre-built VoF iterators (all cut-cells) for each level.
    */
@@ -1422,7 +1422,7 @@ public:
   setValue(EBAMRIVData&                                          a_lhs,
            const std::function<Real(const RealVect)>&            a_function,
            const RealVect&                                       a_probLo,
-           const Vector<Real>&                                   a_dx,
+           const Vector<RealVect>&                               a_dx,
            const int                                             a_comp,
            const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter);
 
@@ -1432,7 +1432,7 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolution.
+   * @param[in]  a_dx       Grid resolution in each direction.
    * @param[in]  a_comp     Component to set.
    * @param[in]  a_vofIter  Pre-built VoF iterator (all cut-cells).
    */
@@ -1440,7 +1440,7 @@ public:
   setValue(LevelData<BaseIVFAB<Real>>&                a_lhs,
            const std::function<Real(const RealVect)>& a_function,
            const RealVect                             a_probLo,
-           const Real                                 a_dx,
+           const RealVect&                            a_dx,
            const int                                  a_comp,
            LayoutData<VoFIterator>&                   a_vofIter);
 
@@ -1450,14 +1450,14 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolutions.
+   * @param[in]  a_dx       Grid resolutions in each direction.
    * @param[in]  a_vofIter  Pre-built VoF iterators (multiply-cut cells) for each level.
    */
   static void
   setValue(EBAMRCellData&                                        a_lhs,
            const std::function<RealVect(const RealVect)>&        a_function,
            const RealVect&                                       a_probLo,
-           const Vector<Real>&                                   a_dx,
+           const Vector<RealVect>&                               a_dx,
            const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter);
 
   /**
@@ -1466,14 +1466,14 @@ public:
    * @param[out] a_lhs      Data to set.
    * @param[in]  a_function Function to use for setting the value.
    * @param[in]  a_probLo   Lower-left corner of physical domain.
-   * @param[in]  a_dx       Grid resolutions.
+   * @param[in]  a_dx       Grid resolutions in each direction.
    * @param[in]  a_vofIter  Pre-built VoF iterator (multiply-cut cells).
    */
   static void
   setValue(LevelData<EBCellFAB>&                          a_lhs,
            const std::function<RealVect(const RealVect)>& a_function,
            const RealVect                                 a_probLo,
-           const Real                                     a_dx,
+           const RealVect&                                a_dx,
            LayoutData<VoFIterator>&                       a_vofIter);
 
   /**

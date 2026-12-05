@@ -70,7 +70,7 @@ PetscHelmholtzElectrostaticDomainBC::~PetscHelmholtzElectrostaticDomainBC()
 void
 PetscHelmholtzElectrostaticDomainBC::define(const RefCountedPtr<PetscGrid>& a_petscGrid,
                                             const RealVect&                 a_probLo,
-                                            const Vector<Real>&             a_dx)
+                                            const Vector<RealVect>&         a_dx)
 {
   CH_TIME("PetscHelmholtzElectrostaticDomainBC::define");
 

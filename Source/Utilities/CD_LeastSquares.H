@@ -56,7 +56,7 @@ public:
    * @param[in] a_otherCellsPos  Positions in the other cells.
    * @param[in] a_startVof       The vof to compute for.
    * @param[in] a_ebisbox        EBISBox.
-   * @param[in] a_dx             Grid resolution.
+   * @param[in] a_dx             Grid resolution in each direction.
    * @param[in] a_p              Power factor for weights.
    * @param[in] a_radius         Stencil radius.
    * @param[in] a_order          Interpolation order.
@@ -71,7 +71,7 @@ public:
                           Connectivity    a_connectivity,
                           const VolIndex& a_startVof,
                           const EBISBox&  a_ebisbox,
-                          Real            a_dx,
+                          const RealVect& a_dx,
                           int             a_p,
                           int             a_radius,
                           int             a_order,
@@ -84,7 +84,7 @@ public:
    * @param[in]  a_gradLocation Where (in the vof) the gradient is evaluated
    * @param[in]  a_cellLocation Cell locations
    * @param[in]  a_ebisbox      ebisbox
-   * @param[in]  a_dx           Resolution
+   * @param[in]  a_dx           Resolution in each direction
    * @param[in]  a_radius       Stencil radius
    * @param[in]  a_p            Weighting factor for least squares
    * @param[in]  a_order        Truncation order.
@@ -97,7 +97,7 @@ public:
               CellLocation      a_gradLocation,
               CellLocation      a_cellLocation,
               const EBISBox&    a_ebisbox,
-              Real              a_dx,
+              const RealVect&   a_dx,
               int               a_radius,
               int               a_p,
               int               a_order,
@@ -110,7 +110,7 @@ public:
    * @param[in]  a_gradLocation Where (on the face) the gradient will be computed
    * @param[in]  a_cellLocation Cell location
    * @param[in]  a_ebisbox      ebisbox
-   * @param[in]  a_dx           Resolution
+   * @param[in]  a_dx           Resolution in each direction
    * @param[in]  a_radius       Stencil radius
    * @param[in]  a_p            Weighting factor for least squares
    * @param[in]  a_order        Truncation order.
@@ -123,7 +123,7 @@ public:
               FaceLocation      a_gradLocation,
               CellLocation      a_cellLocation,
               const EBISBox&    a_ebisbox,
-              Real              a_dx,
+              const RealVect&   a_dx,
               int               a_radius,
               int               a_p,
               int               a_order,
@@ -138,7 +138,7 @@ public:
    * @param[in]  a_cellPositions  How to interpret cell positions
    * @param[in]  a_ebisbox        ebisbox
    * @param[in]  a_radius         Stencil radius
-   * @param[in]  a_dx             Resolution
+   * @param[in]  a_dx             Resolution in each direction
    * @param[in]  a_p              Weight scaling
    * @param[in]  a_order          Order of the gradient.
    * @param[in]  a_addStartingVof Use a_vof in the expression for the gradient. This can be ill-conditioned for
@@ -151,7 +151,7 @@ public:
                    Neighborhood    a_neighborhood,
                    CellLocation    a_cellPositions,
                    const EBISBox&  a_ebisbox,
-                   Real            a_dx,
+                   const RealVect& a_dx,
                    int             a_radius,
                    int             a_p,
                    int             a_order,
@@ -191,7 +191,7 @@ public:
    * @param[in] a_fromVof  Vof to compute the distance from
    * @param[in] a_toVof    Vof to compute the distance to
    * @param[in] a_ebisbox  EBISBox
-   * @param[in] a_dx       Grid resolution
+   * @param[in] a_dx       Grid resolution in each direction
    * @returns The vector pos(a_toVof) - pos(a_fromVof).
    */
   static RealVect
@@ -200,7 +200,7 @@ public:
                const VolIndex& a_fromVof,
                const VolIndex& a_toVof,
                const EBISBox&  a_ebisbox,
-               const Real&     a_dx);
+               const RealVect& a_dx);
 
   /**
    * @brief Computes the distance between a vof and and a face
@@ -209,7 +209,7 @@ public:
    * @param[in] a_fromFace  face to compute the distance from
    * @param[in] a_toVof     Vof to compute the distance to
    * @param[in] a_ebisbox   EBISBox
-   * @param[in] a_dx        Grid resolution
+   * @param[in] a_dx        Grid resolution in each direction
    * @returns The vector pos(a_toVof) - pos(a_fromVof).
    */
   static RealVect
@@ -218,7 +218,7 @@ public:
                const FaceIndex& a_fromFace,
                const VolIndex&  a_toVof,
                const EBISBox&   a_ebisbox,
-               const Real&      a_dx);
+               const RealVect&  a_dx);
 
   /**
    * @brief Computes the distance between two Vofs that are defined on two different grid levels.
@@ -228,8 +228,8 @@ public:
    * @param[in] a_toVof       Vof to compute the distance to
    * @param[in] a_ebisboxFrom EBISBox which can reach a_fromVof
    * @param[in] a_ebisboxTo   EBISBox which can reach a_toVof
-   * @param[in] a_dxFrom      Grid resolution for the a_fromVof vof
-   * @param[in] a_dxTo        Grid resolution for the a_toVof vof
+   * @param[in] a_dxFrom      Grid resolution for the a_fromVof vof in each direction
+   * @param[in] a_dxTo        Grid resolution for the a_toVof vof in each direction
    * @returns The vector pos(a_toVof) - pos(a_fromVof).
    */
   static RealVect
@@ -239,8 +239,8 @@ public:
                const VolIndex& a_toVof,
                const EBISBox&  a_ebisboxFrom,
                const EBISBox&  a_ebisboxTo,
-               const Real&     a_dxFrom,
-               const Real&     a_dxTo);
+               const RealVect& a_dxFrom,
+               const RealVect& a_dxTo);
 
   /**
    * @brief Get displacement vectors from a cell position to another cell position for a list of Vofs, i.e. x = (xFrom -
@@ -249,7 +249,7 @@ public:
    * @param[in] a_to      To this position.
    * @param[in] a_toVofs Vofs to compute the distance to/from
    * @param[in] a_ebisbox EBISBox
-   * @param[in] a_dx      Grid resolution
+   * @param[in] a_dx      Grid resolution in each direction
    * @return Displacements
    * @param[in] a_fromVof From vof
    */
@@ -259,7 +259,7 @@ public:
                    const VolIndex&         a_fromVof,
                    const Vector<VolIndex>& a_toVofs,
                    const EBISBox&          a_ebisbox,
-                   const Real&             a_dx);
+                   const RealVect&         a_dx);
 
   /**
    * @brief Get displacement vectors from a cell position to another cell position for a list of Vofs, i.e. x = (xFrom -
@@ -268,7 +268,7 @@ public:
    * @param[in] a_fromFace Origin face
    * @param[in] a_toVofs   Vofs to compute the distance to/from
    * @param[in] a_ebisbox  EBISBox
-   * @param[in] a_dx       Grid resolution
+   * @param[in] a_dx       Grid resolution in each direction
    * @return Displacements
    * @param[in] a_to To
    */
@@ -278,7 +278,7 @@ public:
                    const FaceIndex&        a_fromFace,
                    const Vector<VolIndex>& a_toVofs,
                    const EBISBox&          a_ebisbox,
-                   const Real&             a_dx);
+                   const RealVect&         a_dx);
 
   /**
    * @brief Create a list of weights. This routine returns a list of diagonal weights for a least squares system. The
