@@ -368,6 +368,8 @@ Visualization
 
 ``chombo-discharge`` output files are always written to HDF5.
 The plot files will reside in the ``plt`` subfolder where the application was run.
+On a grid whose spacing differs between directions, each level of a plot file carries its spacing as a vector (``vec_dx``) and its refinement ratio per direction (``vec_ref_ratio``), as in ``Chombo``'s anisotropic format, instead of the scalars ``dx`` and ``ref_ratio``.
+The plotted boundary area is the area in units of a face normal to :math:`x` (see :ref:`Chap:SpatialDiscretization`), and the plotted normal is the physical unit normal.
 
 Currently, we have only used `VisIt <https://visit-dav.github.io/visit-website/>`_ for visualizing the plot files.
 Learning how to use VisIt is not a part of this documentation; there are great tutorials on the `VisIt website <https://visit-dav.github.io/visit-website/>`_.
