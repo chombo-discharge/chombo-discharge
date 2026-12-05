@@ -100,7 +100,7 @@ FieldSolverMG::parseSolverSettings()
   }
 
   // The geometric multigrid solver reads its settings under this class's name. Its stencil settings come from
-  // bc_order/bc_weight, and it never replaces the settings by its defaults, which would override the input.
+  // bc_order/bc_weight.
   m_gmg->m_className = m_className;
   m_gmg->m_verbosity = m_verbosity;
 
@@ -108,11 +108,10 @@ FieldSolverMG::parseSolverSettings()
   m_gmg->parseKrylovSettings("gmg_");
   m_gmg->parseKappaSource();
 
-  m_gmg->m_multigridUseDefaultSettings = false;
-  m_gmg->m_multigridBcOrder            = m_bcOrder;
-  m_gmg->m_multigridBcWeight           = m_bcWeight;
-  m_gmg->m_multigridJumpOrder          = m_bcOrder;
-  m_gmg->m_multigridJumpWeight         = m_bcWeight;
+  m_gmg->m_multigridBcOrder    = m_bcOrder;
+  m_gmg->m_multigridBcWeight   = m_bcWeight;
+  m_gmg->m_multigridJumpOrder  = m_bcOrder;
+  m_gmg->m_multigridJumpWeight = m_bcWeight;
 
   bool amgFallback      = false;
   int  amgRetryInterval = 1;

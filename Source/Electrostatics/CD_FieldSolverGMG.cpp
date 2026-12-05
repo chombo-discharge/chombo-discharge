@@ -56,7 +56,6 @@ FieldSolverGMG::parseOptions()
   this->parsePlotVariables();
   this->parseMultigridSettings();
   this->parseStencilSettings();
-  this->parseDefaultSettings();
   this->parseKrylovSettings("");
   this->parseKappaSource();
   this->parseJumpBC();
@@ -75,7 +74,6 @@ FieldSolverGMG::parseRuntimeOptions()
   this->parseVerbosity();
   this->parseMultigridSettings();
   this->parseStencilSettings();
-  this->parseDefaultSettings();
   this->parseKrylovSettings("");
   this->parseKappaSource();
   this->parsePlotVariables();
@@ -245,37 +243,6 @@ FieldSolverGMG::parseStencilSettings()
   CH_assert(m_multigridBcWeight >= 0);
   CH_assert(m_multigridJumpOrder > 0);
   CH_assert(m_multigridJumpWeight >= 0);
-}
-
-void
-FieldSolverGMG::parseDefaultSettings()
-{
-  CH_TIME("FieldSolverGMG::parseDefaultSettings()");
-  if (m_verbosity > 5) {
-    pout() << "FieldSolverGMG::parseDefaultSettings()" << endl;
-  }
-
-  ParmParse pp(m_className.c_str());
-
-  pp.get("gmg_use_default_settings", m_multigridUseDefaultSettings);
-
-  // Switch for using safer solver settings.
-  if (m_multigridUseDefaultSettings) {
-    m_multigridBcOrder       = 1;
-    m_multigridBcWeight      = 4;
-    m_multigridJumpOrder     = 1;
-    m_multigridJumpWeight    = 4;
-    m_multigridRelaxFactor   = 1.0;
-    m_multigridPreSmooth     = 12;
-    m_multigridPostSmooth    = 12;
-    m_multigridBottomSmooth  = 0;
-    m_multigridPreCondSmooth = 40;
-    m_minCellsBottom         = std::max(8, m_minCellsBottom);
-    m_multigridRelaxMethod   = MFHelmholtzOp::Smoother::GauSaiRedBlack;
-    m_multigridType          = MultigridType::VCycle;
-    m_bottomSolverType       = BottomSolverType::Simple;
-    m_mfsolver.setNumSmooths(40);
-  }
 }
 
 void
