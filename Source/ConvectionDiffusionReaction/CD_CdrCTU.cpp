@@ -1284,6 +1284,7 @@ CdrCTU::ebInflowState(EBFaceFAB&       a_facePhi,
   }
 
   const RealVect dx      = m_amr->getDx()[a_level];
+  const RealVect scale   = dx / dx[0];
   const EBISBox& ebisbox = a_cellVel.getEBISBox();
   const Box      faceBox = surroundingNodes(a_cellBox, a_dir);
 
@@ -1329,12 +1330,14 @@ CdrCTU::ebInflowState(EBFaceFAB&       a_facePhi,
           continue;
         }
 
-        // Face centroid relative to the cell center, and its distance from the EB plane, in units of dx.
+        // Face centroid relative to the cell center, and its distance from the EB plane in units of dx[0]. The offset
+        // is in the unit cell, so its components are scaled by the spacing in their direction before the projection on
+        // the physical normal.
         RealVect xf = ebisbox.centroid(face);
 
         xf[a_dir] = 0.5 * isign;
 
-        const Real s   = std::max(0.0, (xf - ebisbox.bndryCentroid(vof)).dotProduct(n));
+        const Real s   = std::max(0.0, ((xf - ebisbox.bndryCentroid(vof)) * scale).dotProduct(n));
         const Real tEB = s * dx[0] / vn;
         const Real f   = std::min(1.0, tEB / a_dt);
 
