@@ -249,6 +249,108 @@ diffusion()
   check(order >= minOrder, "the order of convergence is below the minimum");
 }
 
+/**
+ * @brief Advect a blob that is even in r with the converging velocity v = (-c r, w), without diffusion, and compare
+ * with the exact solution n(r, z, t) = exp(2ct) n0(r exp(ct), z - wt). Reports the ratio of the computed to the exact
+ * density in the cells next to the axis, where an axis artefact would show, and checks that the axis column is no
+ * further from the exact solution than the fourth column.
+ */
+void
+converging()
+{
+  ParmParse pp("Axisymmetric");
+
+  Real contraction;
+  Real axialVelocity;
+  Real blobRadius;
+  Real blobCenter;
+  Real stopTime;
+  Real tolerance;
+
+  pp.get("tolerance", tolerance);
+  pp.get("contraction", contraction);
+  pp.get("axial_velocity", axialVelocity);
+  pp.get("blob_radius", blobRadius);
+  pp.get("blob_center_z", blobCenter);
+  ParmParse("Driver").get("stop_time", stopTime);
+
+  const auto exact = [=](const RealVect& a_pos, const Real a_time) -> Real {
+    const Real r  = a_pos[0] * std::exp(contraction * a_time);
+    const Real dz = a_pos[1] - axialVelocity * a_time - blobCenter;
+
+    return std::exp(2.0 * contraction * a_time) * std::exp(-(r * r + dz * dz) / (blobRadius * blobRadius));
+  };
+
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+  auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
+  auto solver      = RefCountedPtr<CdrSolver>(new CdrCTU());
+  auto timestepper = RefCountedPtr<AdvectionDiffusionStepper>(new AdvectionDiffusionStepper(solver));
+  auto tagger      = RefCountedPtr<CellTagger>(nullptr);
+  auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
+
+  timestepper->setInitialData([&exact](const RealVect& a_pos) -> Real {
+    return exact(a_pos, 0.0);
+  });
+  timestepper->setVelocity([contraction, axialVelocity](const RealVect& a_pos) -> RealVect {
+    return RealVect(D_DECL(-contraction * a_pos[0], axialVelocity, 0.0));
+  });
+
+  engine->setupAndRun();
+
+  const Real               time   = stopTime;
+  const RealVect           dx     = amr->getDx()[0];
+  const RealVect           probLo = amr->getProbLo();
+  const DisjointBoxLayout& dbl    = amr->getGrids(Realm::Primal)[0];
+  const EBAMRCellData&     phi    = solver->getPhi();
+
+  // The ratio computed/exact in the first columns, in the row closest to the blob centre, and the largest ratio of
+  // the axis column to the fourth column over the rows where the blob is.
+  const int numCols = 6;
+  const int row     = static_cast<int>(std::floor((blobCenter + axialVelocity * time - probLo[1]) / dx[1]));
+
+  Vector<Real> ratio(numCols, 0.0);
+  Real         worstAxisExcess = 0.0;
+
+  for (DataIterator dit(dbl); dit.ok(); ++dit) {
+    const BaseFab<Real>& n   = (*phi[0])[dit()].getSingleValuedFAB();
+    const Box&           box = dbl[dit()];
+
+    for (BoxIterator bit(box); bit.ok(); ++bit) {
+      const IntVect  iv  = bit();
+      const RealVect pos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
+
+      if (iv[1] == row && iv[0] < numCols) {
+        ratio[iv[0]] = n(iv, 0) / exact(pos, time);
+      }
+
+      if (iv[0] == 0 && exact(pos, time) > 0.1 * std::exp(2.0 * contraction * time)) {
+        const IntVect  iv4  = iv + 4 * BASISV(0);
+        const RealVect pos4 = probLo + (RealVect(iv4) + 0.5 * RealVect::Unit) * dx;
+
+        if (box.contains(iv4)) {
+          worstAxisExcess = std::max(worstAxisExcess, (n(iv, 0) / exact(pos, time)) / (n(iv4, 0) / exact(pos4, time)));
+        }
+      }
+    }
+  }
+
+  for (int i = 0; i < numCols; i++) {
+    ratio[i] = ParallelOps::sum(ratio[i]);
+  }
+
+  worstAxisExcess = ParallelOps::max(worstAxisExcess);
+
+  pout() << "Axisymmetric: converging flow, dx = " << dx << ", time = " << time << endl;
+  pout() << "Axisymmetric: computed/exact in columns 0.." << numCols - 1 << " at the blob centre:";
+  for (int i = 0; i < numCols; i++) {
+    pout() << " " << ratio[i];
+  }
+  pout() << endl;
+  pout() << "Axisymmetric: largest (axis column)/(column 4) of computed/exact = " << worstAxisExcess << endl;
+
+  check(std::abs(worstAxisExcess - 1.0) <= tolerance, "the axis column differs from the columns off the axis");
+}
+
 int
 main(int argc, char* argv[])
 {
@@ -264,8 +366,11 @@ main(int argc, char* argv[])
   else if (mode == "diffusion") {
     diffusion();
   }
+  else if (mode == "converging") {
+    converging();
+  }
   else {
-    MayDay::Abort("Axisymmetric -- 'mode' must be 'conservation' or 'diffusion'");
+    MayDay::Abort("Axisymmetric -- 'mode' must be 'conservation', 'diffusion' or 'converging'");
   }
 
   ChomboDischarge::finalize();

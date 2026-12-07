@@ -140,7 +140,7 @@ AdvectionDiffusion.buffer          = 0       ## Grow tagged cells
 # ====================================================================================================
 # Axisymmetric class options
 # ====================================================================================================
-Axisymmetric.mode              = conservation    ## 'conservation' or 'diffusion'
+Axisymmetric.mode              = conservation    ## 'conservation', 'diffusion' or 'converging'
 Axisymmetric.sphere.radius     = 0.25            ## Radius of the sphere electrode, centred on the axis
 Axisymmetric.sphere.center     = 0.3             ## z-coordinate of the sphere's centre
 Axisymmetric.omega             = 1.0             ## Angular velocity of the rotation about the sphere's centre

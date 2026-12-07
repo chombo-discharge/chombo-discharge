@@ -140,7 +140,7 @@ AdvectionDiffusion.buffer          = 0       ## Grow tagged cells
 # ====================================================================================================
 # Axisymmetric class options
 # ====================================================================================================
-Axisymmetric.mode              = diffusion    ## 'conservation' or 'diffusion'
+Axisymmetric.mode              = diffusion    ## 'conservation', 'diffusion' or 'converging'
 Axisymmetric.diffco            = 1.0          ## Diffusion coefficient of the exact solution. Must equal AdvectionDiffusion.diffco
 Axisymmetric.t0                = 0.05         ## Time of the exact solution that the run starts from
 Axisymmetric.source_center     = 0.0          ## z-coordinate of the point source, on the axis
