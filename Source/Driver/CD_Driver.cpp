@@ -2885,12 +2885,12 @@ Driver::writeCheckpointFile()
 
   // Write header containing time step information, grid resolution, etc.
   HDF5HeaderData header;
-  header.m_int["finest_eb_lvl"] = m_amr->getMaxEbDepth();
-  header.m_real["coarsest_dx"]  = m_amr->getDx()[0][0];
-  header.m_real["time"]         = m_time;
-  header.m_real["dt"]           = m_dt;
-  header.m_int["step"]          = m_timeStep;
-  header.m_int["finestLevel"]   = finestLevel;
+  header.m_int["finest_eb_lvl"]    = m_amr->getMaxEbDepth();
+  header.m_realvect["coarsest_dx"] = m_amr->getDx()[0];
+  header.m_real["time"]            = m_time;
+  header.m_real["dt"]              = m_dt;
+  header.m_int["step"]             = m_timeStep;
+  header.m_int["finestLevel"]      = finestLevel;
 
   // Provenance -- the git description of the executable that wrote this file.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
@@ -3086,10 +3086,15 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
   m_dt       = header.m_real["dt"];
   m_timeStep = header.m_int["step"];
 
-  const Real coarsestDx  = header.m_real["coarsest_dx"];
-  const int  baseLevel   = 0;
-  const int  finestLevel = header.m_int["finestLevel"];
-  const int  prevMaxEB   = header.m_int["finest_eb_lvl"];
+  // The coarsest spacing per direction, or the one spacing of a checkpoint written before the spacing could differ
+  // between directions.
+  const RealVect coarsestDx = (header.m_realvect.find("coarsest_dx") != header.m_realvect.end())
+                                ? header.m_realvect["coarsest_dx"]
+                                : header.m_real["coarsest_dx"] * RealVect::Unit;
+
+  const int baseLevel   = 0;
+  const int finestLevel = header.m_int["finestLevel"];
+  const int prevMaxEB   = header.m_int["finest_eb_lvl"];
 
   if (prevMaxEB != m_amr->getMaxEbDepth()) {
     const std::string err = "Driver::readCheckpointFile -- max EB level changed. Proceed at your own peril";
@@ -3141,7 +3146,7 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
   m_timeStepper->readCheckpointHeader(header);
 
   // Abort if base resolution has changed.
-  if (!(coarsestDx == m_amr->getDx()[0][0])) {
+  if (coarsestDx != m_amr->getDx()[0]) {
     MayDay::Error(
       "Driver::readCheckpointFile - coarsestDx != dx[0], did you change the base level resolution when restarting?!?");
   }
