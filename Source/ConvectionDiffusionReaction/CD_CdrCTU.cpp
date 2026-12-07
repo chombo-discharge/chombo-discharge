@@ -435,11 +435,11 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
     // Grown box
     const Box grownBox = grow(a_cellBox, 1) & domainBox;
 
-    // Computation box for regular kernel; we need slopes outside
-    // the grid patch so grow the box by one, but don't include
-    // boundary cells.
+    // Computation box for the regular kernel. We need slopes outside the grid patch, so grow the box by one, but leave
+    // out the cells on the domain boundaries in direction dir, which the boundary kernels below handle. Cells on the
+    // domain boundaries in the other directions have both neighbours in direction dir and get the regular slope.
     Box interiorCells = grow(a_cellBox, 1);
-    interiorCells &= grow(domainBox, -1);
+    interiorCells &= grow(domainBox, -BASISV(dir));
 
     // Boundary cells on the low/high sides.
     Box bndryLo = adjCellLo(domainBox, dir, -1);
