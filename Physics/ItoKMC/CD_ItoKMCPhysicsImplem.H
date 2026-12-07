@@ -421,7 +421,7 @@ ItoKMCPhysics::advanceKMC(Vector<FPR>&            a_numParticles,
                           const Real              a_dt,
                           const RealVect          a_E,
                           const RealVect          a_pos,
-                          const Real              a_dx,
+                          const RealVect&         a_dx,
                           const Real              a_kappa) const
 {
   // Note: This is called PER GRID CELL, i.e. within OpenMP parallel regions. For this reason the KMC solver
@@ -608,7 +608,7 @@ ItoKMCPhysics::reconcileParticles(Vector<ParticleSoA<ItoParticle>*>& a_particles
                                   const RealVect                     a_hi,
                                   const RealVect                     a_bndryCentroid,
                                   const RealVect                     a_bndryNormal,
-                                  const Real                         a_dx,
+                                  const RealVect&                    a_dx,
                                   const Real                         a_kappa) const noexcept
 {
   CH_assert(m_isDefined);
@@ -712,21 +712,21 @@ ItoKMCPhysics::reconcileParticles(Vector<ParticleSoA<ItoParticle>*>& a_particles
 }
 
 inline RealVect
-ItoKMCPhysics::drawNewParticlePosition(const bool     a_hasParent,
-                                       const bool     a_hasDownstream,
-                                       const RealVect a_parentPos,
-                                       const RealVect a_upstreamPos,
-                                       const RealVect a_upstreamLo,
-                                       const RealVect a_upstreamHi,
-                                       const RealVect a_downstreamDirection,
-                                       const RealVect a_cellPos,
-                                       const RealVect a_centroidPos,
-                                       const RealVect a_lo,
-                                       const RealVect a_hi,
-                                       const RealVect a_bndryCentroid,
-                                       const RealVect a_bndryNormal,
-                                       const Real     a_dx,
-                                       const Real     a_kappa) const noexcept
+ItoKMCPhysics::drawNewParticlePosition(const bool      a_hasParent,
+                                       const bool      a_hasDownstream,
+                                       const RealVect  a_parentPos,
+                                       const RealVect  a_upstreamPos,
+                                       const RealVect  a_upstreamLo,
+                                       const RealVect  a_upstreamHi,
+                                       const RealVect  a_downstreamDirection,
+                                       const RealVect  a_cellPos,
+                                       const RealVect  a_centroidPos,
+                                       const RealVect  a_lo,
+                                       const RealVect  a_hi,
+                                       const RealVect  a_bndryCentroid,
+                                       const RealVect  a_bndryNormal,
+                                       const RealVect& a_dx,
+                                       const Real      a_kappa) const noexcept
 {
   RealVect x = RealVect::Zero;
 
@@ -837,7 +837,7 @@ ItoKMCPhysics::reconcileCdrParticles(Vector<ParticleSoA<NoPayload>*>&         a_
                                      const RealVect                           a_hi,
                                      const RealVect                           a_bndryCentroid,
                                      const RealVect                           a_bndryNormal,
-                                     const Real                               a_dx,
+                                     const RealVect&                          a_dx,
                                      const Real                               a_kappa) const noexcept
 {
   CH_assert(m_isDefined);
@@ -930,9 +930,9 @@ ItoKMCPhysics::computeUpstreamPosition(RealVect&                       a_pos,
                                        const ParticleSoA<ItoParticle>& a_particles,
                                        const RealVect&                 a_electricField,
                                        const RealVect&                 a_cellPos,
-                                       const Real&                     a_dx) const noexcept
+                                       const RealVect&                 a_dx) const noexcept
 {
-  CH_assert(a_dx > 0.0);
+  CH_assert(a_dx > RealVect::Zero);
 
   a_pos = RealVect::Zero;
   a_lo  = -0.5 * RealVect::Unit;
@@ -1045,7 +1045,7 @@ ItoKMCPhysics::reconcilePhotons(Vector<ParticleSoA<Photon>*>& a_newPhotons,
                                 const RealVect                a_hi,
                                 const RealVect                a_bndryCentroid,
                                 const RealVect                a_bndryNormal,
-                                const Real                    a_dx,
+                                const RealVect&               a_dx,
                                 const Real                    a_kappa) const noexcept
 {
   CH_assert(m_isDefined);

@@ -203,7 +203,7 @@ MeshODESolver<N>::setPhi(const std::function<std::array<Real, N>(const RealVect&
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[lvl];
     const DataIterator&      dit    = dbl.dataIterator();
-    const Real&              dx     = m_amr->getDx()[lvl];
+    const RealVect&          dx     = m_amr->getDx()[lvl];
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect&          probLo = m_amr->getProbLo();
 

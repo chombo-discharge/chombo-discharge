@@ -220,9 +220,9 @@ public:
     const RefCountedPtr<FieldSolver>& solver = this->m_fieldSolver;
     const std::string&                realm  = this->m_realm;
 
-    const int           finestLevel = amr->getFinestLevel();
-    const RealVect      probLo      = amr->getProbLo();
-    const Vector<Real>& dx          = amr->getDx();
+    const int               finestLevel = amr->getFinestLevel();
+    const RealVect          probLo      = amr->getProbLo();
+    const Vector<RealVect>& dx          = amr->getDx();
 
     // Exact potential and exact E at the cell centers, in all cells including ghost cells.
     MFAMRCellData phiExact;
@@ -416,7 +416,7 @@ public:
               boxRecords.push_back(iphase);
               boxRecords.push_back(lvl);
               boxRecords.push_back(ebisbox.volFrac(vof));
-              boxRecords.push_back(a_exact.distance(centroid) / dx[lvl]);
+              boxRecords.push_back(a_exact.distance(centroid) / dx[lvl][dx[lvl].minDir(false)]);
               boxRecords.push_back(ebisbox.bndryArea(vof));
               boxRecords.push_back(ebisbox.numVoFs(iv));
 

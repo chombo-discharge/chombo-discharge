@@ -66,8 +66,8 @@ PetscHelmholtzNeumannEBBC::setDphiDn(const std::function<Real(const RealVect& a_
 void
 PetscHelmholtzNeumannEBBC::define(const RefCountedPtr<PetscGrid>& a_petscGrid,
                                   const Vector<MFMultigridInterpolator>& /*a_interpolators*/,
-                                  const RealVect&     a_probLo,
-                                  const Vector<Real>& a_dx) noexcept
+                                  const RealVect&         a_probLo,
+                                  const Vector<RealVect>& a_dx) noexcept
 {
   CH_TIME("PetscHelmholtzNeumannEBBC::define");
   if (m_verbose) {

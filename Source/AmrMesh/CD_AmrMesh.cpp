@@ -1041,7 +1041,24 @@ AmrMesh::buildDomains()
   m_dx.resize(numLevels);
   m_grids.resize(numLevels);
 
-  m_dx[0]      = (m_probHi[0] - m_probLo[0]) / m_numCells[0];
+  for (int dir = 0; dir < SpaceDim; dir++) {
+    m_dx[0][dir] = (m_probHi[dir] - m_probLo[dir]) / m_numCells[dir];
+  }
+
+  // Spacings that agree up to round-off, e.g. 2.4/24 and 3.2/32, are the same spacing. They are set to the spacing in
+  // x, so that such a grid is not taken for one whose spacing differs between directions.
+  bool sameSpacing = true;
+
+  for (int dir = 0; dir < SpaceDim; dir++) {
+    if (std::abs(m_dx[0][dir] / m_dx[0][(dir + 1) % SpaceDim] - 1.0) > std::numeric_limits<Real>::epsilon()) {
+      sameSpacing = false;
+    }
+  }
+
+  if (sameSpacing) {
+    m_dx[0] = m_dx[0][0] * RealVect::Unit;
+  }
+
   m_domains[0] = ProblemDomain(IntVect::Zero, m_numCells - IntVect::Unit);
 
   for (int lvl = 1; lvl <= maxDepth; lvl++) {
@@ -3317,7 +3334,7 @@ AmrMesh::getFinestDomain() const
   return m_domains[m_maxEbDepth];
 }
 
-Real
+RealVect
 AmrMesh::getFinestDx() const
 {
   CH_TIME("AmrMesh::getFinestDx()");
@@ -3328,7 +3345,7 @@ AmrMesh::getFinestDx() const
   return m_dx[m_maxEbDepth];
 }
 
-const Vector<Real>&
+const Vector<RealVect>&
 AmrMesh::getDx() const
 {
   return m_dx;
