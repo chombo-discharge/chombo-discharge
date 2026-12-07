@@ -31,10 +31,6 @@ constexpr int CdrSolver::m_nComp;
 
 CdrSolver::CdrSolver() : m_name("CdrSolver"), m_className("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
 {
-#ifdef CD_RZ
-  MayDay::Abort("CdrSolver::CdrSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
-
   // Default options.
   m_whichRedistribution = Redistribution::VolumeWeighted;
   m_blendConservation   = true;
@@ -1034,10 +1030,11 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
   // This computes the conservative divergence kappa*div(F) = sum(fluxes) in cut-cells. Fluxes
   // must be face centroid centered!
 
-  const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[a_lvl];
-  const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl];
-  const RealVect           dx    = m_amr->getDx()[a_lvl];
-  const DataIterator&      dit   = dbl.dataIterator();
+  const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[a_lvl];
+  const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl];
+  const RealVect           dx     = m_amr->getDx()[a_lvl];
+  const RealVect           probLo = m_amr->getProbLo();
+  const DataIterator&      dit    = dbl.dataIterator();
 
   const int nbox = dit.size();
 
@@ -1066,14 +1063,15 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
         for (SideIterator sit; sit.ok(); ++sit) {
           const Side::LoHiSide side = sit();
 
-          const int          isign = sign(side);
-          const FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((side == Side::Lo) ? 0 : 1));
+          const int          isign  = sign(side);
+          const FaceStencil& faces  = cutCellFaces(vof, 2 * dir + ((side == Side::Lo) ? 0 : 1));
+          const Real         weight = Measure::faceWeight(vof.gridIndex(), dir, side, dx, probLo);
 
           for (int iface = 0; iface < faces.size(); iface++) {
             const FaceIndex& face     = faces.face(iface);
             const Real       faceArea = ebisbox.areaFrac(face);
 
-            divG(vof, m_comp) += isign * faceArea * flux(face, m_comp) / dx[dir];
+            divG(vof, m_comp) += isign * faceArea * flux(face, m_comp) / dx[dir] * weight;
           }
         }
       }
@@ -1104,6 +1102,7 @@ CdrSolver::conservativeDivergenceRegular(LevelData<EBCellFAB>&       a_divJ,
   const ProblemDomain     domain    = m_amr->getDomains()[a_lvl];
   const RealVect          dx        = m_amr->getDx()[a_lvl];
   const RealVect          inverseDx = 1. / dx;
+  const RealVect          probLo    = m_amr->getProbLo();
 
   const int nbox = dit.size();
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -1124,8 +1123,12 @@ CdrSolver::conservativeDivergenceRegular(LevelData<EBCellFAB>&       a_divJ,
       // vectorization).
       const IntVect shift = BASISV(dir);
 
+      // In an axisymmetric build an r-face's flux is weighted by r_f / r_c, see Measure::faceWeight.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        divJReg(iv, m_comp) += inverseDx[dir] * (fluxReg(iv + shift, m_comp) - fluxReg(iv, m_comp));
+        const Real wHi = Measure::faceWeight(iv, dir, Side::Hi, dx, probLo);
+        const Real wLo = Measure::faceWeight(iv, dir, Side::Lo, dx, probLo);
+
+        divJReg(iv, m_comp) += inverseDx[dir] * (wHi * fluxReg(iv + shift, m_comp) - wLo * fluxReg(iv, m_comp));
       };
 
       // Execute the kernel.
@@ -2903,6 +2906,11 @@ CdrSolver::gwnDiffusionSource(EBAMRCellData& a_noiseSource, const EBAMRCellData&
 
   CH_assert(a_noiseSource[0]->nComp() == 1);
   CH_assert(a_cellPhi[0]->nComp() == 1);
+
+#ifdef CD_RZ
+  MayDay::Error("CdrSolver::gwnDiffusionSource -- the fluctuating diffusion source is not supported in axisymmetric "
+                "builds (DIM=RZ)");
+#endif
 
   // This routine computes a Gaussian white noise source term for the fluctuating convection-diffusion equation. The
   // source term enters the convection-diffusion equation as
