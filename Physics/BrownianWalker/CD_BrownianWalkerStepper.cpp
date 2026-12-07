@@ -22,6 +22,7 @@
 #include <CD_BrownianWalkerStepper.H>
 #include <CD_BrownianWalkerSpecies.H>
 #include <CD_Random.H>
+#include <CD_ParticleOps.H>
 #include <CD_ParticleLoops.H>
 #include <CD_ParallelOps.H>
 #include <CD_EBCoarseToFineInterp.H>
@@ -37,11 +38,6 @@ BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className)
   : m_phase(phase::gas), m_className(a_className)
 {
   CH_TIME("BrownianWalkerStepper::BrownianWalkerStepper");
-
-#ifdef CD_RZ
-  MayDay::Abort(
-    "BrownianWalkerStepper::BrownianWalkerStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
 
   ParmParse pp(m_className.c_str());
 
@@ -653,10 +649,17 @@ BrownianWalkerStepper::advance(const Real a_dt)
         const ParticleReal* D = leaf.column<&ItoParticle::diffusion>();
 
         for (std::size_t i = 0; i < n; i++) {
+#ifdef CD_RZ
+          // a step in three dimensions, projected onto (r, z)
+          leaf.setPosition(
+            i,
+            ParticleOps::axisymmetricDiffusionStep(leaf.position(i), sqrt(2.0 * static_cast<Real>(D[i]) * a_dt)));
+#else
           const RealVect ran = Random::getNormal01() * Random::getDirection();
           const RealVect hop = ran * sqrt(2.0 * static_cast<Real>(D[i]) * a_dt);
 
           leaf.setPosition(i, leaf.position(i) + hop);
+#endif
         }
       }
     }

@@ -63,6 +63,7 @@
 #include <CD_ParticleOps.H>
 #include <CD_BoxLoops.H>
 #include <CD_ParticleSoA.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -839,8 +840,10 @@ protected:
 
     FArrayBox& rho = a_rho.getFArrayBox();
 
+    const Real radialFactor = this->radialFactor(particleIV);
+
     for (int comp = 0; comp < a_numComp; comp++) {
-      rho(particleIV, a_comp + comp) += a_strength[comp] * a_volumeFactor;
+      rho(particleIV, a_comp + comp) += a_strength[comp] * a_volumeFactor * radialFactor;
     }
   }
 
@@ -867,6 +870,44 @@ protected:
     }
     return Box(ParticleOps::getParticleCellIndex(lo, m_probLo, m_dx),
                ParticleOps::getParticleCellIndex(hi, m_probLo, m_dx));
+  }
+
+  /**
+   * @brief The factor that turns a deposit per dx^SpaceDim into one per physical cell volume.
+   * @details One in Cartesian coordinates. In an axisymmetric build a cell's volume is 2 pi r_c dr dz, so the deposit
+   * is divided by 2 pi r_c: the cloud's weights still sum to one, and the deposited amount times the cell volumes sums
+   * to the particle's strength.
+   * @param[in] a_cell The cell deposited into.
+   * @return dx.product() / Measure::cellVolume.
+   */
+  inline Real
+  radialFactor(const IntVect& a_cell) const noexcept
+  {
+    return Measure::axisymmetric ? m_dx.product() / Measure::cellVolume(a_cell, m_dx, m_probLo) : 1.0;
+  }
+
+  /**
+   * @brief The cell a cloud's share for a cell deposits into, which is the cell itself except across the axis.
+   * @details In an axisymmetric build with the axis on the low r side of the domain, the part of a cloud beyond r = 0
+   * lies on the other side of the axis, in the cell mirrored about it. Folding it there keeps the deposit inside the
+   * domain and its total equal to the particle's strength. Cartesian builds return the cell unchanged.
+   * @param[in] a_cell The cell the cloud covers.
+   * @return The cell to deposit into.
+   */
+  inline IntVect
+  foldAxis(const IntVect& a_cell) const noexcept
+  {
+    IntVect cell = a_cell;
+
+    if (Measure::axisymmetric && m_probLo[0] == 0.0) {
+      const int axis = m_domain.domainBox().smallEnd(0);
+
+      if (cell[0] < axis) {
+        cell[0] = 2 * axis - 1 - cell[0];
+      }
+    }
+
+    return cell;
   }
 
   /**
@@ -898,8 +939,10 @@ protected:
 
     // forceIrregNGP first so the common (false) case short-circuits before the EBISBox query.
     if (a_forceIrregNGP && m_ebisbox->isIrregular(particleIV)) {
+      const Real radialFactor = this->radialFactor(particleIV);
+
       for (int comp = 0; comp < a_numComp; comp++) {
-        rho(particleIV, a_comp + comp) += a_strength[comp] * a_volumeFactor;
+        rho(particleIV, a_comp + comp) += a_strength[comp] * a_volumeFactor * radialFactor;
       }
     }
     else {
@@ -914,8 +957,12 @@ protected:
           weight *= std::max(0.0, std::min(b, L) - std::max(a, -L));
         }
 
+        const IntVect cell = this->foldAxis(iv);
+
+        weight *= this->radialFactor(cell);
+
         for (int comp = 0; comp < a_numComp; comp++) {
-          rho(iv, a_comp + comp) += weight * a_strength[comp];
+          rho(cell, a_comp + comp) += weight * a_strength[comp];
         }
       };
 
@@ -952,8 +999,10 @@ protected:
 
     // forceIrregNGP first so the common (false) case short-circuits before the EBISBox query.
     if (a_forceIrregNGP && m_ebisbox->isIrregular(particleIV)) {
+      const Real radialFactor = this->radialFactor(particleIV);
+
       for (int comp = 0; comp < a_numComp; comp++) {
-        rho(particleIV, a_comp + comp) += a_strength[comp] * a_volumeFactor;
+        rho(particleIV, a_comp + comp) += a_strength[comp] * a_volumeFactor * radialFactor;
       }
     }
     else {
@@ -976,8 +1025,12 @@ protected:
           weight *= factor * ((beta - alpha) - (beta * std::abs(beta) - alpha * std::abs(alpha)) / L);
         }
 
+        const IntVect cell = this->foldAxis(iv);
+
+        weight *= this->radialFactor(cell);
+
         for (int comp = 0; comp < a_numComp; comp++) {
-          rho(iv, a_comp + comp) += weight * a_strength[comp];
+          rho(cell, a_comp + comp) += weight * a_strength[comp];
         }
       };
 

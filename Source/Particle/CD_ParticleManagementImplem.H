@@ -883,9 +883,27 @@ drawGaussianParticles(ParticleSoA<P, Traits>& a_particles,
 
   std::normal_distribution<Real> gauss(0.0, a_radius);
 
+#ifdef CD_RZ
+  // In an axisymmetric build the blob is the three-dimensional one centred at (r, 0, z), projected onto (r, z).
+  std::normal_distribution<Real> normal(0.0, 1.0);
+
+  auto ranGauss = [&]() -> RealVect {
+    Real u[3] = {Random::get(normal), Random::get(normal), Random::get(normal)};
+
+    const Real length = std::sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]);
+    const Real g      = Random::get(gauss);
+
+    const Real x = a_center[0] + g * u[0] / length;
+    const Real y = g * u[1] / length;
+    const Real z = a_center[1] + g * u[2] / length;
+
+    return RealVect(D_DECL(std::sqrt(x * x + y * y), z, 0.0));
+  };
+#else
   auto ranGauss = [&]() -> RealVect {
     return a_center + Random::get(gauss) * Random::getDirection();
   };
+#endif
 
   drawRandomParticles(a_particles, a_numParticles, ranGauss);
 }

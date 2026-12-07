@@ -767,7 +767,12 @@ protected:
     for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
       if (lvl > 0) {
         m_coarseFinePM[lvl] = RefCountedPtr<EBCoarseFineParticleMesh>(
-          new EBCoarseFineParticleMesh(*m_eblgs[lvl - 1], *m_eblgs[lvl], m_refRat[lvl - 1], m_ghost * IntVect::Unit));
+          new EBCoarseFineParticleMesh(*m_eblgs[lvl - 1],
+                                       *m_eblgs[lvl],
+                                       m_refRat[lvl - 1],
+                                       m_ghost * IntVect::Unit,
+                                       m_dx[lvl - 1],
+                                       m_probLo));
       }
       else {
         m_coarseFinePM[lvl] = RefCountedPtr<EBCoarseFineParticleMesh>(nullptr);
