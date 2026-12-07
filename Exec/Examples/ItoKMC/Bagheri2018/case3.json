@@ -95,13 +95,25 @@
             "num particles": 6136,
             "weight": 1
           }
+        },
+        {
+          "gaussian distribution": {
+            "center": [
+              0.0,
+              0.01,
+              0.0
+            ],
+            "radius": 0.000282842712474619,
+            "num particles": 35637,
+            "weight": 1
+          }
         }
       ]
     },
     {
       "id": "M+",
       "Z": 1,
-      "solver": "ito",
+      "solver": "cdr",
       "mobile": false,
       "diffusive": false,
       "initial particles": [
@@ -132,13 +144,25 @@
             "num particles": 1781865,
             "weight": 1000
           }
+        },
+        {
+          "gaussian distribution": {
+            "center": [
+              0.0,
+              0.01,
+              0.0
+            ],
+            "radius": 0.000282842712474619,
+            "num particles": 35637,
+            "weight": 1
+          }
         }
       ]
     },
     {
       "id": "M-",
       "Z": -1,
-      "solver": "ito",
+      "solver": "cdr",
       "mobile": false,
       "diffusive": false
     }

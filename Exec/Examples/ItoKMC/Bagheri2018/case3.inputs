@@ -1,7 +1,7 @@
 # ====================================================================================================
 # Random class options
 # ====================================================================================================
-Random.seed     = 0    ## RNG seed. A negative value yields a randomized seed.
+Random.seed     = -1    ## RNG seed. A negative value yields a randomized seed.
 
 # ====================================================================================================
 # AmrMesh class options
@@ -48,7 +48,7 @@ Driver.ebis_memory_load_balance     = false         ## If using Chombo geo-gen, 
 Driver.output_dt                    = 1.E-9         ## Output interval (values <= 0 enforces step-based output)
 Driver.plot_interval                = 100           ## Plot interval. With output_dt > 0, plot every output_dt
 Driver.checkpoint_interval          = -1            ## Checkpoint interval
-Driver.regrid_interval              = 5             ## Regrid interval
+Driver.regrid_interval              = 2             ## Regrid interval
 Driver.write_regrid_files           = false         ## Write regrid files or not.
 Driver.write_restart_files          = false         ## Write restart files or not
 Driver.initial_regrids              = 5             ## Number of initial regrids
@@ -123,7 +123,7 @@ ItoSolver.verbosity                 = -1                ## Class verbosity
 ItoSolver.particles_per_cell        = 16                ## Target computational particles per cell (one value, or one per level)
 ItoSolver.merge_method              = kd_patch          ## Merge scope. One of 'kd_cell', 'kd_patch', 'kd_amr', 'nn_amr', 'reinitialize', 'none', or 'external'
 ItoSolver.regrid_superparticles     = solver            ## Merge run during regrids: 'solver' (use merge_method), 'none', or any merge_method selector
-ItoSolver.kd_partition              = weight            ## kd_cell/kd_patch/kd_amr: split rule. 'weight', 'count', 'hybrid', or 'weight_capped' (not with kd_amr)
+ItoSolver.kd_partition              = count             ## kd_cell/kd_patch/kd_amr: split rule. 'weight', 'count', 'hybrid', or 'weight_capped' (not with kd_amr)
 ItoSolver.kd_hybrid_leaf_dx         = 0.0               ## kd_partition = hybrid: crossover node size, in cell widths
 ItoSolver.kd_placement              = sample            ## kd_cell/kd_patch/kd_amr: leaf placement. 'centroid', 'sample', or 'random'
 ItoSolver.split_placement           = jitter            ## kd_*: where a split particle's pieces go. 'center', 'jitter', or 'cell'
@@ -150,7 +150,7 @@ ItoSolver.deposition_cf             = transition        ## 'interp', 'halo', 'ha
 # ====================================================================================================
 # CdrCTU solver settings.
 # ====================================================================================================
-# Not used: all species are Ito species.
+# The immobile ions M+ and M- are CDR species.
 CdrCTU.bc.x.lo                  = wall                      ## 'data', 'function', 'wall', 'outflow', or 'solver'
 CdrCTU.bc.x.hi                  = wall                      ## 'data', 'function', 'wall', 'outflow', or 'solver'
 CdrCTU.bc.y.lo                  = wall                      ## 'data', 'function', 'wall', 'outflow', or 'solver'
@@ -239,7 +239,7 @@ ItoKMCGodunovStepper.load_indices                             = -1              
 ItoKMCGodunovStepper.load_per_cell                            = 1.0                ## Default load per grid cell.
 ItoKMCGodunovStepper.box_sorting                              = morton             ## Box sorting when load balancing
 ItoKMCGodunovStepper.merge_interval                           = 1                  ## Time steps between superparticle merging
-ItoKMCGodunovStepper.physics_dt_factor                        = 0.7                ## Physics-based time step factor
+ItoKMCGodunovStepper.physics_dt_factor                        = 1.0                ## Physics-based time step factor
 ItoKMCGodunovStepper.min_particle_advection_cfl               = 0.1                ## Advective time step CFL restriction
 ItoKMCGodunovStepper.max_particle_advection_cfl               = 10.0               ## Advective time step CFL restriction
 ItoKMCGodunovStepper.min_particle_diffusion_cfl               = 0.0                ## Diffusive time step CFL restriction
@@ -248,7 +248,7 @@ ItoKMCGodunovStepper.min_particle_advection_diffusion_cfl     = 0.0             
 ItoKMCGodunovStepper.max_particle_advection_diffusion_cfl     = 1.E99              ## Advection-diffusion time step CFL restriction
 ItoKMCGodunovStepper.fluid_advection_diffusion_cfl            = 0.9                ## Advection-diffusion time step CFL restriction
 ItoKMCGodunovStepper.relax_dt_factor                          = 500.0              ## Relaxation time step restriction.
-ItoKMCGodunovStepper.min_dt                                   = 1.E-12             ## Minimum permitted time step
+ItoKMCGodunovStepper.min_dt                                   = 10.E-12            ## Minimum permitted time step
 ItoKMCGodunovStepper.max_dt                                   = 100.E-12           ## Maximum permitted time step
 ItoKMCGodunovStepper.max_growth_dt                            = 1.2                ## Maximum permitted time step increase (dt * factor)
 ItoKMCGodunovStepper.max_shrink_dt                            = 1.2                ## Maximum permissible time step reduction (dt/factor)
@@ -274,15 +274,15 @@ ItoKMCJSON.chemistry_file     = case3.json    ## Chemistry file
 ItoKMCJSON.unknown_keys       = abort         ## 'warn' or 'abort' on JSON keys that the parser does not read
 
 # Kinetic Monte Carlo solver settings.
-ItoKMCJSON.max_new_particles     = 16          ## Maximum number of computational particles to produce in reaction step
-ItoKMCJSON.max_new_photons       = 256         ## Maximum number of computational photons to produce in reaction step
-ItoKMCJSON.crit_num              = 5           ## How many firings away from a Negative particle number?
-ItoKMCJSON.prop_eps              = 0.05        ## Maximum relative change in propensity function
-ItoKMCJSON.SSA_num               = 5           ## How many SSA steps to run when tau-leaping is inefficient
-ItoKMCJSON.SSA_lim               = 5.0         ## When to enter SSA instead of tau-leaping
-ItoKMCJSON.max_iter              = 50          ## Maximum number of iterations for implicit algorithms
-ItoKMCJSON.exit_tolerance        = 1.E-6       ## Exit tolerance for implicit algorithms
-ItoKMCJSON.algorithm             = midpoint    ## 'ssa', 'tau_plain', 'tau_midpoint', 'hybrid_plain', or 'hybrid_midpoint'
+ItoKMCJSON.max_new_particles     = 16                 ## Maximum number of computational particles to produce in reaction step
+ItoKMCJSON.max_new_photons       = 256                ## Maximum number of computational photons to produce in reaction step
+ItoKMCJSON.crit_num              = 5                  ## How many firings away from a Negative particle number?
+ItoKMCJSON.prop_eps              = 0.5                ## Maximum relative change in propensity function
+ItoKMCJSON.SSA_num               = 5                  ## How many SSA steps to run when tau-leaping is inefficient
+ItoKMCJSON.SSA_lim               = 5.0                ## When to enter SSA instead of tau-leaping
+ItoKMCJSON.max_iter              = 50                 ## Maximum number of iterations for implicit algorithms
+ItoKMCJSON.exit_tolerance        = 1.E-6              ## Exit tolerance for implicit algorithms
+ItoKMCJSON.algorithm             = hybrid_midpoint    ## 'ssa', 'tau_plain', 'tau_midpoint', 'hybrid_plain', or 'hybrid_midpoint'
 
 # ====================================================================================================
 # ItoKMCStreamerTagger class options

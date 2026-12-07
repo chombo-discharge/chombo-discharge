@@ -7,7 +7,7 @@ Plasma Sources Sci. Technol. 27 095002 (2018),
 
 in axisymmetric coordinates, with the Ito-KMC model.
 A positive streamer starts from a Gaussian seed of positive ions next to the upper electrode of a 1.25 cm plane-plane gap, with 15 kV/cm across the gap, and propagates towards the grounded lower electrode.
-The electrons are Ito particles, with the paper's analytic transport coefficients for dry air, and the ions M+ and M- are immobile Ito particles.
+The electrons are Ito particles, with the paper's analytic transport coefficients for dry air, and the ions M+ and M- are immobile CDR species.
 The setup is the same as in Exec/Examples/CdrPlasma/Bagheri2018.
 
 * Input script: case3.inputs
@@ -22,6 +22,10 @@ Without photoionization these cells are starved of particles, the largest field 
 In case 3 photoionization keeps supplying electrons on the axis ahead of the head, and the streamer stays on the axis.
 
 The electrodes are the domain boundaries, as in the paper.
+
+Unlike the paper, the chemistry file adds a neutral Gaussian seed of electron-ion pairs at the ion seed, with peak density 1e14 m^-3.
+It leaves the space charge unchanged and starts the avalanches near the axis.
+In axisymmetric coordinates each computational particle is a ring, and without the pairs the few background particles near the ion seed lie off the axis, so that the avalanches start as rings around it.
 
 # Compilation
 

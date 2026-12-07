@@ -15,7 +15,7 @@ with E the field strength in V/m. All four are tabulated against E/N, which is w
 
 The species are the same as in the CdrPlasma version of this example: electrons, and the immobile ions M+ and M-.
 Ionization makes M+ and attachment makes M-, so the space charge is the same as with the paper's single ion density
-n_i = n(M+) - n(M-). All three are Ito particles.
+n_i = n(M+) - n(M-). The electrons are Ito particles, and the ions are CDR species.
 
 Only the paper's case 3 is set up: background ionization n_e = n_i = 1e9 m^-3, and photoionization. It uses Monte
 Carlo photons with Zheleznyak's absorption function, which is the model the paper's three-term Helmholtz fit
@@ -100,6 +100,20 @@ def gaussianSeed():
                                       "weight": seedWeight}}
 
 
+# A neutral seed of electron-ion pairs with the same Gaussian shape, peak density 1e14 m^-3, and unit weight. It
+# leaves the space charge unchanged and starts the avalanches near the axis. Without it, the few background
+# superparticles near the ion seed lie off the axis, and in axisymmetric coordinates each of them is a ring, so the
+# avalanches start as rings around the axis.
+pairDensity = 1.0e14
+
+
+def pairSeed():
+    return {"gaussian distribution": {"center": [0.0, 1.0e-2, 0.0],
+                                      "radius": sigma / math.sqrt(2.0),
+                                      "num particles": int(round(pairDensity * math.pi**1.5 * sigma**3)),
+                                      "weight": 1}}
+
+
 def background(density, weight):
     return {"uniform distribution": {"low corner": [0.0, 0.0, 0.0],
                                      "high corner": [radius, height, 0.0],
@@ -112,10 +126,10 @@ def chemistry(density, weight):
         {"id": "e", "Z": -1, "solver": "ito", "mobile": True, "diffusive": True,
          "mobility": table("E/N (Td)\tmu*N (1/m/V/s)", "mu*N"),
          "diffusion": table("E/N (Td)\tD*N (1/m/s)", "D*N"),
-         "initial particles": [background(density, weight)]},
-        {"id": "M+", "Z": 1, "solver": "ito", "mobile": False, "diffusive": False,
-         "initial particles": [background(density, weight), gaussianSeed()]},
-        {"id": "M-", "Z": -1, "solver": "ito", "mobile": False, "diffusive": False}]
+         "initial particles": [background(density, weight), pairSeed()]},
+        {"id": "M+", "Z": 1, "solver": "cdr", "mobile": False, "diffusive": False,
+         "initial particles": [background(density, weight), gaussianSeed(), pairSeed()]},
+        {"id": "M-", "Z": -1, "solver": "cdr", "mobile": False, "diffusive": False}]
 
     reactions = [
         {"reaction": "e -> e + e + M+", "description": "Impact ionization", "type": "alpha*v", "species": "e",
@@ -156,7 +170,7 @@ def chemistry(density, weight):
     return chem
 
 
-# The background holds 6e3 electrons and 6e3 positive ions in the domain, one per computational particle.
+# The background holds 6e3 electrons and 6e3 positive ions in the domain, with one electron per computational particle.
 with open("case3.json", "w") as f:
     json.dump(chemistry(1.0e9, 1), f, indent=2)
     f.write("\n")
