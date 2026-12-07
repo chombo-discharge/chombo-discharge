@@ -160,6 +160,16 @@ PolyhedralGeometryShop::appendNodes(Vector<IrregNode>& a_nodes,
     node.m_volCentroid   = a_withMoments ? a_data.centroid(vofs[v]) : RealVect::Zero;
     node.m_bndryCentroid = a_withMoments ? a_data.bndryCentroid(vofs[v]) : RealVect::Zero;
 
+#ifdef CD_RZ
+    // EBData derives the boundary area and normal from the apertures with the Cartesian divergence theorem, which
+    // r-weighted apertures do not satisfy, so the node carries the stored ones
+    if (a_withMoments) {
+      node.m_hasBndryAreaAndNormal = true;
+      node.m_bndryArea             = a_data.bndryArea(vofs[v]);
+      node.m_normal                = a_data.normal(vofs[v]);
+    }
+#endif
+
     for (int dir = 0; dir < SpaceDim; dir++) {
       for (SideIterator sit; sit.ok(); ++sit) {
         const int               index = IrregNode::index(dir, sit());
@@ -1519,7 +1529,7 @@ PolyhedralGeometryShop::extendLevel(LevelData<EBGraph>&      a_graph,
 
     all.setVal(true);
 
-    copy.fillNodes(flags, nodes, numCollapsed, numFiner, 0, din, all, true, this->levelDx(copy.getDomain(0)));
+    copy.fillNodes(flags, nodes, numCollapsed, numFiner, 0, din, all, true, this->levelDx(copy.getDomain(0)), m_probLo);
 
     Vector<IrregNode> held;
 
@@ -1722,6 +1732,9 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
   const Real volumeScale = 1.0 / static_cast<Real>(1 << SpaceDim);
   const Real faceScale   = 1.0 / static_cast<Real>(1 << (SpaceDim - 1));
 
+  const RealVect coarDx = this->levelDx(a_domains[k]);
+  const RealVect fineDx = this->levelDx(a_domains[f]);
+
   const Vector<Box> fineBoxes = a_grids[f].boxArray();
 
   const DataIterator& dit  = coarsened.dataIterator();
@@ -1858,26 +1871,44 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
         node.m_cellIndex  = p;
         node.m_finerNodes = pieces[p];
 
-        Real     volume        = 0.0;
-        RealVect firstMoment   = RealVect::Zero;
-        Real     boundaryArea  = 0.0;
-        RealVect boundaryFirst = RealVect::Zero;
+        Real     volume         = 0.0;
+        RealVect firstMoment    = RealVect::Zero;
+        Real     boundaryArea   = 0.0;
+        RealVect boundaryFirst  = RealVect::Zero;
+        RealVect boundaryVector = RealVect::Zero;
 
         for (int i = 0; i < pieces[p].size(); i++) {
-          const VolIndex& vof   = pieces[p][i];
-          const RealVect  shift = offset(vof.gridIndex(), cell);
-          const Real      kappa = data.volFrac(vof);
-          const Real      area  = data.bndryArea(vof);
+          const VolIndex& vof    = pieces[p][i];
+          const RealVect  shift  = offset(vof.gridIndex(), cell);
+          const Real      weight = this->childWeight(vof.gridIndex(), cell, coarDx);
+          const Real      kappa  = weight * data.volFrac(vof);
+          const Real      area   = weight * data.bndryArea(vof);
+
+          // the child's centroid relative to its own centre, not to its whole cell's centroid
+          const RealVect centroid = data.centroid(vof) + this->centroidShift(vof.gridIndex(), fineDx);
 
           volume += kappa;
-          firstMoment += kappa * (shift + 0.5 * data.centroid(vof));
+          firstMoment += kappa * (shift + 0.5 * centroid);
           boundaryArea += area;
           boundaryFirst += area * (shift + 0.5 * data.bndryCentroid(vof));
+          boundaryVector += area * data.normal(vof);
         }
 
+        const RealVect coarseShift = this->centroidShift(cell, coarDx);
+
         node.m_volFrac       = volumeScale * volume;
-        node.m_volCentroid   = (volume > 0.0) ? firstMoment / volume : RealVect::Zero;
+        node.m_volCentroid   = (volume > 0.0) ? firstMoment / volume - coarseShift : RealVect::Zero;
         node.m_bndryCentroid = (boundaryArea > 0.0) ? boundaryFirst / boundaryArea : RealVect::Zero;
+
+#ifdef CD_RZ
+        // The r-weighted area vectors of the pieces add up, in units of the finer r-face, half as tall as the coarser
+        // one; EBData cannot derive them from the apertures, as it does in Cartesian coordinates.
+        const Real length = boundaryVector.vectorLength();
+
+        node.m_hasBndryAreaAndNormal = true;
+        node.m_bndryArea             = faceScale * length;
+        node.m_normal                = (length > 0.0) ? boundaryVector / length : RealVect::Zero;
+#endif
 
         // Each coarse face splits by the piece across that its fine faces lead into: the piece of the coarse cell
         // across when that cell is coarsened too, its one VoF when the level owns it, and the domain boundary.
@@ -1940,9 +1971,14 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
                 }
 
                 const bool regular  = graph.isRegular(vof.gridIndex());
-                const Real aperture = regular ? 1.0 : faceData.areaFrac(faces[n]);
+                const Real weight   = (dir == 0) ? 1.0 : this->childWeight(vof.gridIndex(), cell, coarDx);
+                const Real aperture = weight * (regular ? 1.0 : faceData.areaFrac(faces[n]));
 
-                RealVect centroid = shift + (regular ? RealVect::Zero : 0.5 * faceData.centroid(faces[n]));
+                // a z-face's centroid relative to the face centre, as the volume centroid above
+                const RealVect faceShift = (dir == 0) ? RealVect::Zero : this->centroidShift(vof.gridIndex(), fineDx);
+
+                RealVect centroid = shift + 0.5 * faceShift +
+                                    (regular ? RealVect::Zero : 0.5 * faceData.centroid(faces[n]));
 
                 centroid[dir] = 0.0;
 
@@ -1981,7 +2017,17 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
             for (const std::size_t b : order) {
               node.m_arc[index].push_back(arcs[b]);
               node.m_areaFrac[index].push_back(faceScale * areas[b]);
-              node.m_faceCentroid[index].push_back((areas[b] > 0.0) ? moments[b] / areas[b] : RealVect::Zero);
+              RealVect faceCentroid = RealVect::Zero;
+
+              if (areas[b] > 0.0) {
+                faceCentroid = moments[b] / areas[b];
+
+                if (dir != 0) {
+                  faceCentroid -= coarseShift;
+                }
+              }
+
+              node.m_faceCentroid[index].push_back(faceCentroid);
             }
           }
         }
@@ -2074,13 +2120,20 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
 
         const Real coarseVolume = volume(a_coarGraph[din], a_coarData[din], cell, coarseMoment);
 
+        // the moments relative to the cell centres rather than the whole cells' centroids
+        coarseMoment += coarseVolume * this->centroidShift(cell, coarDx);
+
         Real     fineVolume = 0.0;
         RealVect fineMoment = RealVect::Zero;
 
         for (BoxIterator cit(refine(Box(cell, cell), 2)); cit.ok(); ++cit) {
           RealVect moment;
 
-          const Real childVolume = volume(fineBoxGraph, fineBoxData, cit(), moment);
+          const Real rawVolume   = volume(fineBoxGraph, fineBoxData, cit(), moment);
+          const Real weight      = this->childWeight(cit(), cell, coarDx);
+          const Real childVolume = weight * rawVolume;
+
+          moment = weight * (moment + rawVolume * this->centroidShift(cit(), fineDx));
 
           // the child's centre, a quarter of a coarse cell from the parent's
           RealVect offset;
@@ -2108,7 +2161,9 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
             Real fineAperture = 0.0;
 
             for (BoxIterator cit(layer); cit.ok(); ++cit) {
-              fineAperture += faceScale * aperture(fineBoxGraph, fineBoxData, cit(), dir, sit());
+              const Real weight = (dir == 0) ? 1.0 : this->childWeight(cit(), cell, coarDx);
+
+              fineAperture += faceScale * weight * aperture(fineBoxGraph, fineBoxData, cit(), dir, sit());
             }
 
             const Real coarseAperture = aperture(a_coarGraph[din], a_coarData[din], cell, dir, sit());
@@ -2330,7 +2385,16 @@ PolyhedralGeometryShop::assembleLevel(long long&                            a_nu
 
     // Only this box's moments are kept, so the ghost cells need no moments of their own: a ghost cell cut from a
     // coarser ancestor is left for the box's own cells to settle below, rather than cut.
-    a_copy.fillNodes(flags, nodes, numCollapsed, numFiner, lvl, din, all, false, this->levelDx(a_copy.getDomain(lvl)));
+    a_copy.fillNodes(flags,
+                     nodes,
+                     numCollapsed,
+                     numFiner,
+                     lvl,
+                     din,
+                     all,
+                     false,
+                     this->levelDx(a_copy.getDomain(lvl)),
+                     m_probLo);
 
     Vector<IrregNode> held;
 
@@ -6242,7 +6306,16 @@ PolyhedralGeometryShop::testCopyBodies() const
 
           all.setVal(true);
 
-          dest.fillNodes(flags, nodes, numCollapsed, numFiner, i, din, all, true, this->levelDx(dest.getDomain(i)));
+          dest.fillNodes(flags,
+                         nodes,
+                         numCollapsed,
+                         numFiner,
+                         i,
+                         din,
+                         all,
+                         true,
+                         this->levelDx(dest.getDomain(i)),
+                         m_probLo);
 
           for (BoxIterator bit(flags.box()); bit.ok(); ++bit) {
             const int state = dest.getState(i, din, bit());
@@ -6275,7 +6348,8 @@ PolyhedralGeometryShop::testCopyBodies() const
             const bool built = bodies.size() == 1;
 
             if (built) {
-              bodies.front().fillNode(expected, flags, node.m_cell, a_domains[i], this->levelDx(a_domains[i]));
+              bodies.front()
+                .fillNode(expected, flags, node.m_cell, a_domains[i], this->levelDx(a_domains[i]), m_probLo);
             }
 
             // whether the node's cell is owned at its level, rather than cut from an ancestor
@@ -6326,9 +6400,14 @@ PolyhedralGeometryShop::testCopyBodies() const
                 const Side::LoHiSide             otherSide = flip(sit());
 
                 if (otherBody.areaFraction(dir, otherSide) > 0.0) {
-                  expected.m_arc[index]      = Vector<int>(1, 0);
-                  expected.m_areaFrac[index] = Vector<Real>(1, std::min(1.0, otherBody.areaFraction(dir, otherSide)));
-                  expected.m_faceCentroid[index] = Vector<RealVect>(1, otherBody.faceCentroid(dir, otherSide));
+                  Real     aperture;
+                  RealVect centroid;
+
+                  otherBody.nodeFace(aperture, centroid, dir, otherSide, across, this->levelDx(a_domains[i]), m_probLo);
+
+                  expected.m_arc[index]          = Vector<int>(1, 0);
+                  expected.m_areaFrac[index]     = Vector<Real>(1, aperture);
+                  expected.m_faceCentroid[index] = Vector<RealVect>(1, centroid);
                 }
                 else {
                   expected.m_arc[index].resize(0);
@@ -6534,7 +6613,16 @@ PolyhedralGeometryShop::testMoments() const
 
       all.setVal(true);
 
-      copy.fillNodes(flags, nodes, numCollapsed, numFiner, lvl, din, all, true, this->levelDx(copy.getDomain(lvl)));
+      copy.fillNodes(flags,
+                     nodes,
+                     numCollapsed,
+                     numFiner,
+                     lvl,
+                     din,
+                     all,
+                     true,
+                     this->levelDx(copy.getDomain(lvl)),
+                     m_probLo);
 
       const EBGraph& graph = (*m_ebGraphs[lvl])[din];
       const EBData&  data  = (*m_ebData[lvl])[din];
@@ -6864,6 +6952,9 @@ PolyhedralGeometryShop::testFill() const
         const Real volumeScale = 1.0 / static_cast<Real>(1 << SpaceDim);
         const Real faceScale   = 1.0 / static_cast<Real>(1 << (SpaceDim - 1));
 
+        const RealVect coarDx = this->levelDx(m_compGeom->getDomain(a_level - 1));
+        const RealVect fineDx = this->levelDx(a_domain);
+
         const DataIterator& dit  = coarse.dataIterator();
         const int           nbox = dit.size();
 
@@ -6879,26 +6970,38 @@ PolyhedralGeometryShop::testFill() const
             for (BoxIterator cit(refine(Box(parent, parent), 2)); cit.ok(); ++cit) {
               const IntVect child = cit();
 
-              const Real volume = filled[din](child, 1);
+              const Real     weight = this->childWeight(child, parent, coarDx);
+              const Real     volume = weight * filled[din](child, 1);
+              const RealVect shift  = this->centroidShift(child, fineDx);
 
               sums[din](parent, 1) += volumeScale * volume;
 
               for (int dir = 0; dir < SpaceDim; dir++) {
                 const Real offset = 0.5 * static_cast<Real>(child[dir] - 2 * parent[dir]) - 0.25;
+                const Real moment = filled[din](child, 2 + dir) + filled[din](child, 1) * shift[dir];
 
-                sums[din](parent, 2 + dir) += volumeScale * (volume * offset + 0.5 * filled[din](child, 2 + dir));
+                sums[din](parent, 2 + dir) += volumeScale * (volume * offset + 0.5 * weight * moment);
 
                 for (SideIterator sit; sit.ok(); ++sit) {
                   const int  side    = (sit() == Side::Hi) ? 1 : 0;
                   const bool onPlane = (child[dir] - 2 * parent[dir]) == side;
 
                   if (onPlane) {
-                    sums[din](parent, 2 + SpaceDim + 2 * dir + side) += faceScale *
+                    const Real faceWeight = (dir == 0) ? 1.0 : weight;
+
+                    sums[din](parent, 2 + SpaceDim + 2 * dir + side) += faceScale * faceWeight *
                                                                         filled[din](child,
                                                                                     2 + SpaceDim + 2 * dir + side);
                   }
                 }
               }
+            }
+
+            // relative to the parent's whole-cell centroid, as the stored moments are
+            const RealVect parentShift = this->centroidShift(parent, coarDx);
+
+            for (int dir = 0; dir < SpaceDim; dir++) {
+              sums[din](parent, 2 + dir) -= sums[din](parent, 1) * parentShift[dir];
             }
           }
         }
@@ -7157,6 +7260,7 @@ PolyhedralGeometryShop::testLinks() const
 
     const ProblemDomain& coarseDomain = m_compGeom->getDomain(k);
     const ProblemDomain& fineDomain   = m_compGeom->getDomain(k + 1);
+    const RealVect       coarDx       = this->levelDx(coarseDomain);
 
     // the coarse level's boxes in octants, and the same boxes refined, so that each coarse box holds every child
     Vector<Box> pieces;
@@ -7302,7 +7406,7 @@ PolyhedralGeometryShop::testLinks() const
             Real volume = 0.0;
 
             for (int f = 0; f < down.size(); f++) {
-              volume += volumeScale * fineBox.volFrac(down[f]);
+              volume += volumeScale * this->childWeight(down[f].gridIndex(), cell, coarDx) * fineBox.volFrac(down[f]);
             }
 
             bool exact = std::abs(volume - coarseBox.volFrac(vof)) <= tolerance;
@@ -7327,8 +7431,10 @@ PolyhedralGeometryShop::testLinks() const
 
                   const Vector<FaceIndex> fineFaces = fineBox.getFaces(down[f], dir, sit());
 
+                  const Real weight = (dir == 0) ? 1.0 : this->childWeight(down[f].gridIndex(), cell, coarDx);
+
                   for (int i = 0; i < fineFaces.size(); i++) {
-                    fineAperture += faceScale * fineBox.areaFrac(fineFaces[i]);
+                    fineAperture += faceScale * weight * fineBox.areaFrac(fineFaces[i]);
                   }
                 }
 
@@ -9146,6 +9252,42 @@ PolyhedralGeometryShop::testGraphCopy() const
 PolyhedralGeometryShop::~PolyhedralGeometryShop()
 {}
 
+Real
+PolyhedralGeometryShop::childWeight(const IntVect&  a_child,
+                                    const IntVect&  a_parent,
+                                    const RealVect& a_dx) const noexcept
+{
+#ifdef CD_RZ
+  const Real radius = m_probLo[0] / a_dx[0] + static_cast<Real>(a_parent[0]) + 0.5;
+  const Real offset = 0.5 * static_cast<Real>(a_child[0] - 2 * a_parent[0]) - 0.25;
+
+  return (radius + offset) / radius;
+#else
+  static_cast<void>(a_child);
+  static_cast<void>(a_parent);
+  static_cast<void>(a_dx);
+
+  return 1.0;
+#endif
+}
+
+RealVect
+PolyhedralGeometryShop::centroidShift(const IntVect& a_cell, const RealVect& a_dx) const noexcept
+{
+  RealVect shift = RealVect::Zero;
+
+#ifdef CD_RZ
+  const Real radius = m_probLo[0] / a_dx[0] + static_cast<Real>(a_cell[0]) + 0.5;
+
+  shift[0] = 1.0 / (12.0 * radius);
+#else
+  static_cast<void>(a_cell);
+  static_cast<void>(a_dx);
+#endif
+
+  return shift;
+}
+
 RealVect
 PolyhedralGeometryShop::levelDx(const ProblemDomain& a_domain) const noexcept
 {
@@ -9388,7 +9530,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
     }
 
     IrregNode node;
-    body.fillNode(node, a_regIrregCovered, iv, a_domain, dx);
+    body.fillNode(node, a_regIrregCovered, iv, a_domain, dx, a_probLo);
 
     a_nodes.push_back(node);
 
