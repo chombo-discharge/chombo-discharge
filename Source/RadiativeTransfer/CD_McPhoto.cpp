@@ -1053,18 +1053,17 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
 
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
-              const RealVect pos      = Random::randomPosition(lo, hi);
-              const RealVect v        = Units::c * Random::getDirection();
-              const RealVect velocity = v / v.vectorLength();
-              const Real     weight   = (Real)photonWeight;
-              const Real     kappa    = m_rtSpecies->getAbsorptionCoefficient(pos);
+              const RealVect pos    = Random::randomPosition(lo, hi);
+              const RealVect v      = Units::c * Random::getDirection();
+              const Real     weight = (Real)photonWeight;
+              const Real     kappa  = m_rtSpecies->getAbsorptionCoefficient(pos);
 
               leaf.append(pos,
                           weight,
                           Photon{static_cast<ParticleReal>(kappa),
-                                 D_DECL(static_cast<ParticleReal>(velocity[0]),
-                                        static_cast<ParticleReal>(velocity[1]),
-                                        static_cast<ParticleReal>(velocity[2]))});
+                                 D_DECL(static_cast<ParticleReal>(v[0]),
+                                        static_cast<ParticleReal>(v[1]),
+                                        static_cast<ParticleReal>(v[2]))});
             }
           }
         }
