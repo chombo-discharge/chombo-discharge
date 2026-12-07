@@ -1070,7 +1070,9 @@ ItoKMCPhysics::reconcilePhotons(Vector<ParticleSoA<Photon>*>& a_newPhotons,
       for (const auto& w : photonWeights) {
         const RealVect x = Random::randomPosition(a_cellPos, a_lo, a_hi, a_bndryCentroid, a_bndryNormal, a_dx, a_kappa);
 
-        a_newPhotons[i]->append(x, 1.0 * w, isotropicPhoton(m_rtSpecies[i]->getAbsorptionCoefficient(x)));
+        a_newPhotons[i]->append(x, 1.0 * w, isotropicPhoton([&]() {
+                                  return m_rtSpecies[i]->getAbsorptionCoefficient(x);
+                                }));
       }
     }
   }

@@ -75,17 +75,19 @@ struct ParticleTraits<Photon>
 /**
  * @brief A photon that moves at the speed of light in a random direction.
  * @details The direction is drawn uniformly on the unit circle in 2D and on the unit sphere in 3D. In axisymmetric
- * builds it is drawn on the unit sphere in three dimensions, see Photon.
- * @param[in] a_kappa Mean absorption coefficient.
+ * builds it is drawn on the unit sphere in three dimensions, see Photon. The direction is drawn before a_kappa is
+ * called, so an absorption coefficient that draws random numbers takes them after the direction.
+ * @param[in] a_kappa Callable returning the mean absorption coefficient.
  * @return The photon.
  */
+template <typename Kappa>
 inline Photon
-isotropicPhoton(const Real a_kappa) noexcept
+isotropicPhoton(const Kappa& a_kappa) noexcept
 {
 #ifdef CD_RZ
   const std::array<Real, 3> d = Random::getDirection3D();
 
-  return Photon{static_cast<ParticleReal>(a_kappa),
+  return Photon{static_cast<ParticleReal>(a_kappa()),
                 static_cast<ParticleReal>(Units::c * d[0]),
                 static_cast<ParticleReal>(Units::c * d[2]),
                 static_cast<ParticleReal>(Units::c * d[1])};
@@ -93,7 +95,7 @@ isotropicPhoton(const Real a_kappa) noexcept
   const RealVect v = Units::c * Random::getDirection();
 
   return Photon{
-    static_cast<ParticleReal>(a_kappa),
+    static_cast<ParticleReal>(a_kappa()),
     D_DECL(static_cast<ParticleReal>(v[0]), static_cast<ParticleReal>(v[1]), static_cast<ParticleReal>(v[2]))};
 #endif
 }

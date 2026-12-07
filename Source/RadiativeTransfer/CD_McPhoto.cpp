@@ -1055,7 +1055,9 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
               const RealVect pos    = Random::randomPositionInVolume(lo, hi);
-              const Photon   photon = isotropicPhoton(m_rtSpecies->getAbsorptionCoefficient(pos));
+              const Photon   photon = isotropicPhoton([&]() {
+                return m_rtSpecies->getAbsorptionCoefficient(pos);
+              });
               const Real     weight = (Real)photonWeight;
 
               leaf.append(pos, weight, photon);
@@ -1094,7 +1096,9 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
               const RealVect pos    = Random::randomPosition(cellPos, lo, hi, bndryCentroid, bndryNormal, dx, volFrac);
-              const Photon   photon = isotropicPhoton(m_rtSpecies->getAbsorptionCoefficient(pos));
+              const Photon   photon = isotropicPhoton([&]() {
+                return m_rtSpecies->getAbsorptionCoefficient(pos);
+              });
               const Real     weight = (Real)photonWeight;
 
               leaf.append(pos, weight, photon);
