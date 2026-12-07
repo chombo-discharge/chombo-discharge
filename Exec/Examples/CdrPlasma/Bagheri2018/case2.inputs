@@ -229,7 +229,7 @@ CdrPlasmaGodunovStepper.profile               = false            ## Turn on/off 
 # CdrPlasmaJSON class options
 # ====================================================================================================
 CdrPlasmaJSON.verbose              = false                ## Verbosity level
-CdrPlasmaJSON.chemistry_file       = case2.json           ## Test case: case2.json, case2.json or case3.json (with photoionization)
+CdrPlasmaJSON.chemistry_file       = case2.json           ## Test case: case1.json, case2.json or case3.json (with photoionization)
 CdrPlasmaJSON.discrete_photons     = false                ## Use discrete photons or not
 CdrPlasmaJSON.skip_reactions       = false                ## Debug hook for skipping reactions
 CdrPlasmaJSON.integrator           = explicit_midpoint    ## Reaction network integrator
