@@ -35,6 +35,10 @@ McPhoto::McPhoto() : m_dirtySampling(false)
 {
   CH_TIME("McPhoto::McPhoto");
 
+#ifdef CD_RZ
+  MayDay::Abort("McPhoto::McPhoto - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_name      = "McPhoto";
   m_className = "McPhoto";
 

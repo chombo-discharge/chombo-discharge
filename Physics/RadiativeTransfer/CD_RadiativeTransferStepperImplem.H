@@ -30,11 +30,6 @@ RadiativeTransferStepper<T>::RadiativeTransferStepper()
 {
   CH_TIME("RadiativeTransferStepper::RadiativeTransferStepper");
 
-#ifdef CD_RZ
-  MayDay::Abort(
-    "RadiativeTransferStepper::RadiativeTransferStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
-
   // Get shit for setting the source term
   ParmParse    pp("RadiativeTransferStepper");
   Vector<Real> v;
