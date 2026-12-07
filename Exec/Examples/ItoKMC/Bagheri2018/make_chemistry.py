@@ -100,20 +100,6 @@ def gaussianSeed():
                                       "weight": seedWeight}}
 
 
-# A neutral seed of electron-ion pairs with the same Gaussian shape, peak density 1e14 m^-3, and unit weight. It
-# leaves the space charge unchanged and starts the avalanches near the axis. Without it, the few background
-# superparticles near the ion seed lie off the axis, and in axisymmetric coordinates each of them is a ring, so the
-# avalanches start as rings around the axis.
-pairDensity = 1.0e14
-
-
-def pairSeed():
-    return {"gaussian distribution": {"center": [0.0, 1.0e-2, 0.0],
-                                      "radius": sigma / math.sqrt(2.0),
-                                      "num particles": int(round(pairDensity * math.pi**1.5 * sigma**3)),
-                                      "weight": 1}}
-
-
 def background(density, weight):
     return {"uniform distribution": {"low corner": [0.0, 0.0, 0.0],
                                      "high corner": [radius, height, 0.0],
@@ -126,9 +112,9 @@ def chemistry(density, weight):
         {"id": "e", "Z": -1, "solver": "ito", "mobile": True, "diffusive": True,
          "mobility": table("E/N (Td)\tmu*N (1/m/V/s)", "mu*N"),
          "diffusion": table("E/N (Td)\tD*N (1/m/s)", "D*N"),
-         "initial particles": [background(density, weight), pairSeed()]},
+         "initial particles": [background(density, weight)]},
         {"id": "M+", "Z": 1, "solver": "ito", "mobile": False, "diffusive": False,
-         "initial particles": [background(density, weight), gaussianSeed(), pairSeed()]},
+         "initial particles": [background(density, weight), gaussianSeed()]},
         {"id": "M-", "Z": -1, "solver": "ito", "mobile": False, "diffusive": False}]
 
     reactions = [
