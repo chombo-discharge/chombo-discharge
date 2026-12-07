@@ -45,10 +45,6 @@ FieldSolver::FieldSolver()
 {
   CH_TIME("FieldSolver::FieldSolver()");
 
-#ifdef CD_RZ
-  MayDay::Abort("FieldSolver::FieldSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
-
   // Default settings.
 
   this->setDataLocation(Location::Cell::Center);
@@ -151,6 +147,31 @@ FieldSolver::allocate()
   if (m_verbosity > 5) {
     pout() << "FieldSolver::allocate()" << endl;
   }
+
+#ifdef CD_RZ
+  // On the axis the potential is symmetric. No flux crosses an r-face at r = 0 whatever the condition says, but the
+  // ghost cells there feed the gradients, so the condition must say the same: a homogeneous Neumann condition.
+  if (m_amr->getProbLo()[0] == 0.0) {
+    ParmParse pp(m_className.c_str());
+
+    const std::string bcString = this->makeBcString(0, Side::Lo);
+
+    std::string type;
+    Real        value = 1.0;
+
+    pp.get(bcString.c_str(), type, 0);
+
+    if (type == "neumann" && pp.countval(bcString.c_str()) == 2) {
+      pp.get(bcString.c_str(), value, 1);
+    }
+
+    if (!(type == "neumann" && value == 0.0)) {
+      MayDay::Error(("FieldSolver::allocate -- in axisymmetric coordinates (DIM=RZ) with r = 0 on the low side, " +
+                     m_className + "." + bcString + " is the axis and must be 'neumann 0.0'")
+                      .c_str());
+    }
+  }
+#endif
 
   m_amr->allocate(m_potential, m_realm, m_nComp);
   m_amr->allocate(m_rho, m_realm, m_nComp);

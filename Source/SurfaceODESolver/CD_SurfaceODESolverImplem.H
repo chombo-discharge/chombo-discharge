@@ -20,16 +20,13 @@
 // Our includes
 #include <CD_SurfaceODESolver.H>
 #include <CD_DischargeIO.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 template <int N>
 SurfaceODESolver<N>::SurfaceODESolver()
 {
   CH_TIME("SurfaceODESolver::SurfaceODESolver");
-
-#ifdef CD_RZ
-  MayDay::Abort("SurfaceODESolver::SurfaceODESolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
 
   m_className = "SurfaceODESolver";
 
@@ -301,7 +298,7 @@ SurfaceODESolver<N>::computeMass(const EBAMRIVData& a_data, const int a_comp) co
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           dx     = m_amr->getDx()[lvl];
-    const Real               dxArea = D_TERM(1.0, *dx[1], *dx[2]);
+    const RealVect           probLo = m_amr->getProbLo();
 
     CH_assert(a_data[lvl]->nComp() > a_comp);
 
@@ -319,7 +316,8 @@ SurfaceODESolver<N>::computeMass(const EBAMRIVData& a_data, const int a_comp) co
         const IntVect iv = vof.gridIndex();
 
         if (validCells(iv)) {
-          dataSum += data(vof, a_comp) * ebisbox.bndryArea(vof) * dxArea;
+          // the physical area of a unit of the stored boundary area, see Measure::ebArea
+          dataSum += data(vof, a_comp) * ebisbox.bndryArea(vof) * Measure::ebArea(1.0, iv, dx, probLo);
         }
       };
 
