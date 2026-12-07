@@ -23,6 +23,7 @@
 // Our includes
 #include <CD_DischargeIO.H>
 #include <CD_BoxLoops.H>
+#include <CD_Location.H>
 #include <CD_GitHash.H>
 #include <CD_NamespaceHeader.H>
 
@@ -335,11 +336,8 @@ DischargeIO::writeEBHDF5Level(HDF5Handle&                 a_handleH5,
             levelFAB(iv, indexDist) = -PolyGeom::computeAlpha(volFrac, normal) * a_dx[0];
           }
           else {
-            RealVect unitNormal = normal * scale;
-
-            unitNormal /= unitNormal.vectorLength();
-
-            const Real alpha = PolyGeom::computeAlpha(volFrac, unitNormal);
+            const RealVect unitNormal = Location::unitCellNormal(normal, a_dx);
+            const Real     alpha      = PolyGeom::computeAlpha(volFrac, unitNormal);
 
             levelFAB(iv, indexDist) = -alpha * a_dx[0] / (unitNormal / scale).vectorLength();
           }

@@ -1465,6 +1465,7 @@ PhaseRealm::defineStateRedistribution(const Vector<RefCountedPtr<LevelData<BaseF
 
     m_stateRedistribution = RefCountedPtr<EBStateRedistribution>(new EBStateRedistribution(m_eblg,
                                                                                            m_eblgCoFi,
+                                                                                           m_dx[0],
                                                                                            m_refinementRatios,
                                                                                            m_finestLevel,
                                                                                            m_srdOrder,

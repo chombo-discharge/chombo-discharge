@@ -23,6 +23,7 @@
 #include <CD_ItoKMCPhysics.H>
 #include <CD_ParticleManagement.H>
 #include <CD_Random.H>
+#include <CD_Location.H>
 #include <CD_Units.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
@@ -761,9 +762,13 @@ ItoKMCPhysics::drawNewParticlePosition(const bool      a_hasParent,
   }
   case ParticlePlacement::Downstream: {
     if (a_hasDownstream) {
-      x = Random::randomPosition(a_upstreamLo, a_upstreamHi, a_upstreamPos, a_downstreamDirection);
+      // Both half spaces are tested in the unit cell.
+      x = Random::randomPosition(a_upstreamLo,
+                                 a_upstreamHi,
+                                 a_upstreamPos,
+                                 Location::unitCellNormal(a_downstreamDirection, a_dx));
 
-      if ((x - a_bndryCentroid).dotProduct(a_bndryNormal) < 0.0) {
+      if ((x - a_bndryCentroid).dotProduct(Location::unitCellNormal(a_bndryNormal, a_dx)) < 0.0) {
         x = a_upstreamPos;
       }
 
@@ -947,11 +952,14 @@ ItoKMCPhysics::computeUpstreamPosition(RealVect&                       a_pos,
 
   if (hasDownstream) {
 
+    // The particle positions are in the unit cell, where the direction has this normal.
+    const RealVect vUnit = Location::unitCellNormal(v, a_dx);
+
     Real D = std::numeric_limits<Real>::max();
 
     for (std::size_t i = 0; i < a_particles.size(); i++) {
       const RealVect x = (a_particles.position(i) - a_cellPos) / a_dx;
-      const Real     d = x.dotProduct(v);
+      const Real     d = x.dotProduct(vUnit);
 
       if (d < D) {
         D     = d;
@@ -959,7 +967,7 @@ ItoKMCPhysics::computeUpstreamPosition(RealVect&                       a_pos,
       }
     }
 
-    DataOps::computeMinValidBox(a_lo, a_hi, v, a_pos);
+    DataOps::computeMinValidBox(a_lo, a_hi, v, a_pos, a_dx);
   }
 
   if (m_debug) {

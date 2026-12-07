@@ -25,6 +25,7 @@
 // Our includes
 #include <CD_EBStateRedistribution.H>
 #include <CD_VofUtils.H>
+#include <CD_Location.H>
 #include <CD_BoxLoops.H>
 #include <CD_NamespaceHeader.H>
 
@@ -39,6 +40,7 @@ constexpr int EBStateRedistribution::s_ghost;
 EBStateRedistribution::EBStateRedistribution(
   const Vector<RefCountedPtr<EBLevelGrid>>&              a_eblg,
   const Vector<RefCountedPtr<EBLevelGrid>>&              a_eblgCoFi,
+  const RealVect&                                        a_dx,
   const Vector<int>&                                     a_refinementRatios,
   const int                                              a_finestLevel,
   const int                                              a_order,
@@ -58,6 +60,7 @@ EBStateRedistribution::EBStateRedistribution(
 
   m_eblg               = a_eblg;
   m_eblgCoFi           = a_eblgCoFi;
+  m_dx                 = a_dx;
   m_coveredByFiner     = a_coveredByFiner;
   m_coarseFineGhost    = a_coarseFineGhost;
   m_refinementRatios   = a_refinementRatios;
@@ -305,7 +308,13 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
           }
         }
 
-        this->mergeNeighbours(offsets, iv, ebisbox.normal(VolIndex(iv, 0)), ebisbox, covered, cfGhost, domain);
+        this->mergeNeighbours(offsets,
+                              iv,
+                              Location::unitCellNormal(ebisbox.normal(VolIndex(iv, 0)), m_dx),
+                              ebisbox,
+                              covered,
+                              cfGhost,
+                              domain);
 
         track(iv, 0) = offsets.size();
 

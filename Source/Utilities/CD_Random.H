@@ -176,7 +176,7 @@ public:
    * @param[in] a_hi            Upper-right corner of volume that encloses the cut-cell. This is relative to the unit
    * cell.
    * @param[in] a_bndryCentroid EB centroid position
-   * @param[in] a_bndryNormal   EB normal (points into the fluid region)
+   * @param[in] a_bndryNormal   Physical EB normal (points into the fluid region)
    * @param[in] a_dx            Grid resolution in each direction
    * @param[in] a_kappa         Cell volume
    * @return Return value
@@ -197,7 +197,8 @@ public:
    * @param[in] a_hi            Upper-right corner of volume that encloses the cut-cell. This is relative to the unit
    * cell.
    * @param[in] a_bndryCentroid EB centroid position
-   * @param[in] a_bndryNormal   EB normal (points into the fluid region)
+   * @param[in] a_bndryNormal   EB normal in the unit cell (points into the fluid region), see
+   * Location::unitCellNormal
    * @return Returns a position inside the cut-cell and on the correct side of the EB.
    */
   inline static RealVect
