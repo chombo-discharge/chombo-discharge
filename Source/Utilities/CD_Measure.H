@@ -48,6 +48,13 @@ constexpr bool axisymmetric = false;
 #endif
 
 /**
+ * @brief The coordinate system of this build, as written to plot and checkpoint files.
+ * @return "axisymmetric" in an axisymmetric build, "cartesian" otherwise.
+ */
+inline const char*
+coordinateSystem() noexcept;
+
+/**
  * @brief Radius of a cell's centre in an axisymmetric build.
  * @param[in] a_cell   The cell.
  * @param[in] a_dx     Grid spacing in each direction.

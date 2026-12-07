@@ -18,6 +18,12 @@
 #include <CD_Units.H>
 #include <CD_NamespaceHeader.H>
 
+inline const char*
+Measure::coordinateSystem() noexcept
+{
+  return Measure::axisymmetric ? "axisymmetric" : "cartesian";
+}
+
 inline Real
 Measure::radius(const IntVect& a_cell, const RealVect& a_dx, const RealVect& a_probLo) noexcept
 {
