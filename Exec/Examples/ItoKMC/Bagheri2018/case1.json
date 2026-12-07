@@ -95,6 +95,18 @@
             "num particles": 613592,
             "weight": 100
           }
+        },
+        {
+          "gaussian distribution": {
+            "center": [
+              0.0,
+              0.01,
+              0.0
+            ],
+            "radius": 0.000282842712474619,
+            "num particles": 35637,
+            "weight": 1
+          }
         }
       ]
     },
@@ -131,6 +143,18 @@
             "radius": 0.000282842712474619,
             "num particles": 1781865,
             "weight": 1000
+          }
+        },
+        {
+          "gaussian distribution": {
+            "center": [
+              0.0,
+              0.01,
+              0.0
+            ],
+            "radius": 0.000282842712474619,
+            "num particles": 35637,
+            "weight": 1
           }
         }
       ]

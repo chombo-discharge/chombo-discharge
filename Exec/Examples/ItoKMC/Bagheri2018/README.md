@@ -23,6 +23,10 @@ The three cases are
 
 The electrodes are the domain boundaries, as in the paper.
 
+Unlike the paper, the chemistry files add a neutral Gaussian seed of electron-ion pairs at the ion seed, with peak density 1e14 m^-3.
+It leaves the space charge unchanged and starts the avalanches near the axis.
+In axisymmetric coordinates each computational particle is a ring, and without the pairs the few background particles near the ion seed lie off the axis, so that the avalanches start as rings around it.
+
 # Compilation
 
 To compile:
