@@ -1,0 +1,162 @@
+{
+  "gas": {
+    "background species": [
+      {
+        "id": "N2",
+        "molar fraction": {
+          "type": "constant",
+          "value": 0.8
+        }
+      },
+      {
+        "id": "O2",
+        "molar fraction": {
+          "type": "constant",
+          "value": 0.2
+        }
+      }
+    ],
+    "law": {
+      "id": "air",
+      "air": {
+        "type": "ideal",
+        "temperature": 300,
+        "pressure": 100000.0
+      }
+    }
+  },
+  "particle placement": {
+    "method": "parent"
+  },
+  "alpha": {
+    "type": "table vs E/N",
+    "file": "bagheri2018_coefficients.dat",
+    "header": "E/N (Td)\talpha/N (m2)",
+    "E/N column": 0,
+    "alpha/N column": 1,
+    "min E/N": 1,
+    "max E/N": 10000,
+    "num points": 1000,
+    "spacing": "exponential"
+  },
+  "eta": {
+    "type": "table vs E/N",
+    "file": "bagheri2018_coefficients.dat",
+    "header": "E/N (Td)\teta/N (m2)",
+    "E/N column": 0,
+    "eta/N column": 1,
+    "min E/N": 1,
+    "max E/N": 10000,
+    "num points": 1000,
+    "spacing": "exponential"
+  },
+  "plasma species": [
+    {
+      "id": "e",
+      "Z": -1,
+      "solver": "ito",
+      "mobile": true,
+      "diffusive": true,
+      "mobility": {
+        "type": "table vs E/N",
+        "file": "bagheri2018_coefficients.dat",
+        "header": "E/N (Td)\tmu*N (1/m/V/s)",
+        "E/N column": 0,
+        "mu*N column": 1,
+        "min E/N": 1,
+        "max E/N": 10000,
+        "num points": 1000,
+        "spacing": "exponential"
+      },
+      "diffusion": {
+        "type": "table vs E/N",
+        "file": "bagheri2018_coefficients.dat",
+        "header": "E/N (Td)\tD*N (1/m/s)",
+        "E/N column": 0,
+        "D*N column": 1,
+        "min E/N": 1,
+        "max E/N": 10000,
+        "num points": 1000,
+        "spacing": "exponential"
+      },
+      "initial particles": [
+        {
+          "uniform distribution": {
+            "low corner": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "high corner": [
+              0.0125,
+              0.0125,
+              0.0
+            ],
+            "num particles": 6136,
+            "weight": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M+",
+      "Z": 1,
+      "solver": "ito",
+      "mobile": false,
+      "diffusive": false,
+      "initial particles": [
+        {
+          "uniform distribution": {
+            "low corner": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "high corner": [
+              0.0125,
+              0.0125,
+              0.0
+            ],
+            "num particles": 6136,
+            "weight": 1
+          }
+        },
+        {
+          "gaussian distribution": {
+            "center": [
+              0.0,
+              0.01,
+              0.0
+            ],
+            "radius": 0.000282842712474619,
+            "num particles": 1781865,
+            "weight": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "M-",
+      "Z": -1,
+      "solver": "ito",
+      "mobile": false,
+      "diffusive": false
+    }
+  ],
+  "plasma reactions": [
+    {
+      "reaction": "e -> e + e + M+",
+      "description": "Impact ionization",
+      "type": "alpha*v",
+      "species": "e",
+      "include_dt_calc": true
+    },
+    {
+      "reaction": "e -> M-",
+      "description": "Attachment",
+      "type": "eta*v",
+      "species": "e",
+      "include_dt_calc": false
+    }
+  ]
+}
