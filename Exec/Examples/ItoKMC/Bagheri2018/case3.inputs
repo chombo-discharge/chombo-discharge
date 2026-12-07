@@ -309,5 +309,14 @@ ItoKMCStreamerTagger.max_coarsen_lvl       = 3        ## Set max coarsening dept
 # Bagheri2018 class options
 # ====================================================================================================
 Bagheri2018.voltage             = 18.75E3      ## Potential of the upper boundary, 15 kV/cm across the gap
+Bagheri2018.rod                 = false        ## Use a rod electrode (the Rod options below) in addition to the plane-plane gap
 Bagheri2018.report_file         = case3.dat    ## t, L, E_max, N_e and Q, as in the paper's figures
 Bagheri2018.report_interval     = 1.E-9        ## Time between two lines of the report
+
+# ====================================================================================================
+# Rod class options. Only used with Bagheri2018.rod = true.
+# ====================================================================================================
+Rod.radius     = 500E-6             ## Rod radius, for a rod 1 mm across
+Rod.point1     = 0.0 1.05E-2 0.0    ## Lower endpoint. The rounded tip reaches one radius further, to the centre of the seed
+Rod.point2     = 0.0 2.0E-2 0.0     ## Upper endpoint, through the upper boundary
+Rod.live       = true               ## Live or not

@@ -22,6 +22,7 @@ Without photoionization these cells are starved of particles, the largest field 
 In case 3 photoionization keeps supplying electrons on the axis ahead of the head, and the streamer stays on the axis.
 
 The electrodes are the domain boundaries, as in the paper.
+`Bagheri2018.rod = true` adds a rod electrode, 1 mm across, that reaches from the upper electrode down to the centre of the seed.
 
 Unlike the paper, the chemistry file adds a neutral Gaussian seed of electron-ion pairs at the ion seed, with peak density 1e14 m^-3.
 It leaves the space charge unchanged and starts the avalanches near the axis.
