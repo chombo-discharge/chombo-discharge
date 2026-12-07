@@ -150,7 +150,7 @@ ItoKMCFieldTagger<S>::computeTagFields() const noexcept
 
       auto regularKernel = [&](const IntVect& iv) -> void {
         if (ebisbox.isRegular(iv)) {
-          const RealVect pos = probLo + RealVect(iv) * dx;
+          const RealVect pos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
 
           const RealVect E = RealVect(
             D_DECL(electricFieldReg(iv, 0), electricFieldReg(iv, 1), electricFieldReg(iv, 2)));

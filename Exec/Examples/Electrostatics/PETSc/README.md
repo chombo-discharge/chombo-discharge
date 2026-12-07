@@ -7,7 +7,7 @@ The problem is the same as in `Exec/Examples/Electrostatics/ProfiledSurface`: a 
 plate with a profiled surface (`DiskProfiledPlane`). The mesh is refined around the electrode and the dielectric, and
 the inputs files are those of `ProfiledSurface` with a `FieldSolverAMG` block added. The embedded-boundary stencils of
 `FieldSolverAMG` (`eb_order = 1`, `eb_weight = 4`) are those of `FieldSolverGMG` with
-`gmg_use_default_settings = true`.
+`gmg_bc_order = 1` and `gmg_bc_weight = 4`.
 
 The same problem can be solved with `FieldSolverGMG` by setting `PETScExample.field_solver = gmg`, so that the two
 plot files can be compared.
