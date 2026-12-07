@@ -533,7 +533,7 @@ In order to obtain mesh data from the ``CdrSolver``, the user should use the fol
 
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
    :language: c++
-   :lines: 665-712
+   :lines: 654-701
    :dedent: 2
 
 To set the drift velocities, the user will fill the *cell-centered* velocities.
@@ -623,32 +623,6 @@ Here, diffusion code is turned off and the initial data is one everywhere.
    See :ref:`Chap:Particles` for further details.   
 
    
-..
-   Adding a stochastic flux
-   ________________________
-
-   It is possible to add a stochastic flux through the public member functions of ``CdrSolver`` in the odd case that one wants to use fluctuating hydrodynamics (FHD).
-   This is done by calling a function that computes the term :math:`\sqrt{2D\phi}\mathbf{Z}`:
-
-   .. code-block:: c++
-
-      void gwnDiffusionSource(EBAMRCellData& a_noiseSource, const EBAMRCellData& a_cellPhi);
-
-   When FHD is used, there is no guarantee that the evolution leads to non-negative values.
-   We do our best to ensure that the stochastic flux is turned off when :math:`\phi \Delta V` approaches 0 by computing the face-centered states for the stochastic term using an arithmetic mean that goes to zero as :math:`\phi` approaches 0.
-
-   In the above function, ``a_ransource`` can be used directly in a MOL context, e.g.
-
-   .. code-block:: c++
-
-      solver->computeDivF(divF, phi, 0.0); // Computes divF = div(n*phi)
-      DataOps:incr(phi, divF, -dt);        // makes phi -> phi - dt*divF
-
-      solver->gwnDiffusionSource(ransource, phi);  // Compute stochastic flux
-      DataOps::copy(phiOld, phi);                  // phiOld = phi - dt*divF
-      DataOps::incr(phiOld, ransource, a_dt);      // phiOld = phi - dt*divF + dt*sqrt(2D*phi)Z
-      solver->advanceEuler(phi, phiOld, dt);       // Backward Euler diffusion solve.
-
 Example application(s)
 ----------------------
 
