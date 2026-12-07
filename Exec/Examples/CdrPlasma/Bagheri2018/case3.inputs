@@ -38,36 +38,36 @@ AmrMesh.mirror_min_denom        = 1.E-4              ## Mirror deposition: refus
 # ====================================================================================================
 # Driver class options
 # ====================================================================================================
-Driver.verbosity                    = 2              ## Engine verbosity
-Driver.geometry_generation          = polyhedral     ## Axisymmetric builds need 'polyhedral'
-Driver.geometry_scan_level          = 0              ## Geometry scan level for chombo-discharge geometry generator
-Driver.ebis_memory_load_balance     = false          ## If using Chombo geo-gen, use memory as loads for EBIS generation
-Driver.output_dt                    = 1.E-9          ## Output interval (values <= 0 enforces step-based output)
-Driver.plot_interval                = 1              ## Plot interval. With output_dt > 0, plot every output_dt
-Driver.checkpoint_interval          = -1             ## Checkpoint interval
-Driver.regrid_interval              = 2              ## Regrid interval
-Driver.write_regrid_files           = false          ## Write regrid files or not.
-Driver.write_restart_files          = false          ## Write restart files or not
-Driver.initial_regrids              = 5              ## Number of initial regrids
-Driver.do_init_load_balance         = false          ## If true, load balance the first step in a fresh simulation.
-Driver.start_time                   = 0              ## Start time (fresh simulations only)
-Driver.stop_time                    = 16.E-9         ## Stop time. The paper compares the streamers up to 16-20 ns
-Driver.max_steps                    = 1000000        ## Maximum number of steps
-Driver.geometry_only                = false          ## Special option that ONLY plots the geometry
-Driver.write_memory                 = false          ## Write MPI memory report
-Driver.write_loads                  = false          ## Write (accumulated) computational loads
-Driver.output_directory             = ./             ## Output directory
-Driver.output_names                 = bagheri2018    ## Simulation output names
-Driver.max_plot_depth               = -1             ## Restrict maximum plot depth (-1 => finest simulation level)
-Driver.max_chk_depth                = -1             ## Restrict checkpoint depth (-1 => finest simulation level)
-Driver.num_plot_ghost               = 1              ## Number of ghost cells to include in plots
-Driver.plt_vars                     = 0              ## 'tags', 'mpi_rank', 'levelset'
-Driver.restart                      = 0              ## Restart step (less or equal to 0 implies fresh simulation)
-Driver.allow_coarsening             = true           ## Allows removal of grid levels according to CellTagger
-Driver.grow_geo_tags                = 4              ## How much to grow tags when using geometry-based refinement.
-Driver.refine_angles                = 15             ## Refine cells if angle between elements exceed this value.
-Driver.refine_electrodes            = 0              ## Refine electrode surfaces. -1 => equal to refine_geometry
-Driver.refine_dielectrics           = 0              ## Refine dielectric surfaces. -1 => equal to refine_geometry
+Driver.verbosity                    = 2             ## Engine verbosity
+Driver.geometry_generation          = polyhedral    ## Axisymmetric builds need 'polyhedral'
+Driver.geometry_scan_level          = 0             ## Geometry scan level for chombo-discharge geometry generator
+Driver.ebis_memory_load_balance     = false         ## If using Chombo geo-gen, use memory as loads for EBIS generation
+Driver.output_dt                    = 1.E-9         ## Output interval (values <= 0 enforces step-based output)
+Driver.plot_interval                = -1            ## Plot interval. With output_dt > 0, plot every output_dt
+Driver.checkpoint_interval          = -1            ## Checkpoint interval
+Driver.regrid_interval              = 5             ## Regrid interval
+Driver.write_regrid_files           = false         ## Write regrid files or not.
+Driver.write_restart_files          = false         ## Write restart files or not
+Driver.initial_regrids              = 5             ## Number of initial regrids
+Driver.do_init_load_balance         = false         ## If true, load balance the first step in a fresh simulation.
+Driver.start_time                   = 0             ## Start time (fresh simulations only)
+Driver.stop_time                    = 16.E-9        ## Stop time. The paper compares the streamers up to 16-20 ns
+Driver.max_steps                    = 1000000       ## Maximum number of steps
+Driver.geometry_only                = false         ## Special option that ONLY plots the geometry
+Driver.write_memory                 = false         ## Write MPI memory report
+Driver.write_loads                  = false         ## Write (accumulated) computational loads
+Driver.output_directory             = ./            ## Output directory
+Driver.output_names                 = case3         ## Simulation output names
+Driver.max_plot_depth               = -1            ## Restrict maximum plot depth (-1 => finest simulation level)
+Driver.max_chk_depth                = -1            ## Restrict checkpoint depth (-1 => finest simulation level)
+Driver.num_plot_ghost               = 1             ## Number of ghost cells to include in plots
+Driver.plt_vars                     = 0             ## 'tags', 'mpi_rank', 'levelset'
+Driver.restart                      = 0             ## Restart step (less or equal to 0 implies fresh simulation)
+Driver.allow_coarsening             = true          ## Allows removal of grid levels according to CellTagger
+Driver.grow_geo_tags                = 4             ## How much to grow tags when using geometry-based refinement.
+Driver.refine_angles                = 15            ## Refine cells if angle between elements exceed this value.
+Driver.refine_electrodes            = 0             ## Refine electrode surfaces. -1 => equal to refine_geometry
+Driver.refine_dielectrics           = 0             ## Refine dielectric surfaces. -1 => equal to refine_geometry
 
 # ====================================================================================================
 # FieldSolverGMG class options
@@ -101,12 +101,12 @@ FieldSolverGMG.gmg_exit_tol              = 1.E-6        ## Residue tolerance
 FieldSolverGMG.gmg_exit_hang             = 0.2          ## Solver hang
 FieldSolverGMG.gmg_min_cells             = 16           ## Bottom drop
 FieldSolverGMG.gmg_drop_order            = 0            ## Drop stencil order to 1 if domain is coarser than this.
-FieldSolverGMG.gmg_bc_order              = 1            ## Boundary condition order for multigrid
-FieldSolverGMG.gmg_bc_weight             = 4            ## Boundary condition weights (for least squares)
-FieldSolverGMG.gmg_jump_order            = 1            ## Boundary condition order for jump conditions
-FieldSolverGMG.gmg_jump_weight           = 4            ## Boundary condition weight for jump conditions (for least squares)
+FieldSolverGMG.gmg_bc_order              = 2            ## Boundary condition order for multigrid
+FieldSolverGMG.gmg_bc_weight             = 2            ## Boundary condition weights (for least squares)
+FieldSolverGMG.gmg_jump_order            = 2            ## Boundary condition order for jump conditions
+FieldSolverGMG.gmg_jump_weight           = 2            ## Boundary condition weight for jump conditions (for least squares)
 FieldSolverGMG.gmg_reduce_order          = false        ## If true, always use order=1 EB stencils in coarsened cells
-FieldSolverGMG.gmg_bottom_solver         = simple 40    ## Bottom solver type. 'simple', 'bicgstab', or 'gmres'
+FieldSolverGMG.gmg_bottom_solver         = simple 10    ## Bottom solver type. 'simple', 'bicgstab', or 'gmres'
 FieldSolverGMG.gmg_bottom_verbosity      = -1           ## Bottom solver verbosity.
 FieldSolverGMG.gmg_cycle                 = vcycle       ## Cycle type. Only 'vcycle' supported for now.
 FieldSolverGMG.gmg_smoother              = red_black    ## Relaxation type. 'jacobi', 'multi_color', or 'red_black'
@@ -123,7 +123,7 @@ CdrCTU.bc.y.lo                  = outflow                   ## Homogeneous Neuma
 CdrCTU.bc.y.hi                  = outflow                   ## Homogeneous Neumann, as in the paper
 CdrCTU.bc.z.lo                  = wall                      ## 'data', 'function', 'wall', 'outflow', or 'solver'
 CdrCTU.bc.z.hi                  = wall                      ## 'data', 'function', 'wall', 'outflow', or 'solver'
-CdrCTU.slope_limiter            = mc                        ## Slope limiter. 'none', 'minmod', 'mc', or 'superbee'
+CdrCTU.slope_limiter            = minmod                    ## Slope limiter. 'none', 'minmod', 'mc', or 'superbee'
 CdrCTU.use_ctu                  = true                      ## If true, use CTU. Otherwise it's DTU.
 CdrCTU.eb_inflow_state          = true                      ## If true, the EB is an inflow boundary where the flow leaves it (slopes and outgoing face states of cut cells)
 CdrCTU.flux_correction          = true                      ## If true, flux-corrected transport keeps the update non-negative
@@ -228,10 +228,10 @@ CdrPlasmaGodunovStepper.profile               = false            ## Turn on/off 
 # ====================================================================================================
 # CdrPlasmaJSON class options
 # ====================================================================================================
-CdrPlasmaJSON.verbose              = false
-CdrPlasmaJSON.chemistry_file       = case1.json           ## Test case: case1.json, case2.json or case3.json (with photoionization)
-CdrPlasmaJSON.discrete_photons     = false
-CdrPlasmaJSON.skip_reactions       = false
+CdrPlasmaJSON.verbose              = false                ## Verbosity level
+CdrPlasmaJSON.chemistry_file       = case3.json           ## Test case: case3.json, case3.json or case3.json (with photoionization)
+CdrPlasmaJSON.discrete_photons     = false                ## Use discrete photons or not
+CdrPlasmaJSON.skip_reactions       = false                ## Debug hook for skipping reactions
 CdrPlasmaJSON.integrator           = explicit_midpoint    ## Reaction network integrator
 CdrPlasmaJSON.chemistry_dt         = 1.E99                ## Maximum allowed chemistry time step.
 
@@ -242,21 +242,21 @@ CdrPlasmaStreamerTagger.verbosity         = -1             ## Verbosity
 CdrPlasmaStreamerTagger.num_tag_boxes     = 0              ## Number of allowed tag boxes (0 = tags allowed everywhere)
 CdrPlasmaStreamerTagger.tag_box1_lo       = 0.0 0.0 0.0    ## Only allow tags that fall between
 CdrPlasmaStreamerTagger.tag_box1_hi       = 0.0 0.0 0.0    ## these two corners
-CdrPlasmaStreamerTagger.buffer            = 2              ## Grow tagged cells
+CdrPlasmaStreamerTagger.buffer            = 0              ## Grow tagged cells
 
 CdrPlasmaStreamerTagger.refine_curvature      = 1.E99    ## Curvature refinement
 CdrPlasmaStreamerTagger.coarsen_curvature     = 1.E99    ## Curvature coarsening
 CdrPlasmaStreamerTagger.refine_alpha          = 0.8      ## Refine where alpha dx > 0.8, as in the paper
-CdrPlasmaStreamerTagger.coarsen_alpha         = 0.1      ## Set alpha coarsening. Higher => Less mesh
-CdrPlasmaStreamerTagger.max_coarsen_lvl       = 6        ## Set max coarsening depth
+CdrPlasmaStreamerTagger.coarsen_alpha         = 0.2      ## Set alpha coarsening. Higher => Less mesh
+CdrPlasmaStreamerTagger.max_coarsen_lvl       = 3        ## Set max coarsening depth
 
 # ====================================================================================================
 # Bagheri2018 class options
 # ====================================================================================================
-Bagheri2018.voltage             = 18.75E3            ## Potential of the upper boundary, 15 kV/cm across the gap
-Bagheri2018.rod                 = false              ## Use a rod electrode (the Rod options below) instead of the plane-plane gap
-Bagheri2018.report_file         = bagheri2018.dat    ## t, L, E_max, N_e and Q, as in the paper's figures
-Bagheri2018.report_interval     = 1.E-9              ## Time between two lines of the report
+Bagheri2018.voltage             = 18.75E3      ## Potential of the upper boundary, 15 kV/cm across the gap
+Bagheri2018.rod                 = false        ## Use a rod electrode (the Rod options below) instead of the plane-plane gap
+Bagheri2018.report_file         = case3.dat    ## t, L, E_max, N_e and Q, as in the paper's figures
+Bagheri2018.report_interval     = 1.E-9        ## Time between two lines of the report
 
 # ====================================================================================================
 # Rod class options. Only used with Bagheri2018.rod = true.
