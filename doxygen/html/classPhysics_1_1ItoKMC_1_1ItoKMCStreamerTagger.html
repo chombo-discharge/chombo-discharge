@@ -188,12 +188,12 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CellTagger</b> ()
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:aa6dc2f166311dd83ca8b2f200cf95988" id="r_aa6dc2f166311dd83ca8b2f200cf95988"><td class="memItemLeft" align="right" valign="top">virtual Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6dc2f166311dd83ca8b2f200cf95988">computeTagFields</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const RealVect &amp;a_E, const Real a_minE, const Real a_maxE, const RealVect &amp;a_gradE, const Real a_minGradE, const Real a_maxGradE) const noexcept override</td></tr>
-<tr class="memdesc:aa6dc2f166311dd83ca8b2f200cf95988"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute per-cell tagging fields from the electric field and its gradient.  <br /></td></tr>
-<tr class="memitem:ab5369eba29ec1eb408ed9142c8966cda" id="r_ab5369eba29ec1eb408ed9142c8966cda"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5369eba29ec1eb408ed9142c8966cda">coarsenCell</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept override</td></tr>
-<tr class="memdesc:ab5369eba29ec1eb408ed9142c8966cda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be coarsened.  <br /></td></tr>
-<tr class="memitem:a742176181424f7663e6010b131a7705a" id="r_a742176181424f7663e6010b131a7705a"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a742176181424f7663e6010b131a7705a">refineCell</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept override</td></tr>
-<tr class="memdesc:a742176181424f7663e6010b131a7705a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be refined.  <br /></td></tr>
+<tr class="memitem:acd06a0a755f599e8aab96c66da120aa4" id="r_acd06a0a755f599e8aab96c66da120aa4"><td class="memItemLeft" align="right" valign="top">virtual Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd06a0a755f599e8aab96c66da120aa4">computeTagFields</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const RealVect &amp;a_E, const Real a_minE, const Real a_maxE, const RealVect &amp;a_gradE, const Real a_minGradE, const Real a_maxGradE) const noexcept override</td></tr>
+<tr class="memdesc:acd06a0a755f599e8aab96c66da120aa4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute per-cell tagging fields from the electric field and its gradient.  <br /></td></tr>
+<tr class="memitem:a503fa241c628a110f153a3a234d5a4fd" id="r_a503fa241c628a110f153a3a234d5a4fd"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a503fa241c628a110f153a3a234d5a4fd">coarsenCell</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept override</td></tr>
+<tr class="memdesc:a503fa241c628a110f153a3a234d5a4fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be coarsened.  <br /></td></tr>
+<tr class="memitem:adf5f27a6594e2e7a26bca8aecd9807d3" id="r_adf5f27a6594e2e7a26bca8aecd9807d3"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf5f27a6594e2e7a26bca8aecd9807d3">refineCell</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept override</td></tr>
+<tr class="memdesc:adf5f27a6594e2e7a26bca8aecd9807d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be refined.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a></td></tr>
 <tr class="memitem:aa36e8929d9cb1087b20c4ad6a1a602aa inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger" id="r_aa36e8929d9cb1087b20c4ad6a1a602aa"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>allocateStorage</b> () const noexcept</td></tr>
@@ -204,8 +204,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocateSto
 <tr class="memitem:a305947b98920afc54e0cd66463d4979a inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger" id="r_a305947b98920afc54e0cd66463d4979a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a305947b98920afc54e0cd66463d4979a">computeElectricField</a> (EBAMRCellData &amp;a_E, EBAMRCellData &amp;a_gradE) const noexcept</td></tr>
 <tr class="memdesc:a305947b98920afc54e0cd66463d4979a inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the electric field and its gradient magnitude.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCTagger"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCTagger')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCTagger.html">Physics::ItoKMC::ItoKMCTagger&lt; S &gt;</a></td></tr>
-<tr class="memitem:a6244a177bb31f361223e3daa19eb81e3 inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCTagger" id="r_a6244a177bb31f361223e3daa19eb81e3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCTagger.html#a6244a177bb31f361223e3daa19eb81e3">tagCellsBox</a> (DenseIntVectSet &amp;a_refinedCells, DenseIntVectSet &amp;a_coarsenedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tagFields, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTagFields, const int a_lvl, const DataIndex a_dit, const Box a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const Real a_dx, const RealVect a_probLo) const noexcept</td></tr>
-<tr class="memdesc:a6244a177bb31f361223e3daa19eb81e3 inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-box refinement tagging routine.  <br /></td></tr>
+<tr class="memitem:a88b3ee42099458e07cb3e8d5828837f1 inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCTagger" id="r_a88b3ee42099458e07cb3e8d5828837f1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCTagger.html#a88b3ee42099458e07cb3e8d5828837f1">tagCellsBox</a> (DenseIntVectSet &amp;a_refinedCells, DenseIntVectSet &amp;a_coarsenedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tagFields, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTagFields, const int a_lvl, const DataIndex a_dit, const Box a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const RealVect &amp;a_dx, const RealVect a_probLo) const noexcept</td></tr>
+<tr class="memdesc:a88b3ee42099458e07cb3e8d5828837f1 inherit pro_methods_classPhysics_1_1ItoKMC_1_1ItoKMCTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-box refinement tagging routine.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classCellTagger"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classCellTagger')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classCellTagger.html">CellTagger</a></td></tr>
 <tr class="memitem:ad22a234fe5e49afd2030653445d82eb8 inherit pro_methods_classCellTagger" id="r_ad22a234fe5e49afd2030653445d82eb8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCellTagger.html#ad22a234fe5e49afd2030653445d82eb8">insideTagBox</a> (const RealVect &amp;a_pos) const</td></tr>
 <tr class="memdesc:ad22a234fe5e49afd2030653445d82eb8 inherit pro_methods_classCellTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if a point is inside a tagging box.  <br /></td></tr>
@@ -348,8 +348,8 @@ template&lt;typename S&gt; </div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ab5369eba29ec1eb408ed9142c8966cda" name="ab5369eba29ec1eb408ed9142c8966cda"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab5369eba29ec1eb408ed9142c8966cda">&#9670;&#160;</a></span>coarsenCell()</h2>
+<a id="a503fa241c628a110f153a3a234d5a4fd" name="a503fa241c628a110f153a3a234d5a4fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a503fa241c628a110f153a3a234d5a4fd">&#9670;&#160;</a></span>coarsenCell()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -372,7 +372,7 @@ template&lt;typename S&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -402,7 +402,7 @@ template&lt;typename S&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tagFields</td><td>Cell tagging field values. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradTagFields</td><td>Gradient of cell tagging fields. </td></tr>
@@ -411,12 +411,12 @@ template&lt;typename S&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the cell should be coarsened. </dd></dl>
 
-<p>Implements <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a52c6f5a31711d236c1af0ad80a631363">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>.</p>
+<p>Implements <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a033d539864f1a5221e27dadcf5fe33a7">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>.</p>
 
 </div>
 </div>
-<a id="aa6dc2f166311dd83ca8b2f200cf95988" name="aa6dc2f166311dd83ca8b2f200cf95988"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa6dc2f166311dd83ca8b2f200cf95988">&#9670;&#160;</a></span>computeTagFields()</h2>
+<a id="acd06a0a755f599e8aab96c66da120aa4" name="acd06a0a755f599e8aab96c66da120aa4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd06a0a755f599e8aab96c66da120aa4">&#9670;&#160;</a></span>computeTagFields()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -439,7 +439,7 @@ template&lt;typename S&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -484,7 +484,7 @@ template&lt;typename S&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field vector at this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_minE</td><td>Minimum |E| over the domain. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_maxE</td><td>Maximum |E| over the domain. </td></tr>
@@ -496,7 +496,7 @@ template&lt;typename S&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Per-cell tagging fields [normalised curvature, normalised alpha*dx]. </dd></dl>
 
-<p>Implements <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a69f59fefd2314fdc26b86c70d62ac1a3">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>.</p>
+<p>Implements <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a35886fdd5e2deaaef3be553751056add">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>.</p>
 
 </div>
 </div>
@@ -562,8 +562,8 @@ template&lt;typename S&gt; </div>
 
 </div>
 </div>
-<a id="a742176181424f7663e6010b131a7705a" name="a742176181424f7663e6010b131a7705a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a742176181424f7663e6010b131a7705a">&#9670;&#160;</a></span>refineCell()</h2>
+<a id="adf5f27a6594e2e7a26bca8aecd9807d3" name="adf5f27a6594e2e7a26bca8aecd9807d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf5f27a6594e2e7a26bca8aecd9807d3">&#9670;&#160;</a></span>refineCell()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -586,7 +586,7 @@ template&lt;typename S&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -616,7 +616,7 @@ template&lt;typename S&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tagFields</td><td>Cell tagging field values. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradTagFields</td><td>Gradient of cell tagging fields. </td></tr>
@@ -625,7 +625,7 @@ template&lt;typename S&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the cell should be refined. </dd></dl>
 
-<p>Implements <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a1a0fc6c2d9a7fe458696f5133b9b584f">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>.</p>
+<p>Implements <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#aa2f282c67694448b1e7a3def1aa85344">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>.</p>
 
 </div>
 </div>

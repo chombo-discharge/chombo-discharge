@@ -147,8 +147,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBHelmholtzEBBC</
 <tr class="memitem:abedd214ba26d10cc3aa54cf7b38c89f0 inherit pub_methods_classEBHelmholtzEBBC" id="r_abedd214ba26d10cc3aa54cf7b38c89f0"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:abedd214ba26d10cc3aa54cf7b38c89f0 inherit pub_methods_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed - don't see why you would need it. <br /></td></tr>
-<tr class="memitem:ab051fc4b4543d2e0fc67b3cbcddd6bbc inherit pub_methods_classEBHelmholtzEBBC" id="r_ab051fc4b4543d2e0fc67b3cbcddd6bbc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEBHelmholtzEBBC.html#ab051fc4b4543d2e0fc67b3cbcddd6bbc">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const <a class="el" href="classEBHelmholtzEBBC.html#a1c08c1385441950bc4c3a923927275ac">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_probLo, const Real &amp;a_dx, const int a_ghostCF)</td></tr>
-<tr class="memdesc:ab051fc4b4543d2e0fc67b3cbcddd6bbc inherit pub_methods_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function that is called by <a class="el" href="classEBHelmholtzOp.html" title="Helmholtz operator for equations like alpha*a(x)*phi(x) + beta*div(b(x)*grad(phi(x))) = rho.">EBHelmholtzOp</a>.  <br /></td></tr>
+<tr class="memitem:a4428b808ffa7a9742e7b91ef92c29e29 inherit pub_methods_classEBHelmholtzEBBC" id="r_a4428b808ffa7a9742e7b91ef92c29e29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEBHelmholtzEBBC.html#a4428b808ffa7a9742e7b91ef92c29e29">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const <a class="el" href="classEBHelmholtzEBBC.html#a1c08c1385441950bc4c3a923927275ac">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const int a_ghostCF)</td></tr>
+<tr class="memdesc:a4428b808ffa7a9742e7b91ef92c29e29 inherit pub_methods_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function that is called by <a class="el" href="classEBHelmholtzOp.html" title="Helmholtz operator for equations like alpha*a(x)*phi(x) + beta*div(b(x)*grad(phi(x))) = rho.">EBHelmholtzOp</a>.  <br /></td></tr>
 <tr class="memitem:a2df076344f7a145857f026f0bbd921de inherit pub_methods_classEBHelmholtzEBBC" id="r_a2df076344f7a145857f026f0bbd921de"><td class="memItemLeft" align="right" valign="top">const LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEBHelmholtzEBBC.html#a2df076344f7a145857f026f0bbd921de">getGradPhiStencils</a> () const</td></tr>
 <tr class="memdesc:a2df076344f7a145857f026f0bbd921de inherit pub_methods_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the stencil for computing the finite-volume approximation to kappa*Div(F).  <br /></td></tr>
 </table><table class="memberdecls">
@@ -158,10 +158,6 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:aa1fd5965352e99a245bdf687c979fe07"><td class="mdescLeft">&#160;</td><td class="mdescRight">User define function.  <br /></td></tr>
 <tr class="memitem:aa5b253c556e6e343073b61df755b4f05" id="r_aa5b253c556e6e343073b61df755b4f05"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5b253c556e6e343073b61df755b4f05">getLeastSquaresStencil</a> (std::pair&lt; Real, VoFStencil &gt; &amp;a_stencil, const VolIndex &amp;a_vof, const <a class="el" href="classVofUtils.html#a20afa13a2365fadd02bb69ae65ee9eb9">VofUtils::Neighborhood</a> a_neighborhood, const DataIndex &amp;a_dit, const int a_order) const</td></tr>
 <tr class="memdesc:aa5b253c556e6e343073b61df755b4f05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get stencil with specified order.  <br /></td></tr>
-<tr class="memitem:a0be7defed199e5cedb8504e2aa8dc818" id="r_a0be7defed199e5cedb8504e2aa8dc818"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0be7defed199e5cedb8504e2aa8dc818">getJohansenStencil</a> (std::pair&lt; Real, VoFStencil &gt; &amp;a_stencil, const VolIndex &amp;a_vof, const DataIndex &amp;a_dit, const int a_order) const</td></tr>
-<tr class="memdesc:a0be7defed199e5cedb8504e2aa8dc818"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get johansen stencil with specified order. Not used but exists for backward compatibility testing and debugging.  <br /></td></tr>
-<tr class="memitem:a2810b20628316886e270bc0436b7f0b3" id="r_a2810b20628316886e270bc0436b7f0b3"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2810b20628316886e270bc0436b7f0b3">getChomboLsqStencil</a> (std::pair&lt; Real, VoFStencil &gt; &amp;a_stencil, const VolIndex &amp;a_vof, const DataIndex &amp;a_dit) const</td></tr>
-<tr class="memdesc:a2810b20628316886e270bc0436b7f0b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get Chombo's least squares gradient stencil. Not used but kept for backward compatibility testing and debugging.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classEBHelmholtzEBBC"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classEBHelmholtzEBBC')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a></td></tr>
 <tr class="memitem:ab99773c8806a0728fa432c7a67abc77c inherit pro_methods_classEBHelmholtzEBBC" id="r_ab99773c8806a0728fa432c7a67abc77c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classEBHelmholtzEBBC.html#ab99773c8806a0728fa432c7a67abc77c">isStencilValidCF</a> (const VoFStencil &amp;a_stencil, const DataIndex &amp;a_dit) const</td></tr>
 <tr class="memdesc:ab99773c8806a0728fa432c7a67abc77c inherit pro_methods_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if stencil is valid.  <br /></td></tr>
@@ -206,9 +202,9 @@ LayoutData&lt; BaseIVFAB&lt; Real &gt; &gt;&#160;</td><td class="memItemRight" v
 <tr class="memitem:a47ef2cd211731ffbc9eef20199e06c8f inherit pro_attribs_classEBHelmholtzEBBC" id="r_a47ef2cd211731ffbc9eef20199e06c8f"><td class="memItemLeft" align="right" valign="top">
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostCF</b></td></tr>
 <tr class="memdesc:a47ef2cd211731ffbc9eef20199e06c8f inherit pro_attribs_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of ghost cells that were filled across CF interface. <br /></td></tr>
-<tr class="memitem:afd3d5bf1afa8f1f7b6f901072d0d1278 inherit pro_attribs_classEBHelmholtzEBBC" id="r_afd3d5bf1afa8f1f7b6f901072d0d1278"><td class="memItemLeft" align="right" valign="top">
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:afd3d5bf1afa8f1f7b6f901072d0d1278 inherit pro_attribs_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
+<tr class="memitem:aa952cef3fabea19dc5ec7c84d30f068e inherit pro_attribs_classEBHelmholtzEBBC" id="r_aa952cef3fabea19dc5ec7c84d30f068e"><td class="memItemLeft" align="right" valign="top">
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:aa952cef3fabea19dc5ec7c84d30f068e inherit pro_attribs_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
 <tr class="memitem:a933390f62689d052bab59de05d17baf9 inherit pro_attribs_classEBHelmholtzEBBC" id="r_a933390f62689d052bab59de05d17baf9"><td class="memItemLeft" align="right" valign="top">
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:a933390f62689d052bab59de05d17baf9 inherit pro_attribs_classEBHelmholtzEBBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of computational domain. <br /></td></tr>
@@ -335,102 +331,6 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 <p>User define function. </p>
 
 <p>Implements <a class="el" href="classEBHelmholtzEBBC.html#ab23f3820efd32f53a101f77615dd6817">EBHelmholtzEBBC</a>.</p>
-
-</div>
-</div>
-<a id="a2810b20628316886e270bc0436b7f0b3" name="a2810b20628316886e270bc0436b7f0b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2810b20628316886e270bc0436b7f0b3">&#9670;&#160;</a></span>getChomboLsqStencil()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool EBHelmholtzDirichletEBBC::getChomboLsqStencil </td>
-          <td>(</td>
-          <td class="paramtype">std::pair&lt; Real, VoFStencil &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_stencil</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const VolIndex &amp;</td>          <td class="paramname"><span class="paramname"><em>a_vof</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const DataIndex &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dit</em></span>&#160;) const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Get Chombo's least squares gradient stencil. Not used but kept for backward compatibility testing and debugging. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_stencil</td><td>Weight and stencil </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_vof</td><td>Grid cell </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Data index </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>If this returns true, a_stencil contains a valid stencil and weight. </dd></dl>
-
-</div>
-</div>
-<a id="a0be7defed199e5cedb8504e2aa8dc818" name="a0be7defed199e5cedb8504e2aa8dc818"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0be7defed199e5cedb8504e2aa8dc818">&#9670;&#160;</a></span>getJohansenStencil()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool EBHelmholtzDirichletEBBC::getJohansenStencil </td>
-          <td>(</td>
-          <td class="paramtype">std::pair&lt; Real, VoFStencil &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_stencil</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const VolIndex &amp;</td>          <td class="paramname"><span class="paramname"><em>a_vof</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const DataIndex &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dit</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_order</em></span>&#160;) const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Get johansen stencil with specified order. Not used but exists for backward compatibility testing and debugging. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_stencil</td><td>Weight and stencil </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_vof</td><td>Grid cell </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Data index </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Attempted order for stencil. This is also the stencil radius. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>If this returns true, a_stencil contains a valid stencil and weight. </dd></dl>
 
 </div>
 </div>

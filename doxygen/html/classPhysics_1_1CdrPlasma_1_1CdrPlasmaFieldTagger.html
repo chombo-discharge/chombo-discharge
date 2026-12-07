@@ -181,17 +181,17 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocateSto
 <tr class="memdesc:ad1017b588ace473a5ce8fa1fd1b7bf2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release transient storage allocated by <a class="el" href="#a5c2cdf3fd46d3ef9c55ae42bf646e3d0" title="Allocate transient storage for the electric field, its gradient, and scratch.">allocateStorage()</a>. <br /></td></tr>
 <tr class="memitem:a1fc56efcba688a6f11d4ec956dcec194" id="r_a1fc56efcba688a6f11d4ec956dcec194"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fc56efcba688a6f11d4ec956dcec194">computeElectricField</a> (EBAMRCellData &amp;a_electricField, EBAMRCellData &amp;a_gradElectricField) const</td></tr>
 <tr class="memdesc:a1fc56efcba688a6f11d4ec956dcec194"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the centroid-centered electric field and its gradient magnitude.  <br /></td></tr>
-<tr class="memitem:af693eacee75eac44fc824db5e1f0c630" id="r_af693eacee75eac44fc824db5e1f0c630"><td class="memItemLeft" align="right" valign="top">virtual Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af693eacee75eac44fc824db5e1f0c630">tracer</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const RealVect &amp;a_electricField, const Real a_minElectricField, const Real a_maxElectricField, const RealVect &amp;a_gradElectricField, const Real a_minGradElectricField, const Real a_maxGradElectricField) const =0</td></tr>
-<tr class="memdesc:af693eacee75eac44fc824db5e1f0c630"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-cell tracer field evaluation. Must be implemented by subclasses.  <br /></td></tr>
-<tr class="memitem:aaa5f2c6638f33da1c7f525c0347198a6" id="r_aaa5f2c6638f33da1c7f525c0347198a6"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa5f2c6638f33da1c7f525c0347198a6">coarsenCell</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tracers, const Vector&lt; RealVect &gt; &amp;a_gradTracers) const override=0</td></tr>
-<tr class="memdesc:aaa5f2c6638f33da1c7f525c0347198a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide whether a cell should be coarsened based on tracer fields.  <br /></td></tr>
-<tr class="memitem:ae8f693bf444862b46896025d08fd62ce" id="r_ae8f693bf444862b46896025d08fd62ce"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8f693bf444862b46896025d08fd62ce">refineCell</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tracers, const Vector&lt; RealVect &gt; &amp;a_gradTracers) const override=0</td></tr>
-<tr class="memdesc:ae8f693bf444862b46896025d08fd62ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide whether a cell should be refined based on tracer fields.  <br /></td></tr>
+<tr class="memitem:abe8a0bf8a095d57319162bef9640aa9d" id="r_abe8a0bf8a095d57319162bef9640aa9d"><td class="memItemLeft" align="right" valign="top">virtual Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe8a0bf8a095d57319162bef9640aa9d">tracer</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const RealVect &amp;a_electricField, const Real a_minElectricField, const Real a_maxElectricField, const RealVect &amp;a_gradElectricField, const Real a_minGradElectricField, const Real a_maxGradElectricField) const =0</td></tr>
+<tr class="memdesc:abe8a0bf8a095d57319162bef9640aa9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-cell tracer field evaluation. Must be implemented by subclasses.  <br /></td></tr>
+<tr class="memitem:a3aee0ae30379984b70f5d5f6d0449cca" id="r_a3aee0ae30379984b70f5d5f6d0449cca"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3aee0ae30379984b70f5d5f6d0449cca">coarsenCell</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tracers, const Vector&lt; RealVect &gt; &amp;a_gradTracers) const override=0</td></tr>
+<tr class="memdesc:a3aee0ae30379984b70f5d5f6d0449cca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide whether a cell should be coarsened based on tracer fields.  <br /></td></tr>
+<tr class="memitem:a28adf449e84fee52b600306cccc4a718" id="r_a28adf449e84fee52b600306cccc4a718"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a28adf449e84fee52b600306cccc4a718">refineCell</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tracers, const Vector&lt; RealVect &gt; &amp;a_gradTracers) const override=0</td></tr>
+<tr class="memdesc:a28adf449e84fee52b600306cccc4a718"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide whether a cell should be refined based on tracer fields.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html">Physics::CdrPlasma::CdrPlasmaTagger</a></td></tr>
-<tr class="memitem:a68db6e64dd801bb81ee54327dc477d14 inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger" id="r_a68db6e64dd801bb81ee54327dc477d14"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#a68db6e64dd801bb81ee54327dc477d14">refineCellsBox</a> (DenseIntVectSet &amp;a_refinedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tracers, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTracers, const int a_lvl, const DataIndex &amp;a_dit, const Box &amp;a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const Real a_dx, const RealVect &amp;a_probLo)</td></tr>
-<tr class="memdesc:a68db6e64dd801bb81ee54327dc477d14 inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag cells for refinement within a single grid patch.  <br /></td></tr>
-<tr class="memitem:ae05d2c20c0a8633f013eb69af12bf37e inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger" id="r_ae05d2c20c0a8633f013eb69af12bf37e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#ae05d2c20c0a8633f013eb69af12bf37e">coarsenCellsBox</a> (DenseIntVectSet &amp;a_coarsenedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tracers, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTracers, const int a_lvl, const DataIndex &amp;a_dit, const Box &amp;a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const Real a_dx, const RealVect &amp;a_probLo)</td></tr>
-<tr class="memdesc:ae05d2c20c0a8633f013eb69af12bf37e inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag cells for coarsening within a single grid patch.  <br /></td></tr>
+<tr class="memitem:af2cc5ba04fb23729e55f9cf179c91c0f inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger" id="r_af2cc5ba04fb23729e55f9cf179c91c0f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#af2cc5ba04fb23729e55f9cf179c91c0f">refineCellsBox</a> (DenseIntVectSet &amp;a_refinedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tracers, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTracers, const int a_lvl, const DataIndex &amp;a_dit, const Box &amp;a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const RealVect &amp;a_dx, const RealVect &amp;a_probLo)</td></tr>
+<tr class="memdesc:af2cc5ba04fb23729e55f9cf179c91c0f inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag cells for refinement within a single grid patch.  <br /></td></tr>
+<tr class="memitem:a228c88a8122a2a19b6d0b99c93994586 inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger" id="r_a228c88a8122a2a19b6d0b99c93994586"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#a228c88a8122a2a19b6d0b99c93994586">coarsenCellsBox</a> (DenseIntVectSet &amp;a_coarsenedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tracers, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTracers, const int a_lvl, const DataIndex &amp;a_dit, const Box &amp;a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const RealVect &amp;a_dx, const RealVect &amp;a_probLo)</td></tr>
+<tr class="memdesc:a228c88a8122a2a19b6d0b99c93994586 inherit pro_methods_classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag cells for coarsening within a single grid patch.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classCellTagger"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classCellTagger')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classCellTagger.html">CellTagger</a></td></tr>
 <tr class="memitem:ad22a234fe5e49afd2030653445d82eb8 inherit pro_methods_classCellTagger" id="r_ad22a234fe5e49afd2030653445d82eb8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCellTagger.html#ad22a234fe5e49afd2030653445d82eb8">insideTagBox</a> (const RealVect &amp;a_pos) const</td></tr>
 <tr class="memdesc:ad22a234fe5e49afd2030653445d82eb8 inherit pro_methods_classCellTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if a point is inside a tagging box.  <br /></td></tr>
@@ -265,10 +265,10 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Intermediate <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html" title="Abstract CellTagger base class for the CDR plasma physics module.">CdrPlasmaTagger</a> subclass that computes tracer fields from the electric field only. </p>
-<p>This class implements <a class="el" href="#a5f1b320d80501059a4531168b2025e1c" title="Compute tracer fields from the electric field on the AMR hierarchy.">computeTracers()</a> by fetching the electric field and its gradient magnitude from the time stepper and calling the pure virtual per-cell <a class="el" href="#af693eacee75eac44fc824db5e1f0c630" title="Per-cell tracer field evaluation. Must be implemented by subclasses.">tracer()</a> method on every grid cell. Users subclass this and implement <a class="el" href="#af693eacee75eac44fc824db5e1f0c630" title="Per-cell tracer field evaluation. Must be implemented by subclasses.">tracer()</a>, <a class="el" href="#ae8f693bf444862b46896025d08fd62ce" title="Decide whether a cell should be refined based on tracer fields.">refineCell()</a>, and <a class="el" href="#aaa5f2c6638f33da1c7f525c0347198a6" title="Decide whether a cell should be coarsened based on tracer fields.">coarsenCell()</a> to define their specific tagging criteria based on the local electric field. </p>
+<p>This class implements <a class="el" href="#a5f1b320d80501059a4531168b2025e1c" title="Compute tracer fields from the electric field on the AMR hierarchy.">computeTracers()</a> by fetching the electric field and its gradient magnitude from the time stepper and calling the pure virtual per-cell <a class="el" href="#abe8a0bf8a095d57319162bef9640aa9d" title="Per-cell tracer field evaluation. Must be implemented by subclasses.">tracer()</a> method on every grid cell. Users subclass this and implement <a class="el" href="#abe8a0bf8a095d57319162bef9640aa9d" title="Per-cell tracer field evaluation. Must be implemented by subclasses.">tracer()</a>, <a class="el" href="#a28adf449e84fee52b600306cccc4a718" title="Decide whether a cell should be refined based on tracer fields.">refineCell()</a>, and <a class="el" href="#a3aee0ae30379984b70f5d5f6d0449cca" title="Decide whether a cell should be coarsened based on tracer fields.">coarsenCell()</a> to define their specific tagging criteria based on the local electric field. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="aaa5f2c6638f33da1c7f525c0347198a6" name="aaa5f2c6638f33da1c7f525c0347198a6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaa5f2c6638f33da1c7f525c0347198a6">&#9670;&#160;</a></span>coarsenCell()</h2>
+<a id="a3aee0ae30379984b70f5d5f6d0449cca" name="a3aee0ae30379984b70f5d5f6d0449cca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3aee0ae30379984b70f5d5f6d0449cca">&#9670;&#160;</a></span>coarsenCell()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -289,7 +289,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -319,7 +319,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Cell centroid position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>AMR level of this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tracers</td><td>Tracer field values at this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradTracers</td><td>Gradient of tracer fields at this cell. </td></tr>
@@ -328,9 +328,9 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the cell should be coarsened. </dd></dl>
 
-<p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#aa53ac9cd6560026ec4869878abebefb2">Physics::CdrPlasma::CdrPlasmaTagger</a>.</p>
+<p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#abe4dca1042aff1ba5b6ce6fea07adbb5">Physics::CdrPlasma::CdrPlasmaTagger</a>.</p>
 
-<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html#ad1a213c7dbd7ec9c0f92871889293a17">Physics::CdrPlasma::CdrPlasmaStreamerTagger</a>.</p>
+<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html#a1a4931b7900f7bd793d79b8cef94a614">Physics::CdrPlasma::CdrPlasmaStreamerTagger</a>.</p>
 
 </div>
 </div>
@@ -396,7 +396,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 </div><div class="memdoc">
 
 <p>Compute tracer fields from the electric field on the AMR hierarchy. </p>
-<p>Fetches the cell-centered electric field and its gradient, then calls the per-cell <a class="el" href="#af693eacee75eac44fc824db5e1f0c630" title="Per-cell tracer field evaluation. Must be implemented by subclasses.">tracer()</a> method on every regular and irregular cell. Tracer fields and their gradients are stored in m_tracers and m_gradTracers. </p>
+<p>Fetches the cell-centered electric field and its gradient, then calls the per-cell <a class="el" href="#abe8a0bf8a095d57319162bef9640aa9d" title="Per-cell tracer field evaluation. Must be implemented by subclasses.">tracer()</a> method on every regular and irregular cell. Tracer fields and their gradients are stored in m_tracers and m_gradTracers. </p>
 
 <p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#a593142249fc8a0e1f0e936d1fc69f63a">Physics::CdrPlasma::CdrPlasmaTagger</a>.</p>
 
@@ -433,8 +433,8 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 
 </div>
 </div>
-<a id="ae8f693bf444862b46896025d08fd62ce" name="ae8f693bf444862b46896025d08fd62ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae8f693bf444862b46896025d08fd62ce">&#9670;&#160;</a></span>refineCell()</h2>
+<a id="a28adf449e84fee52b600306cccc4a718" name="a28adf449e84fee52b600306cccc4a718"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28adf449e84fee52b600306cccc4a718">&#9670;&#160;</a></span>refineCell()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -455,7 +455,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -485,7 +485,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Cell centroid position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>AMR level of this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tracers</td><td>Tracer field values at this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradTracers</td><td>Gradient of tracer fields at this cell. </td></tr>
@@ -494,14 +494,14 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the cell should be refined. </dd></dl>
 
-<p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#a1f993bc9e299911fec294c5bc13d1ba9">Physics::CdrPlasma::CdrPlasmaTagger</a>.</p>
+<p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaTagger.html#af6bc88918e5b0ae0a8fcb36a0edde0bf">Physics::CdrPlasma::CdrPlasmaTagger</a>.</p>
 
-<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html#ace3ffc9f28f8e946c9bdb0e85e62b66d">Physics::CdrPlasma::CdrPlasmaStreamerTagger</a>.</p>
+<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html#a1811a9ec47238cf777b726b68e41c102">Physics::CdrPlasma::CdrPlasmaStreamerTagger</a>.</p>
 
 </div>
 </div>
-<a id="af693eacee75eac44fc824db5e1f0c630" name="af693eacee75eac44fc824db5e1f0c630"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af693eacee75eac44fc824db5e1f0c630">&#9670;&#160;</a></span>tracer()</h2>
+<a id="abe8a0bf8a095d57319162bef9640aa9d" name="abe8a0bf8a095d57319162bef9640aa9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe8a0bf8a095d57319162bef9640aa9d">&#9670;&#160;</a></span>tracer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -522,7 +522,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -567,7 +567,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Cell centroid position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_electricField</td><td>Electric field vector at this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_minElectricField</td><td>Global minimum of |E| over the AMR hierarchy. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_maxElectricField</td><td>Global maximum of |E| over the AMR hierarchy. </td></tr>
@@ -579,7 +579,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector of tracer field values at this cell. Length must equal m_numTracers. </dd></dl>
 
-<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html#a2400866a268c728916a139b867a1238a">Physics::CdrPlasma::CdrPlasmaStreamerTagger</a>.</p>
+<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html#af1b21ab3863629d77038f2b4c5c6f62b">Physics::CdrPlasma::CdrPlasmaStreamerTagger</a>.</p>
 
 </div>
 </div>

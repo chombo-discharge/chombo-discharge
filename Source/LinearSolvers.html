@@ -484,20 +484,11 @@ A number of factors influence its performance; often the most critical are the r
 Convergence is further improved by increasing the number of smoothings per level (up to a point) and by the choice of smoother and bottom solver.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">EBHelmholtzOp</span></code> and <code class="docutils literal notranslate"><span class="pre">MFHelmholtzOp</span></code> operators are configured through ParmParse at run time.
 All parameters below use a solver-class prefix (e.g. <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code>, <code class="docutils literal notranslate"><span class="pre">EddingtonSP1</span></code>, <code class="docutils literal notranslate"><span class="pre">CdrGodunov</span></code>, <code class="docutils literal notranslate"><span class="pre">CdrCTU</span></code>); the generic <code class="docutils literal notranslate"><span class="pre">gmg_</span></code> stem is shared across all solvers.</p>
-<ul>
+<ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;Solver&gt;.gmg_verbosity</span></code>.
 Controls the multigrid verbosity; a value <span class="math notranslate nohighlight">\(&gt; 0\)</span> prints multigrid convergence information.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;Solver&gt;.gmg_bottom_verbosity</span></code>.
 Controls the bottom-solver verbosity; a value <span class="math notranslate nohighlight">\(&gt; 0\)</span> prints bottom-solver convergence information (the detail depends on the bottom solver in use).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Solver&gt;.gmg_use_default_settings</span></code>.
-Use a known-robust set of default multigrid settings.
-These replace the stencil orders and weights, the relaxation factor, the numbers of smoothings, the smoother, the cycle and the bottom solver given in the input.
-It is <code class="docutils literal notranslate"><span class="pre">false</span></code> in the options files, which set these options themselves.</p>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>Enabling this tends to make most problems converge, but potentially at suboptimal convergence rates.</p>
-</div>
-</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;Solver&gt;.gmg_pre_smooth</span></code>.
 Controls the number of relaxations on each level during multigrid downsweeps.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;Solver&gt;.gmg_post_smooth</span></code>.

@@ -128,8 +128,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a75a1cede969a2feac7f9b70d30510c12" id="r_a75a1cede969a2feac7f9b70d30510c12"><td class="memItemLeft" align="right" valign="top"><a id="a75a1cede969a2feac7f9b70d30510c12" name="a75a1cede969a2feac7f9b70d30510c12"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MFHelmholtzJumpBC</b> ()=delete</td></tr>
 <tr class="memdesc:a75a1cede969a2feac7f9b70d30510c12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed weak construction. <br /></td></tr>
-<tr class="memitem:ac24a5a45b263a1d8e2fbabbffc98a9ea" id="r_ac24a5a45b263a1d8e2fbabbffc98a9ea"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac24a5a45b263a1d8e2fbabbffc98a9ea">MFHelmholtzJumpBC</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &amp;a_mflg, const <a class="el" href="#a27cfe436f43f9894cddf1c6c84199ff9">BcoefPtr</a> &amp;a_Bcoef, const <a class="el" href="#a94608a409e89ace34952812673a729a5">AmrMask</a> &amp;a_validCells, Real a_dx, int a_order, int a_weight, int a_radius, int a_ghostCF, IntVect a_ghostPhi, bool a_dropOrder)</td></tr>
-<tr class="memdesc:ac24a5a45b263a1d8e2fbabbffc98a9ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defining constructor.  <br /></td></tr>
+<tr class="memitem:a33361bfc697826f697d916cd36158b26" id="r_a33361bfc697826f697d916cd36158b26"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33361bfc697826f697d916cd36158b26">MFHelmholtzJumpBC</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &amp;a_mflg, const <a class="el" href="#a27cfe436f43f9894cddf1c6c84199ff9">BcoefPtr</a> &amp;a_Bcoef, const <a class="el" href="#a94608a409e89ace34952812673a729a5">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_dx, int a_order, int a_weight, int a_radius, int a_ghostCF, IntVect a_ghostPhi, bool a_dropOrder)</td></tr>
+<tr class="memdesc:a33361bfc697826f697d916cd36158b26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defining constructor.  <br /></td></tr>
 <tr class="memitem:a64b722f12762dd9ed825d6376221a09b" id="r_a64b722f12762dd9ed825d6376221a09b"><td class="memItemLeft" align="right" valign="top"><a id="a64b722f12762dd9ed825d6376221a09b" name="a64b722f12762dd9ed825d6376221a09b"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MFHelmholtzJumpBC</b> (const <a class="el" href="classMFHelmholtzJumpBC.html">MFHelmholtzJumpBC</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:a64b722f12762dd9ed825d6376221a09b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed copy constructor. <br /></td></tr>
@@ -203,9 +203,9 @@ RefCountedPtr&lt; LevelData&lt; <a class="el" href="classMFBaseIVFAB.html">MFBas
 <tr class="memitem:aa652ee6fd9f9f7829932ff97f3450ca8" id="r_aa652ee6fd9f9f7829932ff97f3450ca8"><td class="memItemLeft" align="right" valign="top"><a id="aa652ee6fd9f9f7829932ff97f3450ca8" name="aa652ee6fd9f9f7829932ff97f3450ca8"></a>
 RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_validCells</b></td></tr>
 <tr class="memdesc:aa652ee6fd9f9f7829932ff97f3450ca8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Valid grid cells. <br /></td></tr>
-<tr class="memitem:a0c75db692b88a66cabc63b8070bbfbe4" id="r_a0c75db692b88a66cabc63b8070bbfbe4"><td class="memItemLeft" align="right" valign="top"><a id="a0c75db692b88a66cabc63b8070bbfbe4" name="a0c75db692b88a66cabc63b8070bbfbe4"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a0c75db692b88a66cabc63b8070bbfbe4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
+<tr class="memitem:a08ebdc71f0a905436a445a36b8916666" id="r_a08ebdc71f0a905436a445a36b8916666"><td class="memItemLeft" align="right" valign="top"><a id="a08ebdc71f0a905436a445a36b8916666" name="a08ebdc71f0a905436a445a36b8916666"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:a08ebdc71f0a905436a445a36b8916666"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
 <tr class="memitem:a4661f6a2b93975a411a3f25458fb5be0" id="r_a4661f6a2b93975a411a3f25458fb5be0"><td class="memItemLeft" align="right" valign="top"><a id="a4661f6a2b93975a411a3f25458fb5be0" name="a4661f6a2b93975a411a3f25458fb5be0"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_order</b></td></tr>
 <tr class="memdesc:a4661f6a2b93975a411a3f25458fb5be0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stencil order. <br /></td></tr>
@@ -278,8 +278,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 <p>This class creates stencils for approximating the normal derivative on each side. It uses those stencil to compute a value on the boundary which fulfills the discrete version of dphi/dn1 + dphi/dn2 = sigma. This value is used by <a class="el" href="classMFHelmholtzEBBC.html" title="Class for making boundary conditions on the EB in a multifluid context.">MFHelmholtzEBBC</a> to compute the fluxes into the cut-cells on each side.</p>
 <p>When multi-valued cells are involved we use an "average" formulation such that we obtain the surface potential which is equal on all multi-cut surfaces. For this reason we store the bare stencils AND the averaged stencils (which are used in the matching). When stencil coefficients are updated then we use the raw stencils for recomputing the average stencils. This is done by calling setBco. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ac24a5a45b263a1d8e2fbabbffc98a9ea" name="ac24a5a45b263a1d8e2fbabbffc98a9ea"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac24a5a45b263a1d8e2fbabbffc98a9ea">&#9670;&#160;</a></span>MFHelmholtzJumpBC()</h2>
+<a id="a33361bfc697826f697d916cd36158b26" name="a33361bfc697826f697d916cd36158b26"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33361bfc697826f697d916cd36158b26">&#9670;&#160;</a></span>MFHelmholtzJumpBC()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -307,7 +307,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -349,7 +349,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_mflg</td><td>Grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_Bcoef</td><td>Helmholtz B-coefficient </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCells</td><td>Valid grid cells (might be nullptr) </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Stencil approximation order </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weight</td><td>Weighting factor for least squares </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius </td></tr>

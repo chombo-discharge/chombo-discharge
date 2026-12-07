@@ -430,7 +430,7 @@ The current list of configuration options are indicated below
 
 .. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverGMG.options
    :language: text
-   :emphasize-lines: 4,12-14,16-37
+   :emphasize-lines: 4,12-14,16-36
    :caption: Input options for the ``FieldSolverGMG`` class. Runtime adjustable options are highlighted.	      
 
 Note that *all* options pertaining to IO or multigrid are run-time configurable (see :ref:`Chap:RuntimeConfig`).
@@ -627,7 +627,7 @@ The remaining options are:
 * ``bc_order`` and ``bc_weight`` are the order and the least-squares weight of the embedded-boundary stencils on electrodes and on dielectric interfaces, in both solvers. They replace ``gmg_bc_order``, ``gmg_bc_weight``, ``gmg_jump_order`` and ``gmg_jump_weight`` of ``FieldSolverGMG``, and ``eb_order`` and ``eb_weight`` of ``FieldSolverAMG``.
 * ``amg_fallback`` turns the algebraic multigrid fallback on or off. It is ignored, with a message in the ``pout`` files, in builds without PETSc.
 * ``amg_retry_interval`` is the number of solves between each time geometric multigrid is tried again, after algebraic multigrid rescued a solve. With 1, every solve tries geometric multigrid first.
-* The options that start with ``gmg_`` configure geometric multigrid. They are the options of ``FieldSolverGMG``, where ``solver`` and ``krylov_*`` are named ``gmg_solver`` and ``gmg_krylov_*``. See :ref:`Chap:MultigridTuning`. ``gmg_use_default_settings`` is not available, since it would replace the stencil and smoother settings.
+* The options that start with ``gmg_`` configure geometric multigrid. They are the options of ``FieldSolverGMG``, where ``solver`` and ``krylov_*`` are named ``gmg_solver`` and ``gmg_krylov_*``. See :ref:`Chap:MultigridTuning`.
 * The other options configure algebraic multigrid, and are those of ``FieldSolverAMG`` (see :ref:`Chap:FieldSolverAMG`).
 
 The defaults are chosen for robustness rather than speed on simple geometries: second-order embedded-boundary stencils, the ``ras 4`` smoother, a BiCGStab solver preconditioned by geometric multigrid, with algebraic multigrid as its fallback, and order-1 stencils on the coarsened multigrid levels (``gmg_reduce_order``).

@@ -168,12 +168,12 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CellTagger</b> ()
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a6244a177bb31f361223e3daa19eb81e3" id="r_a6244a177bb31f361223e3daa19eb81e3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6244a177bb31f361223e3daa19eb81e3">tagCellsBox</a> (DenseIntVectSet &amp;a_refinedCells, DenseIntVectSet &amp;a_coarsenedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tagFields, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTagFields, const int a_lvl, const DataIndex a_dit, const Box a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const Real a_dx, const RealVect a_probLo) const noexcept</td></tr>
-<tr class="memdesc:a6244a177bb31f361223e3daa19eb81e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-box refinement tagging routine.  <br /></td></tr>
-<tr class="memitem:aa48eb6b426dc5fbca7189c281e01095b" id="r_aa48eb6b426dc5fbca7189c281e01095b"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa48eb6b426dc5fbca7189c281e01095b">coarsenCell</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept=0</td></tr>
-<tr class="memdesc:aa48eb6b426dc5fbca7189c281e01095b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be coarsened or not.  <br /></td></tr>
-<tr class="memitem:ac9b8c7548bb3eda8568c9aa4cb10f3c3" id="r_ac9b8c7548bb3eda8568c9aa4cb10f3c3"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9b8c7548bb3eda8568c9aa4cb10f3c3">refineCell</a> (const RealVect &amp;a_pos, const Real a_time, const Real a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept=0</td></tr>
-<tr class="memdesc:ac9b8c7548bb3eda8568c9aa4cb10f3c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be refined or not.  <br /></td></tr>
+<tr class="memitem:a88b3ee42099458e07cb3e8d5828837f1" id="r_a88b3ee42099458e07cb3e8d5828837f1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88b3ee42099458e07cb3e8d5828837f1">tagCellsBox</a> (DenseIntVectSet &amp;a_refinedCells, DenseIntVectSet &amp;a_coarsenedCells, const Vector&lt; EBCellFAB * &gt; &amp;a_tagFields, const Vector&lt; EBCellFAB * &gt; &amp;a_gradTagFields, const int a_lvl, const DataIndex a_dit, const Box a_box, const EBISBox &amp;a_ebisbox, const Real a_time, const RealVect &amp;a_dx, const RealVect a_probLo) const noexcept</td></tr>
+<tr class="memdesc:a88b3ee42099458e07cb3e8d5828837f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-box refinement tagging routine.  <br /></td></tr>
+<tr class="memitem:a95a04120ca1fd483d9aeb73826f74afc" id="r_a95a04120ca1fd483d9aeb73826f74afc"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95a04120ca1fd483d9aeb73826f74afc">coarsenCell</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept=0</td></tr>
+<tr class="memdesc:a95a04120ca1fd483d9aeb73826f74afc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be coarsened or not.  <br /></td></tr>
+<tr class="memitem:a168c2a053e988a91b9aba0db6768e68a" id="r_a168c2a053e988a91b9aba0db6768e68a"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a168c2a053e988a91b9aba0db6768e68a">refineCell</a> (const RealVect &amp;a_pos, const Real a_time, const RealVect &amp;a_dx, const int a_lvl, const Vector&lt; Real &gt; &amp;a_tagFields, const Vector&lt; RealVect &gt; &amp;a_gradTagFields) const noexcept=0</td></tr>
+<tr class="memdesc:a168c2a053e988a91b9aba0db6768e68a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a particular cell should be refined or not.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classCellTagger"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classCellTagger')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classCellTagger.html">CellTagger</a></td></tr>
 <tr class="memitem:ad22a234fe5e49afd2030653445d82eb8 inherit pro_methods_classCellTagger" id="r_ad22a234fe5e49afd2030653445d82eb8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classCellTagger.html#ad22a234fe5e49afd2030653445d82eb8">insideTagBox</a> (const RealVect &amp;a_pos) const</td></tr>
 <tr class="memdesc:ad22a234fe5e49afd2030653445d82eb8 inherit pro_methods_classCellTagger"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if a point is inside a tagging box.  <br /></td></tr>
@@ -241,7 +241,7 @@ std::vector&lt; std::pair&lt; <a class="el" href="classRealBox.html">RealBox</a>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename S&gt;<br />
 class Physics::ItoKMC::ItoKMCTagger&lt; S &gt;</div><p>Abstract <a class="el" href="classCellTagger.html" title="Base class for tagging cells across an AMR hierarchy.">CellTagger</a> for the Ito-KMC-Poisson physics module. </p>
-<p>The template parameter <code class="param">S</code> is the concrete <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html" title="Abstract TimeStepper for the Ito-KMC-Poisson system of equations.">ItoKMCStepper</a> type. Subclasses implement <span class="tt"><a class="el" href="#a2fcfeebb881bc9f855c89bad7e2f8106" title="Compute tagging fields.">computeTagFields()</a></span>, <span class="tt"><a class="el" href="#ac9b8c7548bb3eda8568c9aa4cb10f3c3" title="Determine if a particular cell should be refined or not.">refineCell()</a></span>, and <span class="tt"><a class="el" href="#aa48eb6b426dc5fbca7189c281e01095b" title="Determine if a particular cell should be coarsened or not.">coarsenCell()</a></span> to define the refinement criterion. Tag fields are computed on the Primal realm and live on the phase set by <span class="tt"><a class="el" href="#a12f3b828fc5bb9cc2fababdb7b20f7ae" title="Set the phase where we do the tagging.">setPhase()</a></span>. </p>
+<p>The template parameter <code class="param">S</code> is the concrete <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html" title="Abstract TimeStepper for the Ito-KMC-Poisson system of equations.">ItoKMCStepper</a> type. Subclasses implement <span class="tt"><a class="el" href="#a2fcfeebb881bc9f855c89bad7e2f8106" title="Compute tagging fields.">computeTagFields()</a></span>, <span class="tt"><a class="el" href="#a168c2a053e988a91b9aba0db6768e68a" title="Determine if a particular cell should be refined or not.">refineCell()</a></span>, and <span class="tt"><a class="el" href="#a95a04120ca1fd483d9aeb73826f74afc" title="Determine if a particular cell should be coarsened or not.">coarsenCell()</a></span> to define the refinement criterion. Tag fields are computed on the Primal realm and live on the phase set by <span class="tt"><a class="el" href="#a12f3b828fc5bb9cc2fababdb7b20f7ae" title="Set the phase where we do the tagging.">setPhase()</a></span>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a27553bd66ba867032f0d527a5f6ef6db" name="a27553bd66ba867032f0d527a5f6ef6db"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a27553bd66ba867032f0d527a5f6ef6db">&#9670;&#160;</a></span>ItoKMCTagger()</h2>
@@ -290,8 +290,8 @@ template&lt;typename S&gt; </div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="aa48eb6b426dc5fbca7189c281e01095b" name="aa48eb6b426dc5fbca7189c281e01095b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa48eb6b426dc5fbca7189c281e01095b">&#9670;&#160;</a></span>coarsenCell()</h2>
+<a id="a95a04120ca1fd483d9aeb73826f74afc" name="a95a04120ca1fd483d9aeb73826f74afc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95a04120ca1fd483d9aeb73826f74afc">&#9670;&#160;</a></span>coarsenCell()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -314,7 +314,7 @@ template&lt;typename S&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -344,7 +344,7 @@ template&lt;typename S&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current time </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tagFields</td><td>Cell tagging fields </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradTagFields</td><td>Gradient of cell tagging fields </td></tr>
@@ -353,7 +353,7 @@ template&lt;typename S&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Return value </dd></dl>
 
-<p>Implemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a52c6f5a31711d236c1af0ad80a631363">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>, and <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCStreamerTagger.html#ab5369eba29ec1eb408ed9142c8966cda">Physics::ItoKMC::ItoKMCStreamerTagger&lt; S &gt;</a>.</p>
+<p>Implemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a033d539864f1a5221e27dadcf5fe33a7">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>, and <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCStreamerTagger.html#a503fa241c628a110f153a3a234d5a4fd">Physics::ItoKMC::ItoKMCStreamerTagger&lt; S &gt;</a>.</p>
 
 </div>
 </div>
@@ -594,8 +594,8 @@ template&lt;typename S&gt; </div>
 
 </div>
 </div>
-<a id="ac9b8c7548bb3eda8568c9aa4cb10f3c3" name="ac9b8c7548bb3eda8568c9aa4cb10f3c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac9b8c7548bb3eda8568c9aa4cb10f3c3">&#9670;&#160;</a></span>refineCell()</h2>
+<a id="a168c2a053e988a91b9aba0db6768e68a" name="a168c2a053e988a91b9aba0db6768e68a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a168c2a053e988a91b9aba0db6768e68a">&#9670;&#160;</a></span>refineCell()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -618,7 +618,7 @@ template&lt;typename S&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -648,7 +648,7 @@ template&lt;typename S&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current time </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_tagFields</td><td>Cell tagging fields </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradTagFields</td><td>Gradient of cell tagging fields </td></tr>
@@ -657,7 +657,7 @@ template&lt;typename S&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Return value </dd></dl>
 
-<p>Implemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#a1a0fc6c2d9a7fe458696f5133b9b584f">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>, and <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCStreamerTagger.html#a742176181424f7663e6010b131a7705a">Physics::ItoKMC::ItoKMCStreamerTagger&lt; S &gt;</a>.</p>
+<p>Implemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCFieldTagger.html#aa2f282c67694448b1e7a3def1aa85344">Physics::ItoKMC::ItoKMCFieldTagger&lt; S &gt;</a>, and <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCStreamerTagger.html#adf5f27a6594e2e7a26bca8aecd9807d3">Physics::ItoKMC::ItoKMCStreamerTagger&lt; S &gt;</a>.</p>
 
 </div>
 </div>
@@ -765,8 +765,8 @@ template&lt;typename S&gt; </div>
 
 </div>
 </div>
-<a id="a6244a177bb31f361223e3daa19eb81e3" name="a6244a177bb31f361223e3daa19eb81e3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6244a177bb31f361223e3daa19eb81e3">&#9670;&#160;</a></span>tagCellsBox()</h2>
+<a id="a88b3ee42099458e07cb3e8d5828837f1" name="a88b3ee42099458e07cb3e8d5828837f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88b3ee42099458e07cb3e8d5828837f1">&#9670;&#160;</a></span>tagCellsBox()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -824,7 +824,7 @@ template&lt;typename S&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -851,7 +851,7 @@ template&lt;typename S&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_box</td><td>Cell-centered box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBIS box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current time </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain </td></tr>
   </table>
   </dd>

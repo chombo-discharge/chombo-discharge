@@ -80,6 +80,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#chombo-approach"><code class="docutils literal notranslate"><span class="pre">Chombo</span></code> approach</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#chombo-discharge-pruning"><code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> pruning</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#polyhedral-moments">Polyhedral moments</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#grid-spacing-per-direction">Grid spacing per direction</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#one-sheet-to-a-cell">One sheet to a cell</a></li>
 </ul>
 </li>
@@ -357,6 +358,29 @@ There is deliberately no input-file option for this, so that relaxing it is an e
 <p>Output from <code class="docutils literal notranslate"><span class="pre">polyhedral</span></code> is not comparable with output from the other methods on curved geometry, by design.
 Benchmark files must be regenerated rather than compared across the switch.</p>
 </div>
+<section id="grid-spacing-per-direction">
+<h4>Grid spacing per direction<a class="headerlink" href="#grid-spacing-per-direction" title="Permalink to this heading"></a></h4>
+<p>The polyhedral method also generates the geometry on grids whose spacing differs between directions, and it is the only method that does: with the others the run stops if the spacing is not the same in every direction.
+The surface is reconstructed in the unit cell as before, from the implicit function evaluated at the physical positions of the corners and along the physical edges.
+Volume fractions, apertures and their centroids are unchanged by a stretch of the cell along the axes, so they keep their meaning.
+The boundary area and normal are not, and are computed from the physical face areas instead.
+By the divergence theorem, a constant field has zero divergence over the cell only if</p>
+<div class="math notranslate nohighlight">
+\begin{equation}
+\frac{a_B\mathbf{n}}{V} = -\sum_{d}\frac{\alpha_{d,\text{hi}} - \alpha_{d,\text{lo}}}{\Delta x_d}\mathbf{e}_d,
+\end{equation}</div><p>where <span class="math notranslate nohighlight">\(V\)</span> is the volume of the cell and <span class="math notranslate nohighlight">\(a_B\)</span> the physical boundary area.
+The normal <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is the physical unit normal.
+The boundary area is stored in units of the area of a face normal to <span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(\Delta y\Delta z\)</span> in 3D and <span class="math notranslate nohighlight">\(\Delta y\)</span> in 2D, so that the stored area divided by <span class="math notranslate nohighlight">\(\Delta x\)</span> is the boundary area per unit volume.
+With the same spacing in every direction this is the boundary area <code class="docutils literal notranslate"><span class="pre">Chombo</span></code> stores.
+The boundary centroid weights the pieces of the interface in a cell by their physical areas.</p>
+<p>Positions relative to a cell, such as the boundary centroid, stay in the unit cell.
+A test of which side of the EB such a position lies on uses the normal of the same plane in the unit cell, with components <span class="math notranslate nohighlight">\(n_d\Delta x_d\)</span>, normalized (<code class="docutils literal notranslate"><span class="pre">Location::unitCellNormal</span></code>).
+This includes the selection of neighbours for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.</p>
+<p>The elliptic operators use the spacing of each direction in the regular stencils and on the domain faces, and the boundary area divided by <span class="math notranslate nohighlight">\(\Delta x\)</span> on the EB.
+Physical areas of the EB, for example for surface charge and currents, are the stored boundary area times <span class="math notranslate nohighlight">\(\Delta y\Delta z\)</span> in 3D and <span class="math notranslate nohighlight">\(\Delta y\)</span> in 2D.
+The test <code class="docutils literal notranslate"><span class="pre">Exec/Tests/Electrostatics/Anisotropic</span></code> solves for the potential in a coaxial cable with a dielectric on a grid whose spacing differs between directions, and requires the error against the exact solution to converge at an order of at least 1.8.
+The suites also run a number of tests on a grid with twice the spacing in <span class="math notranslate nohighlight">\(y\)</span> (the tests named <code class="docutils literal notranslate"><span class="pre">*Stretched2d</span></code>), covering advection and diffusion, radiative transfer, particles, and the CdrPlasma, ItoKMC and DischargeInception modules.</p>
+</section>
 <section id="one-sheet-to-a-cell">
 <h4>One sheet to a cell<a class="headerlink" href="#one-sheet-to-a-cell" title="Permalink to this heading"></a></h4>
 <p>A cut-cell is meant to hold one sheet of interface, and the fluid on one side of it.

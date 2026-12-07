@@ -98,8 +98,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac9f44203f823f28ab00f6f48f5a8bcc5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. Must subsequently set the corners. <br /></td></tr>
 <tr class="memitem:a1c2becee5fefe838bfadf840d0718935" id="r_a1c2becee5fefe838bfadf840d0718935"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c2becee5fefe838bfadf840d0718935">RealBox</a> (const RealVect &amp;a_lo, const RealVect &amp;a_hi)</td></tr>
 <tr class="memdesc:a1c2becee5fefe838bfadf840d0718935"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Sets corners from input arguments.  <br /></td></tr>
-<tr class="memitem:ad9b554bee7d39c6839fbb23df9a9044d" id="r_ad9b554bee7d39c6839fbb23df9a9044d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9b554bee7d39c6839fbb23df9a9044d">RealBox</a> (const Box &amp;a_box, const RealVect &amp;a_origin, const Real a_dx)</td></tr>
-<tr class="memdesc:ad9b554bee7d39c6839fbb23df9a9044d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Sets corners from input box.  <br /></td></tr>
+<tr class="memitem:a0b313f2e4222a5d20d211ae66fc1edbf" id="r_a0b313f2e4222a5d20d211ae66fc1edbf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b313f2e4222a5d20d211ae66fc1edbf">RealBox</a> (const Box &amp;a_box, const RealVect &amp;a_origin, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a0b313f2e4222a5d20d211ae66fc1edbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Sets corners from input box.  <br /></td></tr>
 <tr class="memitem:ae9e82a7ea001b334f276b0df5cee5cd5" id="r_ae9e82a7ea001b334f276b0df5cee5cd5"><td class="memItemLeft" align="right" valign="top"><a id="ae9e82a7ea001b334f276b0df5cee5cd5" name="ae9e82a7ea001b334f276b0df5cee5cd5"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>~RealBox</b> ()=default</td></tr>
 <tr class="memdesc:ae9e82a7ea001b334f276b0df5cee5cd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
@@ -158,8 +158,8 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_hi</b></td></tr
 
 </div>
 </div>
-<a id="ad9b554bee7d39c6839fbb23df9a9044d" name="ad9b554bee7d39c6839fbb23df9a9044d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad9b554bee7d39c6839fbb23df9a9044d">&#9670;&#160;</a></span>RealBox() <span class="overload">[2/2]</span></h2>
+<a id="a0b313f2e4222a5d20d211ae66fc1edbf" name="a0b313f2e4222a5d20d211ae66fc1edbf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b313f2e4222a5d20d211ae66fc1edbf">&#9670;&#160;</a></span>RealBox() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -177,7 +177,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_hi</b></td></tr
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -187,7 +187,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_hi</b></td></tr
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_box</td><td>IntVect-box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_origin</td><td>Lower-left corner of physical domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction.</td></tr>
   </table>
   </dd>
 </dl>

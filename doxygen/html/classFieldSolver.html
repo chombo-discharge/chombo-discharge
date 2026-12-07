@@ -269,12 +269,12 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>setDefaultDom
 <tr class="memdesc:a4d3701cba15f31ad506806a835fece35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set default Dirichlet boundary conditions on the embedded boundaries.  <br /></td></tr>
 <tr class="memitem:a69a5391352e10c7991f1b9fe1c533899" id="r_a69a5391352e10c7991f1b9fe1c533899"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69a5391352e10c7991f1b9fe1c533899">getDielectricPermittivity</a> (const RealVect &amp;a_pos) const</td></tr>
 <tr class="memdesc:a69a5391352e10c7991f1b9fe1c533899"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get relative permittivity at some point in space.  <br /></td></tr>
-<tr class="memitem:a8c43f222f1a2dbcd8c389d7ddeab6533" id="r_a8c43f222f1a2dbcd8c389d7ddeab6533"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c43f222f1a2dbcd8c389d7ddeab6533">setCellPermittivities</a> (EBCellFAB &amp;a_relPerm, const Box &amp;a_cellBox, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_probLo, const Real &amp;a_dx, VoFIterator &amp;a_vofit)</td></tr>
-<tr class="memdesc:a8c43f222f1a2dbcd8c389d7ddeab6533"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set cell-centered permittivities.  <br /></td></tr>
-<tr class="memitem:a245c7d5fea6dec3832e4c80d40351146" id="r_a245c7d5fea6dec3832e4c80d40351146"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a245c7d5fea6dec3832e4c80d40351146">setFacePermittivities</a> (EBFluxFAB &amp;a_relPerm, const Box &amp;a_cellBox, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_probLo, const Real &amp;a_dx, std::array&lt; FaceIterator, SpaceDim &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:a245c7d5fea6dec3832e4c80d40351146"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set face-centered permittivities.  <br /></td></tr>
-<tr class="memitem:ab58b783e62697043b200038ba7fe5e05" id="r_ab58b783e62697043b200038ba7fe5e05"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab58b783e62697043b200038ba7fe5e05">setEbPermittivities</a> (BaseIVFAB&lt; Real &gt; &amp;a_relPerm, const Box &amp;a_cellBox, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_origin, const Real &amp;a_dx, VoFIterator &amp;a_vofit)</td></tr>
-<tr class="memdesc:ab58b783e62697043b200038ba7fe5e05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set EB-centered permittivities.  <br /></td></tr>
+<tr class="memitem:ab7ef94eee5e81a948aaf2e65ac17256f" id="r_ab7ef94eee5e81a948aaf2e65ac17256f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7ef94eee5e81a948aaf2e65ac17256f">setCellPermittivities</a> (EBCellFAB &amp;a_relPerm, const Box &amp;a_cellBox, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, VoFIterator &amp;a_vofit)</td></tr>
+<tr class="memdesc:ab7ef94eee5e81a948aaf2e65ac17256f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set cell-centered permittivities.  <br /></td></tr>
+<tr class="memitem:afe41f5c90b998923235b087126476daa" id="r_afe41f5c90b998923235b087126476daa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe41f5c90b998923235b087126476daa">setFacePermittivities</a> (EBFluxFAB &amp;a_relPerm, const Box &amp;a_cellBox, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, std::array&lt; FaceIterator, SpaceDim &gt; &amp;a_faceIter)</td></tr>
+<tr class="memdesc:afe41f5c90b998923235b087126476daa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set face-centered permittivities.  <br /></td></tr>
+<tr class="memitem:a076db5e1ee05b3013d83ebe64e899489" id="r_a076db5e1ee05b3013d83ebe64e899489"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a076db5e1ee05b3013d83ebe64e899489">setEbPermittivities</a> (BaseIVFAB&lt; Real &gt; &amp;a_relPerm, const Box &amp;a_cellBox, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_origin, const RealVect &amp;a_dx, VoFIterator &amp;a_vofit)</td></tr>
+<tr class="memdesc:a076db5e1ee05b3013d83ebe64e899489"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set EB-centered permittivities.  <br /></td></tr>
 <tr class="memitem:acebfba975499af15b127e0fc0bf1af69" id="r_acebfba975499af15b127e0fc0bf1af69"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="classElectrostaticDomainBc.html#a313bf6a5f5d16731a6b0349835ebb934">ElectrostaticDomainBc::BcType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acebfba975499af15b127e0fc0bf1af69">parseBcString</a> (const std::string &amp;a_str) const</td></tr>
 <tr class="memdesc:acebfba975499af15b127e0fc0bf1af69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns BC type based on string.  <br /></td></tr>
 <tr class="memitem:ad56bad582bead0d15a607c18c712558a" id="r_ad56bad582bead0d15a607c18c712558a"><td class="memItemLeft" align="right" valign="top">virtual std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad56bad582bead0d15a607c18c712558a">makeBcString</a> (const int a_dir, const Side::LoHiSide a_side) const</td></tr>
@@ -1675,8 +1675,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 
 </div>
 </div>
-<a id="a8c43f222f1a2dbcd8c389d7ddeab6533" name="a8c43f222f1a2dbcd8c389d7ddeab6533"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c43f222f1a2dbcd8c389d7ddeab6533">&#9670;&#160;</a></span>setCellPermittivities()</h2>
+<a id="ab7ef94eee5e81a948aaf2e65ac17256f" name="ab7ef94eee5e81a948aaf2e65ac17256f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7ef94eee5e81a948aaf2e65ac17256f">&#9670;&#160;</a></span>setCellPermittivities()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1707,7 +1707,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1729,7 +1729,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Computation box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBIS box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">a_vofit</td><td>Pre-built VoF iterator covering all cut-cells (singly- and multiply-cut) in grow(a_cellBox, 1). Obtain via m_grownCellVofIter. </td></tr>
   </table>
   </dd>
@@ -1861,8 +1861,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 
 </div>
 </div>
-<a id="ab58b783e62697043b200038ba7fe5e05" name="ab58b783e62697043b200038ba7fe5e05"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab58b783e62697043b200038ba7fe5e05">&#9670;&#160;</a></span>setEbPermittivities()</h2>
+<a id="a076db5e1ee05b3013d83ebe64e899489" name="a076db5e1ee05b3013d83ebe64e899489"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a076db5e1ee05b3013d83ebe64e899489">&#9670;&#160;</a></span>setEbPermittivities()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1893,7 +1893,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1915,7 +1915,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Computation box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBIS box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_origin</td><td>Origin </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">a_vofit</td><td>Pre-built VoF iterator covering all cut-cells (singly- and multiply-cut) in a_cellBox. Obtain via <a class="el" href="classAmrMesh.html#acd22486cec01014d92951f6d8065c1cc" title="Get VoF iterators covering all cut-cells (singly- and multiply-cut) for a Realm and phase.">AmrMesh::getVofIterator</a>. </td></tr>
   </table>
   </dd>
@@ -1961,8 +1961,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 
 </div>
 </div>
-<a id="a245c7d5fea6dec3832e4c80d40351146" name="a245c7d5fea6dec3832e4c80d40351146"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a245c7d5fea6dec3832e4c80d40351146">&#9670;&#160;</a></span>setFacePermittivities()</h2>
+<a id="afe41f5c90b998923235b087126476daa" name="afe41f5c90b998923235b087126476daa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe41f5c90b998923235b087126476daa">&#9670;&#160;</a></span>setFacePermittivities()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1993,7 +1993,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2015,7 +2015,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Computation box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBIS box </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">a_faceIter</td><td>Pre-built face iterators with FaceStop::SurroundingWithBoundary over all cut-cell faces in a_cellBox, one per coordinate direction. Obtain via <a class="el" href="classAmrMesh.html#a0a58fc8ce83608e9a8669e2bf82be166" title="Get face iterators over cut-cell faces in each valid grid box (FaceStop::SurroundingWithBoundary).">AmrMesh::getFaceIterator</a>. </td></tr>
   </table>
   </dd>

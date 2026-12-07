@@ -119,12 +119,12 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>Vec</b> = Vector&lt;
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa5c478742255a419432f35e5fe0156ca" id="r_aa5c478742255a419432f35e5fe0156ca"><td class="memItemLeft" align="right" valign="top"><a id="aa5c478742255a419432f35e5fe0156ca" name="aa5c478742255a419432f35e5fe0156ca"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>KrylovSolver</b> () noexcept=default</td></tr>
-<tr class="memdesc:aa5c478742255a419432f35e5fe0156ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. Must call <a class="el" href="#ae8ada443bd4b917074676ee855aa999a" title="Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.">define()</a> before use. <br /></td></tr>
+<tr class="memdesc:aa5c478742255a419432f35e5fe0156ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. Must call <a class="el" href="#a04fcdceeafdb9a12e23d9b0f08ad440e" title="Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.">define()</a> before use. <br /></td></tr>
 <tr class="memitem:a8044888460dfd42f8b9c38d92ee2b416" id="r_a8044888460dfd42f8b9c38d92ee2b416"><td class="memItemLeft" align="right" valign="top"><a id="a8044888460dfd42f8b9c38d92ee2b416" name="a8044888460dfd42f8b9c38d92ee2b416"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>~KrylovSolver</b> () noexcept</td></tr>
 <tr class="memdesc:a8044888460dfd42f8b9c38d92ee2b416"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. Frees the persistent work vectors and custom solvers. <br /></td></tr>
-<tr class="memitem:ae8ada443bd4b917074676ee855aa999a" id="r_ae8ada443bd4b917074676ee855aa999a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8ada443bd4b917074676ee855aa999a">define</a> (AMRMultiGrid&lt; LevelData&lt; T &gt; &gt; *a_mg, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_validCells, const Vector&lt; Real &gt; &amp;a_dx, const int a_lbase, const int a_lmax, const int a_numVCycles)</td></tr>
-<tr class="memdesc:ae8ada443bd4b917074676ee855aa999a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.  <br /></td></tr>
+<tr class="memitem:a04fcdceeafdb9a12e23d9b0f08ad440e" id="r_a04fcdceeafdb9a12e23d9b0f08ad440e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04fcdceeafdb9a12e23d9b0f08ad440e">define</a> (AMRMultiGrid&lt; LevelData&lt; T &gt; &gt; *a_mg, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_validCells, const Vector&lt; RealVect &gt; &amp;a_dx, const int a_lbase, const int a_lmax, const int a_numVCycles)</td></tr>
+<tr class="memdesc:a04fcdceeafdb9a12e23d9b0f08ad440e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.  <br /></td></tr>
 <tr class="memitem:a70f43aaa68da5ce98092091a23f6b90c" id="r_a70f43aaa68da5ce98092091a23f6b90c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70f43aaa68da5ce98092091a23f6b90c">solve</a> (<a class="el" href="#adabe88d176e94c41a2786b3d1944b41d">Vec</a> &amp;a_phi, const <a class="el" href="#adabe88d176e94c41a2786b3d1944b41d">Vec</a> &amp;a_rhs, const bool a_zeroPhi, const <a class="el" href="namespaceEllipticSolverChain.html#a6055779c77790c2395ef70f81a67f004">SolverType</a> a_type, const <a class="el" href="structEllipticSolverChain_1_1Settings.html">Settings</a> &amp;a_settings)</td></tr>
 <tr class="memdesc:a70f43aaa68da5ce98092091a23f6b90c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve L(phi) = rhs with the chosen outer Krylov method preconditioned by the multigrid cycle.  <br /></td></tr>
 <tr class="memitem:a2f031e37f4b2195022ff435b432d3b72" id="r_a2f031e37f4b2195022ff435b432d3b72"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f031e37f4b2195022ff435b432d3b72">lastKrylovIterations</a> () const</td></tr>
@@ -167,7 +167,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_lmax</b> = 0</td></t
 <tr class="memdesc:a779ab427698eba970cb7cbb15429f60c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finest level. <br /></td></tr>
 <tr class="memitem:a88dd3e0632b4da68d1fb92ff12054904" id="r_a88dd3e0632b4da68d1fb92ff12054904"><td class="memItemLeft" align="right" valign="top"><a id="a88dd3e0632b4da68d1fb92ff12054904" name="a88dd3e0632b4da68d1fb92ff12054904"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b> = false</td></tr>
-<tr class="memdesc:a88dd3e0632b4da68d1fb92ff12054904"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#ae8ada443bd4b917074676ee855aa999a" title="Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.">define()</a> has been called. <br /></td></tr>
+<tr class="memdesc:a88dd3e0632b4da68d1fb92ff12054904"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#a04fcdceeafdb9a12e23d9b0f08ad440e" title="Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.">define()</a> has been called. <br /></td></tr>
 <tr class="memitem:a27eb778003a2f4a0b030cf210d222d98" id="r_a27eb778003a2f4a0b030cf210d222d98"><td class="memItemLeft" align="right" valign="top"><a id="a27eb778003a2f4a0b030cf210d222d98" name="a27eb778003a2f4a0b030cf210d222d98"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_workAllocated</b> = false</td></tr>
 <tr class="memdesc:a27eb778003a2f4a0b030cf210d222d98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether r0/dphi are allocated for the current grid. <br /></td></tr>
@@ -187,7 +187,7 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_initResidual</b> = 
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;class T&gt;<br />
 class EllipticSolverChain::KrylovSolver&lt; T &gt;</div><p>Stateful owner of the outer-Krylov solver path. </p>
-<p>Holds the multigrid-cycle adapter (<a class="el" href="classAMRMultigridKrylovOp.html" title="Adapter presenting an already-defined AMRMultiGrid as a LinearOp over the AMR hierarchy.">AMRMultigridKrylovOp</a>), the chombo-discharge BiCGStab/GMRES solvers, and the persistent residual-correction work vectors. <a class="el" href="#ae8ada443bd4b917074676ee855aa999a" title="Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.">define()</a> is called once per regrid; <a class="el" href="#a70f43aaa68da5ce98092091a23f6b90c" title="Solve L(phi) = rhs with the chosen outer Krylov method preconditioned by the multigrid cycle.">solve()</a> reuses the adapter, the (lazily defined) custom solvers and the work vectors across all subsequent solves, so there is no per-solve work-vector allocation. <a class="el" href="#a70f43aaa68da5ce98092091a23f6b90c" title="Solve L(phi) = rhs with the chosen outer Krylov method preconditioned by the multigrid cycle.">solve()</a> runs in residual-correction form so the inhomogeneous boundary/jump contribution enters only through the initial residual r0 = rhs - L(phi); the matvec and preconditioner are applied with homogeneous boundary conditions, and warm starts are honoured. </p><dl class="section note"><dt>Note</dt><dd>T is the FAB type (EBCellFAB or MFCellFAB). </dd></dl>
+<p>Holds the multigrid-cycle adapter (<a class="el" href="classAMRMultigridKrylovOp.html" title="Adapter presenting an already-defined AMRMultiGrid as a LinearOp over the AMR hierarchy.">AMRMultigridKrylovOp</a>), the chombo-discharge BiCGStab/GMRES solvers, and the persistent residual-correction work vectors. <a class="el" href="#a04fcdceeafdb9a12e23d9b0f08ad440e" title="Define the multigrid-preconditioner adapter and reset the persistent work. Call once per regrid.">define()</a> is called once per regrid; <a class="el" href="#a70f43aaa68da5ce98092091a23f6b90c" title="Solve L(phi) = rhs with the chosen outer Krylov method preconditioned by the multigrid cycle.">solve()</a> reuses the adapter, the (lazily defined) custom solvers and the work vectors across all subsequent solves, so there is no per-solve work-vector allocation. <a class="el" href="#a70f43aaa68da5ce98092091a23f6b90c" title="Solve L(phi) = rhs with the chosen outer Krylov method preconditioned by the multigrid cycle.">solve()</a> runs in residual-correction form so the inhomogeneous boundary/jump contribution enters only through the initial residual r0 = rhs - L(phi); the matvec and preconditioner are applied with homogeneous boundary conditions, and warm starts are honoured. </p><dl class="section note"><dt>Note</dt><dd>T is the FAB type (EBCellFAB or MFCellFAB). </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="af679d7fef0f63c9a166a21db330c5077" name="af679d7fef0f63c9a166a21db330c5077"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af679d7fef0f63c9a166a21db330c5077">&#9670;&#160;</a></span>allocateWork()</h2>
@@ -224,8 +224,8 @@ template&lt;class T&gt; </div>
 
 </div>
 </div>
-<a id="ae8ada443bd4b917074676ee855aa999a" name="ae8ada443bd4b917074676ee855aa999a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae8ada443bd4b917074676ee855aa999a">&#9670;&#160;</a></span>define()</h2>
+<a id="a04fcdceeafdb9a12e23d9b0f08ad440e" name="a04fcdceeafdb9a12e23d9b0f08ad440e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04fcdceeafdb9a12e23d9b0f08ad440e">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -245,7 +245,7 @@ template&lt;class T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -270,7 +270,7 @@ template&lt;class T&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_mg</td><td>Fully set-up multigrid solver (reused for matvec and preconditioning) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCells</td><td>Per-level valid-cell mask (true where not covered by a finer level), e.g. from <a class="el" href="classAmrMesh.html#a2eaaafc18386cc747474d5ee0b1755de" title="Get a map of all valid cells on a specified realm.">AmrMesh::getValidCells</a> </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing on each level (index 0..a_lmax) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction on each level (index 0..a_lmax) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lbase</td><td>Coarsest level in the solve </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lmax</td><td>Finest level in the solve </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_numVCycles</td><td>Number of multigrid cycles per preconditioner invocation (cycle type from gmg_cycle; normally a V-cycle) </td></tr>

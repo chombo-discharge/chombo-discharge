@@ -270,8 +270,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseDiffusiv
 <tr class="memitem:ab67c2c68a05c8cbf9a2562db3c7743ba" id="r_ab67c2c68a05c8cbf9a2562db3c7743ba"><td class="memItemLeft" align="right" valign="top"><a id="ab67c2c68a05c8cbf9a2562db3c7743ba" name="ab67c2c68a05c8cbf9a2562db3c7743ba"></a>
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseRhoDaggerHop</b> () noexcept</td></tr>
 <tr class="memdesc:ab67c2c68a05c8cbf9a2562db3c7743ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse whether the stochastic diffusion hop enters rho^dagger. <br /></td></tr>
-<tr class="memitem:ac61c2d18292ba4ebe17d587ef8e1beb1" id="r_ac61c2d18292ba4ebe17d587ef8e1beb1"><td class="memItemLeft" align="right" valign="top">virtual RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac61c2d18292ba4ebe17d587ef8e1beb1">reflectDiffusionHop</a> (const RealVect &amp;a_pos, const RealVect &amp;a_disp, const Real a_fOld, const Real a_dx, const <a class="el" href="CD__EBIntersection_8H.html#ad8aa543cfc22c9b4f2a6a6dab88ea1e9">EBIntersection</a> a_intersectionAlg, const Real a_bisectStep) const noexcept</td></tr>
-<tr class="memdesc:ac61c2d18292ba4ebe17d587ef8e1beb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reflect a rho^dagger deposit displacement that crosses the embedded boundary back into the fluid.  <br /></td></tr>
+<tr class="memitem:a0671722c2cee5f17a1dca431d535c032" id="r_a0671722c2cee5f17a1dca431d535c032"><td class="memItemLeft" align="right" valign="top">virtual RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0671722c2cee5f17a1dca431d535c032">reflectDiffusionHop</a> (const RealVect &amp;a_pos, const RealVect &amp;a_disp, const Real a_fOld, const RealVect &amp;a_dx, const <a class="el" href="CD__EBIntersection_8H.html#ad8aa543cfc22c9b4f2a6a6dab88ea1e9">EBIntersection</a> a_intersectionAlg, const Real a_bisectStep) const noexcept</td></tr>
+<tr class="memdesc:a0671722c2cee5f17a1dca431d535c032"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reflect a rho^dagger deposit displacement that crosses the embedded boundary back into the fluid.  <br /></td></tr>
 <tr class="memitem:ae6bb69a2de2cede1b6544f3dd882ab2f" id="r_ae6bb69a2de2cede1b6544f3dd882ab2f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6bb69a2de2cede1b6544f3dd882ab2f">parseReactiveFieldCentering</a> () noexcept</td></tr>
 <tr class="memdesc:ae6bb69a2de2cede1b6544f3dd882ab2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse the time-centering of the electric field used for the reactive substep.  <br /></td></tr>
 <tr class="memitem:aaab37e5dbc98e7f51d832df50b6606df" id="r_aaab37e5dbc98e7f51d832df50b6606df"><td class="memItemLeft" align="right" valign="top"><a id="aaab37e5dbc98e7f51d832df50b6606df" name="aaab37e5dbc98e7f51d832df50b6606df"></a>
@@ -1620,8 +1620,8 @@ template&lt;typename I, typename C, typename R, typename F&gt; </div>
 
 </div>
 </div>
-<a id="ac61c2d18292ba4ebe17d587ef8e1beb1" name="ac61c2d18292ba4ebe17d587ef8e1beb1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac61c2d18292ba4ebe17d587ef8e1beb1">&#9670;&#160;</a></span>reflectDiffusionHop()</h2>
+<a id="a0671722c2cee5f17a1dca431d535c032" name="a0671722c2cee5f17a1dca431d535c032"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0671722c2cee5f17a1dca431d535c032">&#9670;&#160;</a></span>reflectDiffusionHop()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1649,7 +1649,7 @@ template&lt;typename I, typename C, typename R, typename F&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1677,7 +1677,7 @@ template&lt;typename I, typename C, typename R, typename F&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Pre-hop position, in the fluid. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_disp</td><td>Deposit displacement that crosses the boundary. This is not the particle's own displacement &ndash; the trajectory is never corrected, only where its charge is deposited. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fOld</td><td>Implicit function at a_pos, so the fluid's sign is known without re-evaluating. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution, used to size the gradient stencil and the ray-cast tolerance. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution, used to size the gradient stencil and the ray-cast tolerance in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_intersectionAlg</td><td>Intersection algorithm, taken from the solver that owns the particle. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_bisectStep</td><td>Bisection path-march length, taken from the solver that owns the particle. </td></tr>
   </table>

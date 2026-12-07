@@ -221,11 +221,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a6751820c6ffdb7076c350d67b04b4d39" id="r_a6751820c6ffdb7076c350d67b04b4d39"><td class="memTemplParams" colspan="2">template&lt;typename Packed&gt; </td></tr>
 <tr class="memitem:a6751820c6ffdb7076c350d67b04b4d39 template"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6751820c6ffdb7076c350d67b04b4d39">nnMergeAnyCellCrowded</a> (const std::vector&lt; <a class="el" href="structParticleManagement_1_1MergeParticle.html">MergeParticle</a>&lt; Packed &gt; &gt; &amp;a_localValid, const std::vector&lt; <a class="el" href="structParticleManagement_1_1MergeParticle.html">MergeParticle</a>&lt; Packed &gt; &gt; &amp;a_ghosts, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const <a class="el" href="classParticleManagement_1_1NNCellBudget.html">NNCellBudget</a> &amp;a_cellBudget) noexcept</td></tr>
 <tr class="memdesc:a6751820c6ffdb7076c350d67b04b4d39"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exact per-cell crowding pre-filter shared by <a class="el" href="#a84618465a40eb50a6a2899c7c5040028" title="Build a patch&#39;s spatial index for one round: an EBGeometry point-cloud index (see Cloud) over the who...">buildNNSpatialIndex()</a>/buildNNCellSpatialIndex(): is any cell in this patch's local+ghost particle set over its a_cellBudget?  <br /></td></tr>
-<tr class="memitem:a7e24d99e4438149cb64acc9cb68af367" id="r_a7e24d99e4438149cb64acc9cb68af367"><td class="memTemplParams" colspan="2">template&lt;class P, Real P::* weight, RealVect P::* position&gt; </td></tr>
-<tr class="memitem:a7e24d99e4438149cb64acc9cb68af367 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e24d99e4438149cb64acc9cb68af367">buildKDCellLeaves</a> (const std::vector&lt; P &gt; &amp;a_particles, const int a_maxLeaves, const Real a_weightMedianLength, const bool a_capWeights, const std::function&lt; RealVect(const RealVect &amp;)&gt; &amp;a_splitPosition, const <a class="el" href="namespaceParticleManagement.html#a32903a913e71468b7cd8a1e1ed7ee759">BinaryParticleReconcile</a>&lt; P &gt; &amp;a_particleReconcile, std::vector&lt; std::pair&lt; const P *, const P * &gt; &gt; &amp;a_leaves) noexcept</td></tr>
-<tr class="memdesc:a7e24d99e4438149cb64acc9cb68af367"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a KD partition of a list of particles and return the leaf particle ranges.  <br /></td></tr>
-<tr class="memitem:a3d0f037c5acbf2a5b3152fb5f4ca3fc4" id="r_a3d0f037c5acbf2a5b3152fb5f4ca3fc4"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d0f037c5acbf2a5b3152fb5f4ca3fc4">kdSplitDisplace</a> (const <a class="el" href="namespaceParticleManagement.html#a3015120827881edf88ebd1576e7595e2">KDSplitPlacement</a> a_placement, const RealVect &amp;a_parent, const RealVect &amp;a_cellLo, const RealVect &amp;a_dx, const Real a_spacing) noexcept</td></tr>
-<tr class="memdesc:a3d0f037c5acbf2a5b3152fb5f4ca3fc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Place one piece of a split particle.  <br /></td></tr>
+<tr class="memitem:ae710761a4d142bed68b899b5fca1b1a1" id="r_ae710761a4d142bed68b899b5fca1b1a1"><td class="memTemplParams" colspan="2">template&lt;class P, Real P::* weight, RealVect P::* position&gt; </td></tr>
+<tr class="memitem:ae710761a4d142bed68b899b5fca1b1a1 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae710761a4d142bed68b899b5fca1b1a1">buildKDCellLeaves</a> (const std::vector&lt; P &gt; &amp;a_particles, const int a_maxLeaves, const RealVect &amp;a_weightMedianLength, const bool a_capWeights, const std::function&lt; RealVect(const RealVect &amp;)&gt; &amp;a_splitPosition, const <a class="el" href="namespaceParticleManagement.html#a32903a913e71468b7cd8a1e1ed7ee759">BinaryParticleReconcile</a>&lt; P &gt; &amp;a_particleReconcile, std::vector&lt; std::pair&lt; const P *, const P * &gt; &gt; &amp;a_leaves) noexcept</td></tr>
+<tr class="memdesc:ae710761a4d142bed68b899b5fca1b1a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a KD partition of a list of particles and return the leaf particle ranges.  <br /></td></tr>
+<tr class="memitem:a75da0267b905c8cf9309c456257e1128" id="r_a75da0267b905c8cf9309c456257e1128"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75da0267b905c8cf9309c456257e1128">kdSplitDisplace</a> (const <a class="el" href="namespaceParticleManagement.html#a3015120827881edf88ebd1576e7595e2">KDSplitPlacement</a> a_placement, const RealVect &amp;a_parent, const RealVect &amp;a_cellLo, const RealVect &amp;a_dx, const RealVect &amp;a_spacing) noexcept</td></tr>
+<tr class="memdesc:a75da0267b905c8cf9309c456257e1128"><td class="mdescLeft">&#160;</td><td class="mdescRight">Place one piece of a split particle.  <br /></td></tr>
 <tr class="memitem:a4c23c1933c30d7fdfd63750760dcfa6f" id="r_a4c23c1933c30d7fdfd63750760dcfa6f"><td class="memTemplParams" colspan="2">template&lt;typename T, typename&gt; </td></tr>
 <tr class="memitem:a4c23c1933c30d7fdfd63750760dcfa6f template"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c23c1933c30d7fdfd63750760dcfa6f">partitionParticles</a> (const T a_numParticles)</td></tr>
 <tr class="memdesc:a4c23c1933c30d7fdfd63750760dcfa6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Partition particles so that all MPI rank draw a cumulative number of particles equal to a_numParticles.  <br /></td></tr>
@@ -353,8 +353,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a7e24d99e4438149cb64acc9cb68af367" name="a7e24d99e4438149cb64acc9cb68af367"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7e24d99e4438149cb64acc9cb68af367">&#9670;&#160;</a></span>buildKDCellLeaves()</h2>
+<a id="ae710761a4d142bed68b899b5fca1b1a1" name="ae710761a4d142bed68b899b5fca1b1a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae710761a4d142bed68b899b5fca1b1a1">&#9670;&#160;</a></span>buildKDCellLeaves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -377,7 +377,7 @@ template&lt;class P, Real P::* weight, RealVect P::* position&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_weightMedianLength</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_weightMedianLength</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -408,7 +408,7 @@ template&lt;class P, Real P::* weight, RealVect P::* position&gt; </div>
 </div><div class="memdoc">
 
 <p>Build a KD partition of a list of particles and return the leaf particle ranges. </p>
-<p>Partitions the input particles into at most <code>a_maxLeaves</code> spatial groups ("leaves"). Each split divides the node along the longest bounding-box axis, at the weight median while the node is no wider than <code>a_weightMedianLength</code> and at the count median above that &ndash; the same size-dependent rule the whole-patch build uses, and the same one a fixed 'weight' or 'count' setting expresses as a crossover above or below every node's size. Under the weight median the halves carry as nearly equal a weight as possible (differing by at most one physical particle), which may require dividing the median particle itself, in which case <code>a_particleReconcile</code> fixes up the daughters' non-weight members; the count median never divides a particle. This is the partitioning primitive behind super-particle merging: the caller reduces each returned leaf range to a single merged particle.</p>
+<p>Partitions the input particles into at most <code>a_maxLeaves</code> spatial groups ("leaves"). Each split divides the node along the longest bounding-box axis, at the weight median while the node is no wider along that axis than the axis' component of <code>a_weightMedianLength</code> and at the count median above that &ndash; the same size-dependent rule the whole-patch build uses, and the same one a fixed 'weight' or 'count' setting expresses as a crossover above or below every node's size. Under the weight median the halves carry as nearly equal a weight as possible (differing by at most one physical particle), which may require dividing the median particle itself, in which case <code>a_particleReconcile</code> fixes up the daughters' non-weight members; the count median never divides a particle. This is the partitioning primitive behind super-particle merging: the caller reduces each returned leaf range to a single merged particle.</p>
 <p>Implementation note: the tree is built in a flat, reusable per-thread scratch arena (two ping-ponged contiguous particle buffers + a flat range list), so there is no per-node heap allocation, no pointer chasing, and the scratch is reused across calls on the same thread.</p>
 <p>Template parameters: P -&gt; Particle type exposing the weight/position data members below P::*weight -&gt; Pointer to the <code>Real</code> data member holding the particle weight P::*position -&gt; Pointer to the <code>RealVect</code> data member holding the particle position.</p>
 <p>P must be an AoS-style particle type carrying weight and position as data members &ndash; <a class="el" href="structParticleManagement_1_1MergeParticle.html" title="Minimal, payload-agnostic description of one particle as input to a distributed merge.">MergeParticle</a> is the one this library provides, and the one every in-tree caller uses. <a class="el" href="classParticleSoA.html" title="Arena-backed Struct-of-Arrays particle container for a single grid patch.">ParticleSoA</a> payload types (<a class="el" href="structItoParticle.html" title="SoA payload for ItoSolver particles, i.e. drifting Brownian walkers.">ItoParticle</a>, ...) store those two in the container rather than the payload, so pack the columns into such an intermediary AoS structure first.</p>
@@ -416,7 +416,7 @@ template&lt;class P, Real P::* weight, RealVect P::* position&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_particles</td><td>Input particles (copied into internal scratch; not modified). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_maxLeaves</td><td>Maximum number of leaf nodes (the per-cell target particle count). </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_weightMedianLength</td><td>Node size, as a length, at or below which the split plane is the weight median rather than the count median. Negative disables the weight median entirely; a huge value selects it everywhere. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_weightMedianLength</td><td>Node size in each direction, as a length, at or below which the split plane along that direction is the weight median rather than the count median. Negative disables the weight median entirely; a huge value selects it everywhere. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_capWeights</td><td>If true, divide every input particle heavier than the target leaf weight (total weight / <em class="arg">a_maxLeaves</em>) into co-located integer pieces before partitioning, so no single particle can dominate a leaf. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_splitPosition</td><td>Where a split particle's pieces go, given the parent's position. The identity reproduces the parent's position exactly; see <a class="el" href="namespaceParticleManagement.html#a3015120827881edf88ebd1576e7595e2" title="Where the pieces of a split particle go.">KDSplitPlacement</a> for why that is not always what you want. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_particleReconcile</td><td>Reconciliation callback applied to the two daughters when the median is split. </td></tr>
@@ -1514,7 +1514,7 @@ template&lt;typename Packed&gt; </div>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_boxLo</td><td>Low corner (inclusive). </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_boxHi</td><td>High corner (exclusive). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_box</td><td>Box whose bounds are wanted. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing at the box's level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing at the box's level in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the physical domain. </td></tr>
   </table>
   </dd>
@@ -1599,7 +1599,7 @@ template&lt;typename Packed, typename PosValid&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ppc</td><td>Target particles per cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_splitPlacement</td><td>Where each piece goes &ndash; see <a class="el" href="namespaceParticleManagement.html#a3015120827881edf88ebd1576e7595e2" title="Where the pieces of a split particle go.">ParticleManagement::KDSplitPlacement</a>. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Physical position of the domain's low corner. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>This patch's own cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>This patch's own cell spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_isPositionValid</td><td>Predicate rejecting positions inside the embedded boundary. </td></tr>
   </table>
   </dd>
@@ -1644,7 +1644,7 @@ template&lt;typename Packed, typename PosValid&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_position</td><td>Physical position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Physical position of the domain's low corner. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing in each direction. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1798,7 +1798,7 @@ template&lt;typename Packed&gt; </div>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_counts</td><td>Per-cell counts, zeroed here before tallying. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_particles</td><td>Gathered particles for this patch. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Physical position of the domain's low corner. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>This patch's own cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>This patch's own cell spacing in each direction. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1882,7 +1882,7 @@ cell's worth") but a maxAxisSpan of 5.0 (correctly flagged as still spanning sev
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_boxLo</td><td>Low corner. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_boxHi</td><td>High corner. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing in each direction. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2021,8 +2021,8 @@ template&lt;typename Packed&gt; </div>
 
 </div>
 </div>
-<a id="a3d0f037c5acbf2a5b3152fb5f4ca3fc4" name="a3d0f037c5acbf2a5b3152fb5f4ca3fc4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d0f037c5acbf2a5b3152fb5f4ca3fc4">&#9670;&#160;</a></span>kdSplitDisplace()</h2>
+<a id="a75da0267b905c8cf9309c456257e1128" name="a75da0267b905c8cf9309c456257e1128"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75da0267b905c8cf9309c456257e1128">&#9670;&#160;</a></span>kdSplitDisplace()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2053,7 +2053,7 @@ template&lt;typename Packed&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_spacing</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_spacing</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2071,7 +2071,7 @@ template&lt;typename Packed&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_parent</td><td>The parent particle's position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellLo</td><td>Low corner of the cell the parent lives in. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing, per direction. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_spacing</td><td>Jitter bandwidth &ndash; the local mean interparticle spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_spacing</td><td>Jitter bandwidth in each direction &ndash; the local mean interparticle spacing. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2309,7 +2309,7 @@ template&lt;typename Packed&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_localValid</td><td>This patch's own full valid-particle set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ghosts</td><td>Every ghost shipped to this patch this round. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Physical position of the domain's low corner. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing of THIS PATCH's own level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing of THIS PATCH's own level in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBudget</td><td>The count each cell is drained down to &ndash; see <a class="el" href="classParticleManagement_1_1NNCellBudget.html" title="The per-cell particle count this merge drains each cell down to.">NNCellBudget</a>. </td></tr>
   </table>
   </dd>
@@ -2550,7 +2550,7 @@ template&lt;typename T&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_point</td><td>Physical position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>Cell index. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Physical position of the domain's low corner. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Cell spacing in each direction. </td></tr>
   </table>
   </dd>
 </dl>

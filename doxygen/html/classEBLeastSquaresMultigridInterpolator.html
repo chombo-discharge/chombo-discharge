@@ -204,8 +204,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>defineStencil
 <tr class="memitem:a9f38f006bed0b55c8741478590fb18ea" id="r_a9f38f006bed0b55c8741478590fb18ea"><td class="memItemLeft" align="right" valign="top"><a id="a9f38f006bed0b55c8741478590fb18ea" name="a9f38f006bed0b55c8741478590fb18ea"></a>
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>makeAggStencils</b> () noexcept</td></tr>
 <tr class="memdesc:a9f38f006bed0b55c8741478590fb18ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the AggStencil objects for faster stencil aggregation. <br /></td></tr>
-<tr class="memitem:a9366f7514603405d99032492dda37ab7" id="r_a9366f7514603405d99032492dda37ab7"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9366f7514603405d99032492dda37ab7">getStencil</a> (VoFStencil &amp;a_stencilFine, VoFStencil &amp;a_stencilCoar, const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> &amp;a_dataLocation, const VolIndex &amp;a_ghostVofFine, const VolIndex &amp;a_ghostVofCoar, const EBISBox &amp;a_ebisboxFine, const EBISBox &amp;a_ebisboxCoar, const DenseIntVectSet &amp;a_validFineCells, const DenseIntVectSet &amp;a_validCoarCells, const Real &amp;a_dxFine, const Real &amp;a_dxCoar, const int &amp;a_order, const int &amp;a_weight) const noexcept</td></tr>
-<tr class="memdesc:a9366f7514603405d99032492dda37ab7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build an interpolation stencil.  <br /></td></tr>
+<tr class="memitem:a3146972993474787b4b1623d6b6e3b63" id="r_a3146972993474787b4b1623d6b6e3b63"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3146972993474787b4b1623d6b6e3b63">getStencil</a> (VoFStencil &amp;a_stencilFine, VoFStencil &amp;a_stencilCoar, const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> &amp;a_dataLocation, const VolIndex &amp;a_ghostVofFine, const VolIndex &amp;a_ghostVofCoar, const EBISBox &amp;a_ebisboxFine, const EBISBox &amp;a_ebisboxCoar, const DenseIntVectSet &amp;a_validFineCells, const DenseIntVectSet &amp;a_validCoarCells, const RealVect &amp;a_dxFine, const RealVect &amp;a_dxCoar, const int &amp;a_order, const int &amp;a_weight) const noexcept</td></tr>
+<tr class="memdesc:a3146972993474787b4b1623d6b6e3b63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build an interpolation stencil.  <br /></td></tr>
 <tr class="memitem:a636cdf1dad4b6e2316d8e6063cca5337" id="r_a636cdf1dad4b6e2316d8e6063cca5337"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a636cdf1dad4b6e2316d8e6063cca5337">regularCoarseFineInterp</a> (LevelData&lt; EBCellFAB &gt; &amp;a_finePhi, const LevelData&lt; EBCellFAB &gt; &amp;a_coarPhi, const int a_fineVar, const int a_coarVar) const noexcept</td></tr>
 <tr class="memdesc:a636cdf1dad4b6e2316d8e6063cca5337"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do regular coarse-fine interpolation as if the EB is not there.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classEBMultigridInterpolator"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classEBMultigridInterpolator')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classEBMultigridInterpolator.html">EBMultigridInterpolator</a></td></tr>
@@ -753,8 +753,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
-<a id="a9366f7514603405d99032492dda37ab7" name="a9366f7514603405d99032492dda37ab7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9366f7514603405d99032492dda37ab7">&#9670;&#160;</a></span>getStencil()</h2>
+<a id="a3146972993474787b4b1623d6b6e3b63" name="a3146972993474787b4b1623d6b6e3b63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3146972993474787b4b1623d6b6e3b63">&#9670;&#160;</a></span>getStencil()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -810,12 +810,12 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxFine</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxFine</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -845,8 +845,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ghostVofCoar</td><td>Vof corresponding to a_ghostVofFine on the coarse grid </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validFineCells</td><td>Fine-grid region which we are allowed to use in the interpolation. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCoarCells</td><td>Coarse-grid region which we are allowed to use in the interpolation. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxFine</td><td>Grid resolution on the fine level </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid resolution on the coarse level </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxFine</td><td>Grid resolution on the fine level in each direction </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid resolution on the coarse level in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Interpolation order </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weight</td><td>Equation weighting for least squares reconstruction. </td></tr>
   </table>

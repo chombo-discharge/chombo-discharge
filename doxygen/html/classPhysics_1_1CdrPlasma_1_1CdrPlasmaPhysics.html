@@ -119,14 +119,14 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CdrPlasmaPhysics<
 <tr class="memdesc:a0b5801bb64b37c0f7fff51ef65cd81b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the number of plot variables provided by this physics class.  <br /></td></tr>
 <tr class="memitem:aea40f77ee430abc26368ff5787e0c753" id="r_aea40f77ee430abc26368ff5787e0c753"><td class="memItemLeft" align="right" valign="top">virtual Vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea40f77ee430abc26368ff5787e0c753">getPlotVariableNames</a> () const</td></tr>
 <tr class="memdesc:aea40f77ee430abc26368ff5787e0c753"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the names of the extra plot variables.  <br /></td></tr>
-<tr class="memitem:ae0b0cb4b3d9ddad18a5496f41a78e339" id="r_ae0b0cb4b3d9ddad18a5496f41a78e339"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0b0cb4b3d9ddad18a5496f41a78e339">getPlotVariables</a> (Vector&lt; Real &gt; &amp;a_plotVariables, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_position, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept</td></tr>
-<tr class="memdesc:ae0b0cb4b3d9ddad18a5496f41a78e339"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the extra plot variables at a single grid point.  <br /></td></tr>
+<tr class="memitem:a802aa93fa376dab663a9b0b9ca25092c" id="r_a802aa93fa376dab663a9b0b9ca25092c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a802aa93fa376dab663a9b0b9ca25092c">getPlotVariables</a> (Vector&lt; Real &gt; &amp;a_plotVariables, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_position, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept</td></tr>
+<tr class="memdesc:a802aa93fa376dab663a9b0b9ca25092c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the extra plot variables at a single grid point.  <br /></td></tr>
 <tr class="memitem:a5c6f660878802d422fd407446fd58406" id="r_a5c6f660878802d422fd407446fd58406"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c6f660878802d422fd407446fd58406">computeAlpha</a> (const Real a_E, const RealVect &amp;a_position) const noexcept=0</td></tr>
 <tr class="memdesc:a5c6f660878802d422fd407446fd58406"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the Townsend ionization coefficient alpha.  <br /></td></tr>
 <tr class="memitem:a90843868cc2825d02a4fea2969240451" id="r_a90843868cc2825d02a4fea2969240451"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90843868cc2825d02a4fea2969240451">computeEta</a> (const Real a_E, const RealVect &amp;a_position) const noexcept=0</td></tr>
 <tr class="memdesc:a90843868cc2825d02a4fea2969240451"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the Townsend attachment coefficient eta.  <br /></td></tr>
-<tr class="memitem:a2afd4c39d5f2239377ea903aebffa2c3" id="r_a2afd4c39d5f2239377ea903aebffa2c3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2afd4c39d5f2239377ea903aebffa2c3">advanceReactionNetwork</a> (Vector&lt; Real &gt; &amp;a_cdrSources, Vector&lt; Real &gt; &amp;a_rteSources, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept=0</td></tr>
-<tr class="memdesc:a2afd4c39d5f2239377ea903aebffa2c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the reaction network over a time interval and return source terms.  <br /></td></tr>
+<tr class="memitem:a522103e6da008df4bc071cf28aea903a" id="r_a522103e6da008df4bc071cf28aea903a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a522103e6da008df4bc071cf28aea903a">advanceReactionNetwork</a> (Vector&lt; Real &gt; &amp;a_cdrSources, Vector&lt; Real &gt; &amp;a_rteSources, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept=0</td></tr>
+<tr class="memdesc:a522103e6da008df4bc071cf28aea903a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the reaction network over a time interval and return source terms.  <br /></td></tr>
 <tr class="memitem:a5638b6768749aa4816f93b7335cfe107" id="r_a5638b6768749aa4816f93b7335cfe107"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5638b6768749aa4816f93b7335cfe107">computeCdrDriftVelocities</a> (Vector&lt; RealVect &gt; &amp;a_velocities, const Real a_time, const RealVect &amp;a_pos, const RealVect &amp;a_E, const Vector&lt; Real &gt; &amp;a_cdrDensities) const noexcept=0</td></tr>
 <tr class="memdesc:a5638b6768749aa4816f93b7335cfe107"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute drift velocities for all CDR species.  <br /></td></tr>
 <tr class="memitem:a9f2b7a5bb8f97cd80d1006613b2290a6" id="r_a9f2b7a5bb8f97cd80d1006613b2290a6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f2b7a5bb8f97cd80d1006613b2290a6">computeCdrDiffusionCoefficients</a> (Vector&lt; Real &gt; &amp;a_diffusionCoefficients, const Real a_time, const RealVect &amp;a_pos, const RealVect &amp;a_E, const Vector&lt; Real &gt; &amp;a_cdrDensities) const noexcept=0</td></tr>
@@ -179,8 +179,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 </ul>
 <p>Species are registered by filling m_cdrSpecies and m_rtSpecies in the subclass constructor. The ordering of species in all input/output vectors throughout this interface matches the ordering in those two containers. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a2afd4c39d5f2239377ea903aebffa2c3" name="a2afd4c39d5f2239377ea903aebffa2c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2afd4c39d5f2239377ea903aebffa2c3">&#9670;&#160;</a></span>advanceReactionNetwork()</h2>
+<a id="a522103e6da008df4bc071cf28aea903a" name="a522103e6da008df4bc071cf28aea903a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a522103e6da008df4bc071cf28aea903a">&#9670;&#160;</a></span>advanceReactionNetwork()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -226,7 +226,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -261,7 +261,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_rteDensities</td><td>RTE photon densities at this point. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field vector at this point. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical position. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step size. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction of the grid cell. </td></tr>
@@ -269,7 +269,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
   </dd>
 </dl>
 
-<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#a0211a76919c660350c16b1ecd7e78c30">Physics::CdrPlasma::CdrPlasmaJSON</a>.</p>
+<p>Implemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#aa8f4f95656fe7cf1eabc45ca399142dd">Physics::CdrPlasma::CdrPlasmaJSON</a>.</p>
 
 </div>
 </div>
@@ -793,7 +793,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 </div><div class="memdoc">
 
 <p>Return the number of plot variables provided by this physics class. </p>
-<p><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a> calls this to pre-allocate output storage. The returned value must match the length of the vector returned by <a class="el" href="#aea40f77ee430abc26368ff5787e0c753" title="Return the names of the extra plot variables.">getPlotVariableNames()</a> and the number of entries that <a class="el" href="#ae0b0cb4b3d9ddad18a5496f41a78e339" title="Evaluate the extra plot variables at a single grid point.">getPlotVariables()</a> writes into its output. </p><dl class="section return"><dt>Returns</dt><dd>Number of extra plot variables. Default is 0. </dd></dl>
+<p><a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a> calls this to pre-allocate output storage. The returned value must match the length of the vector returned by <a class="el" href="#aea40f77ee430abc26368ff5787e0c753" title="Return the names of the extra plot variables.">getPlotVariableNames()</a> and the number of entries that <a class="el" href="#a802aa93fa376dab663a9b0b9ca25092c" title="Evaluate the extra plot variables at a single grid point.">getPlotVariables()</a> writes into its output. </p><dl class="section return"><dt>Returns</dt><dd>Number of extra plot variables. Default is 0. </dd></dl>
 
 <p>Reimplemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#a917476ceb8dc91c0af23e8a64539517a">Physics::CdrPlasma::CdrPlasmaJSON</a>.</p>
 
@@ -879,14 +879,14 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 </div><div class="memdoc">
 
 <p>Return the names of the extra plot variables. </p>
-<p>The length of the returned vector must match <a class="el" href="#a0b5801bb64b37c0f7fff51ef65cd81b5" title="Return the number of plot variables provided by this physics class.">getNumberOfPlotVariables()</a>. The ordering must be consistent with <a class="el" href="#ae0b0cb4b3d9ddad18a5496f41a78e339" title="Evaluate the extra plot variables at a single grid point.">getPlotVariables()</a>. </p><dl class="section return"><dt>Returns</dt><dd>Vector of variable names. </dd></dl>
+<p>The length of the returned vector must match <a class="el" href="#a0b5801bb64b37c0f7fff51ef65cd81b5" title="Return the number of plot variables provided by this physics class.">getNumberOfPlotVariables()</a>. The ordering must be consistent with <a class="el" href="#a802aa93fa376dab663a9b0b9ca25092c" title="Evaluate the extra plot variables at a single grid point.">getPlotVariables()</a>. </p><dl class="section return"><dt>Returns</dt><dd>Vector of variable names. </dd></dl>
 
 <p>Reimplemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#abed64ee5c64da1d597e9a5f1082fe5af">Physics::CdrPlasma::CdrPlasmaJSON</a>.</p>
 
 </div>
 </div>
-<a id="ae0b0cb4b3d9ddad18a5496f41a78e339" name="ae0b0cb4b3d9ddad18a5496f41a78e339"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae0b0cb4b3d9ddad18a5496f41a78e339">&#9670;&#160;</a></span>getPlotVariables()</h2>
+<a id="a802aa93fa376dab663a9b0b9ca25092c" name="a802aa93fa376dab663a9b0b9ca25092c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a802aa93fa376dab663a9b0b9ca25092c">&#9670;&#160;</a></span>getPlotVariables()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -927,7 +927,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -961,7 +961,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_rteDensities</td><td>RTE photon densities at this point. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field vector at this point. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_position</td><td>Physical position. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid cell spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step used in the last advance. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current simulation time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction of the grid cell. </td></tr>
@@ -969,7 +969,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#a1500a9d78d320f1d92f02902d0731394">Physics::CdrPlasma::CdrPlasmaJSON</a>.</p>
+<p>Reimplemented in <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#a1045901e13152d3c91777f43d3e77e20">Physics::CdrPlasma::CdrPlasmaJSON</a>.</p>
 
 </div>
 </div>

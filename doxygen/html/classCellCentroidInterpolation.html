@@ -117,13 +117,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aaaea2ab40264994a552f08e52fcb46d5" id="r_aaaea2ab40264994a552f08e52fcb46d5"><td class="memItemLeft" align="right" valign="top"><a id="aaaea2ab40264994a552f08e52fcb46d5" name="aaaea2ab40264994a552f08e52fcb46d5"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>CellCentroidInterpolation</b> (const <a class="el" href="classCellCentroidInterpolation.html">CellCentroidInterpolation</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:aaaea2ab40264994a552f08e52fcb46d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor. Not allowed. <br /></td></tr>
-<tr class="memitem:acc5a688dd3ee559186a6a774fa4a3d58" id="r_acc5a688dd3ee559186a6a774fa4a3d58"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc5a688dd3ee559186a6a774fa4a3d58">CellCentroidInterpolation</a> (const EBLevelGrid &amp;a_eblg, const Real &amp;a_dx, const <a class="el" href="#a51e8eaf7c06392ee40a338709200b351">Type</a> &amp;a_interpolationType) noexcept</td></tr>
-<tr class="memdesc:acc5a688dd3ee559186a6a774fa4a3d58"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defining constructor. This calls the define function.  <br /></td></tr>
+<tr class="memitem:aa47d32de1ee74e2caae8d3326ca308a1" id="r_aa47d32de1ee74e2caae8d3326ca308a1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa47d32de1ee74e2caae8d3326ca308a1">CellCentroidInterpolation</a> (const EBLevelGrid &amp;a_eblg, const RealVect &amp;a_dx, const <a class="el" href="#a51e8eaf7c06392ee40a338709200b351">Type</a> &amp;a_interpolationType) noexcept</td></tr>
+<tr class="memdesc:aa47d32de1ee74e2caae8d3326ca308a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defining constructor. This calls the define function.  <br /></td></tr>
 <tr class="memitem:ab2f723f203df48289b83cc86e0f1f82f" id="r_ab2f723f203df48289b83cc86e0f1f82f"><td class="memItemLeft" align="right" valign="top"><a id="ab2f723f203df48289b83cc86e0f1f82f" name="ab2f723f203df48289b83cc86e0f1f82f"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CellCentroidInterpolation</b> () noexcept</td></tr>
 <tr class="memdesc:ab2f723f203df48289b83cc86e0f1f82f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. Does nothing. <br /></td></tr>
-<tr class="memitem:a9b82ea7004eb548be08dbe8a6d95e4a3" id="r_a9b82ea7004eb548be08dbe8a6d95e4a3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b82ea7004eb548be08dbe8a6d95e4a3">define</a> (const EBLevelGrid &amp;a_eblg, const Real &amp;a_dx, const <a class="el" href="#a51e8eaf7c06392ee40a338709200b351">Type</a> &amp;a_interpolationType) noexcept</td></tr>
-<tr class="memdesc:a9b82ea7004eb548be08dbe8a6d95e4a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function. Puts object in usable state.  <br /></td></tr>
+<tr class="memitem:abd1c236263ee9727f4bbc07cb2cd6e79" id="r_abd1c236263ee9727f4bbc07cb2cd6e79"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd1c236263ee9727f4bbc07cb2cd6e79">define</a> (const EBLevelGrid &amp;a_eblg, const RealVect &amp;a_dx, const <a class="el" href="#a51e8eaf7c06392ee40a338709200b351">Type</a> &amp;a_interpolationType) noexcept</td></tr>
+<tr class="memdesc:abd1c236263ee9727f4bbc07cb2cd6e79"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function. Puts object in usable state.  <br /></td></tr>
 <tr class="memitem:a1d3e1005a6c45cf1f8789efe20df8cad" id="r_a1d3e1005a6c45cf1f8789efe20df8cad"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d3e1005a6c45cf1f8789efe20df8cad">interpolate</a> (LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_centroidData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData) const noexcept</td></tr>
 <tr class="memdesc:a1d3e1005a6c45cf1f8789efe20df8cad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function for interpolating data.  <br /></td></tr>
 <tr class="memitem:aa665fee2d693b3dc1b221f7ca1975987" id="r_aa665fee2d693b3dc1b221f7ca1975987"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa665fee2d693b3dc1b221f7ca1975987">interpolate</a> (LevelData&lt; EBCellFAB &gt; &amp;a_centroidData, const LevelData&lt; EBCellFAB &gt; &amp;a_cellData) const noexcept</td></tr>
@@ -162,9 +162,9 @@ EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblg</b></td
 <tr class="memitem:aeabe6d14cce4921bf7a3899241e81f63" id="r_aeabe6d14cce4921bf7a3899241e81f63"><td class="memItemLeft" align="right" valign="top"><a id="aeabe6d14cce4921bf7a3899241e81f63" name="aeabe6d14cce4921bf7a3899241e81f63"></a>
 <a class="el" href="#a51e8eaf7c06392ee40a338709200b351">Type</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_interpolationType</b></td></tr>
 <tr class="memdesc:aeabe6d14cce4921bf7a3899241e81f63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolation type. <br /></td></tr>
-<tr class="memitem:a8fe6b1ebfd4c843692bc9148d47ab059" id="r_a8fe6b1ebfd4c843692bc9148d47ab059"><td class="memItemLeft" align="right" valign="top"><a id="a8fe6b1ebfd4c843692bc9148d47ab059" name="a8fe6b1ebfd4c843692bc9148d47ab059"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a8fe6b1ebfd4c843692bc9148d47ab059"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
+<tr class="memitem:aeb42a827167e0bc56eb3ac2a260b6d72" id="r_aeb42a827167e0bc56eb3ac2a260b6d72"><td class="memItemLeft" align="right" valign="top"><a id="aeb42a827167e0bc56eb3ac2a260b6d72" name="aeb42a827167e0bc56eb3ac2a260b6d72"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:aeb42a827167e0bc56eb3ac2a260b6d72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
 <tr class="memitem:a00a3d448eda3e6c572e8bcdca7ae8f0f" id="r_a00a3d448eda3e6c572e8bcdca7ae8f0f"><td class="memItemLeft" align="right" valign="top"><a id="a00a3d448eda3e6c572e8bcdca7ae8f0f" name="a00a3d448eda3e6c572e8bcdca7ae8f0f"></a>
 LayoutData&lt; VoFIterator &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_vofIterator</b></td></tr>
 <tr class="memdesc:a00a3d448eda3e6c572e8bcdca7ae8f0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">VoF iterator for iterating through the cut-cells. <br /></td></tr>
@@ -177,8 +177,8 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 <p>Various interpolation methods are supported, where some are supported by explicitly expressible stencils and others through limiters.</p>
 <p>This is a per-level class without AMR functionality. On coarse-fine interfaces near the EB the user must fill the ghost cells prior to the interpolation. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="acc5a688dd3ee559186a6a774fa4a3d58" name="acc5a688dd3ee559186a6a774fa4a3d58"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acc5a688dd3ee559186a6a774fa4a3d58">&#9670;&#160;</a></span>CellCentroidInterpolation()</h2>
+<a id="aa47d32de1ee74e2caae8d3326ca308a1" name="aa47d32de1ee74e2caae8d3326ca308a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa47d32de1ee74e2caae8d3326ca308a1">&#9670;&#160;</a></span>CellCentroidInterpolation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -194,7 +194,7 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -213,7 +213,7 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblg</td><td>Grids </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_interpolationType</td><td>Interpolation type </td></tr>
   </table>
   </dd>
@@ -222,8 +222,8 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a9b82ea7004eb548be08dbe8a6d95e4a3" name="a9b82ea7004eb548be08dbe8a6d95e4a3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9b82ea7004eb548be08dbe8a6d95e4a3">&#9670;&#160;</a></span>define()</h2>
+<a id="abd1c236263ee9727f4bbc07cb2cd6e79" name="abd1c236263ee9727f4bbc07cb2cd6e79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd1c236263ee9727f4bbc07cb2cd6e79">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -239,7 +239,7 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -258,7 +258,7 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblg</td><td>Grids </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_interpolationType</td><td>Interpolation type </td></tr>
   </table>
   </dd>

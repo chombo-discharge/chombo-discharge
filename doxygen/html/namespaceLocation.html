@@ -103,16 +103,18 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a36c0b34166e702ed3046b0e22fb4ab5a" id="r_a36c0b34166e702ed3046b0e22fb4ab5a"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36c0b34166e702ed3046b0e22fb4ab5a">position</a> (<a class="el" href="#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_location, const VolIndex &amp;a_vof, const EBISBox &amp;a_ebisbox, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:a36c0b34166e702ed3046b0e22fb4ab5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the position (ignoring the "origin) of a Vof.  <br /></td></tr>
-<tr class="memitem:a0c965c16794e00c64e34f407ba89451a" id="r_a0c965c16794e00c64e34f407ba89451a"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c965c16794e00c64e34f407ba89451a">position</a> (<a class="el" href="#a839860d8662841b5e2744450c097002c">Location::Face</a> a_location, const FaceIndex &amp;a_face, const EBISBox &amp;a_ebisbox, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:a0c965c16794e00c64e34f407ba89451a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the position (ignoring the "origin) of a FaceIndex.  <br /></td></tr>
+<tr class="memitem:a386e2ea794cf91d20d88d3fdd8982a84" id="r_a386e2ea794cf91d20d88d3fdd8982a84"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a386e2ea794cf91d20d88d3fdd8982a84">position</a> (<a class="el" href="#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_location, const VolIndex &amp;a_vof, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a386e2ea794cf91d20d88d3fdd8982a84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the position (ignoring the "origin) of a Vof.  <br /></td></tr>
+<tr class="memitem:a1d75541135b7f75dd4d1f2c9aba595ce" id="r_a1d75541135b7f75dd4d1f2c9aba595ce"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d75541135b7f75dd4d1f2c9aba595ce">position</a> (<a class="el" href="#a839860d8662841b5e2744450c097002c">Location::Face</a> a_location, const FaceIndex &amp;a_face, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a1d75541135b7f75dd4d1f2c9aba595ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the position (ignoring the "origin) of a FaceIndex.  <br /></td></tr>
+<tr class="memitem:acad1590096f864edd77e0e0bb9c7cf35" id="r_acad1590096f864edd77e0e0bb9c7cf35"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acad1590096f864edd77e0e0bb9c7cf35">unitCellNormal</a> (const RealVect &amp;a_normal, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:acad1590096f864edd77e0e0bb9c7cf35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the normal in the unit cell of a plane with a given physical normal.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Namespace for encapsulating various data centerings. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a36c0b34166e702ed3046b0e22fb4ab5a" name="a36c0b34166e702ed3046b0e22fb4ab5a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a36c0b34166e702ed3046b0e22fb4ab5a">&#9670;&#160;</a></span>position() <span class="overload">[1/2]</span></h2>
+<a id="a386e2ea794cf91d20d88d3fdd8982a84" name="a386e2ea794cf91d20d88d3fdd8982a84"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a386e2ea794cf91d20d88d3fdd8982a84">&#9670;&#160;</a></span>position() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -138,7 +140,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -154,7 +156,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_location</td><td>Position within the grid cell (e.g. center, centroid, boundary). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vof</td><td>VolIndex to compute the position of </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -162,8 +164,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a0c965c16794e00c64e34f407ba89451a" name="a0c965c16794e00c64e34f407ba89451a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0c965c16794e00c64e34f407ba89451a">&#9670;&#160;</a></span>position() <span class="overload">[2/2]</span></h2>
+<a id="a1d75541135b7f75dd4d1f2c9aba595ce" name="a1d75541135b7f75dd4d1f2c9aba595ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d75541135b7f75dd4d1f2c9aba595ce">&#9670;&#160;</a></span>position() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -189,7 +191,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -205,11 +207,50 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_location</td><td>Position within the grid cell (e.g. face center, face centroid) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_face</td><td><a class="el" href="#a839860d8662841b5e2744450c097002c" title="Enum for distinguishing between face locations.">Face</a> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Position of a face, ignoring the "origin" of the coordinate system since this is only used together with LeastSquares::displacement(...) </dd></dl>
+
+</div>
+</div>
+<a id="acad1590096f864edd77e0e0bb9c7cf35" name="acad1590096f864edd77e0e0bb9c7cf35"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acad1590096f864edd77e0e0bb9c7cf35">&#9670;&#160;</a></span>unitCellNormal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect Location::unitCellNormal </td>
+          <td>(</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_normal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the normal in the unit cell of a plane with a given physical normal. </p>
+<p>Positions relative to a cell, such as the boundary centroid, are given in the unit cell. A plane with physical unit normal n has the normal with components n[d]*dx[d] there, which this function returns normalized. Only the ratios between the components of the spacing matter. With the same spacing in every direction, the normal is returned unchanged, and a zero normal is always returned unchanged. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_normal</td><td>Physical unit normal. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Unit normal of the plane in the unit cell. </dd></dl>
 
 </div>
 </div>

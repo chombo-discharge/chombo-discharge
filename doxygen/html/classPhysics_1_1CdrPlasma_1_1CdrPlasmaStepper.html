@@ -222,14 +222,14 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocate</b
 <tr class="memdesc:a10f804a12388c95ba577425762c30bce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network source terms. This is the AMR version that does all levels.  <br /></td></tr>
 <tr class="memitem:a1f426ceaaff067d3fd048284dbabf17d" id="r_a1f426ceaaff067d3fd048284dbabf17d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f426ceaaff067d3fd048284dbabf17d">advanceReactionNetwork</a> (Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrSources, Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_rteSources, const Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrDensities, const Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrGradients, const Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_rteDensities, const LevelData&lt; EBCellFAB &gt; &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const int a_lvl)</td></tr>
 <tr class="memdesc:a1f426ceaaff067d3fd048284dbabf17d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network source terms. This is the level version.  <br /></td></tr>
-<tr class="memitem:a2aa06f633d4a7db69cf7ceecfbacb735" id="r_a2aa06f633d4a7db69cf7ceecfbacb735"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2aa06f633d4a7db69cf7ceecfbacb735">advanceReactionNetworkRegularCells</a> (Vector&lt; FArrayBox * &gt; &amp;a_cdrSources, Vector&lt; FArrayBox * &gt; &amp;a_rteSources, const Vector&lt; FArrayBox * &gt; &amp;a_cdrDensities, const Vector&lt; FArrayBox * &gt; &amp;a_cdrGradients, const Vector&lt; FArrayBox * &gt; &amp;a_rteDensities, const FArrayBox &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const Real &amp;a_dx, const Box &amp;a_cellBox)</td></tr>
-<tr class="memdesc:a2aa06f633d4a7db69cf7ceecfbacb735"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources. This is the regular version which does not do the cut-cells.  <br /></td></tr>
-<tr class="memitem:a65dbeb7976ea9ee98835f2f2d4d2e1d3" id="r_a65dbeb7976ea9ee98835f2f2d4d2e1d3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65dbeb7976ea9ee98835f2f2d4d2e1d3">advanceReactionNetworkIrreg</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrSources, Vector&lt; EBCellFAB * &gt; &amp;a_rteSources, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrGradients, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_rteDensities, const EBCellFAB &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const Real &amp;a_dx, const Box &amp;a_cellBox, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
-<tr class="memdesc:a65dbeb7976ea9ee98835f2f2d4d2e1d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources. This is the irregular version which only does the cut-cells.  <br /></td></tr>
-<tr class="memitem:a58a7ab0e3c15ec67097886330ccb452b" id="r_a58a7ab0e3c15ec67097886330ccb452b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58a7ab0e3c15ec67097886330ccb452b">advanceReactionNetworkIrregInterp</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrSources, Vector&lt; EBCellFAB * &gt; &amp;a_rteSources, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrGradients, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_rteDensities, const EBCellFAB &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const Real &amp;a_dx, const Box &amp;a_cellBox, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
-<tr class="memdesc:a58a7ab0e3c15ec67097886330ccb452b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources. This version interpolates everything to the centroid and runs with that data.  <br /></td></tr>
-<tr class="memitem:a600ec58e682613b31fe802b73da99fcf" id="r_a600ec58e682613b31fe802b73da99fcf"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a600ec58e682613b31fe802b73da99fcf">advanceReactionNetworkIrregUpwind</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrSources, Vector&lt; EBCellFAB * &gt; &amp;a_rteSources, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrGradients, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_rteDensities, const EBCellFAB &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const Real &amp;a_dx, const Box &amp;a_box, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
-<tr class="memdesc:a600ec58e682613b31fe802b73da99fcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources.  <br /></td></tr>
+<tr class="memitem:a714e8c4cfe311eef66052cf99d19efcb" id="r_a714e8c4cfe311eef66052cf99d19efcb"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a714e8c4cfe311eef66052cf99d19efcb">advanceReactionNetworkRegularCells</a> (Vector&lt; FArrayBox * &gt; &amp;a_cdrSources, Vector&lt; FArrayBox * &gt; &amp;a_rteSources, const Vector&lt; FArrayBox * &gt; &amp;a_cdrDensities, const Vector&lt; FArrayBox * &gt; &amp;a_cdrGradients, const Vector&lt; FArrayBox * &gt; &amp;a_rteDensities, const FArrayBox &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const RealVect &amp;a_dx, const Box &amp;a_cellBox)</td></tr>
+<tr class="memdesc:a714e8c4cfe311eef66052cf99d19efcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources. This is the regular version which does not do the cut-cells.  <br /></td></tr>
+<tr class="memitem:a8f1eeb8157baafa890a2ffe8f5d02944" id="r_a8f1eeb8157baafa890a2ffe8f5d02944"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f1eeb8157baafa890a2ffe8f5d02944">advanceReactionNetworkIrreg</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrSources, Vector&lt; EBCellFAB * &gt; &amp;a_rteSources, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrGradients, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_rteDensities, const EBCellFAB &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const RealVect &amp;a_dx, const Box &amp;a_cellBox, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
+<tr class="memdesc:a8f1eeb8157baafa890a2ffe8f5d02944"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources. This is the irregular version which only does the cut-cells.  <br /></td></tr>
+<tr class="memitem:a457246ebd816d32ce9b1ebfd62ac828f" id="r_a457246ebd816d32ce9b1ebfd62ac828f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a457246ebd816d32ce9b1ebfd62ac828f">advanceReactionNetworkIrregInterp</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrSources, Vector&lt; EBCellFAB * &gt; &amp;a_rteSources, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrGradients, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_rteDensities, const EBCellFAB &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const RealVect &amp;a_dx, const Box &amp;a_cellBox, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
+<tr class="memdesc:a457246ebd816d32ce9b1ebfd62ac828f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources. This version interpolates everything to the centroid and runs with that data.  <br /></td></tr>
+<tr class="memitem:af6c6ef57a950e2a7bbd42cd313572197" id="r_af6c6ef57a950e2a7bbd42cd313572197"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6c6ef57a950e2a7bbd42cd313572197">advanceReactionNetworkIrregUpwind</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrSources, Vector&lt; EBCellFAB * &gt; &amp;a_rteSources, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrGradients, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_rteDensities, const EBCellFAB &amp;a_E, const Real &amp;a_time, const Real &amp;a_dt, const RealVect &amp;a_dx, const Box &amp;a_box, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
+<tr class="memdesc:af6c6ef57a950e2a7bbd42cd313572197"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute reaction network sources.  <br /></td></tr>
 <tr class="memitem:a950e034b9705e5448887730d0d42ed38" id="r_a950e034b9705e5448887730d0d42ed38"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a950e034b9705e5448887730d0d42ed38">computeCdrDiffusion</a> ()</td></tr>
 <tr class="memdesc:a950e034b9705e5448887730d0d42ed38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion things using whatever is available in the solvers.  <br /></td></tr>
 <tr class="memitem:a998d77190201f121c74311bfd9012e9a" id="r_a998d77190201f121c74311bfd9012e9a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a998d77190201f121c74311bfd9012e9a">computeCdrDiffusion</a> (const EBAMRCellData &amp;a_electricFieldCell, const EBAMRIVData &amp;a_electricFieldEB)</td></tr>
@@ -238,10 +238,10 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocate</b
 <tr class="memdesc:a6aeaab31b1a8b9f5b8b4615782afdab7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute CDR diffusion coefficients on cell centers. This will call the level version.  <br /></td></tr>
 <tr class="memitem:ab08b1c0734ebe1d963e0f3f78b887f61" id="r_ab08b1c0734ebe1d963e0f3f78b887f61"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab08b1c0734ebe1d963e0f3f78b887f61">computeCdrDiffusionCell</a> (Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrDcoCell, const Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrDensities, const LevelData&lt; EBCellFAB &gt; &amp;a_electricFieldCell, const int a_lvl, const Real &amp;a_time)</td></tr>
 <tr class="memdesc:ab08b1c0734ebe1d963e0f3f78b887f61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion coefficients. This is the level version and it will iterate through grid patches.  <br /></td></tr>
-<tr class="memitem:a783b85470488e3e1e677efae4ab8e84a" id="r_a783b85470488e3e1e677efae4ab8e84a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a783b85470488e3e1e677efae4ab8e84a">computeCdrDiffusionCellRegular</a> (Vector&lt; FArrayBox * &gt; &amp;a_cdrDcoCell, const Vector&lt; FArrayBox * &gt; &amp;a_cdrDensities, const FArrayBox &amp;a_electricFieldCell, const Box a_cellBox, const Real a_dx, const Real a_time)</td></tr>
-<tr class="memdesc:a783b85470488e3e1e677efae4ab8e84a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion coefficients on cell centers. This does all the regular cells.  <br /></td></tr>
-<tr class="memitem:ab27038846a9ab1e59bcbee3b2dae848d" id="r_ab27038846a9ab1e59bcbee3b2dae848d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab27038846a9ab1e59bcbee3b2dae848d">computeCdrDiffusionCellIrregular</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrDcoCell, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const EBCellFAB &amp;a_electricFieldCell, const Real a_dx, const Real &amp;a_time, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
-<tr class="memdesc:ab27038846a9ab1e59bcbee3b2dae848d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion coefficients on cell centers. This version does the irregular cells.  <br /></td></tr>
+<tr class="memitem:ad5c1d10ec6fff6967622cd3bb85c40ea" id="r_ad5c1d10ec6fff6967622cd3bb85c40ea"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5c1d10ec6fff6967622cd3bb85c40ea">computeCdrDiffusionCellRegular</a> (Vector&lt; FArrayBox * &gt; &amp;a_cdrDcoCell, const Vector&lt; FArrayBox * &gt; &amp;a_cdrDensities, const FArrayBox &amp;a_electricFieldCell, const Box a_cellBox, const RealVect &amp;a_dx, const Real a_time)</td></tr>
+<tr class="memdesc:ad5c1d10ec6fff6967622cd3bb85c40ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion coefficients on cell centers. This does all the regular cells.  <br /></td></tr>
+<tr class="memitem:a9f832a79e384f322bc1e47b8f2e45ea8" id="r_a9f832a79e384f322bc1e47b8f2e45ea8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f832a79e384f322bc1e47b8f2e45ea8">computeCdrDiffusionCellIrregular</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrDcoCell, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const EBCellFAB &amp;a_electricFieldCell, const RealVect &amp;a_dx, const Real &amp;a_time, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
+<tr class="memdesc:a9f832a79e384f322bc1e47b8f2e45ea8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion coefficients on cell centers. This version does the irregular cells.  <br /></td></tr>
 <tr class="memitem:a87f551c7f9c6c95772a4413cda8d433c" id="r_a87f551c7f9c6c95772a4413cda8d433c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87f551c7f9c6c95772a4413cda8d433c">computeCdrDiffusionFace</a> (Vector&lt; EBAMRFluxData * &gt; &amp;a_cdrDcoFace, const Vector&lt; EBAMRCellData * &gt; &amp;a_cdrDensities, const EBAMRCellData &amp;a_electricFieldCell, const Real &amp;a_time)</td></tr>
 <tr class="memdesc:a87f551c7f9c6c95772a4413cda8d433c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute diffusion coefficients on face centers.  <br /></td></tr>
 <tr class="memitem:adeb16b9426fcad9cd46acef242840ffc" id="r_adeb16b9426fcad9cd46acef242840ffc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adeb16b9426fcad9cd46acef242840ffc">computeCdrDiffusionEb</a> (Vector&lt; EBAMRIVData * &gt; &amp;a_cdrDcoEB, const Vector&lt; EBAMRIVData * &gt; &amp;a_cdrDensitiesEB, const EBAMRIVData &amp;a_electricFieldEB, const Real &amp;a_time)</td></tr>
@@ -254,10 +254,10 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>deallocate</b
 <tr class="memdesc:ab9766605fd1da11964ecf390c6901751"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the cell-centered CDR velocities. This will call the level version.  <br /></td></tr>
 <tr class="memitem:a8a596af0c918a1d5a598e49b71c714d2" id="r_a8a596af0c918a1d5a598e49b71c714d2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a596af0c918a1d5a598e49b71c714d2">computeCdrDriftVelocities</a> (Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrVelocities, const Vector&lt; LevelData&lt; EBCellFAB &gt; * &gt; &amp;a_cdrDensities, const LevelData&lt; EBCellFAB &gt; &amp;a_electricField, const int a_lvl, const Real &amp;a_time)</td></tr>
 <tr class="memdesc:a8a596af0c918a1d5a598e49b71c714d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the cell-centered CDR velocities.  <br /></td></tr>
-<tr class="memitem:a4f97e9b9e29ab6afb2cd2f6965ecb76f" id="r_a4f97e9b9e29ab6afb2cd2f6965ecb76f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f97e9b9e29ab6afb2cd2f6965ecb76f">computeCdrDriftVelocitiesRegular</a> (Vector&lt; FArrayBox * &gt; &amp;a_cdrVelocities, const Vector&lt; FArrayBox * &gt; &amp;a_cdrDensities, const FArrayBox &amp;a_electricField, const Box &amp;a_cellBox, const Real &amp;a_time, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:a4f97e9b9e29ab6afb2cd2f6965ecb76f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the cell-centered CDR velocities.  <br /></td></tr>
-<tr class="memitem:a832f3b5104a2fa561f6d67930080d25e" id="r_a832f3b5104a2fa561f6d67930080d25e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a832f3b5104a2fa561f6d67930080d25e">computeCdrDriftVelocitiesIrregular</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const EBCellFAB &amp;a_electricField, const Real &amp;a_time, const Real &amp;a_dx, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
-<tr class="memdesc:a832f3b5104a2fa561f6d67930080d25e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the cell-centered CDR velocities.  <br /></td></tr>
+<tr class="memitem:a853dccf1840a56607c7739a5c5e29b05" id="r_a853dccf1840a56607c7739a5c5e29b05"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a853dccf1840a56607c7739a5c5e29b05">computeCdrDriftVelocitiesRegular</a> (Vector&lt; FArrayBox * &gt; &amp;a_cdrVelocities, const Vector&lt; FArrayBox * &gt; &amp;a_cdrDensities, const FArrayBox &amp;a_electricField, const Box &amp;a_cellBox, const Real &amp;a_time, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a853dccf1840a56607c7739a5c5e29b05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the cell-centered CDR velocities.  <br /></td></tr>
+<tr class="memitem:ae36e0a346928f93a0b3a0c8c652b84ed" id="r_ae36e0a346928f93a0b3a0c8c652b84ed"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae36e0a346928f93a0b3a0c8c652b84ed">computeCdrDriftVelocitiesIrregular</a> (Vector&lt; EBCellFAB * &gt; &amp;a_cdrVelocities, const Vector&lt; EBCellFAB * &gt; &amp;a_cdrDensities, const EBCellFAB &amp;a_electricField, const Real &amp;a_time, const RealVect &amp;a_dx, const int a_lvl, const DataIndex &amp;a_dit)</td></tr>
+<tr class="memdesc:ae36e0a346928f93a0b3a0c8c652b84ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the cell-centered CDR velocities.  <br /></td></tr>
 <tr class="memitem:a1921efd0af2e281dbf1c023daf975d36" id="r_a1921efd0af2e281dbf1c023daf975d36"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1921efd0af2e281dbf1c023daf975d36">computeCdrFluxes</a> (Vector&lt; EBAMRIVData * &gt; &amp;a_cdrFluxesEB, const Vector&lt; EBAMRIVData * &gt; &amp;a_extrapCdrFluxes, const Vector&lt; EBAMRIVData * &gt; &amp;a_extrapCdrDensities, const Vector&lt; EBAMRIVData * &gt; &amp;a_extrapCdrVelocities, const Vector&lt; EBAMRIVData * &gt; &amp;a_extrapCdrGradients, const Vector&lt; EBAMRIVData * &gt; &amp;a_extrapRteFluxes, const EBAMRIVData &amp;a_electricField, const Real &amp;a_time)</td></tr>
 <tr class="memdesc:a1921efd0af2e281dbf1c023daf975d36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute CDR fluxes on the EB. This is the AMR version &ndash; it will call the level version.  <br /></td></tr>
 <tr class="memitem:a4edd8b798fc1b547d62a13acdd1f3bdf" id="r_a4edd8b798fc1b547d62a13acdd1f3bdf"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4edd8b798fc1b547d62a13acdd1f3bdf">computeCdrFluxes</a> (Vector&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; * &gt; &amp;a_cdrFluxesEB, const Vector&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; * &gt; &amp;a_extrapCdrFluxes, const Vector&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; * &gt; &amp;a_extrapCdrDensities, const Vector&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; * &gt; &amp;a_extrapCdrVelocities, const Vector&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; * &gt; &amp;a_extrapCdrGradients, const Vector&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; * &gt; &amp;a_extrapRteFluxes, const LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_electricField, const Real &amp;a_time, const int a_lvl)</td></tr>
@@ -875,8 +875,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a65dbeb7976ea9ee98835f2f2d4d2e1d3" name="a65dbeb7976ea9ee98835f2f2d4d2e1d3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65dbeb7976ea9ee98835f2f2d4d2e1d3">&#9670;&#160;</a></span>advanceReactionNetworkIrreg()</h2>
+<a id="a8f1eeb8157baafa890a2ffe8f5d02944" name="a8f1eeb8157baafa890a2ffe8f5d02944"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f1eeb8157baafa890a2ffe8f5d02944">&#9670;&#160;</a></span>advanceReactionNetworkIrreg()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -932,7 +932,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -969,7 +969,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Cell-centered electric field. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Cell-centered computational region. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Grid patch index </td></tr>
@@ -980,8 +980,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a58a7ab0e3c15ec67097886330ccb452b" name="a58a7ab0e3c15ec67097886330ccb452b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a58a7ab0e3c15ec67097886330ccb452b">&#9670;&#160;</a></span>advanceReactionNetworkIrregInterp()</h2>
+<a id="a457246ebd816d32ce9b1ebfd62ac828f" name="a457246ebd816d32ce9b1ebfd62ac828f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a457246ebd816d32ce9b1ebfd62ac828f">&#9670;&#160;</a></span>advanceReactionNetworkIrregInterp()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1037,7 +1037,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1074,7 +1074,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Cell-centered electric field. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Grid patch box. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Grid patch index. </td></tr>
@@ -1084,8 +1084,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a600ec58e682613b31fe802b73da99fcf" name="a600ec58e682613b31fe802b73da99fcf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a600ec58e682613b31fe802b73da99fcf">&#9670;&#160;</a></span>advanceReactionNetworkIrregUpwind()</h2>
+<a id="af6c6ef57a950e2a7bbd42cd313572197" name="af6c6ef57a950e2a7bbd42cd313572197"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6c6ef57a950e2a7bbd42cd313572197">&#9670;&#160;</a></span>advanceReactionNetworkIrregUpwind()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1141,7 +1141,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1178,7 +1178,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Cell-centered electric field. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Grid patch index </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_box</td><td>Box </td></tr>
@@ -1188,8 +1188,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a2aa06f633d4a7db69cf7ceecfbacb735" name="a2aa06f633d4a7db69cf7ceecfbacb735"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2aa06f633d4a7db69cf7ceecfbacb735">&#9670;&#160;</a></span>advanceReactionNetworkRegularCells()</h2>
+<a id="a714e8c4cfe311eef66052cf99d19efcb" name="a714e8c4cfe311eef66052cf99d19efcb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a714e8c4cfe311eef66052cf99d19efcb">&#9670;&#160;</a></span>advanceReactionNetworkRegularCells()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1240,7 +1240,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1266,7 +1266,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Cell-centered electric field. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Cell-centered computational region. </td></tr>
   </table>
   </dd>
@@ -1504,8 +1504,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="ab27038846a9ab1e59bcbee3b2dae848d" name="ab27038846a9ab1e59bcbee3b2dae848d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab27038846a9ab1e59bcbee3b2dae848d">&#9670;&#160;</a></span>computeCdrDiffusionCellIrregular()</h2>
+<a id="a9f832a79e384f322bc1e47b8f2e45ea8" name="a9f832a79e384f322bc1e47b8f2e45ea8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f832a79e384f322bc1e47b8f2e45ea8">&#9670;&#160;</a></span>computeCdrDiffusionCellIrregular()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1531,7 +1531,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1562,7 +1562,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[out]</td><td class="paramname">a_cdrDcoCell</td><td>CDR diffusion coefficients on cell centers. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>CDR densities, holding the cell centroid values in the irregular cells </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_electricFieldCell</td><td>Electric field, holding the cell centroid values in the irregular cells </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Grid patch index </td></tr>
@@ -1572,8 +1572,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a783b85470488e3e1e677efae4ab8e84a" name="a783b85470488e3e1e677efae4ab8e84a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a783b85470488e3e1e677efae4ab8e84a">&#9670;&#160;</a></span>computeCdrDiffusionCellRegular()</h2>
+<a id="ad5c1d10ec6fff6967622cd3bb85c40ea" name="ad5c1d10ec6fff6967622cd3bb85c40ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5c1d10ec6fff6967622cd3bb85c40ea">&#9670;&#160;</a></span>computeCdrDiffusionCellRegular()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1604,7 +1604,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1626,7 +1626,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>Cell-centered CDR densities </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_electricFieldCell</td><td>Cell-centered electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Kernel region </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
   </table>
   </dd>
@@ -2078,8 +2078,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a832f3b5104a2fa561f6d67930080d25e" name="a832f3b5104a2fa561f6d67930080d25e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a832f3b5104a2fa561f6d67930080d25e">&#9670;&#160;</a></span>computeCdrDriftVelocitiesIrregular()</h2>
+<a id="ae36e0a346928f93a0b3a0c8c652b84ed" name="ae36e0a346928f93a0b3a0c8c652b84ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae36e0a346928f93a0b3a0c8c652b84ed">&#9670;&#160;</a></span>computeCdrDriftVelocitiesIrregular()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2110,7 +2110,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2137,7 +2137,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrDensities</td><td>CDR densities, holding the cell centroid values in the irregular cells. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_electricField</td><td>Electric field, holding the cell centroid values in the irregular cells. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lvl</td><td>Grid level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Grid index. </td></tr>
   </table>
@@ -2146,8 +2146,8 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
 
 </div>
 </div>
-<a id="a4f97e9b9e29ab6afb2cd2f6965ecb76f" name="a4f97e9b9e29ab6afb2cd2f6965ecb76f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f97e9b9e29ab6afb2cd2f6965ecb76f">&#9670;&#160;</a></span>computeCdrDriftVelocitiesRegular()</h2>
+<a id="a853dccf1840a56607c7739a5c5e29b05" name="a853dccf1840a56607c7739a5c5e29b05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a853dccf1840a56607c7739a5c5e29b05">&#9670;&#160;</a></span>computeCdrDriftVelocitiesRegular()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2183,7 +2183,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2201,7 +2201,7 @@ RefCountedPtr&lt; <a class="el" href="classComputationalGeometry.html">Computati
     <tr><td class="paramdir">[in]</td><td class="paramname">a_electricField</td><td>The cell-centered electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellBox</td><td>Computational region. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>

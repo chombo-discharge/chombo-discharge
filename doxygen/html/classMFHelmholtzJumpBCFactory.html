@@ -119,8 +119,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a978d5770c56293d5c81c18900c9ca5fa" id="r_a978d5770c56293d5c81c18900c9ca5fa"><td class="memItemLeft" align="right" valign="top"><a id="a978d5770c56293d5c81c18900c9ca5fa" name="a978d5770c56293d5c81c18900c9ca5fa"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~MFHelmholtzJumpBCFactory</b> ()</td></tr>
 <tr class="memdesc:a978d5770c56293d5c81c18900c9ca5fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. <br /></td></tr>
-<tr class="memitem:a22bec5586b95b39dbca7e53fc55b5da5" id="r_a22bec5586b95b39dbca7e53fc55b5da5"><td class="memItemLeft" align="right" valign="top">virtual RefCountedPtr&lt; <a class="el" href="classMFHelmholtzJumpBC.html">MFHelmholtzJumpBC</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22bec5586b95b39dbca7e53fc55b5da5">create</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &amp;a_mflg, const <a class="el" href="#a7b4f9b0c7d21098c0ecf39bafb8a281c">BcoefPtr</a> &amp;a_Bcoef, const <a class="el" href="#a9257e735118db982cecea032331f67e0">AmrMask</a> &amp;a_validCells, const Real a_dx, const int a_order, const int a_weight, const int a_radius, const int a_ghostCF, const IntVect a_ghostPhi)</td></tr>
-<tr class="memdesc:a22bec5586b95b39dbca7e53fc55b5da5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Factory method for creating <a class="el" href="classMFHelmholtzJumpBC.html" title="Class for computing &quot;jump interface&quot; boundary conditions for multifluid code.">MFHelmholtzJumpBC</a> objects.  <br /></td></tr>
+<tr class="memitem:a9f45d45868ac9cd849204df7c71c7c02" id="r_a9f45d45868ac9cd849204df7c71c7c02"><td class="memItemLeft" align="right" valign="top">virtual RefCountedPtr&lt; <a class="el" href="classMFHelmholtzJumpBC.html">MFHelmholtzJumpBC</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f45d45868ac9cd849204df7c71c7c02">create</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &amp;a_mflg, const <a class="el" href="#a7b4f9b0c7d21098c0ecf39bafb8a281c">BcoefPtr</a> &amp;a_Bcoef, const <a class="el" href="#a9257e735118db982cecea032331f67e0">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_dx, const int a_order, const int a_weight, const int a_radius, const int a_ghostCF, const IntVect a_ghostPhi)</td></tr>
+<tr class="memdesc:a9f45d45868ac9cd849204df7c71c7c02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Factory method for creating <a class="el" href="classMFHelmholtzJumpBC.html" title="Class for computing &quot;jump interface&quot; boundary conditions for multifluid code.">MFHelmholtzJumpBC</a> objects.  <br /></td></tr>
 <tr class="memitem:ab5615c25221efb81f32b78e598089e03" id="r_ab5615c25221efb81f32b78e598089e03"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5615c25221efb81f32b78e598089e03">setDomainDropOrder</a> (const int a_domainSize)</td></tr>
 <tr class="memdesc:ab5615c25221efb81f32b78e598089e03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drop BC order if domain size is equal or below this.  <br /></td></tr>
 <tr class="memitem:a0cb98bf1c887dc19b4011af84c919865" id="r_a0cb98bf1c887dc19b4011af84c919865"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cb98bf1c887dc19b4011af84c919865">setCoarseGridDropOrder</a> (const bool a_dropOrder)</td></tr>
@@ -138,8 +138,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Factory class for making jump boundary condition objects in a multifluid <a class="el" href="classMFHelmholtzOp.html" title="Operator for solving multifluid Helmholtz on a grid level.">MFHelmholtzOp</a> context. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a22bec5586b95b39dbca7e53fc55b5da5" name="a22bec5586b95b39dbca7e53fc55b5da5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a22bec5586b95b39dbca7e53fc55b5da5">&#9670;&#160;</a></span>create()</h2>
+<a id="a9f45d45868ac9cd849204df7c71c7c02" name="a9f45d45868ac9cd849204df7c71c7c02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f45d45868ac9cd849204df7c71c7c02">&#9670;&#160;</a></span>create()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -170,7 +170,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -212,7 +212,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
     <tr><td class="paramdir">[in]</td><td class="paramname">a_mflg</td><td>Grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_Bcoef</td><td>Helmholtz B-coefficient </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCells</td><td>Valid grid cells (might be null pointer) </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Stencil approximation order </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weight</td><td>Weighting factor for least squares </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius </td></tr>
@@ -223,7 +223,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Return value </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classMFHelmholtzSaturationChargeJumpBCFactory.html#a04292526c0a1863371e03d8db8d78dc2">MFHelmholtzSaturationChargeJumpBCFactory</a>.</p>
+<p>Reimplemented in <a class="el" href="classMFHelmholtzSaturationChargeJumpBCFactory.html#a0f9aab724085155d90f673278ec5a973">MFHelmholtzSaturationChargeJumpBCFactory</a>.</p>
 
 </div>
 </div>

@@ -146,8 +146,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PetscHelmholtzDom
 <tr class="memdesc:a28541b21f5a73cf017a88c6ed1629438 inherit pub_methods_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed copy assignment operator.  <br /></td></tr>
 <tr class="memitem:a60e0ad791d4fe9603b58cb28a920ab37 inherit pub_methods_classPetscHelmholtzDomainBC" id="r_a60e0ad791d4fe9603b58cb28a920ab37"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classPetscHelmholtzDomainBC.html">PetscHelmholtzDomainBC</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPetscHelmholtzDomainBC.html#a60e0ad791d4fe9603b58cb28a920ab37">operator=</a> (const <a class="el" href="classPetscHelmholtzDomainBC.html">PetscHelmholtzDomainBC</a> &amp;&amp;a_other)=delete</td></tr>
 <tr class="memdesc:a60e0ad791d4fe9603b58cb28a920ab37 inherit pub_methods_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed move assignment operator.  <br /></td></tr>
-<tr class="memitem:a34b3c7b78eccd6d0833b8d4228a50485 inherit pub_methods_classPetscHelmholtzDomainBC" id="r_a34b3c7b78eccd6d0833b8d4228a50485"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPetscHelmholtzDomainBC.html#a34b3c7b78eccd6d0833b8d4228a50485">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx)</td></tr>
-<tr class="memdesc:a34b3c7b78eccd6d0833b8d4228a50485 inherit pub_methods_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the BC over the AMR hierarchy.  <br /></td></tr>
+<tr class="memitem:aa783927c7aaa99188520ff7dcb2734bb inherit pub_methods_classPetscHelmholtzDomainBC" id="r_aa783927c7aaa99188520ff7dcb2734bb"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPetscHelmholtzDomainBC.html#aa783927c7aaa99188520ff7dcb2734bb">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx)</td></tr>
+<tr class="memdesc:aa783927c7aaa99188520ff7dcb2734bb inherit pub_methods_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the BC over the AMR hierarchy.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -172,9 +172,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 <tr class="memitem:afc904c29a038e3ca8a90f72fbcd96667 inherit pro_attribs_classPetscHelmholtzDomainBC" id="r_afc904c29a038e3ca8a90f72fbcd96667"><td class="memItemLeft" align="right" valign="top">
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:afc904c29a038e3ca8a90f72fbcd96667 inherit pro_attribs_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the computational domain. <br /></td></tr>
-<tr class="memitem:a40210fee374bc26e4a9e50c20a41d778 inherit pro_attribs_classPetscHelmholtzDomainBC" id="r_a40210fee374bc26e4a9e50c20a41d778"><td class="memItemLeft" align="right" valign="top">
-Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a40210fee374bc26e4a9e50c20a41d778 inherit pro_attribs_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
+<tr class="memitem:abc73cf9d340caf8508f5717675eb4d22 inherit pro_attribs_classPetscHelmholtzDomainBC" id="r_abc73cf9d340caf8508f5717675eb4d22"><td class="memItemLeft" align="right" valign="top">
+Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:abc73cf9d340caf8508f5717675eb4d22 inherit pro_attribs_classPetscHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>

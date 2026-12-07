@@ -124,8 +124,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PetscHelmholtzDom
 <tr class="memdesc:a28541b21f5a73cf017a88c6ed1629438"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed copy assignment operator.  <br /></td></tr>
 <tr class="memitem:a60e0ad791d4fe9603b58cb28a920ab37" id="r_a60e0ad791d4fe9603b58cb28a920ab37"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classPetscHelmholtzDomainBC.html">PetscHelmholtzDomainBC</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60e0ad791d4fe9603b58cb28a920ab37">operator=</a> (const <a class="el" href="classPetscHelmholtzDomainBC.html">PetscHelmholtzDomainBC</a> &amp;&amp;a_other)=delete</td></tr>
 <tr class="memdesc:a60e0ad791d4fe9603b58cb28a920ab37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed move assignment operator.  <br /></td></tr>
-<tr class="memitem:a34b3c7b78eccd6d0833b8d4228a50485" id="r_a34b3c7b78eccd6d0833b8d4228a50485"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34b3c7b78eccd6d0833b8d4228a50485">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx)</td></tr>
-<tr class="memdesc:a34b3c7b78eccd6d0833b8d4228a50485"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the BC over the AMR hierarchy.  <br /></td></tr>
+<tr class="memitem:aa783927c7aaa99188520ff7dcb2734bb" id="r_aa783927c7aaa99188520ff7dcb2734bb"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa783927c7aaa99188520ff7dcb2734bb">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx)</td></tr>
+<tr class="memdesc:aa783927c7aaa99188520ff7dcb2734bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the BC over the AMR hierarchy.  <br /></td></tr>
 <tr class="memitem:ab259e68968772808854be11060fa03e8" id="r_ab259e68968772808854be11060fa03e8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab259e68968772808854be11060fa03e8">getFaceFluxStencil</a> (Real &amp;a_boundaryWeight, VoFStencil &amp;a_stencilCoar, VoFStencil &amp;a_stencil, VoFStencil &amp;a_stencilFine, const int a_phase, const int a_level, const DataIndex &amp;a_din, const VolIndex &amp;a_vof, const int a_dir, const Side::LoHiSide a_side) const =0</td></tr>
 <tr class="memdesc:ab259e68968772808854be11060fa03e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the stencil of the face flux through a domain face, and the weight of the boundary data.  <br /></td></tr>
 <tr class="memitem:ae8d5606a7fb96bc0dc7870daf683021f" id="r_ae8d5606a7fb96bc0dc7870daf683021f"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8d5606a7fb96bc0dc7870daf683021f">getBoundaryData</a> (const int a_phase, const int a_level, const DataIndex &amp;a_din, const VolIndex &amp;a_vof, const int a_dir, const Side::LoHiSide a_side) const =0</td></tr>
@@ -146,9 +146,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 <tr class="memitem:afc904c29a038e3ca8a90f72fbcd96667" id="r_afc904c29a038e3ca8a90f72fbcd96667"><td class="memItemLeft" align="right" valign="top"><a id="afc904c29a038e3ca8a90f72fbcd96667" name="afc904c29a038e3ca8a90f72fbcd96667"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:afc904c29a038e3ca8a90f72fbcd96667"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the computational domain. <br /></td></tr>
-<tr class="memitem:a40210fee374bc26e4a9e50c20a41d778" id="r_a40210fee374bc26e4a9e50c20a41d778"><td class="memItemLeft" align="right" valign="top"><a id="a40210fee374bc26e4a9e50c20a41d778" name="a40210fee374bc26e4a9e50c20a41d778"></a>
-Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a40210fee374bc26e4a9e50c20a41d778"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
+<tr class="memitem:abc73cf9d340caf8508f5717675eb4d22" id="r_abc73cf9d340caf8508f5717675eb4d22"><td class="memItemLeft" align="right" valign="top"><a id="abc73cf9d340caf8508f5717675eb4d22" name="abc73cf9d340caf8508f5717675eb4d22"></a>
+Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:abc73cf9d340caf8508f5717675eb4d22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Base class for domain boundary conditions of <a class="el" href="classPetscHelmholtzOp.html" title="Helmholtz operator alpha*a*phi + beta*div(b*grad(phi)), assembled as a PETSc matrix over the rows of ...">PetscHelmholtzOp</a>. </p>
@@ -224,8 +224,8 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a34b3c7b78eccd6d0833b8d4228a50485" name="a34b3c7b78eccd6d0833b8d4228a50485"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34b3c7b78eccd6d0833b8d4228a50485">&#9670;&#160;</a></span>define()</h2>
+<a id="aa783927c7aaa99188520ff7dcb2734bb" name="aa783927c7aaa99188520ff7dcb2734bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa783927c7aaa99188520ff7dcb2734bb">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -246,7 +246,7 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -266,7 +266,7 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classPetscHelmholtzElectrostaticDomainBC.html#a593ee2a7535d668d5d7e47776ec093b1">PetscHelmholtzElectrostaticDomainBC</a>.</p>
+<p>Reimplemented in <a class="el" href="classPetscHelmholtzElectrostaticDomainBC.html#a58e00c88dc12fe0a2d7950800d9b0ce9">PetscHelmholtzElectrostaticDomainBC</a>.</p>
 
 </div>
 </div>

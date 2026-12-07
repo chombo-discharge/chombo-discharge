@@ -123,8 +123,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~AMRPolyhedralEBGr
 <tr class="memdesc:aa7d49a6e17f3c429d81525408db906da"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a cell of a destination box is: cut if any geometry cell owning part of it is, or if it holds both regular and covered fluid, regular or covered if all of it is, and s_unowned if the box holds nothing of it.  <br /></td></tr>
 <tr class="memitem:a0f06cb3f63e0098f6517d331a62cf7a4" id="r_a0f06cb3f63e0098f6517d331a62cf7a4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f06cb3f63e0098f6517d331a62cf7a4">holds</a> (const int a_level, const DataIndex &amp;a_dit, const IntVect &amp;a_cell) const</td></tr>
 <tr class="memdesc:a0f06cb3f63e0098f6517d331a62cf7a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a destination box holds a cell: within its ring and the domain, and not under the next finer destination level.  <br /></td></tr>
-<tr class="memitem:a73e7082ed9bdc698e8ec41c506115681" id="r_a73e7082ed9bdc698e8ec41c506115681"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73e7082ed9bdc698e8ec41c506115681">fillNodes</a> (BaseFab&lt; int &gt; &amp;a_regIrregCovered, Vector&lt; IrregNode &gt; &amp;a_nodes, long long &amp;a_numCollapsed, long long &amp;a_numFiner, const int a_level, const DataIndex &amp;a_dit, const BaseFab&lt; bool &gt; &amp;a_compute, const bool a_cutRing) const</td></tr>
-<tr class="memdesc:a73e7082ed9bdc698e8ec41c506115681"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a destination box's index-space data from the copied graph: what each cell is, and a node with the moments of each cut cell, as GeometryService::fillGraph hands them to the index space.  <br /></td></tr>
+<tr class="memitem:a69df391e5a9b57ad1036be264488311b" id="r_a69df391e5a9b57ad1036be264488311b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69df391e5a9b57ad1036be264488311b">fillNodes</a> (BaseFab&lt; int &gt; &amp;a_regIrregCovered, Vector&lt; IrregNode &gt; &amp;a_nodes, long long &amp;a_numCollapsed, long long &amp;a_numFiner, const int a_level, const DataIndex &amp;a_dit, const BaseFab&lt; bool &gt; &amp;a_compute, const bool a_cutRing, const RealVect &amp;a_dx) const</td></tr>
+<tr class="memdesc:a69df391e5a9b57ad1036be264488311b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a destination box's index-space data from the copied graph: what each cell is, and a node with the moments of each cut cell, as GeometryService::fillGraph hands them to the index space.  <br /></td></tr>
 <tr class="memitem:a9410bef8c16665395ba7e1c168bd21cf" id="r_a9410bef8c16665395ba7e1c168bd21cf"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; Box &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9410bef8c16665395ba7e1c168bd21cf">getPieces</a> (const int a_level, const DataIndex &amp;a_dit, const int a_sourceLevel) const noexcept</td></tr>
 <tr class="memdesc:a9410bef8c16665395ba7e1c168bd21cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">The pieces a destination box holds of a geometry level: boxes of cells, each owned by one of its tiles.  <br /></td></tr>
 <tr class="memitem:adafb6a4d9b8c18360bba0a60b1d1b647" id="r_adafb6a4d9b8c18360bba0a60b1d1b647"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adafb6a4d9b8c18360bba0a60b1d1b647">getSourceState</a> (const int a_level, const DataIndex &amp;a_dit, const int a_sourceLevel, const IntVect &amp;a_sourceCell) const</td></tr>
@@ -424,8 +424,8 @@ std::vector&lt; std::vector&lt; RefCountedPtr&lt; LayoutData&lt; std::vector&lt;
 
 </div>
 </div>
-<a id="a73e7082ed9bdc698e8ec41c506115681" name="a73e7082ed9bdc698e8ec41c506115681"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73e7082ed9bdc698e8ec41c506115681">&#9670;&#160;</a></span>fillNodes()</h2>
+<a id="a69df391e5a9b57ad1036be264488311b" name="a69df391e5a9b57ad1036be264488311b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69df391e5a9b57ad1036be264488311b">&#9670;&#160;</a></span>fillNodes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -468,7 +468,12 @@ std::vector&lt; std::vector&lt; RefCountedPtr&lt; LayoutData&lt; std::vector&lt;
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>a_cutRing</em></span>&#160;) const</td>
+          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>a_cutRing</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -487,6 +492,7 @@ std::vector&lt; std::vector&lt; RefCountedPtr&lt; LayoutData&lt; std::vector&lt;
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Destination box. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_compute</td><td>The cells to fill, over at least the box grown by two cells within the domain. A cell left out is marked irregular, gets no node and builds no body, so a cell filled beside it does not read its faces from it: a caller that keeps a node must fill every cell across its faces too. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cutRing</td><td>Whether the ghost cells are filled as the box's own cells are. If false, only the box's own cells are filled in full, and the ring is left as described above. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the destination level in each direction, which weights the pieces of the interface in the boundary centroids. </td></tr>
   </table>
   </dd>
 </dl>

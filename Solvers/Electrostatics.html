@@ -567,36 +567,35 @@ FieldSolverGMG.bc.z.hi               = dirichlet 0.0     ## Bc type (see docs)
 </span><span class="hll">FieldSolverGMG.use_regrid_slopes     = true              ## Use slopes when regridding or not
 </span><span class="hll">FieldSolverGMG.kappa_source          = true              ## Volume weighted space charge density or not (depends on algorithm)
 </span>
-<span class="hll">FieldSolverGMG.solver                       = bicgstab gmres    ## Solver(s), tried in order. 'gmg', 'gmres', 'bicgstab'. List = fallback chain
-</span><span class="hll">FieldSolverGMG.krylov_eps                   = 1.E-10            ## Outer Krylov relative residual tolerance (gmres/bicgstab)
-</span><span class="hll">FieldSolverGMG.krylov_max_iter              = 50                ## Outer Krylov max iterations (gmres/bicgstab)
-</span><span class="hll">FieldSolverGMG.krylov_restart               = 30                ## GMRES restart length (gmres only)
-</span><span class="hll">FieldSolverGMG.krylov_vcycles               = 1                 ## V-cycles per Krylov preconditioner application
-</span><span class="hll">FieldSolverGMG.krylov_retry_interval        = 1                 ## Re-probe GMG every N solves while latched to the Krylov fallback (1 = always retry GMG first)
-</span><span class="hll">FieldSolverGMG.krylov_reprobe_iters         = 0                 ## Re-probe GMG early when the Krylov fallback converges in &lt;= this many iterations (0 = disabled)
-</span><span class="hll">FieldSolverGMG.gmg_verbosity                = -1                ## GMG verbosity
-</span><span class="hll">FieldSolverGMG.gmg_use_default_settings     = false             ## Use default multigrid settings or not (see documentation)
-</span><span class="hll">FieldSolverGMG.gmg_cycle                    = vcycle            ## Cycle type. 'vcycle' or 'wcycle'
-</span><span class="hll">FieldSolverGMG.gmg_smoother                 = ras 4             ## Relaxation. 'jacobi', 'multi_color', 'red_black', 'chebyshev &lt;order&gt; &lt;eig_ratio&gt;', or 'ras &lt;inner_sweeps&gt;'
-</span><span class="hll">FieldSolverGMG.gmg_relax_factor             = 1.0               ## Adjustable SOR factor
-</span><span class="hll">FieldSolverGMG.gmg_pre_smooth               = 8                 ## Number of relaxations in downsweep
-</span><span class="hll">FieldSolverGMG.gmg_post_smooth              = 8                 ## Number of relaxations in upsweep
-</span><span class="hll">FieldSolverGMG.gmg_bott_smooth              = 0                 ## Number of at bottom level (before dropping to bottom solver)
-</span><span class="hll">FieldSolverGMG.gmg_precond_smooth           = 8                 ## Number of smoothing steps in the preconditioner for pure GMG
-</span><span class="hll">FieldSolverGMG.gmg_min_iter                 = 5                 ## Minimum number of iterations
-</span><span class="hll">FieldSolverGMG.gmg_max_iter                 = 50                ## Maximum number of iterations
-</span><span class="hll">FieldSolverGMG.gmg_exit_tol                 = 1.E-10            ## Residue tolerance
-</span><span class="hll">FieldSolverGMG.gmg_exit_hang                = 0.2               ## Solver hang
-</span><span class="hll">FieldSolverGMG.gmg_min_cells                = 8                 ## Bottom drop
-</span><span class="hll">FieldSolverGMG.gmg_drop_order               = 0                 ## Drop stencil order to 1 if domain is coarser than this.
-</span>FieldSolverGMG.gmg_bc_order                 = 2                 ## Boundary condition order for multigrid
-FieldSolverGMG.gmg_bc_weight                = 2                 ## Boundary condition weights (for least squares)
-FieldSolverGMG.gmg_jump_order               = 2                 ## Boundary condition order for jump conditions
-FieldSolverGMG.gmg_jump_weight              = 2                 ## Boundary condition weight for jump conditions (for least squares)
-FieldSolverGMG.gmg_reduce_order             = true              ## If true, always use order=1 EB stencils in coarsened cells
-FieldSolverGMG.gmg_bottom_solver            = simple 16         ## Bottom solver type. 'simple', 'bicgstab', or 'gmres'
-FieldSolverGMG.gmg_bottom_verbosity         = -1                ## Bottom solver verbosity.
-FieldSolverGMG.gmg_reflux_free              = false             ## If true, use reflux-free AMR operator
+<span class="hll">FieldSolverGMG.solver                    = bicgstab gmres    ## Solver(s), tried in order. 'gmg', 'gmres', 'bicgstab'. List = fallback chain
+</span><span class="hll">FieldSolverGMG.krylov_eps                = 1.E-10            ## Outer Krylov relative residual tolerance (gmres/bicgstab)
+</span><span class="hll">FieldSolverGMG.krylov_max_iter           = 50                ## Outer Krylov max iterations (gmres/bicgstab)
+</span><span class="hll">FieldSolverGMG.krylov_restart            = 30                ## GMRES restart length (gmres only)
+</span><span class="hll">FieldSolverGMG.krylov_vcycles            = 1                 ## V-cycles per Krylov preconditioner application
+</span><span class="hll">FieldSolverGMG.krylov_retry_interval     = 1                 ## Re-probe GMG every N solves while latched to the Krylov fallback (1 = always retry GMG first)
+</span><span class="hll">FieldSolverGMG.krylov_reprobe_iters      = 0                 ## Re-probe GMG early when the Krylov fallback converges in &lt;= this many iterations (0 = disabled)
+</span><span class="hll">FieldSolverGMG.gmg_verbosity             = -1                ## GMG verbosity
+</span><span class="hll">FieldSolverGMG.gmg_cycle                 = vcycle            ## Cycle type. 'vcycle' or 'wcycle'
+</span><span class="hll">FieldSolverGMG.gmg_smoother              = ras 4             ## Relaxation. 'jacobi', 'multi_color', 'red_black', 'chebyshev &lt;order&gt; &lt;eig_ratio&gt;', or 'ras &lt;inner_sweeps&gt;'
+</span><span class="hll">FieldSolverGMG.gmg_relax_factor          = 1.0               ## Adjustable SOR factor
+</span><span class="hll">FieldSolverGMG.gmg_pre_smooth            = 8                 ## Number of relaxations in downsweep
+</span><span class="hll">FieldSolverGMG.gmg_post_smooth           = 8                 ## Number of relaxations in upsweep
+</span><span class="hll">FieldSolverGMG.gmg_bott_smooth           = 0                 ## Number of at bottom level (before dropping to bottom solver)
+</span><span class="hll">FieldSolverGMG.gmg_precond_smooth        = 8                 ## Number of smoothing steps in the preconditioner for pure GMG
+</span><span class="hll">FieldSolverGMG.gmg_min_iter              = 5                 ## Minimum number of iterations
+</span><span class="hll">FieldSolverGMG.gmg_max_iter              = 50                ## Maximum number of iterations
+</span><span class="hll">FieldSolverGMG.gmg_exit_tol              = 1.E-10            ## Residue tolerance
+</span><span class="hll">FieldSolverGMG.gmg_exit_hang             = 0.2               ## Solver hang
+</span><span class="hll">FieldSolverGMG.gmg_min_cells             = 8                 ## Bottom drop
+</span><span class="hll">FieldSolverGMG.gmg_drop_order            = 0                 ## Drop stencil order to 1 if domain is coarser than this.
+</span>FieldSolverGMG.gmg_bc_order              = 2                 ## Boundary condition order for multigrid
+FieldSolverGMG.gmg_bc_weight             = 2                 ## Boundary condition weights (for least squares)
+FieldSolverGMG.gmg_jump_order            = 2                 ## Boundary condition order for jump conditions
+FieldSolverGMG.gmg_jump_weight           = 2                 ## Boundary condition weight for jump conditions (for least squares)
+FieldSolverGMG.gmg_reduce_order          = true              ## If true, always use order=1 EB stencils in coarsened cells
+FieldSolverGMG.gmg_bottom_solver         = simple 16         ## Bottom solver type. 'simple', 'bicgstab', or 'gmres'
+FieldSolverGMG.gmg_bottom_verbosity      = -1                ## Bottom solver verbosity.
+FieldSolverGMG.gmg_reflux_free           = false             ## If true, use reflux-free AMR operator
 </pre></div>
 </div>
 </div>
@@ -852,7 +851,7 @@ The remaining options are:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">bc_order</span></code> and <code class="docutils literal notranslate"><span class="pre">bc_weight</span></code> are the order and the least-squares weight of the embedded-boundary stencils on electrodes and on dielectric interfaces, in both solvers. They replace <code class="docutils literal notranslate"><span class="pre">gmg_bc_order</span></code>, <code class="docutils literal notranslate"><span class="pre">gmg_bc_weight</span></code>, <code class="docutils literal notranslate"><span class="pre">gmg_jump_order</span></code> and <code class="docutils literal notranslate"><span class="pre">gmg_jump_weight</span></code> of <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code>, and <code class="docutils literal notranslate"><span class="pre">eb_order</span></code> and <code class="docutils literal notranslate"><span class="pre">eb_weight</span></code> of <code class="docutils literal notranslate"><span class="pre">FieldSolverAMG</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">amg_fallback</span></code> turns the algebraic multigrid fallback on or off. It is ignored, with a message in the <code class="docutils literal notranslate"><span class="pre">pout</span></code> files, in builds without PETSc.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">amg_retry_interval</span></code> is the number of solves between each time geometric multigrid is tried again, after algebraic multigrid rescued a solve. With 1, every solve tries geometric multigrid first.</p></li>
-<li><p>The options that start with <code class="docutils literal notranslate"><span class="pre">gmg_</span></code> configure geometric multigrid. They are the options of <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code>, where <code class="docutils literal notranslate"><span class="pre">solver</span></code> and <code class="docutils literal notranslate"><span class="pre">krylov_*</span></code> are named <code class="docutils literal notranslate"><span class="pre">gmg_solver</span></code> and <code class="docutils literal notranslate"><span class="pre">gmg_krylov_*</span></code>. See <a class="reference internal" href="../Source/LinearSolvers.html#chap-multigridtuning"><span class="std std-ref">Tuning multigrid performance</span></a>. <code class="docutils literal notranslate"><span class="pre">gmg_use_default_settings</span></code> is not available, since it would replace the stencil and smoother settings.</p></li>
+<li><p>The options that start with <code class="docutils literal notranslate"><span class="pre">gmg_</span></code> configure geometric multigrid. They are the options of <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code>, where <code class="docutils literal notranslate"><span class="pre">solver</span></code> and <code class="docutils literal notranslate"><span class="pre">krylov_*</span></code> are named <code class="docutils literal notranslate"><span class="pre">gmg_solver</span></code> and <code class="docutils literal notranslate"><span class="pre">gmg_krylov_*</span></code>. See <a class="reference internal" href="../Source/LinearSolvers.html#chap-multigridtuning"><span class="std std-ref">Tuning multigrid performance</span></a>.</p></li>
 <li><p>The other options configure algebraic multigrid, and are those of <code class="docutils literal notranslate"><span class="pre">FieldSolverAMG</span></code> (see <a class="reference internal" href="#chap-fieldsolveramg"><span class="std std-ref">FieldSolverAMG</span></a>).</p></li>
 </ul>
 <p>The defaults are chosen for robustness rather than speed on simple geometries: second-order embedded-boundary stencils, the <code class="docutils literal notranslate"><span class="pre">ras</span> <span class="pre">4</span></code> smoother, a BiCGStab solver preconditioned by geometric multigrid, with algebraic multigrid as its fallback, and order-1 stencils on the coarsened multigrid levels (<code class="docutils literal notranslate"><span class="pre">gmg_reduce_order</span></code>).</p>

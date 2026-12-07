@@ -154,14 +154,14 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CdrPlasmaJSON</b>
 <tr class="memdesc:a917476ceb8dc91c0af23e8a64539517a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get number of plot variables for this physics class.  <br /></td></tr>
 <tr class="memitem:abed64ee5c64da1d597e9a5f1082fe5af" id="r_abed64ee5c64da1d597e9a5f1082fe5af"><td class="memItemLeft" align="right" valign="top">virtual Vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abed64ee5c64da1d597e9a5f1082fe5af">getPlotVariableNames</a> () const override</td></tr>
 <tr class="memdesc:abed64ee5c64da1d597e9a5f1082fe5af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get plot variable names. The names and positions between this routine and getPlotVariables must be consistent!  <br /></td></tr>
-<tr class="memitem:a1500a9d78d320f1d92f02902d0731394" id="r_a1500a9d78d320f1d92f02902d0731394"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1500a9d78d320f1d92f02902d0731394">getPlotVariables</a> (Vector&lt; Real &gt; &amp;a_plotVariables, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_position, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept override</td></tr>
-<tr class="memdesc:a1500a9d78d320f1d92f02902d0731394"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provide plot variables. This is used by <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a> when writing plot files.  <br /></td></tr>
+<tr class="memitem:a1045901e13152d3c91777f43d3e77e20" id="r_a1045901e13152d3c91777f43d3e77e20"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1045901e13152d3c91777f43d3e77e20">getPlotVariables</a> (Vector&lt; Real &gt; &amp;a_plotVariables, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_position, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept override</td></tr>
+<tr class="memdesc:a1045901e13152d3c91777f43d3e77e20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provide plot variables. This is used by <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaStepper.html" title="Abstract base class for advancing the coupled CDR plasma equations in time.">CdrPlasmaStepper</a> when writing plot files.  <br /></td></tr>
 <tr class="memitem:a1f1e571d72e1382e33fe172862ee62f3" id="r_a1f1e571d72e1382e33fe172862ee62f3"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f1e571d72e1382e33fe172862ee62f3">computeAlpha</a> (const Real E, const RealVect &amp;a_position) const noexcept override</td></tr>
 <tr class="memdesc:a1f1e571d72e1382e33fe172862ee62f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute alpha. Should return Townsend ionization coefficient.  <br /></td></tr>
 <tr class="memitem:a3230831113d1a1b445cc2cc8f9f64cf6" id="r_a3230831113d1a1b445cc2cc8f9f64cf6"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3230831113d1a1b445cc2cc8f9f64cf6">computeEta</a> (const Real a_E, const RealVect &amp;a_position) const noexcept override</td></tr>
 <tr class="memdesc:a3230831113d1a1b445cc2cc8f9f64cf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute eta. Should return Townsend attachment coefficient.  <br /></td></tr>
-<tr class="memitem:a0211a76919c660350c16b1ecd7e78c30" id="r_a0211a76919c660350c16b1ecd7e78c30"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0211a76919c660350c16b1ecd7e78c30">advanceReactionNetwork</a> (Vector&lt; Real &gt; &amp;a_cdrSources, Vector&lt; Real &gt; &amp;a_rteSources, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept override</td></tr>
-<tr class="memdesc:a0211a76919c660350c16b1ecd7e78c30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine intended for advancing a reaction network over a time a_dt.  <br /></td></tr>
+<tr class="memitem:aa8f4f95656fe7cf1eabc45ca399142dd" id="r_aa8f4f95656fe7cf1eabc45ca399142dd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8f4f95656fe7cf1eabc45ca399142dd">advanceReactionNetwork</a> (Vector&lt; Real &gt; &amp;a_cdrSources, Vector&lt; Real &gt; &amp;a_rteSources, const Vector&lt; Real &gt; &amp;a_cdrDensities, const Vector&lt; RealVect &gt; &amp;a_cdrGradients, const Vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const noexcept override</td></tr>
+<tr class="memdesc:aa8f4f95656fe7cf1eabc45ca399142dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine intended for advancing a reaction network over a time a_dt.  <br /></td></tr>
 <tr class="memitem:a6caa28d8822196a862d0d5eecb717352" id="r_a6caa28d8822196a862d0d5eecb717352"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6caa28d8822196a862d0d5eecb717352">computeCdrDriftVelocities</a> (Vector&lt; RealVect &gt; &amp;a_velocities, const Real a_time, const RealVect &amp;a_pos, const RealVect &amp;a_E, const Vector&lt; Real &gt; &amp;a_cdrDensities) const noexcept override</td></tr>
 <tr class="memdesc:a6caa28d8822196a862d0d5eecb717352"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute velocities for the CDR equations.  <br /></td></tr>
 <tr class="memitem:abc621befdaa9b8aba6493a68fb558488" id="r_abc621befdaa9b8aba6493a68fb558488"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc621befdaa9b8aba6493a68fb558488">computeCdrDiffusionCoefficients</a> (Vector&lt; Real &gt; &amp;a_diffusionCoefficients, const Real a_time, const RealVect &amp;a_pos, const RealVect &amp;a_E, const Vector&lt; Real &gt; &amp;a_cdrDensities) const noexcept override</td></tr>
@@ -351,20 +351,20 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseDomainRe
 <tr class="memdesc:a3716decdfc4acc6cac7b268e85316501"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return true if species exists in map and false otherwise.  <br /></td></tr>
 <tr class="memitem:a745cab62ae5710c7a46a111ade58f698" id="r_a745cab62ae5710c7a46a111ade58f698"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a745cab62ae5710c7a46a111ade58f698">isPhotonSpecies</a> (const std::string &amp;a_name) const</td></tr>
 <tr class="memdesc:a745cab62ae5710c7a46a111ade58f698"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return true if species exists in map and false otherwise.  <br /></td></tr>
-<tr class="memitem:a64e48d12c814746b60ee031146e6b838" id="r_a64e48d12c814746b60ee031146e6b838"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64e48d12c814746b60ee031146e6b838">addPhotoIonization</a> (std::vector&lt; Real &gt; &amp;a_cdrSources, const std::vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_position, const Real a_E, const Real a_dt, const Real a_dx) const</td></tr>
-<tr class="memdesc:a64e48d12c814746b60ee031146e6b838"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add photoionization products to transport equations source terms.  <br /></td></tr>
-<tr class="memitem:a5dd811ef9239875e33fb649b8b51f367" id="r_a5dd811ef9239875e33fb649b8b51f367"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dd811ef9239875e33fb649b8b51f367">integrateReactions</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
-<tr class="memdesc:a5dd811ef9239875e33fb649b8b51f367"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using various algorithms.  <br /></td></tr>
-<tr class="memitem:aaeabace33e0b1b6b422fcddd7eef7ea3" id="r_aaeabace33e0b1b6b422fcddd7eef7ea3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaeabace33e0b1b6b422fcddd7eef7ea3">fillSourceTerms</a> (std::vector&lt; Real &gt; &amp;a_cdrSources, std::vector&lt; Real &gt; &amp;a_rteSources, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; Real &gt; &amp;a_cdrDensities, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_time, const Real a_kappa) const</td></tr>
-<tr class="memdesc:aaeabace33e0b1b6b422fcddd7eef7ea3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for filling the source terms in the reactive problem.  <br /></td></tr>
-<tr class="memitem:a68a61d8e388ccc07653e550d58d1c7b2" id="r_a68a61d8e388ccc07653e550d58d1c7b2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68a61d8e388ccc07653e550d58d1c7b2">integrateReactionsExplicitEuler</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
-<tr class="memdesc:a68a61d8e388ccc07653e550d58d1c7b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using the explicit Euler rule.  <br /></td></tr>
-<tr class="memitem:a874638440f56e2a476ddce38c5a09fe8" id="r_a874638440f56e2a476ddce38c5a09fe8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a874638440f56e2a476ddce38c5a09fe8">integrateReactionsImplicitEuler</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
-<tr class="memdesc:a874638440f56e2a476ddce38c5a09fe8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using the implicit Euler rule.  <br /></td></tr>
-<tr class="memitem:ac71561905bb29100adfb0ab140cf008d" id="r_ac71561905bb29100adfb0ab140cf008d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac71561905bb29100adfb0ab140cf008d">integrateReactionsExplicitRK2</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa, const Real a_tableuAlpha) const</td></tr>
-<tr class="memdesc:ac71561905bb29100adfb0ab140cf008d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using a second order Runge-Kutta method.  <br /></td></tr>
-<tr class="memitem:a4b86658feaacee19e792b33995a70a83" id="r_a4b86658feaacee19e792b33995a70a83"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b86658feaacee19e792b33995a70a83">integrateReactionsExplicitRK4</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const Real a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
-<tr class="memdesc:a4b86658feaacee19e792b33995a70a83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using the foruth order Runge-Kutta method.  <br /></td></tr>
+<tr class="memitem:ab6d6b529b8522528db55a87e85dde8e9" id="r_ab6d6b529b8522528db55a87e85dde8e9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6d6b529b8522528db55a87e85dde8e9">addPhotoIonization</a> (std::vector&lt; Real &gt; &amp;a_cdrSources, const std::vector&lt; Real &gt; &amp;a_rteDensities, const RealVect &amp;a_position, const Real a_E, const Real a_dt, const RealVect &amp;a_dx) const</td></tr>
+<tr class="memdesc:ab6d6b529b8522528db55a87e85dde8e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add photoionization products to transport equations source terms.  <br /></td></tr>
+<tr class="memitem:a18115ddb4f110f0da6b3ebba192119e1" id="r_a18115ddb4f110f0da6b3ebba192119e1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18115ddb4f110f0da6b3ebba192119e1">integrateReactions</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
+<tr class="memdesc:a18115ddb4f110f0da6b3ebba192119e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using various algorithms.  <br /></td></tr>
+<tr class="memitem:a7edd7f1e66d288e380455c3dbaa1efbd" id="r_a7edd7f1e66d288e380455c3dbaa1efbd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7edd7f1e66d288e380455c3dbaa1efbd">fillSourceTerms</a> (std::vector&lt; Real &gt; &amp;a_cdrSources, std::vector&lt; Real &gt; &amp;a_rteSources, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; Real &gt; &amp;a_cdrDensities, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_time, const Real a_kappa) const</td></tr>
+<tr class="memdesc:a7edd7f1e66d288e380455c3dbaa1efbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for filling the source terms in the reactive problem.  <br /></td></tr>
+<tr class="memitem:a4921006069843ae870773af80fb94ba2" id="r_a4921006069843ae870773af80fb94ba2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4921006069843ae870773af80fb94ba2">integrateReactionsExplicitEuler</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
+<tr class="memdesc:a4921006069843ae870773af80fb94ba2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using the explicit Euler rule.  <br /></td></tr>
+<tr class="memitem:aad647d998512100aa60b38e7ac4087d9" id="r_aad647d998512100aa60b38e7ac4087d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad647d998512100aa60b38e7ac4087d9">integrateReactionsImplicitEuler</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
+<tr class="memdesc:aad647d998512100aa60b38e7ac4087d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using the implicit Euler rule.  <br /></td></tr>
+<tr class="memitem:a56b171d1fbd9decba82948d25b6e95ea" id="r_a56b171d1fbd9decba82948d25b6e95ea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56b171d1fbd9decba82948d25b6e95ea">integrateReactionsExplicitRK2</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa, const Real a_tableuAlpha) const</td></tr>
+<tr class="memdesc:a56b171d1fbd9decba82948d25b6e95ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using a second order Runge-Kutta method.  <br /></td></tr>
+<tr class="memitem:ad1c562a1399025a8039e4cc0d6de041a" id="r_ad1c562a1399025a8039e4cc0d6de041a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1c562a1399025a8039e4cc0d6de041a">integrateReactionsExplicitRK4</a> (std::vector&lt; Real &gt; &amp;a_cdrDensities, std::vector&lt; Real &gt; &amp;a_photonProduction, const std::vector&lt; Real &gt; &amp;a_rateCoefficients, const std::vector&lt; RealVect &gt; &amp;a_cdrGradients, const RealVect &amp;a_E, const RealVect &amp;a_pos, const RealVect &amp;a_dx, const Real a_dt, const Real a_time, const Real a_kappa) const</td></tr>
+<tr class="memdesc:ad1c562a1399025a8039e4cc0d6de041a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routine for integrating the reactive-only problem using the foruth order Runge-Kutta method.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-static-methods" class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
 Static Protected Member Functions</h2></td></tr>
@@ -853,8 +853,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a64e48d12c814746b60ee031146e6b838" name="a64e48d12c814746b60ee031146e6b838"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a64e48d12c814746b60ee031146e6b838">&#9670;&#160;</a></span>addPhotoIonization()</h2>
+<a id="ab6d6b529b8522528db55a87e85dde8e9" name="ab6d6b529b8522528db55a87e85dde8e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6d6b529b8522528db55a87e85dde8e9">&#9670;&#160;</a></span>addPhotoIonization()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -890,7 +890,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -908,15 +908,15 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_position</td><td>Physical coordinates </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field (SI units) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="a0211a76919c660350c16b1ecd7e78c30" name="a0211a76919c660350c16b1ecd7e78c30"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0211a76919c660350c16b1ecd7e78c30">&#9670;&#160;</a></span>advanceReactionNetwork()</h2>
+<a id="aa8f4f95656fe7cf1eabc45ca399142dd" name="aa8f4f95656fe7cf1eabc45ca399142dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8f4f95656fe7cf1eabc45ca399142dd">&#9670;&#160;</a></span>advanceReactionNetwork()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -962,7 +962,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -997,7 +997,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_rteDensities</td><td>Grid-based densities for photons. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Position in space. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Advanced time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Grid cell unit volume. </td></tr>
@@ -1005,7 +1005,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
   </dd>
 </dl>
 
-<p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaPhysics.html#a2afd4c39d5f2239377ea903aebffa2c3">Physics::CdrPlasma::CdrPlasmaPhysics</a>.</p>
+<p>Implements <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaPhysics.html#a522103e6da008df4bc071cf28aea903a">Physics::CdrPlasma::CdrPlasmaPhysics</a>.</p>
 
 </div>
 </div>
@@ -2033,8 +2033,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="aaeabace33e0b1b6b422fcddd7eef7ea3" name="aaeabace33e0b1b6b422fcddd7eef7ea3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaeabace33e0b1b6b422fcddd7eef7ea3">&#9670;&#160;</a></span>fillSourceTerms()</h2>
+<a id="a7edd7f1e66d288e380455c3dbaa1efbd" name="a7edd7f1e66d288e380455c3dbaa1efbd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7edd7f1e66d288e380455c3dbaa1efbd">&#9670;&#160;</a></span>fillSourceTerms()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2080,7 +2080,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2110,7 +2110,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>CDR gradients at time a_time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction </td></tr>
   </table>
@@ -2179,8 +2179,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="a1500a9d78d320f1d92f02902d0731394" name="a1500a9d78d320f1d92f02902d0731394"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1500a9d78d320f1d92f02902d0731394">&#9670;&#160;</a></span>getPlotVariables()</h2>
+<a id="a1045901e13152d3c91777f43d3e77e20" name="a1045901e13152d3c91777f43d3e77e20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1045901e13152d3c91777f43d3e77e20">&#9670;&#160;</a></span>getPlotVariables()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2221,7 +2221,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2254,7 +2254,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>Grid-based gradients for particle species. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_rteDensities</td><td>Grid-based densities for photons. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Advanced time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Current time. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Grid cell unit volume. </td></tr>
@@ -2263,7 +2263,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
   </dd>
 </dl>
 
-<p>Reimplemented from <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaPhysics.html#ae0b0cb4b3d9ddad18a5496f41a78e339">Physics::CdrPlasma::CdrPlasmaPhysics</a>.</p>
+<p>Reimplemented from <a class="el" href="classPhysics_1_1CdrPlasma_1_1CdrPlasmaPhysics.html#a802aa93fa376dab663a9b0b9ca25092c">Physics::CdrPlasma::CdrPlasmaPhysics</a>.</p>
 
 </div>
 </div>
@@ -2494,8 +2494,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="a5dd811ef9239875e33fb649b8b51f367" name="a5dd811ef9239875e33fb649b8b51f367"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5dd811ef9239875e33fb649b8b51f367">&#9670;&#160;</a></span>integrateReactions()</h2>
+<a id="a18115ddb4f110f0da6b3ebba192119e1" name="a18115ddb4f110f0da6b3ebba192119e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18115ddb4f110f0da6b3ebba192119e1">&#9670;&#160;</a></span>integrateReactions()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2536,7 +2536,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2570,7 +2570,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>CDR gradients at time a_time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Description </td></tr>
@@ -2580,8 +2580,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="a68a61d8e388ccc07653e550d58d1c7b2" name="a68a61d8e388ccc07653e550d58d1c7b2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68a61d8e388ccc07653e550d58d1c7b2">&#9670;&#160;</a></span>integrateReactionsExplicitEuler()</h2>
+<a id="a4921006069843ae870773af80fb94ba2" name="a4921006069843ae870773af80fb94ba2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4921006069843ae870773af80fb94ba2">&#9670;&#160;</a></span>integrateReactionsExplicitEuler()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2622,7 +2622,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2656,7 +2656,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>CDR gradients at time a_time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction </td></tr>
@@ -2666,8 +2666,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="ac71561905bb29100adfb0ab140cf008d" name="ac71561905bb29100adfb0ab140cf008d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac71561905bb29100adfb0ab140cf008d">&#9670;&#160;</a></span>integrateReactionsExplicitRK2()</h2>
+<a id="a56b171d1fbd9decba82948d25b6e95ea" name="a56b171d1fbd9decba82948d25b6e95ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56b171d1fbd9decba82948d25b6e95ea">&#9670;&#160;</a></span>integrateReactionsExplicitRK2()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2708,7 +2708,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2747,7 +2747,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>CDR gradients at time a_time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction </td></tr>
@@ -2758,8 +2758,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="a4b86658feaacee19e792b33995a70a83" name="a4b86658feaacee19e792b33995a70a83"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4b86658feaacee19e792b33995a70a83">&#9670;&#160;</a></span>integrateReactionsExplicitRK4()</h2>
+<a id="ad1c562a1399025a8039e4cc0d6de041a" name="ad1c562a1399025a8039e4cc0d6de041a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1c562a1399025a8039e4cc0d6de041a">&#9670;&#160;</a></span>integrateReactionsExplicitRK4()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2800,7 +2800,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2834,7 +2834,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>CDR gradients at time a_time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction </td></tr>
@@ -2844,8 +2844,8 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
 
 </div>
 </div>
-<a id="a874638440f56e2a476ddce38c5a09fe8" name="a874638440f56e2a476ddce38c5a09fe8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a874638440f56e2a476ddce38c5a09fe8">&#9670;&#160;</a></span>integrateReactionsImplicitEuler()</h2>
+<a id="aad647d998512100aa60b38e7ac4087d9" name="aad647d998512100aa60b38e7ac4087d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad647d998512100aa60b38e7ac4087d9">&#9670;&#160;</a></span>integrateReactionsImplicitEuler()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2881,7 +2881,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2914,7 +2914,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numRtSpecies</b></td
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cdrGradients</td><td>CDR gradients at time a_time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_E</td><td>Electric field </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical coordinates </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Volume fraction </td></tr>

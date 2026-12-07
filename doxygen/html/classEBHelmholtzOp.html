@@ -146,8 +146,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:acf2e306910bfd82381d4c263ae18241e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed copy constructor.  <br /></td></tr>
 <tr class="memitem:a8e8b97e874d4af3ddf9f2b50aa55f504" id="r_a8e8b97e874d4af3ddf9f2b50aa55f504"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e8b97e874d4af3ddf9f2b50aa55f504">EBHelmholtzOp</a> (const <a class="el" href="classEBHelmholtzOp.html">EBHelmholtzOp</a> &amp;&amp;a_other)=delete</td></tr>
 <tr class="memdesc:a8e8b97e874d4af3ddf9f2b50aa55f504"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed move constructor.  <br /></td></tr>
-<tr class="memitem:a62f9f45281f7c1b2afaa246cdaf0dd77" id="r_a62f9f45281f7c1b2afaa246cdaf0dd77"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62f9f45281f7c1b2afaa246cdaf0dd77">EBHelmholtzOp</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgCoFi, const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoarMG, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_validCells, const RefCountedPtr&lt; <a class="el" href="classEBMultigridInterpolator.html">EBMultigridInterpolator</a> &gt; &amp;a_interpolator, const RefCountedPtr&lt; <a class="el" href="classEBReflux.html">EBReflux</a> &gt; &amp;a_fluxReg, const RefCountedPtr&lt; <a class="el" href="classEBCoarAve.html">EBCoarAve</a> &gt; &amp;a_coarAve, const RefCountedPtr&lt; <a class="el" href="classEBMGRestrict.html">EBMGRestrict</a> &gt; &amp;a_restrictOp, const RefCountedPtr&lt; <a class="el" href="classEBMGProlong.html">EBMGProlong</a> &gt; &amp;a_prolongOp, const RefCountedPtr&lt; <a class="el" href="classEBMGRestrict.html">EBMGRestrict</a> &gt; &amp;a_restrictOpMG, const RefCountedPtr&lt; <a class="el" href="classEBMGProlong.html">EBMGProlong</a> &gt; &amp;a_prolongOpMG, const RefCountedPtr&lt; <a class="el" href="classEBHelmholtzDomainBC.html">EBHelmholtzDomainBC</a> &gt; &amp;a_domainBC, const RefCountedPtr&lt; <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a> &gt; &amp;a_ebBC, const RealVect &amp;a_probLo, const Real &amp;a_dx, const int &amp;a_refToFine, const int &amp;a_refToCoar, const bool &amp;a_hasFine, const bool &amp;a_hasCoar, const bool &amp;a_hasMGObjects, const Real &amp;a_alpha, const Real &amp;a_beta, const RefCountedPtr&lt; LevelData&lt; EBCellFAB &gt; &gt; &amp;a_Acoef, const RefCountedPtr&lt; LevelData&lt; EBFluxFAB &gt; &gt; &amp;a_Bcoef, const RefCountedPtr&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &gt; &amp;a_BcoefIrreg, const IntVect &amp;a_ghostPhi, const IntVect &amp;a_ghostRhs, const <a class="el" href="#a54eab4d142d767aa607a33d7be679f17">Smoother</a> &amp;a_smoother, const Real &amp;a_relaxFactor, const int &amp;a_chebyOrder, const Real &amp;a_chebyEigRatio, const int &amp;a_rasInnerSweeps, const bool a_refluxFree=false)</td></tr>
-<tr class="memdesc:a62f9f45281f7c1b2afaa246cdaf0dd77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor.  <br /></td></tr>
+<tr class="memitem:ac68720a90664c013050c9b252d7a4354" id="r_ac68720a90664c013050c9b252d7a4354"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac68720a90664c013050c9b252d7a4354">EBHelmholtzOp</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgCoFi, const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoarMG, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_validCells, const RefCountedPtr&lt; <a class="el" href="classEBMultigridInterpolator.html">EBMultigridInterpolator</a> &gt; &amp;a_interpolator, const RefCountedPtr&lt; <a class="el" href="classEBReflux.html">EBReflux</a> &gt; &amp;a_fluxReg, const RefCountedPtr&lt; <a class="el" href="classEBCoarAve.html">EBCoarAve</a> &gt; &amp;a_coarAve, const RefCountedPtr&lt; <a class="el" href="classEBMGRestrict.html">EBMGRestrict</a> &gt; &amp;a_restrictOp, const RefCountedPtr&lt; <a class="el" href="classEBMGProlong.html">EBMGProlong</a> &gt; &amp;a_prolongOp, const RefCountedPtr&lt; <a class="el" href="classEBMGRestrict.html">EBMGRestrict</a> &gt; &amp;a_restrictOpMG, const RefCountedPtr&lt; <a class="el" href="classEBMGProlong.html">EBMGProlong</a> &gt; &amp;a_prolongOpMG, const RefCountedPtr&lt; <a class="el" href="classEBHelmholtzDomainBC.html">EBHelmholtzDomainBC</a> &gt; &amp;a_domainBC, const RefCountedPtr&lt; <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a> &gt; &amp;a_ebBC, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const int &amp;a_refToFine, const int &amp;a_refToCoar, const bool &amp;a_hasFine, const bool &amp;a_hasCoar, const bool &amp;a_hasMGObjects, const Real &amp;a_alpha, const Real &amp;a_beta, const RefCountedPtr&lt; LevelData&lt; EBCellFAB &gt; &gt; &amp;a_Acoef, const RefCountedPtr&lt; LevelData&lt; EBFluxFAB &gt; &gt; &amp;a_Bcoef, const RefCountedPtr&lt; LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &gt; &amp;a_BcoefIrreg, const IntVect &amp;a_ghostPhi, const IntVect &amp;a_ghostRhs, const <a class="el" href="#a54eab4d142d767aa607a33d7be679f17">Smoother</a> &amp;a_smoother, const Real &amp;a_relaxFactor, const int &amp;a_chebyOrder, const Real &amp;a_chebyEigRatio, const int &amp;a_rasInnerSweeps, const bool a_refluxFree=false)</td></tr>
+<tr class="memdesc:ac68720a90664c013050c9b252d7a4354"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor.  <br /></td></tr>
 <tr class="memitem:a2d728e76605bb07ea19198787f6ade65" id="r_a2d728e76605bb07ea19198787f6ade65"><td class="memItemLeft" align="right" valign="top"><a id="a2d728e76605bb07ea19198787f6ade65" name="a2d728e76605bb07ea19198787f6ade65"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBHelmholtzOp</b> ()</td></tr>
 <tr class="memdesc:a2d728e76605bb07ea19198787f6ade65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dtor. <br /></td></tr>
@@ -417,9 +417,9 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_alpha</b></td></tr>
 <tr class="memitem:ae5ff095f345f7110db48ebeb819c5061" id="r_ae5ff095f345f7110db48ebeb819c5061"><td class="memItemLeft" align="right" valign="top"><a id="ae5ff095f345f7110db48ebeb819c5061" name="ae5ff095f345f7110db48ebeb819c5061"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_beta</b></td></tr>
 <tr class="memdesc:ae5ff095f345f7110db48ebeb819c5061"><td class="mdescLeft">&#160;</td><td class="mdescRight">Beta-coefficient. <br /></td></tr>
-<tr class="memitem:a594dced6a63648a54821c3de3982d6f1" id="r_a594dced6a63648a54821c3de3982d6f1"><td class="memItemLeft" align="right" valign="top"><a id="a594dced6a63648a54821c3de3982d6f1" name="a594dced6a63648a54821c3de3982d6f1"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a594dced6a63648a54821c3de3982d6f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution;. <br /></td></tr>
+<tr class="memitem:aee5804ef7d76b8401d9942ceb85281bc" id="r_aee5804ef7d76b8401d9942ceb85281bc"><td class="memItemLeft" align="right" valign="top"><a id="aee5804ef7d76b8401d9942ceb85281bc" name="aee5804ef7d76b8401d9942ceb85281bc"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:aee5804ef7d76b8401d9942ceb85281bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution;. <br /></td></tr>
 <tr class="memitem:aa7a6e09dfa0081bb3d970b3abf7cc10d" id="r_aa7a6e09dfa0081bb3d970b3abf7cc10d"><td class="memItemLeft" align="right" valign="top"><a id="aa7a6e09dfa0081bb3d970b3abf7cc10d" name="aa7a6e09dfa0081bb3d970b3abf7cc10d"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_relaxFactor</b></td></tr>
 <tr class="memdesc:aa7a6e09dfa0081bb3d970b3abf7cc10d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Successive over-relaxation factor (Must be &gt;= 1). <br /></td></tr>
@@ -630,8 +630,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 
 </div>
 </div>
-<a id="a62f9f45281f7c1b2afaa246cdaf0dd77" name="a62f9f45281f7c1b2afaa246cdaf0dd77"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62f9f45281f7c1b2afaa246cdaf0dd77">&#9670;&#160;</a></span>EBHelmholtzOp() <span class="overload">[3/3]</span></h2>
+<a id="ac68720a90664c013050c9b252d7a4354" name="ac68720a90664c013050c9b252d7a4354"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac68720a90664c013050c9b252d7a4354">&#9670;&#160;</a></span>EBHelmholtzOp() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -724,7 +724,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -839,7 +839,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domainBC</td><td>Domain BC </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebBC</td><td>Boundary conditions on EBs </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refToFine</td><td>Refinement ratio to fine level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refToCoar</td><td>Refinement ratio to coarse level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hasFine</td><td>Has fine level or not </td></tr>
@@ -2200,7 +2200,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 </div><div class="memdoc">
 
 <p>Compute the fluxes on this level through the faces that border the finer level. </p>
-<p>Only the faces read by <a class="el" href="classEBReflux.html#a7d81ed09af06eef461a237a117f065eb" title="Reflux into the coarse data.">EBReflux::reflux</a> are computed. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Only the faces read by <a class="el" href="classEBReflux.html#ad2f4d5f8f24e6644809319ecac956a9b" title="Reflux into the coarse data.">EBReflux::reflux</a> are computed. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_phi</td><td>Cell-centered data on this level. Must have updated ghost cells. </td></tr>
   </table>
@@ -2413,7 +2413,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_com
 </div><div class="memdoc">
 
 <p>Compute the fluxes on this level through the faces on the refinement boundary with the coarser level. </p>
-<p>Computes the faces on side (dir, side) of each patch within the bounding box of the part of that side that lies on the refinement boundary. This includes every fine face whose flux reaches the coarse level in <a class="el" href="classEBReflux.html#a7d81ed09af06eef461a237a117f065eb" title="Reflux into the coarse data.">EBReflux::reflux</a>. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Computes the faces on side (dir, side) of each patch within the bounding box of the part of that side that lies on the refinement boundary. This includes every fine face whose flux reaches the coarse level in <a class="el" href="classEBReflux.html#ad2f4d5f8f24e6644809319ecac956a9b" title="Reflux into the coarse data.">EBReflux::reflux</a>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_phi</td><td>Cell-centered data on this level. Must have updated ghost cells. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_coarFluxReg</td><td>Flux register between the coarser level and this level. </td></tr>

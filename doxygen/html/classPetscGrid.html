@@ -100,8 +100,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a710033070430c5f91e089b1cbe4ed8e1" id="r_a710033070430c5f91e089b1cbe4ed8e1"><td class="memItemLeft" align="right" valign="top"><a id="a710033070430c5f91e089b1cbe4ed8e1" name="a710033070430c5f91e089b1cbe4ed8e1"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PetscGrid</b> () noexcept</td></tr>
 <tr class="memdesc:a710033070430c5f91e089b1cbe4ed8e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. Does nothing. <br /></td></tr>
-<tr class="memitem:a695f18a09b618d9220fc7eac294105a4" id="r_a695f18a09b618d9220fc7eac294105a4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a695f18a09b618d9220fc7eac294105a4">define</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &gt; &gt; &amp;a_levelGrids, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &gt; &gt; &amp;a_levelGridsCoFi, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &gt; &gt; &amp;a_levelGridsFiCo, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_validCells, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_coarHaloCF, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_fineHaloCF, const Vector&lt; int &gt; &amp;a_refinementRatios, const Vector&lt; Real &gt; &amp;a_dx, const int a_finestLevel, const int a_numGhost) noexcept</td></tr>
-<tr class="memdesc:a695f18a09b618d9220fc7eac294105a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Main define function. Puts object in usable state.  <br /></td></tr>
+<tr class="memitem:ab085e757171c6dc2c67d52d0164d5b5b" id="r_ab085e757171c6dc2c67d52d0164d5b5b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab085e757171c6dc2c67d52d0164d5b5b">define</a> (const Vector&lt; RefCountedPtr&lt; <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &gt; &gt; &amp;a_levelGrids, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &gt; &gt; &amp;a_levelGridsCoFi, const Vector&lt; RefCountedPtr&lt; <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &gt; &gt; &amp;a_levelGridsFiCo, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_validCells, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_coarHaloCF, const Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt; &amp;a_fineHaloCF, const Vector&lt; int &gt; &amp;a_refinementRatios, const Vector&lt; RealVect &gt; &amp;a_dx, const int a_finestLevel, const int a_numGhost) noexcept</td></tr>
+<tr class="memdesc:ab085e757171c6dc2c67d52d0164d5b5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Main define function. Puts object in usable state.  <br /></td></tr>
 <tr class="memitem:a56076b5f04a4be4fac17a2e2a1cad6a7" id="r_a56076b5f04a4be4fac17a2e2a1cad6a7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56076b5f04a4be4fac17a2e2a1cad6a7">clear</a> () noexcept</td></tr>
 <tr class="memdesc:a56076b5f04a4be4fac17a2e2a1cad6a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear the object.  <br /></td></tr>
 <tr class="memitem:a39af46b869b7fe627442bb26ab0ee6b6" id="r_a39af46b869b7fe627442bb26ab0ee6b6"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39af46b869b7fe627442bb26ab0ee6b6">isDefined</a> () const noexcept</td></tr>
@@ -226,9 +226,9 @@ Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &gt;&
 <tr class="memitem:a7d072e7ee6678087b71061a04d00a680" id="r_a7d072e7ee6678087b71061a04d00a680"><td class="memItemLeft" align="right" valign="top"><a id="a7d072e7ee6678087b71061a04d00a680" name="a7d072e7ee6678087b71061a04d00a680"></a>
 Vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_refRat</b></td></tr>
 <tr class="memdesc:a7d072e7ee6678087b71061a04d00a680"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refinement ratios between levels. <br /></td></tr>
-<tr class="memitem:a16ce55e26fffdbae922367c844568247" id="r_a16ce55e26fffdbae922367c844568247"><td class="memItemLeft" align="right" valign="top"><a id="a16ce55e26fffdbae922367c844568247" name="a16ce55e26fffdbae922367c844568247"></a>
-Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a16ce55e26fffdbae922367c844568247"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolutions. <br /></td></tr>
+<tr class="memitem:a69e24bb66a4b3ee791d31830640047da" id="r_a69e24bb66a4b3ee791d31830640047da"><td class="memItemLeft" align="right" valign="top"><a id="a69e24bb66a4b3ee791d31830640047da" name="a69e24bb66a4b3ee791d31830640047da"></a>
+Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:a69e24bb66a4b3ee791d31830640047da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolutions. <br /></td></tr>
 <tr class="memitem:ac99e08e85a8adb300ea67647a8cd1ca6" id="r_ac99e08e85a8adb300ea67647a8cd1ca6"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; <a class="el" href="classPetscAMRCell.html">PetscAMRCell</a> &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac99e08e85a8adb300ea67647a8cd1ca6">m_amrToPetsc</a></td></tr>
 <tr class="memdesc:ac99e08e85a8adb300ea67647a8cd1ca6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mapping structure for moving between AMR cells and PETSc rows.  <br /></td></tr>
 <tr class="memitem:aba84a5159564ce3ba7aa4f4382ed3fc9" id="r_aba84a5159564ce3ba7aa4f4382ed3fc9"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LevelData&lt; BaseFab&lt; <a class="el" href="classPetscAMRCell.html">PetscAMRCell</a> &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba84a5159564ce3ba7aa4f4382ed3fc9">m_amrToPetscCoFi</a></td></tr>
@@ -411,8 +411,8 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
 
 </div>
 </div>
-<a id="a695f18a09b618d9220fc7eac294105a4" name="a695f18a09b618d9220fc7eac294105a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a695f18a09b618d9220fc7eac294105a4">&#9670;&#160;</a></span>define()</h2>
+<a id="ab085e757171c6dc2c67d52d0164d5b5b" name="ab085e757171c6dc2c67d52d0164d5b5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab085e757171c6dc2c67d52d0164d5b5b">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -458,7 +458,7 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

@@ -108,13 +108,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a12350349cfc0fcbe47f1e8bba6968ac1" id="r_a12350349cfc0fcbe47f1e8bba6968ac1"><td class="memItemLeft" align="right" valign="top"><a id="a12350349cfc0fcbe47f1e8bba6968ac1" name="a12350349cfc0fcbe47f1e8bba6968ac1"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EBGradient</b> (const <a class="el" href="classEBGradient.html">EBGradient</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:a12350349cfc0fcbe47f1e8bba6968ac1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed copy constructor. <br /></td></tr>
-<tr class="memitem:a0276b1e6c8b826615b1bd54064b21eac" id="r_a0276b1e6c8b826615b1bd54064b21eac"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0276b1e6c8b826615b1bd54064b21eac">EBGradient</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgFiCo, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fiCoFineCells, const bool a_hasFine, const Real a_dx, const int a_refRat, const int a_order, const int a_weighting, const IntVect a_ghostVector) noexcept</td></tr>
-<tr class="memdesc:a0276b1e6c8b826615b1bd54064b21eac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calsl the define function.  <br /></td></tr>
+<tr class="memitem:a465108883d4902b2b10e5e063f29432d" id="r_a465108883d4902b2b10e5e063f29432d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a465108883d4902b2b10e5e063f29432d">EBGradient</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgFiCo, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fiCoFineCells, const bool a_hasFine, const RealVect &amp;a_dx, const int a_refRat, const int a_order, const int a_weighting, const IntVect a_ghostVector) noexcept</td></tr>
+<tr class="memdesc:a465108883d4902b2b10e5e063f29432d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calsl the define function.  <br /></td></tr>
 <tr class="memitem:a0399a518e78fe4c6a7e5ada3614e855f" id="r_a0399a518e78fe4c6a7e5ada3614e855f"><td class="memItemLeft" align="right" valign="top"><a id="a0399a518e78fe4c6a7e5ada3614e855f" name="a0399a518e78fe4c6a7e5ada3614e855f"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBGradient</b> () noexcept</td></tr>
 <tr class="memdesc:a0399a518e78fe4c6a7e5ada3614e855f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
-<tr class="memitem:ac43295fa7a1b8ab13b28b939a81067e1" id="r_ac43295fa7a1b8ab13b28b939a81067e1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac43295fa7a1b8ab13b28b939a81067e1">define</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgFiCo, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fiCoFineCells, const bool a_hasFine, const Real a_dx, const int a_refRat, const int a_order, const int a_weighting, const IntVect a_ghostVector) noexcept</td></tr>
-<tr class="memdesc:ac43295fa7a1b8ab13b28b939a81067e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
+<tr class="memitem:aebe17e7591ce25ce09260de6b84121e1" id="r_aebe17e7591ce25ce09260de6b84121e1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebe17e7591ce25ce09260de6b84121e1">define</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgFiCo, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fiCoFineCells, const bool a_hasFine, const RealVect &amp;a_dx, const int a_refRat, const int a_order, const int a_weighting, const IntVect a_ghostVector) noexcept</td></tr>
+<tr class="memdesc:aebe17e7591ce25ce09260de6b84121e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
 <tr class="memitem:a2eb1e4369073b7b115033a806c03c0c5" id="r_a2eb1e4369073b7b115033a806c03c0c5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2eb1e4369073b7b115033a806c03c0c5">computeLevelGradient</a> (LevelData&lt; EBCellFAB &gt; &amp;a_gradient, const LevelData&lt; EBCellFAB &gt; &amp;a_phi) const noexcept</td></tr>
 <tr class="memdesc:a2eb1e4369073b7b115033a806c03c0c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute gradient using data on the input level only.  <br /></td></tr>
 <tr class="memitem:aca26e228269ae4f3b8659977c905be64" id="r_aca26e228269ae4f3b8659977c905be64"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca26e228269ae4f3b8659977c905be64">computeNormalDerivative</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_gradient, const LevelData&lt; EBCellFAB &gt; &amp;a_phi) const noexcept</td></tr>
@@ -138,8 +138,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>defineBuffers
 <tr class="memdesc:ab3062394417d58d028ebe55931735436"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define buffer data. <br /></td></tr>
 <tr class="memitem:a61aea47461129163733acb39a17e956b" id="r_a61aea47461129163733acb39a17e956b"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61aea47461129163733acb39a17e956b">getFiniteDifferenceStencil</a> (VoFStencil &amp;a_stencil, const VolIndex &amp;a_vof, const EBISBox &amp;a_ebisBox, IntVectSet *a_invalidCells) const noexcept</td></tr>
 <tr class="memdesc:a61aea47461129163733acb39a17e956b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the finite difference stencil for the gradient in a cell, assuming that the data is cell-centered.  <br /></td></tr>
-<tr class="memitem:a496636504abed6115ff9a3f8cb3ec555" id="r_a496636504abed6115ff9a3f8cb3ec555"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a496636504abed6115ff9a3f8cb3ec555">getLeastSquaresStencil</a> (VoFStencil &amp;a_stencilCoar, VoFStencil &amp;a_stencilFine, const VolIndex &amp;a_vofCoar, const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> &amp;a_dataLocation, const EBISLayout &amp;a_ebislCoar, const EBISLayout &amp;a_ebislFine, const DataIndex &amp;a_dit, const DenseIntVectSet &amp;a_validCellsCoar, const DenseIntVectSet &amp;a_validCellsFine, const Real &amp;a_dxCoar, const Real &amp;a_dxFine, const int &amp;a_order, const int &amp;a_weight) const noexcept</td></tr>
-<tr class="memdesc:a496636504abed6115ff9a3f8cb3ec555"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a gradient stencil using least squares.  <br /></td></tr>
+<tr class="memitem:ad7edfa0f9010daa8ab547ca48cddb5a2" id="r_ad7edfa0f9010daa8ab547ca48cddb5a2"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7edfa0f9010daa8ab547ca48cddb5a2">getLeastSquaresStencil</a> (VoFStencil &amp;a_stencilCoar, VoFStencil &amp;a_stencilFine, const VolIndex &amp;a_vofCoar, const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> &amp;a_dataLocation, const EBISLayout &amp;a_ebislCoar, const EBISLayout &amp;a_ebislFine, const DataIndex &amp;a_dit, const DenseIntVectSet &amp;a_validCellsCoar, const DenseIntVectSet &amp;a_validCellsFine, const RealVect &amp;a_dxCoar, const RealVect &amp;a_dxFine, const int &amp;a_order, const int &amp;a_weight) const noexcept</td></tr>
+<tr class="memdesc:ad7edfa0f9010daa8ab547ca48cddb5a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a gradient stencil using least squares.  <br /></td></tr>
 <tr class="memitem:a27817d8ff9b015e221359d4a18e64c91" id="r_a27817d8ff9b015e221359d4a18e64c91"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27817d8ff9b015e221359d4a18e64c91">isFiniteDifferenceStencilValid</a> (const IntVect &amp;a_ivCoar, const EBISBox &amp;a_ebisBox, const FArrayBox &amp;a_invalidRegion) const noexcept</td></tr>
 <tr class="memdesc:a27817d8ff9b015e221359d4a18e64c91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if the level finite difference stencils in a cell only reach into valid cells.  <br /></td></tr>
 <tr class="memitem:a20a6af62ee930a01d7a065c1f5829b7c" id="r_a20a6af62ee930a01d7a065c1f5829b7c"><td class="memItemLeft" align="right" valign="top"><a id="a20a6af62ee930a01d7a065c1f5829b7c" name="a20a6af62ee930a01d7a065c1f5829b7c"></a>
@@ -172,12 +172,12 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_hasFine</b></td></t
 <tr class="memitem:a2b4677f6d9e19a2b6d56a1d42048d67a" id="r_a2b4677f6d9e19a2b6d56a1d42048d67a"><td class="memItemLeft" align="right" valign="top"><a id="a2b4677f6d9e19a2b6d56a1d42048d67a" name="a2b4677f6d9e19a2b6d56a1d42048d67a"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_hasEBCF</b></td></tr>
 <tr class="memdesc:a2b4677f6d9e19a2b6d56a1d42048d67a"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if we have EBCF crossings that require special stencils. <br /></td></tr>
-<tr class="memitem:a494e7f295a25f40d86ae5df643ce7005" id="r_a494e7f295a25f40d86ae5df643ce7005"><td class="memItemLeft" align="right" valign="top"><a id="a494e7f295a25f40d86ae5df643ce7005" name="a494e7f295a25f40d86ae5df643ce7005"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a494e7f295a25f40d86ae5df643ce7005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolution on this level. <br /></td></tr>
-<tr class="memitem:a36fdf2ff21959bff2cb6f738bdcd2eea" id="r_a36fdf2ff21959bff2cb6f738bdcd2eea"><td class="memItemLeft" align="right" valign="top"><a id="a36fdf2ff21959bff2cb6f738bdcd2eea" name="a36fdf2ff21959bff2cb6f738bdcd2eea"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dxFine</b></td></tr>
-<tr class="memdesc:a36fdf2ff21959bff2cb6f738bdcd2eea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolution on finer level. <br /></td></tr>
+<tr class="memitem:aaa5a29b884c8663e8bf50b7a393660c0" id="r_aaa5a29b884c8663e8bf50b7a393660c0"><td class="memItemLeft" align="right" valign="top"><a id="aaa5a29b884c8663e8bf50b7a393660c0" name="aaa5a29b884c8663e8bf50b7a393660c0"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:aaa5a29b884c8663e8bf50b7a393660c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolution on this level. <br /></td></tr>
+<tr class="memitem:aecea12450e485d5ac7ee387708ce6c7b" id="r_aecea12450e485d5ac7ee387708ce6c7b"><td class="memItemLeft" align="right" valign="top"><a id="aecea12450e485d5ac7ee387708ce6c7b" name="aecea12450e485d5ac7ee387708ce6c7b"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dxFine</b></td></tr>
+<tr class="memdesc:aecea12450e485d5ac7ee387708ce6c7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolution on finer level. <br /></td></tr>
 <tr class="memitem:aa3d11496c6ec19e98a6a5e742e3577ba" id="r_aa3d11496c6ec19e98a6a5e742e3577ba"><td class="memItemLeft" align="right" valign="top"><a id="aa3d11496c6ec19e98a6a5e742e3577ba" name="aa3d11496c6ec19e98a6a5e742e3577ba"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_order</b></td></tr>
 <tr class="memdesc:aa3d11496c6ec19e98a6a5e742e3577ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Desired order for least squares stencils. <br /></td></tr>
@@ -231,8 +231,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 <dd>
 The second order one-sided differences are only as accurate as the data near the EB. With a first order EB boundary condition in the solver that produced the data (e.g. <a class="el" href="classFieldSolverGMG.html" title="Implementation of FieldSolver which uses multigrid.">FieldSolverGMG</a> with gmg_bc_order = 1), they can amplify its error; second order boundary conditions give the most accurate gradients. </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0276b1e6c8b826615b1bd54064b21eac" name="a0276b1e6c8b826615b1bd54064b21eac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0276b1e6c8b826615b1bd54064b21eac">&#9670;&#160;</a></span>EBGradient()</h2>
+<a id="a465108883d4902b2b10e5e063f29432d" name="a465108883d4902b2b10e5e063f29432d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a465108883d4902b2b10e5e063f29432d">&#9670;&#160;</a></span>EBGradient()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -268,7 +268,7 @@ The second order one-sided differences are only as accurate as the data near the
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -306,7 +306,7 @@ The second order one-sided differences are only as accurate as the data near the
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgFiCo</td><td>Refined coarse grids, with geometry copied from the fine level (see <a class="el" href="classPhaseRealm.html#a62d6a36f4e4d8f285d4110d8ed1321fb" title="Define the refined coarse grids m_eblgFiCo, with geometry copied from the finer level.">PhaseRealm::defineEBLevelGridFiCo</a>). Their ghost cells must reach the fine cells of every coarse cell within two cells of a coarse box. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fiCoFineCells</td><td>Cells of a_eblgFiCo that hold the fine level's geometry, for assertions (null without a fine level and in release builds). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hasFine</td><td>Has fine level or not </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement ratio </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Interpolation order for modified gradients. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weighting</td><td>Weighting factor least squares. </td></tr>
@@ -438,8 +438,8 @@ The second order one-sided differences are only as accurate as the data near the
 
 </div>
 </div>
-<a id="ac43295fa7a1b8ab13b28b939a81067e1" name="ac43295fa7a1b8ab13b28b939a81067e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac43295fa7a1b8ab13b28b939a81067e1">&#9670;&#160;</a></span>define()</h2>
+<a id="aebe17e7591ce25ce09260de6b84121e1" name="aebe17e7591ce25ce09260de6b84121e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebe17e7591ce25ce09260de6b84121e1">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -475,7 +475,7 @@ The second order one-sided differences are only as accurate as the data near the
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -513,7 +513,7 @@ The second order one-sided differences are only as accurate as the data near the
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgFiCo</td><td>Refined coarse grids, with geometry copied from the fine level (see <a class="el" href="classPhaseRealm.html#a62d6a36f4e4d8f285d4110d8ed1321fb" title="Define the refined coarse grids m_eblgFiCo, with geometry copied from the finer level.">PhaseRealm::defineEBLevelGridFiCo</a>). Their ghost cells must reach the fine cells of every coarse cell within two cells of a coarse box. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fiCoFineCells</td><td>Cells of a_eblgFiCo that hold the fine level's geometry, for assertions (null without a fine level and in release builds). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hasFine</td><td>Has fine level or not </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement ratio </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Interpolation order for modified gradients. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weighting</td><td>Weighting factor least squares. </td></tr>
@@ -684,8 +684,8 @@ The second order one-sided differences are only as accurate as the data near the
 
 </div>
 </div>
-<a id="a496636504abed6115ff9a3f8cb3ec555" name="a496636504abed6115ff9a3f8cb3ec555"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a496636504abed6115ff9a3f8cb3ec555">&#9670;&#160;</a></span>getLeastSquaresStencil()</h2>
+<a id="ad7edfa0f9010daa8ab547ca48cddb5a2" name="ad7edfa0f9010daa8ab547ca48cddb5a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7edfa0f9010daa8ab547ca48cddb5a2">&#9670;&#160;</a></span>getLeastSquaresStencil()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -741,12 +741,12 @@ The second order one-sided differences are only as accurate as the data near the
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxFine</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxFine</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -778,8 +778,8 @@ The second order one-sided differences are only as accurate as the data near the
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dit</td><td>Data index </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCellsCoar</td><td>Map of cells that are valid on the coarse domain. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCellsFine</td><td>Map of cells that are valid on the fine domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid resolution on the coarse level </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxFine</td><td>Grid resolution on the fine level </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid resolution on the coarse level in each direction </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxFine</td><td>Grid resolution on the fine level in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Interpolation order </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weight</td><td>Equation weighting for least squares reconstruction. </td></tr>
   </table>

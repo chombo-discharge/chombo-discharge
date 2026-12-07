@@ -137,8 +137,8 @@ static void&#160;</td><td class="memItemRight" valign="bottom"><b>setRandomSeed<
 <tr class="memdesc:a17d523db75896257e491e4fbbf088fad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a random RNG seed. <br /></td></tr>
 <tr class="memitem:abbf104cf0592945d21c289b11b2d6984" id="r_abbf104cf0592945d21c289b11b2d6984"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbf104cf0592945d21c289b11b2d6984">randomPosition</a> (const RealVect &amp;a_lo, const RealVect &amp;a_hi) noexcept</td></tr>
 <tr class="memdesc:abbf104cf0592945d21c289b11b2d6984"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a random position in the cube (a_lo, a_hi);.  <br /></td></tr>
-<tr class="memitem:a13ac8b163fceafd774220484d23ccc5e" id="r_a13ac8b163fceafd774220484d23ccc5e"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13ac8b163fceafd774220484d23ccc5e">randomPosition</a> (const RealVect &amp;a_cellPos, const RealVect &amp;a_lo, const RealVect &amp;a_hi, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal, const Real a_dx, const Real a_kappa) noexcept</td></tr>
-<tr class="memdesc:a13ac8b163fceafd774220484d23ccc5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw a random position physical somewhere in a grid cell.  <br /></td></tr>
+<tr class="memitem:a7c3356605b3df4cebd99cef72287afb8" id="r_a7c3356605b3df4cebd99cef72287afb8"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c3356605b3df4cebd99cef72287afb8">randomPosition</a> (const RealVect &amp;a_cellPos, const RealVect &amp;a_lo, const RealVect &amp;a_hi, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal, const RealVect &amp;a_dx, const Real a_kappa) noexcept</td></tr>
+<tr class="memdesc:a7c3356605b3df4cebd99cef72287afb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw a random position physical somewhere in a grid cell.  <br /></td></tr>
 <tr class="memitem:afc9ba22fad6c694f1685c40c08fbf6d4" id="r_afc9ba22fad6c694f1685c40c08fbf6d4"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc9ba22fad6c694f1685c40c08fbf6d4">randomPosition</a> (const RealVect &amp;a_lo, const RealVect &amp;a_hi, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal) noexcept</td></tr>
 <tr class="memdesc:afc9ba22fad6c694f1685c40c08fbf6d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw a random position somewhere in a cut-cell.  <br /></td></tr>
 </table>
@@ -540,8 +540,8 @@ template&lt;typename T, typename&gt; </div>
 
 </div>
 </div>
-<a id="a13ac8b163fceafd774220484d23ccc5e" name="a13ac8b163fceafd774220484d23ccc5e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13ac8b163fceafd774220484d23ccc5e">&#9670;&#160;</a></span>randomPosition() <span class="overload">[1/3]</span></h2>
+<a id="a7c3356605b3df4cebd99cef72287afb8" name="a7c3356605b3df4cebd99cef72287afb8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c3356605b3df4cebd99cef72287afb8">&#9670;&#160;</a></span>randomPosition() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -577,7 +577,7 @@ template&lt;typename T, typename&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -599,8 +599,8 @@ template&lt;typename T, typename&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lo</td><td>Lower-left corner of volume that encloses the cut-cell. This is relative to the unit cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hi</td><td>Upper-right corner of volume that encloses the cut-cell. This is relative to the unit cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryCentroid</td><td>EB centroid position </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryNormal</td><td>EB normal (points into the fluid region) </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryNormal</td><td>Physical EB normal (points into the fluid region) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Cell volume </td></tr>
   </table>
   </dd>
@@ -691,7 +691,7 @@ template&lt;typename T, typename&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lo</td><td>Lower-left corner of volume that encloses the cut-cell. This is relative to the unit cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hi</td><td>Upper-right corner of volume that encloses the cut-cell. This is relative to the unit cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryCentroid</td><td>EB centroid position </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryNormal</td><td>EB normal (points into the fluid region) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryNormal</td><td>EB normal in the unit cell (points into the fluid region), see <a class="el" href="namespaceLocation.html#acad1590096f864edd77e0e0bb9c7cf35" title="Get the normal in the unit cell of a plane with a given physical normal.">Location::unitCellNormal</a> </td></tr>
   </table>
   </dd>
 </dl>

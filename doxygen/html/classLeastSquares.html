@@ -118,30 +118,30 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ad9b690bde02c5c7dbe6bce95902170cb" id="r_ad9b690bde02c5c7dbe6bce95902170cb"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9b690bde02c5c7dbe6bce95902170cb">getInterpolationStencil</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellPos, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_otherCellsPos, <a class="el" href="classVofUtils.html#a4c1b8b107f99c67dd45645e40a1ba5e4">Connectivity</a> a_connectivity, const VolIndex &amp;a_startVof, const EBISBox &amp;a_ebisbox, Real a_dx, int a_p, int a_radius, int a_order, bool a_addStartingVof)</td></tr>
-<tr class="memdesc:ad9b690bde02c5c7dbe6bce95902170cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get an interpolation stencil to a point in a cell with a specified order and radius.  <br /></td></tr>
-<tr class="memitem:aeb2c144ff4e8a138b2dbb6809680e7a8" id="r_aeb2c144ff4e8a138b2dbb6809680e7a8"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb2c144ff4e8a138b2dbb6809680e7a8">getGradSten</a> (const VolIndex &amp;a_vof, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_gradLocation, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellLocation, const EBISBox &amp;a_ebisbox, Real a_dx, int a_radius, int a_p, int a_order, const IntVectSet &amp;a_knownTerms=IntVectSet())</td></tr>
-<tr class="memdesc:aeb2c144ff4e8a138b2dbb6809680e7a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a least squares gradient stencil in a cell.  <br /></td></tr>
-<tr class="memitem:a26e38819632db9214da57aac566a0cc8" id="r_a26e38819632db9214da57aac566a0cc8"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26e38819632db9214da57aac566a0cc8">getGradSten</a> (const FaceIndex &amp;a_face, <a class="el" href="namespaceLocation.html#a839860d8662841b5e2744450c097002c">FaceLocation</a> a_gradLocation, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellLocation, const EBISBox &amp;a_ebisbox, Real a_dx, int a_radius, int a_p, int a_order, const IntVectSet &amp;a_knownTerms=IntVectSet())</td></tr>
-<tr class="memdesc:a26e38819632db9214da57aac566a0cc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a least squares gradient stencil on a grid face.  <br /></td></tr>
-<tr class="memitem:a9be4352f194b4554f96247c26ed3c8dd" id="r_a9be4352f194b4554f96247c26ed3c8dd"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9be4352f194b4554f96247c26ed3c8dd">getBndryGradSten</a> (const VolIndex &amp;a_vof, <a class="el" href="classVofUtils.html#a20afa13a2365fadd02bb69ae65ee9eb9">Neighborhood</a> a_neighborhood, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellPositions, const EBISBox &amp;a_ebisbox, Real a_dx, int a_radius, int a_p, int a_order, bool a_addStartingVof)</td></tr>
-<tr class="memdesc:a9be4352f194b4554f96247c26ed3c8dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a least squares gradient stencil on the EB centroid with specified order.  <br /></td></tr>
+<tr class="memitem:ab8346b4c23b80498f571ffa6bc3a18b0" id="r_ab8346b4c23b80498f571ffa6bc3a18b0"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8346b4c23b80498f571ffa6bc3a18b0">getInterpolationStencil</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellPos, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_otherCellsPos, <a class="el" href="classVofUtils.html#a4c1b8b107f99c67dd45645e40a1ba5e4">Connectivity</a> a_connectivity, const VolIndex &amp;a_startVof, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx, int a_p, int a_radius, int a_order, bool a_addStartingVof)</td></tr>
+<tr class="memdesc:ab8346b4c23b80498f571ffa6bc3a18b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get an interpolation stencil to a point in a cell with a specified order and radius.  <br /></td></tr>
+<tr class="memitem:a2f981e04a5408aaa343b34df08825592" id="r_a2f981e04a5408aaa343b34df08825592"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f981e04a5408aaa343b34df08825592">getGradSten</a> (const VolIndex &amp;a_vof, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_gradLocation, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellLocation, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx, int a_radius, int a_p, int a_order, const IntVectSet &amp;a_knownTerms=IntVectSet())</td></tr>
+<tr class="memdesc:a2f981e04a5408aaa343b34df08825592"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a least squares gradient stencil in a cell.  <br /></td></tr>
+<tr class="memitem:afb6bd8a46a5266ab00fc3d0689382806" id="r_afb6bd8a46a5266ab00fc3d0689382806"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb6bd8a46a5266ab00fc3d0689382806">getGradSten</a> (const FaceIndex &amp;a_face, <a class="el" href="namespaceLocation.html#a839860d8662841b5e2744450c097002c">FaceLocation</a> a_gradLocation, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellLocation, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx, int a_radius, int a_p, int a_order, const IntVectSet &amp;a_knownTerms=IntVectSet())</td></tr>
+<tr class="memdesc:afb6bd8a46a5266ab00fc3d0689382806"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a least squares gradient stencil on a grid face.  <br /></td></tr>
+<tr class="memitem:a0ca66fc22862e942357e8b0285158d3d" id="r_a0ca66fc22862e942357e8b0285158d3d"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ca66fc22862e942357e8b0285158d3d">getBndryGradSten</a> (const VolIndex &amp;a_vof, <a class="el" href="classVofUtils.html#a20afa13a2365fadd02bb69ae65ee9eb9">Neighborhood</a> a_neighborhood, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_cellPositions, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx, int a_radius, int a_p, int a_order, bool a_addStartingVof)</td></tr>
+<tr class="memdesc:a0ca66fc22862e942357e8b0285158d3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a least squares gradient stencil on the EB centroid with specified order.  <br /></td></tr>
 <tr class="memitem:a586041317fee3b5a9c363d28c963569a" id="r_a586041317fee3b5a9c363d28c963569a"><td class="memItemLeft" align="right" valign="top">static Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a586041317fee3b5a9c363d28c963569a">sumWeights</a> (const VoFStencil &amp;a_stencil, int a_variable)</td></tr>
 <tr class="memdesc:a586041317fee3b5a9c363d28c963569a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the sum of weights in the stencil, for a specific variable.  <br /></td></tr>
 <tr class="memitem:a97819dc4613fd24051b773f7d5804cbe" id="r_a97819dc4613fd24051b773f7d5804cbe"><td class="memItemLeft" align="right" valign="top">static Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97819dc4613fd24051b773f7d5804cbe">sumAllWeights</a> (const VoFStencil &amp;a_stencil)</td></tr>
 <tr class="memdesc:a97819dc4613fd24051b773f7d5804cbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the sum of all weights in a stencil.  <br /></td></tr>
 <tr class="memitem:ac7bc04cd04924e14de570a416963fe8f" id="r_ac7bc04cd04924e14de570a416963fe8f"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7bc04cd04924e14de570a416963fe8f">projectGradSten</a> (const VoFStencil &amp;a_stencil, const RealVect &amp;a_projection)</td></tr>
 <tr class="memdesc:ac7bc04cd04924e14de570a416963fe8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assuming that a_stencil is a gradient stencil, project it along a direction.  <br /></td></tr>
-<tr class="memitem:ad2f00b2c33b6d0164b7002e523780e15" id="r_ad2f00b2c33b6d0164b7002e523780e15"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2f00b2c33b6d0164b7002e523780e15">displacement</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_from, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const VolIndex &amp;a_fromVof, const VolIndex &amp;a_toVof, const EBISBox &amp;a_ebisbox, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:ad2f00b2c33b6d0164b7002e523780e15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the distance between two Vofs that are defined on the same grid level.  <br /></td></tr>
-<tr class="memitem:aa01548062a57679599536e699a70b096" id="r_aa01548062a57679599536e699a70b096"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa01548062a57679599536e699a70b096">displacement</a> (<a class="el" href="namespaceLocation.html#a839860d8662841b5e2744450c097002c">FaceLocation</a> a_fromLoc, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_toLoc, const FaceIndex &amp;a_fromFace, const VolIndex &amp;a_toVof, const EBISBox &amp;a_ebisbox, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:aa01548062a57679599536e699a70b096"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the distance between a vof and and a face.  <br /></td></tr>
-<tr class="memitem:a1fb949f25065179862f19d7de1f02c4d" id="r_a1fb949f25065179862f19d7de1f02c4d"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fb949f25065179862f19d7de1f02c4d">displacement</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_from, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const VolIndex &amp;a_fromVof, const VolIndex &amp;a_toVof, const EBISBox &amp;a_ebisboxFrom, const EBISBox &amp;a_ebisboxTo, const Real &amp;a_dxFrom, const Real &amp;a_dxTo)</td></tr>
-<tr class="memdesc:a1fb949f25065179862f19d7de1f02c4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the distance between two Vofs that are defined on two different grid levels.  <br /></td></tr>
-<tr class="memitem:aa085bda68f8f5798750a4843c4a8b290" id="r_aa085bda68f8f5798750a4843c4a8b290"><td class="memItemLeft" align="right" valign="top">static Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa085bda68f8f5798750a4843c4a8b290">getDisplacements</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_from, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const VolIndex &amp;a_fromVof, const Vector&lt; VolIndex &gt; &amp;a_toVofs, const EBISBox &amp;a_ebisbox, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:aa085bda68f8f5798750a4843c4a8b290"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get displacement vectors from a cell position to another cell position for a list of Vofs, i.e. x = (xFrom - xTo).  <br /></td></tr>
-<tr class="memitem:a7181441b4c886b4a1aad17d8300917f9" id="r_a7181441b4c886b4a1aad17d8300917f9"><td class="memItemLeft" align="right" valign="top">static Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7181441b4c886b4a1aad17d8300917f9">getDisplacements</a> (<a class="el" href="namespaceLocation.html#a839860d8662841b5e2744450c097002c">FaceLocation</a> a_fromLoc, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const FaceIndex &amp;a_fromFace, const Vector&lt; VolIndex &gt; &amp;a_toVofs, const EBISBox &amp;a_ebisbox, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:a7181441b4c886b4a1aad17d8300917f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get displacement vectors from a cell position to another cell position for a list of Vofs, i.e. x = (xFrom - xTo).  <br /></td></tr>
+<tr class="memitem:ab99767ba89ca83ca5c192344411785c1" id="r_ab99767ba89ca83ca5c192344411785c1"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab99767ba89ca83ca5c192344411785c1">displacement</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_from, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const VolIndex &amp;a_fromVof, const VolIndex &amp;a_toVof, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:ab99767ba89ca83ca5c192344411785c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the distance between two Vofs that are defined on the same grid level.  <br /></td></tr>
+<tr class="memitem:afc8621ab5d6da9ebcd157dc3265827e7" id="r_afc8621ab5d6da9ebcd157dc3265827e7"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc8621ab5d6da9ebcd157dc3265827e7">displacement</a> (<a class="el" href="namespaceLocation.html#a839860d8662841b5e2744450c097002c">FaceLocation</a> a_fromLoc, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_toLoc, const FaceIndex &amp;a_fromFace, const VolIndex &amp;a_toVof, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:afc8621ab5d6da9ebcd157dc3265827e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the distance between a vof and and a face.  <br /></td></tr>
+<tr class="memitem:aca40615af3a304e8341f31679526e959" id="r_aca40615af3a304e8341f31679526e959"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca40615af3a304e8341f31679526e959">displacement</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_from, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const VolIndex &amp;a_fromVof, const VolIndex &amp;a_toVof, const EBISBox &amp;a_ebisboxFrom, const EBISBox &amp;a_ebisboxTo, const RealVect &amp;a_dxFrom, const RealVect &amp;a_dxTo)</td></tr>
+<tr class="memdesc:aca40615af3a304e8341f31679526e959"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the distance between two Vofs that are defined on two different grid levels.  <br /></td></tr>
+<tr class="memitem:a5a0def254a6e85b9fd05ccb41a3d7ee0" id="r_a5a0def254a6e85b9fd05ccb41a3d7ee0"><td class="memItemLeft" align="right" valign="top">static Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a0def254a6e85b9fd05ccb41a3d7ee0">getDisplacements</a> (<a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_from, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const VolIndex &amp;a_fromVof, const Vector&lt; VolIndex &gt; &amp;a_toVofs, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a5a0def254a6e85b9fd05ccb41a3d7ee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get displacement vectors from a cell position to another cell position for a list of Vofs, i.e. x = (xFrom - xTo).  <br /></td></tr>
+<tr class="memitem:a8c771f7395f9fdbabb77eee4b34ed677" id="r_a8c771f7395f9fdbabb77eee4b34ed677"><td class="memItemLeft" align="right" valign="top">static Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c771f7395f9fdbabb77eee4b34ed677">getDisplacements</a> (<a class="el" href="namespaceLocation.html#a839860d8662841b5e2744450c097002c">FaceLocation</a> a_fromLoc, <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">CellLocation</a> a_to, const FaceIndex &amp;a_fromFace, const Vector&lt; VolIndex &gt; &amp;a_toVofs, const EBISBox &amp;a_ebisbox, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a8c771f7395f9fdbabb77eee4b34ed677"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get displacement vectors from a cell position to another cell position for a list of Vofs, i.e. x = (xFrom - xTo).  <br /></td></tr>
 <tr class="memitem:a81fecd00e40723aa4ef380c34e8a6f31" id="r_a81fecd00e40723aa4ef380c34e8a6f31"><td class="memItemLeft" align="right" valign="top">static Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81fecd00e40723aa4ef380c34e8a6f31">makeDiagWeights</a> (const Vector&lt; RealVect &gt; &amp;a_displacements, int a_pow)</td></tr>
 <tr class="memdesc:a81fecd00e40723aa4ef380c34e8a6f31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a list of weights. This routine returns a list of diagonal weights for a least squares system. The weights are given as 1/(1 + ||xi-x0||/d)^a where a is the power and d is the largest of the distances ||xi-x0||.  <br /></td></tr>
 <tr class="memitem:a4dc63cf494f7addcea03a0034f70e3db" id="r_a4dc63cf494f7addcea03a0034f70e3db"><td class="memItemLeft" align="right" valign="top">static VoFStencil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4dc63cf494f7addcea03a0034f70e3db">computeGradSten</a> (const Vector&lt; VolIndex &gt; &amp;a_allVofs, const Vector&lt; RealVect &gt; &amp;a_displacements, int a_p, int a_order, const IntVectSet &amp;a_knownTerms)</td></tr>
@@ -712,8 +712,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="ad2f00b2c33b6d0164b7002e523780e15" name="ad2f00b2c33b6d0164b7002e523780e15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2f00b2c33b6d0164b7002e523780e15">&#9670;&#160;</a></span>displacement() <span class="overload">[1/3]</span></h2>
+<a id="ab99767ba89ca83ca5c192344411785c1" name="ab99767ba89ca83ca5c192344411785c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab99767ba89ca83ca5c192344411785c1">&#9670;&#160;</a></span>displacement() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -749,7 +749,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -767,7 +767,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fromVof</td><td>Vof to compute the distance from </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_toVof</td><td>Vof to compute the distance to </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -775,8 +775,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="a1fb949f25065179862f19d7de1f02c4d" name="a1fb949f25065179862f19d7de1f02c4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1fb949f25065179862f19d7de1f02c4d">&#9670;&#160;</a></span>displacement() <span class="overload">[2/3]</span></h2>
+<a id="aca40615af3a304e8341f31679526e959" name="aca40615af3a304e8341f31679526e959"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca40615af3a304e8341f31679526e959">&#9670;&#160;</a></span>displacement() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -817,12 +817,12 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxFrom</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxFrom</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxTo</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxTo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -841,8 +841,8 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_toVof</td><td>Vof to compute the distance to </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisboxFrom</td><td>EBISBox which can reach a_fromVof </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisboxTo</td><td>EBISBox which can reach a_toVof </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxFrom</td><td>Grid resolution for the a_fromVof vof </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxTo</td><td>Grid resolution for the a_toVof vof </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxFrom</td><td>Grid resolution for the a_fromVof vof in each direction </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxTo</td><td>Grid resolution for the a_toVof vof in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -850,8 +850,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="aa01548062a57679599536e699a70b096" name="aa01548062a57679599536e699a70b096"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa01548062a57679599536e699a70b096">&#9670;&#160;</a></span>displacement() <span class="overload">[3/3]</span></h2>
+<a id="afc8621ab5d6da9ebcd157dc3265827e7" name="afc8621ab5d6da9ebcd157dc3265827e7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc8621ab5d6da9ebcd157dc3265827e7">&#9670;&#160;</a></span>displacement() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -887,7 +887,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -905,7 +905,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fromFace</td><td>face to compute the distance from </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_toVof</td><td>Vof to compute the distance to </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -913,8 +913,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="a9be4352f194b4554f96247c26ed3c8dd" name="a9be4352f194b4554f96247c26ed3c8dd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9be4352f194b4554f96247c26ed3c8dd">&#9670;&#160;</a></span>getBndryGradSten()</h2>
+<a id="a0ca66fc22862e942357e8b0285158d3d" name="a0ca66fc22862e942357e8b0285158d3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ca66fc22862e942357e8b0285158d3d">&#9670;&#160;</a></span>getBndryGradSten()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -945,7 +945,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -983,7 +983,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellPositions</td><td>How to interpret cell positions </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>ebisbox </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_p</td><td>Weight scaling </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Order of the gradient. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_addStartingVof</td><td>Use a_vof in the expression for the gradient. This can be ill-conditioned for cell-centered expressions. </td></tr>
@@ -994,8 +994,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="aa085bda68f8f5798750a4843c4a8b290" name="aa085bda68f8f5798750a4843c4a8b290"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa085bda68f8f5798750a4843c4a8b290">&#9670;&#160;</a></span>getDisplacements() <span class="overload">[1/2]</span></h2>
+<a id="a5a0def254a6e85b9fd05ccb41a3d7ee0" name="a5a0def254a6e85b9fd05ccb41a3d7ee0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a0def254a6e85b9fd05ccb41a3d7ee0">&#9670;&#160;</a></span>getDisplacements() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1031,7 +1031,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1048,7 +1048,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_to</td><td>To this position. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_toVofs</td><td>Vofs to compute the distance to/from </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -1062,8 +1062,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="a7181441b4c886b4a1aad17d8300917f9" name="a7181441b4c886b4a1aad17d8300917f9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7181441b4c886b4a1aad17d8300917f9">&#9670;&#160;</a></span>getDisplacements() <span class="overload">[2/2]</span></h2>
+<a id="a8c771f7395f9fdbabb77eee4b34ed677" name="a8c771f7395f9fdbabb77eee4b34ed677"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c771f7395f9fdbabb77eee4b34ed677">&#9670;&#160;</a></span>getDisplacements() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1099,7 +1099,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1116,7 +1116,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fromFace</td><td>Origin face </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_toVofs</td><td>Vofs to compute the distance to/from </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -1130,8 +1130,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="a26e38819632db9214da57aac566a0cc8" name="a26e38819632db9214da57aac566a0cc8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a26e38819632db9214da57aac566a0cc8">&#9670;&#160;</a></span>getGradSten() <span class="overload">[1/2]</span></h2>
+<a id="afb6bd8a46a5266ab00fc3d0689382806" name="afb6bd8a46a5266ab00fc3d0689382806"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb6bd8a46a5266ab00fc3d0689382806">&#9670;&#160;</a></span>getGradSten() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1162,7 +1162,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1199,7 +1199,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradLocation</td><td>Where (on the face) the gradient will be computed </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellLocation</td><td>Cell location </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>ebisbox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_p</td><td>Weighting factor for least squares </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Truncation order. </td></tr>
@@ -1216,8 +1216,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="aeb2c144ff4e8a138b2dbb6809680e7a8" name="aeb2c144ff4e8a138b2dbb6809680e7a8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb2c144ff4e8a138b2dbb6809680e7a8">&#9670;&#160;</a></span>getGradSten() <span class="overload">[2/2]</span></h2>
+<a id="a2f981e04a5408aaa343b34df08825592" name="a2f981e04a5408aaa343b34df08825592"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f981e04a5408aaa343b34df08825592">&#9670;&#160;</a></span>getGradSten() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1248,7 +1248,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1285,7 +1285,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradLocation</td><td>Where (in the vof) the gradient is evaluated </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cellLocation</td><td>Cell locations </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>ebisbox </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_p</td><td>Weighting factor for least squares </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Truncation order. </td></tr>
@@ -1302,8 +1302,8 @@ The return map is always initialized with empty stencils. If computing the pseud
 
 </div>
 </div>
-<a id="ad9b690bde02c5c7dbe6bce95902170cb" name="ad9b690bde02c5c7dbe6bce95902170cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad9b690bde02c5c7dbe6bce95902170cb">&#9670;&#160;</a></span>getInterpolationStencil()</h2>
+<a id="ab8346b4c23b80498f571ffa6bc3a18b0" name="ab8346b4c23b80498f571ffa6bc3a18b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8346b4c23b80498f571ffa6bc3a18b0">&#9670;&#160;</a></span>getInterpolationStencil()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1339,7 +1339,7 @@ The return map is always initialized with empty stencils. If computing the pseud
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1376,7 +1376,7 @@ The return map is always initialized with empty stencils. If computing the pseud
     <tr><td class="paramdir">[in]</td><td class="paramname">a_otherCellsPos</td><td>Positions in the other cells. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_startVof</td><td>The vof to compute for. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ebisbox</td><td>EBISBox. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_p</td><td>Power factor for weights. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Interpolation order. </td></tr>

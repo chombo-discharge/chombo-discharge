@@ -131,8 +131,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBHelmholtzEdding
 <tr class="memdesc:a67c7858365066448a447a0c46af7d70a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed - don't see why you would need it.  <br /></td></tr>
 <tr class="memitem:a666653f2d95444cfdaa132edd2b1d814" id="r_a666653f2d95444cfdaa132edd2b1d814"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEBHelmholtzEddingtonSP1DomainBC.html">EBHelmholtzEddingtonSP1DomainBC</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a666653f2d95444cfdaa132edd2b1d814">operator=</a> (const <a class="el" href="classEBHelmholtzEddingtonSP1DomainBC.html">EBHelmholtzEddingtonSP1DomainBC</a> &amp;&amp;a_other)=delete</td></tr>
 <tr class="memdesc:a666653f2d95444cfdaa132edd2b1d814"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed - don't see why you would need it.  <br /></td></tr>
-<tr class="memitem:ad4a797bf1dd6aca3a7bd8b1f7faa2e5a" id="r_ad4a797bf1dd6aca3a7bd8b1f7faa2e5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4a797bf1dd6aca3a7bd8b1f7faa2e5a">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const RealVect &amp;a_probLo, const Real a_dx) override final</td></tr>
-<tr class="memdesc:ad4a797bf1dd6aca3a7bd8b1f7faa2e5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
+<tr class="memitem:ad692995ebe7c681b82c5e2ca97d3b3de" id="r_ad692995ebe7c681b82c5e2ca97d3b3de"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad692995ebe7c681b82c5e2ca97d3b3de">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const RealVect &amp;a_probLo, const RealVect &amp;a_dx) override final</td></tr>
+<tr class="memdesc:ad692995ebe7c681b82c5e2ca97d3b3de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
 <tr class="memitem:a89051928bae0d83cc9f7298eb90e2e2e" id="r_a89051928bae0d83cc9f7298eb90e2e2e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89051928bae0d83cc9f7298eb90e2e2e">getFaceFlux</a> (BaseFab&lt; Real &gt; &amp;a_faceFlux, const BaseFab&lt; Real &gt; &amp;a_phi, const BaseFab&lt; Real &gt; &amp;a_Bcoef, const int &amp;a_dir, const Side::LoHiSide &amp;a_side, const DataIndex &amp;a_dit, const bool a_useHomogeneous) const override final</td></tr>
 <tr class="memdesc:a89051928bae0d83cc9f7298eb90e2e2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get face flux. This is for regular cells.  <br /></td></tr>
 <tr class="memitem:aa7e0f1e145a79ebc970405e107fa6d61" id="r_aa7e0f1e145a79ebc970405e107fa6d61"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e0f1e145a79ebc970405e107fa6d61">getFaceFlux</a> (const VolIndex &amp;a_vof, const EBCellFAB &amp;a_phi, const EBFaceFAB &amp;a_Bcoef, const int &amp;a_dir, const Side::LoHiSide &amp;a_side, const DataIndex &amp;a_dit, const bool a_useHomogeneous) const override final</td></tr>
@@ -179,9 +179,9 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_r2</b></td></tr>
 <tr class="memitem:a2a00dff7bb56dc31e5f92c967b401fc9 inherit pro_attribs_classEBHelmholtzDomainBC" id="r_a2a00dff7bb56dc31e5f92c967b401fc9"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_dataLocation</b></td></tr>
 <tr class="memdesc:a2a00dff7bb56dc31e5f92c967b401fc9 inherit pro_attribs_classEBHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Data centering. <br /></td></tr>
-<tr class="memitem:add61b95266847390c94ab5b1eeb51348 inherit pro_attribs_classEBHelmholtzDomainBC" id="r_add61b95266847390c94ab5b1eeb51348"><td class="memItemLeft" align="right" valign="top">
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:add61b95266847390c94ab5b1eeb51348 inherit pro_attribs_classEBHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
+<tr class="memitem:ac081a6b437f15c983e3249c2114dfef7 inherit pro_attribs_classEBHelmholtzDomainBC" id="r_ac081a6b437f15c983e3249c2114dfef7"><td class="memItemLeft" align="right" valign="top">
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:ac081a6b437f15c983e3249c2114dfef7 inherit pro_attribs_classEBHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
 <tr class="memitem:afdcd3c80882f48857366bb00df0b243e inherit pro_attribs_classEBHelmholtzDomainBC" id="r_afdcd3c80882f48857366bb00df0b243e"><td class="memItemLeft" align="right" valign="top">
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:afdcd3c80882f48857366bb00df0b243e inherit pro_attribs_classEBHelmholtzDomainBC"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of computational domain. <br /></td></tr>
@@ -318,8 +318,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ad4a797bf1dd6aca3a7bd8b1f7faa2e5a" name="ad4a797bf1dd6aca3a7bd8b1f7faa2e5a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad4a797bf1dd6aca3a7bd8b1f7faa2e5a">&#9670;&#160;</a></span>define()</h2>
+<a id="ad692995ebe7c681b82c5e2ca97d3b3de" name="ad692995ebe7c681b82c5e2ca97d3b3de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad692995ebe7c681b82c5e2ca97d3b3de">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -345,7 +345,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -361,13 +361,13 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dataLocation</td><td>Data location </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblg</td><td>Level grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>Overriding because this is a wrapper class for Dirichlet/Neumann, and those objects need defining. </dd></dl>
 
-<p>Reimplemented from <a class="el" href="classEBHelmholtzDomainBC.html#af68ec9f9fce88bcd4a2cfd9deb642ceb">EBHelmholtzDomainBC</a>.</p>
+<p>Reimplemented from <a class="el" href="classEBHelmholtzDomainBC.html#a7960482d6e03378253d699c4df24899f">EBHelmholtzDomainBC</a>.</p>
 
 </div>
 </div>

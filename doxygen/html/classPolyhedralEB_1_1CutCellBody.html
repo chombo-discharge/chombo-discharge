@@ -166,10 +166,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad92795fc8c6718c4123c0f0187bb6728"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unit normal to the interface, pointing into the fluid.  <br /></td></tr>
 <tr class="memitem:aa8301e94d760234ca76e215ff1a113a2" id="r_aa8301e94d760234ca76e215ff1a113a2"><td class="memItemLeft" align="right" valign="top">const RealVect &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8301e94d760234ca76e215ff1a113a2">boundaryCentroid</a> () const noexcept</td></tr>
 <tr class="memdesc:aa8301e94d760234ca76e215ff1a113a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interface centroid, relative to the cell centre, in units of the cell size.  <br /></td></tr>
+<tr class="memitem:a3862586951f6a9f31677f8ca84d1adcc" id="r_a3862586951f6a9f31677f8ca84d1adcc"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3862586951f6a9f31677f8ca84d1adcc">boundaryCentroid</a> (const RealVect &amp;a_dx) const noexcept</td></tr>
+<tr class="memdesc:a3862586951f6a9f31677f8ca84d1adcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interface centroid on a grid with a spacing per direction, relative to the cell centre, in units of the cell size in each direction.  <br /></td></tr>
 <tr class="memitem:ae4fb0047f64efc188b6e1dea4bea60b3" id="r_ae4fb0047f64efc188b6e1dea4bea60b3"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4fb0047f64efc188b6e1dea4bea60b3">closureResidual</a> () const noexcept</td></tr>
 <tr class="memdesc:ae4fb0047f64efc188b6e1dea4bea60b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far the assembled polygons are from enclosing a volume.  <br /></td></tr>
-<tr class="memitem:a9f32b98b2447dddf0bc5358aa464a852" id="r_a9f32b98b2447dddf0bc5358aa464a852"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f32b98b2447dddf0bc5358aa464a852">appendInterfaceFacets</a> (Vector&lt; Real &gt; &amp;a_facets, const IntVect &amp;a_cell, const RealVect &amp;a_probLo, const Real a_dx) const noexcept</td></tr>
-<tr class="memdesc:a9f32b98b2447dddf0bc5358aa464a852"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append this body's interface, as triangles in three dimensions and segments in two, in physical coordinates.  <br /></td></tr>
+<tr class="memitem:aac3838224d1f6656500fa77b5f87b96d" id="r_aac3838224d1f6656500fa77b5f87b96d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac3838224d1f6656500fa77b5f87b96d">appendInterfaceFacets</a> (Vector&lt; Real &gt; &amp;a_facets, const IntVect &amp;a_cell, const RealVect &amp;a_probLo, const RealVect &amp;a_dx) const noexcept</td></tr>
+<tr class="memdesc:aac3838224d1f6656500fa77b5f87b96d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append this body's interface, as triangles in three dimensions and segments in two, in physical coordinates.  <br /></td></tr>
 <tr class="memitem:ad6ffad1e9a779d4e580c5fa52e620d1e" id="r_ad6ffad1e9a779d4e580c5fa52e620d1e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6ffad1e9a779d4e580c5fa52e620d1e">printPolygons</a> (std::ostream &amp;a_out) const noexcept</td></tr>
 <tr class="memdesc:ad6ffad1e9a779d4e580c5fa52e620d1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print every polygon this body holds, in the cell's own frame, for inspection.  <br /></td></tr>
 <tr class="memitem:a2cfcbc32b0a5b56aad324be329babe53" id="r_a2cfcbc32b0a5b56aad324be329babe53"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2cfcbc32b0a5b56aad324be329babe53">restrictFace</a> (const <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">CutCellSurface</a> *a_children, const bool *a_closedQuadrant, const int a_dir, const int a_side) noexcept</td></tr>
@@ -200,8 +202,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aee821916b863103e4db94f1305ea8e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">A 64-bit hash of everything identical compares: every polygon's face, vertices and vertex edges in order, and every moment, bit for bit.  <br /></td></tr>
 <tr class="memitem:a969d794638684763d81cad79b8a5708d" id="r_a969d794638684763d81cad79b8a5708d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a969d794638684763d81cad79b8a5708d">childState</a> () const noexcept</td></tr>
 <tr class="memdesc:a969d794638684763d81cad79b8a5708d"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the cell this body describes is: covered if it holds no fluid, regular if it is all fluid with no interface, and cut otherwise.  <br /></td></tr>
-<tr class="memitem:a477ae9bee7edd66c5f3817261d6b40ed" id="r_a477ae9bee7edd66c5f3817261d6b40ed"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a477ae9bee7edd66c5f3817261d6b40ed">fillNode</a> (IrregNode &amp;a_node, const BaseFab&lt; int &gt; &amp;a_regIrregCovered, const IntVect &amp;a_cell, const ProblemDomain &amp;a_domain) const</td></tr>
-<tr class="memdesc:a477ae9bee7edd66c5f3817261d6b40ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a cut cell's node from this body.  <br /></td></tr>
+<tr class="memitem:acb5ec97f71e2ad29fb64c08764057b40" id="r_acb5ec97f71e2ad29fb64c08764057b40"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb5ec97f71e2ad29fb64c08764057b40">fillNode</a> (IrregNode &amp;a_node, const BaseFab&lt; int &gt; &amp;a_regIrregCovered, const IntVect &amp;a_cell, const ProblemDomain &amp;a_domain, const RealVect &amp;a_dx) const</td></tr>
+<tr class="memdesc:acb5ec97f71e2ad29fb64c08764057b40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a cut cell's node from this body.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -357,8 +359,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 
 </div>
 </div>
-<a id="a9f32b98b2447dddf0bc5358aa464a852" name="a9f32b98b2447dddf0bc5358aa464a852"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9f32b98b2447dddf0bc5358aa464a852">&#9670;&#160;</a></span>appendInterfaceFacets()</h2>
+<a id="aac3838224d1f6656500fa77b5f87b96d" name="aac3838224d1f6656500fa77b5f87b96d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac3838224d1f6656500fa77b5f87b96d">&#9670;&#160;</a></span>appendInterfaceFacets()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -384,7 +386,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -400,7 +402,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
     <tr><td class="paramdir">[in,out]</td><td class="paramname">a_facets</td><td>Coordinates to append to. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>Index of this cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the level this cell belongs to. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the level this cell belongs to, in each direction. </td></tr>
   </table>
   </dd>
 </dl>
@@ -475,7 +477,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 </div>
 </div>
 <a id="aa8301e94d760234ca76e215ff1a113a2" name="aa8301e94d760234ca76e215ff1a113a2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8301e94d760234ca76e215ff1a113a2">&#9670;&#160;</a></span>boundaryCentroid()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8301e94d760234ca76e215ff1a113a2">&#9670;&#160;</a></span>boundaryCentroid() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -498,6 +500,40 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 </div><div class="memdoc">
 
 <p>Interface centroid, relative to the cell centre, in units of the cell size. </p>
+<dl class="section return"><dt>Returns</dt><dd>Centroid of the interface, relative to the cell centre. </dd></dl>
+
+</div>
+</div>
+<a id="a3862586951f6a9f31677f8ca84d1adcc" name="a3862586951f6a9f31677f8ca84d1adcc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3862586951f6a9f31677f8ca84d1adcc">&#9670;&#160;</a></span>boundaryCentroid() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect PolyhedralEB::CutCellBody::boundaryCentroid </td>
+          <td>(</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Interface centroid on a grid with a spacing per direction, relative to the cell centre, in units of the cell size in each direction. </p>
+<p><a class="el" href="#aa8301e94d760234ca76e215ff1a113a2" title="Interface centroid, relative to the cell centre, in units of the cell size.">boundaryCentroid()</a> weights the pieces of the interface by their areas in the unit cell. On a grid whose spacing differs between directions, the weights must be the physical areas instead. A piece with unit-cell area vector v has physical area proportional to |v * s|, with s[d] = a_dx[0]/a_dx[d], so its unit-cell area is scaled by |v * s|/|v|. The centroid of each piece is unchanged, because a planar piece's centroid stretches with the cell. With the same spacing in every direction this is <a class="el" href="#aa8301e94d760234ca76e215ff1a113a2" title="Interface centroid, relative to the cell centre, in units of the cell size.">boundaryCentroid()</a>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>Centroid of the interface, relative to the cell centre. </dd></dl>
 
 </div>
@@ -526,7 +562,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 </div><div class="memdoc">
 
 <p>What the cell this body describes is: covered if it holds no fluid, regular if it is all fluid with no interface, and cut otherwise. </p>
-<p>The classification of a body subdivided from a cut ancestor. <a class="el" href="classAMRPolyhedralEBGraph.html#a73e7082ed9bdc698e8ec41c506115681" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a> flags a cell by it, and the links of a cut cell to its children list the children it does not call covered, so the two cannot disagree about which children hold fluid. </p><dl class="section return"><dt>Returns</dt><dd>1 for regular, 0 for cut and -1 for covered, the flags GeometryService::fillGraph uses. </dd></dl>
+<p>The classification of a body subdivided from a cut ancestor. <a class="el" href="classAMRPolyhedralEBGraph.html#a69df391e5a9b57ad1036be264488311b" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a> flags a cell by it, and the links of a cut cell to its children list the children it does not call covered, so the two cannot disagree about which children hold fluid. </p><dl class="section return"><dt>Returns</dt><dd>1 for regular, 0 for cut and -1 for covered, the flags GeometryService::fillGraph uses. </dd></dl>
 
 </div>
 </div>
@@ -555,7 +591,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 
 <p>How the cell relates to the interface. </p>
 <p>The cell is cut as soon as two corners disagree under isFluid, regular if every corner is fluid and covered otherwise. An exact zero is solid, so a cell whose face lies in the interface is cut from the fluid side, full, with that face as its interface.</p>
-<p>A cell the surface enters as more than one sheet is still called cut here. Whether such a cell should be filled instead &ndash; see numSheets for why nothing it can hold describes the feature that put two sheets in it &ndash; is a decision for whoever knows whether a finer level carries the cell: one that does is left to it, and one that does not is filled, which is what <a class="el" href="classPolyhedralEBGraph.html#ad82397611dad0ed7794b56970420471a" title="Find the cells of a region that one body cannot describe, or that are mostly a gap of fluid.">PolyhedralEBGraph::findUnresolvedCells</a> decides. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>A cell the surface enters as more than one sheet is still called cut here. Whether such a cell should be filled instead &ndash; see numSheets for why nothing it can hold describes the feature that put two sheets in it &ndash; is a decision for whoever knows whether a finer level carries the cell: one that does is left to it, and one that does not is filled, which is what <a class="el" href="classPolyhedralEBGraph.html#a2ea54263c3306a3a29feb3136d7492d0" title="Find the cells of a region that one body cannot describe, or that are mostly a gap of fluid.">PolyhedralEBGraph::findUnresolvedCells</a> decides. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_surface</td><td>Corner values in the cell's own frame. </td></tr>
   </table>
@@ -1062,8 +1098,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
 
 </div>
 </div>
-<a id="a477ae9bee7edd66c5f3817261d6b40ed" name="a477ae9bee7edd66c5f3817261d6b40ed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a477ae9bee7edd66c5f3817261d6b40ed">&#9670;&#160;</a></span>fillNode()</h2>
+<a id="acb5ec97f71e2ad29fb64c08764057b40" name="acb5ec97f71e2ad29fb64c08764057b40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb5ec97f71e2ad29fb64c08764057b40">&#9670;&#160;</a></span>fillNode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1086,7 +1122,12 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const ProblemDomain &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domain</em></span>&#160;) const</td>
+          <td class="paramtype">const ProblemDomain &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domain</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1098,6 +1139,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_max
     <tr><td class="paramdir">[in]</td><td class="paramname">a_regIrregCovered</td><td>Regular (1), irregular (0) and covered (-1) cells, over the cell and its neighbours inside the domain. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell, flagged irregular. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domain</td><td>Domain. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction, which weights the pieces of the interface in the boundary centroid. See boundaryCentroid(const RealVect&amp;). </td></tr>
   </table>
   </dd>
 </dl>

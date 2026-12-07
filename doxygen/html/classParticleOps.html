@@ -92,8 +92,6 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:aeaf3f380db95aa0395d8985da86fc547" id="r_aeaf3f380db95aa0395d8985da86fc547"><td class="memItemLeft" align="right" valign="top">static IntVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaf3f380db95aa0395d8985da86fc547">getParticleCellIndex</a> (const RealVect &amp;a_particlePosition, const RealVect &amp;a_probLo, const Real &amp;a_dx) noexcept</td></tr>
-<tr class="memdesc:aeaf3f380db95aa0395d8985da86fc547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the cell index corresponding to the particle position.  <br /></td></tr>
 <tr class="memitem:a917088a727edfeeb891490f04da74b15" id="r_a917088a727edfeeb891490f04da74b15"><td class="memItemLeft" align="right" valign="top">static IntVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a917088a727edfeeb891490f04da74b15">getParticleCellIndex</a> (const RealVect &amp;a_particlePosition, const RealVect &amp;a_probLo, const RealVect &amp;a_dx) noexcept</td></tr>
 <tr class="memdesc:a917088a727edfeeb891490f04da74b15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the cell index corresponding to the particle position.  <br /></td></tr>
 <tr class="memitem:af7825fb10b46638297c33922d83b6f3c" id="r_af7825fb10b46638297c33922d83b6f3c"><td class="memTemplParams" colspan="2">template&lt;typename P, typename Traits&gt; </td></tr>
@@ -393,53 +391,8 @@ template&lt;typename P, typename Traits&gt; </div>
 
 </div>
 </div>
-<a id="aeaf3f380db95aa0395d8985da86fc547" name="aeaf3f380db95aa0395d8985da86fc547"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeaf3f380db95aa0395d8985da86fc547">&#9670;&#160;</a></span>getParticleCellIndex() <span class="overload">[1/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">IntVect ParticleOps::getParticleCellIndex </td>
-          <td>(</td>
-          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_particlePosition</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Get the cell index corresponding to the particle position. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_particlePosition</td><td>Particle position </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Particle cell index </dd></dl>
-
-</div>
-</div>
 <a id="a917088a727edfeeb891490f04da74b15" name="a917088a727edfeeb891490f04da74b15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a917088a727edfeeb891490f04da74b15">&#9670;&#160;</a></span>getParticleCellIndex() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a917088a727edfeeb891490f04da74b15">&#9670;&#160;</a></span>getParticleCellIndex()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -475,7 +428,7 @@ template&lt;typename P, typename Traits&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_particlePosition</td><td>Particle position </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -520,7 +473,7 @@ template&lt;typename P, typename Traits&gt; </div>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_particlePosition</td><td>Physical particle position </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left physical corner of simulation domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
   </table>
   </dd>
 </dl>

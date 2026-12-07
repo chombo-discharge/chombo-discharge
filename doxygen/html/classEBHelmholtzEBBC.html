@@ -138,8 +138,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBHelmholtzEBBC</
 <tr class="memitem:abedd214ba26d10cc3aa54cf7b38c89f0" id="r_abedd214ba26d10cc3aa54cf7b38c89f0"><td class="memItemLeft" align="right" valign="top"><a id="abedd214ba26d10cc3aa54cf7b38c89f0" name="abedd214ba26d10cc3aa54cf7b38c89f0"></a>
 <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classEBHelmholtzEBBC.html">EBHelmholtzEBBC</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:abedd214ba26d10cc3aa54cf7b38c89f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed - don't see why you would need it. <br /></td></tr>
-<tr class="memitem:ab051fc4b4543d2e0fc67b3cbcddd6bbc" id="r_ab051fc4b4543d2e0fc67b3cbcddd6bbc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab051fc4b4543d2e0fc67b3cbcddd6bbc">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const <a class="el" href="#a1c08c1385441950bc4c3a923927275ac">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_probLo, const Real &amp;a_dx, const int a_ghostCF)</td></tr>
-<tr class="memdesc:ab051fc4b4543d2e0fc67b3cbcddd6bbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function that is called by <a class="el" href="classEBHelmholtzOp.html" title="Helmholtz operator for equations like alpha*a(x)*phi(x) + beta*div(b(x)*grad(phi(x))) = rho.">EBHelmholtzOp</a>.  <br /></td></tr>
+<tr class="memitem:a4428b808ffa7a9742e7b91ef92c29e29" id="r_a4428b808ffa7a9742e7b91ef92c29e29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4428b808ffa7a9742e7b91ef92c29e29">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const <a class="el" href="#a1c08c1385441950bc4c3a923927275ac">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const int a_ghostCF)</td></tr>
+<tr class="memdesc:a4428b808ffa7a9742e7b91ef92c29e29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function that is called by <a class="el" href="classEBHelmholtzOp.html" title="Helmholtz operator for equations like alpha*a(x)*phi(x) + beta*div(b(x)*grad(phi(x))) = rho.">EBHelmholtzOp</a>.  <br /></td></tr>
 <tr class="memitem:ac3f55b2429be5befedf87aa0aa3ccbcf" id="r_ac3f55b2429be5befedf87aa0aa3ccbcf"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3f55b2429be5befedf87aa0aa3ccbcf">applyEBFlux</a> (VoFIterator &amp;a_vofit, EBCellFAB &amp;a_Lphi, const EBCellFAB &amp;a_phi, const BaseIVFAB&lt; Real &gt; &amp;a_Bcoef, const DataIndex &amp;a_dit, const Real &amp;a_beta, const bool &amp;a_homogeneousPhysBC) const =0</td></tr>
 <tr class="memdesc:ac3f55b2429be5befedf87aa0aa3ccbcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply the EB flux. This is the version that is called by <a class="el" href="classEBHelmholtzOp.html" title="Helmholtz operator for equations like alpha*a(x)*phi(x) + beta*div(b(x)*grad(phi(x))) = rho.">EBHelmholtzOp</a>.  <br /></td></tr>
 <tr class="memitem:a2df076344f7a145857f026f0bbd921de" id="r_a2df076344f7a145857f026f0bbd921de"><td class="memItemLeft" align="right" valign="top">const LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2df076344f7a145857f026f0bbd921de">getGradPhiStencils</a> () const</td></tr>
@@ -164,9 +164,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a47ef2cd211731ffbc9eef20199e06c8f" id="r_a47ef2cd211731ffbc9eef20199e06c8f"><td class="memItemLeft" align="right" valign="top"><a id="a47ef2cd211731ffbc9eef20199e06c8f" name="a47ef2cd211731ffbc9eef20199e06c8f"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghostCF</b></td></tr>
 <tr class="memdesc:a47ef2cd211731ffbc9eef20199e06c8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of ghost cells that were filled across CF interface. <br /></td></tr>
-<tr class="memitem:afd3d5bf1afa8f1f7b6f901072d0d1278" id="r_afd3d5bf1afa8f1f7b6f901072d0d1278"><td class="memItemLeft" align="right" valign="top"><a id="afd3d5bf1afa8f1f7b6f901072d0d1278" name="afd3d5bf1afa8f1f7b6f901072d0d1278"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:afd3d5bf1afa8f1f7b6f901072d0d1278"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
+<tr class="memitem:aa952cef3fabea19dc5ec7c84d30f068e" id="r_aa952cef3fabea19dc5ec7c84d30f068e"><td class="memItemLeft" align="right" valign="top"><a id="aa952cef3fabea19dc5ec7c84d30f068e" name="aa952cef3fabea19dc5ec7c84d30f068e"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:aa952cef3fabea19dc5ec7c84d30f068e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
 <tr class="memitem:a933390f62689d052bab59de05d17baf9" id="r_a933390f62689d052bab59de05d17baf9"><td class="memItemLeft" align="right" valign="top"><a id="a933390f62689d052bab59de05d17baf9" name="a933390f62689d052bab59de05d17baf9"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:a933390f62689d052bab59de05d17baf9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of computational domain. <br /></td></tr>
@@ -330,8 +330,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 
 </div>
 </div>
-<a id="ab051fc4b4543d2e0fc67b3cbcddd6bbc" name="ab051fc4b4543d2e0fc67b3cbcddd6bbc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab051fc4b4543d2e0fc67b3cbcddd6bbc">&#9670;&#160;</a></span>define() <span class="overload">[2/2]</span></h2>
+<a id="a4428b808ffa7a9742e7b91ef92c29e29" name="a4428b808ffa7a9742e7b91ef92c29e29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4428b808ffa7a9742e7b91ef92c29e29">&#9670;&#160;</a></span>define() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -359,7 +359,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -376,7 +376,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblg</td><td>Grid where this object is defined. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCells</td><td>Valid grid cells (might be null pointer) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain. Required if BC objects needs physical position. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ghostCF</td><td>Number of ghost cells that are filled across CF interface. </td></tr>
   </table>
   </dd>

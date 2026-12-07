@@ -102,10 +102,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a454d2e1b2af1523c21f157d6d36f1949" id="r_a454d2e1b2af1523c21f157d6d36f1949"><td class="memItemLeft" align="right" valign="top"><a id="a454d2e1b2af1523c21f157d6d36f1949" name="a454d2e1b2af1523c21f157d6d36f1949"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PolyhedralEBGraph</b> ()</td></tr>
 <tr class="memdesc:a454d2e1b2af1523c21f157d6d36f1949"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
-<tr class="memitem:a7bb3d9d160431b309df82e0c3706eb0a" id="r_a7bb3d9d160431b309df82e0c3706eb0a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bb3d9d160431b309df82e0c3706eb0a">define</a> (const BaseIF &amp;a_function, const Vector&lt; Box &gt; &amp;a_cutTiles, const ProblemDomain &amp;a_domain, const RealVect &amp;a_probLo, const Real a_dx, const int a_numGhost, const Vector&lt; Box &gt; &amp;a_covered, const <a class="el" href="classPolyhedralEBGraph.html">PolyhedralEBGraph</a> *a_coarser, const bool a_fillSplitFluid, HDF5Handle *const a_handle)</td></tr>
-<tr class="memdesc:a7bb3d9d160431b309df82e0c3706eb0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the graph of one level over its cut tiles.  <br /></td></tr>
-<tr class="memitem:ad178acfade8b0945163ca6969f1dbdc1" id="r_ad178acfade8b0945163ca6969f1dbdc1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad178acfade8b0945163ca6969f1dbdc1">define</a> (HDF5Handle &amp;a_handle, const Vector&lt; Box &gt; &amp;a_cutTiles, const ProblemDomain &amp;a_domain, const RealVect &amp;a_probLo, const Real a_dx, const int a_numGhost, const Vector&lt; Box &gt; &amp;a_covered)</td></tr>
-<tr class="memdesc:ad178acfade8b0945163ca6969f1dbdc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the graph of one level from what the other define wrote, without the implicit function.  <br /></td></tr>
+<tr class="memitem:ac3c5b14dfd25fc80175d6faf7649673c" id="r_ac3c5b14dfd25fc80175d6faf7649673c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3c5b14dfd25fc80175d6faf7649673c">define</a> (const BaseIF &amp;a_function, const Vector&lt; Box &gt; &amp;a_cutTiles, const ProblemDomain &amp;a_domain, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const int a_numGhost, const Vector&lt; Box &gt; &amp;a_covered, const <a class="el" href="classPolyhedralEBGraph.html">PolyhedralEBGraph</a> *a_coarser, const bool a_fillSplitFluid, HDF5Handle *const a_handle)</td></tr>
+<tr class="memdesc:ac3c5b14dfd25fc80175d6faf7649673c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the graph of one level over its cut tiles.  <br /></td></tr>
+<tr class="memitem:ac308ec1a61899ad2b8c79584cdcb602b" id="r_ac308ec1a61899ad2b8c79584cdcb602b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac308ec1a61899ad2b8c79584cdcb602b">define</a> (HDF5Handle &amp;a_handle, const Vector&lt; Box &gt; &amp;a_cutTiles, const ProblemDomain &amp;a_domain, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const int a_numGhost, const Vector&lt; Box &gt; &amp;a_covered)</td></tr>
+<tr class="memdesc:ac308ec1a61899ad2b8c79584cdcb602b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the graph of one level from what the other define wrote, without the implicit function.  <br /></td></tr>
 <tr class="memitem:a284af359802a73b084806c4d0aa970c1" id="r_a284af359802a73b084806c4d0aa970c1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a284af359802a73b084806c4d0aa970c1">define</a> (const <a class="el" href="classPolyhedralEBGraph.html">PolyhedralEBGraph</a> &amp;a_source, const DisjointBoxLayout &amp;a_grids, const BaseIF &amp;a_function)</td></tr>
 <tr class="memdesc:a284af359802a73b084806c4d0aa970c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the graph of a level over a given layout, from another graph of the same level.  <br /></td></tr>
 <tr class="memitem:a6cef05c900f0d5c65e241a92c1e8bda7" id="r_a6cef05c900f0d5c65e241a92c1e8bda7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cef05c900f0d5c65e241a92c1e8bda7">equals</a> (const <a class="el" href="classPolyhedralEBGraph.html">PolyhedralEBGraph</a> &amp;a_other) const</td></tr>
@@ -121,8 +121,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>anchorUncarriedCells<
 <tr class="memdesc:a167ee5128833597bb7af0836618bd061"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether define has run.  <br /></td></tr>
 <tr class="memitem:a49181e28c49950784b692c69fb578308" id="r_a49181e28c49950784b692c69fb578308"><td class="memItemLeft" align="right" valign="top">const ProblemDomain &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49181e28c49950784b692c69fb578308">getDomain</a> () const noexcept</td></tr>
 <tr class="memdesc:a49181e28c49950784b692c69fb578308"><td class="mdescLeft">&#160;</td><td class="mdescRight">The level's domain.  <br /></td></tr>
-<tr class="memitem:aef4c3a9a6423fd44cd4dc88414d3d168" id="r_aef4c3a9a6423fd44cd4dc88414d3d168"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef4c3a9a6423fd44cd4dc88414d3d168">getDx</a> () const noexcept</td></tr>
-<tr class="memdesc:aef4c3a9a6423fd44cd4dc88414d3d168"><td class="mdescLeft">&#160;</td><td class="mdescRight">The level's grid spacing.  <br /></td></tr>
+<tr class="memitem:af9e0cf378bc35972d152f33786d61824" id="r_af9e0cf378bc35972d152f33786d61824"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9e0cf378bc35972d152f33786d61824">getDx</a> () const noexcept</td></tr>
+<tr class="memdesc:af9e0cf378bc35972d152f33786d61824"><td class="mdescLeft">&#160;</td><td class="mdescRight">The level's grid spacing in each direction.  <br /></td></tr>
 <tr class="memitem:a4126e68ad1e7cea6ae87d4643d5c6ea5" id="r_a4126e68ad1e7cea6ae87d4643d5c6ea5"><td class="memItemLeft" align="right" valign="top">const DisjointBoxLayout &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4126e68ad1e7cea6ae87d4643d5c6ea5">getGrids</a> () const noexcept</td></tr>
 <tr class="memdesc:a4126e68ad1e7cea6ae87d4643d5c6ea5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The layout over the cut tiles.  <br /></td></tr>
 <tr class="memitem:a6855ce1fbab6e24f704641a46c2b8a7e" id="r_a6855ce1fbab6e24f704641a46c2b8a7e"><td class="memItemLeft" align="right" valign="top">const LayoutData&lt; IntVectSet &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6855ce1fbab6e24f704641a46c2b8a7e">getCutCells</a> () const noexcept</td></tr>
@@ -158,8 +158,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9619701794b29e7f58dc27d1393f7ead"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark, on the coarse level, the faces that open onto cells the fine level carries.  <br /></td></tr>
 <tr class="memitem:a7184d9c38ab8540bc9dcea6431307065" id="r_a7184d9c38ab8540bc9dcea6431307065"><td class="memItemLeft" align="right" valign="top">static long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7184d9c38ab8540bc9dcea6431307065">anchorAcrossLevels</a> (<a class="el" href="classPolyhedralEBGraph.html">PolyhedralEBGraph</a> &amp;a_coarse, <a class="el" href="classPolyhedralEBGraph.html">PolyhedralEBGraph</a> &amp;a_fine)</td></tr>
 <tr class="memdesc:a7184d9c38ab8540bc9dcea6431307065"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carry anchoring across a level boundary, both ways.  <br /></td></tr>
-<tr class="memitem:ad82397611dad0ed7794b56970420471a" id="r_ad82397611dad0ed7794b56970420471a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad82397611dad0ed7794b56970420471a">findUnresolvedCells</a> (BaseFab&lt; signed char &gt; &amp;a_unresolved, const BaseIF &amp;a_function, const BaseFab&lt; Real &gt; &amp;a_nodeValues, const Box &amp;a_region, const Vector&lt; Box &gt; &amp;a_covered, const RealVect &amp;a_probLo, const Real a_dx, const bool a_fillSplitFluid)</td></tr>
-<tr class="memdesc:ad82397611dad0ed7794b56970420471a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find the cells of a region that one body cannot describe, or that are mostly a gap of fluid.  <br /></td></tr>
+<tr class="memitem:a2ea54263c3306a3a29feb3136d7492d0" id="r_a2ea54263c3306a3a29feb3136d7492d0"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ea54263c3306a3a29feb3136d7492d0">findUnresolvedCells</a> (BaseFab&lt; signed char &gt; &amp;a_unresolved, const BaseIF &amp;a_function, const BaseFab&lt; Real &gt; &amp;a_nodeValues, const Box &amp;a_region, const Vector&lt; Box &gt; &amp;a_covered, const RealVect &amp;a_probLo, const RealVect &amp;a_dx, const bool a_fillSplitFluid)</td></tr>
+<tr class="memdesc:a2ea54263c3306a3a29feb3136d7492d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find the cells of a region that one body cannot describe, or that are mostly a gap of fluid.  <br /></td></tr>
 <tr class="memitem:a66d44aea6bc0b7dcf371279a4b511360" id="r_a66d44aea6bc0b7dcf371279a4b511360"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66d44aea6bc0b7dcf371279a4b511360">isFilled</a> (const BaseFab&lt; signed char &gt; &amp;a_states, const BaseFab&lt; signed char &gt; &amp;a_refined, const IntVectSet &amp;a_withSurface, const IVSFAB&lt; <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &gt; &amp;a_surfaces, const IntVect &amp;a_cell)</td></tr>
 <tr class="memdesc:a66d44aea6bc0b7dcf371279a4b511360"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the graph filled a cell: covered, with corners that disagree, and not carried by the finer level.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -235,9 +235,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 <tr class="memitem:a96fc818a4d202fe21342d2147495e654" id="r_a96fc818a4d202fe21342d2147495e654"><td class="memItemLeft" align="right" valign="top"><a id="a96fc818a4d202fe21342d2147495e654" name="a96fc818a4d202fe21342d2147495e654"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_numGhost</b></td></tr>
 <tr class="memdesc:a96fc818a4d202fe21342d2147495e654"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ghost cells the cell states are kept for. <br /></td></tr>
-<tr class="memitem:a7b374b1c7c889c360c8854fa050fc17a" id="r_a7b374b1c7c889c360c8854fa050fc17a"><td class="memItemLeft" align="right" valign="top"><a id="a7b374b1c7c889c360c8854fa050fc17a" name="a7b374b1c7c889c360c8854fa050fc17a"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a7b374b1c7c889c360c8854fa050fc17a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing of the level. <br /></td></tr>
+<tr class="memitem:ac3093789e8884bd4be7ad100b46e932e" id="r_ac3093789e8884bd4be7ad100b46e932e"><td class="memItemLeft" align="right" valign="top"><a id="ac3093789e8884bd4be7ad100b46e932e" name="ac3093789e8884bd4be7ad100b46e932e"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:ac3093789e8884bd4be7ad100b46e932e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing of the level in each direction. <br /></td></tr>
 <tr class="memitem:ab7ae6b77d467cd43cca85e5dd977a8cc" id="r_ab7ae6b77d467cd43cca85e5dd977a8cc"><td class="memItemLeft" align="right" valign="top"><a id="ab7ae6b77d467cd43cca85e5dd977a8cc" name="ab7ae6b77d467cd43cca85e5dd977a8cc"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:ab7ae6b77d467cd43cca85e5dd977a8cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the domain. <br /></td></tr>
@@ -412,8 +412,8 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
 
 </div>
 </div>
-<a id="a7bb3d9d160431b309df82e0c3706eb0a" name="a7bb3d9d160431b309df82e0c3706eb0a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7bb3d9d160431b309df82e0c3706eb0a">&#9670;&#160;</a></span>define() <span class="overload">[1/3]</span></h2>
+<a id="ac3c5b14dfd25fc80175d6faf7649673c" name="ac3c5b14dfd25fc80175d6faf7649673c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3c5b14dfd25fc80175d6faf7649673c">&#9670;&#160;</a></span>define() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -444,7 +444,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -486,7 +486,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cutTiles</td><td>The level's cut tiles, identical on every rank. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domain</td><td>Domain of the level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the level in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_numGhost</td><td>Ghost cells the cell states are kept for. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_covered</td><td>Cells of this level the finer level will carry, coarsened onto this level. A cell in them is described up there and is not filled down here. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_coarser</td><td>Graph of the coarser level, already defined, or null where there is none. A face onto a cell it filled is closed here, and a cell with such a face is kept cut, as beside a cell this level fills. </td></tr>
@@ -542,8 +542,8 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
 
 </div>
 </div>
-<a id="ad178acfade8b0945163ca6969f1dbdc1" name="ad178acfade8b0945163ca6969f1dbdc1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad178acfade8b0945163ca6969f1dbdc1">&#9670;&#160;</a></span>define() <span class="overload">[3/3]</span></h2>
+<a id="ac308ec1a61899ad2b8c79584cdcb602b" name="ac308ec1a61899ad2b8c79584cdcb602b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac308ec1a61899ad2b8c79584cdcb602b">&#9670;&#160;</a></span>define() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -574,7 +574,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -601,7 +601,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cutTiles</td><td>The level's cut tiles, identical on every rank. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_domain</td><td>Domain of the level. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the level in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_numGhost</td><td>Ghost cells the cell states are kept for. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_covered</td><td>Cells of this level the finer level will carry, coarsened onto this level. </td></tr>
   </table>
@@ -816,8 +816,8 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
 
 </div>
 </div>
-<a id="ad82397611dad0ed7794b56970420471a" name="ad82397611dad0ed7794b56970420471a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad82397611dad0ed7794b56970420471a">&#9670;&#160;</a></span>findUnresolvedCells()</h2>
+<a id="a2ea54263c3306a3a29feb3136d7492d0" name="a2ea54263c3306a3a29feb3136d7492d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ea54263c3306a3a29feb3136d7492d0">&#9670;&#160;</a></span>findUnresolvedCells()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -858,7 +858,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -884,7 +884,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
     <tr><td class="paramdir">[in]</td><td class="paramname">a_region</td><td>Cells to ask. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_covered</td><td>Cells a finer level carries. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fillSplitFluid</td><td>True to fill every cell whose fluid falls into more than one piece. False to fill such a cell only when its fluid is the larger part of it &ndash; a thin solid sheet between fluid, which has to stay a barrier &ndash; and otherwise keep it as one body of several pieces. </td></tr>
   </table>
   </dd>
@@ -1014,8 +1014,8 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
 
 </div>
 </div>
-<a id="aef4c3a9a6423fd44cd4dc88414d3d168" name="aef4c3a9a6423fd44cd4dc88414d3d168"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef4c3a9a6423fd44cd4dc88414d3d168">&#9670;&#160;</a></span>getDx()</h2>
+<a id="af9e0cf378bc35972d152f33786d61824" name="af9e0cf378bc35972d152f33786d61824"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9e0cf378bc35972d152f33786d61824">&#9670;&#160;</a></span>getDx()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1024,7 +1024,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Real PolyhedralEBGraph::getDx </td>
+          <td class="memname">RealVect PolyhedralEBGraph::getDx </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -1037,7 +1037,7 @@ LayoutData&lt; <a class="el" href="classPolyhedralEB_1_1CutCellFaceOverrides.htm
 </table>
 </div><div class="memdoc">
 
-<p>The level's grid spacing. </p>
+<p>The level's grid spacing in each direction. </p>
 <dl class="section return"><dt>Returns</dt><dd>The spacing. </dd></dl>
 
 </div>

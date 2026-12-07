@@ -20,6 +20,7 @@
         <script src="../_static/underscore.js"></script>
         <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
         <script src="../_static/doctools.js"></script>
+        <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -184,6 +185,7 @@ By default, this will compile without MPI and HDF5 support.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--benchmark</span></code> Generate benchmark files.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--no_exec</span></code> Compile, but do not run the test.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--compare</span></code> Run, and compare with benchmark files.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-tolerance</span> <span class="pre">&lt;number&gt;</span></code> With <code class="docutils literal notranslate"><span class="pre">--compare</span></code>, accept differences up to this fraction of the largest value of each plotted variable: the files match if <span class="math notranslate nohighlight">\(\max|a-b| \leq \epsilon \max|b|\)</span> for every variable, where <span class="math notranslate nohighlight">\(b\)</span> is the benchmark and the maxima are over the finite values. NaNs and infinities must be at the same places, and the grids must be identical. This needs the Python modules <code class="docutils literal notranslate"><span class="pre">h5py</span></code> and <code class="docutils literal notranslate"><span class="pre">numpy</span></code>. Without it, the comparison is exact.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-dim</span> <span class="pre">&lt;number&gt;</span></code> Run only the specified 2D or 3D tests.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-mpi</span> <span class="pre">&lt;true/false&gt;</span></code> Use MPI or not.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-hdf</span> <span class="pre">&lt;true/false&gt;</span></code> Use HDF5 or not.</p></li>

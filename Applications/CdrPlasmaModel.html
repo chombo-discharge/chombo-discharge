@@ -553,7 +553,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @param[in] a_rteDensities  RTE photon densities at this point.</span>
 <span class="cm">   * @param[in] a_E             Electric field vector at this point.</span>
 <span class="cm">   * @param[in] a_position      Physical position.</span>
-<span class="cm">   * @param[in] a_dx            Grid cell spacing.</span>
+<span class="cm">   * @param[in] a_dx            Grid cell spacing in each direction.</span>
 <span class="cm">   * @param[in] a_dt            Time step used in the last advance.</span>
 <span class="cm">   * @param[in] a_time          Current simulation time.</span>
 <span class="cm">   * @param[in] a_kappa         Volume fraction of the grid cell.</span>
@@ -565,7 +565,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">     </span><span class="n">a_rteDensities</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_E</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_position</span><span class="p">,</span>
-<span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dx</span><span class="p">,</span>
+<span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_dx</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dt</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_kappa</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span>
@@ -609,7 +609,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="cm">   * @param[in]  a_rteDensities RTE photon densities at this point.</span>
 <span class="cm">   * @param[in]  a_E            Electric field vector at this point.</span>
 <span class="cm">   * @param[in]  a_pos          Physical position.</span>
-<span class="cm">   * @param[in]  a_dx           Grid cell spacing.</span>
+<span class="cm">   * @param[in]  a_dx           Grid cell spacing in each direction.</span>
 <span class="cm">   * @param[in]  a_dt           Time step size.</span>
 <span class="cm">   * @param[in]  a_time         Current simulation time.</span>
 <span class="cm">   * @param[in]  a_kappa        Volume fraction of the grid cell.</span>
@@ -622,7 +622,7 @@ For this reason we also provide an implementation layer <a class="reference inte
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">     </span><span class="n">a_rteDensities</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_E</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_pos</span><span class="p">,</span>
-<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dx</span><span class="p">,</span>
+<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">         </span><span class="n">a_dx</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_dt</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_time</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">              </span><span class="n">a_kappa</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>

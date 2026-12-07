@@ -96,10 +96,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:afe16e15a82e2f12c9b597661b8498232" id="r_afe16e15a82e2f12c9b597661b8498232"><td class="memItemLeft" align="right" valign="top"><a id="afe16e15a82e2f12c9b597661b8498232" name="afe16e15a82e2f12c9b597661b8498232"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>CellInfo</b> ()=delete</td></tr>
 <tr class="memdesc:afe16e15a82e2f12c9b597661b8498232"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor - creates a regular cell. <br /></td></tr>
-<tr class="memitem:a99d202199da4941d04ef5adcfc76bb68" id="r_a99d202199da4941d04ef5adcfc76bb68"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99d202199da4941d04ef5adcfc76bb68">CellInfo</a> (const IntVect a_gridIndex, const Real a_dx) noexcept</td></tr>
-<tr class="memdesc:a99d202199da4941d04ef5adcfc76bb68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor which creates a regular cell.  <br /></td></tr>
-<tr class="memitem:aa340dbd2c44be00d6dd50ebf2c70ffa3" id="r_aa340dbd2c44be00d6dd50ebf2c70ffa3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa340dbd2c44be00d6dd50ebf2c70ffa3">CellInfo</a> (const IntVect a_gridIndex, const Real a_dx, const Real a_volFrac, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal) noexcept</td></tr>
-<tr class="memdesc:aa340dbd2c44be00d6dd50ebf2c70ffa3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor which automatically constructs an approximation to the minimum box enclosing the valid region of the cell.  <br /></td></tr>
+<tr class="memitem:a0f43a55f5916530c8bb7de49da3bc0f5" id="r_a0f43a55f5916530c8bb7de49da3bc0f5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f43a55f5916530c8bb7de49da3bc0f5">CellInfo</a> (const IntVect a_gridIndex, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:a0f43a55f5916530c8bb7de49da3bc0f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor which creates a regular cell.  <br /></td></tr>
+<tr class="memitem:a001d4dba03fa02c035f6a2e176909042" id="r_a001d4dba03fa02c035f6a2e176909042"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a001d4dba03fa02c035f6a2e176909042">CellInfo</a> (const IntVect a_gridIndex, const RealVect &amp;a_dx, const Real a_volFrac, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal) noexcept</td></tr>
+<tr class="memdesc:a001d4dba03fa02c035f6a2e176909042"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor which automatically constructs an approximation to the minimum box enclosing the valid region of the cell.  <br /></td></tr>
 <tr class="memitem:a7d6d13ce0cf2ee16acd5e83f29d6c450" id="r_a7d6d13ce0cf2ee16acd5e83f29d6c450"><td class="memItemLeft" align="right" valign="top"><a id="a7d6d13ce0cf2ee16acd5e83f29d6c450" name="a7d6d13ce0cf2ee16acd5e83f29d6c450"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CellInfo</b> () noexcept</td></tr>
 <tr class="memdesc:a7d6d13ce0cf2ee16acd5e83f29d6c450"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
@@ -107,10 +107,10 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CellInfo</b> () n
 <tr class="memdesc:a8b929ed5bd83276aa99db06b90388c96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the grid index.  <br /></td></tr>
 <tr class="memitem:af467263bee57b6463ca5c63a2ec3bd4e" id="r_af467263bee57b6463ca5c63a2ec3bd4e"><td class="memItemLeft" align="right" valign="top">const IntVect &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af467263bee57b6463ca5c63a2ec3bd4e">getGridIndex</a> () const noexcept</td></tr>
 <tr class="memdesc:af467263bee57b6463ca5c63a2ec3bd4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the grid index.  <br /></td></tr>
-<tr class="memitem:a34f731e79765b2741a36e1e93be859b9" id="r_a34f731e79765b2741a36e1e93be859b9"><td class="memItemLeft" align="right" valign="top">Real &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34f731e79765b2741a36e1e93be859b9">getDx</a> () noexcept</td></tr>
-<tr class="memdesc:a34f731e79765b2741a36e1e93be859b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the grid spacing.  <br /></td></tr>
-<tr class="memitem:ad2f585dd1425e871e84913fd558753af" id="r_ad2f585dd1425e871e84913fd558753af"><td class="memItemLeft" align="right" valign="top">const Real &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2f585dd1425e871e84913fd558753af">getDx</a> () const noexcept</td></tr>
-<tr class="memdesc:ad2f585dd1425e871e84913fd558753af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the grid spacing.  <br /></td></tr>
+<tr class="memitem:a23f65594752b085a135cc95a44ec4e76" id="r_a23f65594752b085a135cc95a44ec4e76"><td class="memItemLeft" align="right" valign="top">RealVect &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23f65594752b085a135cc95a44ec4e76">getDx</a> () noexcept</td></tr>
+<tr class="memdesc:a23f65594752b085a135cc95a44ec4e76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the grid spacing.  <br /></td></tr>
+<tr class="memitem:ae9c25c8f6954c058b714a86c9883b6f8" id="r_ae9c25c8f6954c058b714a86c9883b6f8"><td class="memItemLeft" align="right" valign="top">const RealVect &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9c25c8f6954c058b714a86c9883b6f8">getDx</a> () const noexcept</td></tr>
+<tr class="memdesc:ae9c25c8f6954c058b714a86c9883b6f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the grid spacing.  <br /></td></tr>
 <tr class="memitem:aed2d4b84e606cff9a60184310c8ad058" id="r_aed2d4b84e606cff9a60184310c8ad058"><td class="memItemLeft" align="right" valign="top">Real &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed2d4b84e606cff9a60184310c8ad058">getVolFrac</a> () noexcept</td></tr>
 <tr class="memdesc:aed2d4b84e606cff9a60184310c8ad058"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the volume fraction.  <br /></td></tr>
 <tr class="memitem:a1587089210a2bd16445bbceee6251927" id="r_a1587089210a2bd16445bbceee6251927"><td class="memItemLeft" align="right" valign="top">const Real &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1587089210a2bd16445bbceee6251927">getVolFrac</a> () const noexcept</td></tr>
@@ -137,9 +137,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a090fb9aaa2f28c1e6db20280db89d16c" id="r_a090fb9aaa2f28c1e6db20280db89d16c"><td class="memItemLeft" align="right" valign="top"><a id="a090fb9aaa2f28c1e6db20280db89d16c" name="a090fb9aaa2f28c1e6db20280db89d16c"></a>
 IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_gridIndex</b></td></tr>
 <tr class="memdesc:a090fb9aaa2f28c1e6db20280db89d16c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid index. <br /></td></tr>
-<tr class="memitem:ae89490a5dcf272b139be6932bdb5674b" id="r_ae89490a5dcf272b139be6932bdb5674b"><td class="memItemLeft" align="right" valign="top"><a id="ae89490a5dcf272b139be6932bdb5674b" name="ae89490a5dcf272b139be6932bdb5674b"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:ae89490a5dcf272b139be6932bdb5674b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing. <br /></td></tr>
+<tr class="memitem:afbce8bd46348352ed6d3beb4b179c0b9" id="r_afbce8bd46348352ed6d3beb4b179c0b9"><td class="memItemLeft" align="right" valign="top"><a id="afbce8bd46348352ed6d3beb4b179c0b9" name="afbce8bd46348352ed6d3beb4b179c0b9"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:afbce8bd46348352ed6d3beb4b179c0b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing. <br /></td></tr>
 <tr class="memitem:a60ec4d3d20e819ad0b2401049506e462" id="r_a60ec4d3d20e819ad0b2401049506e462"><td class="memItemLeft" align="right" valign="top"><a id="a60ec4d3d20e819ad0b2401049506e462" name="a60ec4d3d20e819ad0b2401049506e462"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_volFrac</b></td></tr>
 <tr class="memdesc:a60ec4d3d20e819ad0b2401049506e462"><td class="mdescLeft">&#160;</td><td class="mdescRight">Volume fraction. <br /></td></tr>
@@ -159,8 +159,8 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Class for the cell-information that is often queried when merging particles inside a cell. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a99d202199da4941d04ef5adcfc76bb68" name="a99d202199da4941d04ef5adcfc76bb68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a99d202199da4941d04ef5adcfc76bb68">&#9670;&#160;</a></span>CellInfo() <span class="overload">[1/2]</span></h2>
+<a id="a0f43a55f5916530c8bb7de49da3bc0f5" name="a0f43a55f5916530c8bb7de49da3bc0f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f43a55f5916530c8bb7de49da3bc0f5">&#9670;&#160;</a></span>CellInfo() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -176,7 +176,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -190,15 +190,15 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gridIndex</td><td>Grid index </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="aa340dbd2c44be00d6dd50ebf2c70ffa3" name="aa340dbd2c44be00d6dd50ebf2c70ffa3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa340dbd2c44be00d6dd50ebf2c70ffa3">&#9670;&#160;</a></span>CellInfo() <span class="overload">[2/2]</span></h2>
+<a id="a001d4dba03fa02c035f6a2e176909042" name="a001d4dba03fa02c035f6a2e176909042"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a001d4dba03fa02c035f6a2e176909042">&#9670;&#160;</a></span>CellInfo() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,7 +214,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -243,7 +243,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gridIndex</td><td>Grid index </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_volFrac</td><td>Volume fraction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryCentroid</td><td>Boundary centroid </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryNormal</td><td>Boundary normal </td></tr>
@@ -366,8 +366,8 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
 
 </div>
 </div>
-<a id="ad2f585dd1425e871e84913fd558753af" name="ad2f585dd1425e871e84913fd558753af"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2f585dd1425e871e84913fd558753af">&#9670;&#160;</a></span>getDx() <span class="overload">[1/2]</span></h2>
+<a id="ae9c25c8f6954c058b714a86c9883b6f8" name="ae9c25c8f6954c058b714a86c9883b6f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9c25c8f6954c058b714a86c9883b6f8">&#9670;&#160;</a></span>getDx() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -376,7 +376,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const Real &amp; CellInfo::getDx </td>
+          <td class="memname">const RealVect &amp; CellInfo::getDx </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -390,12 +390,12 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
 </div><div class="memdoc">
 
 <p>Get the grid spacing. </p>
-<dl class="section return"><dt>Returns</dt><dd>Dx </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Grid spacing in each direction </dd></dl>
 
 </div>
 </div>
-<a id="a34f731e79765b2741a36e1e93be859b9" name="a34f731e79765b2741a36e1e93be859b9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34f731e79765b2741a36e1e93be859b9">&#9670;&#160;</a></span>getDx() <span class="overload">[2/2]</span></h2>
+<a id="a23f65594752b085a135cc95a44ec4e76" name="a23f65594752b085a135cc95a44ec4e76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23f65594752b085a135cc95a44ec4e76">&#9670;&#160;</a></span>getDx() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -404,7 +404,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Real &amp; CellInfo::getDx </td>
+          <td class="memname">RealVect &amp; CellInfo::getDx </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -418,7 +418,7 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_validHi</b></td
 </div><div class="memdoc">
 
 <p>Get the grid spacing. </p>
-<dl class="section return"><dt>Returns</dt><dd>Dx </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Grid spacing in each direction </dd></dl>
 
 </div>
 </div>

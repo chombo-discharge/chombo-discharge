@@ -127,8 +127,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PetscHelmholtzNeu
 <tr class="memdesc:a5f0a74621a0f1bd37d41c9c9d358cf08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a constant normal derivative on the EB.  <br /></td></tr>
 <tr class="memitem:acf4b6a3a5819e2f3b34ff07880166805" id="r_acf4b6a3a5819e2f3b34ff07880166805"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf4b6a3a5819e2f3b34ff07880166805">setDphiDn</a> (const std::function&lt; Real(const RealVect &amp;a_pos)&gt; &amp;a_DphiDn) noexcept</td></tr>
 <tr class="memdesc:acf4b6a3a5819e2f3b34ff07880166805"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a spatially varying normal derivative on the EB.  <br /></td></tr>
-<tr class="memitem:a18c07fad7b89c1db952d38e56f3577fa" id="r_a18c07fad7b89c1db952d38e56f3577fa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18c07fad7b89c1db952d38e56f3577fa">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInterpolator</a> &gt; &amp;a_interpolators, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx) noexcept override</td></tr>
-<tr class="memdesc:a18c07fad7b89c1db952d38e56f3577fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define over the AMR hierarchy.  <br /></td></tr>
+<tr class="memitem:a9f9e01f05e7b3b0cc2c03762804459c3" id="r_a9f9e01f05e7b3b0cc2c03762804459c3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f9e01f05e7b3b0cc2c03762804459c3">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInterpolator</a> &gt; &amp;a_interpolators, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx) noexcept override</td></tr>
+<tr class="memdesc:a9f9e01f05e7b3b0cc2c03762804459c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define over the AMR hierarchy.  <br /></td></tr>
 <tr class="memitem:a2257ca79da880cb63c5b37b89e6420d0" id="r_a2257ca79da880cb63c5b37b89e6420d0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2257ca79da880cb63c5b37b89e6420d0">getEBFluxStencil</a> (Real &amp;a_boundaryWeight, <a class="el" href="classPetscStencil.html">PetscStencil</a> &amp;a_stencil, const int a_phase, const int a_level, const DataIndex &amp;a_din, const VolIndex &amp;a_vof) const noexcept override</td></tr>
 <tr class="memdesc:a2257ca79da880cb63c5b37b89e6420d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the flux through the EB face of a cut cell. The stencil is empty and w_B = 1.  <br /></td></tr>
 <tr class="memitem:ada768c12842d360e5ec4695cd09a6fc6" id="r_ada768c12842d360e5ec4695cd09a6fc6"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada768c12842d360e5ec4695cd09a6fc6">getBoundaryData</a> (const int a_phase, const int a_level, const DataIndex &amp;a_din, const VolIndex &amp;a_vof) const noexcept override</td></tr>
@@ -203,9 +203,9 @@ Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInt
 <tr class="memitem:aef8ab90affd63f62ea45b86afa7bd98c inherit pro_attribs_classPetscHelmholtzEBStencils" id="r_aef8ab90affd63f62ea45b86afa7bd98c"><td class="memItemLeft" align="right" valign="top">
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:aef8ab90affd63f62ea45b86afa7bd98c inherit pro_attribs_classPetscHelmholtzEBStencils"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the computational domain. <br /></td></tr>
-<tr class="memitem:aa6bf3e40641adff9c5b12758086855b8 inherit pro_attribs_classPetscHelmholtzEBStencils" id="r_aa6bf3e40641adff9c5b12758086855b8"><td class="memItemLeft" align="right" valign="top">
-Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:aa6bf3e40641adff9c5b12758086855b8 inherit pro_attribs_classPetscHelmholtzEBStencils"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
+<tr class="memitem:a7b8ffc79e39f98c76e74f2c6c45b42b0 inherit pro_attribs_classPetscHelmholtzEBStencils" id="r_a7b8ffc79e39f98c76e74f2c6c45b42b0"><td class="memItemLeft" align="right" valign="top">
+Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:a7b8ffc79e39f98c76e74f2c6c45b42b0 inherit pro_attribs_classPetscHelmholtzEBStencils"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
 <tr class="memitem:a6c0f54192027b33faf824b75c8166ba5 inherit pro_attribs_classPetscHelmholtzEBStencils" id="r_a6c0f54192027b33faf824b75c8166ba5"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; <a class="el" href="classPetscStencil.html">PetscStencil</a> &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPetscHelmholtzEBStencils.html#a6c0f54192027b33faf824b75c8166ba5">m_derivStencils</a> [2]</td></tr>
 <tr class="memdesc:a6c0f54192027b33faf824b75c8166ba5 inherit pro_attribs_classPetscHelmholtzEBStencils"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stencils of the one-sided normal derivatives, over PETSc rows.  <br /></td></tr>
 <tr class="memitem:a605407ef5067eb376464c83545ada261 inherit pro_attribs_classPetscHelmholtzEBStencils" id="r_a605407ef5067eb376464c83545ada261"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; Real &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPetscHelmholtzEBStencils.html#a605407ef5067eb376464c83545ada261">m_derivWeights</a> [2]</td></tr>
@@ -227,8 +227,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="textblock"><p>Neumann boundary condition dphi/dn = g on the EB faces, for <a class="el" href="classPetscHelmholtzOp.html" title="Helmholtz operator alpha*a*phi + beta*div(b*grad(phi)), assembled as a PETSc matrix over the rows of ...">PetscHelmholtzOp</a>. </p>
 <p>n points out of the cell, into the EB, as in <a class="el" href="classEBHelmholtzNeumannEBBC.html" title="Base class for passing Neumann EB boundary conditions into EBHelmholtzOp.">EBHelmholtzNeumannEBBC</a>. The flux is the given normal derivative, so the stencil is empty and w_B = 1. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a18c07fad7b89c1db952d38e56f3577fa" name="a18c07fad7b89c1db952d38e56f3577fa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a18c07fad7b89c1db952d38e56f3577fa">&#9670;&#160;</a></span>define()</h2>
+<a id="a9f9e01f05e7b3b0cc2c03762804459c3" name="a9f9e01f05e7b3b0cc2c03762804459c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f9e01f05e7b3b0cc2c03762804459c3">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -254,7 +254,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -275,7 +275,7 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented from <a class="el" href="classPetscHelmholtzEBStencils.html#ad36e2f23969b1269e55a3d7cb26440c7">PetscHelmholtzEBStencils</a>.</p>
+<p>Reimplemented from <a class="el" href="classPetscHelmholtzEBStencils.html#ab76d5943b148b3e980b9798470d6dc8d">PetscHelmholtzEBStencils</a>.</p>
 
 </div>
 </div>

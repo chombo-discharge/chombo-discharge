@@ -135,8 +135,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2623df7ad540aa42731f87fce2d023be" id="r_a2623df7ad540aa42731f87fce2d023be"><td class="memItemLeft" align="right" valign="top"><a id="a2623df7ad540aa42731f87fce2d023be" name="a2623df7ad540aa42731f87fce2d023be"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~MFHelmholtzSaturationChargeJumpBCFactory</b> ()</td></tr>
 <tr class="memdesc:a2623df7ad540aa42731f87fce2d023be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. <br /></td></tr>
-<tr class="memitem:a04292526c0a1863371e03d8db8d78dc2" id="r_a04292526c0a1863371e03d8db8d78dc2"><td class="memItemLeft" align="right" valign="top">virtual RefCountedPtr&lt; <a class="el" href="classMFHelmholtzJumpBC.html">MFHelmholtzJumpBC</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04292526c0a1863371e03d8db8d78dc2">create</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &amp;a_mflg, const <a class="el" href="#a5f93381bae73642b13ce71f9d2346f34">BcoefPtr</a> &amp;a_Bcoef, const <a class="el" href="#a674896e2eb2d92b1b95936ce0632392b">AmrMask</a> &amp;a_validCells, const Real a_dx, const int a_order, const int a_weight, const int a_radius, const int a_ghostCF, const IntVect a_ghostPhi) override</td></tr>
-<tr class="memdesc:a04292526c0a1863371e03d8db8d78dc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Factory method for creating <a class="el" href="classMFHelmholtzSaturationChargeJumpBC.html" title="Class for computing matching the saturation charge boundary condition in an MFHelmholtzOp context.">MFHelmholtzSaturationChargeJumpBC</a> objects.  <br /></td></tr>
+<tr class="memitem:a0f9aab724085155d90f673278ec5a973" id="r_a0f9aab724085155d90f673278ec5a973"><td class="memItemLeft" align="right" valign="top">virtual RefCountedPtr&lt; <a class="el" href="classMFHelmholtzJumpBC.html">MFHelmholtzJumpBC</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f9aab724085155d90f673278ec5a973">create</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const <a class="el" href="classMFLevelGrid.html">MFLevelGrid</a> &amp;a_mflg, const <a class="el" href="#a5f93381bae73642b13ce71f9d2346f34">BcoefPtr</a> &amp;a_Bcoef, const <a class="el" href="#a674896e2eb2d92b1b95936ce0632392b">AmrMask</a> &amp;a_validCells, const RealVect &amp;a_dx, const int a_order, const int a_weight, const int a_radius, const int a_ghostCF, const IntVect a_ghostPhi) override</td></tr>
+<tr class="memdesc:a0f9aab724085155d90f673278ec5a973"><td class="mdescLeft">&#160;</td><td class="mdescRight">Factory method for creating <a class="el" href="classMFHelmholtzSaturationChargeJumpBC.html" title="Class for computing matching the saturation charge boundary condition in an MFHelmholtzOp context.">MFHelmholtzSaturationChargeJumpBC</a> objects.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classMFHelmholtzJumpBCFactory"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classMFHelmholtzJumpBCFactory')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classMFHelmholtzJumpBCFactory.html">MFHelmholtzJumpBCFactory</a></td></tr>
 <tr class="memitem:a3c75a6d341adcab52c1cf2523320093c inherit pub_methods_classMFHelmholtzJumpBCFactory" id="r_a3c75a6d341adcab52c1cf2523320093c"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>MFHelmholtzJumpBCFactory</b> ()</td></tr>
@@ -191,8 +191,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a04292526c0a1863371e03d8db8d78dc2" name="a04292526c0a1863371e03d8db8d78dc2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04292526c0a1863371e03d8db8d78dc2">&#9670;&#160;</a></span>create()</h2>
+<a id="a0f9aab724085155d90f673278ec5a973" name="a0f9aab724085155d90f673278ec5a973"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f9aab724085155d90f673278ec5a973">&#9670;&#160;</a></span>create()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -223,7 +223,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -265,7 +265,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
     <tr><td class="paramdir">[in]</td><td class="paramname">a_mflg</td><td>Grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_Bcoef</td><td>Helmholtz B-coefficient </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_validCells</td><td>Valid grid cells (might be null pointer) </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_order</td><td>Stencil approximation order </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_weight</td><td>Weighting factor for least squares </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Stencil radius </td></tr>
@@ -276,7 +276,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_dropOrder</b></td><
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Returns an <a class="el" href="classMFHelmholtzJumpBC.html" title="Class for computing &quot;jump interface&quot; boundary conditions for multifluid code.">MFHelmholtzJumpBC</a> for encapsulating boundary conditions on multiphase cells. </dd></dl>
 
-<p>Reimplemented from <a class="el" href="classMFHelmholtzJumpBCFactory.html#a22bec5586b95b39dbca7e53fc55b5da5">MFHelmholtzJumpBCFactory</a>.</p>
+<p>Reimplemented from <a class="el" href="classMFHelmholtzJumpBCFactory.html#a9f45d45868ac9cd849204df7c71c7c02">MFHelmholtzJumpBCFactory</a>.</p>
 
 </div>
 </div>

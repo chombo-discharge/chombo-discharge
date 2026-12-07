@@ -247,8 +247,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a886e196b138695aa5c91863beeadfd19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by volume fraction.  <br /></td></tr>
 <tr class="memitem:ae95c87ee37cff68ecd1632088e9912f1" id="r_ae95c87ee37cff68ecd1632088e9912f1"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae95c87ee37cff68ecd1632088e9912f1">kappaScale</a> (LevelData&lt; MFCellFAB &gt; &amp;a_data, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase0, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase1) noexcept</td></tr>
 <tr class="memdesc:ae95c87ee37cff68ecd1632088e9912f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by volume fraction.  <br /></td></tr>
-<tr class="memitem:a2b3e0e1adb30575c6a4342f5bb5931de" id="r_a2b3e0e1adb30575c6a4342f5bb5931de"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b3e0e1adb30575c6a4342f5bb5931de">volumeScale</a> (EBAMRCellData &amp;a_data, const Vector&lt; Real &gt; &amp;a_dx)</td></tr>
-<tr class="memdesc:a2b3e0e1adb30575c6a4342f5bb5931de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by dx^SpaceDim.  <br /></td></tr>
+<tr class="memitem:a72956a6ce8ac5e0bbb8922c52a7fdf73" id="r_a72956a6ce8ac5e0bbb8922c52a7fdf73"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72956a6ce8ac5e0bbb8922c52a7fdf73">volumeScale</a> (EBAMRCellData &amp;a_data, const Vector&lt; RealVect &gt; &amp;a_dx)</td></tr>
+<tr class="memdesc:a72956a6ce8ac5e0bbb8922c52a7fdf73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by dx^SpaceDim.  <br /></td></tr>
 <tr class="memitem:a72685cbfeebb9d46777890fbf5a0b3e6" id="r_a72685cbfeebb9d46777890fbf5a0b3e6"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72685cbfeebb9d46777890fbf5a0b3e6">multiply</a> (EBAMRCellData &amp;a_lhs, const EBAMRCellData &amp;a_rhs)</td></tr>
 <tr class="memdesc:a72685cbfeebb9d46777890fbf5a0b3e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply data holder by another data holder.  <br /></td></tr>
 <tr class="memitem:a1208055ecb1c07f59713e9d071d43a03" id="r_a1208055ecb1c07f59713e9d071d43a03"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1208055ecb1c07f59713e9d071d43a03">multiply</a> (LevelData&lt; EBCellFAB &gt; &amp;a_lhs, const LevelData&lt; EBCellFAB &gt; &amp;a_rhs)</td></tr>
@@ -313,26 +313,26 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a288f6d23b4175eddbddc43f1c8e57b83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set all covered face values.  <br /></td></tr>
 <tr class="memitem:a575d4b28f80135f82786b19d8011faee" id="r_a575d4b28f80135f82786b19d8011faee"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a575d4b28f80135f82786b19d8011faee">setInvalidValue</a> (EBAMRCellData &amp;a_lhs, const Vector&lt; int &gt; &amp;a_refRat, const Real a_value)</td></tr>
 <tr class="memdesc:a575d4b28f80135f82786b19d8011faee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set value in cells that are covered by a finer grid.  <br /></td></tr>
-<tr class="memitem:a0dc8a2d6e022eeed45f5d31fdc7aa2d3" id="r_a0dc8a2d6e022eeed45f5d31fdc7aa2d3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dc8a2d6e022eeed45f5d31fdc7aa2d3">setValue</a> (MFAMRCellData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx, const int a_comp, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIterPhase0, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIterPhase1)</td></tr>
-<tr class="memdesc:a0dc8a2d6e022eeed45f5d31fdc7aa2d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
-<tr class="memitem:a9a961764b7d365b0b149a50040a68f02" id="r_a9a961764b7d365b0b149a50040a68f02"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a961764b7d365b0b149a50040a68f02">setValue</a> (LevelData&lt; MFCellFAB &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const Real a_dx, const int a_comp, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase0, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase1)</td></tr>
-<tr class="memdesc:a9a961764b7d365b0b149a50040a68f02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
-<tr class="memitem:a05dbf3ac8d43dfa87ff12f6e71ec1866" id="r_a05dbf3ac8d43dfa87ff12f6e71ec1866"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05dbf3ac8d43dfa87ff12f6e71ec1866">setValue</a> (EBAMRCellData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx, const int a_comp, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
-<tr class="memdesc:a05dbf3ac8d43dfa87ff12f6e71ec1866"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
-<tr class="memitem:aad6e9b1e3bfb655afc55613c3ce5f18c" id="r_aad6e9b1e3bfb655afc55613c3ce5f18c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad6e9b1e3bfb655afc55613c3ce5f18c">setValue</a> (LevelData&lt; EBCellFAB &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const Real a_dx, const int a_comp, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
-<tr class="memdesc:aad6e9b1e3bfb655afc55613c3ce5f18c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
-<tr class="memitem:add679c727e992ec0f6dbb694a6b2c867" id="r_add679c727e992ec0f6dbb694a6b2c867"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add679c727e992ec0f6dbb694a6b2c867">setValue</a> (EBAMRFluxData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx, const int a_comp, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:add679c727e992ec0f6dbb694a6b2c867"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function using pre-built face iterators.  <br /></td></tr>
-<tr class="memitem:a42896185aa9b899e5fff0e25830e75e5" id="r_a42896185aa9b899e5fff0e25830e75e5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42896185aa9b899e5fff0e25830e75e5">setValue</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const Real a_dx, const int a_comp, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_faceIter)</td></tr>
-<tr class="memdesc:a42896185aa9b899e5fff0e25830e75e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function using pre-built face iterators.  <br /></td></tr>
-<tr class="memitem:a6be25c1273572675b0b3a6da8e3d65b6" id="r_a6be25c1273572675b0b3a6da8e3d65b6"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6be25c1273572675b0b3a6da8e3d65b6">setValue</a> (EBAMRIVData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx, const int a_comp, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
-<tr class="memdesc:a6be25c1273572675b0b3a6da8e3d65b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
-<tr class="memitem:a46dd91b01b69b1d67a84f2e96a6c4071" id="r_a46dd91b01b69b1d67a84f2e96a6c4071"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46dd91b01b69b1d67a84f2e96a6c4071">setValue</a> (LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const Real a_dx, const int a_comp, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
-<tr class="memdesc:a46dd91b01b69b1d67a84f2e96a6c4071"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
-<tr class="memitem:a879e3b86572fc05505fbb344d51eae25" id="r_a879e3b86572fc05505fbb344d51eae25"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a879e3b86572fc05505fbb344d51eae25">setValue</a> (EBAMRCellData &amp;a_lhs, const std::function&lt; RealVect(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
-<tr class="memdesc:a879e3b86572fc05505fbb344d51eae25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Assumes that a_lhs has SpaceDim components and sets all those components from the input function.  <br /></td></tr>
-<tr class="memitem:af17af18042b23c7c153cb10bc08a66ee" id="r_af17af18042b23c7c153cb10bc08a66ee"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af17af18042b23c7c153cb10bc08a66ee">setValue</a> (LevelData&lt; EBCellFAB &gt; &amp;a_lhs, const std::function&lt; RealVect(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const Real a_dx, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
-<tr class="memdesc:af17af18042b23c7c153cb10bc08a66ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Assumes that a_lhs has SpaceDim components and sets all those components from the input function.  <br /></td></tr>
+<tr class="memitem:a67b9f0d1f7a31fdcf9abdc0ebcaabee5" id="r_a67b9f0d1f7a31fdcf9abdc0ebcaabee5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67b9f0d1f7a31fdcf9abdc0ebcaabee5">setValue</a> (MFAMRCellData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx, const int a_comp, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIterPhase0, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIterPhase1)</td></tr>
+<tr class="memdesc:a67b9f0d1f7a31fdcf9abdc0ebcaabee5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
+<tr class="memitem:a5780f8ecac5dbfc6df856228a369aa45" id="r_a5780f8ecac5dbfc6df856228a369aa45"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5780f8ecac5dbfc6df856228a369aa45">setValue</a> (LevelData&lt; MFCellFAB &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const RealVect &amp;a_dx, const int a_comp, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase0, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase1)</td></tr>
+<tr class="memdesc:a5780f8ecac5dbfc6df856228a369aa45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
+<tr class="memitem:a932e0c059f52295aaa796c4614b0e21f" id="r_a932e0c059f52295aaa796c4614b0e21f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a932e0c059f52295aaa796c4614b0e21f">setValue</a> (EBAMRCellData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx, const int a_comp, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
+<tr class="memdesc:a932e0c059f52295aaa796c4614b0e21f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
+<tr class="memitem:aa810d9c6e4fc52a92d23b8d95ff3479a" id="r_aa810d9c6e4fc52a92d23b8d95ff3479a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa810d9c6e4fc52a92d23b8d95ff3479a">setValue</a> (LevelData&lt; EBCellFAB &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const RealVect &amp;a_dx, const int a_comp, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
+<tr class="memdesc:aa810d9c6e4fc52a92d23b8d95ff3479a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
+<tr class="memitem:a1b56d85c51b00b92b26fbaf718c71b8b" id="r_a1b56d85c51b00b92b26fbaf718c71b8b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b56d85c51b00b92b26fbaf718c71b8b">setValue</a> (EBAMRFluxData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx, const int a_comp, Vector&lt; RefCountedPtr&lt; LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &gt; &gt; &amp;a_faceIter)</td></tr>
+<tr class="memdesc:a1b56d85c51b00b92b26fbaf718c71b8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function using pre-built face iterators.  <br /></td></tr>
+<tr class="memitem:a5cf0f079055f02c98fd0946f51372b8d" id="r_a5cf0f079055f02c98fd0946f51372b8d"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5cf0f079055f02c98fd0946f51372b8d">setValue</a> (LevelData&lt; EBFluxFAB &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const RealVect &amp;a_dx, const int a_comp, LayoutData&lt; std::array&lt; FaceIterator, SpaceDim &gt; &gt; &amp;a_faceIter)</td></tr>
+<tr class="memdesc:a5cf0f079055f02c98fd0946f51372b8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function using pre-built face iterators.  <br /></td></tr>
+<tr class="memitem:aa08de954b43a8362a10f322ab1e4df3b" id="r_aa08de954b43a8362a10f322ab1e4df3b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa08de954b43a8362a10f322ab1e4df3b">setValue</a> (EBAMRIVData &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx, const int a_comp, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
+<tr class="memdesc:aa08de954b43a8362a10f322ab1e4df3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
+<tr class="memitem:abea7065a5a129bf6f55218eaaf752fb5" id="r_abea7065a5a129bf6f55218eaaf752fb5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abea7065a5a129bf6f55218eaaf752fb5">setValue</a> (LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_lhs, const std::function&lt; Real(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const RealVect &amp;a_dx, const int a_comp, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
+<tr class="memdesc:abea7065a5a129bf6f55218eaaf752fb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Takes a spatially varying function and sets the value in the specified component from that function.  <br /></td></tr>
+<tr class="memitem:a0b5a289eb6cc9cee7e0dbd2aee9fc21e" id="r_a0b5a289eb6cc9cee7e0dbd2aee9fc21e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b5a289eb6cc9cee7e0dbd2aee9fc21e">setValue</a> (EBAMRCellData &amp;a_lhs, const std::function&lt; RealVect(const RealVect)&gt; &amp;a_function, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)</td></tr>
+<tr class="memdesc:a0b5a289eb6cc9cee7e0dbd2aee9fc21e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Assumes that a_lhs has SpaceDim components and sets all those components from the input function.  <br /></td></tr>
+<tr class="memitem:aae0de8c7443bb312e452c81122e9cd20" id="r_aae0de8c7443bb312e452c81122e9cd20"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae0de8c7443bb312e452c81122e9cd20">setValue</a> (LevelData&lt; EBCellFAB &gt; &amp;a_lhs, const std::function&lt; RealVect(const RealVect)&gt; &amp;a_function, const RealVect a_probLo, const RealVect &amp;a_dx, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)</td></tr>
+<tr class="memdesc:aae0de8c7443bb312e452c81122e9cd20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polymorphic set value function. Assumes that a_lhs has SpaceDim components and sets all those components from the input function.  <br /></td></tr>
 <tr class="memitem:adc642aeea31698dcdd072e42e2339097" id="r_adc642aeea31698dcdd072e42e2339097"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc642aeea31698dcdd072e42e2339097">setValue</a> (EBAMRCellData &amp;a_data, const Real &amp;a_value)</td></tr>
 <tr class="memdesc:adc642aeea31698dcdd072e42e2339097"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set value in data.  <br /></td></tr>
 <tr class="memitem:a6aac5fe21299b5ada3a1c50433e01302" id="r_a6aac5fe21299b5ada3a1c50433e01302"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6aac5fe21299b5ada3a1c50433e01302">setValue</a> (EBAMRCellData &amp;a_lhs, const Real a_value, const int a_comp)</td></tr>
@@ -389,8 +389,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a8705f051315f205683abe7d65c4eb02e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the squared vector length of a data holder. Sets a_lhs = |a_rhs|^2 where a_rhs contains SpaceDim components.  <br /></td></tr>
 <tr class="memitem:aae5ac6f0a1e2cd87976cc9e2d8901699" id="r_aae5ac6f0a1e2cd87976cc9e2d8901699"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae5ac6f0a1e2cd87976cc9e2d8901699">vectorLength2</a> (EBCellFAB &amp;a_lhs, const EBCellFAB &amp;a_rhs, const EBCellFAB &amp;a_notCovered, const Box &amp;box, VoFIterator &amp;a_vofIter)</td></tr>
 <tr class="memdesc:aae5ac6f0a1e2cd87976cc9e2d8901699"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the squared vector length of a data holder. Sets a_lhs = |a_rhs|^2 where a_rhs contains SpaceDim components.  <br /></td></tr>
-<tr class="memitem:a74f76fab8368b231c5585b2d7076befc" id="r_a74f76fab8368b231c5585b2d7076befc"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74f76fab8368b231c5585b2d7076befc">computeMinValidBox</a> (RealVect &amp;a_lo, RealVect &amp;a_hi, const RealVect &amp;a_normal, const RealVect &amp;a_centroid)</td></tr>
-<tr class="memdesc:a74f76fab8368b231c5585b2d7076befc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the tightest possible valid box around a cut-cell volume.  <br /></td></tr>
+<tr class="memitem:a8f70b486e289f4b014da06e882b00f79" id="r_a8f70b486e289f4b014da06e882b00f79"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f70b486e289f4b014da06e882b00f79">computeMinValidBox</a> (RealVect &amp;a_lo, RealVect &amp;a_hi, const RealVect &amp;a_normal, const RealVect &amp;a_centroid, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a8f70b486e289f4b014da06e882b00f79"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the tightest possible valid box around a cut-cell volume.  <br /></td></tr>
 <tr class="memitem:aa9a723790a0a8ab508039a037ef1b020" id="r_aa9a723790a0a8ab508039a037ef1b020"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9a723790a0a8ab508039a037ef1b020">allCornersInsideEb</a> (const Vector&lt; RealVect &gt; &amp;a_corners, const RealVect &amp;a_normal, const RealVect &amp;a_centroid)</td></tr>
 <tr class="memdesc:aa9a723790a0a8ab508039a037ef1b020"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if all corners/points are inside an EB.  <br /></td></tr>
 <tr class="memitem:a62d602876ceed2278fc4e94ddabcb5a0" id="r_a62d602876ceed2278fc4e94ddabcb5a0"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62d602876ceed2278fc4e94ddabcb5a0">shiftCorners</a> (Vector&lt; RealVect &gt; &amp;a_corners, const RealVect &amp;a_distance)</td></tr>
@@ -1066,8 +1066,8 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a74f76fab8368b231c5585b2d7076befc" name="a74f76fab8368b231c5585b2d7076befc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a74f76fab8368b231c5585b2d7076befc">&#9670;&#160;</a></span>computeMinValidBox()</h2>
+<a id="a8f70b486e289f4b014da06e882b00f79" name="a8f70b486e289f4b014da06e882b00f79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f70b486e289f4b014da06e882b00f79">&#9670;&#160;</a></span>computeMinValidBox()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1093,7 +1093,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_centroid</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_centroid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1108,8 +1113,9 @@ Static Public Member Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lo</td><td>Low corner </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_hi</td><td>High corner </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_normal</td><td>EB face normal </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_normal</td><td>Physical normal of the EB face </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_centroid</td><td>EB centroid </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -5552,8 +5558,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="a05dbf3ac8d43dfa87ff12f6e71ec1866" name="a05dbf3ac8d43dfa87ff12f6e71ec1866"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a05dbf3ac8d43dfa87ff12f6e71ec1866">&#9670;&#160;</a></span>setValue() <span class="overload">[3/28]</span></h2>
+<a id="a932e0c059f52295aaa796c4614b0e21f" name="a932e0c059f52295aaa796c4614b0e21f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a932e0c059f52295aaa796c4614b0e21f">&#9670;&#160;</a></span>setValue() <span class="overload">[3/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5579,7 +5585,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -5605,7 +5611,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIter</td><td>Pre-built VoF iterators (multiply-cut cells) for each level. </td></tr>
   </table>
@@ -5614,8 +5620,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="a879e3b86572fc05505fbb344d51eae25" name="a879e3b86572fc05505fbb344d51eae25"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a879e3b86572fc05505fbb344d51eae25">&#9670;&#160;</a></span>setValue() <span class="overload">[4/28]</span></h2>
+<a id="a0b5a289eb6cc9cee7e0dbd2aee9fc21e" name="a0b5a289eb6cc9cee7e0dbd2aee9fc21e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b5a289eb6cc9cee7e0dbd2aee9fc21e">&#9670;&#160;</a></span>setValue() <span class="overload">[4/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5641,7 +5647,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -5662,7 +5668,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIter</td><td>Pre-built VoF iterators (multiply-cut cells) for each level. </td></tr>
   </table>
   </dd>
@@ -5746,8 +5752,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="add679c727e992ec0f6dbb694a6b2c867" name="add679c727e992ec0f6dbb694a6b2c867"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#add679c727e992ec0f6dbb694a6b2c867">&#9670;&#160;</a></span>setValue() <span class="overload">[7/28]</span></h2>
+<a id="a1b56d85c51b00b92b26fbaf718c71b8b" name="a1b56d85c51b00b92b26fbaf718c71b8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b56d85c51b00b92b26fbaf718c71b8b">&#9670;&#160;</a></span>setValue() <span class="overload">[7/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5773,7 +5779,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -5799,7 +5805,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built face iterators with FaceStop::SurroundingWithBoundary over all cut-cell faces (including domain-boundary faces) for each level. Obtain via <a class="el" href="classAmrMesh.html#a0a58fc8ce83608e9a8669e2bf82be166" title="Get face iterators over cut-cell faces in each valid grid box (FaceStop::SurroundingWithBoundary).">AmrMesh::getFaceIterator</a>. </td></tr>
   </table>
@@ -5884,8 +5890,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="a6be25c1273572675b0b3a6da8e3d65b6" name="a6be25c1273572675b0b3a6da8e3d65b6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6be25c1273572675b0b3a6da8e3d65b6">&#9670;&#160;</a></span>setValue() <span class="overload">[10/28]</span></h2>
+<a id="aa08de954b43a8362a10f322ab1e4df3b" name="aa08de954b43a8362a10f322ab1e4df3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa08de954b43a8362a10f322ab1e4df3b">&#9670;&#160;</a></span>setValue() <span class="overload">[10/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5911,7 +5917,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -5937,7 +5943,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIter</td><td>Pre-built VoF iterators (all cut-cells) for each level. </td></tr>
   </table>
@@ -5984,8 +5990,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="a46dd91b01b69b1d67a84f2e96a6c4071" name="a46dd91b01b69b1d67a84f2e96a6c4071"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a46dd91b01b69b1d67a84f2e96a6c4071">&#9670;&#160;</a></span>setValue() <span class="overload">[12/28]</span></h2>
+<a id="abea7065a5a129bf6f55218eaaf752fb5" name="abea7065a5a129bf6f55218eaaf752fb5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abea7065a5a129bf6f55218eaaf752fb5">&#9670;&#160;</a></span>setValue() <span class="overload">[12/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6011,7 +6017,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -6037,7 +6043,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIter</td><td>Pre-built VoF iterator (all cut-cells). </td></tr>
   </table>
@@ -6166,8 +6172,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="aad6e9b1e3bfb655afc55613c3ce5f18c" name="aad6e9b1e3bfb655afc55613c3ce5f18c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aad6e9b1e3bfb655afc55613c3ce5f18c">&#9670;&#160;</a></span>setValue() <span class="overload">[16/28]</span></h2>
+<a id="aa810d9c6e4fc52a92d23b8d95ff3479a" name="aa810d9c6e4fc52a92d23b8d95ff3479a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa810d9c6e4fc52a92d23b8d95ff3479a">&#9670;&#160;</a></span>setValue() <span class="overload">[16/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6193,7 +6199,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -6219,7 +6225,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIter</td><td>Pre-built VoF iterator (multiply-cut cells). </td></tr>
   </table>
@@ -6228,8 +6234,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="af17af18042b23c7c153cb10bc08a66ee" name="af17af18042b23c7c153cb10bc08a66ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af17af18042b23c7c153cb10bc08a66ee">&#9670;&#160;</a></span>setValue() <span class="overload">[17/28]</span></h2>
+<a id="aae0de8c7443bb312e452c81122e9cd20" name="aae0de8c7443bb312e452c81122e9cd20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae0de8c7443bb312e452c81122e9cd20">&#9670;&#160;</a></span>setValue() <span class="overload">[17/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6255,7 +6261,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -6276,7 +6282,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIter</td><td>Pre-built VoF iterator (multiply-cut cells). </td></tr>
   </table>
   </dd>
@@ -6322,8 +6328,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="a42896185aa9b899e5fff0e25830e75e5" name="a42896185aa9b899e5fff0e25830e75e5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42896185aa9b899e5fff0e25830e75e5">&#9670;&#160;</a></span>setValue() <span class="overload">[19/28]</span></h2>
+<a id="a5cf0f079055f02c98fd0946f51372b8d" name="a5cf0f079055f02c98fd0946f51372b8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5cf0f079055f02c98fd0946f51372b8d">&#9670;&#160;</a></span>setValue() <span class="overload">[19/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6349,7 +6355,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -6375,7 +6381,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_faceIter</td><td>Pre-built face iterators with FaceStop::SurroundingWithBoundary over all cut-cell faces (including domain-boundary faces). Obtain via <a class="el" href="classAmrMesh.html#a0a58fc8ce83608e9a8669e2bf82be166" title="Get face iterators over cut-cell faces in each valid grid box (FaceStop::SurroundingWithBoundary).">AmrMesh::getFaceIterator</a>. </td></tr>
   </table>
@@ -6460,8 +6466,8 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
 
 </div>
 </div>
-<a id="a9a961764b7d365b0b149a50040a68f02" name="a9a961764b7d365b0b149a50040a68f02"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a961764b7d365b0b149a50040a68f02">&#9670;&#160;</a></span>setValue() <span class="overload">[22/28]</span></h2>
+<a id="a5780f8ecac5dbfc6df856228a369aa45" name="a5780f8ecac5dbfc6df856228a369aa45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5780f8ecac5dbfc6df856228a369aa45">&#9670;&#160;</a></span>setValue() <span class="overload">[22/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6487,7 +6493,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -6518,7 +6524,7 @@ a_alpha may exceed one, which turns the filter into the compensating (sharpening
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIterPhase0</td><td>Pre-built VoF iterator (all cut-cells) for phase 0 (gas). May be null if phase 0 is absent. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIterPhase1</td><td>Pre-built VoF iterator (all cut-cells) for phase 1 (solid). May be null if phase 1 is absent. </td></tr>
@@ -6644,8 +6650,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a0dc8a2d6e022eeed45f5d31fdc7aa2d3" name="a0dc8a2d6e022eeed45f5d31fdc7aa2d3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0dc8a2d6e022eeed45f5d31fdc7aa2d3">&#9670;&#160;</a></span>setValue() <span class="overload">[26/28]</span></h2>
+<a id="a67b9f0d1f7a31fdcf9abdc0ebcaabee5" name="a67b9f0d1f7a31fdcf9abdc0ebcaabee5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a67b9f0d1f7a31fdcf9abdc0ebcaabee5">&#9670;&#160;</a></span>setValue() <span class="overload">[26/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -6671,7 +6677,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -6702,7 +6708,7 @@ template&lt;typename T&gt; </div>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_lhs</td><td>Data to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Function to use for setting the value. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of physical domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolutions in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>Component to set. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIterPhase0</td><td>Pre-built VoF iterators (all cut-cells) for phase 0 (gas). May be null if phase 0 is absent. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_vofIterPhase1</td><td>Pre-built VoF iterators (all cut-cells) for phase 1 (solid). May be null if phase 1 is absent. </td></tr>
@@ -7381,8 +7387,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a2b3e0e1adb30575c6a4342f5bb5931de" name="a2b3e0e1adb30575c6a4342f5bb5931de"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b3e0e1adb30575c6a4342f5bb5931de">&#9670;&#160;</a></span>volumeScale()</h2>
+<a id="a72956a6ce8ac5e0bbb8922c52a7fdf73" name="a72956a6ce8ac5e0bbb8922c52a7fdf73"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72956a6ce8ac5e0bbb8922c52a7fdf73">&#9670;&#160;</a></span>volumeScale()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -7398,7 +7404,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>

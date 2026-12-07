@@ -14,6 +14,6 @@ var searchData=
   ['amrparticlessoa_11',['AMRParticlesSoA',['../CD__ParticleContainer_8H.html#a26ae3d4ada1b422950cf75732e24a5c6',1,'CD_ParticleContainer.H']]],
   ['amrprolongations_12',['AmrProlongations',['../classEBHelmholtzOpFactory.html#ae68427373f1a7c1dd8a185f2220fd8ce',1,'EBHelmholtzOpFactory']]],
   ['amrrefratios_13',['AmrRefRatios',['../classEBHelmholtzOpFactory.html#afbbeaa5bc2a2887c20f89a4bbae26f84',1,'EBHelmholtzOpFactory::AmrRefRatios'],['../classMFHelmholtzOpFactory.html#ae8614ff20feb4f1013d33c90e08c19ba',1,'MFHelmholtzOpFactory::AmrRefRatios']]],
-  ['amrresolutions_14',['AmrResolutions',['../classEBHelmholtzOpFactory.html#afa036e0de6897d7eeb557585317774fa',1,'EBHelmholtzOpFactory::AmrResolutions'],['../classMFHelmholtzOpFactory.html#ab56040353fba81d52456fac0940e78de',1,'MFHelmholtzOpFactory::AmrResolutions']]],
+  ['amrresolutions_14',['AmrResolutions',['../classEBHelmholtzOpFactory.html#af0e9be04d91bea4d2e5ae75fbc4302e3',1,'EBHelmholtzOpFactory::AmrResolutions'],['../classMFHelmholtzOpFactory.html#a69756dd002c66282f8951f987a310d76',1,'MFHelmholtzOpFactory::AmrResolutions']]],
   ['amrrestrictions_15',['AmrRestrictions',['../classEBHelmholtzOpFactory.html#a894d524286a61373ffae3ee8558ce807',1,'EBHelmholtzOpFactory']]]
 ];

@@ -111,8 +111,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PetscHelmholtzOp<
 <tr class="memitem:a4d96462bf9295d03f691bbd6ca36e104" id="r_a4d96462bf9295d03f691bbd6ca36e104"><td class="memItemLeft" align="right" valign="top"><a id="a4d96462bf9295d03f691bbd6ca36e104" name="a4d96462bf9295d03f691bbd6ca36e104"></a>
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> () noexcept</td></tr>
 <tr class="memdesc:a4d96462bf9295d03f691bbd6ca36e104"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the matrix, the boundary conditions, the coefficients and all per-level data, so that the operator can be defined again, e.g. after a regrid. <br /></td></tr>
-<tr class="memitem:a4aa5a417ecc862de6f5ba7a26567feb9" id="r_a4aa5a417ecc862de6f5ba7a26567feb9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4aa5a417ecc862de6f5ba7a26567feb9">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInterpolator</a> &gt; &amp;a_interpolators, const RefCountedPtr&lt; <a class="el" href="classPetscHelmholtzDomainBC.html">PetscHelmholtzDomainBC</a> &gt; &amp;a_domainBc, const RefCountedPtr&lt; <a class="el" href="classPetscHelmholtzEBBC.html">PetscHelmholtzEBBC</a> &gt; &amp;a_ebBc, const RefCountedPtr&lt; <a class="el" href="classPetscHelmholtzJumpBC.html">PetscHelmholtzJumpBC</a> &gt; &amp;a_jumpBc, const MFAMRCellData &amp;a_aCoef, const MFAMRFluxData &amp;a_bCoef, const MFAMRIVData &amp;a_bCoefIrreg, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx, const Real a_alpha, const Real a_beta) noexcept</td></tr>
-<tr class="memdesc:a4aa5a417ecc862de6f5ba7a26567feb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the operator.  <br /></td></tr>
+<tr class="memitem:a43f3db60f9c5a1c44395fd5cd98881b1" id="r_a43f3db60f9c5a1c44395fd5cd98881b1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43f3db60f9c5a1c44395fd5cd98881b1">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInterpolator</a> &gt; &amp;a_interpolators, const RefCountedPtr&lt; <a class="el" href="classPetscHelmholtzDomainBC.html">PetscHelmholtzDomainBC</a> &gt; &amp;a_domainBc, const RefCountedPtr&lt; <a class="el" href="classPetscHelmholtzEBBC.html">PetscHelmholtzEBBC</a> &gt; &amp;a_ebBc, const RefCountedPtr&lt; <a class="el" href="classPetscHelmholtzJumpBC.html">PetscHelmholtzJumpBC</a> &gt; &amp;a_jumpBc, const MFAMRCellData &amp;a_aCoef, const MFAMRFluxData &amp;a_bCoef, const MFAMRIVData &amp;a_bCoefIrreg, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx, const Real a_alpha, const Real a_beta) noexcept</td></tr>
+<tr class="memdesc:a43f3db60f9c5a1c44395fd5cd98881b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define the operator.  <br /></td></tr>
 <tr class="memitem:aceb544b82b5b0f9e6493d188baa55dcd" id="r_aceb544b82b5b0f9e6493d188baa55dcd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aceb544b82b5b0f9e6493d188baa55dcd">setAlphaAndBeta</a> (const Real a_alpha, const Real a_beta) noexcept</td></tr>
 <tr class="memdesc:aceb544b82b5b0f9e6493d188baa55dcd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set alpha and beta. The matrix is not changed until fillMatrix is called.  <br /></td></tr>
 <tr class="memitem:a25e7e6caecd30ba0fb076950e198b4c6" id="r_a25e7e6caecd30ba0fb076950e198b4c6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25e7e6caecd30ba0fb076950e198b4c6">setCoefficients</a> (const MFAMRCellData &amp;a_aCoef, const MFAMRFluxData &amp;a_bCoef, const MFAMRIVData &amp;a_bCoefIrreg) noexcept</td></tr>
@@ -191,9 +191,9 @@ MFAMRIVData&#160;</td><td class="memItemRight" valign="bottom"><b>m_bCoefIrreg</
 <tr class="memitem:afc8c83b019b0eee320860a32564e5314" id="r_afc8c83b019b0eee320860a32564e5314"><td class="memItemLeft" align="right" valign="top"><a id="afc8c83b019b0eee320860a32564e5314" name="afc8c83b019b0eee320860a32564e5314"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:afc8c83b019b0eee320860a32564e5314"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the computational domain. <br /></td></tr>
-<tr class="memitem:a6d175ed6768f449fd1823267c0a48132" id="r_a6d175ed6768f449fd1823267c0a48132"><td class="memItemLeft" align="right" valign="top"><a id="a6d175ed6768f449fd1823267c0a48132" name="a6d175ed6768f449fd1823267c0a48132"></a>
-Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:a6d175ed6768f449fd1823267c0a48132"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
+<tr class="memitem:a10bafa3903491910f96af05a131618e6" id="r_a10bafa3903491910f96af05a131618e6"><td class="memItemLeft" align="right" valign="top"><a id="a10bafa3903491910f96af05a131618e6" name="a10bafa3903491910f96af05a131618e6"></a>
+Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:a10bafa3903491910f96af05a131618e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
 <tr class="memitem:a48031bb10143ed20494106e698c85071" id="r_a48031bb10143ed20494106e698c85071"><td class="memItemLeft" align="right" valign="top"><a id="a48031bb10143ed20494106e698c85071" name="a48031bb10143ed20494106e698c85071"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_alpha</b></td></tr>
 <tr class="memdesc:a48031bb10143ed20494106e698c85071"><td class="mdescLeft">&#160;</td><td class="mdescRight">Operator alpha. <br /></td></tr>
@@ -447,8 +447,8 @@ Mat&#160;</td><td class="memItemRight" valign="bottom"><b>m_matrix</b></td></tr>
 
 </div>
 </div>
-<a id="a4aa5a417ecc862de6f5ba7a26567feb9" name="a4aa5a417ecc862de6f5ba7a26567feb9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4aa5a417ecc862de6f5ba7a26567feb9">&#9670;&#160;</a></span>define()</h2>
+<a id="a43f3db60f9c5a1c44395fd5cd98881b1" name="a43f3db60f9c5a1c44395fd5cd98881b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43f3db60f9c5a1c44395fd5cd98881b1">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -504,7 +504,7 @@ Mat&#160;</td><td class="memItemRight" valign="bottom"><b>m_matrix</b></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -948,7 +948,7 @@ Mat&#160;</td><td class="memItemRight" valign="bottom"><b>m_matrix</b></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>(dx[a_level]/dx[0])^SpaceDim </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The cell volume on a_level divided by the cell volume on level 0 </dd></dl>
 
 </div>
 </div>

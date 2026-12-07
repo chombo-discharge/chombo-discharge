@@ -4,7 +4,7 @@ var searchData=
   ['fluxfunction_1',['FluxFunction',['../classCdrDomainBC.html#a6ffe2fab3e0f415bf30fb5d68efdcb51',1,'CdrDomainBC']]],
   ['fpr_2',['FPR',['../CD__ItoKMCPhysics_8H.html#a4bffe9f3da397ffff4e232fe664d52af',1,'Physics::ItoKMC']]],
   ['functionen_3',['FunctionEN',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#a8a441b4a18129a7175c114431f00554a',1,'Physics::CdrPlasma::CdrPlasmaJSON::FunctionEN'],['../classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a2533eaa4a0fa98b931d169dcaf494193',1,'Physics::ItoKMC::ItoKMCJSON::FunctionEN']]],
-  ['functionevxtp_4',['FunctionEVXTP',['../classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#aa38cd99b915ba28d74402ddb01edde4e',1,'Physics::ItoKMC::ItoKMCJSON']]],
+  ['functionevxtp_4',['FunctionEVXTP',['../classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a5de4cf3d673afc0accfcde60da138c50',1,'Physics::ItoKMC::ItoKMCJSON']]],
   ['functionex_5',['FunctionEX',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#a18b8f024c10f380a20c40d4a653fc2c8',1,'Physics::CdrPlasma::CdrPlasmaJSON::FunctionEX'],['../classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#aa760331f9176fea7fb656d95fec40f13',1,'Physics::ItoKMC::ItoKMCJSON::FunctionEX']]],
   ['functionn_6',['FunctionN',['../classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a45fd5089e508eccea38f8df2407dfaec',1,'Physics::ItoKMC::ItoKMCJSON']]],
   ['functiont_7',['FunctionT',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON.html#aa7ecc58ce36ac5ead920403e02bc236e',1,'Physics::CdrPlasma::CdrPlasmaJSON::FunctionT'],['../classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a4ff4d5f10a4bd24afdba3aa1057aa4d9',1,'Physics::ItoKMC::ItoKMCJSON::FunctionT']]],

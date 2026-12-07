@@ -134,8 +134,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBHelmholtzDomain
 <tr class="memitem:aa6d6b64cef85b1a6fc3684457ee07b4f" id="r_aa6d6b64cef85b1a6fc3684457ee07b4f"><td class="memItemLeft" align="right" valign="top"><a id="aa6d6b64cef85b1a6fc3684457ee07b4f" name="aa6d6b64cef85b1a6fc3684457ee07b4f"></a>
 <a class="el" href="classEBHelmholtzDomainBC.html">EBHelmholtzDomainBC</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classEBHelmholtzDomainBC.html">EBHelmholtzDomainBC</a> &amp;&amp;a_other)=delete</td></tr>
 <tr class="memdesc:aa6d6b64cef85b1a6fc3684457ee07b4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed - don't see why you would need it. <br /></td></tr>
-<tr class="memitem:af68ec9f9fce88bcd4a2cfd9deb642ceb" id="r_af68ec9f9fce88bcd4a2cfd9deb642ceb"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af68ec9f9fce88bcd4a2cfd9deb642ceb">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const RealVect &amp;a_probLo, const Real a_dx)</td></tr>
-<tr class="memdesc:af68ec9f9fce88bcd4a2cfd9deb642ceb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
+<tr class="memitem:a7960482d6e03378253d699c4df24899f" id="r_a7960482d6e03378253d699c4df24899f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7960482d6e03378253d699c4df24899f">define</a> (const <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a> a_dataLocation, const EBLevelGrid &amp;a_eblg, const RealVect &amp;a_probLo, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a7960482d6e03378253d699c4df24899f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
 <tr class="memitem:a8792e75adf6e14497d402b0f6382e0ca" id="r_a8792e75adf6e14497d402b0f6382e0ca"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8792e75adf6e14497d402b0f6382e0ca">getFaceFlux</a> (BaseFab&lt; Real &gt; &amp;a_faceFlux, const BaseFab&lt; Real &gt; &amp;a_phi, const BaseFab&lt; Real &gt; &amp;a_Bcoef, const int &amp;a_dir, const Side::LoHiSide &amp;a_side, const DataIndex &amp;a_dit, const bool a_useHomogeneous) const =0</td></tr>
 <tr class="memdesc:a8792e75adf6e14497d402b0f6382e0ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get face flux. This is for regular cells.  <br /></td></tr>
 <tr class="memitem:a18dc7979d449e64d88f38fa8c0922537" id="r_a18dc7979d449e64d88f38fa8c0922537"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18dc7979d449e64d88f38fa8c0922537">getFaceFlux</a> (const VolIndex &amp;a_vof, const EBCellFAB &amp;a_phi, const EBFaceFAB &amp;a_Bcoef, const int &amp;a_dir, const Side::LoHiSide &amp;a_side, const DataIndex &amp;a_dit, const bool a_useHomogeneous) const =0</td></tr>
@@ -158,9 +158,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a2a00dff7bb56dc31e5f92c967b401fc9" id="r_a2a00dff7bb56dc31e5f92c967b401fc9"><td class="memItemLeft" align="right" valign="top"><a id="a2a00dff7bb56dc31e5f92c967b401fc9" name="a2a00dff7bb56dc31e5f92c967b401fc9"></a>
 <a class="el" href="namespaceLocation.html#a54eced96f7ad5684263391a0b726c163">Location::Cell</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_dataLocation</b></td></tr>
 <tr class="memdesc:a2a00dff7bb56dc31e5f92c967b401fc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Data centering. <br /></td></tr>
-<tr class="memitem:add61b95266847390c94ab5b1eeb51348" id="r_add61b95266847390c94ab5b1eeb51348"><td class="memItemLeft" align="right" valign="top"><a id="add61b95266847390c94ab5b1eeb51348" name="add61b95266847390c94ab5b1eeb51348"></a>
-Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:add61b95266847390c94ab5b1eeb51348"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
+<tr class="memitem:ac081a6b437f15c983e3249c2114dfef7" id="r_ac081a6b437f15c983e3249c2114dfef7"><td class="memItemLeft" align="right" valign="top"><a id="ac081a6b437f15c983e3249c2114dfef7" name="ac081a6b437f15c983e3249c2114dfef7"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:ac081a6b437f15c983e3249c2114dfef7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution. <br /></td></tr>
 <tr class="memitem:afdcd3c80882f48857366bb00df0b243e" id="r_afdcd3c80882f48857366bb00df0b243e"><td class="memItemLeft" align="right" valign="top"><a id="afdcd3c80882f48857366bb00df0b243e" name="afdcd3c80882f48857366bb00df0b243e"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:afdcd3c80882f48857366bb00df0b243e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of computational domain. <br /></td></tr>
@@ -180,8 +180,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Base class for passing domain boundary conditions into <a class="el" href="classEBHelmholtzOp.html" title="Helmholtz operator for equations like alpha*a(x)*phi(x) + beta*div(b(x)*grad(phi(x))) = rho.">EBHelmholtzOp</a>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="af68ec9f9fce88bcd4a2cfd9deb642ceb" name="af68ec9f9fce88bcd4a2cfd9deb642ceb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af68ec9f9fce88bcd4a2cfd9deb642ceb">&#9670;&#160;</a></span>define()</h2>
+<a id="a7960482d6e03378253d699c4df24899f" name="a7960482d6e03378253d699c4df24899f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7960482d6e03378253d699c4df24899f">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -207,7 +207,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -222,7 +222,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblg</td><td>Level grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -234,7 +234,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classEBHelmholtzEddingtonSP1DomainBC.html#ad4a797bf1dd6aca3a7bd8b1f7faa2e5a">EBHelmholtzEddingtonSP1DomainBC</a>, and <a class="el" href="classEBHelmholtzElectrostaticDomainBC.html#a045ab60ba7347e173c0b8428a83ebc3a">EBHelmholtzElectrostaticDomainBC</a>.</p>
+<p>Reimplemented in <a class="el" href="classEBHelmholtzEddingtonSP1DomainBC.html#ad692995ebe7c681b82c5e2ca97d3b3de">EBHelmholtzEddingtonSP1DomainBC</a>, and <a class="el" href="classEBHelmholtzElectrostaticDomainBC.html#a67d549e6888049fafa41cfbd2c5343f1">EBHelmholtzElectrostaticDomainBC</a>.</p>
 
 </div>
 </div>

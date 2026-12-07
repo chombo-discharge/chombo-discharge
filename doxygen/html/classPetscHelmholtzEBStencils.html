@@ -138,8 +138,8 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~PetscHelmholtzEBS
 <tr class="memdesc:a668de8c19c8ab63f0a5b59e41e66abce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the least-squares weighting.  <br /></td></tr>
 <tr class="memitem:a81b3dfccf5773ba4507ed0544f74693e" id="r_a81b3dfccf5773ba4507ed0544f74693e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81b3dfccf5773ba4507ed0544f74693e">clear</a> () noexcept</td></tr>
 <tr class="memdesc:a81b3dfccf5773ba4507ed0544f74693e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the stored stencils, the grids and the interpolators, so that the object can be defined again, e.g. after a regrid.  <br /></td></tr>
-<tr class="memitem:ad36e2f23969b1269e55a3d7cb26440c7" id="r_ad36e2f23969b1269e55a3d7cb26440c7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad36e2f23969b1269e55a3d7cb26440c7">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInterpolator</a> &gt; &amp;a_interpolators, const RealVect &amp;a_probLo, const Vector&lt; Real &gt; &amp;a_dx) noexcept</td></tr>
-<tr class="memdesc:ad36e2f23969b1269e55a3d7cb26440c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define over the AMR hierarchy, and compute the one-sided normal derivative stencils of every cut cell.  <br /></td></tr>
+<tr class="memitem:ab76d5943b148b3e980b9798470d6dc8d" id="r_ab76d5943b148b3e980b9798470d6dc8d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab76d5943b148b3e980b9798470d6dc8d">define</a> (const RefCountedPtr&lt; <a class="el" href="classPetscGrid.html">PetscGrid</a> &gt; &amp;a_petscGrid, const Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInterpolator</a> &gt; &amp;a_interpolators, const RealVect &amp;a_probLo, const Vector&lt; RealVect &gt; &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:ab76d5943b148b3e980b9798470d6dc8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define over the AMR hierarchy, and compute the one-sided normal derivative stencils of every cut cell.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -178,9 +178,9 @@ Vector&lt; <a class="el" href="classMFMultigridInterpolator.html">MFMultigridInt
 <tr class="memitem:aef8ab90affd63f62ea45b86afa7bd98c" id="r_aef8ab90affd63f62ea45b86afa7bd98c"><td class="memItemLeft" align="right" valign="top"><a id="aef8ab90affd63f62ea45b86afa7bd98c" name="aef8ab90affd63f62ea45b86afa7bd98c"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:aef8ab90affd63f62ea45b86afa7bd98c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the computational domain. <br /></td></tr>
-<tr class="memitem:aa6bf3e40641adff9c5b12758086855b8" id="r_aa6bf3e40641adff9c5b12758086855b8"><td class="memItemLeft" align="right" valign="top"><a id="aa6bf3e40641adff9c5b12758086855b8" name="aa6bf3e40641adff9c5b12758086855b8"></a>
-Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
-<tr class="memdesc:aa6bf3e40641adff9c5b12758086855b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
+<tr class="memitem:a7b8ffc79e39f98c76e74f2c6c45b42b0" id="r_a7b8ffc79e39f98c76e74f2c6c45b42b0"><td class="memItemLeft" align="right" valign="top"><a id="a7b8ffc79e39f98c76e74f2c6c45b42b0" name="a7b8ffc79e39f98c76e74f2c6c45b42b0"></a>
+Vector&lt; RealVect &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr>
+<tr class="memdesc:a7b8ffc79e39f98c76e74f2c6c45b42b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid resolution on each level. <br /></td></tr>
 <tr class="memitem:a6c0f54192027b33faf824b75c8166ba5" id="r_a6c0f54192027b33faf824b75c8166ba5"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; <a class="el" href="classPetscStencil.html">PetscStencil</a> &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c0f54192027b33faf824b75c8166ba5">m_derivStencils</a> [2]</td></tr>
 <tr class="memdesc:a6c0f54192027b33faf824b75c8166ba5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stencils of the one-sided normal derivatives, over PETSc rows.  <br /></td></tr>
 <tr class="memitem:a605407ef5067eb376464c83545ada261" id="r_a605407ef5067eb376464c83545ada261"><td class="memItemLeft" align="right" valign="top">Vector&lt; RefCountedPtr&lt; LayoutData&lt; BaseIVFAB&lt; Real &gt; &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a605407ef5067eb376464c83545ada261">m_derivWeights</a> [2]</td></tr>
@@ -359,8 +359,8 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
 
 </div>
 </div>
-<a id="ad36e2f23969b1269e55a3d7cb26440c7" name="ad36e2f23969b1269e55a3d7cb26440c7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad36e2f23969b1269e55a3d7cb26440c7">&#9670;&#160;</a></span>define()</h2>
+<a id="ab76d5943b148b3e980b9798470d6dc8d" name="ab76d5943b148b3e980b9798470d6dc8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab76d5943b148b3e980b9798470d6dc8d">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -386,7 +386,7 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -407,7 +407,7 @@ Vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx<
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classPetscHelmholtzNeumannEBBC.html#a18c07fad7b89c1db952d38e56f3577fa">PetscHelmholtzNeumannEBBC</a>.</p>
+<p>Reimplemented in <a class="el" href="classPetscHelmholtzNeumannEBBC.html#a9f9e01f05e7b3b0cc2c03762804459c3">PetscHelmholtzNeumannEBBC</a>.</p>
 
 </div>
 </div>

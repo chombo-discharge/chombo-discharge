@@ -137,8 +137,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af0d66afd8a9d2d70af303e1507c08e16" id="r_af0d66afd8a9d2d70af303e1507c08e16"><td class="memItemLeft" align="right" valign="top"><a id="af0d66afd8a9d2d70af303e1507c08e16" name="af0d66afd8a9d2d70af303e1507c08e16"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>PolyhedralGeometryShop</b> ()=delete</td></tr>
 <tr class="memdesc:af0d66afd8a9d2d70af303e1507c08e16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed default constructor. <br /></td></tr>
-<tr class="memitem:af834da08f96678c389be9bbe2994c7e9" id="r_af834da08f96678c389be9bbe2994c7e9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af834da08f96678c389be9bbe2994c7e9">PolyhedralGeometryShop</a> (const BaseIF &amp;a_localGeom, const int a_verbosity, const Real a_dx, const RealVect &amp;a_probLo, const ProblemDomain &amp;a_finestDomain, const ProblemDomain &amp;a_scanLevel, const int a_ebGhost, const Real a_thrshdVoF, const bool a_strict)</td></tr>
-<tr class="memdesc:af834da08f96678c389be9bbe2994c7e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
+<tr class="memitem:a79a42a7d8ce5fcce1a79da9a8b6ef0f6" id="r_a79a42a7d8ce5fcce1a79da9a8b6ef0f6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79a42a7d8ce5fcce1a79da9a8b6ef0f6">PolyhedralGeometryShop</a> (const BaseIF &amp;a_localGeom, const int a_verbosity, const RealVect &amp;a_dx, const RealVect &amp;a_probLo, const ProblemDomain &amp;a_finestDomain, const ProblemDomain &amp;a_scanLevel, const int a_ebGhost, const Real a_thrshdVoF, const bool a_strict)</td></tr>
+<tr class="memdesc:a79a42a7d8ce5fcce1a79da9a8b6ef0f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
 <tr class="memitem:ac4fbab79a405698cb3094364baaf169a" id="r_ac4fbab79a405698cb3094364baaf169a"><td class="memItemLeft" align="right" valign="top"><a id="ac4fbab79a405698cb3094364baaf169a" name="ac4fbab79a405698cb3094364baaf169a"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>~PolyhedralGeometryShop</b> () override</td></tr>
 <tr class="memdesc:ac4fbab79a405698cb3094364baaf169a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
@@ -279,6 +279,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a067d698aabb65331c2eb5b70eb4c1733"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the surface, the boxes it was built over and the boxes that split, as one HDF5 file per phase.  <br /></td></tr>
 <tr class="memitem:aa7ef84764d4af6cf61d688aab14a9fde" id="r_aa7ef84764d4af6cf61d688aab14a9fde"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7ef84764d4af6cf61d688aab14a9fde">writeGraph</a> (const std::string &amp;a_fileName) const</td></tr>
 <tr class="memdesc:aa7ef84764d4af6cf61d688aab14a9fde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the cut cells' connectivity as a skeleton a viewer can draw: a point per cut cell and per open face of one, and a line from each cut cell to each of its open faces.  <br /></td></tr>
+<tr class="memitem:a5630807dabd0a68192aa9168513d9037" id="r_a5630807dabd0a68192aa9168513d9037"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5630807dabd0a68192aa9168513d9037">levelDx</a> (const ProblemDomain &amp;a_domain) const noexcept</td></tr>
+<tr class="memdesc:a5630807dabd0a68192aa9168513d9037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing in each direction of a domain the shop builds on.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classScanShop"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classScanShop')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classScanShop.html">ScanShop</a></td></tr>
 <tr class="memitem:a560028473bf705e826c5a7750fb7c14c inherit pro_methods_classScanShop" id="r_a560028473bf705e826c5a7750fb7c14c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classScanShop.html#a560028473bf705e826c5a7750fb7c14c">makeDomains</a> (Real a_dx, const RealVect &amp;a_probLo, const ProblemDomain &amp;a_finestDomain, const ProblemDomain &amp;a_scanLevel)</td></tr>
 <tr class="memdesc:a560028473bf705e826c5a7750fb7c14c inherit pro_methods_classScanShop"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create the problem domain and resolutions.  <br /></td></tr>
@@ -383,6 +385,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_verbose</b></td></t
 <tr class="memitem:acd4ff1d070203368623010eedbbe466d" id="r_acd4ff1d070203368623010eedbbe466d"><td class="memItemLeft" align="right" valign="top"><a id="acd4ff1d070203368623010eedbbe466d" name="acd4ff1d070203368623010eedbbe466d"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_strict</b></td></tr>
 <tr class="memdesc:acd4ff1d070203368623010eedbbe466d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a declined cell aborts the run rather than falling back. <br /></td></tr>
+<tr class="memitem:a5d0c0c7f8649777c4b48ca79c960bbdd" id="r_a5d0c0c7f8649777c4b48ca79c960bbdd"><td class="memItemLeft" align="right" valign="top"><a id="a5d0c0c7f8649777c4b48ca79c960bbdd" name="a5d0c0c7f8649777c4b48ca79c960bbdd"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_finestDx</b></td></tr>
+<tr class="memdesc:a5d0c0c7f8649777c4b48ca79c960bbdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing on the finest level in each direction. <br /></td></tr>
 <tr class="memitem:aae4859639abf8a4eb52964903433e730" id="r_aae4859639abf8a4eb52964903433e730"><td class="memItemLeft" align="right" valign="top"><a id="aae4859639abf8a4eb52964903433e730" name="aae4859639abf8a4eb52964903433e730"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_volumeThreshold</b></td></tr>
 <tr class="memdesc:aae4859639abf8a4eb52964903433e730"><td class="mdescLeft">&#160;</td><td class="mdescRight">Volume fraction below which a cut cell carries no fluid worth keeping. <br /></td></tr>
@@ -505,8 +510,8 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 </div>
 </div>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="af834da08f96678c389be9bbe2994c7e9" name="af834da08f96678c389be9bbe2994c7e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af834da08f96678c389be9bbe2994c7e9">&#9670;&#160;</a></span>PolyhedralGeometryShop()</h2>
+<a id="a79a42a7d8ce5fcce1a79da9a8b6ef0f6" name="a79a42a7d8ce5fcce1a79da9a8b6ef0f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a79a42a7d8ce5fcce1a79da9a8b6ef0f6">&#9670;&#160;</a></span>PolyhedralGeometryShop()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -524,7 +529,7 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -564,7 +569,7 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_localGeom</td><td>The implicit function for the geometry </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_verbosity</td><td>Verbosity </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution on the finest level </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Resolution on the finest level in each direction </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Physical coordinates of the lower-left corner of the domain </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_finestDomain</td><td>Finest grid level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_scanLevel</td><td>Level on which to initiate the load balancing sequence </td></tr>
@@ -1452,7 +1457,7 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 </div><div class="memdoc">
 
 <p>Cut the extension tiles from their ancestors, on a layout balanced for it. </p>
-<p>The polyhedral graph is copied onto the tiles with a ring of s_cutRing cells, so that every face of a tile and of its one ghost cell has the cell across it in hand. A tile the geometry calls regular or covered with its ghost cell is set whole. Every other tile is cut from its ancestors (<a class="el" href="classAMRPolyhedralEBGraph.html#a73e7082ed9bdc698e8ec41c506115681" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a>) and a regular cell beside a multi-valued one is written as a full cut cell. Each VoF is linked to the only VoF of its coarser cell when the domain coarsens by two, and to no finer cell. A cut cell a finer level owns stops the run. Collective. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The polyhedral graph is copied onto the tiles with a ring of s_cutRing cells, so that every face of a tile and of its one ghost cell has the cell across it in hand. A tile the geometry calls regular or covered with its ghost cell is set whole. Every other tile is cut from its ancestors (<a class="el" href="classAMRPolyhedralEBGraph.html#a69df391e5a9b57ad1036be264488311b" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a>) and a regular cell beside a multi-valued one is written as a full cut cell. Each VoF is linked to the only VoF of its coarser cell when the domain coarsens by two, and to no finer cell. A cut cell a finer level owns stops the run. Collective. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_graph</td><td>The graph, defined here over the tiles with one ghost cell. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_data</td><td>The moments, defined here over the tiles. </td></tr>
@@ -1929,6 +1934,40 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the surface crosses the cell. </dd></dl>
+
+</div>
+</div>
+<a id="a5630807dabd0a68192aa9168513d9037" name="a5630807dabd0a68192aa9168513d9037"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5630807dabd0a68192aa9168513d9037">&#9670;&#160;</a></span>levelDx()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect PolyhedralGeometryShop::levelDx </td>
+          <td>(</td>
+          <td class="paramtype">const ProblemDomain &amp;</td>          <td class="paramname"><span class="paramname"><em>a_domain</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Grid spacing in each direction of a domain the shop builds on. </p>
+<p>The finest spacing scaled by the ratio of the finest domain's size to the domain's, a power of two. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_domain</td><td>A refinement or coarsening by a power of two of the finest domain. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The spacing. </dd></dl>
 
 </div>
 </div>
@@ -2913,7 +2952,7 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 </div><div class="memdoc">
 
 <p>Width of the ring the graph is copied with for a box whose ghost cells are cut as its own cells are. </p>
-<p>A box is built with one ghost cell, and a node's face toward a cut cell across it reads that cell's body, one cell further out (<a class="el" href="classAMRPolyhedralEBGraph.html#a73e7082ed9bdc698e8ec41c506115681" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a> with its ring cut). extendLevel and the tests copy with it. Nothing to do with the ghost cells a solver asks of the index space. </p>
+<p>A box is built with one ghost cell, and a node's face toward a cut cell across it reads that cell's body, one cell further out (<a class="el" href="classAMRPolyhedralEBGraph.html#a69df391e5a9b57ad1036be264488311b" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a> with its ring cut). extendLevel and the tests copy with it. Nothing to do with the ghost cells a solver asks of the index space. </p>
 
 </div>
 </div>

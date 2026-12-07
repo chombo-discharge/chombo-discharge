@@ -186,33 +186,33 @@ Include dependency graph for CD_PolyhedralEBUtils.cpp:</div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a82b07d3ccfe23f30787efc5122cc937d" id="r_a82b07d3ccfe23f30787efc5122cc937d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82b07d3ccfe23f30787efc5122cc937d">PolyhedralEB::fillNodeValues</a> (BaseFab&lt; Real &gt; &amp;a_nodeValues, const BaseIF &amp;a_function, const Box &amp;a_region, const RealVect &amp;a_probLo, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:a82b07d3ccfe23f30787efc5122cc937d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the implicit function at every node of a region.  <br /></td></tr>
+<tr class="memitem:a114aec853c771fb8955c075df1135dfa" id="r_a114aec853c771fb8955c075df1135dfa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a114aec853c771fb8955c075df1135dfa">PolyhedralEB::fillNodeValues</a> (BaseFab&lt; Real &gt; &amp;a_nodeValues, const BaseIF &amp;a_function, const Box &amp;a_region, const RealVect &amp;a_probLo, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a114aec853c771fb8955c075df1135dfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the implicit function at every node of a region.  <br /></td></tr>
 <tr class="memitem:a0c151c33a02bf92e8bd02ee8f17469ea" id="r_a0c151c33a02bf92e8bd02ee8f17469ea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c151c33a02bf92e8bd02ee8f17469ea">PolyhedralEB::defineIntercepts</a> (BaseFab&lt; Real &gt; a_intercept[SpaceDim], const Box &amp;a_region)</td></tr>
 <tr class="memdesc:a0c151c33a02bf92e8bd02ee8f17469ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size the edge-crossing cache for a region and mark every edge as not yet bisected.  <br /></td></tr>
-<tr class="memitem:af2c76ef465a9ca533b0e49b9150ba70e" id="r_af2c76ef465a9ca533b0e49b9150ba70e"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2c76ef465a9ca533b0e49b9150ba70e">PolyhedralEB::edgeCrossing</a> (const BaseIF &amp;a_function, BaseFab&lt; Real &gt; a_intercept[SpaceDim], const IntVect &amp;a_cell, const int a_edge, const Real a_lo, const Real a_hi, const RealVect &amp;a_probLo, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:af2c76ef465a9ca533b0e49b9150ba70e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find where the implicit function changes sign along a cell edge.  <br /></td></tr>
+<tr class="memitem:aa92ca74d950755137353e76250342afb" id="r_aa92ca74d950755137353e76250342afb"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa92ca74d950755137353e76250342afb">PolyhedralEB::edgeCrossing</a> (const BaseIF &amp;a_function, BaseFab&lt; Real &gt; a_intercept[SpaceDim], const IntVect &amp;a_cell, const int a_edge, const Real a_lo, const Real a_hi, const RealVect &amp;a_probLo, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:aa92ca74d950755137353e76250342afb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find where the implicit function changes sign along a cell edge.  <br /></td></tr>
 <tr class="memitem:a430eb7af866f186722f935bc19d2284f" id="r_a430eb7af866f186722f935bc19d2284f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a430eb7af866f186722f935bc19d2284f">PolyhedralEB::isDust</a> (const <a class="el" href="classPolyhedralEB_1_1CutCellBody.html">PolyhedralEB::CutCellBody</a> &amp;a_body) noexcept</td></tr>
 <tr class="memdesc:a430eb7af866f186722f935bc19d2284f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a cut body holds nothing at all and is therefore a regular cell.  <br /></td></tr>
-<tr class="memitem:a6b0891bc3a612b694d93b166308fa51f" id="r_a6b0891bc3a612b694d93b166308fa51f"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b0891bc3a612b694d93b166308fa51f">PolyhedralEB::snappedValue</a> (const BaseIF &amp;a_function, const RealVect &amp;a_point, const Real a_dx) noexcept</td></tr>
-<tr class="memdesc:a6b0891bc3a612b694d93b166308fa51f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the implicit function at a point, with a value within s_snapTolerance of a cell width of zero read as exactly zero, and a zero that is a tangency read from beside the point instead.  <br /></td></tr>
-<tr class="memitem:afd9f94448ed98c366518d099834033b5" id="r_afd9f94448ed98c366518d099834033b5"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd9f94448ed98c366518d099834033b5">PolyhedralEB::resolveTangency</a> (const BaseIF &amp;a_function, const RealVect &amp;a_point, const Real a_dx) noexcept</td></tr>
-<tr class="memdesc:afd9f94448ed98c366518d099834033b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the implicit function beside a point where it is zero, when no surface passes through the point.  <br /></td></tr>
-<tr class="memitem:aff98d0c57ff28343c73182ef0ef68a45" id="r_aff98d0c57ff28343c73182ef0ef68a45"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff98d0c57ff28343c73182ef0ef68a45">PolyhedralEB::edgeRoot</a> (const BaseIF &amp;a_function, const IntVect &amp;a_edgeIV, const int a_dir, const Real a_loValue, const Real a_hiValue, const RealVect &amp;a_probLo, const Real a_dx) noexcept</td></tr>
-<tr class="memdesc:aff98d0c57ff28343c73182ef0ef68a45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bisect one cell edge for the crossing on it.  <br /></td></tr>
+<tr class="memitem:a77db05aba1f781bb73ad3dda2b9887c9" id="r_a77db05aba1f781bb73ad3dda2b9887c9"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77db05aba1f781bb73ad3dda2b9887c9">PolyhedralEB::snappedValue</a> (const BaseIF &amp;a_function, const RealVect &amp;a_point, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:a77db05aba1f781bb73ad3dda2b9887c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the implicit function at a point, with a value within s_snapTolerance of the smallest grid spacing of zero read as exactly zero, and a zero that is a tangency read from beside the point instead.  <br /></td></tr>
+<tr class="memitem:acdf3214906c07a83617b6a90767d0b29" id="r_acdf3214906c07a83617b6a90767d0b29"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdf3214906c07a83617b6a90767d0b29">PolyhedralEB::resolveTangency</a> (const BaseIF &amp;a_function, const RealVect &amp;a_point, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:acdf3214906c07a83617b6a90767d0b29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the implicit function beside a point where it is zero, when no surface passes through the point.  <br /></td></tr>
+<tr class="memitem:a47003aa871ffcfdd71da7899b2965636" id="r_a47003aa871ffcfdd71da7899b2965636"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47003aa871ffcfdd71da7899b2965636">PolyhedralEB::edgeRoot</a> (const BaseIF &amp;a_function, const IntVect &amp;a_edgeIV, const int a_dir, const Real a_loValue, const Real a_hiValue, const RealVect &amp;a_probLo, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:a47003aa871ffcfdd71da7899b2965636"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bisect one cell edge for the crossing on it.  <br /></td></tr>
 <tr class="memitem:a7bf333eec5eb7eed680874ab6f451032" id="r_a7bf333eec5eb7eed680874ab6f451032"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bf333eec5eb7eed680874ab6f451032">PolyhedralEB::fillCorners</a> (<a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, const BaseFab&lt; Real &gt; &amp;a_nodeValues, const IntVect &amp;a_cell)</td></tr>
 <tr class="memdesc:a7bf333eec5eb7eed680874ab6f451032"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read one cell's corner values off the node values.  <br /></td></tr>
-<tr class="memitem:a8fcfaa3712baadab9bef314948dd8467" id="r_a8fcfaa3712baadab9bef314948dd8467"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fcfaa3712baadab9bef314948dd8467">PolyhedralEB::buildSurface</a> (BaseFab&lt; Real &gt; a_intercept[SpaceDim], <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, const BaseIF &amp;a_function, const BaseFab&lt; Real &gt; &amp;a_nodeValues, const IntVect &amp;a_cell, const RealVect &amp;a_probLo, const Real &amp;a_dx)</td></tr>
-<tr class="memdesc:a8fcfaa3712baadab9bef314948dd8467"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gather the corner values and edge crossings one cell's surface is built from.  <br /></td></tr>
-<tr class="memitem:acc76da2dd94b2dd40dcc28a8132c3754" id="r_acc76da2dd94b2dd40dcc28a8132c3754"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc76da2dd94b2dd40dcc28a8132c3754">PolyhedralEB::decideFaces</a> (<a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, const BaseIF &amp;a_function, const IntVect &amp;a_cell, const RealVect &amp;a_probLo, const Real a_dx) noexcept</td></tr>
-<tr class="memdesc:acc76da2dd94b2dd40dcc28a8132c3754"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide, for every face of a cell whose corners alternate in sign, whether its fluid corners or its solid ones meet across it.  <br /></td></tr>
+<tr class="memitem:a0eac8c60614349c85a4404bee759fa47" id="r_a0eac8c60614349c85a4404bee759fa47"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0eac8c60614349c85a4404bee759fa47">PolyhedralEB::buildSurface</a> (BaseFab&lt; Real &gt; a_intercept[SpaceDim], <a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, const BaseIF &amp;a_function, const BaseFab&lt; Real &gt; &amp;a_nodeValues, const IntVect &amp;a_cell, const RealVect &amp;a_probLo, const RealVect &amp;a_dx)</td></tr>
+<tr class="memdesc:a0eac8c60614349c85a4404bee759fa47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gather the corner values and edge crossings one cell's surface is built from.  <br /></td></tr>
+<tr class="memitem:a3048b5876997640a5dcdc866f0c2e679" id="r_a3048b5876997640a5dcdc866f0c2e679"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3048b5876997640a5dcdc866f0c2e679">PolyhedralEB::decideFaces</a> (<a class="el" href="classPolyhedralEB_1_1CutCellSurface.html">PolyhedralEB::CutCellSurface</a> &amp;a_surface, const BaseIF &amp;a_function, const IntVect &amp;a_cell, const RealVect &amp;a_probLo, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:a3048b5876997640a5dcdc866f0c2e679"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide, for every face of a cell whose corners alternate in sign, whether its fluid corners or its solid ones meet across it.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of <a class="el" href="CD__PolyhedralEBUtils_8H.html" title="Declaration of the cell topology and polygon geometry the polyhedral cut cells are built from.">CD_PolyhedralEBUtils.H</a>. </p>
 <dl class="section author"><dt>Author</dt><dd>Robert Marskar </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a8fcfaa3712baadab9bef314948dd8467" name="a8fcfaa3712baadab9bef314948dd8467"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8fcfaa3712baadab9bef314948dd8467">&#9670;&#160;</a></span>buildSurface()</h2>
+<a id="a0eac8c60614349c85a4404bee759fa47" name="a0eac8c60614349c85a4404bee759fa47"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eac8c60614349c85a4404bee759fa47">&#9670;&#160;</a></span>buildSurface()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -250,7 +250,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -264,15 +264,15 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_nodeValues</td><td>Node-centred implicit function values </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="acc76da2dd94b2dd40dcc28a8132c3754" name="acc76da2dd94b2dd40dcc28a8132c3754"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acc76da2dd94b2dd40dcc28a8132c3754">&#9670;&#160;</a></span>decideFaces()</h2>
+<a id="a3048b5876997640a5dcdc866f0c2e679" name="a3048b5876997640a5dcdc866f0c2e679"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3048b5876997640a5dcdc866f0c2e679">&#9670;&#160;</a></span>decideFaces()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -303,7 +303,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -320,7 +320,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Implicit function. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
   </table>
   </dd>
 </dl>
@@ -357,8 +357,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="af2c76ef465a9ca533b0e49b9150ba70e" name="af2c76ef465a9ca533b0e49b9150ba70e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af2c76ef465a9ca533b0e49b9150ba70e">&#9670;&#160;</a></span>edgeCrossing()</h2>
+<a id="aa92ca74d950755137353e76250342afb" name="aa92ca74d950755137353e76250342afb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa92ca74d950755137353e76250342afb">&#9670;&#160;</a></span>edgeCrossing()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -401,7 +401,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -416,7 +416,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_lo</td><td>Implicit function at the edge's low corner </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hi</td><td>Implicit function at the edge's high corner </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -424,8 +424,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aff98d0c57ff28343c73182ef0ef68a45" name="aff98d0c57ff28343c73182ef0ef68a45"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff98d0c57ff28343c73182ef0ef68a45">&#9670;&#160;</a></span>edgeRoot()</h2>
+<a id="a47003aa871ffcfdd71da7899b2965636" name="a47003aa871ffcfdd71da7899b2965636"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47003aa871ffcfdd71da7899b2965636">&#9670;&#160;</a></span>edgeRoot()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -466,7 +466,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -485,7 +485,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_loValue</td><td>Implicit function at the low end. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_hiValue</td><td>Implicit function at the high end. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of the domain. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
   </table>
   </dd>
 </dl>
@@ -529,8 +529,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a82b07d3ccfe23f30787efc5122cc937d" name="a82b07d3ccfe23f30787efc5122cc937d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a82b07d3ccfe23f30787efc5122cc937d">&#9670;&#160;</a></span>fillNodeValues()</h2>
+<a id="a114aec853c771fb8955c075df1135dfa" name="a114aec853c771fb8955c075df1135dfa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a114aec853c771fb8955c075df1135dfa">&#9670;&#160;</a></span>fillNodeValues()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -558,7 +558,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -570,7 +570,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Implicit function </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_region</td><td>Cell-centred region whose nodes are wanted </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower-left corner of computational domain </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
   </table>
   </dd>
 </dl>
@@ -611,8 +611,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="afd9f94448ed98c366518d099834033b5" name="afd9f94448ed98c366518d099834033b5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afd9f94448ed98c366518d099834033b5">&#9670;&#160;</a></span>resolveTangency()</h2>
+<a id="acdf3214906c07a83617b6a90767d0b29" name="acdf3214906c07a83617b6a90767d0b29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdf3214906c07a83617b6a90767d0b29">&#9670;&#160;</a></span>resolveTangency()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -633,7 +633,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -648,7 +648,7 @@ Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Implicit function. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_point</td><td>Point the function is zero at. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing that sets the probe spacing. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction, which sets the probe spacing along each axis and, through the smallest, the zero band. </td></tr>
   </table>
   </dd>
 </dl>
@@ -656,8 +656,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6b0891bc3a612b694d93b166308fa51f" name="a6b0891bc3a612b694d93b166308fa51f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6b0891bc3a612b694d93b166308fa51f">&#9670;&#160;</a></span>snappedValue()</h2>
+<a id="a77db05aba1f781bb73ad3dda2b9887c9" name="a77db05aba1f781bb73ad3dda2b9887c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77db05aba1f781bb73ad3dda2b9887c9">&#9670;&#160;</a></span>snappedValue()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -678,7 +678,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -688,12 +688,12 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Read the implicit function at a point, with a value within s_snapTolerance of a cell width of zero read as exactly zero, and a zero that is a tangency read from beside the point instead. </p>
+<p>Read the implicit function at a point, with a value within s_snapTolerance of the smallest grid spacing of zero read as exactly zero, and a zero that is a tangency read from beside the point instead. </p>
 <p>A face of the geometry lying in a node plane evaluates to zero there only up to round-off: the same face comes back as plus zero, minus zero and a few parts in 1e19 at neighbouring nodes, and cells on either side of it would then be classified by which of those they were handed. Reading everything within a fixed fraction of the cell width of zero as zero puts every such node on one side by rule, in the corner values and in the bisection alike. A zero that no surface passes through is then read through resolveTangency, so that nothing downstream sees it. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_function</td><td>Implicit function. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_point</td><td>Point to evaluate at. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing that sets the scale. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. The smallest sets the scale. </td></tr>
   </table>
   </dd>
 </dl>
