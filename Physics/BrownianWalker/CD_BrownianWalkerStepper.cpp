@@ -488,12 +488,8 @@ BrownianWalkerStepper::preRegrid(const int a_lbase, const int a_oldFinestLevel)
 
   m_solver->coarsenAndFillGhosts(m_regridPPC);
 
-  for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-    const RealVect dx = m_amr->getDx()[lvl];
-    const Real     dV = dx.product();
-
-    DataOps::scale(*m_regridPPC[lvl], dV);
-  }
+  // Number of particles in each cell. The cell volumes differ between cells in axisymmetric builds.
+  DataOps::volumeScale(m_regridPPC, m_amr->getDx(), m_amr->getProbLo());
 
   // Solver knows what to do.
   m_solver->preRegrid(a_lbase, a_oldFinestLevel);

@@ -4809,7 +4809,12 @@ ItoKMCJSON::secondaryEmissionDomain(Vector<ParticleSoA<ItoParticle>>& a_secondar
       return Random::randomPosition(a_cellCenter, lo, hi, a_bndryCentroid, a_bndryNormal, a_dx, 0.0);
     }
 
+#ifdef CD_RZ
+    // Uniform in the volume of the cell's ring.
+    return Random::randomPositionInVolume(a_cellCenter + lo * a_dx, a_cellCenter + hi * a_dx);
+#else
     return a_cellCenter + Random::randomPosition(lo, hi) * a_dx;
+#endif
   };
 
   // Surface species do not take part in domain emission.
