@@ -673,7 +673,8 @@ AMRPolyhedralEBGraph::fillNodes(BaseFab<int>&        a_regIrregCovered,
                                 const int            a_level,
                                 const DataIndex&     a_dit,
                                 const BaseFab<bool>& a_compute,
-                                const bool           a_cutRing) const
+                                const bool           a_cutRing,
+                                const RealVect&      a_dx) const
 {
   CH_TIME("AMRPolyhedralEBGraph::fillNodes");
 
@@ -888,7 +889,7 @@ AMRPolyhedralEBGraph::fillNodes(BaseFab<int>&        a_regIrregCovered,
 
     IrregNode node;
 
-    cutBodies[n].fillNode(node, a_regIrregCovered, cell, domain);
+    cutBodies[n].fillNode(node, a_regIrregCovered, cell, domain, a_dx);
 
     // A face is the regular cell's if one side is regular, open over all of it. Otherwise it is the owned cell's where
     // the other is cut from an ancestor, and the low cell's where both are alike: both sides write it from the same
