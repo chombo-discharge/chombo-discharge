@@ -452,11 +452,13 @@ drawRandomParticles(ParticleSoA<P, Traits>&          a_particles,
 /**
  * @brief Draw Gaussian-distributed particles into an SoA container (unit weight; positions only).
  * @details Each rank draws its own a_numParticles share with weight 1; routing to owners happens when
- * the buffer is added to a ParticleContainer.
+ * the buffer is added to a ParticleContainer. The particle density is proportional to
+ * exp(-|x - a_center|^2/(2 a_radius^2)), i.e. each coordinate is normally distributed with standard deviation
+ * a_radius.
  * @param[out] a_particles    Output SoA buffer (cleared on entry).
  * @param[in]  a_numParticles Number of particles.
  * @param[in]  a_center       Gaussian blob center.
- * @param[in]  a_radius       Gaussian blob radius.
+ * @param[in]  a_radius       Standard deviation of each coordinate.
  * @tparam P      Payload type.
  * @tparam Traits Column descriptor for the payload.
  * @tparam T      Integral count type.

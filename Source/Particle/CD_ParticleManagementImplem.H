@@ -881,10 +881,11 @@ drawGaussianParticles(ParticleSoA<P, Traits>& a_particles,
 {
   CH_TIME("ParticleManagement::drawGaussianParticles(SoA)");
 
+  // Each coordinate is drawn from N(0, a_radius), so the density is proportional to exp(-|x - x0|^2/(2 a^2)).
   std::normal_distribution<Real> gauss(0.0, a_radius);
 
   auto ranGauss = [&]() -> RealVect {
-    return a_center + Random::get(gauss) * Random::getDirection();
+    return a_center + RealVect(D_DECL(Random::get(gauss), Random::get(gauss), Random::get(gauss)));
   };
 
   drawRandomParticles(a_particles, a_numParticles, ranGauss);
