@@ -6,6 +6,7 @@
 #include <CD_GeometryStepper.H>
 #include <CD_ParallelOps.H>
 #include <CD_Location.H>
+#include <CD_Measure.H>
 #include <CD_Units.H>
 #include <EllipsoidIF.H>
 
@@ -51,7 +52,7 @@ check(const bool a_condition, const std::string& a_what)
  * @brief Sum the gas volume and the area of the EB over the coarsest level, and compare them with the exact values
  * for the body of revolution of a circle of the given radius, centred at a_center[0] from the axis.
  * @details A cell's volume is 2 pi r_c dr dz times its volume fraction, and the EB's area 2 pi r_c dz times the stored
- * boundary area, which is in units of an r-face at the cell centre.
+ * boundary area, which is in units of an r-face at the cell centre; see Measure.
  * @param[in] a_amr       The mesh.
  * @param[in] a_radius    Circle radius.
  * @param[in] a_center    Circle centre.
@@ -81,10 +82,8 @@ checkVolumeAndArea(const AmrMesh& a_amr, const Real a_radius, const RealVect& a_
     for (VoFIterator vofit(cells, ebisbox.getEBGraph()); vofit.ok(); ++vofit) {
       const VolIndex& vof = vofit();
 
-      const Real r = lo[0] + (vof.gridIndex()[0] + 0.5) * dx[0];
-
-      volume += ebisbox.volFrac(vof) * 2.0 * Units::pi * r * dx[0] * dx[1];
-      area += ebisbox.bndryArea(vof) * 2.0 * Units::pi * r * dx[1];
+      volume += ebisbox.volFrac(vof) * Measure::cellVolume(vof.gridIndex(), dx, lo);
+      area += Measure::ebArea(ebisbox.bndryArea(vof), vof.gridIndex(), dx, lo);
     }
   }
 

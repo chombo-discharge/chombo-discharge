@@ -385,7 +385,7 @@ TracerParticleSolver<P>::deposit(EBAMRCellData& a_phi) const noexcept
                        IrregularDeposition::Native);
 
   if (m_volumeScale) {
-    DataOps::volumeScale(a_phi, m_amr->getDx());
+    DataOps::volumeScale(a_phi, m_amr->getDx(), m_amr->getProbLo());
   }
 }
 

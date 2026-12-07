@@ -23,6 +23,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_Random.H>
 #include <CD_EBFluxRedistribution.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int CdrSolver::m_comp;
@@ -1785,7 +1786,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
 
       aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
 
-      DataOps::scale(alias, m_amr->getDx()[a_level].product());
+      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
     }
   }
 
@@ -1816,7 +1817,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
 
       aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
 
-      DataOps::scale(alias, m_amr->getDx()[a_level].product());
+      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
     }
   }
 
@@ -2495,7 +2496,7 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           dx    = m_amr->getDx()[lvl];
-    const Real               dxVol = dx.product();
+    const RealVect           lo    = m_amr->getProbLo();
 
     const DataIterator& dit = dbl.dataIterator();
 
@@ -2515,7 +2516,7 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
       // Kernel definitions.
       auto regularKernel = [&](const IntVect& iv) -> void {
         if (validCells(iv) && ebisbox.isRegular(iv)) {
-          mass += phiReg(iv, 0) * dxVol;
+          mass += phiReg(iv, 0) * Measure::cellVolume(iv, dx, lo);
         }
       };
 
@@ -2525,7 +2526,7 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
         if (validCells(iv)) {
           const Real volFrac = a_kappaScale ? ebisbox.volFrac(vof) : 1.0;
 
-          mass += phi(vof, 0) * dxVol * volFrac;
+          mass += phi(vof, 0) * Measure::cellVolume(iv, dx, lo) * volFrac;
         }
       };
 
