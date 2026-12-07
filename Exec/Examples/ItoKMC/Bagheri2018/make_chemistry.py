@@ -17,16 +17,11 @@ The species are the same as in the CdrPlasma version of this example: electrons,
 Ionization makes M+ and attachment makes M-, so the space charge is the same as with the paper's single ion density
 n_i = n(M+) - n(M-). All three are Ito particles.
 
-The three test cases differ in the background ionization and in photoionization:
+Only the paper's case 3 is set up: background ionization n_e = n_i = 1e9 m^-3, and photoionization. It uses Monte
+Carlo photons with Zheleznyak's absorption function, which is the model the paper's three-term Helmholtz fit
+approximates.
 
-  case 1: n_e = n_i = 1e13 m^-3, no photoionization
-  case 2: n_e = n_i = 1e9 m^-3,  no photoionization
-  case 3: n_e = n_i = 1e9 m^-3,  photoionization
-
-Case 3 uses Monte Carlo photons with Zheleznyak's absorption function, which is the model the paper's three-term
-Helmholtz fit approximates.
-
-Run this script in this directory to rewrite bagheri2018_coefficients.dat and case1.json, case2.json, case3.json.
+Run this script in this directory to rewrite bagheri2018_coefficients.dat and case3.json.
 """
 
 import json
@@ -126,7 +121,7 @@ def background(density, weight):
                                      "weight": weight}}
 
 
-def chemistry(density, weight, photoionization):
+def chemistry(density, weight):
     plasma = [
         {"id": "e", "Z": -1, "solver": "ito", "mobile": True, "diffusive": True,
          "mobility": table("E/N (Td)\tmu*N (1/m/V/s)", "mu*N"),
@@ -152,32 +147,30 @@ def chemistry(density, weight, photoionization):
             "plasma species": plasma,
             "plasma reactions": reactions}
 
-    if photoionization:
-        # Zheleznyak's absorption function, with chi_min = 0.035 and chi_max = 2 in 1/(cm Torr), here in 1/(m Pa).
-        torr = 133.322368
-        chem["photon species"] = [{"id": "Y",
-                                   "kappa": {"type": "stochastic B",
-                                             "chi min": 0.035 * 100.0 / torr,
-                                             "chi max": 2.0 * 100.0 / torr,
-                                             "neutral": "O2"}}]
+    # Zheleznyak's absorption function, with chi_min = 0.035 and chi_max = 2 in 1/(cm Torr), here in 1/(m Pa).
+    torr = 133.322368
+    chem["photon species"] = [{"id": "Y",
+                               "kappa": {"type": "stochastic B",
+                                         "chi min": 0.035 * 100.0 / torr,
+                                         "chi max": 2.0 * 100.0 / torr,
+                                         "neutral": "O2"}}]
 
-        # Photons produced in proportion to the ionization rate alpha |v_e| n_e, with the efficiency
-        # xi nu_u/nu_i = 0.075 and the quenching factor p_q/(p + p_q), p_q = 40 mbar.
-        reactions.append({"reaction": "e -> e + Y",
-                          "description": "Photon production",
-                          "type": "alpha*v",
-                          "species": "e",
-                          "efficiency": 0.075,
-                          "quenching pressure": 4000.0,
-                          "include_dt_calc": False})
+    # Photons produced in proportion to the ionization rate alpha |v_e| n_e, with the efficiency
+    # xi nu_u/nu_i = 0.075 and the quenching factor p_q/(p + p_q), p_q = 40 mbar.
+    reactions.append({"reaction": "e -> e + Y",
+                      "description": "Photon production",
+                      "type": "alpha*v",
+                      "species": "e",
+                      "efficiency": 0.075,
+                      "quenching pressure": 4000.0,
+                      "include_dt_calc": False})
 
-        chem["photoionization"] = [{"reaction": "Y -> e + M+", "efficiency": 1.0}]
+    chem["photoionization"] = [{"reaction": "Y -> e + M+", "efficiency": 1.0}]
 
     return chem
 
 
-# Background electrons and ions per computational particle: case 1 has 6e7 of each in the domain, cases 2 and 3 6e3.
-for case, density, weight, photo in [(1, 1.0e13, 100, False), (2, 1.0e9, 1, False), (3, 1.0e9, 1, True)]:
-    with open("case%d.json" % case, "w") as f:
-        json.dump(chemistry(density, weight, photo), f, indent=2)
-        f.write("\n")
+# The background holds 6e3 electrons and 6e3 positive ions in the domain, one per computational particle.
+with open("case3.json", "w") as f:
+    json.dump(chemistry(1.0e9, 1), f, indent=2)
+    f.write("\n")

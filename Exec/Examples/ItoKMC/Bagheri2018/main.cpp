@@ -165,7 +165,8 @@ protected:
 
     const Real zMax = globalMax.second[SpaceDim - 1];
 
-    // The number of electrons and the total charge, summed over the particle weights. All species are Ito species.
+    // The number of electrons and the total charge: the particle weights of the Ito species, and the mass of the CDR
+    // species.
     Real numElectrons = 0.0;
     Real charge       = 0.0;
 
@@ -194,6 +195,20 @@ protected:
       }
 
       number = ParallelOps::sum(number);
+
+      charge += species->getChargeNumber() * Units::Qe * number;
+
+      if (species->getName() == "e") {
+        numElectrons = number;
+      }
+    }
+
+    // Species that ItoKMCJSON gives to CDR solvers, e.g. immobile ions with "solver": "cdr".
+    for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
+      const RefCountedPtr<CdrSolver>&  solver  = solverIt();
+      const RefCountedPtr<CdrSpecies>& species = solverIt.getSpecies();
+
+      const Real number = solver->computeMass();
 
       charge += species->getChargeNumber() * Units::Qe * number;
 
