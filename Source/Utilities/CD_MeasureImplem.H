@@ -97,6 +97,52 @@ Measure::faceWeight(const IntVect&       a_cell,
 }
 
 inline Real
+Measure::cellVolume(const RealVect& a_cellCenter, const RealVect& a_dx) noexcept
+{
+#ifdef CD_RZ
+  return 2.0 * Units::pi * a_cellCenter[0] * a_dx[0] * a_dx[1];
+#else
+  static_cast<void>(a_cellCenter);
+
+  return a_dx.product();
+#endif
+}
+
+inline Real
+Measure::faceArea(const RealVect&      a_cellCenter,
+                  const int            a_dir,
+                  const Side::LoHiSide a_side,
+                  const RealVect&      a_dx) noexcept
+{
+#ifdef CD_RZ
+  if (a_dir == 0) {
+    const Real rf = a_cellCenter[0] + ((a_side == Side::Lo) ? -0.5 : 0.5) * a_dx[0];
+
+    return 2.0 * Units::pi * rf * a_dx[1];
+  }
+
+  return 2.0 * Units::pi * a_cellCenter[0] * a_dx[0];
+#else
+  static_cast<void>(a_cellCenter);
+  static_cast<void>(a_side);
+
+  return a_dx.product() / a_dx[a_dir];
+#endif
+}
+
+inline Real
+Measure::ebArea(const Real a_bndryArea, const RealVect& a_cellCenter, const RealVect& a_dx) noexcept
+{
+#ifdef CD_RZ
+  return a_bndryArea * 2.0 * Units::pi * a_cellCenter[0] * a_dx[1];
+#else
+  static_cast<void>(a_cellCenter);
+
+  return a_bndryArea * D_TERM(1.0, *a_dx[1], *a_dx[2]);
+#endif
+}
+
+inline Real
 Measure::radiusRatio(const IntVect&  a_fine,
                      const IntVect&  a_coarse,
                      const int       a_refRat,

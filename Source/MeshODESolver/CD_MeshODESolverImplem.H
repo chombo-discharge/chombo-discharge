@@ -30,10 +30,6 @@ MeshODESolver<N>::MeshODESolver()
 {
   CH_TIME("MeshODESolver::MeshODESolver()");
 
-#ifdef CD_RZ
-  MayDay::Abort("MeshODESolver::MeshODESolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
-
   this->parseOptions();
 }
 
