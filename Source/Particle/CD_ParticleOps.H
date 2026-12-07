@@ -72,6 +72,23 @@ public:
   axisymmetricFlight(const RealVect& a_start, const std::array<Real, 3>& a_direction, const Real a_distance) noexcept;
 
   /**
+   * @brief The velocity at the end of a straight flight in three dimensions, in the frame of the end point.
+   * @details For axisymmetric builds. A particle at (r, z) is placed at (r, 0, z) with the velocity a_velocity =
+   * (v_r, v_theta, v_z), and flies in a straight line for the time a_time. The velocity does not change, but the
+   * radial and azimuthal directions do: the result is the velocity resolved along the radial, azimuthal and axial
+   * directions at the end point, where the particle is placed at azimuth zero again. The angular momentum r*v_theta
+   * is conserved. A flight that ends on the axis has no azimuthal direction there, and gets v_theta = 0.
+   * @param[in] a_start    Starting position (r, z).
+   * @param[in] a_velocity Velocity (v_r, v_theta, v_z) at the start.
+   * @param[in] a_time     Time of flight.
+   * @return The velocity (v_r, v_theta, v_z) at the end point.
+   */
+  static inline std::array<Real, 3>
+  axisymmetricFlightVelocity(const RealVect&            a_start,
+                             const std::array<Real, 3>& a_velocity,
+                             const Real                 a_time) noexcept;
+
+  /**
    * @brief Where a straight flight in three dimensions first leaves an axisymmetric domain.
    * @details The domain is the body of revolution of the box (a_probLo, a_probHi) in (r, z): r_lo <= r <= r_hi and
    * z_lo <= z <= z_hi, a cylinder, or a hollow one if r_lo > 0.

@@ -66,6 +66,25 @@ ParticleOps::axisymmetricFlight(const RealVect&            a_start,
   return RealVect(D_DECL(std::sqrt(x * x + y * y), z, 0.0));
 }
 
+inline std::array<Real, 3>
+ParticleOps::axisymmetricFlightVelocity(const RealVect&            a_start,
+                                        const std::array<Real, 3>& a_velocity,
+                                        const Real                 a_time) noexcept
+{
+  CH_assert(SpaceDim == 2);
+
+  const Real x = a_start[0] + a_time * a_velocity[0];
+  const Real y = a_time * a_velocity[1];
+  const Real r = std::sqrt(x * x + y * y);
+
+  if (r > 0.0) {
+    return {(x * a_velocity[0] + y * a_velocity[1]) / r, (x * a_velocity[1] - y * a_velocity[0]) / r, a_velocity[2]};
+  }
+  else {
+    return {std::sqrt(a_velocity[0] * a_velocity[0] + a_velocity[1] * a_velocity[1]), 0.0, a_velocity[2]};
+  }
+}
+
 inline bool
 ParticleOps::axisymmetricDomainIntersection(const RealVect&            a_start,
                                             const std::array<Real, 3>& a_direction,

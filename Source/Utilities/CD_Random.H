@@ -14,6 +14,7 @@
 #define CD_RANDOM_H
 
 // Std includes
+#include <array>
 #include <random>
 #include <memory>
 #include <mutex>
@@ -116,6 +117,14 @@ public:
    */
   inline static RealVect
   getDirection();
+
+  /**
+   * @brief Get a random direction in three dimensions, drawn uniformly on the unit sphere.
+   * @details For axisymmetric builds, where particles move in three dimensions and are projected onto (r, z).
+   * @return The unit vector (x, y, z).
+   */
+  inline static std::array<Real, 3>
+  getDirection3D();
 
   /**
    * @brief For getting a random number from a user-supplied distribution. T must be a distribution for which we can
