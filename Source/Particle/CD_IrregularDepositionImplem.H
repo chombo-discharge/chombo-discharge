@@ -27,10 +27,6 @@ irregularDepositionFromString(const std::string& a_str) noexcept
     return IrregularDeposition::NGP;
   }
   else if (a_str == "mirror") {
-#ifdef CD_RZ
-    MayDay::Abort(
-      "irregularDepositionFromString - 'mirror' deposition is not supported in axisymmetric builds (DIM=RZ)");
-#endif
     return IrregularDeposition::Mirror;
   }
   else if (a_str == "redistribute") {
