@@ -825,7 +825,9 @@ BrownianWalkerStepper::loadBalanceBoxesMesh(Vector<Vector<int>>&             a_p
                                       *eblgCoFi[lvl - 1],
                                       *eblg[lvl - 1],
                                       finerVoFs[lvl - 1],
-                                      refRat[lvl - 1]);
+                                      refRat[lvl - 1],
+                                      m_amr->getDx()[lvl - 1],
+                                      m_amr->getProbLo());
 
       fineInterp.interpolate(*newParticlesPerCell[lvl],
                              *newParticlesPerCell[lvl - 1],

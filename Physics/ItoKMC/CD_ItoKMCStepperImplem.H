@@ -7647,8 +7647,13 @@ ItoKMCStepper<I, C, R, F>::loadBalanceParticleRealm(Vector<Vector<int>>&        
       m_particleRealm,
       m_plasmaPhase)[lvl - 1];
 
-    interpOp[lvl] = RefCountedPtr<EBCoarseToFineInterp>(
-      new EBCoarseToFineInterp(eblgFine, eblgCoFi, eblgCoar, finerVoFs, refRat));
+    interpOp[lvl] = RefCountedPtr<EBCoarseToFineInterp>(new EBCoarseToFineInterp(eblgFine,
+                                                                                 eblgCoFi,
+                                                                                 eblgCoar,
+                                                                                 finerVoFs,
+                                                                                 refRat,
+                                                                                 m_amr->getDx()[lvl - 1],
+                                                                                 m_amr->getProbLo()));
   }
 
   // 3. Go through each solver and figure out the number of particles on the new grids. Add

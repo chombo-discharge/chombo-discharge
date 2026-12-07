@@ -106,6 +106,25 @@ faceWeight(const IntVect&       a_cell,
            const RealVect&      a_probLo) noexcept;
 
 /**
+ * @brief Radius of a finer cell's centre over that of the coarser cell holding it.
+ * @details The weight of a finer cell, or of a finer z-face, in a conservative average onto the coarser one: its
+ * measure is the coarser one's times this ratio, over refRat^SpaceDim (refRat^(SpaceDim-1) for a face). One in
+ * Cartesian coordinates, and for the r-faces, which lie at one radius.
+ * @param[in] a_fine   The finer cell.
+ * @param[in] a_coarse The coarser cell, a_fine coarsened by a_refRat.
+ * @param[in] a_refRat Refinement ratio between the two.
+ * @param[in] a_dxCoar Grid spacing of the coarser level in each direction.
+ * @param[in] a_probLo Lower corner of the domain.
+ * @return r_f / r_c, or one.
+ */
+inline Real
+radiusRatio(const IntVect&  a_fine,
+            const IntVect&  a_coarse,
+            const int       a_refRat,
+            const RealVect& a_dxCoar,
+            const RealVect& a_probLo) noexcept;
+
+/**
  * @brief Physical area of the EB in a cut cell.
  * @param[in] a_bndryArea The boundary area EBData stores for the cell.
  * @param[in] a_cell      The cell.
