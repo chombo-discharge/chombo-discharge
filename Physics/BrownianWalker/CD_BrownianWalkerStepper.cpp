@@ -38,6 +38,11 @@ BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className)
 {
   CH_TIME("BrownianWalkerStepper::BrownianWalkerStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort(
+    "BrownianWalkerStepper::BrownianWalkerStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   ParmParse pp(m_className.c_str());
 
   std::string str;
