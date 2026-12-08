@@ -814,6 +814,32 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return term;
     };
 
+    // The upwind difference of a regular cell in a transverse direction. Cells outside the domain have no state, so
+    // the difference is zero where the upwind neighbour lies outside it.
+    auto transverseSlope = [&](const IntVect& a_cell, const int a_transverseDir) -> Real {
+      const Real    vel        = regCellVel(a_cell, a_transverseDir);
+      const IntVect upwindCell = (vel > 0.0) ? a_cell - BASISV(a_transverseDir) : a_cell + BASISV(a_transverseDir);
+
+      if (vel == 0.0 || !domainBox.contains(upwindCell)) {
+        return 0.0;
+      }
+
+      return (vel > 0.0) ? regStates(a_cell, m_comp) - regStates(upwindCell, m_comp)
+                         : regStates(upwindCell, m_comp) - regStates(a_cell, m_comp);
+    };
+
+    // Transverse (CTU) terms of a cell, added to an extrapolated state.
+    auto addTransverseTerms = [&](Real& a_prim, const IntVect& a_cell) -> void {
+      for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
+        if (transverseDir != dir) {
+          a_prim -= 0.5 * dtx[transverseDir] * regCellVel(a_cell, transverseDir) *
+                    transverseSlope(a_cell, transverseDir);
+        }
+      }
+
+      a_prim += regularCornerTerm(a_cell);
+    };
+
     // Regular upwind kernel. This also includes the transverse terms; also not that we call this on the
     // face-centered box so for a grid face with index iv, the cell on the left side of the face has index
     // iv - BASISV(dir)
@@ -828,35 +854,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       Real primRigh = regStates(cellRigh, m_comp) -
                       0.5 * std::min(1.0, 1.0 + regCellVel(cellRigh, dir) * dtx[dir]) * regSlopes(cellRigh, dir);
 
-      // Compute the transverse (CTU) terms.
-      for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
-        if (transverseDir != dir) {
-          Real slopeLeft = 0.0;
-          Real slopeRigh = 0.0;
-
-          // Transverse term in cell to the left.
-          if (regCellVel(cellLeft, transverseDir) < 0.0) {
-            slopeLeft = regStates(cellLeft + BASISV(transverseDir), m_comp) - regStates(cellLeft, m_comp);
-          }
-          else if (regCellVel(cellLeft, transverseDir) > 0.0) {
-            slopeLeft = regStates(cellLeft, m_comp) - regStates(cellLeft - BASISV(transverseDir), m_comp);
-          }
-
-          // Transverse term in cell to the right.
-          if (regCellVel(cellRigh, transverseDir) < 0.0) {
-            slopeRigh = regStates(cellRigh + BASISV(transverseDir), m_comp) - regStates(cellRigh, m_comp);
-          }
-          else if (regCellVel(cellRigh, transverseDir) > 0.0) {
-            slopeRigh = regStates(cellRigh, m_comp) - regStates(cellRigh - BASISV(transverseDir), m_comp);
-          }
-
-          primLeft -= 0.5 * dtx[transverseDir] * regCellVel(cellLeft, transverseDir) * slopeLeft;
-          primRigh -= 0.5 * dtx[transverseDir] * regCellVel(cellRigh, transverseDir) * slopeRigh;
-        }
-      }
-
-      primLeft += regularCornerTerm(cellLeft);
-      primRigh += regularCornerTerm(cellRigh);
+      // The transverse (CTU) terms.
+      addTransverseTerms(primLeft, cellLeft);
+      addTransverseTerms(primRigh, cellRigh);
 
       // Solve the Riemann problem.
       Real&       facePhi = regFacePhi(iv, m_comp);
@@ -871,26 +871,6 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       else {
         facePhi = 0.0;
       }
-    };
-
-    // Transverse (CTU) terms of a cell, as in the regular kernel, added to an extrapolated state.
-    auto addTransverseTerms = [&](Real& a_prim, const IntVect& a_cell) -> void {
-      for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
-        if (transverseDir != dir) {
-          Real slope = 0.0;
-
-          if (regCellVel(a_cell, transverseDir) < 0.0) {
-            slope = regStates(a_cell + BASISV(transverseDir), m_comp) - regStates(a_cell, m_comp);
-          }
-          else if (regCellVel(a_cell, transverseDir) > 0.0) {
-            slope = regStates(a_cell, m_comp) - regStates(a_cell - BASISV(transverseDir), m_comp);
-          }
-
-          a_prim -= 0.5 * dtx[transverseDir] * regCellVel(a_cell, transverseDir) * slope;
-        }
-      }
-
-      a_prim += regularCornerTerm(a_cell);
     };
 
     // Kernel for cells abutting the boundaries on the low end. Note that the input box
