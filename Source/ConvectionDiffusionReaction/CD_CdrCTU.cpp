@@ -453,6 +453,10 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
     CH_assert(a_domain.contains(bndryLo));
     CH_assert(a_domain.contains(bndryHi));
 
+    // In an axisymmetric build with r = 0 on the low side, the low boundary in r is the axis, across which the state is
+    // even. The difference to the mirror cell is zero, so every limiter gives a zero r-slope in the cells on the axis.
+    const bool lowSideIsAxis = Measure::axisymmetric && (dir == 0) && (m_amr->getProbLo()[0] == 0.0);
+
     // Irregular kernel domain -- also does boundary cells if they are cut.
     VoFIterator&                  vofit        = (*m_grownVofIter[a_level])[a_dit];
     const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[a_level])[a_dit];
@@ -513,7 +517,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
       CH_assert(a_domain.contains(iv));
       CH_assert(a_domain.contains(iv + shift));
 
-      slopesReg(iv, dir) = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
+      slopesReg(iv, dir) = lowSideIsAxis ? 0.0 : phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
     };
 
     auto boundaryKernelHi = [&](const IntVect& iv) -> void {
@@ -529,6 +533,12 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
       const bool onLoSide = (iv[dir] == domainBox.smallEnd(dir));
       const bool onHiSide = (iv[dir] == domainBox.bigEnd(dir));
+
+      if (onLoSide && lowSideIsAxis) {
+        a_normalSlopes(vof, dir) = 0.0;
+
+        return;
+      }
 
       // The faces of the cut cell on the low and high side in direction dir. On the domain boundary side they are
       // boundary faces, which onLoSide and onHiSide exclude.
