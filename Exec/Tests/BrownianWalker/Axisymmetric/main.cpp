@@ -42,11 +42,11 @@ check(const bool a_condition, const std::string& a_what)
 }
 
 /**
- * @details The walkers start in a blob centred on the axis, each at a distance from the centre drawn from a Gaussian of
- * width sigma and in an isotropic direction in three dimensions, so every Cartesian component has the variance
- * sigma^2/3. Diffusion adds 2 D t to each. With r^2 = x^2 + y^2 the exact moments at the time t are
+ * @details The walkers start in a blob centred on the axis, with each Cartesian component of the starting point drawn
+ * from a normal distribution with the variance sigma^2. Diffusion adds 2 D t to each. With r^2 = x^2 + y^2 the exact
+ * moments at the time t are
  *
- *   <r^2> = 2 (sigma^2/3 + 2 D t), and <(z - z0)^2> = sigma^2/3 + 2 D t.
+ *   <r^2> = 2 (sigma^2 + 2 D t), and <(z - z0)^2> = sigma^2 + 2 D t.
  *
  * Both are compared with the weighted particle averages, within a statistical tolerance. The particles deposited on the
  * mesh, times the cell volumes of the bodies of revolution, must also sum to the total particle weight.
@@ -113,7 +113,7 @@ main(int argc, char* argv[])
   sumR2 = ParallelOps::sum(sumR2);
   sumZ2 = ParallelOps::sum(sumZ2);
 
-  const Real component = sigma * sigma / 3.0 + 2.0 * diffco * stopTime;
+  const Real component = sigma * sigma + 2.0 * diffco * stopTime;
   const Real errorR2   = std::abs(sumR2 / sumW - 2.0 * component) / (2.0 * component);
   const Real errorZ2   = std::abs(sumZ2 / sumW - component) / component;
 
