@@ -1884,12 +1884,33 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
         }
 
         if (checkEB) {
-          absorbedEB = ParticleOps::axisymmetricEBIntersectionBisect(impFunc,
-                                                                     oldPos,
-                                                                     direction3D,
-                                                                     pathLen,
-                                                                     m_bisectStep,
-                                                                     sEB);
+          switch (m_intersectionEB) {
+          case IntersectionEB::Raycast: {
+            absorbedEB = ParticleOps::axisymmetricEBIntersectionRaycast(impFunc,
+                                                                        oldPos,
+                                                                        direction3D,
+                                                                        pathLen,
+                                                                        1.E-3 * dx[dx.minDir(false)],
+                                                                        sEB);
+
+            break;
+          }
+          case IntersectionEB::Bisection: {
+            absorbedEB = ParticleOps::axisymmetricEBIntersectionBisect(impFunc,
+                                                                       oldPos,
+                                                                       direction3D,
+                                                                       pathLen,
+                                                                       m_bisectStep,
+                                                                       sEB);
+
+            break;
+          }
+          default: {
+            MayDay::Error("McPhoto::advancePhotonsTransient -- logic bust in eb intersection");
+
+            break;
+          }
+          }
         }
 #else
         if (checkDom) {
