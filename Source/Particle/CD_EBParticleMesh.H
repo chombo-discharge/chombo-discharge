@@ -556,6 +556,11 @@ protected:
   RealVect m_probLo;
 
   /**
+   * @brief The largest number of radial cells a cloud may cover in an axisymmetric domain with the axis.
+   */
+  static constexpr int s_maxRadialCells = 64;
+
+  /**
    * @brief Shared deposition loop: gathers each particle's strength via a_gather, then calls the
    *        storage-agnostic per-particle kernel for the selected deposition type.
    * @tparam P          Payload type.
@@ -641,6 +646,10 @@ protected:
       tscFactor *= 2.0 / tscWidth[dir];
     }
 
+    const std::vector<Real> axisTransfer = (a_depositionType == DepositionType::TSC)
+                                             ? this->axisTransfer(DepositionType::TSC, tscWidth[0])
+                                             : this->axisTransfer(a_depositionType, cicWidth[0]);
+
     Real strength[SpaceDim];
 
     switch (a_depositionType) {
@@ -677,7 +686,8 @@ protected:
                                  strength,
                                  a_numComp,
                                  a_forceIrregNGP && !a_coarseGhosts,
-                                 clipBox);
+                                 clipBox,
+                                 axisTransfer);
       }
       break;
     }
@@ -701,7 +711,8 @@ protected:
                                  strength,
                                  a_numComp,
                                  a_forceIrregNGP && !a_coarseGhosts,
-                                 clipBox);
+                                 clipBox,
+                                 axisTransfer);
       }
       break;
     }
@@ -762,6 +773,11 @@ protected:
     default: {
       MayDay::Error("EBParticleMesh::interpolateCore - logic bust");
     }
+    }
+
+    // With the axis, the stencil reaches across it into the mirrored cells, so the axis side needs no fallback.
+    if (this->hasAxis()) {
+      validBox.setSmall(0, m_domain.domainBox().smallEnd(0));
     }
 
     const std::size_t numParticles = a_particles.size();
@@ -911,6 +927,204 @@ protected:
   }
 
   /**
+   * @brief Whether the clouds are corrected for the axis.
+   * @details True in an axisymmetric build whose domain has the axis on its low r side.
+   * @return Measure::axisymmetric && m_probLo[0] == 0.
+   */
+  inline bool
+  hasAxis() const noexcept
+  {
+    return Measure::axisymmetric && m_probLo[0] == 0.0;
+  }
+
+  /**
+   * @brief The sign of a component read from or deposited into the cell mirrored across the axis.
+   * @details The radial component of a vector changes sign across the axis; scalars and the other vector components do
+   * not.
+   * @param[in] a_cell    The cell the cloud covers, before folding.
+   * @param[in] a_comp    The component, counted from the first component of the quantity.
+   * @param[in] a_numComp The number of components of the quantity (1 or SpaceDim).
+   * @return -1 for the radial component of a vector in a mirrored cell, and +1 otherwise.
+   */
+  inline Real
+  axisParity(const IntVect& a_cell, const int a_comp, const int a_numComp) const noexcept
+  {
+    const bool mirrored = this->hasAxis() && a_cell[0] < m_domain.domainBox().smallEnd(0);
+
+    return (mirrored && a_comp == 0 && a_numComp == SpaceDim) ? -1.0 : 1.0;
+  }
+
+  /**
+   * @brief The part of a CIC cloud that overlaps a cell, along one direction.
+   * @param[in] a_lo    The cell's lower edge minus the particle position, in cells.
+   * @param[in] a_width The cloud width, in cells.
+   * @return The overlap length, in cells. Divide by a_width for the share of the cloud.
+   */
+  static inline Real
+  cicOverlap(const Real a_lo, const Real a_width) noexcept
+  {
+    const Real L = 0.5 * a_width;
+
+    return std::max(0.0, std::min(a_lo + 1.0, L) - std::max(a_lo, -L));
+  }
+
+  /**
+   * @brief The part of a TSC cloud that overlaps a cell, along one direction.
+   * @details The cloud is a hat with half-width a_width/2 and unit peak.
+   * @param[in] a_lo    The cell's lower edge minus the particle position, in cells.
+   * @param[in] a_width The cloud width, in cells.
+   * @return The integral of the hat over the cell. Multiply by 2/a_width for the share of the cloud.
+   */
+  static inline Real
+  tscOverlap(const Real a_lo, const Real a_width) noexcept
+  {
+    const Real alpha = std::max(a_lo, -0.5 * a_width);
+    const Real beta  = std::min(a_lo + 1.0, +0.5 * a_width);
+
+    return (alpha < beta) ? (beta - alpha) - (beta * std::abs(beta) - alpha * std::abs(alpha)) / a_width : 0.0;
+  }
+
+  /**
+   * @brief The coefficients of the transfer across the radial faces that makes a cloud deposit a uniform density
+   * exactly in an axisymmetric domain.
+   * @details A cloud with planar radial weights W_j deposits the right amount into every cell away from the axis, but
+   * the part folded across the axis adds E_j = 2 int_{rho < 0} W_j(rho) |rho| drho to cell j near it, with rho the
+   * particle radius in cells. Moving T_f = K_f W_{f-1} W_f from cell f-1 to cell f, for every face f >= 1, removes
+   * that excess when C_f = sum_{j < f} E_j and K_f = C_f / M_f with M_f = int_{rho >= 0} W_{f-1} W_f rho drho. The
+   * transfer leaves the cloud total at one. Beyond the reach of the folded part C_f and M_f / f are constant, so
+   * K_f = K_F F / f for the faces f past the returned ones. The integrands are piecewise polynomials of degree at
+   * most five, so four-point Gauss-Legendre between their breakpoints is exact.
+   * @param[in] a_type  CIC or TSC.
+   * @param[in] a_width The cloud width, in cells.
+   * @return K_1, ..., K_F. Empty for NGP and when there is no axis.
+   */
+  std::vector<Real>
+  axisTransfer(const DepositionType a_type, const Real a_width) const
+  {
+    std::vector<Real> transfer;
+
+    if (!(this->hasAxis()) || a_type == DepositionType::NGP) {
+      return transfer;
+    }
+
+    const bool isCIC     = a_type == DepositionType::CIC;
+    const Real halfWidth = 0.5 * a_width;
+    const Real share     = isCIC ? 1.0 / a_width : 2.0 / a_width;
+    const int  numFaces  = static_cast<int>(std::ceil(halfWidth)) + 1;
+
+    // Share of the cloud of a particle at rho that falls in the cell [j, j+1].
+    auto weight = [&](const int j, const Real rho) -> Real {
+      return share * (isCIC ? cicOverlap(j - rho, a_width) : tscOverlap(j - rho, a_width));
+    };
+
+    std::vector<Real> breaks;
+
+    for (int j = -1; j <= numFaces + 1; j++) {
+      breaks.push_back(j - halfWidth);
+      breaks.push_back(j);
+      breaks.push_back(j + halfWidth);
+    }
+
+    std::sort(breaks.begin(), breaks.end());
+
+    const Real nodes[4]   = {-0.8611363115775880, -0.3399810435848563, 0.3399810435848563, 0.8611363115775880};
+    const Real weights[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
+
+    auto integrate = [&](const Real a_lo, const Real a_hi, const auto& a_f) -> Real {
+      Real sum  = 0.0;
+      Real left = a_lo;
+
+      for (std::size_t k = 0; k <= breaks.size(); k++) {
+        const Real right = (k < breaks.size()) ? std::min(std::max(breaks[k], a_lo), a_hi) : a_hi;
+
+        if (right > left) {
+          const Real mid  = 0.5 * (left + right);
+          const Real half = 0.5 * (right - left);
+
+          for (int q = 0; q < 4; q++) {
+            sum += half * weights[q] * a_f(mid + half * nodes[q]);
+          }
+
+          left = right;
+        }
+      }
+
+      return sum;
+    };
+
+    Real excess = 0.0;
+
+    for (int f = 1; f <= numFaces; f++) {
+      excess += 2.0 * integrate(-halfWidth - 1.0, 0.0, [&](const Real rho) -> Real {
+                  return weight(f - 1, rho) * std::abs(rho);
+                });
+
+      const Real moment = integrate(0.0, f + halfWidth + 1.0, [&](const Real rho) -> Real {
+        return weight(f - 1, rho) * weight(f, rho) * rho;
+      });
+
+      transfer.push_back(excess / moment);
+    }
+
+    return transfer;
+  }
+
+  /**
+   * @brief The radial weights of a CIC or TSC cloud in an axisymmetric domain with the axis.
+   * @details Fills the planar weights of the cells a_lo to a_hi, unnormalized as cicOverlap and tscOverlap return
+   * them, then moves the axisTransfer correction across every face between two cells on the r >= 0 side. Cells
+   * across the axis keep their planar weight; the caller folds them.
+   * @param[out] a_weights  Weights of the cells a_lo to a_hi, in order.
+   * @param[in]  a_position The particle's radial coordinate.
+   * @param[in]  a_lo       The first cell.
+   * @param[in]  a_hi       The last cell.
+   * @param[in]  a_type     CIC or TSC.
+   * @param[in]  a_width    The cloud width, in cells.
+   * @param[in]  a_transfer The coefficients from axisTransfer for this type and width.
+   */
+  inline void
+  axisRadialWeights(Real*                    a_weights,
+                    const Real               a_position,
+                    const int                a_lo,
+                    const int                a_hi,
+                    const DepositionType     a_type,
+                    const Real               a_width,
+                    const std::vector<Real>& a_transfer) const noexcept
+  {
+    CH_assert(a_hi - a_lo < s_maxRadialCells);
+    CH_assert(!a_transfer.empty());
+
+    const bool isCIC    = a_type == DepositionType::CIC;
+    const Real share    = isCIC ? 1.0 / a_width : 2.0 / a_width;
+    const int  axis     = m_domain.domainBox().smallEnd(0);
+    const int  numFaces = static_cast<int>(a_transfer.size());
+
+    for (int i = a_lo; i <= a_hi; i++) {
+      const Real lo = (m_probLo[0] - a_position) / m_dx[0] + i;
+
+      a_weights[i - a_lo] = isCIC ? cicOverlap(lo, a_width) : tscOverlap(lo, a_width);
+    }
+
+    // The transfers use the planar weights, so the lower cell's planar weight is carried past the previous face's
+    // transfer.
+    const int first = std::max(a_lo + 1, axis + 1);
+
+    Real planarBelow = (first <= a_hi) ? a_weights[first - 1 - a_lo] : 0.0;
+
+    for (int i = first; i <= a_hi; i++) {
+      const int  f      = i - axis;
+      const Real K      = (f <= numFaces) ? a_transfer[f - 1] : a_transfer[numFaces - 1] * numFaces / f;
+      const Real planar = a_weights[i - a_lo];
+      const Real T      = K * share * planarBelow * planar;
+
+      a_weights[i - 1 - a_lo] -= T;
+      a_weights[i - a_lo] += T;
+
+      planarBelow = planar;
+    }
+  }
+
+  /**
    * @brief CIC deposition of one particle.
    * @param[in,out] a_rho           Mesh data.
    * @param[in]     a_comp          First destination mesh component.
@@ -921,17 +1135,19 @@ protected:
    * @param[in]     a_numComp       Number of components.
    * @param[in]     a_forceIrregNGP Force NGP in cut cells. Requires the particle's cell to be in the EBISBox.
    * @param[in]     a_clipBox       Cells the cloud may deposit into.
+   * @param[in]     a_axisTransfer  The axisTransfer coefficients for this cloud; empty when there is no axis.
    */
   inline void
-  depositParticleCIC(EBCellFAB&      a_rho,
-                     const int       a_comp,
-                     const RealVect& a_position,
-                     const RealVect& a_particleWidth,
-                     const Real&     a_volumeFactor,
-                     const Real*     a_strength,
-                     const int&      a_numComp,
-                     const bool      a_forceIrregNGP,
-                     const Box&      a_clipBox) const noexcept
+  depositParticleCIC(EBCellFAB&               a_rho,
+                     const int                a_comp,
+                     const RealVect&          a_position,
+                     const RealVect&          a_particleWidth,
+                     const Real&              a_volumeFactor,
+                     const Real*              a_strength,
+                     const int&               a_numComp,
+                     const bool               a_forceIrregNGP,
+                     const Box&               a_clipBox,
+                     const std::vector<Real>& a_axisTransfer) const noexcept
   {
     const IntVect particleIV = ParticleOps::getParticleCellIndex(a_position, m_probLo, m_dx);
 
@@ -946,10 +1162,33 @@ protected:
       }
     }
     else {
+      const Box cloud = this->cloudBox(a_position, a_particleWidth);
+
+      // In an axisymmetric domain with the axis the radial weights carry the axis correction.
+      const bool hasAxis = !a_axisTransfer.empty();
+
+      Real radial[s_maxRadialCells];
+
+      if (hasAxis) {
+        this->axisRadialWeights(radial,
+                                a_position[0],
+                                cloud.smallEnd(0),
+                                cloud.bigEnd(0),
+                                DepositionType::CIC,
+                                a_particleWidth[0],
+                                a_axisTransfer);
+      }
+
       auto cicKernel = [&](const IntVect& iv) -> void {
         Real weight = a_volumeFactor;
 
         for (int dir = 0; dir < SpaceDim; dir++) {
+          if (hasAxis && dir == 0) {
+            weight *= radial[iv[0] - cloud.smallEnd(0)];
+
+            continue;
+          }
+
           const Real a = (m_probLo[dir] - a_position[dir]) / m_dx[dir] + iv[dir];
           const Real b = a + 1.0;
           const Real L = 0.5 * a_particleWidth[dir];
@@ -962,11 +1201,11 @@ protected:
         weight *= this->radialFactor(cell);
 
         for (int comp = 0; comp < a_numComp; comp++) {
-          rho(cell, a_comp + comp) += weight * a_strength[comp];
+          rho(cell, a_comp + comp) += this->axisParity(iv, comp, a_numComp) * weight * a_strength[comp];
         }
       };
 
-      BoxLoops::loop<D_DECL(1, 1, 1)>(this->cloudBox(a_position, a_particleWidth) & a_clipBox, cicKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(cloud & a_clipBox, cicKernel);
     }
   }
 
@@ -981,17 +1220,19 @@ protected:
    * @param[in]     a_numComp       Number of components.
    * @param[in]     a_forceIrregNGP Force NGP in cut cells. Requires the particle's cell to be in the EBISBox.
    * @param[in]     a_clipBox       Cells the cloud may deposit into.
+   * @param[in]     a_axisTransfer  The axisTransfer coefficients for this cloud; empty when there is no axis.
    */
   inline void
-  depositParticleTSC(EBCellFAB&      a_rho,
-                     const int       a_comp,
-                     const RealVect& a_position,
-                     const RealVect& a_particleWidth,
-                     const Real&     a_volumeFactor,
-                     const Real*     a_strength,
-                     const int&      a_numComp,
-                     const bool      a_forceIrregNGP,
-                     const Box&      a_clipBox) const noexcept
+  depositParticleTSC(EBCellFAB&               a_rho,
+                     const int                a_comp,
+                     const RealVect&          a_position,
+                     const RealVect&          a_particleWidth,
+                     const Real&              a_volumeFactor,
+                     const Real*              a_strength,
+                     const int&               a_numComp,
+                     const bool               a_forceIrregNGP,
+                     const Box&               a_clipBox,
+                     const std::vector<Real>& a_axisTransfer) const noexcept
   {
     const IntVect particleIV = ParticleOps::getParticleCellIndex(a_position, m_probLo, m_dx);
 
@@ -1006,10 +1247,33 @@ protected:
       }
     }
     else {
+      const Box cloud = this->cloudBox(a_position, a_particleWidth);
+
+      // In an axisymmetric domain with the axis the radial weights carry the axis correction.
+      const bool hasAxis = !a_axisTransfer.empty();
+
+      Real radial[s_maxRadialCells];
+
+      if (hasAxis) {
+        this->axisRadialWeights(radial,
+                                a_position[0],
+                                cloud.smallEnd(0),
+                                cloud.bigEnd(0),
+                                DepositionType::TSC,
+                                a_particleWidth[0],
+                                a_axisTransfer);
+      }
+
       auto tscKernel = [&](const IntVect& iv) -> void {
         Real weight = a_volumeFactor;
 
         for (int dir = 0; dir < SpaceDim; dir++) {
+          if (hasAxis && dir == 0) {
+            weight *= radial[iv[0] - cloud.smallEnd(0)];
+
+            continue;
+          }
+
           const Real a = (m_probLo[dir] - a_position[dir]) / m_dx[dir] + iv[dir];
           const Real b = a + 1.0;
           const Real L = a_particleWidth[dir];
@@ -1030,11 +1294,11 @@ protected:
         weight *= this->radialFactor(cell);
 
         for (int comp = 0; comp < a_numComp; comp++) {
-          rho(cell, a_comp + comp) += weight * a_strength[comp];
+          rho(cell, a_comp + comp) += this->axisParity(iv, comp, a_numComp) * weight * a_strength[comp];
         }
       };
 
-      BoxLoops::loop<D_DECL(1, 1, 1)>(this->cloudBox(a_position, a_particleWidth) & a_clipBox, tscKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(cloud & a_clipBox, tscKernel);
     }
   }
 
@@ -1109,8 +1373,10 @@ protected:
           weight *= (1. - std::abs(L[dir]));
         }
 
+        const IntVect cell = this->foldAxis(iv);
+
         for (int comp = 0; comp < a_numComp; comp++) {
-          a_particleField[comp] += weight * meshData(iv, a_comp + comp);
+          a_particleField[comp] += this->axisParity(iv, comp, a_numComp) * weight * meshData(cell, a_comp + comp);
         }
       };
 
@@ -1174,8 +1440,10 @@ protected:
           }
         }
 
+        const IntVect cell = this->foldAxis(iv);
+
         for (int comp = 0; comp < a_numComp; comp++) {
-          a_particleField[comp] += weight * meshData(iv, a_comp + comp);
+          a_particleField[comp] += this->axisParity(iv, comp, a_numComp) * weight * meshData(cell, a_comp + comp);
         }
       };
 
