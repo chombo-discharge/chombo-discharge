@@ -180,6 +180,39 @@ ParticleOps::axisymmetricEBIntersectionBisect(const RefCountedPtr<BaseIF>& a_imp
   return false;
 }
 
+inline bool
+ParticleOps::axisymmetricEBIntersectionRaycast(const RefCountedPtr<BaseIF>& a_impFunc,
+                                               const RealVect&              a_start,
+                                               const std::array<Real, 3>&   a_direction,
+                                               const Real                   a_distance,
+                                               const Real                   a_tolerance,
+                                               Real&                        a_s) noexcept
+{
+  CH_assert(SpaceDim == 2);
+
+  a_s = std::numeric_limits<Real>::max();
+
+  const auto dist = [&](const Real a_t) -> Real {
+    return std::abs(a_impFunc->value(ParticleOps::axisymmetricFlight(a_start, a_direction, a_t)));
+  };
+
+  Real t = 0.0;
+  Real d = dist(t);
+
+  while (d < a_distance - t) {
+    if (d < a_tolerance) {
+      a_s = t / a_distance;
+
+      return true;
+    }
+
+    t += d;
+    d = dist(t);
+  }
+
+  return false;
+}
+
 template <typename P, typename Traits>
 inline void
 ParticleOps::getPhysicalParticlesPerCell(EBAMRCellData& a_ppc, const ParticleContainer<P, Traits>& a_src) noexcept

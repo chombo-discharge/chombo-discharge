@@ -112,6 +112,29 @@ public:
                                    Real&                        a_s) noexcept;
 
   /**
+   * @brief Where a straight flight in three dimensions first crosses the EB of an axisymmetric geometry, by ray
+   * marching.
+   * @details The implicit function is defined in (r, z). The distance to the body of revolution from a point in three
+   * dimensions equals the distance to its meridional section from the projected point, so the flight marches along the
+   * three-dimensional line in steps of |f| at the projected point, as ebIntersectionRaycast does in Cartesian
+   * coordinates. The flight has crossed the EB when |f| falls below a_tolerance.
+   * @param[in]  a_impFunc   Implicit function, in (r, z).
+   * @param[in]  a_start     Starting position (r, z).
+   * @param[in]  a_direction Unit direction of flight in three dimensions.
+   * @param[in]  a_distance  Distance flown.
+   * @param[in]  a_tolerance Distance to the EB at which the flight has crossed it.
+   * @param[out] a_s         Fraction of a_distance at which the flight crosses the EB, if it does.
+   * @return True if the flight crosses the EB within a_distance.
+   */
+  static inline bool
+  axisymmetricEBIntersectionRaycast(const RefCountedPtr<BaseIF>& a_impFunc,
+                                    const RealVect&              a_start,
+                                    const std::array<Real, 3>&   a_direction,
+                                    const Real                   a_distance,
+                                    const Real                   a_tolerance,
+                                    Real&                        a_s) noexcept;
+
+  /**
    * @brief Get the number of physical particles per cell (SoA overload).
    * @details Sums the container-owned weight column into a_ppc, deposited NGP by grid cell.
    * @param[out] a_ppc Physical particles per cell.

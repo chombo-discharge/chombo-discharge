@@ -1629,12 +1629,33 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
           }
 
           if (checkEB) {
-            contactEB = ParticleOps::axisymmetricEBIntersectionBisect(impFunc,
-                                                                      oldPos,
-                                                                      direction3D,
-                                                                      distance,
-                                                                      m_bisectStep,
-                                                                      sEB);
+            switch (m_intersectionEB) {
+            case IntersectionEB::Raycast: {
+              contactEB = ParticleOps::axisymmetricEBIntersectionRaycast(impFunc,
+                                                                         oldPos,
+                                                                         direction3D,
+                                                                         distance,
+                                                                         1.E-3 * dx[dx.minDir(false)],
+                                                                         sEB);
+
+              break;
+            }
+            case IntersectionEB::Bisection: {
+              contactEB = ParticleOps::axisymmetricEBIntersectionBisect(impFunc,
+                                                                        oldPos,
+                                                                        direction3D,
+                                                                        distance,
+                                                                        m_bisectStep,
+                                                                        sEB);
+
+              break;
+            }
+            default: {
+              MayDay::Error("McPhoto::advancePhotonsInstantaneous -- logic bust in eb intersection");
+
+              break;
+            }
+            }
           }
 
           // the photon is absorbed where its three-dimensional path first crosses a boundary

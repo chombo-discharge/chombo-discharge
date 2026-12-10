@@ -23,6 +23,8 @@
 #include <CD_ParallelOps.H>
 #include <CD_RegularGeometry.H>
 #include <CD_RadiativeTransferStepper.H>
+#include <CD_ParticleOps.H>
+#include <CD_SphereSdf.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::RadiativeTransfer;
@@ -49,7 +51,9 @@ check(const bool a_condition, const std::string& a_what)
  *   <R^2> = 3 sigma^2 + 2/kappa^2.
  *
  * The moment is taken over the deposited density, with the volumes of the bodies of revolution, and compared within a
- * statistical tolerance.
+ * statistical tolerance. *
+ * Flights in three dimensions against a sphere centred on the axis then check the EB intersection algorithms: raycast
+ * and bisection must both find where the line first crosses the sphere.
  */
 int
 main(int argc, char* argv[])
@@ -121,6 +125,89 @@ main(int argc, char* argv[])
 
   check(sum > 0.0, "no photons were absorbed");
   check(error <= tolerance, "<R^2> differs from three-dimensional transport");
+
+  // Flights from a lattice of starting points, in directions spread over the unit sphere, against a sphere of radius
+  // a centred on the axis. Both EB intersection algorithms must find the first crossing of the three-dimensional line
+  // with the sphere. Flights that cross at a grazing angle or pass the sphere within a small margin are skipped.
+  const Real                  a      = 0.25;
+  const Real                  zc     = 0.1;
+  const Real                  length = 1.0;
+  const RefCountedPtr<BaseIF> sphere(new SphereSdf(RealVect(D_DECL(0.0, zc, 0.0)), a, false));
+
+  const int  numDirections = 200;
+  const Real golden        = M_PI * (3.0 - std::sqrt(5.0));
+
+  int  numHits      = 0;
+  Real raycastError = 0.0;
+  Real bisectError  = 0.0;
+
+  for (int i = 0; i < 10; i++) {
+    for (int j = 0; j < 10; j++) {
+      const RealVect start(D_DECL(0.05 * i, zc - 0.5 + 0.1 * j, 0.0));
+
+      const Real px = start[0];
+      const Real pz = start[1] - zc;
+
+      // Starting points inside the sphere or on its surface.
+      if (std::sqrt(px * px + pz * pz) < a + 1.E-2) {
+        continue;
+      }
+
+      for (int k = 0; k < numDirections; k++) {
+        const Real cosTheta = 1.0 - 2.0 * (k + 0.5) / numDirections;
+        const Real sinTheta = std::sqrt(1.0 - cosTheta * cosTheta);
+        const Real phi      = golden * k;
+
+        const std::array<Real, 3> d = {sinTheta * std::cos(phi), sinTheta * std::sin(phi), cosTheta};
+
+        // |P + t d|^2 = a^2 with P = (px, 0, pz).
+        const Real b    = px * d[0] + pz * d[2];
+        const Real c    = px * px + pz * pz - a * a;
+        const Real disc = b * b - c;
+
+        bool exactHit = false;
+        Real tExact   = 0.0;
+
+        if (disc > 0.0) {
+          tExact   = -b - std::sqrt(disc);
+          exactHit = tExact > 0.0 && tExact < length;
+        }
+
+        // Skip near-misses, grazing crossings, and crossings near the end of the flight.
+        if (std::abs(disc) < 1.E-2 * a * a || std::abs(tExact - length) < 1.E-2) {
+          continue;
+        }
+
+        Real sRaycast = 0.0;
+        Real sBisect  = 0.0;
+
+        const bool raycastHit = ParticleOps::axisymmetricEBIntersectionRaycast(sphere,
+                                                                               start,
+                                                                               d,
+                                                                               length,
+                                                                               1.E-10,
+                                                                               sRaycast);
+        const bool bisectHit  = ParticleOps::axisymmetricEBIntersectionBisect(sphere, start, d, length, 1.E-2, sBisect);
+
+        check(raycastHit == exactHit, "raycast does not agree with the exact crossing of the sphere");
+        check(bisectHit == exactHit, "bisection does not agree with the exact crossing of the sphere");
+
+        if (exactHit) {
+          numHits++;
+
+          raycastError = std::max(raycastError, std::abs(sRaycast * length - tExact));
+          bisectError  = std::max(bisectError, std::abs(sBisect * length - tExact));
+        }
+      }
+    }
+  }
+
+  pout() << "AxisymmetricMcPhoto: " << numHits << " flights cross the sphere, largest error raycast = " << raycastError
+         << ", bisection = " << bisectError << endl;
+
+  check(numHits > 0, "no flight crosses the sphere");
+  check(raycastError <= 1.E-8, "raycast misplaces the crossing of the sphere");
+  check(bisectError <= 1.E-8, "bisection misplaces the crossing of the sphere");
 
   ChomboDischarge::finalize();
 }
