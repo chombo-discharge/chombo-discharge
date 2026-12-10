@@ -56,6 +56,11 @@ Particles move in three dimensions: a particle is placed at :math:`(r, 0, z)`, m
 Diffusion steps are three-dimensional Gaussian displacements, so that there is no drift term that is singular on the axis, and a particle never gets a negative radius.
 
 Deposition onto the mesh divides by the physical cell volumes.
+The part of a CIC or TSC cloud that lies beyond the axis is deposited into the cell mirrored about it.
+With planar cloud weights this would put too much into the cells next to the axis: for a uniform density, about 9% too much into the axis cell with CIC and 17% with TSC.
+A small share of each cloud is therefore moved outward across every radial face, by the amount that makes the deposit of a uniform density exact in every cell.
+The clouds still sum to the particle weight.
+Interpolation reads the cells mirrored about the axis, where the radial component of a vector changes sign, so that linear fields are interpolated exactly up to the axis.
 All the cut-cell deposition methods are available, including ``mirror``.
 The mirror image is reflected across the embedded boundary in :math:`(r, z)`, and its weight is multiplied by :math:`r'/r`, the ratio of the image radius to the particle radius, because the volume element is :math:`2\pi r\,dr\,dz`.
 
@@ -67,6 +72,8 @@ Monte Carlo photons
 
 ``McPhoto`` photons are drawn in a random direction in three dimensions and fly in a straight line from :math:`(r, 0, z)`.
 Their path projects onto a curve in :math:`(r, z)`, and the domain and embedded boundaries are crossed where that curve crosses them.
+The crossings with the embedded boundaries are found by bisection, or with ``intersection_alg = raycast`` by marching along the straight line in steps of the distance to the boundary.
+That distance, for a body of revolution, is the distance in :math:`(r, z)` from the projected point.
 In transient mode a photon carries its azimuthal velocity :math:`v_\theta` as well as :math:`(v_r, v_z)`.
 After each step it is placed at azimuth zero again, and its velocity is resolved along the new radial and azimuthal directions.
 
