@@ -418,6 +418,18 @@ where for the superbee slope we have :math:`\Delta_1 = \text{minmod}\left(\Delta
    For example, a cell with empty upwind neighbors on a diagonal flow becomes negative when the Courant number exceeds 1/2 in two directions, i.e. for CFL numbers above :math:`1/\sqrt{2}` in 2D with the CTU time step.
    Flux correction (below) keeps the update non-negative.
 
+.. note::
+
+   The compressive limiters (MC and superbee) sharpen profiles along the grid diagonals when they are combined with the transverse terms.
+   A smooth blob advected diagonally becomes polygonal, increasingly so at larger Courant numbers.
+   This is the shape distortion of one-dimensional limiters in multidimensional schemes described in :cite:`Thuburn1996`; it is not a loss of boundedness, so the flux correction does not remove it.
+   Building the transverse differences from the upwinded one-dimensional face states :cite:`Colella1990`, instead of from the cell states, reduces it for the blob but does not remove it.
+
+   In streamer simulations, the sharpening along the diagonals bends the space-charge layer at the streamer head.
+   In axisymmetric simulations this can make a positive streamer branch off the axis into a ring.
+   The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (``CdrCTU.use_ctu = false``, with the donor-cell time step).
+   For this reason the streamer examples use the minmod limiter.
+
 Embedded boundaries
 ___________________
 
@@ -521,7 +533,7 @@ In order to obtain mesh data from the ``CdrSolver``, the user should use the fol
 
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
    :language: c++
-   :lines: 665-712
+   :lines: 654-701
    :dedent: 2
 
 To set the drift velocities, the user will fill the *cell-centered* velocities.
@@ -540,7 +552,7 @@ One can use ``DataOps`` functions to fill the data directly using a C++ lambda:
 
 .. literalinclude:: ../../../../Source/Utilities/CD_DataOps.H
    :language: c++
-   :lines: 1447-1461
+   :lines: 1457-1471
    :dedent: 2
 
 This would typically look something like this:
@@ -611,32 +623,6 @@ Here, diffusion code is turned off and the initial data is one everywhere.
    See :ref:`Chap:Particles` for further details.   
 
    
-..
-   Adding a stochastic flux
-   ________________________
-
-   It is possible to add a stochastic flux through the public member functions of ``CdrSolver`` in the odd case that one wants to use fluctuating hydrodynamics (FHD).
-   This is done by calling a function that computes the term :math:`\sqrt{2D\phi}\mathbf{Z}`:
-
-   .. code-block:: c++
-
-      void gwnDiffusionSource(EBAMRCellData& a_noiseSource, const EBAMRCellData& a_cellPhi);
-
-   When FHD is used, there is no guarantee that the evolution leads to non-negative values.
-   We do our best to ensure that the stochastic flux is turned off when :math:`\phi \Delta V` approaches 0 by computing the face-centered states for the stochastic term using an arithmetic mean that goes to zero as :math:`\phi` approaches 0.
-
-   In the above function, ``a_ransource`` can be used directly in a MOL context, e.g.
-
-   .. code-block:: c++
-
-      solver->computeDivF(divF, phi, 0.0); // Computes divF = div(n*phi)
-      DataOps:incr(phi, divF, -dt);        // makes phi -> phi - dt*divF
-
-      solver->gwnDiffusionSource(ransource, phi);  // Compute stochastic flux
-      DataOps::copy(phiOld, phi);                  // phiOld = phi - dt*divF
-      DataOps::incr(phiOld, ransource, a_dt);      // phiOld = phi - dt*divF + dt*sqrt(2D*phi)Z
-      solver->advanceEuler(phi, phiOld, dt);       // Backward Euler diffusion solve.
-
 Example application(s)
 ----------------------
 

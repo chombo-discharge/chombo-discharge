@@ -460,6 +460,14 @@ TracerParticleStepper<P>::initialParticles()
       ret[dir] += (probHi - probLo)[dir] * Random::getUniformReal01();
     }
 
+#ifdef CD_RZ
+    // Uniform in the volume of the domain, which is a body of revolution.
+    const Real r2Lo = probLo[0] * probLo[0];
+    const Real r2Hi = probHi[0] * probHi[0];
+
+    ret[0] = std::sqrt(r2Lo + (ret[0] - probLo[0]) / (probHi[0] - probLo[0]) * (r2Hi - r2Lo));
+#endif
+
     return ret;
   };
 

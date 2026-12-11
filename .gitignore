@@ -50,6 +50,13 @@ Exec/Examples/DischargeInception/**/report.txt
 Exec/Examples/DischargeInception/**/report.txt
 Exec/Tests/DischargeInception/**/report.txt
 
+Exec/Examples/CdrPlasma/Bagheri2018/case1.dat
+Exec/Examples/CdrPlasma/Bagheri2018/case2.dat
+Exec/Examples/CdrPlasma/Bagheri2018/case3.dat
+Exec/Examples/ItoKMC/Bagheri2018/case1.dat
+Exec/Examples/ItoKMC/Bagheri2018/case2.dat
+Exec/Examples/ItoKMC/Bagheri2018/case3.dat
+
 pout.*
 time.table*
 

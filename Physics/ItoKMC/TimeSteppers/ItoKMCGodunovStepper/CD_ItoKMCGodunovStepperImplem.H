@@ -2218,6 +2218,16 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
 
       const bool checkEB = (m_diffusiveDeposit != DiffusiveDeposit::Inside) && !baseif.isNull();
 
+      // Where a deposit displaced from the particle lands. In an axisymmetric build a displacement that carries the
+      // charge through r = 0 continues on the other side of the axis, at the radius |r|.
+      const auto depositPosition = [](const RealVect& a_position) -> RealVect {
+        RealVect position = a_position;
+#ifdef CD_RZ
+        position[0] = std::abs(position[0]);
+#endif
+        return position;
+      };
+
       // ReflectIto is the one setting that corrects the particle's displacement rather than only its deposit.
       const bool correctTrajectory = (m_diffusiveDeposit == DiffusiveDeposit::ReflectIto);
 
@@ -2273,7 +2283,20 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
           // columns (diffusion/velocity/scratch), so materialize the payload via gather(). Note that the
           // scratch vector columns hold grad(D) at this point, which a custom diffusion model may use.
           const ItoParticle p   = leaf.gather(i);
-          const RealVect    hop = diffusive ? diffusionFunction(p, a_dt) : RealVect::Zero;
+          RealVect          hop = diffusive ? diffusionFunction(p, a_dt) : RealVect::Zero;
+
+#ifdef CD_RZ
+          // In an axisymmetric build the particle stands for a ring, and the hop is a step in three dimensions from
+          // (r, 0, z): its components in r and z are those drawn above, and the one out of the plane has the same
+          // spread, sqrt(2 D dt). The step projected back onto (r, z) is the hop taken.
+          if (hop != RealVect::Zero) {
+            const Real sigma = std::sqrt(2.0 * static_cast<Real>(p.diffusion) * a_dt);
+            const Real x     = pos[0] + hop[0];
+            const Real y     = sigma * Random::getNormal01();
+
+            hop[0] = std::sqrt(x * x + y * y) - pos[0];
+          }
+#endif
 
           const RealVect gradD = gradientDrift ? RealVect(D_DECL(p.scratch_x, p.scratch_y, p.scratch_z))
                                                : RealVect::Zero;
@@ -2296,7 +2319,7 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
 
           if (!checkEB) {
             if (deposits) {
-              pointParticles.append(pos + depositDisp, weight);
+              pointParticles.append(depositPosition(pos + depositDisp), weight);
             }
 
             continue;
@@ -2333,7 +2356,7 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
           // corrected on its own displacement -- which is the case the trajectory test cannot stand in for.
           if (depositFollowsHop) {
             if (!hopCrossed) {
-              pointParticles.append(pos + depositDisp, weight);
+              pointParticles.append(depositPosition(pos + depositDisp), weight);
             }
           }
           else {
@@ -2347,7 +2370,7 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
               depositCrossingsDisp.push_back(depositDisp);
             }
             else {
-              pointParticles.append(pos + depositDisp, weight);
+              pointParticles.append(depositPosition(pos + depositDisp), weight);
             }
           }
         }
@@ -2379,7 +2402,7 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
 
           // The deposit rides along when it carries the hop; otherwise it was handled on its own displacement.
           if (Z != 0 && depositFollowsHop) {
-            pointParticles.append(pos + correctedDisp, leaf.weight(i));
+            pointParticles.append(depositPosition(pos + correctedDisp), leaf.weight(i));
           }
         }
 
@@ -2405,7 +2428,7 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
             }
           }
 
-          pointParticles.append(pos + correctedDisp, leaf.weight(i));
+          pointParticles.append(depositPosition(pos + correctedDisp), leaf.weight(i));
         }
       }
     }
@@ -2540,6 +2563,12 @@ ItoKMCGodunovStepper<I, C, R, F>::stepEulerMaruyamaParticles(const Real a_dt) no
             for (int dir = 0; dir < SpaceDim; dir++) {
               pos[dir][i] = oldPos[dir][i] + f * vel[dir][i] + g * disp[dir][i];
             }
+
+#ifdef CD_RZ
+            // A particle that the step carries through r = 0 continues on the other side of the axis, at the radius
+            // |r|. The axis is not a boundary, so it must not reach the domain intersection test with r < 0.
+            pos[0][i] = std::abs(pos[0][i]);
+#endif
           });
         }
       }

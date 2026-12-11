@@ -32,6 +32,7 @@
 #include <CD_DischargeInceptionSpecies.H>
 #include <CD_DischargeInceptionStepper.H>
 #include <CD_PolyUtils.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::DischargeInception;
@@ -3726,9 +3727,6 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           dx    = m_amr->getDx()[lvl];
 
-    const Real vol  = dx.product();
-    const Real area = D_TERM(1.0, *dx[1], *dx[2]);
-
     const int nbox = dit.size();
 
 #pragma omp parallel for schedule(runtime) reduction(+ : Rdot)
@@ -3763,7 +3761,7 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
 
             CH_assert(alpha >= eta);
 
-            Rdot += dndt * (1.0 - eta / alpha) * vol;
+            Rdot += dndt * (1.0 - eta / alpha) * Measure::cellVolume(iv, dx, m_amr->getProbLo());
           }
         }
       };
@@ -3785,8 +3783,8 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
             const Real j        = fieldEmission(vof, 0);
             const Real dndt     = m_backgroundRate(E, pos) + k * ionDensity(vof, 0);
 
-            Rdot += dndt * (1.0 - eta / alpha) * kappa * vol;
-            Rdot += j / Units::Qe * areaFrac * area;
+            Rdot += dndt * (1.0 - eta / alpha) * kappa * Measure::cellVolume(iv, dx, m_amr->getProbLo());
+            Rdot += j / Units::Qe * areaFrac * Measure::ebArea(1.0, iv, dx, m_amr->getProbLo());
           }
         }
       };
@@ -4731,10 +4729,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
         auto regularKernel = [&](const IntVect& iv) -> void {
           if (validCells(iv, 0) && ebisbox.isRegular(iv)) {
             if (inceptionIntegralPlusReg(iv, 0) >= m_inceptionK || townsendCritPlusReg(iv, 0) >= 1.0) {
-              criticalVolumePlus += dx.product();
+              criticalVolumePlus += Measure::cellVolume(iv, dx, m_amr->getProbLo());
             }
             if (inceptionIntegralMinuReg(iv, 0) >= m_inceptionK || townsendCritMinuReg(iv, 0) >= 1.0) {
-              criticalVolumeMinu += dx.product();
+              criticalVolumeMinu += Measure::cellVolume(iv, dx, m_amr->getProbLo());
             }
           }
         };
@@ -4744,10 +4742,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
             const Real kappa = ebisbox.volFrac(vof);
 
             if (inceptionIntegralPlus(vof, 0) >= m_inceptionK || townsendCritPlus(vof, 0) >= 1.0) {
-              criticalVolumePlus += kappa * dx.product();
+              criticalVolumePlus += kappa * Measure::cellVolume(vof.gridIndex(), dx, m_amr->getProbLo());
             }
             if (inceptionIntegralMinu(vof, 0) >= m_inceptionK || townsendCritMinu(vof, 0) >= 1.0) {
-              criticalVolumeMinu += kappa * dx.product();
+              criticalVolumeMinu += kappa * Measure::cellVolume(vof.gridIndex(), dx, m_amr->getProbLo());
             }
           }
         };
@@ -4784,8 +4782,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeTransient() const noexc
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const RealVect dx  = m_amr->getDx()[lvl];
-    const Real     vol = dx.product();
+    const RealVect dx = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -4805,7 +4802,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeTransient() const noexc
       auto regularKernel = [&](const IntVect& iv) -> void {
         if (validCells(iv, 0) && ebisbox.isRegular(iv)) {
           if (inceptionIntegralReg(iv, 0) >= m_inceptionK || townsendCriterionReg(iv, 0) >= 1.0) {
-            Vcr += vol;
+            Vcr += Measure::cellVolume(iv, dx, m_amr->getProbLo());
           }
         }
       };
@@ -4813,7 +4810,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeTransient() const noexc
       auto irregularKernel = [&](const VolIndex& vof) -> void {
         if (validCells(vof.gridIndex())) {
           if (inceptionIntegral(vof, 0) >= m_inceptionK || townsendCriterion(vof, 0) >= 1.0) {
-            Vcr += ebisbox.volFrac(vof) * vol;
+            Vcr += ebisbox.volFrac(vof) * Measure::cellVolume(vof.gridIndex(), dx, m_amr->getProbLo());
           }
         }
       };
@@ -4882,10 +4879,10 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaStationary() noexcept
             const Real boundaryArea = ebisbox.bndryArea(vof);
 
             if (inceptionIntegralPlus(vof, 0) >= m_inceptionK || townsendCriterionPlus(vof, 0) >= 1.0) {
-              criticalAreaPlus += boundaryArea * D_TERM(1.0, *dx[1], *dx[2]);
+              criticalAreaPlus += boundaryArea * Measure::ebArea(1.0, vof.gridIndex(), dx, m_amr->getProbLo());
             }
             if (inceptionIntegralMinu(vof, 0) >= m_inceptionK || townsendCriterionMinu(vof, 0) >= 1.0) {
-              criticalAreaMinu += boundaryArea * D_TERM(1.0, *dx[1], *dx[2]);
+              criticalAreaMinu += boundaryArea * Measure::ebArea(1.0, vof.gridIndex(), dx, m_amr->getProbLo());
             }
           }
         };
@@ -4920,8 +4917,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaTransient() const noexcep
 
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
-    const RealVect dx   = m_amr->getDx()[lvl];
-    const Real     area = D_TERM(1.0, *dx[1], *dx[2]);
+    const RealVect dx = m_amr->getDx()[lvl];
 
     const int nbox = dit.size();
 
@@ -4938,7 +4934,7 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaTransient() const noexcep
       auto irregularKernel = [&](const VolIndex& vof) -> void {
         if (validCells(vof.gridIndex())) {
           if (inceptionIntegral(vof, 0) >= m_inceptionK || townsendCriterion(vof, 0) >= 1.0) {
-            Acr += ebisbox.bndryArea(vof) * area;
+            Acr += ebisbox.bndryArea(vof) * Measure::ebArea(1.0, vof.gridIndex(), dx, m_amr->getProbLo());
           }
         }
       };
@@ -5017,7 +5013,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
             const Real eta   = m_eta(E, x);
 
             if (alpha >= eta) {
-              ionizationVolume += dx.product();
+              ionizationVolume += Measure::cellVolume(iv, dx, m_amr->getProbLo());
             }
           }
         };
@@ -5035,7 +5031,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
             const Real kappa = ebisbox.volFrac(vof);
 
             if (alpha >= eta) {
-              ionizationVolume += kappa * dx.product();
+              ionizationVolume += kappa * Measure::cellVolume(vof.gridIndex(), dx, m_amr->getProbLo());
             }
           }
         };
@@ -5079,7 +5075,6 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeTransient(const Real&
     const LevelData<BaseFab<bool>>& validCellsLD = *m_amr->getValidCells(m_realm)[lvl];
 
     const RealVect dx     = m_amr->getDx()[lvl];
-    const Real     vol    = dx.product();
     const RealVect probLo = m_amr->getProbLo();
 
     const int nbox = dit.size();
@@ -5105,7 +5100,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeTransient(const Real&
           const Real alpha = m_alpha(E, x);
           const Real eta   = m_eta(E, x);
           if (alpha >= eta) {
-            Vion += vol;
+            Vion += Measure::cellVolume(iv, dx, probLo);
           }
         }
       };
@@ -5120,7 +5115,7 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeTransient(const Real&
           const Real alpha = m_alpha(E, x);
           const Real eta   = m_eta(E, x);
           if (alpha >= eta) {
-            Vion += ebisbox.volFrac(vof) * vol;
+            Vion += ebisbox.volFrac(vof) * Measure::cellVolume(vof.gridIndex(), dx, probLo);
           }
         }
       };

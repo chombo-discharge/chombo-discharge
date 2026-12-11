@@ -881,11 +881,23 @@ drawGaussianParticles(ParticleSoA<P, Traits>& a_particles,
 {
   CH_TIME("ParticleManagement::drawGaussianParticles(SoA)");
 
+  // Each coordinate is drawn from N(0, a_radius), so the density is proportional to exp(-|x - x0|^2/(2 a^2)).
   std::normal_distribution<Real> gauss(0.0, a_radius);
 
+#ifdef CD_RZ
+  // In an axisymmetric build the blob is the three-dimensional one centred at (r, 0, z), projected onto (r, z).
   auto ranGauss = [&]() -> RealVect {
-    return a_center + Random::get(gauss) * Random::getDirection();
+    const Real x = a_center[0] + Random::get(gauss);
+    const Real y = Random::get(gauss);
+    const Real z = a_center[1] + Random::get(gauss);
+
+    return RealVect(D_DECL(std::sqrt(x * x + y * y), z, 0.0));
   };
+#else
+  auto ranGauss = [&]() -> RealVect {
+    return a_center + RealVect(D_DECL(Random::get(gauss), Random::get(gauss), Random::get(gauss)));
+  };
+#endif
 
   drawRandomParticles(a_particles, a_numParticles, ranGauss);
 }
@@ -901,11 +913,26 @@ drawBoxParticles(ParticleSoA<P, Traits>& a_particles,
 
   CH_assert(a_hiCorner >= a_loCorner);
 
+#ifdef CD_RZ
+  // In an axisymmetric build the box is the body of revolution r_lo <= r <= r_hi, z_lo <= z <= z_hi, and r is drawn
+  // so that the particles are uniform in its volume.
+  CH_assert(a_loCorner[0] >= 0.0);
+
+  auto ranBox = [&]() -> RealVect {
+    const Real r2Lo = a_loCorner[0] * a_loCorner[0];
+    const Real r2Hi = a_hiCorner[0] * a_hiCorner[0];
+
+    return RealVect(D_DECL(std::sqrt(r2Lo + (r2Hi - r2Lo) * Random::getUniformReal01()),
+                           a_loCorner[1] + (a_hiCorner[1] - a_loCorner[1]) * Random::getUniformReal01(),
+                           0.0));
+  };
+#else
   auto ranBox = [&]() -> RealVect {
     return RealVect(D_DECL(a_loCorner[0] + (a_hiCorner[0] - a_loCorner[0]) * Random::getUniformReal01(),
                            a_loCorner[1] + (a_hiCorner[1] - a_loCorner[1]) * Random::getUniformReal01(),
                            a_loCorner[2] + (a_hiCorner[2] - a_loCorner[2]) * Random::getUniformReal01()));
   };
+#endif
 
   drawRandomParticles(a_particles, a_numParticles, ranBox);
 }
@@ -919,6 +946,22 @@ drawSphereParticles(ParticleSoA<P, Traits>& a_particles,
 {
   CH_TIME("ParticleManagement::drawSphereParticles(SoA)");
 
+#ifdef CD_RZ
+  // In an axisymmetric build the sphere is the three-dimensional one centred at (r, 0, z), projected onto (r, z).
+  auto ranSphere = [&]() -> RealVect {
+    Real x[3] = {a_radius, a_radius, a_radius};
+
+    while (x[0] * x[0] + x[1] * x[1] + x[2] * x[2] > a_radius * a_radius) {
+      for (int d = 0; d < 3; d++) {
+        x[d] = a_radius * Random::getUniformReal11();
+      }
+    }
+
+    const Real rx = a_center[0] + x[0];
+
+    return RealVect(D_DECL(std::sqrt(rx * rx + x[1] * x[1]), a_center[1] + x[2], 0.0));
+  };
+#else
   auto ranSphere = [&]() -> RealVect {
     RealVect x = std::numeric_limits<Real>::max() * RealVect::Unit;
 
@@ -930,6 +973,7 @@ drawSphereParticles(ParticleSoA<P, Traits>& a_particles,
 
     return x + a_center;
   };
+#endif
 
   drawRandomParticles(a_particles, a_numParticles, ranSphere);
 }

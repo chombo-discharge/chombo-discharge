@@ -25,6 +25,7 @@
 #include <CD_BoxLoops.H>
 #include <CD_Location.H>
 #include <CD_GitHash.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 const std::size_t DischargeIO::particleBlockSize = 1000000000000;
@@ -143,6 +144,11 @@ DischargeIO::writeEBHDF5Header(HDF5Handle&                a_handleH5,
   header.m_int["num_components"] = numCompTotal;
   if (useProbLo) {
     header.m_realvect["prob_lo"] = a_probLo;
+  }
+
+  // The first two coordinates are r and z in an axisymmetric build. Cartesian files carry no key, as before.
+  if (Measure::axisymmetric) {
+    header.m_string["coordinate_system"] = Measure::coordinateSystem();
   }
 
   for (int comp = 0; comp < numCompTotal; comp++) {

@@ -67,12 +67,16 @@ public:
    * @param[in] a_eblgCoFi  Coarsened fine grids
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids.
    * @param[in] a_refRat    Refinement ratio between coarse and level
+   * @param[in] a_dxCoar    Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo    Lower corner of the domain.
    */
   EBCoarAve(const EBLevelGrid&                             a_eblgFine,
             const EBLevelGrid&                             a_eblgCoar,
             const EBLevelGrid&                             a_eblgCoFi,
             const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-            const int&                                     a_refRat) noexcept;
+            const int&                                     a_refRat,
+            const RealVect&                                a_dxCoar,
+            const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Destructor (does nothing)
@@ -86,13 +90,17 @@ public:
    * @param[in] a_eblgCoFi  Coarsened fine grids
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids.
    * @param[in] a_refRat    Refinement ratio between coarse and level
+   * @param[in] a_dxCoar    Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo    Lower corner of the domain.
    */
   virtual void
   define(const EBLevelGrid&                             a_eblgFine,
          const EBLevelGrid&                             a_eblgCoar,
          const EBLevelGrid&                             a_eblgCoFi,
          const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-         const int&                                     a_refRat) noexcept;
+         const int&                                     a_refRat,
+         const RealVect&                                a_dxCoar,
+         const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Assignment not allowed.
@@ -149,6 +157,18 @@ protected:
    * @brief Refinement ratio
    */
   int m_refRat;
+
+  /**
+   * @brief Grid spacing of the coarse level in each direction.
+   * @details With m_probLo, it places cells in r; conservative averages weight finer cells by their radii in an
+   * axisymmetric build. See Measure::radiusRatio.
+   */
+  RealVect m_dxCoar;
+
+  /**
+   * @brief Lower corner of the domain.
+   */
+  RealVect m_probLo;
 
   /**
    * @brief Fine grids

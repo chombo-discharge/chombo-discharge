@@ -452,11 +452,14 @@ drawRandomParticles(ParticleSoA<P, Traits>&          a_particles,
 /**
  * @brief Draw Gaussian-distributed particles into an SoA container (unit weight; positions only).
  * @details Each rank draws its own a_numParticles share with weight 1; routing to owners happens when
- * the buffer is added to a ParticleContainer.
+ * the buffer is added to a ParticleContainer. The particle density is proportional to
+ * exp(-|x - a_center|^2/(2 a_radius^2)), i.e. each coordinate is normally distributed with standard deviation
+ * a_radius. In axisymmetric builds the blob is the three-dimensional one centred at (r, 0, z), with (r, z) =
+ * a_center, and the drawn positions are projected onto (r, z).
  * @param[out] a_particles    Output SoA buffer (cleared on entry).
  * @param[in]  a_numParticles Number of particles.
  * @param[in]  a_center       Gaussian blob center.
- * @param[in]  a_radius       Gaussian blob radius.
+ * @param[in]  a_radius       Standard deviation of each coordinate.
  * @tparam P      Payload type.
  * @tparam Traits Column descriptor for the payload.
  * @tparam T      Integral count type.
@@ -472,6 +475,8 @@ drawGaussianParticles(ParticleSoA<P, Traits>& a_particles,
  * @brief Draw box-distributed particles into an SoA container (unit weight; positions only).
  * @details Each rank draws its own a_numParticles share with weight 1; routing to owners happens when
  * the buffer is added to a ParticleContainer.
+ * @details In axisymmetric builds the box is the body of revolution of the box in (r, z), and the particles are
+ * uniform in its volume.
  * @param[out] a_particles    Output SoA buffer (cleared on entry).
  * @param[in]  a_numParticles Number of particles.
  * @param[in]  a_loCorner     Low corner of box.
@@ -491,6 +496,8 @@ drawBoxParticles(ParticleSoA<P, Traits>& a_particles,
  * @brief Draw sphere-distributed particles into an SoA container (unit weight; positions only).
  * @details Each rank draws its own a_numParticles share with weight 1; routing to owners happens when
  * the buffer is added to a ParticleContainer.
+ * @details In axisymmetric builds the sphere is the three-dimensional one centred at (r, 0, z), and the particles
+ * are uniform in its volume and projected onto (r, z).
  * @param[out] a_particles    Output SoA buffer (cleared on entry).
  * @param[in]  a_numParticles Number of particles.
  * @param[in]  a_center       Sphere center.
