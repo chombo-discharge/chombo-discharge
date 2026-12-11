@@ -12,7 +12,7 @@ Welcome to ``chombo-discharge``'s user documentation
 
 .. important::
 
-   ``chombo-discharge`` is a modular and scalable research code for Cartesian two- and three-dimensional simulations of low-temperature plasmas in complex geometries.
+   ``chombo-discharge`` is a modular and scalable research code for Cartesian two- and three-dimensional, and axisymmetric, simulations of low-temperature plasmas in complex geometries.
    The code is hosted at `GitHub <https://github.com/chombo-discharge/chombo-discharge>`_ together with the source files for this documentation.
 
 ``chombo-discharge`` features include:
@@ -109,6 +109,7 @@ Discretization
    :hidden:
 
    Source/SpatialDiscretization      
+   Source/Axisymmetric
    Source/ChomboBasics      
    Source/MeshData
    Source/Particles

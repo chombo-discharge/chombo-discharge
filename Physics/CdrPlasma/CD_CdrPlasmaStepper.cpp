@@ -23,6 +23,7 @@
 #include <CD_Timer.H>
 #include <CD_BoxLoops.H>
 #include <CD_ParallelOps.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::CdrPlasma;
@@ -4128,9 +4129,14 @@ CdrPlasmaStepper::computeElectrodeCurrent()
     const EBISBox&         ebisBox      = ebisl[din];
     const BaseIVFAB<Real>& patchCurrent = (*(*currentDensity)[integrationLevel])[din];
 
-    // Grid kernel.
+    const RealVect dxLevel = m_amr->getDx()[integrationLevel];
+    const RealVect probLo  = m_amr->getProbLo();
+
+    // Grid kernel. The boundary area is stored in units of the area of an x-face, which is multiplied in below. In an
+    // axisymmetric build the area of the boundary also carries the cell's radius, see Measure::ebArea.
     auto irregularKernel = [&](const VolIndex& vof) -> void {
-      const Real& bndryFrac = ebisBox.bndryArea(vof);
+      const Real  bndryFrac = ebisBox.bndryArea(vof) * (Measure::ebArea(1.0, vof.gridIndex(), dxLevel, probLo) /
+                                                       D_TERM(1.0, *dxLevel[1], *dxLevel[2]));
       const Real& flux      = patchCurrent(
         vof,
         comp); // Recall -- this holds the normal component of the current density on the EB surface.
@@ -4223,9 +4229,14 @@ CdrPlasmaStepper::computeDielectricCurrent()
     const EBISBox&         ebisBox      = ebisl[din];
     const BaseIVFAB<Real>& patchCurrent = (*(*currentDensity)[integrationLevel])[din];
 
-    // Grid kernel.
+    const RealVect dxLevel = m_amr->getDx()[integrationLevel];
+    const RealVect probLo  = m_amr->getProbLo();
+
+    // Grid kernel. The boundary area is stored in units of the area of an x-face, which is multiplied in below. In an
+    // axisymmetric build the area of the boundary also carries the cell's radius, see Measure::ebArea.
     auto irregularKernel = [&](const VolIndex& vof) -> void {
-      const Real& bndryFrac = ebisBox.bndryArea(vof);
+      const Real bndryFrac = ebisBox.bndryArea(vof) * (Measure::ebArea(1.0, vof.gridIndex(), dxLevel, probLo) /
+                                                       D_TERM(1.0, *dxLevel[1], *dxLevel[2]));
 
       // Recall -- this holds the normal component of the current density on the EB surface.
       const Real& flux = patchCurrent(vof, comp);
@@ -4291,8 +4302,9 @@ CdrPlasmaStepper::computeDomainCurrent()
   const DataIterator&      dit = dbl.dataIterator();
 
   // Iterate through patches on the integration level.
-  const int      nbox = dit.size();
-  const RealVect dx   = m_amr->getDx()[integrationLevel];
+  const int      nbox   = dit.size();
+  const RealVect dx     = m_amr->getDx()[integrationLevel];
+  const RealVect probLo = m_amr->getProbLo();
 
 #pragma omp parallel for schedule(runtime) reduction(+ : current)
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -4302,8 +4314,6 @@ CdrPlasmaStepper::computeDomainCurrent()
     const DomainFluxIFFAB& flux    = (*currentDensity[integrationLevel])[din];
 
     for (int dir = 0; dir < SpaceDim; dir++) {
-      const Real faceArea = dx.product() / dx[dir];
-
       for (SideIterator sit; sit.ok(); ++sit) {
         const BaseIFFAB<Real>& fluxdir = flux(dir, sit());
 
@@ -4312,7 +4322,9 @@ CdrPlasmaStepper::computeDomainCurrent()
 
         // This is our kernel. A face normal to dir has the volume of the cell divided by its width along dir as area.
         auto kernel = [&](const FaceIndex& face) -> void {
-          current += s * fluxdir(face, comp) * faceArea;
+          const IntVect cell = face.getVoF(flip(sit())).gridIndex();
+
+          current += s * fluxdir(face, comp) * Measure::faceArea(cell, dir, sit(), dx, probLo);
         };
 
         // Kernel region. We only do boundary faces and no ghost faces.
@@ -4371,7 +4383,13 @@ CdrPlasmaStepper::computeOhmicInductionCurrent()
   m_amr->arithmeticAverage(JdotE, m_realm, m_cdr->getPhase());
 
   // Integrate on the coarsest level.
-  const int integrationLevel = 0;
+  const int      integrationLevel = 0;
+  const RealVect dx               = m_amr->getDx()[integrationLevel];
+
+  // In an axisymmetric build the cell volumes differ, and multiply the integrand before the sum.
+  if (Measure::axisymmetric) {
+    DataOps::volumeScale(*(*JdotE)[integrationLevel], dx, m_amr->getProbLo());
+  }
 
   DataOps::kappaSum(current,
                     *(*JdotE)[integrationLevel],
@@ -4380,8 +4398,9 @@ CdrPlasmaStepper::computeOhmicInductionCurrent()
                     *m_amr->getVofIterator(m_realm, m_phase)[integrationLevel]);
 
   // kappaSum only does the sum, we need int(dV) so multiply by dx^SpaceDim.
-  const RealVect dx = m_amr->getDx()[integrationLevel];
-  current *= dx.product();
+  if (!Measure::axisymmetric) {
+    current *= dx.product();
+  }
 
   return current;
 }

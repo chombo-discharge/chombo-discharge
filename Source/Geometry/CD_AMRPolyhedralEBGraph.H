@@ -222,6 +222,7 @@ public:
    * box's own cells are filled in full, and the ring is left as described above.
    * @param[in]  a_dx              Grid spacing of the destination level in each direction, which weights the pieces of
    * the interface in the boundary centroids.
+   * @param[in]  a_probLo          Lower corner of the domain, which places the cells in r in an axisymmetric build.
    */
   void
   fillNodes(BaseFab<int>&        a_regIrregCovered,
@@ -232,7 +233,8 @@ public:
             const DataIndex&     a_dit,
             const BaseFab<bool>& a_compute,
             const bool           a_cutRing,
-            const RealVect&      a_dx) const;
+            const RealVect&      a_dx,
+            const RealVect&      a_probLo) const;
 
   /**
    * @brief The pieces a destination box holds of a geometry level: boxes of cells, each owned by one of its tiles.

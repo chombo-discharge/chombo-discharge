@@ -15,6 +15,7 @@
 
 // Std includes
 #include <cmath>
+#include <limits>
 
 // Our includes
 #include <CD_MirrorDeposition.H>
@@ -161,8 +162,17 @@ reflect(const RealVect& a_pos,
   a_image          = a_pos - 2.0 * d * nhat;
   a_signedDistance = d;
 
-  Real       denominator = 0.0;
-  const Real J           = jacobian(meanCurvatureTimesTwo(shape), gaussianCurvature(shape), d, denominator);
+  Real denominator = 0.0;
+  Real J           = jacobian(meanCurvatureTimesTwo(shape), gaussianCurvature(shape), d, denominator);
+
+#ifdef CD_RZ
+  // The surface is a body of revolution, and the particle and its image are rings. The patch is a curve in (r, z), so
+  // J above is the Jacobian of the reflection in (r, z), and the volume element 2*pi*r*dr*dz adds the factor r'/r. An
+  // image at r' < 0 is the ring at -r'. A particle on the axis has no ring to reflect, and its image is refused.
+  a_image[0] = std::abs(a_image[0]);
+
+  J = (a_pos[0] > 0.0) ? J * a_image[0] / a_pos[0] : std::numeric_limits<Real>::infinity();
+#endif
 
   a_refusal = Refusal::None;
 

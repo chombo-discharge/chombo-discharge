@@ -418,6 +418,18 @@ where for the superbee slope we have :math:`\Delta_1 = \text{minmod}\left(\Delta
    For example, a cell with empty upwind neighbors on a diagonal flow becomes negative when the Courant number exceeds 1/2 in two directions, i.e. for CFL numbers above :math:`1/\sqrt{2}` in 2D with the CTU time step.
    Flux correction (below) keeps the update non-negative.
 
+.. note::
+
+   The compressive limiters (MC and superbee) sharpen profiles along the grid diagonals when they are combined with the transverse terms.
+   A smooth blob advected diagonally becomes polygonal, increasingly so at larger Courant numbers.
+   This is the shape distortion of one-dimensional limiters in multidimensional schemes described in :cite:`Thuburn1996`; it is not a loss of boundedness, so the flux correction does not remove it.
+   Building the transverse differences from the upwinded one-dimensional face states :cite:`Colella1990`, instead of from the cell states, reduces it for the blob but does not remove it.
+
+   In streamer simulations, the sharpening along the diagonals bends the space-charge layer at the streamer head.
+   In axisymmetric simulations this can make a positive streamer branch off the axis into a ring.
+   The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (``CdrCTU.use_ctu = false``, with the donor-cell time step).
+   For this reason the streamer examples use the minmod limiter.
+
 Embedded boundaries
 ___________________
 
@@ -540,7 +552,7 @@ One can use ``DataOps`` functions to fill the data directly using a C++ lambda:
 
 .. literalinclude:: ../../../../Source/Utilities/CD_DataOps.H
    :language: c++
-   :lines: 1447-1461
+   :lines: 1457-1471
    :dedent: 2
 
 This would typically look something like this:

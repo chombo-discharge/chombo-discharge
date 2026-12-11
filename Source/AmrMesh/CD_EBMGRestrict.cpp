@@ -19,6 +19,7 @@
 #include <CD_DataOps.H>
 #include <CD_EBMGRestrict.H>
 #include <CD_VofUtils.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBMGRestrict::EBMGRestrict() noexcept : m_isDefined(false)
@@ -30,12 +31,14 @@ EBMGRestrict::EBMGRestrict(const EBLevelGrid&                             a_eblg
                            const EBLevelGrid&                             a_eblgCoFi,
                            const EBLevelGrid&                             a_eblgCoar,
                            const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-                           const int&                                     a_refRat) noexcept
+                           const int&                                     a_refRat,
+                           const RealVect&                                a_dxCoar,
+                           const RealVect&                                a_probLo) noexcept
   : m_isDefined(false)
 {
   CH_TIME("EBMGRestrict::EBMGRestrict(full)");
 
-  this->define(a_eblgFine, a_eblgCoFi, a_eblgCoar, a_finerVoFs, a_refRat);
+  this->define(a_eblgFine, a_eblgCoFi, a_eblgCoar, a_finerVoFs, a_refRat, a_dxCoar, a_probLo);
 }
 
 EBMGRestrict::~EBMGRestrict() noexcept
@@ -48,7 +51,9 @@ EBMGRestrict::define(const EBLevelGrid&                             a_eblgFine,
                      const EBLevelGrid&                             a_eblgCoFi,
                      const EBLevelGrid&                             a_eblgCoar,
                      const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-                     const int&                                     a_refRat) noexcept
+                     const int&                                     a_refRat,
+                     const RealVect&                                a_dxCoar,
+                     const RealVect&                                a_probLo) noexcept
 {
   CH_TIME("EBMGRestrict::define");
 
@@ -56,6 +61,8 @@ EBMGRestrict::define(const EBLevelGrid&                             a_eblgFine,
   CH_assert(a_refRat % 2 == 0);
 
   m_refRat   = a_refRat;
+  m_dxCoar   = a_dxCoar;
+  m_probLo   = a_probLo;
   m_eblgFine = a_eblgFine;
   m_eblgCoar = a_eblgCoar;
 
@@ -113,7 +120,13 @@ EBMGRestrict::define(const EBLevelGrid&                             a_eblgFine,
 
       restrictSten.clear();
       for (int i = 0; i < numFineVoFs; i++) {
-        restrictSten.add(fineVoFs[i], fineWeight);
+        const Real weight = Measure::radiusRatio(fineVoFs[i].gridIndex(),
+                                                 coarVoF.gridIndex(),
+                                                 m_refRat,
+                                                 m_dxCoar,
+                                                 m_probLo);
+
+        restrictSten.add(fineVoFs[i], weight * fineWeight);
       }
     }
   }
@@ -169,7 +182,10 @@ EBMGRestrict::restrictResidual(LevelData<EBCellFAB>&       a_coarData,
             for (int i = refineBox.smallEnd(0); i <= refineBox.bigEnd(0); i++) {
               const IntVect ivFine = m_refRat * ivCoar + IntVect(D_DECL(i, j, k));
 
-              coarDataReg(ivCoar, 0) += regFineWeight * fineDataReg(ivFine, ivar);
+              // the finer cells' radii over the coarse cell's, one in Cartesian coordinates
+              const Real weight = Measure::radiusRatio(ivFine, ivCoar, m_refRat, m_dxCoar, m_probLo);
+
+              coarDataReg(ivCoar, 0) += weight * regFineWeight * fineDataReg(ivFine, ivar);
             }
           }
 #if CH_SPACEDIM == 3

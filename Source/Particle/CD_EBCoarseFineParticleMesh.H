@@ -46,11 +46,15 @@ public:
    * @param[in] a_eblgFine   Fine grids
    * @param[in] a_refRat     Refinement factory between levels
    * @param[in] a_ghost      Number of ghost cells in mesh data holders.
+   * @param[in] a_dxCoar     Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo     Lower corner of the domain.
    */
   EBCoarseFineParticleMesh(const EBLevelGrid& a_eblgCoar,
                            const EBLevelGrid& a_eblgFine,
                            const int          a_refRat,
-                           const IntVect      a_ghost) noexcept;
+                           const IntVect      a_ghost,
+                           const RealVect&    a_dxCoar,
+                           const RealVect&    a_probLo) noexcept;
 
   /**
    * @brief Destructor (does nothing)
@@ -63,12 +67,16 @@ public:
    * @param[in] a_eblgFine   Fine grids
    * @param[in] a_refRat     Refinement factory between levels
    * @param[in] a_ghost      Number of ghost cells in mesh data holders.
+   * @param[in] a_dxCoar     Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo     Lower corner of the domain.
    */
   virtual void
   define(const EBLevelGrid& a_eblgCoar,
          const EBLevelGrid& a_eblgFine,
          const int          a_refRat,
-         const IntVect      a_ghost) noexcept;
+         const IntVect      a_ghost,
+         const RealVect&    a_dxCoar,
+         const RealVect&    a_probLo) noexcept;
 
   /**
    * @brief Coarsen the fine-level ghost cells and add them to the coarse level.
@@ -189,6 +197,18 @@ protected:
    * @brief Number of ghost cells in data holders.
    */
   IntVect m_ghost;
+
+  /**
+   * @brief Grid spacing of the coarse level in each direction.
+   * @details With m_probLo, it places cells in r: in an axisymmetric build a fine cell's mass is weighted by its radius
+   * over the coarse cell's when it is added to the coarse level. See Measure::radiusRatio.
+   */
+  RealVect m_dxCoar;
+
+  /**
+   * @brief Lower corner of the domain.
+   */
+  RealVect m_probLo;
 
   /**
    * @brief Define the vof iterators

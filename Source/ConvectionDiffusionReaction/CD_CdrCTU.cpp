@@ -21,6 +21,7 @@
 #include <CD_BoxLoops.H>
 #include <CD_DataOps.H>
 #include <CD_ParallelOps.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 CdrCTU::CdrCTU()
@@ -452,6 +453,10 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
     CH_assert(a_domain.contains(bndryLo));
     CH_assert(a_domain.contains(bndryHi));
 
+    // In an axisymmetric build with r = 0 on the low side, the low boundary in r is the axis, across which the state is
+    // even. The difference to the mirror cell is zero, so every limiter gives a zero r-slope in the cells on the axis.
+    const bool lowSideIsAxis = Measure::axisymmetric && (dir == 0) && (m_amr->getProbLo()[0] == 0.0);
+
     // Irregular kernel domain -- also does boundary cells if they are cut.
     VoFIterator&                  vofit        = (*m_grownVofIter[a_level])[a_dit];
     const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[a_level])[a_dit];
@@ -512,7 +517,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
       CH_assert(a_domain.contains(iv));
       CH_assert(a_domain.contains(iv + shift));
 
-      slopesReg(iv, dir) = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
+      slopesReg(iv, dir) = lowSideIsAxis ? 0.0 : phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
     };
 
     auto boundaryKernelHi = [&](const IntVect& iv) -> void {
@@ -528,6 +533,12 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
       const bool onLoSide = (iv[dir] == domainBox.smallEnd(dir));
       const bool onHiSide = (iv[dir] == domainBox.bigEnd(dir));
+
+      if (onLoSide && lowSideIsAxis) {
+        a_normalSlopes(vof, dir) = 0.0;
+
+        return;
+      }
 
       // The faces of the cut cell on the low and high side in direction dir. On the domain boundary side they are
       // boundary faces, which onLoSide and onHiSide exclude.
@@ -814,6 +825,32 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return term;
     };
 
+    // The upwind difference of a regular cell in a transverse direction. Cells outside the domain have no state, so
+    // the difference is zero where the upwind neighbour lies outside it.
+    auto transverseSlope = [&](const IntVect& a_cell, const int a_transverseDir) -> Real {
+      const Real    vel        = regCellVel(a_cell, a_transverseDir);
+      const IntVect upwindCell = (vel > 0.0) ? a_cell - BASISV(a_transverseDir) : a_cell + BASISV(a_transverseDir);
+
+      if (vel == 0.0 || !domainBox.contains(upwindCell)) {
+        return 0.0;
+      }
+
+      return (vel > 0.0) ? regStates(a_cell, m_comp) - regStates(upwindCell, m_comp)
+                         : regStates(upwindCell, m_comp) - regStates(a_cell, m_comp);
+    };
+
+    // Transverse (CTU) terms of a cell, added to an extrapolated state.
+    auto addTransverseTerms = [&](Real& a_prim, const IntVect& a_cell) -> void {
+      for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
+        if (transverseDir != dir) {
+          a_prim -= 0.5 * dtx[transverseDir] * regCellVel(a_cell, transverseDir) *
+                    transverseSlope(a_cell, transverseDir);
+        }
+      }
+
+      a_prim += regularCornerTerm(a_cell);
+    };
+
     // Regular upwind kernel. This also includes the transverse terms; also not that we call this on the
     // face-centered box so for a grid face with index iv, the cell on the left side of the face has index
     // iv - BASISV(dir)
@@ -828,35 +865,9 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       Real primRigh = regStates(cellRigh, m_comp) -
                       0.5 * std::min(1.0, 1.0 + regCellVel(cellRigh, dir) * dtx[dir]) * regSlopes(cellRigh, dir);
 
-      // Compute the transverse (CTU) terms.
-      for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
-        if (transverseDir != dir) {
-          Real slopeLeft = 0.0;
-          Real slopeRigh = 0.0;
-
-          // Transverse term in cell to the left.
-          if (regCellVel(cellLeft, transverseDir) < 0.0) {
-            slopeLeft = regStates(cellLeft + BASISV(transverseDir), m_comp) - regStates(cellLeft, m_comp);
-          }
-          else if (regCellVel(cellLeft, transverseDir) > 0.0) {
-            slopeLeft = regStates(cellLeft, m_comp) - regStates(cellLeft - BASISV(transverseDir), m_comp);
-          }
-
-          // Transverse term in cell to the right.
-          if (regCellVel(cellRigh, transverseDir) < 0.0) {
-            slopeRigh = regStates(cellRigh + BASISV(transverseDir), m_comp) - regStates(cellRigh, m_comp);
-          }
-          else if (regCellVel(cellRigh, transverseDir) > 0.0) {
-            slopeRigh = regStates(cellRigh, m_comp) - regStates(cellRigh - BASISV(transverseDir), m_comp);
-          }
-
-          primLeft -= 0.5 * dtx[transverseDir] * regCellVel(cellLeft, transverseDir) * slopeLeft;
-          primRigh -= 0.5 * dtx[transverseDir] * regCellVel(cellRigh, transverseDir) * slopeRigh;
-        }
-      }
-
-      primLeft += regularCornerTerm(cellLeft);
-      primRigh += regularCornerTerm(cellRigh);
+      // The transverse (CTU) terms.
+      addTransverseTerms(primLeft, cellLeft);
+      addTransverseTerms(primRigh, cellRigh);
 
       // Solve the Riemann problem.
       Real&       facePhi = regFacePhi(iv, m_comp);
@@ -871,26 +882,6 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       else {
         facePhi = 0.0;
       }
-    };
-
-    // Transverse (CTU) terms of a cell, as in the regular kernel, added to an extrapolated state.
-    auto addTransverseTerms = [&](Real& a_prim, const IntVect& a_cell) -> void {
-      for (int transverseDir = 0; transverseDir < SpaceDim; transverseDir++) {
-        if (transverseDir != dir) {
-          Real slope = 0.0;
-
-          if (regCellVel(a_cell, transverseDir) < 0.0) {
-            slope = regStates(a_cell + BASISV(transverseDir), m_comp) - regStates(a_cell, m_comp);
-          }
-          else if (regCellVel(a_cell, transverseDir) > 0.0) {
-            slope = regStates(a_cell, m_comp) - regStates(a_cell - BASISV(transverseDir), m_comp);
-          }
-
-          a_prim -= 0.5 * dtx[transverseDir] * regCellVel(a_cell, transverseDir) * slope;
-        }
-      }
-
-      a_prim += regularCornerTerm(a_cell);
     };
 
     // Kernel for cells abutting the boundaries on the low end. Note that the input box
@@ -1108,6 +1099,8 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const RealVect           dtx   = a_dt / m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
+    const RealVect           lo    = m_amr->getProbLo();
 
     const int nbox = dit.size();
 
@@ -1140,9 +1133,13 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
 
           const IntVect hi = iv + BASISV(dir);
 
-          netLow += dtx[dir] * (fv(hi, m_comp) * fl(hi, m_comp) - fv(iv, m_comp) * fl(iv, m_comp));
-          removed += dtx[dir] * std::max(0.0, fv(hi, m_comp) * (fh(hi, m_comp) - fl(hi, m_comp)));
-          removed += dtx[dir] * std::max(0.0, -fv(iv, m_comp) * (fh(iv, m_comp) - fl(iv, m_comp)));
+          // In an axisymmetric build an r-face's flux is weighted by r_f / r_c, see Measure::faceWeight.
+          const Real wHi = Measure::faceWeight(iv, dir, Side::Hi, dx, lo);
+          const Real wLo = Measure::faceWeight(iv, dir, Side::Lo, dx, lo);
+
+          netLow += dtx[dir] * (wHi * fv(hi, m_comp) * fl(hi, m_comp) - wLo * fv(iv, m_comp) * fl(iv, m_comp));
+          removed += dtx[dir] * std::max(0.0, wHi * fv(hi, m_comp) * (fh(hi, m_comp) - fl(hi, m_comp)));
+          removed += dtx[dir] * std::max(0.0, -wLo * fv(iv, m_comp) * (fh(iv, m_comp) - fl(iv, m_comp)));
         }
 
         const Real massLow = std::max(0.0, phiReg(iv, m_comp) - netLow);
@@ -1165,7 +1162,7 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
 
             for (int iface = 0; iface < faces.size(); iface++) {
               const FaceIndex& face = faces.face(iface);
-              const Real       area = ebisbox.areaFrac(face);
+              const Real       area = ebisbox.areaFrac(face) * Measure::faceWeight(vof.gridIndex(), dir, sit(), dx, lo);
               const Real       v    = faceVel[dir](face, m_comp);
 
               netLow += dtx[dir] * isign * area * v * phiLow[dir](face, m_comp);
