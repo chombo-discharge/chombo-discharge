@@ -263,13 +263,15 @@ Parallel processor verbosity
 ____________________________
 
 By default, ``Chombo`` will write a process output file *per MPI process* and this file will be named :file:`pout.n` where ``n`` is the MPI rank.
-These files are written in the directory where you executed your application, and are *not* related to plot files or checkpoint files.
+With MPI, ``chombo-discharge`` writes these files to :file:`pout/segment_<s>/` in the output directory (``Driver.output_directory``), where ``<s>`` is the run segment of the launch (see :ref:`Chap:RunSegments`), so that every launch keeps its own files.
+A serial run writes no process output files: its output goes to standard output.
+They are *not* related to plot files or checkpoint files.
 However, ``chombo-discharge`` prints information to these files as simulations advance (for example by displaying information of the current time step, or convergence rates for multigrid solvers).
 To see information regarding the latest time steps, simply print a few lines in these files, e.g.
 
 .. code-block:: bash
 
-   tail -200 pout.0
+   tail -200 pout/segment_0/pout.0
 
 While it is possible to monitor the evolution of ``chombo-discharge`` for each MPI rank, most of these files contain redundant information.
 To adjust the number of files that will be written, ``Chombo`` can read an environment variable ``CH_OUTPUT_INTERVAL`` that determines which MPI ranks write :file:`pout.n` files. 
@@ -325,6 +327,56 @@ The exception is ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC
 
 A restart stops with an error that names the variable or particle set if the checkpoint file lacks one that the simulation reads.
 This happens, for example, when ``ItoSolver.checkpointing`` is changed between ``particles`` and ``numbers``, when a species is added, or when the file was written by a version that did not checkpoint the variable.
+
+.. _Chap:RunSegments:
+
+Run segments and the run log
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Every launch of a simulation is a numbered *run segment* of its output directory.
+The first launch in a directory is segment 0, and each further launch gets the next number.
+The parent of a restarted segment is the segment that wrote the checkpoint file it restarts from; every checkpoint file records the segment that wrote it.
+
+The output directory holds the run log :file:`run.log`, to which every launch appends.
+Each line is one JSON object with a ``record`` field and the ``segment`` it belongs to:
+
+* ``segment_start``: the wall-clock time, the git description of the executable, the executable, the input file, the number of MPI ranks and OpenMP threads, and for a restart the checkpoint file with its step and time and the parent segment.
+  The parent is ``null`` if the checkpoint file was written by a version that did not record segments.
+* ``file``: a plot file (``kind`` is ``plot``) or checkpoint file (``kind`` is ``checkpoint``) that the segment wrote, with its step and time.
+* ``regrid``: a regrid, with the step, the time and the finest level.
+* ``superseded``: the outputs of earlier segments that the segment superseded (see below).
+* ``segment_end``: the reason the segment ended, with the final step and time.
+  The reason is ``stop_time``, ``max_steps``, ``time_stepper`` (the time stepper stopped the simulation), ``geometry_only`` or ``aborted``.
+
+A segment without a ``segment_end`` record did not finish: it was killed or stopped by an error.
+
+A launch that restarts from step ``N`` supersedes the outputs of earlier segments with a step beyond ``N``, which it would otherwise overwrite one at a time or leave mixed with its own.
+A fresh start supersedes all of them.
+Only outputs of the current dimension are superseded:
+
+* in :file:`plt`, :file:`chk`, :file:`regrid`, :file:`restart`, :file:`crash`, :file:`mpi/memory` and :file:`mpi/loads` of the output directory, the files named ``<output_names>.<kind><step>.<dim>d.<ext>`` as ``Driver`` writes them, where ``<output_names>`` is ``Driver.output_names`` exactly;
+* the particle plot files :file:`particles/<species>/<species>.step<step>.<dim>d.h5part`.
+
+The particle plot files are written to :file:`particles` in the directory the simulation runs in, not the output directory, and their names carry no ``Driver.output_names``.
+Runs that share a run directory therefore share them, and a launch sets aside the particle plot files of the other runs as well.
+
+The input ``Driver.superseded`` says what happens to the superseded files:
+
+* ``move`` (the default): they are moved to :file:`superseded/segment_<s>/` in the output directory, where ``<s>`` is the superseding segment, under the same relative paths.
+  :file:`plt` and :file:`chk` then hold one consistent series.
+  A superseded checkpoint file of a simulation with polyhedral geometry reads its graph file from its own directory, so the graph file goes with it: it is copied on a restart, which still reads it, and moved on a fresh start, which writes a new one.
+* ``keep``: they are left where they are.
+* ``delete``: they are deleted.
+  The graph file of a simulation with polyhedral geometry is not deleted, because every checkpoint file of the simulation reads the same graph file: a restart still reads it, and a fresh start replaces it.
+
+Either way, the ``superseded`` record lists them.
+No file is ever overwritten.
+If a file cannot be moved or deleted, the launch stops with an error before it writes any output.
+No file is overwritten or lost: the files handled before the failure are listed in the ``superseded`` record, and the files that could not be handled in :file:`pout/segment_<s>/pout.0` (standard output for a serial run).
+A launch with ``Driver.geometry_only = true`` supersedes nothing.
+
+To restart from a superseded checkpoint file, copy it back into :file:`chk` in the output directory, together with its graph file for polyhedral geometry, and restart as usual.
+Pointing ``Driver.output_directory`` into :file:`superseded` instead starts a separate run log there, whose parent segment refers to the run log of the original output directory.
 
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

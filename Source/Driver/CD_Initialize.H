@@ -42,6 +42,12 @@ extern ParmParse* dischargeParser;
 extern std::string dischargeInputFile;
 
 /**
+ * @brief Number of the run segment of this launch in the output directory, or a negative number if initialize() could
+ * not find the output directory.
+ */
+extern int dischargeRunSegment;
+
+/**
  * @brief chombo-discharge main initialization function.
  * @details This initializes MPI and possibly also PETSc, and builds the ParmParse table used for fetching argument.
  * @param[in] argc The usual number of arguments on the command line.

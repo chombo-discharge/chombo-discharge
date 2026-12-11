@@ -501,6 +501,8 @@ for test in config.sections():
                     runCommand = runCommand + " Driver.plot_interval=" + str(nplot)
                     runCommand = runCommand + " Driver.checkpoint_interval=" + str(nplot)
                     runCommand = runCommand + " Driver.max_steps="     + str(nsteps)
+                    # Outputs of earlier test runs in the test directory are deleted, not moved aside, when a run supersedes them.
+                    runCommand = runCommand + " Driver.superseded=delete"
 
                     if args.benchmark:
                         runCommand = runCommand + " Driver.restart=0"

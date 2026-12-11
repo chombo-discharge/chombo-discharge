@@ -56,6 +56,9 @@ XTRACPPFLAGS += $(GEOMETRIES_INCLUDE)
 XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/EBGeometry
 XTRALIBFLAGS += -pthread
 
+# The JSON library, used by the run log and the JSON physics models.
+XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/json/include
+
 # Build provenance. GenerateGitHash.sh writes CD_GIT_HASH -- the git description of this source tree
 # -- into a generated header, which CD_DischargeIO.cpp turns into DischargeIO::gitHash(). The header
 # lives outside Source/ so that it is invisible to Doxygen (Docs/doxygen.conf reads only
