@@ -27,6 +27,7 @@
 // Our includes
 #include <CD_Random.H>
 #include <CD_Location.H>
+#include <CD_Units.H>
 #include <CD_NamespaceHeader.H>
 
 inline void
@@ -179,6 +180,18 @@ Random::getNormal01()
   return s_normal01(s_rng);
 }
 
+inline std::array<Real, 3>
+Random::getDirection3D()
+{
+  CH_assert(s_seeded);
+
+  const Real z   = 2.0 * Random::getUniformReal01() - 1.0;
+  const Real phi = 2.0 * Units::pi * Random::getUniformReal01();
+  const Real s   = std::sqrt(std::max(0.0, 1.0 - z * z));
+
+  return {s * std::cos(phi), s * std::sin(phi), z};
+}
+
 inline RealVect
 Random::getDirection()
 {
@@ -245,12 +258,40 @@ Random::randomPosition(const RealVect& a_cellPos,
 
   RealVect pos;
 
+#ifdef CD_RZ
+  // A position in the ring, in unit cell coordinates, see randomPositionInVolume.
+  const auto draw = [&]() -> RealVect {
+    const RealVect physical = Random::randomPositionInVolume(a_cellPos + a_lo * a_dx, a_cellPos + a_hi * a_dx);
+
+    return (physical - a_cellPos) / a_dx;
+  };
+
+  pos = draw();
+
+  if (a_kappa < 1.0) { // Rejection sampling, in the unit cell.
+    constexpr int maxIter = 100;
+
+    const RealVect normal = Location::unitCellNormal(a_bndryNormal, a_dx);
+
+    bool valid = (pos - a_bndryCentroid).dotProduct(normal) >= 0.0;
+
+    for (int iter = 0; !valid && iter < maxIter; ++iter) {
+      pos   = draw();
+      valid = (pos - a_bndryCentroid).dotProduct(normal) >= 0.0;
+    }
+
+    if (!valid) {
+      pos = a_bndryCentroid;
+    }
+  }
+#else
   if (a_kappa < 1.0) { // Rejection sampling, in the unit cell.
     pos = Random::randomPosition(a_lo, a_hi, a_bndryCentroid, Location::unitCellNormal(a_bndryNormal, a_dx));
   }
   else { // Regular cell. Get a position.
     pos = Random::randomPosition(a_lo, a_hi);
   }
+#endif
 
   // Convert from unit cell coordinates to physical coordinates.
   pos = a_cellPos + pos * a_dx;
@@ -279,6 +320,22 @@ Random::randomPosition(const RealVect& a_lo,
   if (!valid) {
     pos = a_bndryCentroid;
   }
+
+  return pos;
+}
+
+inline RealVect
+Random::randomPositionInVolume(const RealVect& a_lo, const RealVect& a_hi) noexcept
+{
+  RealVect pos = Random::randomPosition(a_lo, a_hi);
+
+#ifdef CD_RZ
+  // The distribution function of r in [r_lo, r_hi] is (r^2 - r_lo^2) / (r_hi^2 - r_lo^2)
+  const Real r2Lo = a_lo[0] * a_lo[0];
+  const Real r2Hi = a_hi[0] * a_hi[0];
+
+  pos[0] = std::sqrt(r2Lo + Random::getUniformReal01() * (r2Hi - r2Lo));
+#endif
 
   return pos;
 }

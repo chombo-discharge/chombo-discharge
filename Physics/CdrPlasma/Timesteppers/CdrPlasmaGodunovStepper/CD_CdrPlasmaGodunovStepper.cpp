@@ -73,7 +73,6 @@ CdrPlasmaGodunovStepper::parseOptions()
   this->parseFloor();
   this->parseDebug();
   this->parseProfile();
-  this->parseFHD();
   this->parseRegridSlopes();
   this->parseFiltering();
 }
@@ -101,7 +100,6 @@ CdrPlasmaGodunovStepper::parseRuntimeOptions()
   this->parseFloor();
   this->parseDebug();
   this->parseProfile();
-  this->parseFHD();
   this->parseRegridSlopes();
   this->parseFiltering();
 
@@ -253,19 +251,6 @@ CdrPlasmaGodunovStepper::parseProfile()
   ParmParse pp(m_className.c_str());
 
   pp.get("profile", m_profile);
-}
-
-void
-CdrPlasmaGodunovStepper::parseFHD()
-{
-  CH_TIME("CdrPlasmaGodunovStepper::parseFHD()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaGodunovStepper::parseFHD()" << endl;
-  }
-
-  ParmParse pp(m_className.c_str());
-
-  pp.get("fhd", m_fhd);
 }
 
 void
