@@ -23,6 +23,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_Random.H>
 #include <CD_EBFluxRedistribution.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int CdrSolver::m_comp;
@@ -30,7 +31,6 @@ constexpr int CdrSolver::m_nComp;
 
 CdrSolver::CdrSolver() : m_name("CdrSolver"), m_className("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
 {
-
   // Default options.
   m_whichRedistribution = Redistribution::VolumeWeighted;
   m_blendConservation   = true;
@@ -1030,10 +1030,11 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
   // This computes the conservative divergence kappa*div(F) = sum(fluxes) in cut-cells. Fluxes
   // must be face centroid centered!
 
-  const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[a_lvl];
-  const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl];
-  const RealVect           dx    = m_amr->getDx()[a_lvl];
-  const DataIterator&      dit   = dbl.dataIterator();
+  const DisjointBoxLayout& dbl    = m_amr->getGrids(m_realm)[a_lvl];
+  const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[a_lvl];
+  const RealVect           dx     = m_amr->getDx()[a_lvl];
+  const RealVect           probLo = m_amr->getProbLo();
+  const DataIterator&      dit    = dbl.dataIterator();
 
   const int nbox = dit.size();
 
@@ -1062,14 +1063,15 @@ CdrSolver::computeDivergenceIrregular(LevelData<EBCellFAB>&             a_divG,
         for (SideIterator sit; sit.ok(); ++sit) {
           const Side::LoHiSide side = sit();
 
-          const int          isign = sign(side);
-          const FaceStencil& faces = cutCellFaces(vof, 2 * dir + ((side == Side::Lo) ? 0 : 1));
+          const int          isign  = sign(side);
+          const FaceStencil& faces  = cutCellFaces(vof, 2 * dir + ((side == Side::Lo) ? 0 : 1));
+          const Real         weight = Measure::faceWeight(vof.gridIndex(), dir, side, dx, probLo);
 
           for (int iface = 0; iface < faces.size(); iface++) {
             const FaceIndex& face     = faces.face(iface);
             const Real       faceArea = ebisbox.areaFrac(face);
 
-            divG(vof, m_comp) += isign * faceArea * flux(face, m_comp) / dx[dir];
+            divG(vof, m_comp) += isign * faceArea * flux(face, m_comp) / dx[dir] * weight;
           }
         }
       }
@@ -1100,6 +1102,7 @@ CdrSolver::conservativeDivergenceRegular(LevelData<EBCellFAB>&       a_divJ,
   const ProblemDomain     domain    = m_amr->getDomains()[a_lvl];
   const RealVect          dx        = m_amr->getDx()[a_lvl];
   const RealVect          inverseDx = 1. / dx;
+  const RealVect          probLo    = m_amr->getProbLo();
 
   const int nbox = dit.size();
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -1120,8 +1123,12 @@ CdrSolver::conservativeDivergenceRegular(LevelData<EBCellFAB>&       a_divJ,
       // vectorization).
       const IntVect shift = BASISV(dir);
 
+      // In an axisymmetric build an r-face's flux is weighted by r_f / r_c, see Measure::faceWeight.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        divJReg(iv, m_comp) += inverseDx[dir] * (fluxReg(iv + shift, m_comp) - fluxReg(iv, m_comp));
+        const Real wHi = Measure::faceWeight(iv, dir, Side::Hi, dx, probLo);
+        const Real wLo = Measure::faceWeight(iv, dir, Side::Lo, dx, probLo);
+
+        divJReg(iv, m_comp) += inverseDx[dir] * (wHi * fluxReg(iv + shift, m_comp) - wLo * fluxReg(iv, m_comp));
       };
 
       // Execute the kernel.
@@ -1782,7 +1789,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
 
       aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
 
-      DataOps::scale(alias, m_amr->getDx()[a_level].product());
+      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
     }
   }
 
@@ -1813,7 +1820,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
 
       aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
 
-      DataOps::scale(alias, m_amr->getDx()[a_level].product());
+      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
     }
   }
 
@@ -2492,7 +2499,7 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           dx    = m_amr->getDx()[lvl];
-    const Real               dxVol = dx.product();
+    const RealVect           lo    = m_amr->getProbLo();
 
     const DataIterator& dit = dbl.dataIterator();
 
@@ -2512,7 +2519,7 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
       // Kernel definitions.
       auto regularKernel = [&](const IntVect& iv) -> void {
         if (validCells(iv) && ebisbox.isRegular(iv)) {
-          mass += phiReg(iv, 0) * dxVol;
+          mass += phiReg(iv, 0) * Measure::cellVolume(iv, dx, lo);
         }
       };
 
@@ -2522,7 +2529,7 @@ CdrSolver::computeMass(const EBAMRCellData& a_phi, const bool a_kappaScale)
         if (validCells(iv)) {
           const Real volFrac = a_kappaScale ? ebisbox.volFrac(vof) : 1.0;
 
-          mass += phi(vof, 0) * dxVol * volFrac;
+          mass += phi(vof, 0) * Measure::cellVolume(iv, dx, lo) * volFrac;
         }
       };
 
@@ -2817,6 +2824,10 @@ CdrSolver::parseDivergenceComputation()
     m_whichRedistribution = Redistribution::VolumeWeighted;
   }
   else if (str == "state") {
+#ifdef CD_RZ
+    MayDay::Error("CdrSolver::parseDivergenceComputation -- 'state' redistribution is not supported in axisymmetric "
+                  "builds (DIM=RZ), use 'volume'");
+#endif
     m_whichRedistribution = Redistribution::State;
   }
   else if (str == "none") {
@@ -2895,6 +2906,11 @@ CdrSolver::gwnDiffusionSource(EBAMRCellData& a_noiseSource, const EBAMRCellData&
 
   CH_assert(a_noiseSource[0]->nComp() == 1);
   CH_assert(a_cellPhi[0]->nComp() == 1);
+
+#ifdef CD_RZ
+  MayDay::Error("CdrSolver::gwnDiffusionSource -- the fluctuating diffusion source is not supported in axisymmetric "
+                "builds (DIM=RZ)");
+#endif
 
   // This routine computes a Gaussian white noise source term for the fluctuating convection-diffusion equation. The
   // source term enters the convection-diffusion equation as

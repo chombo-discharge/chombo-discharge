@@ -42,6 +42,7 @@
 #include <CD_ParallelOps.H>
 #include <CD_DischargeIO.H>
 #include <CD_OpenMP.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 namespace {
@@ -61,6 +62,12 @@ constexpr const char* graphFileKey = "polyhedral_graph_file";
  * @brief HDF5 checkpoint header key holding the identifier of the polyhedral graph file.
  */
 constexpr const char* graphIdKey = "polyhedral_graph_id";
+
+/**
+ * @brief HDF5 checkpoint header key holding the coordinate system, see Measure::coordinateSystem. A checkpoint without
+ * it was written in Cartesian coordinates.
+ */
+constexpr const char* coordinateSystemKey = "coordinate_system";
 
 /**
  * @brief HDF5 checkpoint header key that is present if the solver data is written in the batched format.
@@ -1305,6 +1312,12 @@ Driver::parseGeometryGeneration()
         m_geometryGeneration == "polyhedral")) {
     MayDay::Abort("Driver:parseGeometryGeneration - unsupported argument requested");
   }
+
+#ifdef CD_RZ
+  if (m_geometryGeneration != "polyhedral") {
+    MayDay::Abort("Driver::parseGeometryGeneration - axisymmetric coordinates (DIM=RZ) require 'polyhedral'");
+  }
+#endif
 }
 
 void
@@ -2895,6 +2908,11 @@ Driver::writeCheckpointFile()
   // Provenance -- the git description of the executable that wrote this file.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
 
+  // The coordinate system, which a restart must use too. Cartesian files carry no key, as files written before it.
+  if (Measure::axisymmetric) {
+    header.m_string[coordinateSystemKey] = Measure::coordinateSystem();
+  }
+
   // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
   if (!m_useOldCheckpoint) {
     header.m_int[batchedCheckpointKey] = 1;
@@ -3100,6 +3118,17 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
     const std::string err = "Driver::readCheckpointFile -- max EB level changed. Proceed at your own peril";
 
     MayDay::Warning(err.c_str());
+  }
+
+  // A checkpoint is read in the coordinate system it was written in. Files without the key are Cartesian.
+  const std::string checkpointCoordinates = (header.m_string.find(coordinateSystemKey) != header.m_string.end())
+                                              ? header.m_string[coordinateSystemKey]
+                                              : std::string("cartesian");
+
+  if (checkpointCoordinates != Measure::coordinateSystem()) {
+    MayDay::Error(("Driver::readCheckpointFile -- the checkpoint file was written in " + checkpointCoordinates +
+                   " coordinates, and this build uses " + Measure::coordinateSystem() + " coordinates")
+                    .c_str());
   }
 
   // The solver data is read in the format selected by discharge_io.use_old_checkpoint, which must be the format the

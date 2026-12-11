@@ -21,6 +21,9 @@
 #include <BaseIF.H>
 #include <RealVect.H>
 
+// Std includes
+#include <array>
+
 // Our includes
 #include <CD_EBAMRData.H>
 #include <CD_ParticleMap.H>
@@ -42,6 +45,94 @@ public:
    */
   static inline IntVect
   getParticleCellIndex(const RealVect& a_particlePosition, const RealVect& a_probLo, const RealVect& a_dx) noexcept;
+
+  /**
+   * @brief The position after an isotropic diffusion step in three dimensions, projected onto the (r, z) plane.
+   * @details For axisymmetric builds, where a particle in (r, z) stands for a ring. The particle is placed at (r, 0,
+   * z), moved by a three-dimensional Gaussian displacement with standard deviation a_sigma in each direction, and
+   * mapped back to the radius sqrt((r + dx)^2 + dy^2) and the height z + dz. The step is exact, has no drift singular
+   * at the axis, and never gives a negative radius.
+   * @param[in] a_position Position (r, z).
+   * @param[in] a_sigma    Standard deviation of the displacement in each direction, sqrt(2 D dt).
+   * @return The new position (r, z).
+   */
+  static inline RealVect
+  axisymmetricDiffusionStep(const RealVect& a_position, const Real a_sigma) noexcept;
+
+  /**
+   * @brief The position at a distance along a straight flight in three dimensions, projected onto the (r, z) plane.
+   * @details For axisymmetric builds. The flight starts at (r, 0, z), which stands for a point on the ring at (r, z),
+   * and runs along the unit vector a_direction = (x, y, z).
+   * @param[in] a_start     Starting position (r, z).
+   * @param[in] a_direction Unit direction of flight in three dimensions.
+   * @param[in] a_distance  Distance flown.
+   * @return The position (sqrt(x^2 + y^2), z) reached.
+   */
+  static inline RealVect
+  axisymmetricFlight(const RealVect& a_start, const std::array<Real, 3>& a_direction, const Real a_distance) noexcept;
+
+  /**
+   * @brief Where a straight flight in three dimensions first leaves an axisymmetric domain.
+   * @details The domain is the body of revolution of the box (a_probLo, a_probHi) in (r, z): r_lo <= r <= r_hi and
+   * z_lo <= z <= z_hi, a cylinder, or a hollow one if r_lo > 0.
+   * @param[in]  a_start     Starting position (r, z), inside the domain.
+   * @param[in]  a_direction Unit direction of flight in three dimensions.
+   * @param[in]  a_distance  Distance flown.
+   * @param[in]  a_probLo    Lower corner of the domain.
+   * @param[in]  a_probHi    Upper corner of the domain.
+   * @param[out] a_s         Fraction of a_distance at which the flight leaves the domain, if it does.
+   * @return True if the flight leaves the domain within a_distance.
+   */
+  static inline bool
+  axisymmetricDomainIntersection(const RealVect&            a_start,
+                                 const std::array<Real, 3>& a_direction,
+                                 const Real                 a_distance,
+                                 const RealVect&            a_probLo,
+                                 const RealVect&            a_probHi,
+                                 Real&                      a_s) noexcept;
+
+  /**
+   * @brief Where a straight flight in three dimensions first crosses the EB of an axisymmetric geometry.
+   * @details The implicit function is defined in (r, z) and evaluated along the projected path. The path is divided
+   * into intervals of length at most a_bisectStep, and the first interval with a sign change is bisected.
+   * @param[in]  a_impFunc    Implicit function, in (r, z).
+   * @param[in]  a_start      Starting position (r, z).
+   * @param[in]  a_direction  Unit direction of flight in three dimensions.
+   * @param[in]  a_distance   Distance flown.
+   * @param[in]  a_bisectStep Largest interval checked for a sign change.
+   * @param[out] a_s          Fraction of a_distance at which the flight crosses the EB, if it does.
+   * @return True if the flight crosses the EB within a_distance.
+   */
+  static inline bool
+  axisymmetricEBIntersectionBisect(const RefCountedPtr<BaseIF>& a_impFunc,
+                                   const RealVect&              a_start,
+                                   const std::array<Real, 3>&   a_direction,
+                                   const Real                   a_distance,
+                                   const Real                   a_bisectStep,
+                                   Real&                        a_s) noexcept;
+
+  /**
+   * @brief Where a straight flight in three dimensions first crosses the EB of an axisymmetric geometry, by ray
+   * marching.
+   * @details The implicit function is defined in (r, z). The distance to the body of revolution from a point in three
+   * dimensions equals the distance to its meridional section from the projected point, so the flight marches along the
+   * three-dimensional line in steps of |f| at the projected point, as ebIntersectionRaycast does in Cartesian
+   * coordinates. The flight has crossed the EB when |f| falls below a_tolerance.
+   * @param[in]  a_impFunc   Implicit function, in (r, z).
+   * @param[in]  a_start     Starting position (r, z).
+   * @param[in]  a_direction Unit direction of flight in three dimensions.
+   * @param[in]  a_distance  Distance flown.
+   * @param[in]  a_tolerance Distance to the EB at which the flight has crossed it.
+   * @param[out] a_s         Fraction of a_distance at which the flight crosses the EB, if it does.
+   * @return True if the flight crosses the EB within a_distance.
+   */
+  static inline bool
+  axisymmetricEBIntersectionRaycast(const RefCountedPtr<BaseIF>& a_impFunc,
+                                    const RealVect&              a_start,
+                                    const std::array<Real, 3>&   a_direction,
+                                    const Real                   a_distance,
+                                    const Real                   a_tolerance,
+                                    Real&                        a_s) noexcept;
 
   /**
    * @brief Get the number of physical particles per cell (SoA overload).
