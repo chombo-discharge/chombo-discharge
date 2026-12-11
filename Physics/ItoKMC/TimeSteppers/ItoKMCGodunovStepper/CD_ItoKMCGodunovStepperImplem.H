@@ -2273,7 +2273,20 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
           // columns (diffusion/velocity/scratch), so materialize the payload via gather(). Note that the
           // scratch vector columns hold grad(D) at this point, which a custom diffusion model may use.
           const ItoParticle p   = leaf.gather(i);
-          const RealVect    hop = diffusive ? diffusionFunction(p, a_dt) : RealVect::Zero;
+          RealVect          hop = diffusive ? diffusionFunction(p, a_dt) : RealVect::Zero;
+
+#ifdef CD_RZ
+          // In an axisymmetric build the particle stands for a ring, and the hop is a step in three dimensions from
+          // (r, 0, z): its components in r and z are those drawn above, and the one out of the plane has the same
+          // spread, sqrt(2 D dt). The step projected back onto (r, z) is the hop taken.
+          if (hop != RealVect::Zero) {
+            const Real sigma = std::sqrt(2.0 * static_cast<Real>(p.diffusion) * a_dt);
+            const Real x     = pos[0] + hop[0];
+            const Real y     = sigma * Random::getNormal01();
+
+            hop[0] = std::sqrt(x * x + y * y) - pos[0];
+          }
+#endif
 
           const RealVect gradD = gradientDrift ? RealVect(D_DECL(p.scratch_x, p.scratch_y, p.scratch_z))
                                                : RealVect::Zero;

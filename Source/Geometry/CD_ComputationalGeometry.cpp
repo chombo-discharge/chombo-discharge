@@ -598,13 +598,14 @@ ComputationalGeometry::generateGrids(const ProblemDomain& a_startDomain,
     MayDay::Error("ComputationalGeometry::generateGrids - the electrode or dielectric domain is not one of the levels");
   }
 
-  m_cutTiles.resize(numLevels);
-  m_boxes.resize(numLevels);
-  m_splitCounts.resize(numLevels, Vector<int>(9, 0));
-  m_splitBoxes.resize(numLevels);
-  m_splitReasons.resize(numLevels);
-  m_gasTypes.resize(numLevels);
-  m_solidTypes.resize(numLevels);
+  // A geometry can make its grids more than once, e.g. for a second AMR hierarchy, so nothing is kept from before.
+  m_cutTiles     = Vector<Vector<Box>>(numLevels);
+  m_boxes        = Vector<Vector<Box>>(numLevels);
+  m_splitCounts  = Vector<Vector<int>>(numLevels, Vector<int>(9, 0));
+  m_splitBoxes   = Vector<Vector<Box>>(numLevels);
+  m_splitReasons = Vector<Vector<int>>(numLevels);
+  m_gasTypes     = Vector<Vector<GeometryService::InOut>>(numLevels);
+  m_solidTypes   = Vector<Vector<GeometryService::InOut>>(numLevels);
 
   this->buildImplicitFunctions();
 
@@ -1067,13 +1068,14 @@ ComputationalGeometry::readGrids(const ProblemDomain& a_startDomain,
 
   const int numLevels = 1 + m_stopLevel;
 
-  m_cutTiles.resize(numLevels);
-  m_boxes.resize(numLevels);
-  m_splitCounts.resize(numLevels, Vector<int>(9, 0));
-  m_splitBoxes.resize(numLevels);
-  m_splitReasons.resize(numLevels);
-  m_gasTypes.resize(numLevels);
-  m_solidTypes.resize(numLevels);
+  // A geometry can make its grids more than once, e.g. for a second AMR hierarchy, so nothing is kept from before.
+  m_cutTiles     = Vector<Vector<Box>>(numLevels);
+  m_boxes        = Vector<Vector<Box>>(numLevels);
+  m_splitCounts  = Vector<Vector<int>>(numLevels, Vector<int>(9, 0));
+  m_splitBoxes   = Vector<Vector<Box>>(numLevels);
+  m_splitReasons = Vector<Vector<int>>(numLevels);
+  m_gasTypes     = Vector<Vector<GeometryService::InOut>>(numLevels);
+  m_solidTypes   = Vector<Vector<GeometryService::InOut>>(numLevels);
 
   this->buildImplicitFunctions();
 

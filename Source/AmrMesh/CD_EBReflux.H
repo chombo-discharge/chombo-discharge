@@ -56,12 +56,17 @@ public:
    * @param[in] a_eblgCoFi     Coarsened fine grids
    * @param[in] a_finerVoFs    Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids.
    * @param[in] a_refRat       Refinement ratio between grids.
+   * @param[in] a_dx          Grid spacing of this (the coarse) level in each direction, which with a_probLo places
+   * cells in r.
+   * @param[in] a_probLo      Lower corner of the domain.
    */
   EBReflux(const EBLevelGrid&                             a_eblg,
            const EBLevelGrid&                             a_eblgFine,
            const EBLevelGrid&                             a_eblgCoFi,
            const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-           const int                                      a_refRat) noexcept;
+           const int                                      a_refRat,
+           const RealVect&                                a_dx,
+           const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Destructor (does nothing)
@@ -75,13 +80,18 @@ public:
    * @param[in] a_eblgCoFi  Coarsened fine grids
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids.
    * @param[in] a_refRat    Refinement ratio between coarse and fine grids.
+   * @param[in] a_dx          Grid spacing of this (the coarse) level in each direction, which with a_probLo places
+   * cells in r.
+   * @param[in] a_probLo      Lower corner of the domain.
    */
   virtual void
   define(const EBLevelGrid&                             a_eblg,
          const EBLevelGrid&                             a_eblgFine,
          const EBLevelGrid&                             a_eblgCoFi,
          const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-         const int                                      a_refRat) noexcept;
+         const int                                      a_refRat,
+         const RealVect&                                a_dx,
+         const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Reflux into the coarse data.
@@ -142,6 +152,18 @@ protected:
    * @brief Refinement factor between fine and coarse level.
    */
   int m_refRat;
+
+  /**
+   * @brief Grid spacing of this (the coarse) level in each direction.
+   * @details With m_probLo, it places cells in r. In an axisymmetric build the finer z-face fluxes are weighted by
+   * their radii when coarsened, and a coarse cell's correction through an r-face by r_f / r_c, see Measure.
+   */
+  RealVect m_dx;
+
+  /**
+   * @brief Lower corner of the domain.
+   */
+  RealVect m_probLo;
 
   /**
    * @brief Fine grids
