@@ -25,6 +25,10 @@ MeshODEStepper<N>::MeshODEStepper()
 {
   CH_TIME("MeshODEStepper::MeshODEStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort("MeshODEStepper::MeshODEStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_verbosity = 10;
   m_realm     = Realm::Primal;
   m_phase     = phase::gas;

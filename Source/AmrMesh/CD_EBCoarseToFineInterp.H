@@ -66,12 +66,16 @@ public:
    * @param[in] a_eblgCoar  The coarse grid.
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of the coarsened fine grid, on its grids.
    * @param[in] a_refRat    Refinement ratio between fine and coarse.
+   * @param[in] a_dxCoar    Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo    Lower corner of the domain.
    */
   EBCoarseToFineInterp(const EBLevelGrid&                                            a_eblgFine,
                        const EBLevelGrid&                                            a_eblgCoFi,
                        const EBLevelGrid&                                            a_eblgCoar,
                        const RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>& a_finerVoFs,
-                       const int&                                                    a_refRat) noexcept;
+                       const int&                                                    a_refRat,
+                       const RealVect&                                               a_dxCoar,
+                       const RealVect&                                               a_probLo) noexcept;
 
   /**
    * @brief Disallowed copy constructor
@@ -107,13 +111,17 @@ public:
    * @param[in] a_eblgCoar  The coarse grid.
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of the coarsened fine grid, on its grids.
    * @param[in] a_refRat    Refinement ratio between fine and coarse.
+   * @param[in] a_dxCoar    Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo    Lower corner of the domain.
    */
   virtual void
   define(const EBLevelGrid&                                            a_eblgFine,
          const EBLevelGrid&                                            a_eblgCoFi,
          const EBLevelGrid&                                            a_eblgCoar,
          const RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>& a_finerVoFs,
-         const int&                                                    a_refRat) noexcept;
+         const int&                                                    a_refRat,
+         const RealVect&                                               a_dxCoar,
+         const RealVect&                                               a_probLo) noexcept;
 
   /**
    * @brief Interpolate to the fine grid using the specified method.
@@ -161,6 +169,18 @@ protected:
    * @brief Refinement factor
    */
   int m_refRat;
+
+  /**
+   * @brief Grid spacing of the coarse level in each direction.
+   * @details With m_probLo, it places cells in r: in an axisymmetric build the conservative interpolations weight the
+   * finer cells by their radii. See Measure::radiusRatio.
+   */
+  RealVect m_dxCoar;
+
+  /**
+   * @brief Lower corner of the domain.
+   */
+  RealVect m_probLo;
 
   /**
    * @brief Copier for making copying from m_eblg to m_eblgCoFi go faster

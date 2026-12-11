@@ -100,6 +100,10 @@ ItoKMCStepper<I, C, R, F>::ItoKMCStepper() noexcept
 {
   CH_TIME("ItoKMCStepper::ItoKMCStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort("ItoKMCStepper::ItoKMCStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_verbosity                        = -1;
   m_profile                          = false;
   m_name                             = "ItoKMCStepper";
@@ -5315,7 +5319,7 @@ ItoKMCStepper<I, C, R, F>::depositCdrProducts(EBAMRCellData& a_cdrChange) noexce
     }
 
     m_amr->copyData(*fluidScratch1, *particleScratch1);
-    DataOps::volumeScale(*fluidScratch1, m_amr->getDx());
+    DataOps::volumeScale(*fluidScratch1, m_amr->getDx(), m_amr->getProbLo());
 
     EBAMRCellData cdrChange = m_amr->slice(a_cdrChange, Interval(i, i));
 
@@ -7643,8 +7647,13 @@ ItoKMCStepper<I, C, R, F>::loadBalanceParticleRealm(Vector<Vector<int>>&        
       m_particleRealm,
       m_plasmaPhase)[lvl - 1];
 
-    interpOp[lvl] = RefCountedPtr<EBCoarseToFineInterp>(
-      new EBCoarseToFineInterp(eblgFine, eblgCoFi, eblgCoar, finerVoFs, refRat));
+    interpOp[lvl] = RefCountedPtr<EBCoarseToFineInterp>(new EBCoarseToFineInterp(eblgFine,
+                                                                                 eblgCoFi,
+                                                                                 eblgCoar,
+                                                                                 finerVoFs,
+                                                                                 refRat,
+                                                                                 m_amr->getDx()[lvl - 1],
+                                                                                 m_amr->getProbLo()));
   }
 
   // 3. Go through each solver and figure out the number of particles on the new grids. Add

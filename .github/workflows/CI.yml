@@ -156,9 +156,13 @@ jobs:
         # type mismatches in headers, which are dimension-dependent (D_DECL) but not MPI- or
         # HDF5-dependent. The tests are not executed, because a FLOAT payload does not reproduce the
         # benchmark files bit for bit.
+        #
+        # Axisymmetric builds (DIM=RZ) are likewise checked on one configuration: they differ from a 2D
+        # build only in code compiled under CD_RZ.
         include:
           - {ver: 13, dim: 2, mpi: "TRUE", hdf: "TRUE", omp: "FALSE", pp: "FLOAT"}
           - {ver: 13, dim: 3, mpi: "TRUE", hdf: "TRUE", omp: "FALSE", pp: "FLOAT"}
+          - {ver: 13, dim: RZ, mpi: "TRUE", hdf: "TRUE", omp: "FALSE", pp: "DOUBLE"}
 
     # PETSc is enabled in every MPI cell (USE_PETSC follows matrix.mpi): Ubuntu's petsc-dev is built against
     # OpenMPI, so it cannot be used without MPI. The tests marked petsc = true in the .ini files run in those cells.

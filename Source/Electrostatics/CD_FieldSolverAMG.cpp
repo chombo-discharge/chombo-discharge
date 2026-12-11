@@ -207,7 +207,7 @@ FieldSolverAMG::solve(MFAMRCellData&       a_potential,
   petscGrid->putChomboInPetsc(b, rhoByEps0);
   m_petscOp->addBoundaryConditionsToRHS(b, sigmaByEps0);
 
-  // The matrix rows are weighted per level (PetscHelmholtzOp::getRowWeight), and the right-hand side must be too. The
+  // The matrix rows are weighted per cell (PetscHelmholtzOp::getRowWeight), and the right-hand side must be too. The
   // unweighted norm of b is kept for reporting the residual as it was before the weighting.
   PetscReal zeroResidNormUnweighted;
 

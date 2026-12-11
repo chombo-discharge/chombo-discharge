@@ -22,6 +22,7 @@
 #include <CD_BrownianWalkerStepper.H>
 #include <CD_BrownianWalkerSpecies.H>
 #include <CD_Random.H>
+#include <CD_ParticleOps.H>
 #include <CD_ParticleLoops.H>
 #include <CD_ParallelOps.H>
 #include <CD_EBCoarseToFineInterp.H>
@@ -648,10 +649,17 @@ BrownianWalkerStepper::advance(const Real a_dt)
         const ParticleReal* D = leaf.column<&ItoParticle::diffusion>();
 
         for (std::size_t i = 0; i < n; i++) {
+#ifdef CD_RZ
+          // a step in three dimensions, projected onto (r, z)
+          leaf.setPosition(
+            i,
+            ParticleOps::axisymmetricDiffusionStep(leaf.position(i), sqrt(2.0 * static_cast<Real>(D[i]) * a_dt)));
+#else
           const RealVect ran = Random::getNormal01() * Random::getDirection();
           const RealVect hop = ran * sqrt(2.0 * static_cast<Real>(D[i]) * a_dt);
 
           leaf.setPosition(i, leaf.position(i) + hop);
+#endif
         }
       }
     }
@@ -820,7 +828,9 @@ BrownianWalkerStepper::loadBalanceBoxesMesh(Vector<Vector<int>>&             a_p
                                       *eblgCoFi[lvl - 1],
                                       *eblg[lvl - 1],
                                       finerVoFs[lvl - 1],
-                                      refRat[lvl - 1]);
+                                      refRat[lvl - 1],
+                                      m_amr->getDx()[lvl - 1],
+                                      m_amr->getProbLo());
 
       fineInterp.interpolate(*newParticlesPerCell[lvl],
                              *newParticlesPerCell[lvl - 1],
