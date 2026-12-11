@@ -29,6 +29,7 @@
 #include <CD_ParticleOps.H>
 #include <CD_Random.H>
 #include <CD_DischargeIO.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 McPhoto::McPhoto() : m_dirtySampling(false)
@@ -895,7 +896,7 @@ McPhoto::computeNumPhysicalPhotons(EBAMRCellData&       a_numPhysPhotonsTotal,
     const DataIterator&      dit   = dbl.dataIterator();
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           dx    = m_amr->getDx()[lvl];
-    const Real               vol   = dx.product();
+    const RealVect           lo    = m_amr->getProbLo();
 
     const int nbox = dit.size();
 
@@ -919,7 +920,7 @@ McPhoto::computeNumPhysicalPhotons(EBAMRCellData&       a_numPhysPhotonsTotal,
       auto regularKernel = [&](const IntVect& iv) -> void {
         if (ebisbox.isRegular(iv) && validCells(iv)) {
 
-          const size_t numPhysPhotons = this->drawPhotons(sourceReg(iv, 0), vol, a_dt);
+          const size_t numPhysPhotons = this->drawPhotons(sourceReg(iv, 0), Measure::cellVolume(iv, dx, lo), a_dt);
           const size_t packetSize     = numPhysPhotons / m_numSamplingPackets;
           const size_t remainder      = numPhysPhotons % m_numSamplingPackets;
 
@@ -936,7 +937,7 @@ McPhoto::computeNumPhysicalPhotons(EBAMRCellData&       a_numPhysPhotonsTotal,
         const IntVect iv = vof.gridIndex();
 
         if (ebisbox.isIrregular(iv) && validCells(iv)) {
-          const size_t numPhysPhotons = this->drawPhotons(source(vof, 0), vol, a_dt);
+          const size_t numPhysPhotons = this->drawPhotons(source(vof, 0), Measure::cellVolume(iv, dx, lo), a_dt);
           const size_t packetSize     = numPhysPhotons / m_numSamplingPackets;
           const size_t remainder      = numPhysPhotons % m_numSamplingPackets;
 
@@ -1053,18 +1054,13 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
 
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
-              const RealVect pos      = Random::randomPosition(lo, hi);
-              const RealVect v        = Units::c * Random::getDirection();
-              const RealVect velocity = v / v.vectorLength();
-              const Real     weight   = (Real)photonWeight;
-              const Real     kappa    = m_rtSpecies->getAbsorptionCoefficient(pos);
+              const RealVect pos    = Random::randomPositionInVolume(lo, hi);
+              const Photon   photon = isotropicPhoton([&]() {
+                return m_rtSpecies->getAbsorptionCoefficient(pos);
+              });
+              const Real     weight = (Real)photonWeight;
 
-              leaf.append(pos,
-                          weight,
-                          Photon{static_cast<ParticleReal>(kappa),
-                                 D_DECL(static_cast<ParticleReal>(velocity[0]),
-                                        static_cast<ParticleReal>(velocity[1]),
-                                        static_cast<ParticleReal>(velocity[2]))});
+              leaf.append(pos, weight, photon);
             }
           }
         }
@@ -1100,16 +1096,12 @@ McPhoto::generateComputationalPhotons(ParticleContainer<Photon>& a_photons,
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
               const RealVect pos    = Random::randomPosition(cellPos, lo, hi, bndryCentroid, bndryNormal, dx, volFrac);
-              const RealVect v      = Units::c * Random::getDirection();
+              const Photon   photon = isotropicPhoton([&]() {
+                return m_rtSpecies->getAbsorptionCoefficient(pos);
+              });
               const Real     weight = (Real)photonWeight;
-              const Real     kappa  = m_rtSpecies->getAbsorptionCoefficient(pos);
 
-              leaf.append(pos,
-                          weight,
-                          Photon{static_cast<ParticleReal>(kappa),
-                                 D_DECL(static_cast<ParticleReal>(v[0]),
-                                        static_cast<ParticleReal>(v[1]),
-                                        static_cast<ParticleReal>(v[2]))});
+              leaf.append(pos, weight, photon);
             }
           }
         }
@@ -1180,11 +1172,19 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
 
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
-              const RealVect pos            = Random::randomPosition(lo, hi);
-              const RealVect direction      = Random::getDirection();
-              const Real     kappa          = m_rtSpecies->getAbsorptionCoefficient(pos);
-              const Real     travelDistance = ChomboDischarge::McPhoto::randomExponential(kappa);
-              const RealVect finalPos       = pos + travelDistance * direction;
+              const RealVect pos = Random::randomPositionInVolume(lo, hi);
+#ifdef CD_RZ
+              const std::array<Real, 3> direction = Random::getDirection3D();
+#else
+              const RealVect direction = Random::getDirection();
+#endif
+              const Real kappa          = m_rtSpecies->getAbsorptionCoefficient(pos);
+              const Real travelDistance = ChomboDischarge::McPhoto::randomExponential(kappa);
+#ifdef CD_RZ
+              const RealVect finalPos = ParticleOps::axisymmetricFlight(pos, direction, travelDistance);
+#else
+              const RealVect finalPos = pos + travelDistance * direction;
+#endif
 
               photons.append(finalPos, (Real)photonWeight);
             }
@@ -1222,11 +1222,19 @@ McPhoto::dirtySamplePhotons(ParticleContainer<NoPayload>& a_photons,
               // Determine starting position within cell, propagation direction, absorption
               // length, and weight.
               const RealVect pos = Random::randomPosition(cellPos, lo, hi, bndryCentroid, bndryNormal, dx, volFrac);
-              const RealVect direction      = Random::getDirection();
-              const Real     weight         = (Real)photonWeight;
-              const Real     kappa          = m_rtSpecies->getAbsorptionCoefficient(pos);
-              const Real     travelDistance = ChomboDischarge::McPhoto::randomExponential(kappa);
-              const RealVect finalPos       = pos + travelDistance * direction;
+#ifdef CD_RZ
+              const std::array<Real, 3> direction = Random::getDirection3D();
+#else
+              const RealVect direction = Random::getDirection();
+#endif
+              const Real weight         = (Real)photonWeight;
+              const Real kappa          = m_rtSpecies->getAbsorptionCoefficient(pos);
+              const Real travelDistance = ChomboDischarge::McPhoto::randomExponential(kappa);
+#ifdef CD_RZ
+              const RealVect finalPos = ParticleOps::axisymmetricFlight(pos, direction, travelDistance);
+#else
+              const RealVect finalPos = pos + travelDistance * direction;
+#endif
 
               photons.append(finalPos, weight);
             }
@@ -1522,6 +1530,22 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
         // Draw a new random absorption position
         CH_assert(velocity.vectorLength() > 0.0);
 
+#ifdef CD_RZ
+        // The photon leaves its ring in three dimensions, along a straight path that projects onto a curve in (r, z).
+        // The domain and the EB are bodies of revolution, crossed where that path crosses them.
+        const Real vTheta = allPhotons.template get<&Photon::v_t>(i);
+        const Real speed  = std::sqrt(velocity[0] * velocity[0] + vTheta * vTheta + velocity[1] * velocity[1]);
+
+        const std::array<Real, 3> direction3D = {velocity[0] / speed, vTheta / speed, velocity[1] / speed};
+        const Real                distance    = ChomboDischarge::McPhoto::randomExponential(kappa);
+        const RealVect            newPos      = ParticleOps::axisymmetricFlight(oldPos, direction3D, distance);
+
+        // The absorbed photon retains its kappa and velocity; only its position changes.
+        const Photon payload{static_cast<ParticleReal>(kappa),
+                             static_cast<ParticleReal>(velocity[0]),
+                             static_cast<ParticleReal>(velocity[1]),
+                             static_cast<ParticleReal>(vTheta)};
+#else
         const RealVect direction = velocity / (velocity.vectorLength());
         const RealVect newPos    = oldPos + direction * ChomboDischarge::McPhoto::randomExponential(kappa);
 
@@ -1530,6 +1554,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
                              D_DECL(static_cast<ParticleReal>(velocity[0]),
                                     static_cast<ParticleReal>(velocity[1]),
                                     static_cast<ParticleReal>(velocity[2]))};
+#endif
 
         // Check if we should check of different types of boundary intersections. These are cheap initial tests that
         // allow us to skip intersection tests for some photons.
@@ -1544,6 +1569,13 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
             checkDom = true;
           }
         }
+
+#ifdef CD_RZ
+        // a hollow domain is not convex, and a path can leave it through the hole and come back
+        if (probLo[0] > 0.0) {
+          checkDom = true;
+        }
+#endif
 
         if ((!checkEB && !checkDom) || m_transparentEB) {
           bulkPhotons.append(newPos, weight, payload);
@@ -1567,6 +1599,60 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
 
           // Do intersection tests. These return true/false if the path crossed an object. If it returned true, the
           // s-parameter will have been defined as well.
+#ifdef CD_RZ
+          if (checkDom) {
+            contactDomain = ParticleOps::axisymmetricDomainIntersection(oldPos,
+                                                                        direction3D,
+                                                                        distance,
+                                                                        probLo,
+                                                                        probHi,
+                                                                        sDom);
+          }
+
+          if (checkEB) {
+            switch (m_intersectionEB) {
+            case IntersectionEB::Raycast: {
+              contactEB = ParticleOps::axisymmetricEBIntersectionRaycast(impFunc,
+                                                                         oldPos,
+                                                                         direction3D,
+                                                                         distance,
+                                                                         1.E-3 * dx[dx.minDir(false)],
+                                                                         sEB);
+
+              break;
+            }
+            case IntersectionEB::Bisection: {
+              contactEB = ParticleOps::axisymmetricEBIntersectionBisect(impFunc,
+                                                                        oldPos,
+                                                                        direction3D,
+                                                                        distance,
+                                                                        m_bisectStep,
+                                                                        sEB);
+
+              break;
+            }
+            default: {
+              MayDay::Error("McPhoto::advancePhotonsInstantaneous -- logic bust in eb intersection");
+
+              break;
+            }
+            }
+          }
+
+          // the photon is absorbed where its three-dimensional path first crosses a boundary
+          if (!contactEB && !contactDomain) {
+            bulkPhotons.append(newPos, weight, payload);
+          }
+          else if (sEB < sDom) {
+            ebPhotons.append(ParticleOps::axisymmetricFlight(oldPos, direction3D, sEB * distance), weight, payload);
+          }
+          else {
+            domPhotons.append(
+              ParticleOps::axisymmetricFlight(oldPos, direction3D, std::max((Real)0.0, sDom - SAFETY) * distance),
+              weight,
+              payload);
+          }
+#else
           if (checkDom) {
             contactDomain = ParticleOps::domainIntersection(oldPos, newPos, probLo, probHi, sDom);
           }
@@ -1609,6 +1695,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
               domPhotons.append(oldPos + std::max((Real)0.0, sDom - SAFETY) * path, weight, payload);
             }
           }
+#endif
         }
       }
 
@@ -1693,15 +1780,48 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
                                            allPhotons.template get<&Photon::v_y>(i),
                                            allPhotons.template get<&Photon::v_z>(i)));
 
+#ifdef CD_RZ
+        // The photon flies in a straight line in three dimensions, starting at (r, 0, z) with the velocity
+        // (v_r, v_theta, v_z). Its path projects onto a curve in (r, z).
+        const Real vTheta = allPhotons.template get<&Photon::v_t>(i);
+
+        const std::array<Real, 3> velocity3D = {v[0], vTheta, v[1]};
+
+        const Real speed = std::sqrt(v[0] * v[0] + vTheta * vTheta + v[1] * v[1]);
+
+        CH_assert(speed > 0.0);
+
+        const std::array<Real, 3> direction3D = {v[0] / speed, vTheta / speed, v[1] / speed};
+
+        const Real     pathLen = speed * a_dt;
+        const RealVect newPos  = ParticleOps::axisymmetricFlight(oldPos, direction3D, pathLen);
+
+        // The position at the fraction s of the path.
+        auto positionAt = [&](const Real s) -> RealVect {
+          return ParticleOps::axisymmetricFlight(oldPos, direction3D, s * pathLen);
+        };
+
+        // The absorbed photon retains its kappa and velocity; only its position changes.
+        const Photon payload{static_cast<ParticleReal>(kappa),
+                             static_cast<ParticleReal>(v[0]),
+                             static_cast<ParticleReal>(v[1]),
+                             static_cast<ParticleReal>(vTheta)};
+#else
         // Move the Photon
         const RealVect newPos  = oldPos + v * a_dt;
         const RealVect path    = newPos - oldPos;
         const Real     pathLen = path.vectorLength();
 
+        // The position at the fraction s of the path.
+        auto positionAt = [&](const Real s) -> RealVect {
+          return oldPos + s * path;
+        };
+
         // The absorbed photon retains its kappa and velocity; only its position changes.
         const Photon payload{
           static_cast<ParticleReal>(kappa),
           D_DECL(static_cast<ParticleReal>(v[0]), static_cast<ParticleReal>(v[1]), static_cast<ParticleReal>(v[2]))};
+#endif
 
         // Check if we should check of different types of boundary intersections. These are checp initial tests that
         // allow us to skip more expensive intersection tests for some Photons.
@@ -1716,6 +1836,13 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
             checkDom = true;
           }
         }
+
+#ifdef CD_RZ
+        // a hollow domain is not convex, and a path can leave it through the hole and come back
+        if (probLo[0] > 0.0) {
+          checkDom = true;
+        }
+#endif
 
         // Return flags for particle intersection tests.
         bool absorbedBulk   = false;
@@ -1745,6 +1872,47 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
         }
 
         // Check absorption on EBs and domain
+#ifdef CD_RZ
+        if (checkDom) {
+          absorbedDomain = ParticleOps::axisymmetricDomainIntersection(oldPos,
+                                                                       direction3D,
+                                                                       pathLen,
+                                                                       probLo,
+                                                                       probHi,
+                                                                       sDomain);
+          sDomain        = (absorbedDomain) ? std::max((Real)0.0, sDomain - SAFETY) : sDomain;
+        }
+
+        if (checkEB) {
+          switch (m_intersectionEB) {
+          case IntersectionEB::Raycast: {
+            absorbedEB = ParticleOps::axisymmetricEBIntersectionRaycast(impFunc,
+                                                                        oldPos,
+                                                                        direction3D,
+                                                                        pathLen,
+                                                                        1.E-3 * dx[dx.minDir(false)],
+                                                                        sEB);
+
+            break;
+          }
+          case IntersectionEB::Bisection: {
+            absorbedEB = ParticleOps::axisymmetricEBIntersectionBisect(impFunc,
+                                                                       oldPos,
+                                                                       direction3D,
+                                                                       pathLen,
+                                                                       m_bisectStep,
+                                                                       sEB);
+
+            break;
+          }
+          default: {
+            MayDay::Error("McPhoto::advancePhotonsTransient -- logic bust in eb intersection");
+
+            break;
+          }
+          }
+        }
+#else
         if (checkDom) {
           absorbedDomain = ParticleOps::domainIntersection(oldPos, newPos, probLo, probHi, sDomain);
           sDomain        = (absorbedDomain) ? std::max((Real)0.0, sDomain - SAFETY) : sDomain;
@@ -1769,6 +1937,7 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
           }
           }
         }
+#endif
 
         // True if the photon was absorbed (on anything) and false otherwise.
         const bool absorb = absorbedBulk || absorbedEB || absorbedDomain;
@@ -1777,11 +1946,21 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
           // Photon survives -- update its position in place and advance to the next one.
           allPhotons.setPosition(i, newPos);
 
+#ifdef CD_RZ
+          // The photon is placed at azimuth zero again, so its velocity is resolved along the new radial and
+          // azimuthal directions.
+          const std::array<Real, 3> newVelocity = ParticleOps::axisymmetricFlightVelocity(oldPos, velocity3D, a_dt);
+
+          allPhotons.template get<&Photon::v_x>(i) = static_cast<ParticleReal>(newVelocity[0]);
+          allPhotons.template get<&Photon::v_y>(i) = static_cast<ParticleReal>(newVelocity[2]);
+          allPhotons.template get<&Photon::v_t>(i) = static_cast<ParticleReal>(newVelocity[1]);
+#endif
+
           i++;
         }
         else { // Determine scenarios -- if the photon was absorbed the smallest s-parameter takes precedence.
           const Real     s         = std::min(sBulk, std::min(sEB, sDomain));
-          const RealVect absorbPos = oldPos + s * path;
+          const RealVect absorbPos = positionAt(s);
 
           // Now check where it was actually absorbed and move it there.
           if (absorbedBulk && sBulk < std::min(sEB, sDomain)) {

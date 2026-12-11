@@ -1,0 +1,118 @@
+{
+  "gas": {
+    "law": "ideal",
+    "temperature": 300,
+    "pressure": 0.9869232667160128,
+    "plot": false,
+    "neutral species": [
+      {
+        "name": "N2",
+        "molar fraction": 0.8
+      },
+      {
+        "name": "O2",
+        "molar fraction": 0.2
+      }
+    ]
+  },
+  "plasma species": [
+    {
+      "name": "e",
+      "Z": -1,
+      "mobile": true,
+      "diffusive": true,
+      "mobility": {
+        "lookup": "functionEN A",
+        "c1": 2.3987,
+        "c2": -0.26,
+        "c3": 0.0
+      },
+      "diffusion": {
+        "lookup": "functionEN A",
+        "c1": 0.0043628,
+        "c2": 0.22,
+        "c3": 0.0
+      },
+      "initial data": {
+        "uniform": 1000000000.0
+      }
+    },
+    {
+      "name": "M+",
+      "Z": 1,
+      "mobile": false,
+      "diffusive": false,
+      "initial data": {
+        "uniform": 1000000000.0,
+        "gauss2": [
+          {
+            "radius": 0.000282842712474619,
+            "amplitude": 5e+18,
+            "position": [
+              0.0,
+              0.01,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "M-",
+      "Z": -1,
+      "mobile": false,
+      "diffusive": false,
+      "initial data": {
+        "uniform": 0.0
+      }
+    }
+  ],
+  "alpha": {
+    "lookup": "table E/N",
+    "file": "bagheri2018_coefficients.dat",
+    "header": "E/N (Td)\talpha/N (m2)",
+    "E/N": 0,
+    "alpha/N": 1,
+    "min E/N": 1,
+    "max E/N": 10000,
+    "points": 1000,
+    "spacing": "exponential",
+    "plot": true
+  },
+  "eta": {
+    "lookup": "table E/N",
+    "file": "bagheri2018_coefficients.dat",
+    "header": "E/N (Td)\teta/N (m2)",
+    "E/N": 0,
+    "eta/N": 1,
+    "min E/N": 1,
+    "max E/N": 10000,
+    "points": 1000,
+    "spacing": "exponential",
+    "plot": true
+  },
+  "plasma reactions": [
+    {
+      "description": "Impact ionization",
+      "reaction": "e -> e + e + M+",
+      "lookup": "alpha*v",
+      "species": "e"
+    },
+    {
+      "description": "Attachment",
+      "reaction": "e -> M-",
+      "lookup": "eta*v",
+      "species": "e"
+    }
+  ],
+  "domain reactions": [],
+  "electrode reactions": [
+    {
+      "reaction": "@ -> extrap",
+      "@": [
+        "e"
+      ]
+    }
+  ],
+  "dielectric reactions": []
+}

@@ -22,6 +22,7 @@
 #include <CD_BrownianWalkerStepper.H>
 #include <CD_BrownianWalkerSpecies.H>
 #include <CD_Random.H>
+#include <CD_ParticleOps.H>
 #include <CD_ParticleLoops.H>
 #include <CD_ParallelOps.H>
 #include <CD_EBCoarseToFineInterp.H>
@@ -487,12 +488,8 @@ BrownianWalkerStepper::preRegrid(const int a_lbase, const int a_oldFinestLevel)
 
   m_solver->coarsenAndFillGhosts(m_regridPPC);
 
-  for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
-    const RealVect dx = m_amr->getDx()[lvl];
-    const Real     dV = dx.product();
-
-    DataOps::scale(*m_regridPPC[lvl], dV);
-  }
+  // Number of particles in each cell. The cell volumes differ between cells in axisymmetric builds.
+  DataOps::volumeScale(m_regridPPC, m_amr->getDx(), m_amr->getProbLo());
 
   // Solver knows what to do.
   m_solver->preRegrid(a_lbase, a_oldFinestLevel);
@@ -648,10 +645,17 @@ BrownianWalkerStepper::advance(const Real a_dt)
         const ParticleReal* D = leaf.column<&ItoParticle::diffusion>();
 
         for (std::size_t i = 0; i < n; i++) {
+#ifdef CD_RZ
+          // a step in three dimensions, projected onto (r, z)
+          leaf.setPosition(
+            i,
+            ParticleOps::axisymmetricDiffusionStep(leaf.position(i), sqrt(2.0 * static_cast<Real>(D[i]) * a_dt)));
+#else
           const RealVect ran = Random::getNormal01() * Random::getDirection();
           const RealVect hop = ran * sqrt(2.0 * static_cast<Real>(D[i]) * a_dt);
 
           leaf.setPosition(i, leaf.position(i) + hop);
+#endif
         }
       }
     }
@@ -820,7 +824,9 @@ BrownianWalkerStepper::loadBalanceBoxesMesh(Vector<Vector<int>>&             a_p
                                       *eblgCoFi[lvl - 1],
                                       *eblg[lvl - 1],
                                       finerVoFs[lvl - 1],
-                                      refRat[lvl - 1]);
+                                      refRat[lvl - 1],
+                                      m_amr->getDx()[lvl - 1],
+                                      m_amr->getProbLo());
 
       fineInterp.interpolate(*newParticlesPerCell[lvl],
                              *newParticlesPerCell[lvl - 1],

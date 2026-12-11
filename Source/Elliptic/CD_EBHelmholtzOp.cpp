@@ -30,6 +30,7 @@
 #include <CD_EBReflux.H>
 #include <CD_DataOps.H>
 #include <CD_ParallelOps.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int EBHelmholtzOp::m_nComp;
@@ -641,8 +642,13 @@ EBHelmholtzOp::defineStencils()
 
           // Sign explanation. For vofLo, faceIt() is the face on the "high" side and
           // vice versa for vofHi
-          loKappaDivFSten *= ebisbox.areaFrac(face) / m_dx[face.direction()];
-          hiKappaDivFSten *= -ebisbox.areaFrac(face) / m_dx[face.direction()];
+          // In an axisymmetric build an r-face's flux is also weighted by r_f / r_c, which differs between the two
+          // cells; see Measure::faceWeight.
+          const Real loWeight = Measure::faceWeight(vofLo.gridIndex(), dir, Side::Hi, m_dx, m_probLo);
+          const Real hiWeight = Measure::faceWeight(vofHi.gridIndex(), dir, Side::Lo, m_dx, m_probLo);
+
+          loKappaDivFSten *= ebisbox.areaFrac(face) / m_dx[face.direction()] * loWeight;
+          hiKappaDivFSten *= -ebisbox.areaFrac(face) / m_dx[face.direction()] * hiWeight;
 
           // 4. Note that we prune storage here.
           if (stencIVS.contains(vofLo.gridIndex())) {
@@ -1515,10 +1521,16 @@ EBHelmholtzOp::applyOpRegular(EBCellFAB&       a_Lphi,
   // This is the C++ kernel. It adds the diagonal and the Laplacian part.
   const RealVect factor = m_beta / (m_dx * m_dx);
 
+  // In an axisymmetric build an r-face's flux is weighted by r_f / r_c; the weights are one otherwise. See
+  // Measure::faceWeight.
   auto kernel = [&](const IntVect& iv) -> void {
+    const Real wHi = Measure::faceWeight(iv, 0, Side::Hi, m_dx, m_probLo);
+    const Real wLo = Measure::faceWeight(iv, 0, Side::Lo, m_dx, m_probLo);
+
     Lphi(iv, m_comp) = m_alpha * aco(iv, m_comp) * phi(iv, m_comp) +
-                       factor[0] * (bcoX(iv + BASISV(0), m_comp) * (phi(iv + BASISV(0), m_comp) - phi(iv, m_comp)) -
-                                    bcoX(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(0), m_comp))) +
+                       factor[0] *
+                         (wHi * bcoX(iv + BASISV(0), m_comp) * (phi(iv + BASISV(0), m_comp) - phi(iv, m_comp)) -
+                          wLo * bcoX(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(0), m_comp))) +
                        factor[1] * (bcoY(iv + BASISV(1), m_comp) * (phi(iv + BASISV(1), m_comp) - phi(iv, m_comp)) -
                                     bcoY(iv, m_comp) * (phi(iv, m_comp) - phi(iv - BASISV(1), m_comp)))
 #if CH_SPACEDIM == 3
@@ -1767,13 +1779,17 @@ EBHelmholtzOp::applyOpIrregular(EBCellFAB&       a_Lphi,
 
     // Kernels for high and low sides.
     auto kernelLo = [&](const VolIndex& vof) -> void {
-      const Real flux = m_domainBc->getFaceFlux(vof, a_phi, Bcoef, dir, Side::Lo, a_dit, a_homogeneousPhysBC);
-      a_Lphi(vof, m_comp) -= flux * m_beta / m_dx[dir];
+      const Real flux   = m_domainBc->getFaceFlux(vof, a_phi, Bcoef, dir, Side::Lo, a_dit, a_homogeneousPhysBC);
+      const Real weight = Measure::faceWeight(vof.gridIndex(), dir, Side::Lo, m_dx, m_probLo);
+
+      a_Lphi(vof, m_comp) -= flux * m_beta / m_dx[dir] * weight;
     };
 
     auto kernelHi = [&](const VolIndex& vof) -> void {
-      const Real flux = m_domainBc->getFaceFlux(vof, a_phi, Bcoef, dir, Side::Hi, a_dit, a_homogeneousPhysBC);
-      a_Lphi(vof, m_comp) += flux * m_beta / m_dx[dir];
+      const Real flux   = m_domainBc->getFaceFlux(vof, a_phi, Bcoef, dir, Side::Hi, a_dit, a_homogeneousPhysBC);
+      const Real weight = Measure::faceWeight(vof.gridIndex(), dir, Side::Hi, m_dx, m_probLo);
+
+      a_Lphi(vof, m_comp) += flux * m_beta / m_dx[dir] * weight;
     };
 
     // Execute kernels on lo and hi side
@@ -2420,7 +2436,8 @@ EBHelmholtzOp::computeDiagWeight()
             Real              weightedAreaFrac = 0.0;
             Vector<FaceIndex> faces            = ebisbox.getFaces(vof, dir, sit());
             for (auto& f : faces.stdVector()) {
-              weightedAreaFrac += ebisbox.areaFrac(f) * (*m_Bcoef)[din][dir](f, m_comp) / (m_dx[dir] * m_dx[dir]);
+              weightedAreaFrac += ebisbox.areaFrac(f) * (*m_Bcoef)[din][dir](f, m_comp) / (m_dx[dir] * m_dx[dir]) *
+                                  Measure::faceWeight(iv, dir, sit(), m_dx, m_probLo);
             }
             betaWeight += -bcWeight * weightedAreaFrac;
           }
@@ -2471,7 +2488,10 @@ EBHelmholtzOp::computeRelaxationCoefficient()
       const IntVect shift  = BASISV(dir); // Hoisted so the offset is loop-invariant (a runtime
                                           // BASISV(dir) inside the kernel blocks vectorization).
       auto regularKernel = [&](const IntVect& iv) -> void {
-        regRel(iv, m_comp) -= factor * (regBcoDir(iv + shift, m_comp) + regBcoDir(iv, m_comp));
+        const Real wHi = Measure::faceWeight(iv, dir, Side::Hi, m_dx, m_probLo);
+        const Real wLo = Measure::faceWeight(iv, dir, Side::Lo, m_dx, m_probLo);
+
+        regRel(iv, m_comp) -= factor * (wHi * regBcoDir(iv + shift, m_comp) + wLo * regBcoDir(iv, m_comp));
       };
 
       BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
