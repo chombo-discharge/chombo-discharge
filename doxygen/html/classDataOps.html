@@ -247,8 +247,10 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a886e196b138695aa5c91863beeadfd19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by volume fraction.  <br /></td></tr>
 <tr class="memitem:ae95c87ee37cff68ecd1632088e9912f1" id="r_ae95c87ee37cff68ecd1632088e9912f1"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae95c87ee37cff68ecd1632088e9912f1">kappaScale</a> (LevelData&lt; MFCellFAB &gt; &amp;a_data, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase0, const RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &amp;a_vofIterPhase1) noexcept</td></tr>
 <tr class="memdesc:ae95c87ee37cff68ecd1632088e9912f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by volume fraction.  <br /></td></tr>
-<tr class="memitem:a72956a6ce8ac5e0bbb8922c52a7fdf73" id="r_a72956a6ce8ac5e0bbb8922c52a7fdf73"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72956a6ce8ac5e0bbb8922c52a7fdf73">volumeScale</a> (EBAMRCellData &amp;a_data, const Vector&lt; RealVect &gt; &amp;a_dx)</td></tr>
-<tr class="memdesc:a72956a6ce8ac5e0bbb8922c52a7fdf73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale data by dx^SpaceDim.  <br /></td></tr>
+<tr class="memitem:a79800091ebee204993e3e6866e91e9c9" id="r_a79800091ebee204993e3e6866e91e9c9"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79800091ebee204993e3e6866e91e9c9">volumeScale</a> (EBAMRCellData &amp;a_data, const Vector&lt; RealVect &gt; &amp;a_dx, const RealVect &amp;a_probLo)</td></tr>
+<tr class="memdesc:a79800091ebee204993e3e6866e91e9c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply data by the physical volume of each cell, see <a class="el" href="namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab" title="Physical volume of a whole cell.">Measure::cellVolume</a>.  <br /></td></tr>
+<tr class="memitem:aa245020285d3de8440898cf23d0bdce3" id="r_aa245020285d3de8440898cf23d0bdce3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa245020285d3de8440898cf23d0bdce3">volumeScale</a> (LevelData&lt; EBCellFAB &gt; &amp;a_data, const RealVect &amp;a_dx, const RealVect &amp;a_probLo)</td></tr>
+<tr class="memdesc:aa245020285d3de8440898cf23d0bdce3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply data by the physical volume of each cell, see <a class="el" href="namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab" title="Physical volume of a whole cell.">Measure::cellVolume</a>.  <br /></td></tr>
 <tr class="memitem:a72685cbfeebb9d46777890fbf5a0b3e6" id="r_a72685cbfeebb9d46777890fbf5a0b3e6"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72685cbfeebb9d46777890fbf5a0b3e6">multiply</a> (EBAMRCellData &amp;a_lhs, const EBAMRCellData &amp;a_rhs)</td></tr>
 <tr class="memdesc:a72685cbfeebb9d46777890fbf5a0b3e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply data holder by another data holder.  <br /></td></tr>
 <tr class="memitem:a1208055ecb1c07f59713e9d071d43a03" id="r_a1208055ecb1c07f59713e9d071d43a03"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1208055ecb1c07f59713e9d071d43a03">multiply</a> (LevelData&lt; EBCellFAB &gt; &amp;a_lhs, const LevelData&lt; EBCellFAB &gt; &amp;a_rhs)</td></tr>
@@ -7387,8 +7389,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a72956a6ce8ac5e0bbb8922c52a7fdf73" name="a72956a6ce8ac5e0bbb8922c52a7fdf73"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a72956a6ce8ac5e0bbb8922c52a7fdf73">&#9670;&#160;</a></span>volumeScale()</h2>
+<a id="a79800091ebee204993e3e6866e91e9c9" name="a79800091ebee204993e3e6866e91e9c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a79800091ebee204993e3e6866e91e9c9">&#9670;&#160;</a></span>volumeScale() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -7404,7 +7406,12 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+          <td class="paramtype">const Vector&lt; RealVect &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -7414,11 +7421,56 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Scale data by dx^SpaceDim. </p>
+<p>Multiply data by the physical volume of each cell, see <a class="el" href="namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab" title="Physical volume of a whole cell.">Measure::cellVolume</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">a_data</td><td>Data to be scaled. On output we have a_data = dx^SpaceDim * a_data </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Description </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">a_data</td><td>Data to be scaled, on every level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction on each level. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa245020285d3de8440898cf23d0bdce3" name="aa245020285d3de8440898cf23d0bdce3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa245020285d3de8440898cf23d0bdce3">&#9670;&#160;</a></span>volumeScale() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void DataOps::volumeScale </td>
+          <td>(</td>
+          <td class="paramtype">LevelData&lt; EBCellFAB &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Multiply data by the physical volume of each cell, see <a class="el" href="namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab" title="Physical volume of a whole cell.">Measure::cellVolume</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">a_data</td><td>Data to be scaled, ghost cells included. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>

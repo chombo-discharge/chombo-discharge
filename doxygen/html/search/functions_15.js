@@ -13,5 +13,5 @@ var searchData=
   ['vofutils_10',['VofUtils',['../classVofUtils.html#ad4b8086d18d809bdc238eaf79446b5bd',1,'VofUtils']]],
   ['volumecentroid_11',['volumeCentroid',['../classPolyhedralEB_1_1CutCellBody.html#a7a721c78f54661dc00b7fa0f17d900bd',1,'PolyhedralEB::CutCellBody']]],
   ['volumefraction_12',['volumeFraction',['../classEBStateRedistribution.html#aaf9a46008d4a95f5d90d398cab8cbe85',1,'EBStateRedistribution::volumeFraction()'],['../classPolyhedralEB_1_1CutCellBody.html#ae3af4e249b4ac99a6f32591758f9dc55',1,'PolyhedralEB::CutCellBody::volumeFraction()']]],
-  ['volumescale_13',['volumeScale',['../classDataOps.html#a72956a6ce8ac5e0bbb8922c52a7fdf73',1,'DataOps']]]
+  ['volumescale_13',['volumeScale',['../classDataOps.html#a79800091ebee204993e3e6866e91e9c9',1,'DataOps::volumeScale(EBAMRCellData &amp;a_data, const Vector&lt; RealVect &gt; &amp;a_dx, const RealVect &amp;a_probLo)'],['../classDataOps.html#aa245020285d3de8440898cf23d0bdce3',1,'DataOps::volumeScale(LevelData&lt; EBCellFAB &gt; &amp;a_data, const RealVect &amp;a_dx, const RealVect &amp;a_probLo)']]]
 ];

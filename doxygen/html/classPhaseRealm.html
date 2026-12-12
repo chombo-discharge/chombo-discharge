@@ -3190,7 +3190,7 @@ To use run-time profiling/debugging, use PhaseRealm.profile=true or PhaseRealm.v
 
 <p>Whether mirrored deposition fits a shape operator, or settles for a plane mirror. </p>
 <p>Optional, read from PhaseRealm.mirror_curvature_correction and defaulting to true. With it false the curvature fit is skipped entirely and the shape operator stays zero, which degrades mirrored deposition to a plane mirror &ndash; reflect() needs no special case for that, since a zero shape operator already collapses the patch normal to n_c and the Jacobian to one.</p>
-<p>It exists to answer whether the correction earns its cost on a given geometry, and the answer is not obviously yes or no. On a rod dielectric it moved individual cut cells by up to a factor of three, always upwards when disabled, because a convex surface has J &lt; 1 and a plane mirror does not down-weight the image. On a gently curved surface the effect is small. Measure before deciding. </p>
+<p>It exists to answer whether the correction earns its cost on a given geometry, and the answer is not obviously yes or no. On a rod dielectric it moved individual cut cells by up to a factor of three, always upwards when disabled, because a convex surface has J &lt; 1 and a plane mirror does not down-weight the image. On a gently curved surface the effect is small. <a class="el" href="namespaceMeasure.html" title="Physical volumes and areas of whole cells and faces, and of the EB in a cut cell, in Cartesian and in...">Measure</a> before deciding. </p>
 
 </div>
 </div>
