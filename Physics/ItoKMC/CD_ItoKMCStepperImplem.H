@@ -5319,7 +5319,7 @@ ItoKMCStepper<I, C, R, F>::depositCdrProducts(EBAMRCellData& a_cdrChange) noexce
     }
 
     m_amr->copyData(*fluidScratch1, *particleScratch1);
-    DataOps::volumeScale(*fluidScratch1, m_amr->getDx());
+    DataOps::volumeScale(*fluidScratch1, m_amr->getDx(), m_amr->getProbLo());
 
     EBAMRCellData cdrChange = m_amr->slice(a_cdrChange, Interval(i, i));
 

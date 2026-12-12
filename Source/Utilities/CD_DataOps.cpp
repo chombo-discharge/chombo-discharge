@@ -23,6 +23,7 @@
 #include <CD_Location.H>
 #include <CD_VofUtils.H>
 #include <CD_MultifluidAlias.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 void
@@ -2340,12 +2341,62 @@ DataOps::kappaScale(LevelData<MFCellFAB>&                         a_data,
 }
 
 void
-DataOps::volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx)
+DataOps::volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx, const RealVect& a_probLo)
 {
-  CH_TIME("DataOps::volumeScale(EBAMRCellData, Vector<Real>");
+  CH_TIME("DataOps::volumeScale(EBAMRCellData, Vector<RealVect>, RealVect)");
 
   for (int lvl = 0; lvl < a_data.size(); lvl++) {
-    DataOps::scale(*a_data[lvl], a_dx[lvl].product());
+    DataOps::volumeScale(*a_data[lvl], a_dx[lvl], a_probLo);
+  }
+}
+
+void
+DataOps::volumeScale(LevelData<EBCellFAB>& a_data, const RealVect& a_dx, const RealVect& a_probLo)
+{
+  CH_TIME("DataOps::volumeScale(LD<EBCellFAB>, RealVect, RealVect)");
+
+  if (!Measure::axisymmetric) {
+    DataOps::scale(a_data, a_dx.product());
+
+    return;
+  }
+
+  const DataIterator& dit = a_data.dataIterator();
+
+  const int nbox = dit.size();
+
+#pragma omp parallel for schedule(runtime)
+  for (int mybox = 0; mybox < nbox; mybox++) {
+    const DataIndex& din = dit[mybox];
+
+    EBCellFAB& data    = a_data[din];
+    FArrayBox& dataReg = data.getFArrayBox();
+
+    const Box      box   = dataReg.box();
+    const EBGraph& graph = data.getEBISBox().getEBGraph();
+    const int      ncomp = data.nComp();
+
+    auto regularKernel = [&](const IntVect& iv) -> void {
+      const Real volume = Measure::cellVolume(iv, a_dx, a_probLo);
+
+      for (int comp = 0; comp < ncomp; comp++) {
+        dataReg(iv, comp) *= volume;
+      }
+    };
+
+    // multi-valued cells are stored apart from the regular data
+    auto irregularKernel = [&](const VolIndex& vof) -> void {
+      const Real volume = Measure::cellVolume(vof.gridIndex(), a_dx, a_probLo);
+
+      for (int comp = 0; comp < ncomp; comp++) {
+        data(vof, comp) *= volume;
+      }
+    };
+
+    VoFIterator vofit(graph.getMultiCells(box), graph);
+
+    BoxLoops::loop(box, regularKernel);
+    BoxLoops::loop(vofit, irregularKernel);
   }
 }
 
