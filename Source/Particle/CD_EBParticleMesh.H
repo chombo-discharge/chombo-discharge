@@ -870,6 +870,37 @@ protected:
   }
 
   /**
+   * @brief The cell a cloud's share for a cell deposits into, which is the cell itself except outside the domain.
+   * @details The part of a cloud that lies beyond a non-periodic domain face is mirrored about that face, into the
+   * cell reflected across it. This keeps the deposit inside the domain and its total equal to the particle's strength.
+   * @param[in] a_cell The cell the cloud covers.
+   * @return The cell to deposit into.
+   */
+  inline IntVect
+  foldDomain(const IntVect& a_cell) const noexcept
+  {
+    IntVect cell = a_cell;
+
+    const Box& domainBox = m_domain.domainBox();
+
+    for (int dir = 0; dir < SpaceDim; dir++) {
+      if (!m_domain.isPeriodic(dir)) {
+        const int lo = domainBox.smallEnd(dir);
+        const int hi = domainBox.bigEnd(dir);
+
+        if (cell[dir] < lo) {
+          cell[dir] = 2 * lo - 1 - cell[dir];
+        }
+        else if (cell[dir] > hi) {
+          cell[dir] = 2 * hi + 1 - cell[dir];
+        }
+      }
+    }
+
+    return cell;
+  }
+
+  /**
    * @brief CIC deposition of one particle.
    * @param[in,out] a_rho           Mesh data.
    * @param[in]     a_comp          First destination mesh component.
@@ -914,12 +945,16 @@ protected:
           weight *= std::max(0.0, std::min(b, L) - std::max(a, -L));
         }
 
-        for (int comp = 0; comp < a_numComp; comp++) {
-          rho(iv, a_comp + comp) += weight * a_strength[comp];
+        const IntVect cell = this->foldDomain(iv);
+
+        if (a_clipBox.contains(cell)) {
+          for (int comp = 0; comp < a_numComp; comp++) {
+            rho(cell, a_comp + comp) += weight * a_strength[comp];
+          }
         }
       };
 
-      BoxLoops::loop<D_DECL(1, 1, 1)>(this->cloudBox(a_position, a_particleWidth) & a_clipBox, cicKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(this->cloudBox(a_position, a_particleWidth), cicKernel);
     }
   }
 
@@ -976,12 +1011,16 @@ protected:
           weight *= factor * ((beta - alpha) - (beta * std::abs(beta) - alpha * std::abs(alpha)) / L);
         }
 
-        for (int comp = 0; comp < a_numComp; comp++) {
-          rho(iv, a_comp + comp) += weight * a_strength[comp];
+        const IntVect cell = this->foldDomain(iv);
+
+        if (a_clipBox.contains(cell)) {
+          for (int comp = 0; comp < a_numComp; comp++) {
+            rho(cell, a_comp + comp) += weight * a_strength[comp];
+          }
         }
       };
 
-      BoxLoops::loop<D_DECL(1, 1, 1)>(this->cloudBox(a_position, a_particleWidth) & a_clipBox, tscKernel);
+      BoxLoops::loop<D_DECL(1, 1, 1)>(this->cloudBox(a_position, a_particleWidth), tscKernel);
     }
   }
 
