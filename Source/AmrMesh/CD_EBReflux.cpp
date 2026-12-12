@@ -20,6 +20,7 @@
 #include <CD_EBReflux.H>
 #include <CD_VofUtils.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBReflux::EBReflux() noexcept : m_isDefined(false)
@@ -31,11 +32,13 @@ EBReflux::EBReflux(const EBLevelGrid&                             a_eblg,
                    const EBLevelGrid&                             a_eblgFine,
                    const EBLevelGrid&                             a_eblgCoFi,
                    const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-                   const int                                      a_refRat) noexcept
+                   const int                                      a_refRat,
+                   const RealVect&                                a_dx,
+                   const RealVect&                                a_probLo) noexcept
 {
   CH_TIME("EBReflux::EBReflux(full)");
 
-  this->define(a_eblg, a_eblgFine, a_eblgCoFi, a_finerVoFs, a_refRat);
+  this->define(a_eblg, a_eblgFine, a_eblgCoFi, a_finerVoFs, a_refRat, a_dx, a_probLo);
 }
 
 EBReflux::~EBReflux() noexcept
@@ -48,7 +51,9 @@ EBReflux::define(const EBLevelGrid&                             a_eblg,
                  const EBLevelGrid&                             a_eblgFine,
                  const EBLevelGrid&                             a_eblgCoFi,
                  const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-                 const int                                      a_refRat) noexcept
+                 const int                                      a_refRat,
+                 const RealVect&                                a_dx,
+                 const RealVect&                                a_probLo) noexcept
 {
   CH_TIME("EBReflux::define");
 
@@ -56,6 +61,8 @@ EBReflux::define(const EBLevelGrid&                             a_eblg,
   m_eblgFine = a_eblgFine;
   m_eblgCoFi = a_eblgCoFi;
   m_refRat   = a_refRat;
+  m_dx       = a_dx;
+  m_probLo   = a_probLo;
 
   this->defineRegionsCF();
   this->defineStencils(a_finerVoFs);
@@ -263,8 +270,14 @@ EBReflux::defineStencils(const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerV
                                                                               din,
                                                                               m_refRat);
             for (int iface = 0; iface < fineFaces.size(); iface++) {
-              const FaceIndex& fineFace   = fineFaces[iface];
-              const Real       fineWeight = ebisBoxFine.areaFrac(fineFace) * dxFactor / areaCoar;
+              const FaceIndex& fineFace    = fineFaces[iface];
+              const Real       radiusRatio = (dir == 0) ? 1.0
+                                                        : Measure::radiusRatio(fineFace.gridIndex(Side::Hi),
+                                                                         coarFace.gridIndex(Side::Hi),
+                                                                         m_refRat,
+                                                                         m_dx,
+                                                                         m_probLo);
+              const Real       fineWeight  = radiusRatio * ebisBoxFine.areaFrac(fineFace) * dxFactor / areaCoar;
 
               stencil.add(fineFace, fineWeight);
             }
@@ -426,7 +439,10 @@ EBReflux::coarsenFluxesCF(LevelData<EBFluxFAB>&       a_coarFluxes,
               for (int i = 0; i <= (m_refRat - 1) * xDoLoop; i++) {
                 const IntVect ivFine = iv * m_refRat + IntVect(D_DECL(i, j, k));
 
-                coarFluxReg(iv, a_coarVar) += fineFluxReg(ivFine, a_fineVar);
+                // the finer z-faces' radii over the coarse face's; an r-face lies at one radius on both levels
+                const Real weight = (dir == 0) ? 1.0 : Measure::radiusRatio(ivFine, iv, m_refRat, m_dx, m_probLo);
+
+                coarFluxReg(iv, a_coarVar) += weight * fineFluxReg(ivFine, a_fineVar);
               }
             }
 #if CH_SPACEDIM == 3
@@ -514,20 +530,25 @@ EBReflux::refluxIntoCoarse(LevelData<EBCellFAB>&       a_Lphi,
         const int     iHiLo = sign(flip(sit()));
         const IntVect shift = (sit() == Side::Lo) ? BASISV(dir) : IntVect::Zero;
 
+        // the face's area over the cell's volume times dx, r_f / r_c for an r-face in an axisymmetric build
         auto regularKernel = [&](const IntVect& iv) -> void {
-          LphiReg(iv, a_phiVar) -= iHiLo * a_scaleCoarFlux[dir] * oldFluxReg(iv + shift, a_oldFluxVar);
-          LphiReg(iv, a_phiVar) += iHiLo * a_scaleFineFlux[dir] * newFluxReg(iv + shift, a_newFluxVar);
+          const Real weight = Measure::faceWeight(iv, dir, flip(sit()), m_dx, m_probLo);
+
+          LphiReg(iv, a_phiVar) -= iHiLo * a_scaleCoarFlux[dir] * oldFluxReg(iv + shift, a_oldFluxVar) * weight;
+          LphiReg(iv, a_phiVar) += iHiLo * a_scaleFineFlux[dir] * newFluxReg(iv + shift, a_newFluxVar) * weight;
         };
 
         auto irregularKernel = [&](const VolIndex& vof) -> void {
           const Vector<FaceIndex>& faces = ebisBox.getFaces(vof, dir, flip(sit()));
 
+          const Real weight = Measure::faceWeight(vof.gridIndex(), dir, flip(sit()), m_dx, m_probLo);
+
           for (int iface = 0; iface < faces.size(); iface++) {
             const FaceIndex& face     = faces[iface];
             const Real       faceArea = ebisBox.areaFrac(face);
 
-            Lphi(vof, a_phiVar) -= iHiLo * faceArea * a_scaleCoarFlux[dir] * oldFlux(face, a_oldFluxVar);
-            Lphi(vof, a_phiVar) += iHiLo * faceArea * a_scaleFineFlux[dir] * newFlux(face, a_newFluxVar);
+            Lphi(vof, a_phiVar) -= iHiLo * faceArea * a_scaleCoarFlux[dir] * oldFlux(face, a_oldFluxVar) * weight;
+            Lphi(vof, a_phiVar) += iHiLo * faceArea * a_scaleFineFlux[dir] * newFlux(face, a_newFluxVar) * weight;
           }
         };
 

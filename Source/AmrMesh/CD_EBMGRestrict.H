@@ -44,12 +44,16 @@ public:
    * @param[in] a_eblgCoar  Coarse level
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of a_eblgCoFi, on a_eblgCoFi's grids.
    * @param[in] a_refRat    Refinement factor between levels.
+   * @param[in] a_dxCoar    Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo    Lower corner of the domain.
    */
   EBMGRestrict(const EBLevelGrid&                             a_eblgFine,
                const EBLevelGrid&                             a_eblgCoFi,
                const EBLevelGrid&                             a_eblgCoar,
                const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-               const int&                                     a_refRat) noexcept;
+               const int&                                     a_refRat,
+               const RealVect&                                a_dxCoar,
+               const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Destructor
@@ -63,13 +67,17 @@ public:
    * @param[in] a_eblgCoar  Coarse level
    * @param[in] a_finerVoFs Finer VoFs of the irregular VoFs of a_eblgCoFi, on a_eblgCoFi's grids.
    * @param[in] a_refRat    Refinement factor between levels.
+   * @param[in] a_dxCoar    Grid spacing of the coarse level in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo    Lower corner of the domain.
    */
   virtual void
   define(const EBLevelGrid&                             a_eblgFine,
          const EBLevelGrid&                             a_eblgCoFi,
          const EBLevelGrid&                             a_eblgCoar,
          const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-         const int&                                     a_refRat) noexcept;
+         const int&                                     a_refRat,
+         const RealVect&                                a_dxCoar,
+         const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Restrict residual onto the coarse grid.
@@ -94,6 +102,18 @@ protected:
    * @brief Refinement ratio
    */
   int m_refRat;
+
+  /**
+   * @brief Grid spacing of the coarse level in each direction.
+   * @details With m_probLo, it places cells in r: the restriction is volume weighted, and in an axisymmetric build a
+   * finer cell is weighted by its radius. See Measure::radiusRatio.
+   */
+  RealVect m_dxCoar;
+
+  /**
+   * @brief Lower corner of the domain.
+   */
+  RealVect m_probLo;
 
   /**
    * @brief Number of ghost cells in data holders

@@ -91,6 +91,29 @@ Measure::faceWeight(const IntVect&       a_cell,
 }
 
 inline Real
+Measure::radiusRatio(const IntVect&  a_fine,
+                     const IntVect&  a_coarse,
+                     const int       a_refRat,
+                     const RealVect& a_dxCoar,
+                     const RealVect& a_probLo) noexcept
+{
+#ifdef CD_RZ
+  const Real rc = a_probLo[0] + (static_cast<Real>(a_coarse[0]) + 0.5) * a_dxCoar[0];
+  const Real rf = a_probLo[0] + (static_cast<Real>(a_fine[0]) + 0.5) * a_dxCoar[0] / static_cast<Real>(a_refRat);
+
+  return rf / rc;
+#else
+  static_cast<void>(a_fine);
+  static_cast<void>(a_coarse);
+  static_cast<void>(a_refRat);
+  static_cast<void>(a_dxCoar);
+  static_cast<void>(a_probLo);
+
+  return 1.0;
+#endif
+}
+
+inline Real
 Measure::ebArea(const Real a_bndryArea, const IntVect& a_cell, const RealVect& a_dx, const RealVect& a_probLo) noexcept
 {
 #ifdef CD_RZ

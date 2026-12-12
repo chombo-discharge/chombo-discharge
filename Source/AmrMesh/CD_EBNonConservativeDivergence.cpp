@@ -17,6 +17,7 @@
 #include <CD_EBNonConservativeDivergence.H>
 #include <CD_BoxLoops.H>
 #include <CD_VofUtils.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBNonConservativeDivergence::EBNonConservativeDivergence() noexcept : m_isDefined(false)
@@ -24,7 +25,10 @@ EBNonConservativeDivergence::EBNonConservativeDivergence() noexcept : m_isDefine
   CH_TIME("EBNonConservativeDivergence::EBNonConservativeDivergence(weak)");
 }
 
-EBNonConservativeDivergence::EBNonConservativeDivergence(const EBLevelGrid& a_eblg, const int a_radius) noexcept
+EBNonConservativeDivergence::EBNonConservativeDivergence(const EBLevelGrid& a_eblg,
+                                                         const int          a_radius,
+                                                         const RealVect&    a_dx,
+                                                         const RealVect&    a_probLo) noexcept
 {
   CH_TIME("EBNonConservativeDivergence::EBNonConservativeDivergence(strong)");
 
@@ -33,7 +37,7 @@ EBNonConservativeDivergence::EBNonConservativeDivergence(const EBLevelGrid& a_eb
 
   m_isDefined = false;
 
-  this->define(a_eblg, a_radius);
+  this->define(a_eblg, a_radius, a_dx, a_probLo);
 }
 
 EBNonConservativeDivergence::~EBNonConservativeDivergence() noexcept
@@ -42,7 +46,10 @@ EBNonConservativeDivergence::~EBNonConservativeDivergence() noexcept
 }
 
 void
-EBNonConservativeDivergence::define(const EBLevelGrid& a_eblg, const int a_radius) noexcept
+EBNonConservativeDivergence::define(const EBLevelGrid& a_eblg,
+                                    const int          a_radius,
+                                    const RealVect&    a_dx,
+                                    const RealVect&    a_probLo) noexcept
 {
   CH_TIME("EBNonConservativeDivergence::define");
 
@@ -93,8 +100,12 @@ EBNonConservativeDivergence::define(const EBLevelGrid& a_eblg, const int a_radiu
                                                                       true);
 
       for (int i = 0; i < neighborVofs.size(); i++) {
-        const VolIndex& ivof  = neighborVofs[i];
-        const Real&     kappa = ebisBox.volFrac(ivof);
+        const VolIndex& ivof = neighborVofs[i];
+        // the neighbour's volume relative to this cell's carries the ratio of their radii in an axisymmetric build
+        const Real kappa = Measure::axisymmetric
+                             ? ebisBox.volFrac(ivof) * Measure::radius(ivof.gridIndex(), a_dx, a_probLo) /
+                                 Measure::radius(vof.gridIndex(), a_dx, a_probLo)
+                             : ebisBox.volFrac(ivof);
 
         sumKappa += kappa;
 

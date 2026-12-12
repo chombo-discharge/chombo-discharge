@@ -2821,6 +2821,10 @@ CdrSolver::parseDivergenceComputation()
     m_whichRedistribution = Redistribution::VolumeWeighted;
   }
   else if (str == "state") {
+#ifdef CD_RZ
+    MayDay::Error("CdrSolver::parseDivergenceComputation -- 'state' redistribution is not supported in axisymmetric "
+                  "builds (DIM=RZ), use 'volume'");
+#endif
     m_whichRedistribution = Redistribution::State;
   }
   else if (str == "none") {

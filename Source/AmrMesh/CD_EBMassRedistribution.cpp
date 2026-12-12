@@ -21,6 +21,7 @@
 #include <CD_VofUtils.H>
 #include <CD_BoxLoops.H>
 #include <CD_EBAddOp.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBMassRedistribution::EBMassRedistribution() noexcept : m_isDefined(false)
@@ -36,7 +37,9 @@ EBMassRedistribution::EBMassRedistribution(const EBLevelGrid&                   
                                            const EBLevelGrid&                             a_eblgFine,
                                            const int                                      a_refToCoar,
                                            const int                                      a_refToFine,
-                                           const int                                      a_redistRadius) noexcept
+                                           const int                                      a_redistRadius,
+                                           const RealVect&                                a_dx,
+                                           const RealVect&                                a_probLo) noexcept
 {
   CH_TIME("EBMassRedistribution::EBMassRedistribution(full)");
 
@@ -48,7 +51,9 @@ EBMassRedistribution::EBMassRedistribution(const EBLevelGrid&                   
                a_eblgFine,
                a_refToCoar,
                a_refToFine,
-               a_redistRadius);
+               a_redistRadius,
+               a_dx,
+               a_probLo);
 }
 
 EBMassRedistribution::~EBMassRedistribution() noexcept
@@ -65,7 +70,9 @@ EBMassRedistribution::define(const EBLevelGrid&                             a_eb
                              const EBLevelGrid&                             a_eblgFine,
                              const int                                      a_refToCoar,
                              const int                                      a_refToFine,
-                             const int                                      a_redistRadius) noexcept
+                             const int                                      a_redistRadius,
+                             const RealVect&                                a_dx,
+                             const RealVect&                                a_probLo) noexcept
 {
   CH_TIME("EBMassRedistribution::define");
 
@@ -73,6 +80,8 @@ EBMassRedistribution::define(const EBLevelGrid&                             a_eb
   CH_assert(a_redistRadius >= 1);
 
   m_redistRadius = a_redistRadius;
+  m_dx           = a_dx;
+  m_probLo       = a_probLo;
 
   // Only a radius of 1 has been verified and validated.
   if (m_redistRadius > 1) {
@@ -228,6 +237,13 @@ EBMassRedistribution::defineStencils() noexcept
 
       Real totalVolume = 0.0;
 
+      // A cell's volume relative to the source cell's carries the ratio of their radii in an axisymmetric build.
+      const auto radialWeight = [&](const IntVect& a_cell, const RealVect& a_cellDx) -> Real {
+        return Measure::axisymmetric
+                 ? Measure::radius(a_cell, a_cellDx, m_probLo) / Measure::radius(vof.gridIndex(), m_dx, m_probLo)
+                 : 1.0;
+      };
+
       // Go through the cells in the redistribution neighborhood of the current cut-cell. If the cell lies on
       // the coarse-side of the interface, we fetch the corresponding coarse cell. If the cell lie underneath
       // the finer level, we refine the cell.
@@ -253,7 +269,8 @@ EBMassRedistribution::defineStencils() noexcept
           fineVoFs.append(refinedVoFs);
 
           for (int i = 0; i < refinedVoFs.size(); i++) {
-            totalVolume += volFine * ebisBoxFine.volFrac(refinedVoFs[i]);
+            totalVolume += volFine * radialWeight(refinedVoFs[i].gridIndex(), m_dx / m_refToFine) *
+                           ebisBoxFine.volFrac(refinedVoFs[i]);
           }
 
           continue;
@@ -266,14 +283,15 @@ EBMassRedistribution::defineStencils() noexcept
 
           coarVoFs.push_back(coarsenedVoF);
 
-          totalVolume += volCoar * ebisBoxCoar.volFrac(coarsenedVoF);
+          totalVolume += volCoar * radialWeight(coarsenedVoF.gridIndex(), m_dx * m_refToCoar) *
+                         ebisBoxCoar.volFrac(coarsenedVoF);
 
           continue;
         }
 
         levelVoFs.push_back(curVoF);
 
-        totalVolume += vol * ebisBox.volFrac(curVoF);
+        totalVolume += vol * radialWeight(curIV, m_dx) * ebisBox.volFrac(curVoF);
       }
 
       VoFStencil& coarStencil  = stencilsCoar(vof, 0);

@@ -889,7 +889,9 @@ PhaseRealm::defineMultigridCoarseAverage()
                                                                      *m_mgLevelGrids[lvl][img + 1],
                                                                      *m_mgLevelGridsCoFi[lvl][img],
                                                                      *m_mgFinerVoFs[lvl][img],
-                                                                     mgRefRat));
+                                                                     mgRefRat,
+                                                                     m_dx[lvl] * std::pow(mgRefRat, img + 1),
+                                                                     m_probLo));
     }
   }
 }
@@ -922,7 +924,13 @@ PhaseRealm::defineMultigridLevelTransfer()
       const EBLevelGrid& eblgCoar = *m_mgLevelGrids[lvl][img + 1];
 
       m_mgLevelRestrict[lvl][img] = RefCountedPtr<EBMGRestrict>(
-        new EBMGRestrict(eblgFine, eblgCoFi, eblgCoar, *m_mgFinerVoFs[lvl][img], mgRefRat));
+        new EBMGRestrict(eblgFine,
+                         eblgCoFi,
+                         eblgCoar,
+                         *m_mgFinerVoFs[lvl][img],
+                         mgRefRat,
+                         m_dx[lvl] * std::pow(mgRefRat, img + 1),
+                         m_probLo));
       m_mgLevelProlong[lvl][img] = RefCountedPtr<EBMGProlong>(new EBMGProlong(eblgFine, eblgCoFi, eblgCoar, mgRefRat));
     }
   }
@@ -1297,7 +1305,9 @@ PhaseRealm::defineEBCoarAve(const int a_lmin)
                                                                 *m_eblg[lvl - 1],
                                                                 *m_eblgCoFi[lvl - 1],
                                                                 *m_finerVoFs[lvl - 1],
-                                                                m_refinementRatios[lvl - 1]));
+                                                                m_refinementRatios[lvl - 1],
+                                                                m_dx[lvl - 1],
+                                                                m_probLo));
       }
     }
   }
@@ -1341,9 +1351,14 @@ PhaseRealm::defineEBMultigrid(const int a_lmin)
                                                   m_multigridInterpolationWeight));
 
         // Restriction onto the coarsened fine grids, and prolongation from the coarse level.
-        m_mgRestrict[lvl] = RefCountedPtr<EBMGRestrict>(
-          new EBMGRestrict(eblgFine, eblgCoFi, eblgCoFi, *m_finerVoFs[lvl - 1], m_refinementRatios[lvl - 1]));
-        m_mgProlong[lvl] = RefCountedPtr<EBMGProlong>(
+        m_mgRestrict[lvl] = RefCountedPtr<EBMGRestrict>(new EBMGRestrict(eblgFine,
+                                                                         eblgCoFi,
+                                                                         eblgCoFi,
+                                                                         *m_finerVoFs[lvl - 1],
+                                                                         m_refinementRatios[lvl - 1],
+                                                                         m_dx[lvl - 1],
+                                                                         m_probLo));
+        m_mgProlong[lvl]  = RefCountedPtr<EBMGProlong>(
           new EBMGProlong(eblgFine, eblgCoFi, eblgCoar, m_refinementRatios[lvl - 1]));
       }
     }
@@ -1403,12 +1418,13 @@ PhaseRealm::defineEBCoarseToFineInterp(const int a_lmin)
 
       // Interpolator for filling data on level l from level l-1 lives on level l
       if (hasCoar) {
-        m_ebFineInterp[lvl] = RefCountedPtr<EBCoarseToFineInterp>(
-          new EBCoarseToFineInterp(*m_eblg[lvl],
-                                   *m_eblgCoFi[lvl - 1],
-                                   *m_eblg[lvl - 1],
-                                   m_finerVoFs[lvl - 1],
-                                   m_refinementRatios[lvl - 1]));
+        m_ebFineInterp[lvl] = RefCountedPtr<EBCoarseToFineInterp>(new EBCoarseToFineInterp(*m_eblg[lvl],
+                                                                                           *m_eblgCoFi[lvl - 1],
+                                                                                           *m_eblg[lvl - 1],
+                                                                                           m_finerVoFs[lvl - 1],
+                                                                                           m_refinementRatios[lvl - 1],
+                                                                                           m_dx[lvl - 1],
+                                                                                           m_probLo));
       }
     }
   }
@@ -1438,8 +1454,13 @@ PhaseRealm::defineFluxReg(const int a_lmin, const int /*a_regsize*/)
 
       // Flux register for matching fluxes between level l and level l+1 (the fine level) lives on level l
       if (hasFine) {
-        m_ebReflux[lvl] = RefCountedPtr<EBReflux>(
-          new EBReflux(*m_eblg[lvl], *m_eblg[lvl + 1], *m_eblgCoFi[lvl], *m_finerVoFs[lvl], m_refinementRatios[lvl]));
+        m_ebReflux[lvl] = RefCountedPtr<EBReflux>(new EBReflux(*m_eblg[lvl],
+                                                               *m_eblg[lvl + 1],
+                                                               *m_eblgCoFi[lvl],
+                                                               *m_finerVoFs[lvl],
+                                                               m_refinementRatios[lvl],
+                                                               m_dx[lvl],
+                                                               m_probLo));
       }
     }
   }
@@ -1530,7 +1551,9 @@ PhaseRealm::defineMassRedistOper(const int a_lmin, const int /*a_regsize*/)
                                  eblgFine,
                                  refToCoar,
                                  refToFine,
-                                 s_redistributionRadius));
+                                 s_redistributionRadius,
+                                 m_dx[lvl],
+                                 m_probLo));
     }
   }
 }
@@ -2359,7 +2382,7 @@ PhaseRealm::defineNonConservativeDivergence(const int /*a_lmin*/)
   if (doThisOperator) {
     for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
       m_nonConservativeDivergence[lvl] = RefCountedPtr<EBNonConservativeDivergence>(
-        new EBNonConservativeDivergence(*m_eblg[lvl], s_redistributionRadius));
+        new EBNonConservativeDivergence(*m_eblg[lvl], s_redistributionRadius, m_dx[lvl], m_probLo));
     }
   }
 }

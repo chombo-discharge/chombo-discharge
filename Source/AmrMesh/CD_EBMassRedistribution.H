@@ -71,6 +71,9 @@ public:
    * @param[in] a_refToFine            Refinement factor between this level and the fine level
    * @param[in] a_redistRadius        Radius of the redistribution neighbourhood, in cells. Only verified and validated
    * for 1.
+   * @param[in] a_dx                   Grid spacing of this level in each direction, which with a_probLo places
+   * cells in r.
+   * @param[in] a_probLo               Lower corner of the domain.
    * @param[in] a_eblgRefined        Refined grids, with geometry copied from the fine level (see
    * PhaseRealm::defineEBLevelGridFiCo). Their ghost cells must reach a_refToFine * a_redistRadius cells.
    * @param[in] a_fineCellsRefined    Cells of a_eblgRefined that hold the fine level's geometry, for assertions
@@ -84,7 +87,9 @@ public:
                        const EBLevelGrid&                             a_eblgFine,
                        const int                                      a_refToCoar,
                        const int                                      a_refToFine,
-                       const int                                      a_redistRadius) noexcept;
+                       const int                                      a_redistRadius,
+                       const RealVect&                                a_dx,
+                       const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Destructor (does nothing)
@@ -107,6 +112,9 @@ public:
    * @param[in] a_refToFine            Refinement factor between this level and the fine level
    * @param[in] a_redistRadius        Radius of the redistribution neighbourhood, in cells. Only verified and validated
    * for 1.
+   * @param[in] a_dx                   Grid spacing of this level in each direction, which with a_probLo places
+   * cells in r.
+   * @param[in] a_probLo               Lower corner of the domain.
    */
   virtual void
   define(const EBLevelGrid&                             a_eblgCoar,
@@ -117,7 +125,9 @@ public:
          const EBLevelGrid&                             a_eblgFine,
          const int                                      a_refToCoar,
          const int                                      a_refToFine,
-         const int                                      a_redistRadius) noexcept;
+         const int                                      a_redistRadius,
+         const RealVect&                                a_dx,
+         const RealVect&                                a_probLo) noexcept;
 
   /**
    * @brief Redistribute the input quantity to the coarse level.
@@ -191,6 +201,18 @@ protected:
    * @brief Radius of the redistribution neighbourhood, in cells.
    */
   int m_redistRadius;
+
+  /**
+   * @brief Grid spacing of this level in each direction.
+   * @details With m_probLo, it places cells in r. The redistribution is volume weighted, and in an axisymmetric build
+   * a cell's volume carries its radius. See Measure.
+   */
+  RealVect m_dx;
+
+  /**
+   * @brief Lower corner of the domain.
+   */
+  RealVect m_probLo;
 
   /**
    * @brief Grids on coarser level
