@@ -82,6 +82,31 @@ CD_GIT_HASH_DONE := 1
 endif
 export CD_GIT_HASH_DONE
 
+# Axisymmetric builds. DIM=RZ is a two-dimensional build in (r, z) coordinates: Chombo is compiled with
+# DIM=2, and chombo-discharge additionally sees -DCD_RZ. Chombo's makefiles only understand DIM=2|3, so
+# RZ is translated here, before Chombo's Make.defs reads DIM:
+#
+# - `override' replaces the command-line DIM=RZ with 2 in this make, and makes Make.defs.local's own
+#   DIM setting ineffective.
+# - DIM=RZ is removed from MAKEOVERRIDES, so recursive sub-builds do not receive it on their command
+#   line. They receive DIM=2 through the environment instead.
+# - CD_RZ records the coordinate system and is exported, so every sub-build -- including the ones
+#   that are not given DIM on their command line -- builds in RZ as well.
+#
+# DIM=RZ must therefore be given on the make command line; it cannot be set in Make.defs.local, which
+# is read after this file.
+ifeq ($(DIM),RZ)
+override DIM  := 2
+CD_RZ         := TRUE
+MAKEOVERRIDES := $(filter-out DIM=%,$(MAKEOVERRIDES))
+export DIM
+endif
+export CD_RZ
+
+ifeq ($(CD_RZ),TRUE)
+XTRACPPFLAGS += -DCD_RZ
+endif
+
 # Particle payload precision (sets ParticleReal via -DCD_PARTICLE_REAL). Analogous to Chombo's
 # PRECISION flag, but it governs ONLY the SoA particle payload columns -- position and weight are
 # always double regardless. Set it on the command line (make PARTICLE_PRECISION=FLOAT) or in
@@ -120,8 +145,11 @@ PRECISION ?= DOUBLE
 # environment. A bare `+=' would re-append the token at every recursion level (...DOUBLE.FLOAT.DOUBLE
 # .FLOAT) and break library/object lookup. The one-shot sentinel below, exported so nested makes see
 # it, makes the append happen exactly once across the whole recursive build.
+#
+# An RZ build appends a further .RZ token, so that its libraries and executables (e.g.
+# main2d....DOUBLE.DOUBLE.RZ.ex) never mix with those of a Cartesian 2D build.
 ifndef CD_CONFIG_PRECISION_DONE
-XTRACONFIG += .$(PRECISION).$(PARTICLE_PRECISION)
+XTRACONFIG += .$(PRECISION).$(PARTICLE_PRECISION)$(if $(filter TRUE,$(CD_RZ)),.RZ)
 CD_CONFIG_PRECISION_DONE := 1
 endif
 export CD_CONFIG_PRECISION_DONE

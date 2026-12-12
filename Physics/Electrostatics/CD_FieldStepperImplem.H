@@ -33,6 +33,10 @@ FieldStepper<T>::FieldStepper()
 {
   CH_TIME("FieldStepper::FieldStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort("FieldStepper::FieldStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_verbosity = -1;
 
   ParmParse pp("FieldStepper");

@@ -27,6 +27,10 @@ SurfaceODESolver<N>::SurfaceODESolver()
 {
   CH_TIME("SurfaceODESolver::SurfaceODESolver");
 
+#ifdef CD_RZ
+  MayDay::Abort("SurfaceODESolver::SurfaceODESolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_className = "SurfaceODESolver";
 
   m_verbosity = -1;

@@ -30,6 +30,9 @@ constexpr int CdrSolver::m_nComp;
 
 CdrSolver::CdrSolver() : m_name("CdrSolver"), m_className("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
 {
+#ifdef CD_RZ
+  MayDay::Abort("CdrSolver::CdrSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
 
   // Default options.
   m_whichRedistribution = Redistribution::VolumeWeighted;

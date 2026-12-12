@@ -1023,6 +1023,13 @@ AmrMesh::parseProbLoHiCorners()
   m_probLo = RealVect(D_DECL(v[0], v[1], v[2]));
   pp.getarr("hi_corner", v, 0, SpaceDim);
   m_probHi = RealVect(D_DECL(v[0], v[1], v[2]));
+
+#ifdef CD_RZ
+  // The first coordinate is the radius. lo_corner = 0 puts the axis on the low side of the domain.
+  if (m_probLo[0] < 0.0) {
+    MayDay::Abort("AmrMesh::parseProbLoHiCorners - axisymmetric coordinates (DIM=RZ) require lo_corner >= 0 in r");
+  }
+#endif
 }
 
 void

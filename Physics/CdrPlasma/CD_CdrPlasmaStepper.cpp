@@ -32,6 +32,10 @@ CdrPlasmaStepper::CdrPlasmaStepper()
 {
   CH_TIME("CdrPlasmaStepper::CdrPlasmaStepper()");
 
+#ifdef CD_RZ
+  MayDay::Abort("CdrPlasmaStepper::CdrPlasmaStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   // Default settings
 
   m_verbosity = -1;

@@ -41,6 +41,11 @@ DischargeInceptionStepper<P, F, C>::DischargeInceptionStepper()
 {
   CH_TIME("DischargeInceptionStepper::DischargeInceptionStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort(
+    "DischargeInceptionStepper::DischargeInceptionStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   // Default settings.
   m_verbosity           = -1;
   m_realm               = Realm::Primal;

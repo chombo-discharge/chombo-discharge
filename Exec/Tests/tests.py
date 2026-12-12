@@ -32,7 +32,7 @@ parser.add_argument('-openmp',     help="Use OpenMP or not",      type=str, defa
 parser.add_argument('-debug',      help="Build with debug symbols (DEBUG=TRUE/FALSE)", type=str, default=None, required=False)
 parser.add_argument('-opt',        help="Optimisation level (OPT=HIGH/FALSE)",         type=str, default=None, required=False)
 parser.add_argument('-particle_precision', help="Particle payload precision (PARTICLE_PRECISION=DOUBLE/FLOAT)", type=str, default=None, required=False)
-parser.add_argument('-dim',        help="Test dimensionality",    type=int, default=None,       required=False)
+parser.add_argument('-dim',        help="Test dimensionality (2, 3, or RZ for axisymmetric)", type=str, default=None, choices=['2', '3', 'RZ'], required=False)
 parser.add_argument('-tolerance',  help="Tolerance for --compare, relative to the largest value of each variable (default: exact)", type=float, default=None, required=False)
 parser.add_argument('-cores',      help="Number of cores to use", type=int, default=2,        required=False)
 parser.add_argument('-exec_mpi',   help="MPI run command.",       type=str, default="mpirun", required=False)
@@ -99,11 +99,10 @@ def get_dim_from_make_defs():
                         parts = stripped.split('=')
                         if len(parts) == 2:
                             dim_value = parts[1].strip()
-                            try:
-                                return int(dim_value)
-                            except ValueError:
-                                print("Warning: Could not parse DIM value: " + dim_value)
-                                return None
+                            if dim_value in ('2', '3'):
+                                return dim_value
+                            print("Warning: Could not parse DIM value: " + dim_value)
+                            return None
     except Exception as e:
         print("Warning: Error reading " + make_defs_path + ": " + str(e))
         return None
@@ -130,6 +129,12 @@ def pre_check(silent):
 # --------------------------------------------------
 # Function that compiles a test
 # --------------------------------------------------
+def file_dim(dim):
+    """ The dimension in output file names: axisymmetric runs are two-dimensional. """
+    if dim == 'RZ':
+        return '2'
+    return dim
+
 def compile_test(silent, build_procs, dim, mpi, omp, hdf, petsc, debug, opt, particle_precision, clean, main):
     """ Set up and run a compilation of the target test. """
 
@@ -339,7 +344,7 @@ for test in config.sections():
     # Check dimensionality matches target_dim
     # --------------------------------------------------
     if do_test and target_dim is not None:
-        test_dim = int(config[str(test)]['dim'])
+        test_dim = str(config[str(test)]['dim'])
         if test_dim != target_dim:
             do_test = False
 
@@ -368,7 +373,7 @@ for test in config.sections():
         # convert them to the types that they represent.
         # --------------------------------------------------
         directory  = str(config[str(test)]['directory'])
-        dim        = int(config[str(test)]['dim'])
+        dim        = str(config[str(test)]['dim'])
         inputFile  = str(config[str(test)]['input'])
         nplot      = int(config[str(test)]['plot_interval'])
         nsteps     = int(config[str(test)]['nsteps'])
@@ -432,12 +437,15 @@ for test in config.sections():
                 # --------------------------------------------------
                 exec_files = glob.glob("*.ex")
 
-                # Filter executables by dimensionality
+                # Filter executables by dimensionality. An axisymmetric executable is a 2D build whose
+                # configuration string carries an .RZ token.
                 matching_exec = []
                 for exec_file in exec_files:
                     dim_match = re.search(r'(\d+)d\.', exec_file)
                     if dim_match:
-                        exec_dim = int(dim_match.group(1))
+                        exec_dim = dim_match.group(1)
+                        if '.RZ.' in exec_file:
+                            exec_dim = 'RZ'
                         if exec_dim == dim:
                             matching_exec.append(exec_file)
 
@@ -454,7 +462,7 @@ for test in config.sections():
                     executable = matching_exec[0]
 
                     print("\t Executable is    = " + executable)
-                    print("\t Output files are = " + str(output) + ".stepXXXXXXX." + str(dim) + "d.hdf5")
+                    print("\t Output files are = " + str(output) + ".stepXXXXXXX." + file_dim(dim) + "d.hdf5")
 
                 # --------------------------------------------------
                 # Configure OpenMP and set up the run command
@@ -538,7 +546,7 @@ for test in config.sections():
                             # --------------------------------------------------
                             output_prefix = str(config[str(test)]['output'])
                             bench_prefix  = str(config[str(test)]['benchmark'])
-                            reg_pattern   = "plt/" + output_prefix + ".step*." + str(dim) + "d.hdf5"
+                            reg_pattern   = "plt/" + output_prefix + ".step*." + file_dim(dim) + "d.hdf5"
                             reg_files     = sorted(glob.glob(reg_pattern))
 
                             if not reg_files:

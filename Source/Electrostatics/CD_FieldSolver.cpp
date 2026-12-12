@@ -44,6 +44,10 @@ FieldSolver::FieldSolver()
 {
   CH_TIME("FieldSolver::FieldSolver()");
 
+#ifdef CD_RZ
+  MayDay::Abort("FieldSolver::FieldSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   // Default settings.
 
   this->setDataLocation(Location::Cell::Center);
