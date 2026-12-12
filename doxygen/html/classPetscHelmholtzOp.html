@@ -121,8 +121,8 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> () 
 <tr class="memdesc:ae700604fdea39635650750cf716f3ace"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill the matrix from the current alpha, beta, and a- and b-coefficients.  <br /></td></tr>
 <tr class="memitem:a780fc02d8af93655099826eb8103c963" id="r_a780fc02d8af93655099826eb8103c963"><td class="memItemLeft" align="right" valign="top">virtual const Mat &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a780fc02d8af93655099826eb8103c963">getMatrix</a> () const noexcept</td></tr>
 <tr class="memdesc:a780fc02d8af93655099826eb8103c963"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the assembled matrix.  <br /></td></tr>
-<tr class="memitem:a869695d499b6f949023d53bd961740f2" id="r_a869695d499b6f949023d53bd961740f2"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a869695d499b6f949023d53bd961740f2">getRowWeight</a> (const int a_level) const noexcept</td></tr>
-<tr class="memdesc:a869695d499b6f949023d53bd961740f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the weight that the rows of a level are multiplied by.  <br /></td></tr>
+<tr class="memitem:aca3d30da9c5a895f729116698d281e7d" id="r_aca3d30da9c5a895f729116698d281e7d"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca3d30da9c5a895f729116698d281e7d">getRowWeight</a> (const int a_level, const IntVect &amp;a_cell) const noexcept</td></tr>
+<tr class="memdesc:aca3d30da9c5a895f729116698d281e7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the weight that the row of a cell is multiplied by.  <br /></td></tr>
 <tr class="memitem:afa95668564364fbd1b9df32dce15ccb4" id="r_afa95668564364fbd1b9df32dce15ccb4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa95668564364fbd1b9df32dce15ccb4">scaleRows</a> (Vec &amp;a_vec, const bool a_inverse) const noexcept</td></tr>
 <tr class="memdesc:afa95668564364fbd1b9df32dce15ccb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply, or divide, each local row of a vector by its row weight.  <br /></td></tr>
 <tr class="memitem:a79172f1a06503f37a0f36b77b3cd2957" id="r_a79172f1a06503f37a0f36b77b3cd2957"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79172f1a06503f37a0f36b77b3cd2957">addBoundaryConditionsToRHS</a> (Vec &amp;a_rhs, const EBAMRIVData &amp;a_sigma) const noexcept</td></tr>
@@ -918,8 +918,8 @@ Mat&#160;</td><td class="memItemRight" valign="bottom"><b>m_matrix</b></td></tr>
 
 </div>
 </div>
-<a id="a869695d499b6f949023d53bd961740f2" name="a869695d499b6f949023d53bd961740f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a869695d499b6f949023d53bd961740f2">&#9670;&#160;</a></span>getRowWeight()</h2>
+<a id="aca3d30da9c5a895f729116698d281e7d" name="aca3d30da9c5a895f729116698d281e7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca3d30da9c5a895f729116698d281e7d">&#9670;&#160;</a></span>getRowWeight()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -930,8 +930,12 @@ Mat&#160;</td><td class="memItemRight" valign="bottom"><b>m_matrix</b></td></tr>
         <tr>
           <td class="memname">Real PetscHelmholtzOp::getRowWeight </td>
           <td>(</td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_level</em></span></td><td>)</td>
-          <td> const</td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_level</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cell</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -941,14 +945,15 @@ Mat&#160;</td><td class="memItemRight" valign="bottom"><b>m_matrix</b></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Get the weight that the rows of a level are multiplied by. </p>
-<p>The rows are volume-weighted, (dx/dx_0)^SpaceDim times the kappa-weighted divergence, so that a flux through a refinement boundary enters the coarse and fine rows with the same weight, and the row scale does not grow by refRat^2 per level. The weight is 1 on level 0. The right-hand side must carry the same weights, see scaleRows. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Get the weight that the row of a cell is multiplied by. </p>
+<p>The rows are volume-weighted, (dx/dx_0)^SpaceDim times the kappa-weighted divergence, so that a flux through a refinement boundary enters the coarse and fine rows with the same weight, and the row scale does not grow by refRat^2 per level. The weight is 1 on level 0. In an axisymmetric build it is also multiplied by the radius of the cell's centre, which makes it proportional to the cell's volume and keeps the matrix symmetric. The right-hand side must carry the same weights, see scaleRows. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_level</td><td>Grid level </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The cell volume on a_level divided by the cell volume on level 0 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The cell volume on a_level divided by the cell volume on level 0, times r_c in an axisymmetric build </dd></dl>
 
 </div>
 </div>

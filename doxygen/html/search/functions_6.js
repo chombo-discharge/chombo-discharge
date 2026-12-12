@@ -419,7 +419,7 @@ var searchData=
   ['getresidentsetsize_416',['getResidentSetSize',['../namespaceMemoryReport.html#a1e6942a1b60a8b5d1af478981ac2f577',1,'MemoryReport']]],
   ['getrho_417',['getRho',['../classFieldSolver.html#a9eccd7336ecfe55f427eb0a9dae8ab6b',1,'FieldSolver']]],
   ['getrhs_418',['getRHS',['../classMeshODESolver.html#acbbedb9a12c31f5f62ee99ef9f72fe81',1,'MeshODESolver::getRHS() noexcept'],['../classMeshODESolver.html#a1edd9c0baf2e42ef5ba992f0d3afd2ea',1,'MeshODESolver::getRHS() const noexcept'],['../classSurfaceODESolver.html#a10d45b03f3cf301d82f089a536e9dff3',1,'SurfaceODESolver::getRHS()'],['../classSurfaceODESolver.html#a186aceb2013cf7a62327a93b33212dd1',1,'SurfaceODESolver::getRHS() const noexcept']]],
-  ['getrowweight_419',['getRowWeight',['../classPetscHelmholtzOp.html#a869695d499b6f949023d53bd961740f2',1,'PetscHelmholtzOp']]],
+  ['getrowweight_419',['getRowWeight',['../classPetscHelmholtzOp.html#aca3d30da9c5a895f729116698d281e7d',1,'PetscHelmholtzOp']]],
   ['getrtspecies_420',['getRtSpecies',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaPhysics.html#adae721f53acbec7d45fb2d773b396153',1,'Physics::CdrPlasma::CdrPlasmaPhysics::getRtSpecies()'],['../classPhysics_1_1ItoKMC_1_1ItoKMCPhysics.html#a526dfe8eb5688788c2c31c9e1fcbe7f3',1,'Physics::ItoKMC::ItoKMCPhysics::getRtSpecies()']]],
   ['getrtstorage_421',['getRtStorage',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaImExSdcStepper.html#abcd3e6d003d8ec7fb65a325ff146abc2',1,'Physics::CdrPlasma::CdrPlasmaImExSdcStepper']]],
   ['getscandomain_422',['getScanDomain',['../classDriver.html#a37f280c211102cb2f7af4cc848947769',1,'Driver']]],
