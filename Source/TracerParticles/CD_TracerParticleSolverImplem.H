@@ -27,6 +27,10 @@ inline TracerParticleSolver<P>::TracerParticleSolver()
 {
   CH_TIME("TracerParticleSolver::TracerParticleSolver()");
 
+#ifdef CD_RZ
+  MayDay::Abort("TracerParticleSolver::TracerParticleSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   // Default settings
   m_verbosity            = -1;
   m_name                 = "TracerParticleSolver";
