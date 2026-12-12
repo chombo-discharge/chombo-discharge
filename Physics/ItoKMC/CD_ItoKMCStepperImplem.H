@@ -100,6 +100,10 @@ ItoKMCStepper<I, C, R, F>::ItoKMCStepper() noexcept
 {
   CH_TIME("ItoKMCStepper::ItoKMCStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort("ItoKMCStepper::ItoKMCStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_verbosity                        = -1;
   m_profile                          = false;
   m_name                             = "ItoKMCStepper";
