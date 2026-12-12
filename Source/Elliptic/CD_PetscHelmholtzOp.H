@@ -265,15 +265,18 @@ public:
   getMatrix() const noexcept;
 
   /**
-   * @brief Get the weight that the rows of a level are multiplied by.
+   * @brief Get the weight that the row of a cell is multiplied by.
    * @details The rows are volume-weighted, (dx/dx_0)^SpaceDim times the kappa-weighted divergence, so that a flux
    * through a refinement boundary enters the coarse and fine rows with the same weight, and the row scale does not grow
-   * by refRat^2 per level. The weight is 1 on level 0. The right-hand side must carry the same weights, see scaleRows.
+   * by refRat^2 per level. The weight is 1 on level 0. In an axisymmetric build it is also multiplied by the radius of
+   * the cell's centre, which makes it proportional to the cell's volume and keeps the matrix symmetric. The
+   * right-hand side must carry the same weights, see scaleRows.
    * @param[in] a_level Grid level
-   * @return The cell volume on a_level divided by the cell volume on level 0
+   * @param[in] a_cell  The cell
+   * @return The cell volume on a_level divided by the cell volume on level 0, times r_c in an axisymmetric build
    */
   virtual Real
-  getRowWeight(const int a_level) const noexcept;
+  getRowWeight(const int a_level, const IntVect& a_cell) const noexcept;
 
   /**
    * @brief Multiply, or divide, each local row of a vector by its row weight.
