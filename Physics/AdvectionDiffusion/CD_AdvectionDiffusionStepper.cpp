@@ -32,6 +32,11 @@ AdvectionDiffusionStepper::AdvectionDiffusionStepper()
 {
   CH_TIME("AdvectionDiffusionStepper::AdvectionDiffusionStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort(
+    "AdvectionDiffusionStepper::AdvectionDiffusionStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   ParmParse pp("AdvectionDiffusion");
 
   pp.query("debug", m_debug);
