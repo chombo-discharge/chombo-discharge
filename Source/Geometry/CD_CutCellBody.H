@@ -562,6 +562,7 @@ public:
    * is the one GeometryShop would have produced. The apertures, the centroids and the volume fraction come from the
    * body, with roundings just outside [0,1] clamped. The node is the cell's only VoF, at cell index 0; its links to
    * the coarser and finer levels are left unset.
+   * In an axisymmetric build (CD_RZ) the moments are r-weighted instead, see fillAxisymmetricMoments.
    * @param[out] a_node            The node to fill.
    * @param[in]  a_regIrregCovered Regular (1), irregular (0) and covered (-1) cells, over the cell and its neighbours
    * inside the domain.
@@ -569,13 +570,63 @@ public:
    * @param[in]  a_domain          Domain.
    * @param[in]  a_dx              Grid spacing in each direction, which weights the pieces of the interface in the
    * boundary centroid. See boundaryCentroid(const RealVect&).
+   * @param[in]  a_probLo          Lower corner of the domain, which places the cell in r in an axisymmetric build.
    */
   void
   fillNode(IrregNode&           a_node,
            const BaseFab<int>&  a_regIrregCovered,
            const IntVect&       a_cell,
            const ProblemDomain& a_domain,
-           const RealVect&      a_dx) const;
+           const RealVect&      a_dx,
+           const RealVect&      a_probLo) const;
+
+  /**
+   * @brief The aperture and the centroid a node stores for one of the cell's faces.
+   * @details The Cartesian aperture, clamped into [0,1], and face centroid. In an axisymmetric build (CD_RZ), a
+   * z-face's aperture is instead the integral of r = r_c + x over its open part divided by r_c dr, and its centroid
+   * the r-weighted one, less that of the whole face, 1 / (12 r_c / dr) cells outward of its centre; a whole face then
+   * has the centroid zero, as Chombo gives it. An r-face lies at one radius, so its aperture and centroid are the
+   * Cartesian ones.
+   * @param[out] a_aperture Aperture.
+   * @param[out] a_centroid Face centroid, in units of the cell and relative to the face centre.
+   * @param[in]  a_dir      Direction of the face.
+   * @param[in]  a_side     Side of the cell the face is on.
+   * @param[in]  a_cell     The cell this body describes, which places it in r.
+   * @param[in]  a_dx       Grid spacing in each direction.
+   * @param[in]  a_probLo   Lower corner of the domain.
+   */
+  void
+  nodeFace(Real&                a_aperture,
+           RealVect&            a_centroid,
+           const int            a_dir,
+           const Side::LoHiSide a_side,
+           const IntVect&       a_cell,
+           const RealVect&      a_dx,
+           const RealVect&      a_probLo) const noexcept;
+
+#if CH_SPACEDIM == 2
+  /**
+   * @brief Replace the moments of a filled node by the axisymmetric ones, in which every area and length is weighted
+   * by the radius r = x[0].
+   * @details The body itself stays Cartesian; only what the node carries changes. With r_c the radius of the cell
+   * centre:
+   * - the volume fraction is the integral of r over the fluid, divided by its integral over the cell, r_c dr dz;
+   * - the volume centroid is the r-weighted centroid of the fluid, less that of the whole cell, which lies
+   *   1 / (12 r_c / dr) cells outward of the centre; a regular cell then has the centroid zero, as Chombo gives it;
+   * - the apertures and face centroids are those of nodeFace, which fillNode has already written;
+   * - the boundary area is the length of the r-weighted area vector B of the interface, the integral of n r ds,
+   *   in units of an r-face at the cell centre, |B| / (r_c dz). The normal is -B / |B|, pointing into the fluid, and
+   *   the node supplies both to EBData, because the Cartesian divergence theorem from which EBData would otherwise
+   *   derive them does not hold for r-weighted apertures;
+   * - the boundary centroid is the r-weighted centroid of the interface, with its pieces weighted by their physical
+   *   lengths.
+   * @param[in,out] a_node   A node filled by fillNode, for this body.
+   * @param[in]     a_radius Radius of the cell centre, in units of dx[0].
+   * @param[in]     a_dx     Grid spacing in each direction.
+   */
+  void
+  fillAxisymmetricMoments(IrregNode& a_node, const Real a_radius, const RealVect& a_dx) const noexcept;
+#endif
 
 protected:
   /**
