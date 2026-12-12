@@ -281,6 +281,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:aa7ef84764d4af6cf61d688aab14a9fde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the cut cells' connectivity as a skeleton a viewer can draw: a point per cut cell and per open face of one, and a line from each cut cell to each of its open faces.  <br /></td></tr>
 <tr class="memitem:a5630807dabd0a68192aa9168513d9037" id="r_a5630807dabd0a68192aa9168513d9037"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5630807dabd0a68192aa9168513d9037">levelDx</a> (const ProblemDomain &amp;a_domain) const noexcept</td></tr>
 <tr class="memdesc:a5630807dabd0a68192aa9168513d9037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing in each direction of a domain the shop builds on.  <br /></td></tr>
+<tr class="memitem:a3ed4b2f30e070728235b9cb53bf738ee" id="r_a3ed4b2f30e070728235b9cb53bf738ee"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ed4b2f30e070728235b9cb53bf738ee">childWeight</a> (const IntVect &amp;a_child, const IntVect &amp;a_parent, const RealVect &amp;a_dx) const noexcept</td></tr>
+<tr class="memdesc:a3ed4b2f30e070728235b9cb53bf738ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Weight of a finer cell in the sums that make up the coarser cell holding it.  <br /></td></tr>
+<tr class="memitem:a2d5e31cd2441545089b456e6027cb4c4" id="r_a2d5e31cd2441545089b456e6027cb4c4"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d5e31cd2441545089b456e6027cb4c4">centroidShift</a> (const IntVect &amp;a_cell, const RealVect &amp;a_dx) const noexcept</td></tr>
+<tr class="memdesc:a2d5e31cd2441545089b456e6027cb4c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The r-weighted centroid of a whole cell, relative to the cell centre and in units of the cell.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classScanShop"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classScanShop')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classScanShop.html">ScanShop</a></td></tr>
 <tr class="memitem:a560028473bf705e826c5a7750fb7c14c inherit pro_methods_classScanShop" id="r_a560028473bf705e826c5a7750fb7c14c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classScanShop.html#a560028473bf705e826c5a7750fb7c14c">makeDomains</a> (Real a_dx, const RealVect &amp;a_probLo, const ProblemDomain &amp;a_finestDomain, const ProblemDomain &amp;a_scanLevel)</td></tr>
 <tr class="memdesc:a560028473bf705e826c5a7750fb7c14c inherit pro_methods_classScanShop"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create the problem domain and resolutions.  <br /></td></tr>
@@ -782,6 +786,45 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 
 </div>
 </div>
+<a id="a2d5e31cd2441545089b456e6027cb4c4" name="a2d5e31cd2441545089b456e6027cb4c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d5e31cd2441545089b456e6027cb4c4">&#9670;&#160;</a></span>centroidShift()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect PolyhedralGeometryShop::centroidShift </td>
+          <td>(</td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cell</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The r-weighted centroid of a whole cell, relative to the cell centre and in units of the cell. </p>
+<p>Zero in Cartesian coordinates. In an axisymmetric build (CD_RZ) it is (1 / (12 r_c / dr), 0): the outer half of a cell has more volume than the inner half. A z-face's r-weighted centroid is shifted by the same amount in r. EBData stores volume and face centroids relative to this shift, so that a regular cell or face has the centroid zero that Chombo gives it; the true r-weighted centroid is the stored one plus the shift. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the cell's level in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The shift. </dd></dl>
+
+</div>
+</div>
 <a id="a58b4ebdbd161513ee81323fefa2908ea" name="a58b4ebdbd161513ee81323fefa2908ea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a58b4ebdbd161513ee81323fefa2908ea">&#9670;&#160;</a></span>checkCopyPlan()</h2>
 
@@ -816,6 +859,51 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of pieces planned, over all ranks. </dd></dl>
+
+</div>
+</div>
+<a id="a3ed4b2f30e070728235b9cb53bf738ee" name="a3ed4b2f30e070728235b9cb53bf738ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ed4b2f30e070728235b9cb53bf738ee">&#9670;&#160;</a></span>childWeight()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real PolyhedralGeometryShop::childWeight </td>
+          <td>(</td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_child</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_parent</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Weight of a finer cell in the sums that make up the coarser cell holding it. </p>
+<p>One in Cartesian coordinates, where every finer cell is the same fraction of the coarser one. In an axisymmetric build (CD_RZ) a volume or a z-face of the finer cell is weighted by its centre radius over the coarser cell's, r_f / r_c: the finer cell's moments are fractions of its own r-weighted measures, and the coarser cell's of its own. An r-face lies at one radius for the finer and coarser cells alike and is weighted by one. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_child</td><td>The finer cell, by a refinement ratio of two. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_parent</td><td>The coarser cell holding it. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of the coarser level in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The weight. </dd></dl>
 
 </div>
 </div>
@@ -1457,7 +1545,7 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 </div><div class="memdoc">
 
 <p>Cut the extension tiles from their ancestors, on a layout balanced for it. </p>
-<p>The polyhedral graph is copied onto the tiles with a ring of s_cutRing cells, so that every face of a tile and of its one ghost cell has the cell across it in hand. A tile the geometry calls regular or covered with its ghost cell is set whole. Every other tile is cut from its ancestors (<a class="el" href="classAMRPolyhedralEBGraph.html#a69df391e5a9b57ad1036be264488311b" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a>) and a regular cell beside a multi-valued one is written as a full cut cell. Each VoF is linked to the only VoF of its coarser cell when the domain coarsens by two, and to no finer cell. A cut cell a finer level owns stops the run. Collective. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The polyhedral graph is copied onto the tiles with a ring of s_cutRing cells, so that every face of a tile and of its one ghost cell has the cell across it in hand. A tile the geometry calls regular or covered with its ghost cell is set whole. Every other tile is cut from its ancestors (<a class="el" href="classAMRPolyhedralEBGraph.html#a478df746f4288aa0e113d71adb89a256" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a>) and a regular cell beside a multi-valued one is written as a full cut cell. Each VoF is linked to the only VoF of its coarser cell when the domain coarsens by two, and to no finer cell. A cut cell a finer level owns stops the run. Collective. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_graph</td><td>The graph, defined here over the tiles with one ghost cell. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">a_data</td><td>The moments, defined here over the tiles. </td></tr>
@@ -2952,7 +3040,7 @@ static constexpr Real&#160;</td><td class="memItemRight" valign="bottom"><b>s_di
 </div><div class="memdoc">
 
 <p>Width of the ring the graph is copied with for a box whose ghost cells are cut as its own cells are. </p>
-<p>A box is built with one ghost cell, and a node's face toward a cut cell across it reads that cell's body, one cell further out (<a class="el" href="classAMRPolyhedralEBGraph.html#a69df391e5a9b57ad1036be264488311b" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a> with its ring cut). extendLevel and the tests copy with it. Nothing to do with the ghost cells a solver asks of the index space. </p>
+<p>A box is built with one ghost cell, and a node's face toward a cut cell across it reads that cell's body, one cell further out (<a class="el" href="classAMRPolyhedralEBGraph.html#a478df746f4288aa0e113d71adb89a256" title="Fill a destination box&#39;s index-space data from the copied graph: what each cell is,...">AMRPolyhedralEBGraph::fillNodes</a> with its ring cut). extendLevel and the tests copy with it. Nothing to do with the ghost cells a solver asks of the index space. </p>
 
 </div>
 </div>
