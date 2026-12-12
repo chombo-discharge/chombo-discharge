@@ -53,8 +53,13 @@ public:
    * @brief Defining constructor. This calls the define function.
    * @param[in] a_eblg Grids
    * @param[in] a_radius Stencil radius. Only verified and validated for 1.
+   * @param[in] a_dx     Grid spacing in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo Lower corner of the domain.
    */
-  EBNonConservativeDivergence(const EBLevelGrid& a_eblg, const int a_radius) noexcept;
+  EBNonConservativeDivergence(const EBLevelGrid& a_eblg,
+                              const int          a_radius,
+                              const RealVect&    a_dx,
+                              const RealVect&    a_probLo) noexcept;
 
   /**
    * @brief Destructor. Does nothing.
@@ -65,9 +70,11 @@ public:
    * @brief Define function. Puts object in usable state.
    * @param[in] a_eblg Grids
    * @param[in] a_radius Stencil radius. Only verified and validated for 1.
+   * @param[in] a_dx     Grid spacing in each direction, which with a_probLo places cells in r.
+   * @param[in] a_probLo Lower corner of the domain.
    */
   virtual void
-  define(const EBLevelGrid& a_eblg, const int a_radius) noexcept;
+  define(const EBLevelGrid& a_eblg, const int a_radius, const RealVect& a_dx, const RealVect& a_probLo) noexcept;
 
   /**
    * @brief Function for computing the non-conservative divergence.

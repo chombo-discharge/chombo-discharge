@@ -24,6 +24,7 @@
 #include <CD_EBCoarseToFineInterp.H>
 #include <CD_VofUtils.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBCoarseToFineInterp::EBCoarseToFineInterp() noexcept : m_isDefined(false)
@@ -35,11 +36,13 @@ EBCoarseToFineInterp::EBCoarseToFineInterp(const EBLevelGrid&                   
                                            const EBLevelGrid&                                            a_eblgCoFi,
                                            const EBLevelGrid&                                            a_eblgCoar,
                                            const RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>& a_finerVoFs,
-                                           const int& a_refRat) noexcept
+                                           const int&                                                    a_refRat,
+                                           const RealVect&                                               a_dxCoar,
+                                           const RealVect& a_probLo) noexcept
 {
   CH_TIME("EBCoarseToFineInterp::EBCoarseToFineInterp(full)");
 
-  this->define(a_eblgFine, a_eblgCoFi, a_eblgCoar, a_finerVoFs, a_refRat);
+  this->define(a_eblgFine, a_eblgCoFi, a_eblgCoar, a_finerVoFs, a_refRat, a_dxCoar, a_probLo);
 }
 
 EBCoarseToFineInterp::~EBCoarseToFineInterp() noexcept = default;
@@ -49,7 +52,9 @@ EBCoarseToFineInterp::define(const EBLevelGrid&                                 
                              const EBLevelGrid&                                            a_eblgCoFi,
                              const EBLevelGrid&                                            a_eblgCoar,
                              const RefCountedPtr<LayoutData<BaseIVFAB<Vector<VolIndex>>>>& a_finerVoFs,
-                             const int&                                                    a_refRat) noexcept
+                             const int&                                                    a_refRat,
+                             const RealVect&                                               a_dxCoar,
+                             const RealVect&                                               a_probLo) noexcept
 {
   CH_TIMERS("EBCoarseToFineInterp::define");
   CH_TIMER("EBCoarseToFineInterp::define::define_ebpwlfineinterp", t0);
@@ -58,6 +63,8 @@ EBCoarseToFineInterp::define(const EBLevelGrid&                                 
   CH_assert(a_refRat > 1);
 
   m_refRat    = a_refRat;
+  m_dxCoar    = a_dxCoar;
+  m_probLo    = a_probLo;
   m_eblgFine  = a_eblgFine;
   m_eblgCoar  = a_eblgCoar;
   m_eblgCoFi  = a_eblgCoFi;
@@ -153,9 +160,16 @@ EBCoarseToFineInterp::defineWeights() noexcept
       const Real coarVolume = ebisBoxCoar.volFrac(coarVoF);
       const Real coarArea   = ebisBoxCoar.bndryArea(coarVoF);
 
+      // the finer cells' measures relative to the coarse cell's, weighted by their radii in an axisymmetric build
       for (int i = 0; i < fineVoFs.size(); i++) {
-        fineArea += ebisBoxFine.bndryArea(fineVoFs[i]);
-        fineVolume += ebisBoxFine.volFrac(fineVoFs[i]);
+        const Real weight = Measure::radiusRatio(fineVoFs[i].gridIndex(),
+                                                 coarVoF.gridIndex(),
+                                                 m_refRat,
+                                                 m_dxCoar,
+                                                 m_probLo);
+
+        fineArea += weight * ebisBoxFine.bndryArea(fineVoFs[i]);
+        fineVolume += weight * ebisBoxFine.volFrac(fineVoFs[i]);
       }
 
       if (fineArea > 0.0) {
@@ -581,9 +595,24 @@ EBCoarseToFineInterp::interpolateConservativeSlope(EBCellFAB&          a_fineDat
     // Not auto-vectorizable: the coarse slope is gathered through coarsen(fineIV, m_refRat), which is
     // a non-contiguous (broadcast) read and involves floor-division branches.
     auto slopeExtrapRegular = [&](const IntVect& fineIV) -> void {
-      const IntVect  coarIV = coarsen(fineIV, m_refRat);
-      const Real&    slope  = slopesReg(coarIV, 0);
-      const RealVect delta  = (RealVect(fineIV) - m_refRat * RealVect(coarIV) + 0.5 * (1.0 - m_refRat)) / m_refRat;
+      const IntVect coarIV = coarsen(fineIV, m_refRat);
+      const Real&   slope  = slopesReg(coarIV, 0);
+      RealVect      delta  = (RealVect(fineIV) - m_refRat * RealVect(coarIV) + 0.5 * (1.0 - m_refRat)) / m_refRat;
+
+      // In an axisymmetric build the outer finer cells hold more volume, so the slope is taken about the r-weighted
+      // mean of the finer cells' centres, which the volumes of the slope's term then sum to zero over.
+      if (Measure::axisymmetric && dir == 0) {
+        Real mean = 0.0;
+
+        for (int i = 0; i < m_refRat; i++) {
+          const IntVect child  = IntVect(D_DECL(m_refRat * coarIV[0] + i, coarIV[1], 0));
+          const Real    offset = (static_cast<Real>(i) + 0.5 * (1.0 - m_refRat)) / m_refRat;
+
+          mean += Measure::radiusRatio(child, coarIV, m_refRat, m_dxCoar, m_probLo) * offset;
+        }
+
+        delta[0] -= mean / m_refRat;
+      }
 
       fineDataReg(fineIV, a_fineVar) += slope * delta[dir];
     };
@@ -731,14 +760,20 @@ EBCoarseToFineInterp::checkConservation(const EBCellFAB& a_fineData,
   };
   auto regFine = [&](const IntVect& iv) -> void {
     if (ebisBoxFine.isRegular(iv)) {
-      sumFine += fineDataReg(iv, a_fineVar);
+      sumFine += Measure::radiusRatio(iv, coarsen(iv, m_refRat), m_refRat, m_dxCoar, m_probLo) *
+                 fineDataReg(iv, a_fineVar);
     }
   };
   auto irregCoar = [&](const VolIndex& coarVoF) -> void {
     sumCoar += ebisBoxCoar.volFrac(coarVoF) * a_coarData(coarVoF, a_coarVar);
   };
   auto irregFine = [&](const VolIndex& fineVoF) -> void {
-    sumFine += ebisBoxFine.volFrac(fineVoF) * a_fineData(fineVoF, a_fineVar);
+    sumFine += Measure::radiusRatio(fineVoF.gridIndex(),
+                                    coarsen(fineVoF.gridIndex(), m_refRat),
+                                    m_refRat,
+                                    m_dxCoar,
+                                    m_probLo) *
+               ebisBoxFine.volFrac(fineVoF) * a_fineData(fineVoF, a_fineVar);
   };
 
   BoxLoops::loop<D_DECL(1, 1, 1)>(coarBox, regCoar);
@@ -783,7 +818,12 @@ EBCoarseToFineInterp::checkConservation(const BaseIVFAB<Real>& a_fineData,
     sumCoar += ebisBoxCoar.bndryArea(coarVoF) * a_coarData(coarVoF, a_coarVar);
   };
   auto irregFine = [&](const VolIndex& fineVoF) -> void {
-    sumFine += ebisBoxFine.bndryArea(fineVoF) * a_fineData(fineVoF, a_fineVar);
+    sumFine += Measure::radiusRatio(fineVoF.gridIndex(),
+                                    coarsen(fineVoF.gridIndex(), m_refRat),
+                                    m_refRat,
+                                    m_dxCoar,
+                                    m_probLo) *
+               ebisBoxFine.bndryArea(fineVoF) * a_fineData(fineVoF, a_fineVar);
   };
 
   BoxLoops::loop(m_coarVoFs[a_dit], irregCoar);
