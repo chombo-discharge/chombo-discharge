@@ -206,8 +206,8 @@ This includes both explicit and implicit discretizations, where the implicit dis
 The C++ API for these classes can be obtained from <a class="reference external" href="https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCdrSolver.html">https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCdrSolver.html</a> and references therein.</p>
 <p>Explicit advance methods for <a class="reference internal" href="#equation-cdr-equation">Eq. 5</a> only require an approximation to the right-hand side of the equation.
 These approximations are encapsulated by the following functions:</p>
-<div class="literal-block-wrapper docutils container" id="id5">
-<span id="cdr-div-functions"></span><div class="code-block-caption"><span class="caption-number">Listing 24 </span><span class="caption-text">List of functions responsible for calculating approximations to divergence operators.</span><a class="headerlink" href="#id5" title="Permalink to this code"></a></div>
+<div class="literal-block-wrapper docutils container" id="id7">
+<span id="cdr-div-functions"></span><div class="code-block-caption"><span class="caption-number">Listing 24 </span><span class="caption-text">List of functions responsible for calculating approximations to divergence operators.</span><a class="headerlink" href="#id7" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
 <span class="cm"> * @brief Compute div(J) explicitly, where J = nV - D*grad(n)</span>
 <span class="cm"> * @param[out] a_divJ             Divergence term, i.e. finite volume approximation to</span>
@@ -290,8 +290,8 @@ These approximations are encapsulated by the following functions:</p>
 <p>These functions are not implemented in <code class="docutils literal notranslate"><span class="pre">CdrSolver</span></code>, but in subclasses.
 In the current structure, <a class="reference internal" href="#chap-cdrmultigrid"><span class="std std-ref">CdrMultigrid</span></a> supplies the diffusive discretization and <a class="reference internal" href="#chap-cdrctu"><span class="std std-ref">CdrCTU</span></a> supplies the advective discretization.</p>
 <p>The implicit advance methods for <code class="docutils literal notranslate"><span class="pre">CdrSolver</span></code> are encapsulated by the following functions:</p>
-<div class="literal-block-wrapper docutils container" id="id6">
-<span id="cdr-implicit-diffusion"></span><div class="code-block-caption"><span class="caption-number">Listing 25 </span><span class="caption-text">List of current implicit diffusion advance functions.</span><a class="headerlink" href="#id6" title="Permalink to this code"></a></div>
+<div class="literal-block-wrapper docutils container" id="id8">
+<span id="cdr-implicit-diffusion"></span><div class="code-block-caption"><span class="caption-number">Listing 25 </span><span class="caption-text">List of current implicit diffusion advance functions.</span><a class="headerlink" href="#id8" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
 <span class="cm"> * @brief Implicit diffusion Euler advance with source term.</span>
 <span class="cm"> * @param[in,out] a_newPhi Solution at time t + dt</span>
@@ -341,10 +341,10 @@ In general, we seek a method-of-lines update <span class="math notranslate nohig
 <div class="math notranslate nohighlight">
 \[\int_V\nabla\cdot\mathbf{G}dV =\sum_{f\in f(V)}\left(\mathbf{G}_f\cdot \mathbf{n}_f\right)\alpha_f\Delta x^{\textrm{DIM} -1}.\]</div>
 <p>The sum runs over all cell edges (faces in 3D) of the cell where <span class="math notranslate nohighlight">\(G_f\)</span> is the flux on the edge centroid and <span class="math notranslate nohighlight">\(\alpha_f\)</span> is the edge (face) aperture.</p>
-<figure class="align-center" id="id7">
+<figure class="align-center" id="id9">
 <a class="reference internal image-reference" href="../_images/CutCell.png"><img alt="../_images/CutCell.png" src="../_images/CutCell.png" style="width: 40%;" /></a>
 <figcaption>
-<p><span class="caption-number">Fig. 23 </span><span class="caption-text">Location of centroid fluxes for cut cells.</span><a class="headerlink" href="#id7" title="Permalink to this image"></a></p>
+<p><span class="caption-number">Fig. 23 </span><span class="caption-text">Location of centroid fluxes for cut cells.</span><a class="headerlink" href="#id9" title="Permalink to this image"></a></p>
 </figcaption>
 </figure>
 <p>However, taking <span class="math notranslate nohighlight">\([\nabla\cdot\mathbf{G}^k]\)</span> to be this sum leads to a time step constraint proportional to <span class="math notranslate nohighlight">\(\kappa\)</span>, which can be arbitrarily small.
@@ -621,6 +621,17 @@ The slopes are given by:</p>
 <p>With slopes, the CTU update is not guaranteed to be monotone or positive.
 For example, a cell with empty upwind neighbors on a diagonal flow becomes negative when the Courant number exceeds 1/2 in two directions, i.e. for CFL numbers above <span class="math notranslate nohighlight">\(1/\sqrt{2}\)</span> in 2D with the CTU time step.
 Flux correction (below) keeps the update non-negative.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The compressive limiters (MC and superbee) sharpen profiles along the grid diagonals when they are combined with the transverse terms.
+A smooth blob advected diagonally becomes polygonal, increasingly so at larger Courant numbers.
+This is the shape distortion of one-dimensional limiters in multidimensional schemes described in <span id="id5">[<a class="reference internal" href="../ZZReferences.html#id172" title="John Thuburn. Multidimensional flux-limited advection schemes. Journal of Computational Physics, 123:74–83, 1996.">Thuburn, 1996</a>]</span>; it is not a loss of boundedness, so the flux correction does not remove it.
+Building the transverse differences from the upwinded one-dimensional face states <span id="id6">[<a class="reference internal" href="../ZZReferences.html#id171" title="Phillip Colella. Multidimensional upwind methods for hyperbolic conservation laws. Journal of Computational Physics, 87:171–200, 1990.">Colella, 1990</a>]</span>, instead of from the cell states, reduces it for the blob but does not remove it.</p>
+<p>In streamer simulations, the sharpening along the diagonals bends the space-charge layer at the streamer head.
+In axisymmetric simulations this can make a positive streamer branch off the axis into a ring.
+The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (<code class="docutils literal notranslate"><span class="pre">CdrCTU.use_ctu</span> <span class="pre">=</span> <span class="pre">false</span></code>, with the donor-cell time step).
+For this reason the streamer examples use the minmod limiter.</p>
 </div>
 </section>
 <section id="embedded-boundaries">
