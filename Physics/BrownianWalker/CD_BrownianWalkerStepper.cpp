@@ -38,6 +38,11 @@ BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className)
 {
   CH_TIME("BrownianWalkerStepper::BrownianWalkerStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort(
+    "BrownianWalkerStepper::BrownianWalkerStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   ParmParse pp(m_className.c_str());
 
   std::string str;
@@ -820,7 +825,9 @@ BrownianWalkerStepper::loadBalanceBoxesMesh(Vector<Vector<int>>&             a_p
                                       *eblgCoFi[lvl - 1],
                                       *eblg[lvl - 1],
                                       finerVoFs[lvl - 1],
-                                      refRat[lvl - 1]);
+                                      refRat[lvl - 1],
+                                      m_amr->getDx()[lvl - 1],
+                                      m_amr->getProbLo());
 
       fineInterp.interpolate(*newParticlesPerCell[lvl],
                              *newParticlesPerCell[lvl - 1],

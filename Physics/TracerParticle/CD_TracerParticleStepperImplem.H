@@ -30,6 +30,11 @@ inline TracerParticleStepper<P>::TracerParticleStepper()
 {
   CH_TIME("TracerParticleStepper::TracerParticleStepper");
 
+#ifdef CD_RZ
+  MayDay::Abort(
+    "TracerParticleStepper::TracerParticleStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   m_realm = Realm::Primal;
   m_phase = phase::gas;
 
