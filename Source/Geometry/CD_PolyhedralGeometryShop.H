@@ -1263,6 +1263,33 @@ protected:
   levelDx(const ProblemDomain& a_domain) const noexcept;
 
   /**
+   * @brief Weight of a finer cell in the sums that make up the coarser cell holding it.
+   * @details One in Cartesian coordinates, where every finer cell is the same fraction of the coarser one. In an
+   * axisymmetric build (CD_RZ) a volume or a z-face of the finer cell is weighted by its centre radius over the
+   * coarser cell's, r_f / r_c: the finer cell's moments are fractions of its own r-weighted measures, and the coarser
+   * cell's of its own. An r-face lies at one radius for the finer and coarser cells alike and is weighted by one.
+   * @param[in] a_child  The finer cell, by a refinement ratio of two.
+   * @param[in] a_parent The coarser cell holding it.
+   * @param[in] a_dx     Grid spacing of the coarser level in each direction.
+   * @return The weight.
+   */
+  Real
+  childWeight(const IntVect& a_child, const IntVect& a_parent, const RealVect& a_dx) const noexcept;
+
+  /**
+   * @brief The r-weighted centroid of a whole cell, relative to the cell centre and in units of the cell.
+   * @details Zero in Cartesian coordinates. In an axisymmetric build (CD_RZ) it is (1 / (12 r_c / dr), 0): the outer
+   * half of a cell has more volume than the inner half. A z-face's r-weighted centroid is shifted by the same amount in
+   * r. EBData stores volume and face centroids relative to this shift, so that a regular cell or face has the centroid
+   * zero that Chombo gives it; the true r-weighted centroid is the stored one plus the shift.
+   * @param[in] a_cell The cell.
+   * @param[in] a_dx   Grid spacing of the cell's level in each direction.
+   * @return The shift.
+   */
+  RealVect
+  centroidShift(const IntVect& a_cell, const RealVect& a_dx) const noexcept;
+
+  /**
    * @brief Volume fraction below which a cut cell carries no fluid worth keeping.
    */
   Real m_volumeThreshold;

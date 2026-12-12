@@ -26,6 +26,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_Units.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int FieldSolver::m_comp;
@@ -43,6 +44,10 @@ FieldSolver::FieldSolver()
     m_time(0.0)
 {
   CH_TIME("FieldSolver::FieldSolver()");
+
+#ifdef CD_RZ
+  MayDay::Abort("FieldSolver::FieldSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
 
   // Default settings.
 
@@ -317,7 +322,7 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, a_phase)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
-      const Real               dV    = dx.product();
+      const RealVect           lo    = m_amr->getProbLo();
 
       const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -334,7 +339,7 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
 
         auto regularKernel = [&](const IntVect& iv) -> void {
           if (validCells(iv) && ebisbox.isRegular(iv)) {
-            localEnergy += dataReg(iv, 0) * dV;
+            localEnergy += dataReg(iv, 0) * Measure::cellVolume(iv, dx, lo);
           }
         };
 
@@ -344,7 +349,7 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
           if (validCells(iv)) {
             const Real kappa = ebisbox.volFrac(vof);
 
-            localEnergy += data(vof, 0) * kappa * dV;
+            localEnergy += data(vof, 0) * kappa * Measure::cellVolume(iv, dx, lo);
           }
         };
 

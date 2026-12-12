@@ -974,12 +974,22 @@ public:
              const RefCountedPtr<LayoutData<VoFIterator>>& a_vofIterPhase1) noexcept;
 
   /**
-   * @brief Scale data by dx^SpaceDim
-   * @param[in,out] a_data Data to be scaled. On output we have a_data = dx^SpaceDim * a_data
-   * @param[in] a_dx Description
+   * @brief Multiply data by the physical volume of each cell, see Measure::cellVolume.
+   * @param[in,out] a_data   Data to be scaled, on every level.
+   * @param[in]     a_dx     Grid spacing in each direction on each level.
+   * @param[in]     a_probLo Lower corner of the domain.
    */
   static void
-  volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx);
+  volumeScale(EBAMRCellData& a_data, const Vector<RealVect>& a_dx, const RealVect& a_probLo);
+
+  /**
+   * @brief Multiply data by the physical volume of each cell, see Measure::cellVolume.
+   * @param[in,out] a_data   Data to be scaled, ghost cells included.
+   * @param[in]     a_dx     Grid spacing in each direction.
+   * @param[in]     a_probLo Lower corner of the domain.
+   */
+  static void
+  volumeScale(LevelData<EBCellFAB>& a_data, const RealVect& a_dx, const RealVect& a_probLo);
 
   /**
    * @brief Multiply data holder by another data holder

@@ -27,6 +27,10 @@ inline TracerParticleSolver<P>::TracerParticleSolver()
 {
   CH_TIME("TracerParticleSolver::TracerParticleSolver()");
 
+#ifdef CD_RZ
+  MayDay::Abort("TracerParticleSolver::TracerParticleSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
+
   // Default settings
   m_verbosity            = -1;
   m_name                 = "TracerParticleSolver";
@@ -381,7 +385,7 @@ TracerParticleSolver<P>::deposit(EBAMRCellData& a_phi) const noexcept
                        IrregularDeposition::Native);
 
   if (m_volumeScale) {
-    DataOps::volumeScale(a_phi, m_amr->getDx());
+    DataOps::volumeScale(a_phi, m_amr->getDx(), m_amr->getProbLo());
   }
 }
 
