@@ -674,7 +674,8 @@ AMRPolyhedralEBGraph::fillNodes(BaseFab<int>&        a_regIrregCovered,
                                 const DataIndex&     a_dit,
                                 const BaseFab<bool>& a_compute,
                                 const bool           a_cutRing,
-                                const RealVect&      a_dx) const
+                                const RealVect&      a_dx,
+                                const RealVect&      a_probLo) const
 {
   CH_TIME("AMRPolyhedralEBGraph::fillNodes");
 
@@ -889,7 +890,7 @@ AMRPolyhedralEBGraph::fillNodes(BaseFab<int>&        a_regIrregCovered,
 
     IrregNode node;
 
-    cutBodies[n].fillNode(node, a_regIrregCovered, cell, domain, a_dx);
+    cutBodies[n].fillNode(node, a_regIrregCovered, cell, domain, a_dx, a_probLo);
 
     // A face is the regular cell's if one side is regular, open over all of it. Otherwise it is the owned cell's where
     // the other is cut from an ancestor, and the low cell's where both are alike: both sides write it from the same
@@ -923,9 +924,14 @@ AMRPolyhedralEBGraph::fillNodes(BaseFab<int>&        a_regIrregCovered,
           const Side::LoHiSide otherSide = flip(sit());
 
           if (otherBody.areaFraction(dir, otherSide) > 0.0) {
+            Real     aperture;
+            RealVect centroid;
+
+            otherBody.nodeFace(aperture, centroid, dir, otherSide, across, a_dx, a_probLo);
+
             node.m_arc[index]          = Vector<int>(1, 0);
-            node.m_areaFrac[index]     = Vector<Real>(1, std::min(1.0, otherBody.areaFraction(dir, otherSide)));
-            node.m_faceCentroid[index] = Vector<RealVect>(1, otherBody.faceCentroid(dir, otherSide));
+            node.m_areaFrac[index]     = Vector<Real>(1, aperture);
+            node.m_faceCentroid[index] = Vector<RealVect>(1, centroid);
           }
           else {
             node.m_arc[index].resize(0);

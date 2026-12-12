@@ -1310,8 +1310,6 @@ Driver::parseGeometryGeneration()
   if (m_geometryGeneration != "polyhedral") {
     MayDay::Abort("Driver::parseGeometryGeneration - axisymmetric coordinates (DIM=RZ) require 'polyhedral'");
   }
-
-  MayDay::Abort("Driver::parseGeometryGeneration - axisymmetric (DIM=RZ) cut-cell moments are not supported yet");
 #endif
 }
 

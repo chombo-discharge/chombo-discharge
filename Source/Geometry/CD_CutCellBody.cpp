@@ -2928,7 +2928,8 @@ CutCellBody::fillNode(IrregNode&           a_node,
                       const BaseFab<int>&  a_regIrregCovered,
                       const IntVect&       a_cell,
                       const ProblemDomain& a_domain,
-                      const RealVect&      a_dx) const
+                      const RealVect&      a_dx,
+                      const RealVect&      a_probLo) const
 {
   CH_assert(a_regIrregCovered.box().contains(a_cell));
   CH_assert(a_regIrregCovered(a_cell, 0) == 0);
@@ -2993,8 +2994,13 @@ CutCellBody::fillNode(IrregNode&           a_node,
       const bool faceIsOpen         = neighbourIsRegular || this->areaFraction(dir, sit()) > 0.0;
 
       if (arc.size() > 0 && faceIsOpen) {
-        areaFrac.resize(1, clamp(this->areaFraction(dir, sit())));
-        faceCentroid.resize(1, this->faceCentroid(dir, sit()));
+        Real     aperture;
+        RealVect centroid;
+
+        this->nodeFace(aperture, centroid, dir, sit(), a_cell, a_dx, a_probLo);
+
+        areaFrac.resize(1, aperture);
+        faceCentroid.resize(1, centroid);
       }
       else {
         arc.resize(0);
@@ -3005,7 +3011,173 @@ CutCellBody::fillNode(IrregNode&           a_node,
       a_node.m_faceCentroid[nodeIndex] = faceCentroid;
     }
   }
+
+#ifdef CD_RZ
+  this->fillAxisymmetricMoments(a_node, a_probLo[0] / a_dx[0] + static_cast<Real>(a_cell[0]) + 0.5, a_dx);
+#endif
 }
+
+void
+CutCellBody::nodeFace(Real&                a_aperture,
+                      RealVect&            a_centroid,
+                      const int            a_dir,
+                      const Side::LoHiSide a_side,
+                      const IntVect&       a_cell,
+                      const RealVect&      a_dx,
+                      const RealVect&      a_probLo) const noexcept
+{
+  CH_assert(a_dir >= 0 && a_dir < SpaceDim);
+
+  a_aperture = std::min(1.0, std::max(0.0, this->areaFraction(a_dir, a_side)));
+  a_centroid = this->faceCentroid(a_dir, a_side);
+
+#ifdef CD_RZ
+  // An r-face lies at one radius, so its r-weighted aperture and centroid are the Cartesian ones. A z-face's are
+  // integrals of r = r_c + x along its open part, relative to those of the whole face: an aperture over r_c, and a
+  // centroid less the whole face's, 1 / (12 r_c / dr).
+  if (a_dir == 1 && std::abs(this->areaFraction(a_dir, a_side)) > s_nullArea) {
+    CH_assert(m_numPolygons == 1);
+
+    const Real radius = a_probLo[0] / a_dx[0] + static_cast<Real>(a_cell[0]) + 0.5;
+    const int  face   = 2 * a_dir + ((a_side == Side::Lo) ? 0 : 1);
+
+    const Polygon& polygon = m_polygon[0];
+
+    Real weight = 0.0;
+    Real moment = 0.0;
+
+    for (int i = 0; i < polygon.m_numVertices; i++) {
+      if (polygon.m_segmentFace[i] != face) {
+        continue;
+      }
+
+      const RealVect& a = polygon.m_vertex[i];
+      const RealVect& b = polygon.m_vertex[(i + 1) % polygon.m_numVertices];
+
+      // along a straight segment the average of x is that of its endpoints and the average of x^2 as below
+      const Real signedLength = (a[0] - b[0]) * ((a_side == Side::Lo) ? -1.0 : 1.0);
+      const Real midX         = 0.5 * (a[0] + b[0]);
+      const Real avgXX        = (a[0] * a[0] + a[0] * b[0] + b[0] * b[0]) / 3.0;
+
+      weight += signedLength * (radius + midX);
+      moment += signedLength * (radius * midX + avgXX);
+    }
+
+    CH_assert(weight / radius >= -1.0E-12 && weight / radius <= 1.0 + 1.0E-12);
+
+    a_aperture = std::min(1.0, std::max(0.0, weight / radius));
+
+    if (weight > 0.0) {
+      a_centroid[0] = moment / weight - 1.0 / (12.0 * radius);
+    }
+  }
+#else
+  static_cast<void>(a_cell);
+  static_cast<void>(a_dx);
+  static_cast<void>(a_probLo);
+#endif
+}
+
+#if CH_SPACEDIM == 2
+void
+CutCellBody::fillAxisymmetricMoments(IrregNode& a_node, const Real a_radius, const RealVect& a_dx) const noexcept
+{
+  CH_assert(m_numPolygons == 1);
+  CH_assert(a_radius > 0.0);
+
+  const Polygon& polygon = m_polygon[0];
+
+  // the cell's frame has unit spacing in both directions, so an interface piece's physical length and area vector
+  // are, up to a factor dz, those of the piece with its r-extent stretched by dr/dz
+  const Real stretch = a_dx[0] / a_dx[1];
+
+  // integrals over the fluid of 1, x, y, x^2 and xy, with x the offset in r from the cell centre
+  Real area = 0.0;
+  Real mx   = 0.0;
+  Real my   = 0.0;
+  Real mxx  = 0.0;
+  Real mxy  = 0.0;
+
+  // the r-weighted area vector of the interface, and the integrals of r and of r times the position along it
+  RealVect boundaryVector = RealVect::Zero;
+  Real     boundaryWeight = 0.0;
+  RealVect boundaryMoment = RealVect::Zero;
+
+  for (int i = 0; i < polygon.m_numVertices; i++) {
+    const RealVect& a = polygon.m_vertex[i];
+    const RealVect& b = polygon.m_vertex[(i + 1) % polygon.m_numVertices];
+
+    const Real wedge = a[0] * b[1] - b[0] * a[1];
+
+    area += wedge;
+    mx += wedge * (a[0] + b[0]);
+    my += wedge * (a[1] + b[1]);
+    mxx += wedge * (a[0] * a[0] + a[0] * b[0] + b[0] * b[0]);
+    mxy += wedge * (a[0] * (2.0 * a[1] + b[1]) + b[0] * (a[1] + 2.0 * b[1]));
+
+    // along a straight segment the averages of x, of x^2 and of xy are those of its endpoints, as below
+    const Real midX  = 0.5 * (a[0] + b[0]);
+    const Real midY  = 0.5 * (a[1] + b[1]);
+    const Real avgXX = (a[0] * a[0] + a[0] * b[0] + b[0] * b[0]) / 3.0;
+    const Real avgXY = (a[0] * a[1] + b[0] * b[1]) / 3.0 + (a[0] * b[1] + b[0] * a[1]) / 6.0;
+    const Real r     = a_radius + midX;
+
+    const int face = polygon.m_segmentFace[i];
+
+    CH_assert(face >= -1 && face < s_numFaces);
+
+    if (face < 0) {
+      const Real length = std::sqrt(stretch * stretch * (b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+
+      if (length <= 0.0) {
+        continue;
+      }
+
+      boundaryVector += r * RealVect(D_DECL(b[1] - a[1], stretch * (a[0] - b[0]), 0.0));
+      boundaryWeight += length * r;
+      boundaryMoment += length * RealVect(D_DECL(a_radius * midX + avgXX, a_radius * midY + avgXY, 0.0));
+    }
+  }
+
+  area *= 0.5;
+  mx /= 6.0;
+  my /= 6.0;
+  mxx /= 12.0;
+  mxy /= 24.0;
+
+  constexpr Real slack = 1.0E-12;
+
+  const auto clamp = [](const Real a_moment) -> Real {
+    return std::min(1.0, std::max(0.0, a_moment));
+  };
+
+  // the integral of r over the cell is r_c, in units of dr dz
+  const Real volumeWeight = a_radius * area + mx;
+
+  CH_assert(volumeWeight / a_radius >= -slack && volumeWeight / a_radius <= 1.0 + slack);
+
+  a_node.m_volFrac = clamp(volumeWeight / a_radius);
+
+  // the r-weighted centroid of the whole cell, which the stored centroid is relative to
+  const Real shift = 1.0 / (12.0 * a_radius);
+
+  if (volumeWeight > 0.0) {
+    a_node.m_volCentroid = RealVect(D_DECL(a_radius * mx + mxx, a_radius * my + mxy, 0.0)) / volumeWeight;
+    a_node.m_volCentroid[0] -= shift;
+  }
+
+  // EBData stores the length of the area vector in units of an r-face at the cell centre, whose area is r_c dz
+  const Real boundaryArea = boundaryVector.vectorLength();
+
+  a_node.m_hasBndryAreaAndNormal = true;
+  a_node.m_bndryArea             = boundaryArea / a_radius;
+  a_node.m_normal                = (boundaryArea > 0.0) ? -boundaryVector / boundaryArea : RealVect::Zero;
+
+  if (boundaryWeight > 0.0) {
+    a_node.m_bndryCentroid = boundaryMoment / boundaryWeight;
+  }
+}
+#endif
 
 } // namespace PolyhedralEB
 
