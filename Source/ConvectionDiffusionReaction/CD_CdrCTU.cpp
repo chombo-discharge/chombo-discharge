@@ -21,6 +21,7 @@
 #include <CD_BoxLoops.H>
 #include <CD_DataOps.H>
 #include <CD_ParallelOps.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 CdrCTU::CdrCTU()
@@ -452,6 +453,10 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
     CH_assert(a_domain.contains(bndryLo));
     CH_assert(a_domain.contains(bndryHi));
 
+    // In an axisymmetric build with r = 0 on the low side, the low boundary in r is the axis, across which the state is
+    // even. The difference to the mirror cell is zero, so every limiter gives a zero r-slope in the cells on the axis.
+    const bool lowSideIsAxis = Measure::axisymmetric && (dir == 0) && (m_amr->getProbLo()[0] == 0.0);
+
     // Irregular kernel domain -- also does boundary cells if they are cut.
     VoFIterator&                  vofit        = (*m_grownVofIter[a_level])[a_dit];
     const BaseIVFAB<FaceStencil>& cutCellFaces = (*m_amr->getCutCellFaces(m_realm, m_phase)[a_level])[a_dit];
@@ -512,7 +517,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
       CH_assert(a_domain.contains(iv));
       CH_assert(a_domain.contains(iv + shift));
 
-      slopesReg(iv, dir) = phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
+      slopesReg(iv, dir) = lowSideIsAxis ? 0.0 : phiReg(iv + shift, m_comp) - phiReg(iv, m_comp);
     };
 
     auto boundaryKernelHi = [&](const IntVect& iv) -> void {
@@ -528,6 +533,12 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
       const bool onLoSide = (iv[dir] == domainBox.smallEnd(dir));
       const bool onHiSide = (iv[dir] == domainBox.bigEnd(dir));
+
+      if (onLoSide && lowSideIsAxis) {
+        a_normalSlopes(vof, dir) = 0.0;
+
+        return;
+      }
 
       // The faces of the cut cell on the low and high side in direction dir. On the domain boundary side they are
       // boundary faces, which onLoSide and onHiSide exclude.
@@ -1088,6 +1099,8 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
     const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const DataIterator&      dit   = dbl.dataIterator();
     const RealVect           dtx   = a_dt / m_amr->getDx()[lvl];
+    const RealVect           dx    = m_amr->getDx()[lvl];
+    const RealVect           lo    = m_amr->getProbLo();
 
     const int nbox = dit.size();
 
@@ -1120,9 +1133,13 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
 
           const IntVect hi = iv + BASISV(dir);
 
-          netLow += dtx[dir] * (fv(hi, m_comp) * fl(hi, m_comp) - fv(iv, m_comp) * fl(iv, m_comp));
-          removed += dtx[dir] * std::max(0.0, fv(hi, m_comp) * (fh(hi, m_comp) - fl(hi, m_comp)));
-          removed += dtx[dir] * std::max(0.0, -fv(iv, m_comp) * (fh(iv, m_comp) - fl(iv, m_comp)));
+          // In an axisymmetric build an r-face's flux is weighted by r_f / r_c, see Measure::faceWeight.
+          const Real wHi = Measure::faceWeight(iv, dir, Side::Hi, dx, lo);
+          const Real wLo = Measure::faceWeight(iv, dir, Side::Lo, dx, lo);
+
+          netLow += dtx[dir] * (wHi * fv(hi, m_comp) * fl(hi, m_comp) - wLo * fv(iv, m_comp) * fl(iv, m_comp));
+          removed += dtx[dir] * std::max(0.0, wHi * fv(hi, m_comp) * (fh(hi, m_comp) - fl(hi, m_comp)));
+          removed += dtx[dir] * std::max(0.0, -wLo * fv(iv, m_comp) * (fh(iv, m_comp) - fl(iv, m_comp)));
         }
 
         const Real massLow = std::max(0.0, phiReg(iv, m_comp) - netLow);
@@ -1145,7 +1162,7 @@ CdrCTU::fluxCorrection(EBAMRFluxData&       a_facePhi,
 
             for (int iface = 0; iface < faces.size(); iface++) {
               const FaceIndex& face = faces.face(iface);
-              const Real       area = ebisbox.areaFrac(face);
+              const Real       area = ebisbox.areaFrac(face) * Measure::faceWeight(vof.gridIndex(), dir, sit(), dx, lo);
               const Real       v    = faceVel[dir](face, m_comp);
 
               netLow += dtx[dir] * isign * area * v * phiLow[dir](face, m_comp);

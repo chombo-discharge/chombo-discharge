@@ -26,6 +26,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_Units.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int FieldSolver::m_comp;
@@ -146,6 +147,31 @@ FieldSolver::allocate()
   if (m_verbosity > 5) {
     pout() << "FieldSolver::allocate()" << endl;
   }
+
+#ifdef CD_RZ
+  // On the axis the potential is symmetric. No flux crosses an r-face at r = 0 whatever the condition says, but the
+  // ghost cells there feed the gradients, so the condition must say the same: a homogeneous Neumann condition.
+  if (m_amr->getProbLo()[0] == 0.0) {
+    ParmParse pp(m_className.c_str());
+
+    const std::string bcString = this->makeBcString(0, Side::Lo);
+
+    std::string type;
+    Real        value = 1.0;
+
+    pp.get(bcString.c_str(), type, 0);
+
+    if (type == "neumann" && pp.countval(bcString.c_str()) == 2) {
+      pp.get(bcString.c_str(), value, 1);
+    }
+
+    if (!(type == "neumann" && value == 0.0)) {
+      MayDay::Error(("FieldSolver::allocate -- in axisymmetric coordinates (DIM=RZ) with r = 0 on the low side, " +
+                     m_className + "." + bcString + " is the axis and must be 'neumann 0.0'")
+                      .c_str());
+    }
+  }
+#endif
 
   m_amr->allocate(m_potential, m_realm, m_nComp);
   m_amr->allocate(m_rho, m_realm, m_nComp);
@@ -317,7 +343,7 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
       const DisjointBoxLayout& dbl   = m_amr->getGrids(m_realm)[lvl];
       const EBISLayout&        ebisl = m_amr->getEBISLayout(m_realm, a_phase)[lvl];
       const DataIterator&      dit   = dbl.dataIterator();
-      const Real               dV    = dx.product();
+      const RealVect           lo    = m_amr->getProbLo();
 
       const int nbox = dit.size();
 #pragma omp parallel for schedule(runtime)
@@ -334,7 +360,7 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
 
         auto regularKernel = [&](const IntVect& iv) -> void {
           if (validCells(iv) && ebisbox.isRegular(iv)) {
-            localEnergy += dataReg(iv, 0) * dV;
+            localEnergy += dataReg(iv, 0) * Measure::cellVolume(iv, dx, lo);
           }
         };
 
@@ -344,7 +370,7 @@ FieldSolver::computeEnergy(const MFAMRCellData& a_electricField)
           if (validCells(iv)) {
             const Real kappa = ebisbox.volFrac(vof);
 
-            localEnergy += data(vof, 0) * kappa * dV;
+            localEnergy += data(vof, 0) * kappa * Measure::cellVolume(iv, dx, lo);
           }
         };
 

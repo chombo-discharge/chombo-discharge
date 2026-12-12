@@ -24,6 +24,7 @@
 #include <CD_EBCoarAve.H>
 #include <CD_VofUtils.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBCoarAve::EBCoarAve() noexcept : m_isDefined(false)
@@ -44,12 +45,14 @@ EBCoarAve::EBCoarAve(const EBLevelGrid&                             a_eblgFine,
                      const EBLevelGrid&                             a_eblgCoar,
                      const EBLevelGrid&                             a_eblgCoFi,
                      const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-                     const int&                                     a_refRat) noexcept
+                     const int&                                     a_refRat,
+                     const RealVect&                                a_dxCoar,
+                     const RealVect&                                a_probLo) noexcept
   : m_isDefined(false)
 {
   CH_TIME("EBCoarAve::EBCoarAve(EBLevelGrid version)");
 
-  this->define(a_eblgFine, a_eblgCoar, a_eblgCoFi, a_finerVoFs, a_refRat);
+  this->define(a_eblgFine, a_eblgCoar, a_eblgCoFi, a_finerVoFs, a_refRat, a_dxCoar, a_probLo);
 }
 
 void
@@ -57,7 +60,9 @@ EBCoarAve::define(const EBLevelGrid&                             a_eblgFine,
                   const EBLevelGrid&                             a_eblgCoar,
                   const EBLevelGrid&                             a_eblgCoFi,
                   const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_finerVoFs,
-                  const int&                                     a_refRat) noexcept
+                  const int&                                     a_refRat,
+                  const RealVect&                                a_dxCoar,
+                  const RealVect&                                a_probLo) noexcept
 {
   CH_TIME("EBCoarAve::define");
 
@@ -72,6 +77,8 @@ EBCoarAve::define(const EBLevelGrid&                             a_eblgFine,
   m_eblgCoar = a_eblgCoar;
   m_eblgCoFi = a_eblgCoFi;
   m_refRat   = a_refRat;
+  m_dxCoar   = a_dxCoar;
+  m_probLo   = a_probLo;
 
   m_irregSetsCoFi.define(m_eblgCoFi.getDBL());
 
@@ -157,7 +164,13 @@ EBCoarAve::defineCellStencils(const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_f
           harmSten.add(fineVoF, 1.0 / numFineVoFs);
 
           if (kappaC > 0.0) {
-            consSten.add(fineVoF, kappaF * dxFactor / kappaC);
+            const Real weight = Measure::radiusRatio(fineVoF.gridIndex(),
+                                                     coarVoF.gridIndex(),
+                                                     m_refRat,
+                                                     m_dxCoar,
+                                                     m_probLo);
+
+            consSten.add(fineVoF, weight * kappaF * dxFactor / kappaC);
           }
           else {
             consSten.add(fineVoF, 1.0 / numFineVoFs);
@@ -243,7 +256,15 @@ EBCoarAve::defineFaceStencils(const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_f
             harmSten.add(fineFace, 1.0 / numFineFaces);
 
             if (areaCoar > 0.0) {
-              consSten.add(fineFace, areaFine * dxFactor / areaCoar);
+              // an r-face lies at one radius on both levels
+              const Real weight = (dir == 0) ? 1.0
+                                             : Measure::radiusRatio(fineFace.gridIndex(Side::Hi),
+                                                                    coarFace.gridIndex(Side::Hi),
+                                                                    m_refRat,
+                                                                    m_dxCoar,
+                                                                    m_probLo);
+
+              consSten.add(fineFace, weight * areaFine * dxFactor / areaCoar);
             }
             else {
               consSten.add(fineFace, 1.0 / numFineFaces);
@@ -328,7 +349,13 @@ EBCoarAve::defineEBStencils(const LayoutData<BaseIVFAB<Vector<VolIndex>>>& a_fin
           harmSten.add(fineVoF, 1.0 / numFineVoFs);
 
           if (areaCoar > 0.0) {
-            consSten.add(fineVoF, areaFine * dxFactor / areaCoar);
+            const Real weight = Measure::radiusRatio(fineVoF.gridIndex(),
+                                                     coarVoF.gridIndex(),
+                                                     m_refRat,
+                                                     m_dxCoar,
+                                                     m_probLo);
+
+            consSten.add(fineVoF, weight * areaFine * dxFactor / areaCoar);
           }
           else {
             consSten.add(fineVoF, 1.0 / numFineVoFs);
@@ -661,7 +688,14 @@ EBCoarAve::conservativeAverage(EBCellFAB&       a_coarData,
 #endif
       for (int j = 0; j < m_refRat; j++) {
         for (int i = 0; i < m_refRat; i++) {
-          sum += fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
+          // the finer cells' radii over the coarse cell's, one in Cartesian coordinates
+          const Real weight = Measure::radiusRatio(IntVect(D_DECL(m_refRat * iv[0] + i, 0, 0)),
+                                                   iv,
+                                                   m_refRat,
+                                                   m_dxCoar,
+                                                   m_probLo);
+
+          sum += weight * fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
@@ -1024,7 +1058,15 @@ EBCoarAve::conservativeAverage(EBFaceFAB&       a_coarData,
 #endif
       for (int j = 0; j <= (m_refRat - 1) * yDoLoop; j++) {
         for (int i = 0; i <= (m_refRat - 1) * xDoLoop; i++) {
-          sum += fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
+          // the finer z-faces' radii over the coarse face's; an r-face lies at one radius on both levels
+          const Real weight = (a_dir == 0) ? 1.0
+                                           : Measure::radiusRatio(IntVect(D_DECL(m_refRat * iv[0] + i, 0, 0)),
+                                                                  iv,
+                                                                  m_refRat,
+                                                                  m_dxCoar,
+                                                                  m_probLo);
+
+          sum += weight * fine[D_TERM(i, +j * fineStrideY, +k * fineStrideZ)];
         }
       }
 #if CH_SPACEDIM == 3
