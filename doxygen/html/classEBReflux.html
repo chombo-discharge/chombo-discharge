@@ -100,13 +100,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9dd65a2f04a9e2a83b3e71c319e14f0a" id="r_a9dd65a2f04a9e2a83b3e71c319e14f0a"><td class="memItemLeft" align="right" valign="top"><a id="a9dd65a2f04a9e2a83b3e71c319e14f0a" name="a9dd65a2f04a9e2a83b3e71c319e14f0a"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EBReflux</b> (const <a class="el" href="classEBReflux.html">EBReflux</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:a9dd65a2f04a9e2a83b3e71c319e14f0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed copy constructor. <br /></td></tr>
-<tr class="memitem:a5512319650ed40af26aa4c6c7ed70bc8" id="r_a5512319650ed40af26aa4c6c7ed70bc8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5512319650ed40af26aa4c6c7ed70bc8">EBReflux</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int a_refRat) noexcept</td></tr>
-<tr class="memdesc:a5512319650ed40af26aa4c6c7ed70bc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calls the define function.  <br /></td></tr>
+<tr class="memitem:a463c1cac798b8bdc9c2d3f69a42186d2" id="r_a463c1cac798b8bdc9c2d3f69a42186d2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a463c1cac798b8bdc9c2d3f69a42186d2">EBReflux</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int a_refRat, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:a463c1cac798b8bdc9c2d3f69a42186d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calls the define function.  <br /></td></tr>
 <tr class="memitem:ab5332d20ba49a880ddfe5208bcad2de4" id="r_ab5332d20ba49a880ddfe5208bcad2de4"><td class="memItemLeft" align="right" valign="top"><a id="ab5332d20ba49a880ddfe5208bcad2de4" name="ab5332d20ba49a880ddfe5208bcad2de4"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBReflux</b> () noexcept</td></tr>
 <tr class="memdesc:ab5332d20ba49a880ddfe5208bcad2de4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
-<tr class="memitem:a98d6f380988e621752fa183fc390f5f1" id="r_a98d6f380988e621752fa183fc390f5f1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98d6f380988e621752fa183fc390f5f1">define</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int a_refRat) noexcept</td></tr>
-<tr class="memdesc:a98d6f380988e621752fa183fc390f5f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define method. Puts object in usable state.  <br /></td></tr>
+<tr class="memitem:a7d1e793e9bec2c0d66a1d45537cb2a3c" id="r_a7d1e793e9bec2c0d66a1d45537cb2a3c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d1e793e9bec2c0d66a1d45537cb2a3c">define</a> (const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int a_refRat, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:a7d1e793e9bec2c0d66a1d45537cb2a3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define method. Puts object in usable state.  <br /></td></tr>
 <tr class="memitem:ad2f4d5f8f24e6644809319ecac956a9b" id="r_ad2f4d5f8f24e6644809319ecac956a9b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2f4d5f8f24e6644809319ecac956a9b">reflux</a> (LevelData&lt; EBCellFAB &gt; &amp;a_Lphi, const LevelData&lt; EBFluxFAB &gt; &amp;a_flux, const LevelData&lt; EBFluxFAB &gt; &amp;a_fineFlux, const Interval a_variables, const RealVect &amp;a_scaleCoarFlux, const RealVect &amp;a_scaleFineFlux) const noexcept</td></tr>
 <tr class="memdesc:ad2f4d5f8f24e6644809319ecac956a9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reflux into the coarse data.  <br /></td></tr>
 <tr class="memitem:a6f2fb27dc88eb0695f55cdce872a1fb8" id="r_a6f2fb27dc88eb0695f55cdce872a1fb8"><td class="memItemLeft" align="right" valign="top">const LayoutData&lt; std::map&lt; std::pair&lt; int, Side::LoHiSide &gt;, DenseIntVectSet &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f2fb27dc88eb0695f55cdce872a1fb8">getRegularCoarseFineRegions</a> () const noexcept</td></tr>
@@ -139,6 +139,11 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 <tr class="memitem:a5cd0d19804b7997b428bbecba2ffa3cc" id="r_a5cd0d19804b7997b428bbecba2ffa3cc"><td class="memItemLeft" align="right" valign="top"><a id="a5cd0d19804b7997b428bbecba2ffa3cc" name="a5cd0d19804b7997b428bbecba2ffa3cc"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_refRat</b></td></tr>
 <tr class="memdesc:a5cd0d19804b7997b428bbecba2ffa3cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refinement factor between fine and coarse level. <br /></td></tr>
+<tr class="memitem:a4c61466db0dcaebdcc4f5b99a051a3d7" id="r_a4c61466db0dcaebdcc4f5b99a051a3d7"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c61466db0dcaebdcc4f5b99a051a3d7">m_dx</a></td></tr>
+<tr class="memdesc:a4c61466db0dcaebdcc4f5b99a051a3d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing of this (the coarse) level in each direction.  <br /></td></tr>
+<tr class="memitem:adab106c94f71588b5d4873b1b5d865aa" id="r_adab106c94f71588b5d4873b1b5d865aa"><td class="memItemLeft" align="right" valign="top"><a id="adab106c94f71588b5d4873b1b5d865aa" name="adab106c94f71588b5d4873b1b5d865aa"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
+<tr class="memdesc:adab106c94f71588b5d4873b1b5d865aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower corner of the domain. <br /></td></tr>
 <tr class="memitem:a0b26f8f4cc5169148d241f990bc9e0de" id="r_a0b26f8f4cc5169148d241f990bc9e0de"><td class="memItemLeft" align="right" valign="top"><a id="a0b26f8f4cc5169148d241f990bc9e0de" name="a0b26f8f4cc5169148d241f990bc9e0de"></a>
 EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgFine</b></td></tr>
 <tr class="memdesc:a0b26f8f4cc5169148d241f990bc9e0de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fine grids. <br /></td></tr>
@@ -176,8 +181,8 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 <p>This is like Chombos <a class="el" href="classEBReflux.html" title="Class which can do refluxing across a coarse-fine interface.">EBReflux</a>, but trimmed for being faster &amp; cheaper. This class will only reflux on the coarse-fine interface. If the user wants to accumulate fluxes, he/she should do it outside of this routine and only call the reflux method at the very end (only relevant for subcycling).</p>
 <p>This reflux method operates slightly different from Chombo in that the coarse-grid fluxes are first constructed by conservatively coarsening the fine-grid fluxes. Then we do as we always do, subtracting the originan coarse-grid fluxes and adding in the corresponding fine-grid fluxes. Standard scaling factor for scaling the coarse/fine flux contributions are present, as always. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a5512319650ed40af26aa4c6c7ed70bc8" name="a5512319650ed40af26aa4c6c7ed70bc8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5512319650ed40af26aa4c6c7ed70bc8">&#9670;&#160;</a></span>EBReflux()</h2>
+<a id="a463c1cac798b8bdc9c2d3f69a42186d2" name="a463c1cac798b8bdc9c2d3f69a42186d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a463c1cac798b8bdc9c2d3f69a42186d2">&#9670;&#160;</a></span>EBReflux()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,7 +213,17 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>&#160;)</td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -226,6 +241,8 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgCoFi</td><td>Coarsened fine grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_finerVoFs</td><td>Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement ratio between grids. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of this (the coarse) level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -283,8 +300,8 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 
 </div>
 </div>
-<a id="a98d6f380988e621752fa183fc390f5f1" name="a98d6f380988e621752fa183fc390f5f1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a98d6f380988e621752fa183fc390f5f1">&#9670;&#160;</a></span>define()</h2>
+<a id="a7d1e793e9bec2c0d66a1d45537cb2a3c" name="a7d1e793e9bec2c0d66a1d45537cb2a3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d1e793e9bec2c0d66a1d45537cb2a3c">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -315,7 +332,17 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>&#160;)</td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -333,6 +360,8 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgCoFi</td><td>Coarsened fine grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_finerVoFs</td><td>Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement ratio between coarse and fine grids. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of this (the coarse) level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -594,6 +623,31 @@ LevelData&lt; EBFluxFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a4c61466db0dcaebdcc4f5b99a051a3d7" name="a4c61466db0dcaebdcc4f5b99a051a3d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c61466db0dcaebdcc4f5b99a051a3d7">&#9670;&#160;</a></span>m_dx</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect EBReflux::m_dx</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Grid spacing of this (the coarse) level in each direction. </p>
+<p>With m_probLo, it places cells in r. In an axisymmetric build the finer z-face fluxes are weighted by their radii when coarsened, and a coarse cell's correction through an r-face by r_f / r_c, see <a class="el" href="namespaceMeasure.html" title="Physical volumes and areas of whole cells and faces, and of the EB in a cut cell, in Cartesian and in...">Measure</a>. </p>
+
+</div>
+</div>
 <a id="a53c082428fb7e2eafcf09f978f52aa67" name="a53c082428fb7e2eafcf09f978f52aa67"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a53c082428fb7e2eafcf09f978f52aa67">&#9670;&#160;</a></span>m_fineCoarseFineBoxes</h2>
 

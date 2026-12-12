@@ -8085,376 +8085,381 @@ $(function() {
 <div class="line"><a id="l07647" name="l07647"></a><span class="lineno"> 7647</span>      <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a89877ca686a749d6f8784a23c42e5b20">m_particleRealm</a>,</div>
 <div class="line"><a id="l07648" name="l07648"></a><span class="lineno"> 7648</span>      <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>)[lvl - 1];</div>
 <div class="line"><a id="l07649" name="l07649"></a><span class="lineno"> 7649</span> </div>
-<div class="line"><a id="l07650" name="l07650"></a><span class="lineno"> 7650</span>    interpOp[lvl] = RefCountedPtr&lt;EBCoarseToFineInterp&gt;(</div>
-<div class="line"><a id="l07651" name="l07651"></a><span class="lineno"> 7651</span>      <span class="keyword">new</span> <a class="code hl_class" href="classEBCoarseToFineInterp.html">EBCoarseToFineInterp</a>(eblgFine, eblgCoFi, eblgCoar, finerVoFs, refRat));</div>
-<div class="line"><a id="l07652" name="l07652"></a><span class="lineno"> 7652</span>  }</div>
-<div class="line"><a id="l07653" name="l07653"></a><span class="lineno"> 7653</span> </div>
-<div class="line"><a id="l07654" name="l07654"></a><span class="lineno"> 7654</span>  <span class="comment">// 3. Go through each solver and figure out the number of particles on the new grids. Add</span></div>
-<div class="line"><a id="l07655" name="l07655"></a><span class="lineno"> 7655</span>  <span class="comment">// these to totalPPC.</span></div>
-<div class="line"><a id="l07656" name="l07656"></a><span class="lineno"> 7656</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; lbSolvers.size(); i++) {</div>
-<div class="line"><a id="l07657" name="l07657"></a><span class="lineno"> 7657</span>    <span class="keyword">const</span> EBAMRCellData&amp; oldData        = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a71eb936c6c97546b95ea5de1458c576e">m_loadBalancePPC</a>[i];</div>
-<div class="line"><a id="l07658" name="l07658"></a><span class="lineno"> 7658</span>    <span class="keyword">const</span> <span class="keywordtype">int</span>            oldFinestLevel = oldData.size() - 1;</div>
-<div class="line"><a id="l07659" name="l07659"></a><span class="lineno"> 7659</span> </div>
-<div class="line"><a id="l07660" name="l07660"></a><span class="lineno"> 7660</span>    <span class="comment">// These levels have not changed but ownship MIGHT have changed.</span></div>
-<div class="line"><a id="l07661" name="l07661"></a><span class="lineno"> 7661</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= std::max(0, a_lmin - 1); lvl++) {</div>
-<div class="line"><a id="l07662" name="l07662"></a><span class="lineno"> 7662</span>      oldData[lvl]-&gt;copyTo(*(*speciesPPC)[lvl]);</div>
-<div class="line"><a id="l07663" name="l07663"></a><span class="lineno"> 7663</span>    }</div>
+<div class="line"><a id="l07650" name="l07650"></a><span class="lineno"> 7650</span>    interpOp[lvl] = RefCountedPtr&lt;EBCoarseToFineInterp&gt;(<span class="keyword">new</span> <a class="code hl_class" href="classEBCoarseToFineInterp.html">EBCoarseToFineInterp</a>(eblgFine,</div>
+<div class="line"><a id="l07651" name="l07651"></a><span class="lineno"> 7651</span>                                                                                 eblgCoFi,</div>
+<div class="line"><a id="l07652" name="l07652"></a><span class="lineno"> 7652</span>                                                                                 eblgCoar,</div>
+<div class="line"><a id="l07653" name="l07653"></a><span class="lineno"> 7653</span>                                                                                 finerVoFs,</div>
+<div class="line"><a id="l07654" name="l07654"></a><span class="lineno"> 7654</span>                                                                                 refRat,</div>
+<div class="line"><a id="l07655" name="l07655"></a><span class="lineno"> 7655</span>                                                                                 <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getDx()[lvl - 1],</div>
+<div class="line"><a id="l07656" name="l07656"></a><span class="lineno"> 7656</span>                                                                                 <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getProbLo()));</div>
+<div class="line"><a id="l07657" name="l07657"></a><span class="lineno"> 7657</span>  }</div>
+<div class="line"><a id="l07658" name="l07658"></a><span class="lineno"> 7658</span> </div>
+<div class="line"><a id="l07659" name="l07659"></a><span class="lineno"> 7659</span>  <span class="comment">// 3. Go through each solver and figure out the number of particles on the new grids. Add</span></div>
+<div class="line"><a id="l07660" name="l07660"></a><span class="lineno"> 7660</span>  <span class="comment">// these to totalPPC.</span></div>
+<div class="line"><a id="l07661" name="l07661"></a><span class="lineno"> 7661</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; lbSolvers.size(); i++) {</div>
+<div class="line"><a id="l07662" name="l07662"></a><span class="lineno"> 7662</span>    <span class="keyword">const</span> EBAMRCellData&amp; oldData        = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a71eb936c6c97546b95ea5de1458c576e">m_loadBalancePPC</a>[i];</div>
+<div class="line"><a id="l07663" name="l07663"></a><span class="lineno"> 7663</span>    <span class="keyword">const</span> <span class="keywordtype">int</span>            oldFinestLevel = oldData.size() - 1;</div>
 <div class="line"><a id="l07664" name="l07664"></a><span class="lineno"> 7664</span> </div>
-<div class="line"><a id="l07665" name="l07665"></a><span class="lineno"> 7665</span>    <span class="comment">// These levels have changed.</span></div>
-<div class="line"><a id="l07666" name="l07666"></a><span class="lineno"> 7666</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = std::max(1, a_lmin); lvl &lt;= a_finestLevel; lvl++) {</div>
-<div class="line"><a id="l07667" name="l07667"></a><span class="lineno"> 7667</span>      RefCountedPtr&lt;EBCoarseToFineInterp&gt;&amp; interpolator = interpOp[lvl];</div>
-<div class="line"><a id="l07668" name="l07668"></a><span class="lineno"> 7668</span> </div>
-<div class="line"><a id="l07669" name="l07669"></a><span class="lineno"> 7669</span>      interpolator-&gt;interpolate(*(*speciesPPC)[lvl],</div>
-<div class="line"><a id="l07670" name="l07670"></a><span class="lineno"> 7670</span>                                *(*speciesPPC)[lvl - 1],</div>
-<div class="line"><a id="l07671" name="l07671"></a><span class="lineno"> 7671</span>                                Interval(0, 0),</div>
-<div class="line"><a id="l07672" name="l07672"></a><span class="lineno"> 7672</span>                                EBCoarseToFineInterp::Type::ConservativePWC);</div>
+<div class="line"><a id="l07665" name="l07665"></a><span class="lineno"> 7665</span>    <span class="comment">// These levels have not changed but ownship MIGHT have changed.</span></div>
+<div class="line"><a id="l07666" name="l07666"></a><span class="lineno"> 7666</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= std::max(0, a_lmin - 1); lvl++) {</div>
+<div class="line"><a id="l07667" name="l07667"></a><span class="lineno"> 7667</span>      oldData[lvl]-&gt;copyTo(*(*speciesPPC)[lvl]);</div>
+<div class="line"><a id="l07668" name="l07668"></a><span class="lineno"> 7668</span>    }</div>
+<div class="line"><a id="l07669" name="l07669"></a><span class="lineno"> 7669</span> </div>
+<div class="line"><a id="l07670" name="l07670"></a><span class="lineno"> 7670</span>    <span class="comment">// These levels have changed.</span></div>
+<div class="line"><a id="l07671" name="l07671"></a><span class="lineno"> 7671</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = std::max(1, a_lmin); lvl &lt;= a_finestLevel; lvl++) {</div>
+<div class="line"><a id="l07672" name="l07672"></a><span class="lineno"> 7672</span>      RefCountedPtr&lt;EBCoarseToFineInterp&gt;&amp; interpolator = interpOp[lvl];</div>
 <div class="line"><a id="l07673" name="l07673"></a><span class="lineno"> 7673</span> </div>
-<div class="line"><a id="l07674" name="l07674"></a><span class="lineno"> 7674</span>      <span class="comment">// There could be parts of the new grid that overlapped with the old grid (on level lvl) -- we don&#39;t want</span></div>
-<div class="line"><a id="l07675" name="l07675"></a><span class="lineno"> 7675</span>      <span class="comment">// to pollute the solution with interpolation there since we already have valid data.</span></div>
-<div class="line"><a id="l07676" name="l07676"></a><span class="lineno"> 7676</span>      <span class="keywordflow">if</span> (lvl &lt;= std::min(oldFinestLevel, a_finestLevel)) {</div>
-<div class="line"><a id="l07677" name="l07677"></a><span class="lineno"> 7677</span>        oldData[lvl]-&gt;copyTo(*(*speciesPPC)[lvl]);</div>
-<div class="line"><a id="l07678" name="l07678"></a><span class="lineno"> 7678</span>      }</div>
-<div class="line"><a id="l07679" name="l07679"></a><span class="lineno"> 7679</span>    }</div>
-<div class="line"><a id="l07680" name="l07680"></a><span class="lineno"> 7680</span> </div>
-<div class="line"><a id="l07681" name="l07681"></a><span class="lineno"> 7681</span>    <span class="comment">// Add to totalPPC.</span></div>
-<div class="line"><a id="l07682" name="l07682"></a><span class="lineno"> 7682</span>    <a class="code hl_function" href="classDataOps.html#a92454e47ebc4876caec80e40743d469c">DataOps::incr</a>(totalPPC, speciesPPC, 1.0);</div>
-<div class="line"><a id="l07683" name="l07683"></a><span class="lineno"> 7683</span>  }</div>
-<div class="line"><a id="l07684" name="l07684"></a><span class="lineno"> 7684</span> </div>
-<div class="line"><a id="l07685" name="l07685"></a><span class="lineno"> 7685</span>  <span class="comment">// 4. totalPPC contains the total number of computational particles per cell on the new grids,</span></div>
-<div class="line"><a id="l07686" name="l07686"></a><span class="lineno"> 7686</span>  <span class="comment">// we need to map this to something we can load balance.</span></div>
-<div class="line"><a id="l07687" name="l07687"></a><span class="lineno"> 7687</span>  Vector&lt;Vector&lt;long int&gt;&gt; loads(1 + a_finestLevel, 0L);</div>
-<div class="line"><a id="l07688" name="l07688"></a><span class="lineno"> 7688</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= a_finestLevel; lvl++) {</div>
-<div class="line"><a id="l07689" name="l07689"></a><span class="lineno"> 7689</span>    <span class="keyword">const</span> DisjointBoxLayout&amp; dbl = a_grids[lvl];</div>
-<div class="line"><a id="l07690" name="l07690"></a><span class="lineno"> 7690</span>    <span class="keyword">const</span> DataIterator&amp;      dit = dbl.dataIterator();</div>
-<div class="line"><a id="l07691" name="l07691"></a><span class="lineno"> 7691</span> </div>
-<div class="line"><a id="l07692" name="l07692"></a><span class="lineno"> 7692</span>    Vector&lt;long int&gt;&amp; levelLoads = loads[lvl];</div>
-<div class="line"><a id="l07693" name="l07693"></a><span class="lineno"> 7693</span> </div>
-<div class="line"><a id="l07694" name="l07694"></a><span class="lineno"> 7694</span>    levelLoads.resize(dbl.size());</div>
-<div class="line"><a id="l07695" name="l07695"></a><span class="lineno"> 7695</span> </div>
-<div class="line"><a id="l07696" name="l07696"></a><span class="lineno"> 7696</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> nbox = dit.size();</div>
-<div class="line"><a id="l07697" name="l07697"></a><span class="lineno"> 7697</span> </div>
-<div class="line"><a id="l07698" name="l07698"></a><span class="lineno"> 7698</span><span class="preprocessor">#pragma omp parallel for schedule(runtime)</span></div>
-<div class="line"><a id="l07699" name="l07699"></a><span class="lineno"> 7699</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> mybox = 0; mybox &lt; nbox; mybox++) {</div>
-<div class="line"><a id="l07700" name="l07700"></a><span class="lineno"> 7700</span>      <span class="keyword">const</span> DataIndex&amp; din = dit[mybox];</div>
-<div class="line"><a id="l07701" name="l07701"></a><span class="lineno"> 7701</span> </div>
-<div class="line"><a id="l07702" name="l07702"></a><span class="lineno"> 7702</span>      <span class="keyword">const</span> Box            cellBox    = dbl[din];</div>
-<div class="line"><a id="l07703" name="l07703"></a><span class="lineno"> 7703</span>      <span class="keyword">const</span> EBCellFAB&amp;     PPC        = (*(*totalPPC)[lvl])[din];</div>
-<div class="line"><a id="l07704" name="l07704"></a><span class="lineno"> 7704</span>      <span class="keyword">const</span> EBISBox&amp;       ebisbox    = PPC.getEBISBox();</div>
-<div class="line"><a id="l07705" name="l07705"></a><span class="lineno"> 7705</span>      <span class="keyword">const</span> BaseFab&lt;bool&gt;&amp; validCells = (*<a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getValidCells(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a89877ca686a749d6f8784a23c42e5b20">m_particleRealm</a>)[lvl])[din];</div>
-<div class="line"><a id="l07706" name="l07706"></a><span class="lineno"> 7706</span>      <span class="keyword">const</span> FArrayBox&amp;     regPPC     = PPC.getFArrayBox();</div>
-<div class="line"><a id="l07707" name="l07707"></a><span class="lineno"> 7707</span> </div>
-<div class="line"><a id="l07708" name="l07708"></a><span class="lineno"> 7708</span>      <span class="keyword">auto</span> regularKernel = [&amp;](<span class="keyword">const</span> IntVect&amp; iv) -&gt; <span class="keywordtype">void</span> {</div>
-<div class="line"><a id="l07709" name="l07709"></a><span class="lineno"> 7709</span>        <span class="keywordflow">if</span> (validCells(iv, 0) &amp;&amp; ebisbox.isRegular(iv)) {</div>
-<div class="line"><a id="l07710" name="l07710"></a><span class="lineno"> 7710</span>          levelLoads[din.intCode()] += (<span class="keywordtype">long</span> int)regPPC(iv, 0);</div>
-<div class="line"><a id="l07711" name="l07711"></a><span class="lineno"> 7711</span>        }</div>
-<div class="line"><a id="l07712" name="l07712"></a><span class="lineno"> 7712</span>      };</div>
-<div class="line"><a id="l07713" name="l07713"></a><span class="lineno"> 7713</span> </div>
-<div class="line"><a id="l07714" name="l07714"></a><span class="lineno"> 7714</span>      <a class="code hl_function" href="namespaceBoxLoops.html#aa237179546062b6d0f1037ac83043922">BoxLoops::loop&lt;D_DECL(1, 1, 1)&gt;</a>(cellBox, regularKernel);</div>
-<div class="line"><a id="l07715" name="l07715"></a><span class="lineno"> 7715</span>    }</div>
-<div class="line"><a id="l07716" name="l07716"></a><span class="lineno"> 7716</span> </div>
-<div class="line"><a id="l07717" name="l07717"></a><span class="lineno"> 7717</span>    <a class="code hl_function" href="namespaceParallelOps.html#acee1ea4f1dc471622d322bef1c3e9028">ParallelOps::sum</a>(levelLoads);</div>
+<div class="line"><a id="l07674" name="l07674"></a><span class="lineno"> 7674</span>      interpolator-&gt;interpolate(*(*speciesPPC)[lvl],</div>
+<div class="line"><a id="l07675" name="l07675"></a><span class="lineno"> 7675</span>                                *(*speciesPPC)[lvl - 1],</div>
+<div class="line"><a id="l07676" name="l07676"></a><span class="lineno"> 7676</span>                                Interval(0, 0),</div>
+<div class="line"><a id="l07677" name="l07677"></a><span class="lineno"> 7677</span>                                EBCoarseToFineInterp::Type::ConservativePWC);</div>
+<div class="line"><a id="l07678" name="l07678"></a><span class="lineno"> 7678</span> </div>
+<div class="line"><a id="l07679" name="l07679"></a><span class="lineno"> 7679</span>      <span class="comment">// There could be parts of the new grid that overlapped with the old grid (on level lvl) -- we don&#39;t want</span></div>
+<div class="line"><a id="l07680" name="l07680"></a><span class="lineno"> 7680</span>      <span class="comment">// to pollute the solution with interpolation there since we already have valid data.</span></div>
+<div class="line"><a id="l07681" name="l07681"></a><span class="lineno"> 7681</span>      <span class="keywordflow">if</span> (lvl &lt;= std::min(oldFinestLevel, a_finestLevel)) {</div>
+<div class="line"><a id="l07682" name="l07682"></a><span class="lineno"> 7682</span>        oldData[lvl]-&gt;copyTo(*(*speciesPPC)[lvl]);</div>
+<div class="line"><a id="l07683" name="l07683"></a><span class="lineno"> 7683</span>      }</div>
+<div class="line"><a id="l07684" name="l07684"></a><span class="lineno"> 7684</span>    }</div>
+<div class="line"><a id="l07685" name="l07685"></a><span class="lineno"> 7685</span> </div>
+<div class="line"><a id="l07686" name="l07686"></a><span class="lineno"> 7686</span>    <span class="comment">// Add to totalPPC.</span></div>
+<div class="line"><a id="l07687" name="l07687"></a><span class="lineno"> 7687</span>    <a class="code hl_function" href="classDataOps.html#a92454e47ebc4876caec80e40743d469c">DataOps::incr</a>(totalPPC, speciesPPC, 1.0);</div>
+<div class="line"><a id="l07688" name="l07688"></a><span class="lineno"> 7688</span>  }</div>
+<div class="line"><a id="l07689" name="l07689"></a><span class="lineno"> 7689</span> </div>
+<div class="line"><a id="l07690" name="l07690"></a><span class="lineno"> 7690</span>  <span class="comment">// 4. totalPPC contains the total number of computational particles per cell on the new grids,</span></div>
+<div class="line"><a id="l07691" name="l07691"></a><span class="lineno"> 7691</span>  <span class="comment">// we need to map this to something we can load balance.</span></div>
+<div class="line"><a id="l07692" name="l07692"></a><span class="lineno"> 7692</span>  Vector&lt;Vector&lt;long int&gt;&gt; loads(1 + a_finestLevel, 0L);</div>
+<div class="line"><a id="l07693" name="l07693"></a><span class="lineno"> 7693</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= a_finestLevel; lvl++) {</div>
+<div class="line"><a id="l07694" name="l07694"></a><span class="lineno"> 7694</span>    <span class="keyword">const</span> DisjointBoxLayout&amp; dbl = a_grids[lvl];</div>
+<div class="line"><a id="l07695" name="l07695"></a><span class="lineno"> 7695</span>    <span class="keyword">const</span> DataIterator&amp;      dit = dbl.dataIterator();</div>
+<div class="line"><a id="l07696" name="l07696"></a><span class="lineno"> 7696</span> </div>
+<div class="line"><a id="l07697" name="l07697"></a><span class="lineno"> 7697</span>    Vector&lt;long int&gt;&amp; levelLoads = loads[lvl];</div>
+<div class="line"><a id="l07698" name="l07698"></a><span class="lineno"> 7698</span> </div>
+<div class="line"><a id="l07699" name="l07699"></a><span class="lineno"> 7699</span>    levelLoads.resize(dbl.size());</div>
+<div class="line"><a id="l07700" name="l07700"></a><span class="lineno"> 7700</span> </div>
+<div class="line"><a id="l07701" name="l07701"></a><span class="lineno"> 7701</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> nbox = dit.size();</div>
+<div class="line"><a id="l07702" name="l07702"></a><span class="lineno"> 7702</span> </div>
+<div class="line"><a id="l07703" name="l07703"></a><span class="lineno"> 7703</span><span class="preprocessor">#pragma omp parallel for schedule(runtime)</span></div>
+<div class="line"><a id="l07704" name="l07704"></a><span class="lineno"> 7704</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> mybox = 0; mybox &lt; nbox; mybox++) {</div>
+<div class="line"><a id="l07705" name="l07705"></a><span class="lineno"> 7705</span>      <span class="keyword">const</span> DataIndex&amp; din = dit[mybox];</div>
+<div class="line"><a id="l07706" name="l07706"></a><span class="lineno"> 7706</span> </div>
+<div class="line"><a id="l07707" name="l07707"></a><span class="lineno"> 7707</span>      <span class="keyword">const</span> Box            cellBox    = dbl[din];</div>
+<div class="line"><a id="l07708" name="l07708"></a><span class="lineno"> 7708</span>      <span class="keyword">const</span> EBCellFAB&amp;     PPC        = (*(*totalPPC)[lvl])[din];</div>
+<div class="line"><a id="l07709" name="l07709"></a><span class="lineno"> 7709</span>      <span class="keyword">const</span> EBISBox&amp;       ebisbox    = PPC.getEBISBox();</div>
+<div class="line"><a id="l07710" name="l07710"></a><span class="lineno"> 7710</span>      <span class="keyword">const</span> BaseFab&lt;bool&gt;&amp; validCells = (*<a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getValidCells(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a89877ca686a749d6f8784a23c42e5b20">m_particleRealm</a>)[lvl])[din];</div>
+<div class="line"><a id="l07711" name="l07711"></a><span class="lineno"> 7711</span>      <span class="keyword">const</span> FArrayBox&amp;     regPPC     = PPC.getFArrayBox();</div>
+<div class="line"><a id="l07712" name="l07712"></a><span class="lineno"> 7712</span> </div>
+<div class="line"><a id="l07713" name="l07713"></a><span class="lineno"> 7713</span>      <span class="keyword">auto</span> regularKernel = [&amp;](<span class="keyword">const</span> IntVect&amp; iv) -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line"><a id="l07714" name="l07714"></a><span class="lineno"> 7714</span>        <span class="keywordflow">if</span> (validCells(iv, 0) &amp;&amp; ebisbox.isRegular(iv)) {</div>
+<div class="line"><a id="l07715" name="l07715"></a><span class="lineno"> 7715</span>          levelLoads[din.intCode()] += (<span class="keywordtype">long</span> int)regPPC(iv, 0);</div>
+<div class="line"><a id="l07716" name="l07716"></a><span class="lineno"> 7716</span>        }</div>
+<div class="line"><a id="l07717" name="l07717"></a><span class="lineno"> 7717</span>      };</div>
 <div class="line"><a id="l07718" name="l07718"></a><span class="lineno"> 7718</span> </div>
-<div class="line"><a id="l07719" name="l07719"></a><span class="lineno"> 7719</span>    <span class="comment">// Add the &quot;constant&quot; load from the other PPC stuff</span></div>
-<div class="line"><a id="l07720" name="l07720"></a><span class="lineno"> 7720</span>    <span class="keywordflow">for</span> (LayoutIterator lit = dbl.layoutIterator(); lit.ok(); ++lit) {</div>
-<div class="line"><a id="l07721" name="l07721"></a><span class="lineno"> 7721</span>      <span class="keyword">const</span> Box cellBox = dbl[lit()];</div>
-<div class="line"><a id="l07722" name="l07722"></a><span class="lineno"> 7722</span> </div>
-<div class="line"><a id="l07723" name="l07723"></a><span class="lineno"> 7723</span>      levelLoads[lit().intCode()] += (<span class="keywordtype">long</span> int)<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a3a1fdb91a9e9d6e10c8f2c4cf947c164">m_loadPerCell</a> * cellBox.numPts();</div>
-<div class="line"><a id="l07724" name="l07724"></a><span class="lineno"> 7724</span>    }</div>
-<div class="line"><a id="l07725" name="l07725"></a><span class="lineno"> 7725</span>  }</div>
-<div class="line"><a id="l07726" name="l07726"></a><span class="lineno"> 7726</span> </div>
-<div class="line"><a id="l07727" name="l07727"></a><span class="lineno"> 7727</span>  <span class="comment">// 5. Finally do the actual load balancing.</span></div>
-<div class="line"><a id="l07728" name="l07728"></a><span class="lineno"> 7728</span>  <a class="code hl_function" href="classLoadBalancing.html#a8565b69bd91b645c158df0de0e45ba98">LoadBalancing::sort</a>(a_boxes, loads, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a2180ae82e90e12300adb2c64dcd0f673">m_boxSort</a>);</div>
-<div class="line"><a id="l07729" name="l07729"></a><span class="lineno"> 7729</span> </div>
-<div class="line"><a id="l07730" name="l07730"></a><span class="lineno"> 7730</span>  <a class="code hl_class" href="classLoads.html">Loads</a> rankLoads;</div>
-<div class="line"><a id="l07731" name="l07731"></a><span class="lineno"> 7731</span>  rankLoads.<a class="code hl_function" href="classLoads.html#aa1d64af62d4b5bc453cd6a1a34f60a39">resetLoads</a>();</div>
-<div class="line"><a id="l07732" name="l07732"></a><span class="lineno"> 7732</span> </div>
-<div class="line"><a id="l07733" name="l07733"></a><span class="lineno"> 7733</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= a_finestLevel; lvl++) {</div>
-<div class="line"><a id="l07734" name="l07734"></a><span class="lineno"> 7734</span>    <a class="code hl_function" href="classLoadBalancing.html#a4cef3b9e67877b6719d14014b00265ea">LoadBalancing::makeBalance</a>(a_procs[lvl], rankLoads, loads[lvl], a_boxes[lvl]);</div>
-<div class="line"><a id="l07735" name="l07735"></a><span class="lineno"> 7735</span>  }</div>
-<div class="line"><a id="l07736" name="l07736"></a><span class="lineno"> 7736</span>}</div>
-</div>
+<div class="line"><a id="l07719" name="l07719"></a><span class="lineno"> 7719</span>      <a class="code hl_function" href="namespaceBoxLoops.html#aa237179546062b6d0f1037ac83043922">BoxLoops::loop&lt;D_DECL(1, 1, 1)&gt;</a>(cellBox, regularKernel);</div>
+<div class="line"><a id="l07720" name="l07720"></a><span class="lineno"> 7720</span>    }</div>
+<div class="line"><a id="l07721" name="l07721"></a><span class="lineno"> 7721</span> </div>
+<div class="line"><a id="l07722" name="l07722"></a><span class="lineno"> 7722</span>    <a class="code hl_function" href="namespaceParallelOps.html#acee1ea4f1dc471622d322bef1c3e9028">ParallelOps::sum</a>(levelLoads);</div>
+<div class="line"><a id="l07723" name="l07723"></a><span class="lineno"> 7723</span> </div>
+<div class="line"><a id="l07724" name="l07724"></a><span class="lineno"> 7724</span>    <span class="comment">// Add the &quot;constant&quot; load from the other PPC stuff</span></div>
+<div class="line"><a id="l07725" name="l07725"></a><span class="lineno"> 7725</span>    <span class="keywordflow">for</span> (LayoutIterator lit = dbl.layoutIterator(); lit.ok(); ++lit) {</div>
+<div class="line"><a id="l07726" name="l07726"></a><span class="lineno"> 7726</span>      <span class="keyword">const</span> Box cellBox = dbl[lit()];</div>
+<div class="line"><a id="l07727" name="l07727"></a><span class="lineno"> 7727</span> </div>
+<div class="line"><a id="l07728" name="l07728"></a><span class="lineno"> 7728</span>      levelLoads[lit().intCode()] += (<span class="keywordtype">long</span> int)<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a3a1fdb91a9e9d6e10c8f2c4cf947c164">m_loadPerCell</a> * cellBox.numPts();</div>
+<div class="line"><a id="l07729" name="l07729"></a><span class="lineno"> 7729</span>    }</div>
+<div class="line"><a id="l07730" name="l07730"></a><span class="lineno"> 7730</span>  }</div>
+<div class="line"><a id="l07731" name="l07731"></a><span class="lineno"> 7731</span> </div>
+<div class="line"><a id="l07732" name="l07732"></a><span class="lineno"> 7732</span>  <span class="comment">// 5. Finally do the actual load balancing.</span></div>
+<div class="line"><a id="l07733" name="l07733"></a><span class="lineno"> 7733</span>  <a class="code hl_function" href="classLoadBalancing.html#a8565b69bd91b645c158df0de0e45ba98">LoadBalancing::sort</a>(a_boxes, loads, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a2180ae82e90e12300adb2c64dcd0f673">m_boxSort</a>);</div>
+<div class="line"><a id="l07734" name="l07734"></a><span class="lineno"> 7734</span> </div>
+<div class="line"><a id="l07735" name="l07735"></a><span class="lineno"> 7735</span>  <a class="code hl_class" href="classLoads.html">Loads</a> rankLoads;</div>
+<div class="line"><a id="l07736" name="l07736"></a><span class="lineno"> 7736</span>  rankLoads.<a class="code hl_function" href="classLoads.html#aa1d64af62d4b5bc453cd6a1a34f60a39">resetLoads</a>();</div>
 <div class="line"><a id="l07737" name="l07737"></a><span class="lineno"> 7737</span> </div>
-<div class="line"><a id="l07738" name="l07738"></a><span class="lineno"> 7738</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> I, <span class="keyword">typename</span> C, <span class="keyword">typename</span> R, <span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l07739" name="l07739"></a><span class="lineno"> 7739</span><span class="keywordtype">void</span></div>
-<div class="foldopen" id="foldopen07740" data-start="{" data-end="}">
-<div class="line"><a id="l07740" name="l07740"></a><span class="lineno"><a class="line" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7fa151b03c4917905616e8a6bbcfec5c"> 7740</a></span><a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7fa151b03c4917905616e8a6bbcfec5c">ItoKMCStepper&lt;I, C, R, F&gt;::loadBalanceFluidRealm</a>(Vector&lt;Vector&lt;int&gt;&gt;&amp;             a_procs,</div>
-<div class="line"><a id="l07741" name="l07741"></a><span class="lineno"> 7741</span>                                                 Vector&lt;Vector&lt;Box&gt;&gt;&amp;             a_boxes,</div>
-<div class="line"><a id="l07742" name="l07742"></a><span class="lineno"> 7742</span>                                                 <span class="keyword">const</span> std::string                a_realm,</div>
-<div class="line"><a id="l07743" name="l07743"></a><span class="lineno"> 7743</span>                                                 <span class="keyword">const</span> Vector&lt;DisjointBoxLayout&gt;&amp; a_grids,</div>
-<div class="line"><a id="l07744" name="l07744"></a><span class="lineno"> 7744</span>                                                 <span class="keyword">const</span> <span class="keywordtype">int</span>                        a_lmin,</div>
-<div class="line"><a id="l07745" name="l07745"></a><span class="lineno"> 7745</span>                                                 <span class="keyword">const</span> <span class="keywordtype">int</span>                        a_finestLevel) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l07746" name="l07746"></a><span class="lineno"> 7746</span>{</div>
-<div class="line"><a id="l07747" name="l07747"></a><span class="lineno"> 7747</span>  CH_TIME(<span class="stringliteral">&quot;ItoKMCStepper::loadBalanceFluidRealm(...)&quot;</span>);</div>
-<div class="line"><a id="l07748" name="l07748"></a><span class="lineno"> 7748</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classTimeStepper.html#a3b59b74dcaad022a7e1382865ac82d44">m_verbosity</a> &gt; 5) {</div>
-<div class="line"><a id="l07749" name="l07749"></a><span class="lineno"> 7749</span>    pout() &lt;&lt; <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a19514500d8f27241b1aa2af12ba8c6c9">m_name</a> + <span class="stringliteral">&quot;::loadBalanceFluidRealm(...)&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l07750" name="l07750"></a><span class="lineno"> 7750</span>  }</div>
-<div class="line"><a id="l07751" name="l07751"></a><span class="lineno"> 7751</span> </div>
-<div class="line"><a id="l07752" name="l07752"></a><span class="lineno"> 7752</span>  CH_assert(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a595f07426f6a170ed3d68b609266df57">m_loadBalanceFluid</a>);</div>
-<div class="line"><a id="l07753" name="l07753"></a><span class="lineno"> 7753</span>  CH_assert(a_realm == <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>);</div>
-<div class="line"><a id="l07754" name="l07754"></a><span class="lineno"> 7754</span> </div>
-<div class="line"><a id="l07755" name="l07755"></a><span class="lineno"> 7755</span>  <span class="comment">// clang-format off</span></div>
-<div class="line"><a id="l07756" name="l07756"></a><span class="lineno"> 7756</span>  <span class="comment">// TLDR: This code tries to compute a load for each grid patch by applying a relaxation operator to each box. This means that the load</span></div>
-<div class="line"><a id="l07757" name="l07757"></a><span class="lineno"> 7757</span>  <span class="comment">//       should be a decent estimate that takes into account boundary conditions, coarse-fine interface arithmetic, and enlargened stencils</span></div>
-<div class="line"><a id="l07758" name="l07758"></a><span class="lineno"> 7758</span>  <span class="comment">//       near the embedded boundary.</span></div>
-<div class="line"><a id="l07759" name="l07759"></a><span class="lineno"> 7759</span>  <span class="comment">// clang-format on</span></div>
-<div class="line"><a id="l07760" name="l07760"></a><span class="lineno"> 7760</span> </div>
-<div class="line"><a id="l07761" name="l07761"></a><span class="lineno"> 7761</span>  a_procs.resize(1 + a_finestLevel);</div>
-<div class="line"><a id="l07762" name="l07762"></a><span class="lineno"> 7762</span>  a_boxes.resize(1 + a_finestLevel);</div>
-<div class="line"><a id="l07763" name="l07763"></a><span class="lineno"> 7763</span> </div>
-<div class="line"><a id="l07764" name="l07764"></a><span class="lineno"> 7764</span>  <span class="comment">// We need to make AmrMesh restore some operators that we need in order to create a multigrid object. Fortunately,</span></div>
-<div class="line"><a id="l07765" name="l07765"></a><span class="lineno"> 7765</span>  <span class="comment">// FieldSolver has routines for doing that but it will not know if AmrMesh has updated it&#39;s operators or not. So, we</span></div>
-<div class="line"><a id="l07766" name="l07766"></a><span class="lineno"> 7766</span>  <span class="comment">// need to regrid them.</span></div>
-<div class="line"><a id="l07767" name="l07767"></a><span class="lineno"> 7767</span>  <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;regridOperators(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, a_lmin);</div>
+<div class="line"><a id="l07738" name="l07738"></a><span class="lineno"> 7738</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= a_finestLevel; lvl++) {</div>
+<div class="line"><a id="l07739" name="l07739"></a><span class="lineno"> 7739</span>    <a class="code hl_function" href="classLoadBalancing.html#a4cef3b9e67877b6719d14014b00265ea">LoadBalancing::makeBalance</a>(a_procs[lvl], rankLoads, loads[lvl], a_boxes[lvl]);</div>
+<div class="line"><a id="l07740" name="l07740"></a><span class="lineno"> 7740</span>  }</div>
+<div class="line"><a id="l07741" name="l07741"></a><span class="lineno"> 7741</span>}</div>
+</div>
+<div class="line"><a id="l07742" name="l07742"></a><span class="lineno"> 7742</span> </div>
+<div class="line"><a id="l07743" name="l07743"></a><span class="lineno"> 7743</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> I, <span class="keyword">typename</span> C, <span class="keyword">typename</span> R, <span class="keyword">typename</span> F&gt;</div>
+<div class="line"><a id="l07744" name="l07744"></a><span class="lineno"> 7744</span><span class="keywordtype">void</span></div>
+<div class="foldopen" id="foldopen07745" data-start="{" data-end="}">
+<div class="line"><a id="l07745" name="l07745"></a><span class="lineno"><a class="line" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7fa151b03c4917905616e8a6bbcfec5c"> 7745</a></span><a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7fa151b03c4917905616e8a6bbcfec5c">ItoKMCStepper&lt;I, C, R, F&gt;::loadBalanceFluidRealm</a>(Vector&lt;Vector&lt;int&gt;&gt;&amp;             a_procs,</div>
+<div class="line"><a id="l07746" name="l07746"></a><span class="lineno"> 7746</span>                                                 Vector&lt;Vector&lt;Box&gt;&gt;&amp;             a_boxes,</div>
+<div class="line"><a id="l07747" name="l07747"></a><span class="lineno"> 7747</span>                                                 <span class="keyword">const</span> std::string                a_realm,</div>
+<div class="line"><a id="l07748" name="l07748"></a><span class="lineno"> 7748</span>                                                 <span class="keyword">const</span> Vector&lt;DisjointBoxLayout&gt;&amp; a_grids,</div>
+<div class="line"><a id="l07749" name="l07749"></a><span class="lineno"> 7749</span>                                                 <span class="keyword">const</span> <span class="keywordtype">int</span>                        a_lmin,</div>
+<div class="line"><a id="l07750" name="l07750"></a><span class="lineno"> 7750</span>                                                 <span class="keyword">const</span> <span class="keywordtype">int</span>                        a_finestLevel) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l07751" name="l07751"></a><span class="lineno"> 7751</span>{</div>
+<div class="line"><a id="l07752" name="l07752"></a><span class="lineno"> 7752</span>  CH_TIME(<span class="stringliteral">&quot;ItoKMCStepper::loadBalanceFluidRealm(...)&quot;</span>);</div>
+<div class="line"><a id="l07753" name="l07753"></a><span class="lineno"> 7753</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classTimeStepper.html#a3b59b74dcaad022a7e1382865ac82d44">m_verbosity</a> &gt; 5) {</div>
+<div class="line"><a id="l07754" name="l07754"></a><span class="lineno"> 7754</span>    pout() &lt;&lt; <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a19514500d8f27241b1aa2af12ba8c6c9">m_name</a> + <span class="stringliteral">&quot;::loadBalanceFluidRealm(...)&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l07755" name="l07755"></a><span class="lineno"> 7755</span>  }</div>
+<div class="line"><a id="l07756" name="l07756"></a><span class="lineno"> 7756</span> </div>
+<div class="line"><a id="l07757" name="l07757"></a><span class="lineno"> 7757</span>  CH_assert(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a595f07426f6a170ed3d68b609266df57">m_loadBalanceFluid</a>);</div>
+<div class="line"><a id="l07758" name="l07758"></a><span class="lineno"> 7758</span>  CH_assert(a_realm == <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>);</div>
+<div class="line"><a id="l07759" name="l07759"></a><span class="lineno"> 7759</span> </div>
+<div class="line"><a id="l07760" name="l07760"></a><span class="lineno"> 7760</span>  <span class="comment">// clang-format off</span></div>
+<div class="line"><a id="l07761" name="l07761"></a><span class="lineno"> 7761</span>  <span class="comment">// TLDR: This code tries to compute a load for each grid patch by applying a relaxation operator to each box. This means that the load</span></div>
+<div class="line"><a id="l07762" name="l07762"></a><span class="lineno"> 7762</span>  <span class="comment">//       should be a decent estimate that takes into account boundary conditions, coarse-fine interface arithmetic, and enlargened stencils</span></div>
+<div class="line"><a id="l07763" name="l07763"></a><span class="lineno"> 7763</span>  <span class="comment">//       near the embedded boundary.</span></div>
+<div class="line"><a id="l07764" name="l07764"></a><span class="lineno"> 7764</span>  <span class="comment">// clang-format on</span></div>
+<div class="line"><a id="l07765" name="l07765"></a><span class="lineno"> 7765</span> </div>
+<div class="line"><a id="l07766" name="l07766"></a><span class="lineno"> 7766</span>  a_procs.resize(1 + a_finestLevel);</div>
+<div class="line"><a id="l07767" name="l07767"></a><span class="lineno"> 7767</span>  a_boxes.resize(1 + a_finestLevel);</div>
 <div class="line"><a id="l07768" name="l07768"></a><span class="lineno"> 7768</span> </div>
-<div class="line"><a id="l07769" name="l07769"></a><span class="lineno"> 7769</span>  <span class="comment">// Field solver needs to allocate solver and set up the multigrid solver.</span></div>
-<div class="line"><a id="l07770" name="l07770"></a><span class="lineno"> 7770</span>  <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a40b69897119842d4880334b5b71fd13e">m_fieldSolver</a>-&gt;allocate();</div>
-<div class="line"><a id="l07771" name="l07771"></a><span class="lineno"> 7771</span>  <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a40b69897119842d4880334b5b71fd13e">m_fieldSolver</a>-&gt;setupSolver();</div>
-<div class="line"><a id="l07772" name="l07772"></a><span class="lineno"> 7772</span> </div>
-<div class="line"><a id="l07773" name="l07773"></a><span class="lineno"> 7773</span>  <span class="comment">// Loads on each rank</span></div>
-<div class="line"><a id="l07774" name="l07774"></a><span class="lineno"> 7774</span>  <a class="code hl_class" href="classLoads.html">Loads</a> rankLoads;</div>
-<div class="line"><a id="l07775" name="l07775"></a><span class="lineno"> 7775</span>  rankLoads.<a class="code hl_function" href="classLoads.html#aa1d64af62d4b5bc453cd6a1a34f60a39">resetLoads</a>();</div>
-<div class="line"><a id="l07776" name="l07776"></a><span class="lineno"> 7776</span> </div>
-<div class="line"><a id="l07777" name="l07777"></a><span class="lineno"> 7777</span>  <span class="comment">// Field solver implementation gets the responsibility of computing loads on each level.</span></div>
-<div class="line"><a id="l07778" name="l07778"></a><span class="lineno"> 7778</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= a_finestLevel; lvl++) {</div>
-<div class="line"><a id="l07779" name="l07779"></a><span class="lineno"> 7779</span>    Vector&lt;long long&gt; boxLoads = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a40b69897119842d4880334b5b71fd13e">m_fieldSolver</a>-&gt;computeLoads(a_grids[lvl], lvl);</div>
-<div class="line"><a id="l07780" name="l07780"></a><span class="lineno"> 7780</span> </div>
-<div class="line"><a id="l07781" name="l07781"></a><span class="lineno"> 7781</span>    <span class="comment">// Do the desired sorting and load balancing</span></div>
-<div class="line"><a id="l07782" name="l07782"></a><span class="lineno"> 7782</span>    a_boxes[lvl] = a_grids[lvl].boxArray();</div>
-<div class="line"><a id="l07783" name="l07783"></a><span class="lineno"> 7783</span> </div>
-<div class="line"><a id="l07784" name="l07784"></a><span class="lineno"> 7784</span>    <a class="code hl_function" href="classLoadBalancing.html#a8565b69bd91b645c158df0de0e45ba98">LoadBalancing::sort</a>(a_boxes[lvl], boxLoads, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a2180ae82e90e12300adb2c64dcd0f673">m_boxSort</a>);</div>
-<div class="line"><a id="l07785" name="l07785"></a><span class="lineno"> 7785</span>    <a class="code hl_function" href="classLoadBalancing.html#a4cef3b9e67877b6719d14014b00265ea">LoadBalancing::makeBalance</a>(a_procs[lvl], rankLoads, boxLoads, a_boxes[lvl]);</div>
-<div class="line"><a id="l07786" name="l07786"></a><span class="lineno"> 7786</span>  }</div>
-<div class="line"><a id="l07787" name="l07787"></a><span class="lineno"> 7787</span>}</div>
-</div>
+<div class="line"><a id="l07769" name="l07769"></a><span class="lineno"> 7769</span>  <span class="comment">// We need to make AmrMesh restore some operators that we need in order to create a multigrid object. Fortunately,</span></div>
+<div class="line"><a id="l07770" name="l07770"></a><span class="lineno"> 7770</span>  <span class="comment">// FieldSolver has routines for doing that but it will not know if AmrMesh has updated it&#39;s operators or not. So, we</span></div>
+<div class="line"><a id="l07771" name="l07771"></a><span class="lineno"> 7771</span>  <span class="comment">// need to regrid them.</span></div>
+<div class="line"><a id="l07772" name="l07772"></a><span class="lineno"> 7772</span>  <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;regridOperators(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, a_lmin);</div>
+<div class="line"><a id="l07773" name="l07773"></a><span class="lineno"> 7773</span> </div>
+<div class="line"><a id="l07774" name="l07774"></a><span class="lineno"> 7774</span>  <span class="comment">// Field solver needs to allocate solver and set up the multigrid solver.</span></div>
+<div class="line"><a id="l07775" name="l07775"></a><span class="lineno"> 7775</span>  <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a40b69897119842d4880334b5b71fd13e">m_fieldSolver</a>-&gt;allocate();</div>
+<div class="line"><a id="l07776" name="l07776"></a><span class="lineno"> 7776</span>  <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a40b69897119842d4880334b5b71fd13e">m_fieldSolver</a>-&gt;setupSolver();</div>
+<div class="line"><a id="l07777" name="l07777"></a><span class="lineno"> 7777</span> </div>
+<div class="line"><a id="l07778" name="l07778"></a><span class="lineno"> 7778</span>  <span class="comment">// Loads on each rank</span></div>
+<div class="line"><a id="l07779" name="l07779"></a><span class="lineno"> 7779</span>  <a class="code hl_class" href="classLoads.html">Loads</a> rankLoads;</div>
+<div class="line"><a id="l07780" name="l07780"></a><span class="lineno"> 7780</span>  rankLoads.<a class="code hl_function" href="classLoads.html#aa1d64af62d4b5bc453cd6a1a34f60a39">resetLoads</a>();</div>
+<div class="line"><a id="l07781" name="l07781"></a><span class="lineno"> 7781</span> </div>
+<div class="line"><a id="l07782" name="l07782"></a><span class="lineno"> 7782</span>  <span class="comment">// Field solver implementation gets the responsibility of computing loads on each level.</span></div>
+<div class="line"><a id="l07783" name="l07783"></a><span class="lineno"> 7783</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= a_finestLevel; lvl++) {</div>
+<div class="line"><a id="l07784" name="l07784"></a><span class="lineno"> 7784</span>    Vector&lt;long long&gt; boxLoads = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a40b69897119842d4880334b5b71fd13e">m_fieldSolver</a>-&gt;computeLoads(a_grids[lvl], lvl);</div>
+<div class="line"><a id="l07785" name="l07785"></a><span class="lineno"> 7785</span> </div>
+<div class="line"><a id="l07786" name="l07786"></a><span class="lineno"> 7786</span>    <span class="comment">// Do the desired sorting and load balancing</span></div>
+<div class="line"><a id="l07787" name="l07787"></a><span class="lineno"> 7787</span>    a_boxes[lvl] = a_grids[lvl].boxArray();</div>
 <div class="line"><a id="l07788" name="l07788"></a><span class="lineno"> 7788</span> </div>
-<div class="line"><a id="l07789" name="l07789"></a><span class="lineno"> 7789</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> I, <span class="keyword">typename</span> C, <span class="keyword">typename</span> R, <span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l07790" name="l07790"></a><span class="lineno"> 7790</span>Vector&lt;long int&gt;</div>
-<div class="foldopen" id="foldopen07791" data-start="{" data-end="}">
-<div class="line"><a id="l07791" name="l07791"></a><span class="lineno"><a class="line" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37e612a0299753f479f54aa5f2fb4bed"> 7791</a></span><a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37e612a0299753f479f54aa5f2fb4bed">ItoKMCStepper&lt;I, C, R, F&gt;::getCheckpointLoads</a>(<span class="keyword">const</span> std::string&amp; a_realm, <span class="keyword">const</span> <span class="keywordtype">int</span> a_level)<span class="keyword"> const</span></div>
-<div class="line"><a id="l07792" name="l07792"></a><span class="lineno"> 7792</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l07793" name="l07793"></a><span class="lineno"> 7793</span>  CH_TIME(<span class="stringliteral">&quot;ItoKMCStepper::getCheckpointLoads(...)&quot;</span>);</div>
-<div class="line"><a id="l07794" name="l07794"></a><span class="lineno"> 7794</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classTimeStepper.html#a3b59b74dcaad022a7e1382865ac82d44">m_verbosity</a> &gt; 5) {</div>
-<div class="line"><a id="l07795" name="l07795"></a><span class="lineno"> 7795</span>    pout() &lt;&lt; <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a19514500d8f27241b1aa2af12ba8c6c9">m_name</a> + <span class="stringliteral">&quot;::getCheckpointLoads(...)&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l07796" name="l07796"></a><span class="lineno"> 7796</span>  }</div>
-<div class="line"><a id="l07797" name="l07797"></a><span class="lineno"> 7797</span> </div>
-<div class="line"><a id="l07798" name="l07798"></a><span class="lineno"> 7798</span>  <span class="keyword">const</span> DisjointBoxLayout&amp; dbl  = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getGrids(a_realm)[a_level];</div>
-<div class="line"><a id="l07799" name="l07799"></a><span class="lineno"> 7799</span>  <span class="keyword">const</span> <span class="keywordtype">int</span>                nbox = dbl.size();</div>
-<div class="line"><a id="l07800" name="l07800"></a><span class="lineno"> 7800</span> </div>
-<div class="line"><a id="l07801" name="l07801"></a><span class="lineno"> 7801</span>  Vector&lt;long int&gt; loads(nbox, 0L);</div>
+<div class="line"><a id="l07789" name="l07789"></a><span class="lineno"> 7789</span>    <a class="code hl_function" href="classLoadBalancing.html#a8565b69bd91b645c158df0de0e45ba98">LoadBalancing::sort</a>(a_boxes[lvl], boxLoads, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a2180ae82e90e12300adb2c64dcd0f673">m_boxSort</a>);</div>
+<div class="line"><a id="l07790" name="l07790"></a><span class="lineno"> 7790</span>    <a class="code hl_function" href="classLoadBalancing.html#a4cef3b9e67877b6719d14014b00265ea">LoadBalancing::makeBalance</a>(a_procs[lvl], rankLoads, boxLoads, a_boxes[lvl]);</div>
+<div class="line"><a id="l07791" name="l07791"></a><span class="lineno"> 7791</span>  }</div>
+<div class="line"><a id="l07792" name="l07792"></a><span class="lineno"> 7792</span>}</div>
+</div>
+<div class="line"><a id="l07793" name="l07793"></a><span class="lineno"> 7793</span> </div>
+<div class="line"><a id="l07794" name="l07794"></a><span class="lineno"> 7794</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> I, <span class="keyword">typename</span> C, <span class="keyword">typename</span> R, <span class="keyword">typename</span> F&gt;</div>
+<div class="line"><a id="l07795" name="l07795"></a><span class="lineno"> 7795</span>Vector&lt;long int&gt;</div>
+<div class="foldopen" id="foldopen07796" data-start="{" data-end="}">
+<div class="line"><a id="l07796" name="l07796"></a><span class="lineno"><a class="line" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37e612a0299753f479f54aa5f2fb4bed"> 7796</a></span><a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37e612a0299753f479f54aa5f2fb4bed">ItoKMCStepper&lt;I, C, R, F&gt;::getCheckpointLoads</a>(<span class="keyword">const</span> std::string&amp; a_realm, <span class="keyword">const</span> <span class="keywordtype">int</span> a_level)<span class="keyword"> const</span></div>
+<div class="line"><a id="l07797" name="l07797"></a><span class="lineno"> 7797</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l07798" name="l07798"></a><span class="lineno"> 7798</span>  CH_TIME(<span class="stringliteral">&quot;ItoKMCStepper::getCheckpointLoads(...)&quot;</span>);</div>
+<div class="line"><a id="l07799" name="l07799"></a><span class="lineno"> 7799</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classTimeStepper.html#a3b59b74dcaad022a7e1382865ac82d44">m_verbosity</a> &gt; 5) {</div>
+<div class="line"><a id="l07800" name="l07800"></a><span class="lineno"> 7800</span>    pout() &lt;&lt; <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a19514500d8f27241b1aa2af12ba8c6c9">m_name</a> + <span class="stringliteral">&quot;::getCheckpointLoads(...)&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l07801" name="l07801"></a><span class="lineno"> 7801</span>  }</div>
 <div class="line"><a id="l07802" name="l07802"></a><span class="lineno"> 7802</span> </div>
-<div class="line"><a id="l07803" name="l07803"></a><span class="lineno"> 7803</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#af0015cd4cc2ea3f82b54c90085b84a1e">m_loadBalanceParticles</a> &amp;&amp; a_realm == <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a89877ca686a749d6f8784a23c42e5b20">m_particleRealm</a>) {</div>
-<div class="line"><a id="l07804" name="l07804"></a><span class="lineno"> 7804</span> </div>
-<div class="line"><a id="l07805" name="l07805"></a><span class="lineno"> 7805</span>    <span class="comment">// If we&#39;re load balancing with particles, get the number of particles per patch</span></div>
-<div class="line"><a id="l07806" name="l07806"></a><span class="lineno"> 7806</span>    <span class="comment">// from the relevant particle solvers. Since these are Ito solvers, the loads</span></div>
-<div class="line"><a id="l07807" name="l07807"></a><span class="lineno"> 7807</span>    <span class="comment">// are equal to the number of computational particles in the grid patches.</span></div>
-<div class="line"><a id="l07808" name="l07808"></a><span class="lineno"> 7808</span>    Vector&lt;RefCountedPtr&lt;ItoSolver&gt;&gt; loadBalanceProxySolvers = this-&gt;<a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a2966cca2ebdd29ebf1d6e1e44635ea84">getLoadBalanceSolvers</a>();</div>
+<div class="line"><a id="l07803" name="l07803"></a><span class="lineno"> 7803</span>  <span class="keyword">const</span> DisjointBoxLayout&amp; dbl  = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getGrids(a_realm)[a_level];</div>
+<div class="line"><a id="l07804" name="l07804"></a><span class="lineno"> 7804</span>  <span class="keyword">const</span> <span class="keywordtype">int</span>                nbox = dbl.size();</div>
+<div class="line"><a id="l07805" name="l07805"></a><span class="lineno"> 7805</span> </div>
+<div class="line"><a id="l07806" name="l07806"></a><span class="lineno"> 7806</span>  Vector&lt;long int&gt; loads(nbox, 0L);</div>
+<div class="line"><a id="l07807" name="l07807"></a><span class="lineno"> 7807</span> </div>
+<div class="line"><a id="l07808" name="l07808"></a><span class="lineno"> 7808</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#af0015cd4cc2ea3f82b54c90085b84a1e">m_loadBalanceParticles</a> &amp;&amp; a_realm == <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a89877ca686a749d6f8784a23c42e5b20">m_particleRealm</a>) {</div>
 <div class="line"><a id="l07809" name="l07809"></a><span class="lineno"> 7809</span> </div>
-<div class="line"><a id="l07810" name="l07810"></a><span class="lineno"> 7810</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> isolver = 0; isolver &lt; loadBalanceProxySolvers.size(); isolver++) {</div>
-<div class="line"><a id="l07811" name="l07811"></a><span class="lineno"> 7811</span> </div>
-<div class="line"><a id="l07812" name="l07812"></a><span class="lineno"> 7812</span>      <span class="comment">// This solver computes loads -- there&#39;s a parallel gather operation</span></div>
-<div class="line"><a id="l07813" name="l07813"></a><span class="lineno"> 7813</span>      <span class="comment">// under the hood here.</span></div>
-<div class="line"><a id="l07814" name="l07814"></a><span class="lineno"> 7814</span>      Vector&lt;long int&gt; solverLoads(nbox, 0L);</div>
-<div class="line"><a id="l07815" name="l07815"></a><span class="lineno"> 7815</span>      loadBalanceProxySolvers[isolver]-&gt;computeLoads(solverLoads, dbl, a_level);</div>
+<div class="line"><a id="l07810" name="l07810"></a><span class="lineno"> 7810</span>    <span class="comment">// If we&#39;re load balancing with particles, get the number of particles per patch</span></div>
+<div class="line"><a id="l07811" name="l07811"></a><span class="lineno"> 7811</span>    <span class="comment">// from the relevant particle solvers. Since these are Ito solvers, the loads</span></div>
+<div class="line"><a id="l07812" name="l07812"></a><span class="lineno"> 7812</span>    <span class="comment">// are equal to the number of computational particles in the grid patches.</span></div>
+<div class="line"><a id="l07813" name="l07813"></a><span class="lineno"> 7813</span>    Vector&lt;RefCountedPtr&lt;ItoSolver&gt;&gt; loadBalanceProxySolvers = this-&gt;<a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a2966cca2ebdd29ebf1d6e1e44635ea84">getLoadBalanceSolvers</a>();</div>
+<div class="line"><a id="l07814" name="l07814"></a><span class="lineno"> 7814</span> </div>
+<div class="line"><a id="l07815" name="l07815"></a><span class="lineno"> 7815</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> isolver = 0; isolver &lt; loadBalanceProxySolvers.size(); isolver++) {</div>
 <div class="line"><a id="l07816" name="l07816"></a><span class="lineno"> 7816</span> </div>
-<div class="line"><a id="l07817" name="l07817"></a><span class="lineno"> 7817</span>      <span class="comment">// Add to total loads.</span></div>
-<div class="line"><a id="l07818" name="l07818"></a><span class="lineno"> 7818</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> ibox = 0; ibox &lt; nbox; ibox++) {</div>
-<div class="line"><a id="l07819" name="l07819"></a><span class="lineno"> 7819</span>        loads[ibox] += solverLoads[ibox];</div>
-<div class="line"><a id="l07820" name="l07820"></a><span class="lineno"> 7820</span>      }</div>
-<div class="line"><a id="l07821" name="l07821"></a><span class="lineno"> 7821</span>    }</div>
-<div class="line"><a id="l07822" name="l07822"></a><span class="lineno"> 7822</span> </div>
-<div class="line"><a id="l07823" name="l07823"></a><span class="lineno"> 7823</span>    <span class="comment">// Add the &quot;constant&quot; loads -- these are computational loads due to the &quot;mesh&quot; part. We use</span></div>
-<div class="line"><a id="l07824" name="l07824"></a><span class="lineno"> 7824</span>    <span class="comment">// a heuristic where we have m_loadPerCell &quot;cost&quot;.</span></div>
-<div class="line"><a id="l07825" name="l07825"></a><span class="lineno"> 7825</span>    <span class="keywordflow">for</span> (LayoutIterator lit = dbl.layoutIterator(); lit.ok(); ++lit) {</div>
-<div class="line"><a id="l07826" name="l07826"></a><span class="lineno"> 7826</span>      <span class="keyword">const</span> Box box = dbl[lit()];</div>
+<div class="line"><a id="l07817" name="l07817"></a><span class="lineno"> 7817</span>      <span class="comment">// This solver computes loads -- there&#39;s a parallel gather operation</span></div>
+<div class="line"><a id="l07818" name="l07818"></a><span class="lineno"> 7818</span>      <span class="comment">// under the hood here.</span></div>
+<div class="line"><a id="l07819" name="l07819"></a><span class="lineno"> 7819</span>      Vector&lt;long int&gt; solverLoads(nbox, 0L);</div>
+<div class="line"><a id="l07820" name="l07820"></a><span class="lineno"> 7820</span>      loadBalanceProxySolvers[isolver]-&gt;computeLoads(solverLoads, dbl, a_level);</div>
+<div class="line"><a id="l07821" name="l07821"></a><span class="lineno"> 7821</span> </div>
+<div class="line"><a id="l07822" name="l07822"></a><span class="lineno"> 7822</span>      <span class="comment">// Add to total loads.</span></div>
+<div class="line"><a id="l07823" name="l07823"></a><span class="lineno"> 7823</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> ibox = 0; ibox &lt; nbox; ibox++) {</div>
+<div class="line"><a id="l07824" name="l07824"></a><span class="lineno"> 7824</span>        loads[ibox] += solverLoads[ibox];</div>
+<div class="line"><a id="l07825" name="l07825"></a><span class="lineno"> 7825</span>      }</div>
+<div class="line"><a id="l07826" name="l07826"></a><span class="lineno"> 7826</span>    }</div>
 <div class="line"><a id="l07827" name="l07827"></a><span class="lineno"> 7827</span> </div>
-<div class="line"><a id="l07828" name="l07828"></a><span class="lineno"> 7828</span>      loads[lit().intCode()] += lround(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a3a1fdb91a9e9d6e10c8f2c4cf947c164">m_loadPerCell</a> * box.numPts());</div>
-<div class="line"><a id="l07829" name="l07829"></a><span class="lineno"> 7829</span>    }</div>
-<div class="line"><a id="l07830" name="l07830"></a><span class="lineno"> 7830</span>  }</div>
-<div class="line"><a id="l07831" name="l07831"></a><span class="lineno"> 7831</span>  <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l07832" name="l07832"></a><span class="lineno"> 7832</span>    loads = <a class="code hl_function" href="classTimeStepper.html#a86094bdcb5a99b01c60fbc3429d0d846">TimeStepper::getCheckpointLoads</a>(a_realm, a_level);</div>
-<div class="line"><a id="l07833" name="l07833"></a><span class="lineno"> 7833</span>  }</div>
-<div class="line"><a id="l07834" name="l07834"></a><span class="lineno"> 7834</span> </div>
-<div class="line"><a id="l07835" name="l07835"></a><span class="lineno"> 7835</span>  <span class="keywordflow">return</span> loads;</div>
-<div class="line"><a id="l07836" name="l07836"></a><span class="lineno"> 7836</span>}</div>
+<div class="line"><a id="l07828" name="l07828"></a><span class="lineno"> 7828</span>    <span class="comment">// Add the &quot;constant&quot; loads -- these are computational loads due to the &quot;mesh&quot; part. We use</span></div>
+<div class="line"><a id="l07829" name="l07829"></a><span class="lineno"> 7829</span>    <span class="comment">// a heuristic where we have m_loadPerCell &quot;cost&quot;.</span></div>
+<div class="line"><a id="l07830" name="l07830"></a><span class="lineno"> 7830</span>    <span class="keywordflow">for</span> (LayoutIterator lit = dbl.layoutIterator(); lit.ok(); ++lit) {</div>
+<div class="line"><a id="l07831" name="l07831"></a><span class="lineno"> 7831</span>      <span class="keyword">const</span> Box box = dbl[lit()];</div>
+<div class="line"><a id="l07832" name="l07832"></a><span class="lineno"> 7832</span> </div>
+<div class="line"><a id="l07833" name="l07833"></a><span class="lineno"> 7833</span>      loads[lit().intCode()] += lround(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a3a1fdb91a9e9d6e10c8f2c4cf947c164">m_loadPerCell</a> * box.numPts());</div>
+<div class="line"><a id="l07834" name="l07834"></a><span class="lineno"> 7834</span>    }</div>
+<div class="line"><a id="l07835" name="l07835"></a><span class="lineno"> 7835</span>  }</div>
+<div class="line"><a id="l07836" name="l07836"></a><span class="lineno"> 7836</span>  <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l07837" name="l07837"></a><span class="lineno"> 7837</span>    loads = <a class="code hl_function" href="classTimeStepper.html#a86094bdcb5a99b01c60fbc3429d0d846">TimeStepper::getCheckpointLoads</a>(a_realm, a_level);</div>
+<div class="line"><a id="l07838" name="l07838"></a><span class="lineno"> 7838</span>  }</div>
+<div class="line"><a id="l07839" name="l07839"></a><span class="lineno"> 7839</span> </div>
+<div class="line"><a id="l07840" name="l07840"></a><span class="lineno"> 7840</span>  <span class="keywordflow">return</span> loads;</div>
+<div class="line"><a id="l07841" name="l07841"></a><span class="lineno"> 7841</span>}</div>
 </div>
-<div class="line"><a id="l07837" name="l07837"></a><span class="lineno"> 7837</span> </div>
-<div class="line"><a id="l07838" name="l07838"></a><span class="lineno"> 7838</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> I, <span class="keyword">typename</span> C, <span class="keyword">typename</span> R, <span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l07839" name="l07839"></a><span class="lineno"> 7839</span><span class="keywordtype">void</span></div>
-<div class="foldopen" id="foldopen07840" data-start="{" data-end="}">
-<div class="line"><a id="l07840" name="l07840"></a><span class="lineno"><a class="line" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0d4712bdecdfd8aa5c7fc05d618fefa0"> 7840</a></span><a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0d4712bdecdfd8aa5c7fc05d618fefa0">ItoKMCStepper&lt;I, C, R, F&gt;::computePhysicsPlotVariables</a>(EBAMRCellData&amp; a_physicsPlotVars) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l07841" name="l07841"></a><span class="lineno"> 7841</span>{</div>
-<div class="line"><a id="l07842" name="l07842"></a><span class="lineno"> 7842</span>  CH_TIME(<span class="stringliteral">&quot;ItoKMCStepper::computePhysicsPlotVariables&quot;</span>);</div>
-<div class="line"><a id="l07843" name="l07843"></a><span class="lineno"> 7843</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classTimeStepper.html#a3b59b74dcaad022a7e1382865ac82d44">m_verbosity</a> &gt; 5) {</div>
-<div class="line"><a id="l07844" name="l07844"></a><span class="lineno"> 7844</span>    pout() &lt;&lt; <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a19514500d8f27241b1aa2af12ba8c6c9">m_name</a> + <span class="stringliteral">&quot;::computePhysicsPlotVariables&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l07845" name="l07845"></a><span class="lineno"> 7845</span>  }</div>
-<div class="line"><a id="l07846" name="l07846"></a><span class="lineno"> 7846</span> </div>
-<div class="line"><a id="l07847" name="l07847"></a><span class="lineno"> 7847</span>  <span class="comment">// Number of output variables from CdrPlasmaPhysics</span></div>
-<div class="line"><a id="l07848" name="l07848"></a><span class="lineno"> 7848</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numVars          = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumberOfPlotVariables();</div>
-<div class="line"><a id="l07849" name="l07849"></a><span class="lineno"> 7849</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numItoSpecies    = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumItoSpecies();</div>
-<div class="line"><a id="l07850" name="l07850"></a><span class="lineno"> 7850</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numCdrSpecies    = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumCdrSpecies();</div>
-<div class="line"><a id="l07851" name="l07851"></a><span class="lineno"> 7851</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numPlasmaSpecies = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumPlasmaSpecies();</div>
-<div class="line"><a id="l07852" name="l07852"></a><span class="lineno"> 7852</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numPhotonSpecies = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumPhotonSpecies();</div>
-<div class="line"><a id="l07853" name="l07853"></a><span class="lineno"> 7853</span> </div>
-<div class="line"><a id="l07854" name="l07854"></a><span class="lineno"> 7854</span>  CH_assert(!(a_physicsPlotVars[0].isNull()));</div>
-<div class="line"><a id="l07855" name="l07855"></a><span class="lineno"> 7855</span>  CH_assert(a_physicsPlotVars[0]-&gt;nComp() == numVars);</div>
-<div class="line"><a id="l07856" name="l07856"></a><span class="lineno"> 7856</span>  CH_assert(a_physicsPlotVars.getRealm() == <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>);</div>
-<div class="line"><a id="l07857" name="l07857"></a><span class="lineno"> 7857</span> </div>
-<div class="line"><a id="l07858" name="l07858"></a><span class="lineno"> 7858</span>  <span class="comment">// Update gradients</span></div>
-<div class="line"><a id="l07859" name="l07859"></a><span class="lineno"> 7859</span>  std::vector&lt;Scratch&lt;EBAMRCellData&gt;&gt; densityStorage;</div>
-<div class="line"><a id="l07860" name="l07860"></a><span class="lineno"> 7860</span>  Vector&lt;const EBAMRCellData*&gt;        densitiesItoAMR;</div>
-<div class="line"><a id="l07861" name="l07861"></a><span class="lineno"> 7861</span>  Vector&lt;const EBAMRCellData*&gt;        densityGradientsItoAMR;</div>
-<div class="line"><a id="l07862" name="l07862"></a><span class="lineno"> 7862</span>  Vector&lt;const EBAMRCellData*&gt;        densityGradientsCDRAMR;</div>
-<div class="line"><a id="l07863" name="l07863"></a><span class="lineno"> 7863</span> </div>
-<div class="line"><a id="l07864" name="l07864"></a><span class="lineno"> 7864</span>  this-&gt;<a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a952a84e6770df34752a8f48d9668c82c">computeDensityGradients</a>(densityStorage, densitiesItoAMR, densityGradientsItoAMR, densityGradientsCDRAMR, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l07865" name="l07865"></a><span class="lineno"> 7865</span> </div>
-<div class="line"><a id="l07866" name="l07866"></a><span class="lineno"> 7866</span>  <span class="keyword">const</span> RealVect probLo = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getProbLo();</div>
-<div class="line"><a id="l07867" name="l07867"></a><span class="lineno"> 7867</span> </div>
-<div class="line"><a id="l07868" name="l07868"></a><span class="lineno"> 7868</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getFinestLevel(); lvl++) {</div>
-<div class="line"><a id="l07869" name="l07869"></a><span class="lineno"> 7869</span>    <span class="keyword">const</span> DisjointBoxLayout&amp; dbl   = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getGrids(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>)[lvl];</div>
-<div class="line"><a id="l07870" name="l07870"></a><span class="lineno"> 7870</span>    <span class="keyword">const</span> DataIterator&amp;      dit   = dbl.dataIterator();</div>
-<div class="line"><a id="l07871" name="l07871"></a><span class="lineno"> 7871</span>    <span class="keyword">const</span> EBISLayout&amp;        ebisl = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getEBISLayout(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>)[lvl];</div>
-<div class="line"><a id="l07872" name="l07872"></a><span class="lineno"> 7872</span>    <span class="keyword">const</span> RealVect           dx    = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getDx()[lvl];</div>
-<div class="line"><a id="l07873" name="l07873"></a><span class="lineno"> 7873</span> </div>
-<div class="line"><a id="l07874" name="l07874"></a><span class="lineno"> 7874</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> nbox = dit.size();</div>
-<div class="line"><a id="l07875" name="l07875"></a><span class="lineno"> 7875</span> </div>
-<div class="line"><a id="l07876" name="l07876"></a><span class="lineno"> 7876</span><span class="preprocessor">#pragma omp parallel for schedule(runtime)</span></div>
-<div class="line"><a id="l07877" name="l07877"></a><span class="lineno"> 7877</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> mybox = 0; mybox &lt; nbox; mybox++) {</div>
-<div class="line"><a id="l07878" name="l07878"></a><span class="lineno"> 7878</span>      <span class="keyword">const</span> DataIndex&amp; din = dit[mybox];</div>
-<div class="line"><a id="l07879" name="l07879"></a><span class="lineno"> 7879</span> </div>
-<div class="line"><a id="l07880" name="l07880"></a><span class="lineno"> 7880</span>      <span class="keyword">const</span> Box&amp;     cellBox = dbl[din];</div>
-<div class="line"><a id="l07881" name="l07881"></a><span class="lineno"> 7881</span>      <span class="keyword">const</span> EBISBox&amp; ebisBox = ebisl[din];</div>
-<div class="line"><a id="l07882" name="l07882"></a><span class="lineno"> 7882</span> </div>
-<div class="line"><a id="l07883" name="l07883"></a><span class="lineno"> 7883</span>      <span class="comment">// Handle to electric field</span></div>
-<div class="line"><a id="l07884" name="l07884"></a><span class="lineno"> 7884</span>      <span class="keyword">const</span> EBCellFAB&amp; electricField    = (*<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a88d144f1eccfa3d8db9a1df845af3fc8">m_electricFieldFluid</a>[lvl])[din];</div>
-<div class="line"><a id="l07885" name="l07885"></a><span class="lineno"> 7885</span>      <span class="keyword">const</span> FArrayBox&amp; electricFieldReg = electricField.getFArrayBox();</div>
-<div class="line"><a id="l07886" name="l07886"></a><span class="lineno"> 7886</span> </div>
-<div class="line"><a id="l07887" name="l07887"></a><span class="lineno"> 7887</span>      <span class="comment">// Handle to densities and density gradients for CDR and Ito species.</span></div>
-<div class="line"><a id="l07888" name="l07888"></a><span class="lineno"> 7888</span>      Vector&lt;const EBCellFAB*&gt; densitiesIto(numItoSpecies);</div>
-<div class="line"><a id="l07889" name="l07889"></a><span class="lineno"> 7889</span>      Vector&lt;const EBCellFAB*&gt; densityGradientsIto(numItoSpecies);</div>
-<div class="line"><a id="l07890" name="l07890"></a><span class="lineno"> 7890</span>      Vector&lt;const FArrayBox*&gt; densitiesItoReg(numItoSpecies);</div>
-<div class="line"><a id="l07891" name="l07891"></a><span class="lineno"> 7891</span>      Vector&lt;const FArrayBox*&gt; densityGradientsItoReg(numItoSpecies);</div>
-<div class="line"><a id="l07892" name="l07892"></a><span class="lineno"> 7892</span> </div>
-<div class="line"><a id="l07893" name="l07893"></a><span class="lineno"> 7893</span>      Vector&lt;const EBCellFAB*&gt; densitiesCDR(numCdrSpecies);</div>
-<div class="line"><a id="l07894" name="l07894"></a><span class="lineno"> 7894</span>      Vector&lt;const EBCellFAB*&gt; densityGradientsCDR(numCdrSpecies);</div>
-<div class="line"><a id="l07895" name="l07895"></a><span class="lineno"> 7895</span>      Vector&lt;const FArrayBox*&gt; densitiesCDRReg(numCdrSpecies);</div>
-<div class="line"><a id="l07896" name="l07896"></a><span class="lineno"> 7896</span>      Vector&lt;const FArrayBox*&gt; densityGradientsCDRReg(numCdrSpecies);</div>
+<div class="line"><a id="l07842" name="l07842"></a><span class="lineno"> 7842</span> </div>
+<div class="line"><a id="l07843" name="l07843"></a><span class="lineno"> 7843</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> I, <span class="keyword">typename</span> C, <span class="keyword">typename</span> R, <span class="keyword">typename</span> F&gt;</div>
+<div class="line"><a id="l07844" name="l07844"></a><span class="lineno"> 7844</span><span class="keywordtype">void</span></div>
+<div class="foldopen" id="foldopen07845" data-start="{" data-end="}">
+<div class="line"><a id="l07845" name="l07845"></a><span class="lineno"><a class="line" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0d4712bdecdfd8aa5c7fc05d618fefa0"> 7845</a></span><a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0d4712bdecdfd8aa5c7fc05d618fefa0">ItoKMCStepper&lt;I, C, R, F&gt;::computePhysicsPlotVariables</a>(EBAMRCellData&amp; a_physicsPlotVars) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l07846" name="l07846"></a><span class="lineno"> 7846</span>{</div>
+<div class="line"><a id="l07847" name="l07847"></a><span class="lineno"> 7847</span>  CH_TIME(<span class="stringliteral">&quot;ItoKMCStepper::computePhysicsPlotVariables&quot;</span>);</div>
+<div class="line"><a id="l07848" name="l07848"></a><span class="lineno"> 7848</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="classTimeStepper.html#a3b59b74dcaad022a7e1382865ac82d44">m_verbosity</a> &gt; 5) {</div>
+<div class="line"><a id="l07849" name="l07849"></a><span class="lineno"> 7849</span>    pout() &lt;&lt; <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a19514500d8f27241b1aa2af12ba8c6c9">m_name</a> + <span class="stringliteral">&quot;::computePhysicsPlotVariables&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l07850" name="l07850"></a><span class="lineno"> 7850</span>  }</div>
+<div class="line"><a id="l07851" name="l07851"></a><span class="lineno"> 7851</span> </div>
+<div class="line"><a id="l07852" name="l07852"></a><span class="lineno"> 7852</span>  <span class="comment">// Number of output variables from CdrPlasmaPhysics</span></div>
+<div class="line"><a id="l07853" name="l07853"></a><span class="lineno"> 7853</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numVars          = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumberOfPlotVariables();</div>
+<div class="line"><a id="l07854" name="l07854"></a><span class="lineno"> 7854</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numItoSpecies    = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumItoSpecies();</div>
+<div class="line"><a id="l07855" name="l07855"></a><span class="lineno"> 7855</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numCdrSpecies    = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumCdrSpecies();</div>
+<div class="line"><a id="l07856" name="l07856"></a><span class="lineno"> 7856</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numPlasmaSpecies = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumPlasmaSpecies();</div>
+<div class="line"><a id="l07857" name="l07857"></a><span class="lineno"> 7857</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> numPhotonSpecies = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getNumPhotonSpecies();</div>
+<div class="line"><a id="l07858" name="l07858"></a><span class="lineno"> 7858</span> </div>
+<div class="line"><a id="l07859" name="l07859"></a><span class="lineno"> 7859</span>  CH_assert(!(a_physicsPlotVars[0].isNull()));</div>
+<div class="line"><a id="l07860" name="l07860"></a><span class="lineno"> 7860</span>  CH_assert(a_physicsPlotVars[0]-&gt;nComp() == numVars);</div>
+<div class="line"><a id="l07861" name="l07861"></a><span class="lineno"> 7861</span>  CH_assert(a_physicsPlotVars.getRealm() == <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>);</div>
+<div class="line"><a id="l07862" name="l07862"></a><span class="lineno"> 7862</span> </div>
+<div class="line"><a id="l07863" name="l07863"></a><span class="lineno"> 7863</span>  <span class="comment">// Update gradients</span></div>
+<div class="line"><a id="l07864" name="l07864"></a><span class="lineno"> 7864</span>  std::vector&lt;Scratch&lt;EBAMRCellData&gt;&gt; densityStorage;</div>
+<div class="line"><a id="l07865" name="l07865"></a><span class="lineno"> 7865</span>  Vector&lt;const EBAMRCellData*&gt;        densitiesItoAMR;</div>
+<div class="line"><a id="l07866" name="l07866"></a><span class="lineno"> 7866</span>  Vector&lt;const EBAMRCellData*&gt;        densityGradientsItoAMR;</div>
+<div class="line"><a id="l07867" name="l07867"></a><span class="lineno"> 7867</span>  Vector&lt;const EBAMRCellData*&gt;        densityGradientsCDRAMR;</div>
+<div class="line"><a id="l07868" name="l07868"></a><span class="lineno"> 7868</span> </div>
+<div class="line"><a id="l07869" name="l07869"></a><span class="lineno"> 7869</span>  this-&gt;<a class="code hl_function" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a952a84e6770df34752a8f48d9668c82c">computeDensityGradients</a>(densityStorage, densitiesItoAMR, densityGradientsItoAMR, densityGradientsCDRAMR, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l07870" name="l07870"></a><span class="lineno"> 7870</span> </div>
+<div class="line"><a id="l07871" name="l07871"></a><span class="lineno"> 7871</span>  <span class="keyword">const</span> RealVect probLo = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getProbLo();</div>
+<div class="line"><a id="l07872" name="l07872"></a><span class="lineno"> 7872</span> </div>
+<div class="line"><a id="l07873" name="l07873"></a><span class="lineno"> 7873</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> lvl = 0; lvl &lt;= <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getFinestLevel(); lvl++) {</div>
+<div class="line"><a id="l07874" name="l07874"></a><span class="lineno"> 7874</span>    <span class="keyword">const</span> DisjointBoxLayout&amp; dbl   = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getGrids(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>)[lvl];</div>
+<div class="line"><a id="l07875" name="l07875"></a><span class="lineno"> 7875</span>    <span class="keyword">const</span> DataIterator&amp;      dit   = dbl.dataIterator();</div>
+<div class="line"><a id="l07876" name="l07876"></a><span class="lineno"> 7876</span>    <span class="keyword">const</span> EBISLayout&amp;        ebisl = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getEBISLayout(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>)[lvl];</div>
+<div class="line"><a id="l07877" name="l07877"></a><span class="lineno"> 7877</span>    <span class="keyword">const</span> RealVect           dx    = <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getDx()[lvl];</div>
+<div class="line"><a id="l07878" name="l07878"></a><span class="lineno"> 7878</span> </div>
+<div class="line"><a id="l07879" name="l07879"></a><span class="lineno"> 7879</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> nbox = dit.size();</div>
+<div class="line"><a id="l07880" name="l07880"></a><span class="lineno"> 7880</span> </div>
+<div class="line"><a id="l07881" name="l07881"></a><span class="lineno"> 7881</span><span class="preprocessor">#pragma omp parallel for schedule(runtime)</span></div>
+<div class="line"><a id="l07882" name="l07882"></a><span class="lineno"> 7882</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> mybox = 0; mybox &lt; nbox; mybox++) {</div>
+<div class="line"><a id="l07883" name="l07883"></a><span class="lineno"> 7883</span>      <span class="keyword">const</span> DataIndex&amp; din = dit[mybox];</div>
+<div class="line"><a id="l07884" name="l07884"></a><span class="lineno"> 7884</span> </div>
+<div class="line"><a id="l07885" name="l07885"></a><span class="lineno"> 7885</span>      <span class="keyword">const</span> Box&amp;     cellBox = dbl[din];</div>
+<div class="line"><a id="l07886" name="l07886"></a><span class="lineno"> 7886</span>      <span class="keyword">const</span> EBISBox&amp; ebisBox = ebisl[din];</div>
+<div class="line"><a id="l07887" name="l07887"></a><span class="lineno"> 7887</span> </div>
+<div class="line"><a id="l07888" name="l07888"></a><span class="lineno"> 7888</span>      <span class="comment">// Handle to electric field</span></div>
+<div class="line"><a id="l07889" name="l07889"></a><span class="lineno"> 7889</span>      <span class="keyword">const</span> EBCellFAB&amp; electricField    = (*<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a88d144f1eccfa3d8db9a1df845af3fc8">m_electricFieldFluid</a>[lvl])[din];</div>
+<div class="line"><a id="l07890" name="l07890"></a><span class="lineno"> 7890</span>      <span class="keyword">const</span> FArrayBox&amp; electricFieldReg = electricField.getFArrayBox();</div>
+<div class="line"><a id="l07891" name="l07891"></a><span class="lineno"> 7891</span> </div>
+<div class="line"><a id="l07892" name="l07892"></a><span class="lineno"> 7892</span>      <span class="comment">// Handle to densities and density gradients for CDR and Ito species.</span></div>
+<div class="line"><a id="l07893" name="l07893"></a><span class="lineno"> 7893</span>      Vector&lt;const EBCellFAB*&gt; densitiesIto(numItoSpecies);</div>
+<div class="line"><a id="l07894" name="l07894"></a><span class="lineno"> 7894</span>      Vector&lt;const EBCellFAB*&gt; densityGradientsIto(numItoSpecies);</div>
+<div class="line"><a id="l07895" name="l07895"></a><span class="lineno"> 7895</span>      Vector&lt;const FArrayBox*&gt; densitiesItoReg(numItoSpecies);</div>
+<div class="line"><a id="l07896" name="l07896"></a><span class="lineno"> 7896</span>      Vector&lt;const FArrayBox*&gt; densityGradientsItoReg(numItoSpecies);</div>
 <div class="line"><a id="l07897" name="l07897"></a><span class="lineno"> 7897</span> </div>
-<div class="line"><a id="l07898" name="l07898"></a><span class="lineno"> 7898</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> it = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#ac606ad398ad5f49eaae68a5ee685462e">m_ito</a>-&gt;iterator(); it.ok(); ++it) {</div>
-<div class="line"><a id="l07899" name="l07899"></a><span class="lineno"> 7899</span>        <span class="keyword">const</span> RefCountedPtr&lt;ItoSolver&gt;&amp; solver = it();</div>
-<div class="line"><a id="l07900" name="l07900"></a><span class="lineno"> 7900</span> </div>
-<div class="line"><a id="l07901" name="l07901"></a><span class="lineno"> 7901</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> i = it.index();</div>
+<div class="line"><a id="l07898" name="l07898"></a><span class="lineno"> 7898</span>      Vector&lt;const EBCellFAB*&gt; densitiesCDR(numCdrSpecies);</div>
+<div class="line"><a id="l07899" name="l07899"></a><span class="lineno"> 7899</span>      Vector&lt;const EBCellFAB*&gt; densityGradientsCDR(numCdrSpecies);</div>
+<div class="line"><a id="l07900" name="l07900"></a><span class="lineno"> 7900</span>      Vector&lt;const FArrayBox*&gt; densitiesCDRReg(numCdrSpecies);</div>
+<div class="line"><a id="l07901" name="l07901"></a><span class="lineno"> 7901</span>      Vector&lt;const FArrayBox*&gt; densityGradientsCDRReg(numCdrSpecies);</div>
 <div class="line"><a id="l07902" name="l07902"></a><span class="lineno"> 7902</span> </div>
-<div class="line"><a id="l07903" name="l07903"></a><span class="lineno"> 7903</span>        densitiesIto[i]           = &amp;(*(*densitiesItoAMR[i])[lvl])[din];</div>
-<div class="line"><a id="l07904" name="l07904"></a><span class="lineno"> 7904</span>        densitiesItoReg[i]        = &amp;(densitiesIto[i]-&gt;getFArrayBox());</div>
-<div class="line"><a id="l07905" name="l07905"></a><span class="lineno"> 7905</span>        densityGradientsIto[i]    = &amp;(*(*densityGradientsItoAMR[i])[lvl])[din];</div>
-<div class="line"><a id="l07906" name="l07906"></a><span class="lineno"> 7906</span>        densityGradientsItoReg[i] = &amp;(densityGradientsIto[i]-&gt;getFArrayBox());</div>
-<div class="line"><a id="l07907" name="l07907"></a><span class="lineno"> 7907</span>      }</div>
-<div class="line"><a id="l07908" name="l07908"></a><span class="lineno"> 7908</span> </div>
-<div class="line"><a id="l07909" name="l07909"></a><span class="lineno"> 7909</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> it = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a8ca65435ab8b02aa31c641084ecfa6bc">m_cdr</a>-&gt;iterator(); it.ok(); ++it) {</div>
-<div class="line"><a id="l07910" name="l07910"></a><span class="lineno"> 7910</span>        <span class="keyword">const</span> RefCountedPtr&lt;CdrSolver&gt;&amp; solver = it();</div>
-<div class="line"><a id="l07911" name="l07911"></a><span class="lineno"> 7911</span>        <span class="keyword">const</span> EBAMRCellData&amp;            phi    = solver-&gt;getPhi();</div>
-<div class="line"><a id="l07912" name="l07912"></a><span class="lineno"> 7912</span> </div>
-<div class="line"><a id="l07913" name="l07913"></a><span class="lineno"> 7913</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> i = it.index();</div>
-<div class="line"><a id="l07914" name="l07914"></a><span class="lineno"> 7914</span> </div>
-<div class="line"><a id="l07915" name="l07915"></a><span class="lineno"> 7915</span>        densitiesCDR[i]           = &amp;(*phi[lvl])[din];</div>
-<div class="line"><a id="l07916" name="l07916"></a><span class="lineno"> 7916</span>        densitiesCDRReg[i]        = &amp;(densitiesCDR[i]-&gt;getFArrayBox());</div>
-<div class="line"><a id="l07917" name="l07917"></a><span class="lineno"> 7917</span>        densityGradientsCDR[i]    = &amp;(*(*densityGradientsCDRAMR[i])[lvl])[din];</div>
-<div class="line"><a id="l07918" name="l07918"></a><span class="lineno"> 7918</span>        densityGradientsCDRReg[i] = &amp;(densityGradientsCDR[i]-&gt;getFArrayBox());</div>
-<div class="line"><a id="l07919" name="l07919"></a><span class="lineno"> 7919</span>      }</div>
-<div class="line"><a id="l07920" name="l07920"></a><span class="lineno"> 7920</span> </div>
-<div class="line"><a id="l07921" name="l07921"></a><span class="lineno"> 7921</span>      <span class="comment">// Handle to valid grid cells.</span></div>
-<div class="line"><a id="l07922" name="l07922"></a><span class="lineno"> 7922</span>      <span class="keyword">const</span> BaseFab&lt;bool&gt;&amp; validCells = (*<a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getValidCells(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>)[lvl])[din];</div>
-<div class="line"><a id="l07923" name="l07923"></a><span class="lineno"> 7923</span> </div>
-<div class="line"><a id="l07924" name="l07924"></a><span class="lineno"> 7924</span>      <span class="comment">// Handle to output variables</span></div>
-<div class="line"><a id="l07925" name="l07925"></a><span class="lineno"> 7925</span>      EBCellFAB&amp; physicsPlotVars    = (*a_physicsPlotVars[lvl])[din];</div>
-<div class="line"><a id="l07926" name="l07926"></a><span class="lineno"> 7926</span>      FArrayBox&amp; physicsPlotVarsReg = physicsPlotVars.getFArrayBox();</div>
-<div class="line"><a id="l07927" name="l07927"></a><span class="lineno"> 7927</span> </div>
-<div class="line"><a id="l07928" name="l07928"></a><span class="lineno"> 7928</span>      <span class="comment">// Things that will be populated in the kernels.</span></div>
-<div class="line"><a id="l07929" name="l07929"></a><span class="lineno"> 7929</span>      Vector&lt;Real&gt;     densities(numPlasmaSpecies);</div>
-<div class="line"><a id="l07930" name="l07930"></a><span class="lineno"> 7930</span>      Vector&lt;RealVect&gt; densityGradients(numPlasmaSpecies);</div>
-<div class="line"><a id="l07931" name="l07931"></a><span class="lineno"> 7931</span> </div>
-<div class="line"><a id="l07932" name="l07932"></a><span class="lineno"> 7932</span>      <span class="comment">// Regular cells</span></div>
-<div class="line"><a id="l07933" name="l07933"></a><span class="lineno"> 7933</span>      <span class="keyword">auto</span> regularKernel = [&amp;](<span class="keyword">const</span> IntVect&amp; iv) -&gt; <span class="keywordtype">void</span> {</div>
-<div class="line"><a id="l07934" name="l07934"></a><span class="lineno"> 7934</span>        <span class="keywordflow">if</span> (ebisBox.isRegular(iv) &amp;&amp; validCells(iv, 0)) {</div>
-<div class="line"><a id="l07935" name="l07935"></a><span class="lineno"> 7935</span>          <span class="keyword">const</span> RealVect pos = probLo + dx * (RealVect(iv) + 0.5 * RealVect::Unit);</div>
-<div class="line"><a id="l07936" name="l07936"></a><span class="lineno"> 7936</span>          <span class="keyword">const</span> RealVect E   = RealVect(</div>
-<div class="line"><a id="l07937" name="l07937"></a><span class="lineno"> 7937</span>            D_DECL(electricFieldReg(iv, 0), electricFieldReg(iv, 1), electricFieldReg(iv, 2)));</div>
-<div class="line"><a id="l07938" name="l07938"></a><span class="lineno"> 7938</span> </div>
-<div class="line"><a id="l07939" name="l07939"></a><span class="lineno"> 7939</span>          <span class="comment">// Populate gradients.</span></div>
-<div class="line"><a id="l07940" name="l07940"></a><span class="lineno"> 7940</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numItoSpecies; i++) {</div>
-<div class="line"><a id="l07941" name="l07941"></a><span class="lineno"> 7941</span>            densities[i]        = (*densitiesItoReg[i])(iv, 0);</div>
-<div class="line"><a id="l07942" name="l07942"></a><span class="lineno"> 7942</span>            densityGradients[i] = RealVect(D_DECL((*densityGradientsItoReg[i])(iv, 0),</div>
-<div class="line"><a id="l07943" name="l07943"></a><span class="lineno"> 7943</span>                                                  (*densityGradientsItoReg[i])(iv, 1),</div>
-<div class="line"><a id="l07944" name="l07944"></a><span class="lineno"> 7944</span>                                                  (*densityGradientsItoReg[i])(iv, 2)));</div>
-<div class="line"><a id="l07945" name="l07945"></a><span class="lineno"> 7945</span>          }</div>
-<div class="line"><a id="l07946" name="l07946"></a><span class="lineno"> 7946</span> </div>
-<div class="line"><a id="l07947" name="l07947"></a><span class="lineno"> 7947</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numCdrSpecies; i++) {</div>
-<div class="line"><a id="l07948" name="l07948"></a><span class="lineno"> 7948</span>            densities[numItoSpecies + i]        = (*densitiesCDRReg[i])(iv, 0);</div>
-<div class="line"><a id="l07949" name="l07949"></a><span class="lineno"> 7949</span>            densityGradients[numItoSpecies + i] = RealVect(D_DECL((*densityGradientsCDRReg[i])(iv, 0),</div>
-<div class="line"><a id="l07950" name="l07950"></a><span class="lineno"> 7950</span>                                                                  (*densityGradientsCDRReg[i])(iv, 1),</div>
-<div class="line"><a id="l07951" name="l07951"></a><span class="lineno"> 7951</span>                                                                  (*densityGradientsCDRReg[i])(iv, 2)));</div>
-<div class="line"><a id="l07952" name="l07952"></a><span class="lineno"> 7952</span>          }</div>
-<div class="line"><a id="l07953" name="l07953"></a><span class="lineno"> 7953</span> </div>
-<div class="line"><a id="l07954" name="l07954"></a><span class="lineno"> 7954</span>          <span class="comment">// Do the physics advance.</span></div>
-<div class="line"><a id="l07955" name="l07955"></a><span class="lineno"> 7955</span>          <span class="keyword">const</span> Vector&lt;Real&gt; plotVars = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getPlotVariables(E, pos, densities, densityGradients, dx, 1.0);</div>
-<div class="line"><a id="l07956" name="l07956"></a><span class="lineno"> 7956</span> </div>
-<div class="line"><a id="l07957" name="l07957"></a><span class="lineno"> 7957</span>          CH_assert(plotVars.size() == numVars);</div>
+<div class="line"><a id="l07903" name="l07903"></a><span class="lineno"> 7903</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> it = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#ac606ad398ad5f49eaae68a5ee685462e">m_ito</a>-&gt;iterator(); it.ok(); ++it) {</div>
+<div class="line"><a id="l07904" name="l07904"></a><span class="lineno"> 7904</span>        <span class="keyword">const</span> RefCountedPtr&lt;ItoSolver&gt;&amp; solver = it();</div>
+<div class="line"><a id="l07905" name="l07905"></a><span class="lineno"> 7905</span> </div>
+<div class="line"><a id="l07906" name="l07906"></a><span class="lineno"> 7906</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> i = it.index();</div>
+<div class="line"><a id="l07907" name="l07907"></a><span class="lineno"> 7907</span> </div>
+<div class="line"><a id="l07908" name="l07908"></a><span class="lineno"> 7908</span>        densitiesIto[i]           = &amp;(*(*densitiesItoAMR[i])[lvl])[din];</div>
+<div class="line"><a id="l07909" name="l07909"></a><span class="lineno"> 7909</span>        densitiesItoReg[i]        = &amp;(densitiesIto[i]-&gt;getFArrayBox());</div>
+<div class="line"><a id="l07910" name="l07910"></a><span class="lineno"> 7910</span>        densityGradientsIto[i]    = &amp;(*(*densityGradientsItoAMR[i])[lvl])[din];</div>
+<div class="line"><a id="l07911" name="l07911"></a><span class="lineno"> 7911</span>        densityGradientsItoReg[i] = &amp;(densityGradientsIto[i]-&gt;getFArrayBox());</div>
+<div class="line"><a id="l07912" name="l07912"></a><span class="lineno"> 7912</span>      }</div>
+<div class="line"><a id="l07913" name="l07913"></a><span class="lineno"> 7913</span> </div>
+<div class="line"><a id="l07914" name="l07914"></a><span class="lineno"> 7914</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> it = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a8ca65435ab8b02aa31c641084ecfa6bc">m_cdr</a>-&gt;iterator(); it.ok(); ++it) {</div>
+<div class="line"><a id="l07915" name="l07915"></a><span class="lineno"> 7915</span>        <span class="keyword">const</span> RefCountedPtr&lt;CdrSolver&gt;&amp; solver = it();</div>
+<div class="line"><a id="l07916" name="l07916"></a><span class="lineno"> 7916</span>        <span class="keyword">const</span> EBAMRCellData&amp;            phi    = solver-&gt;getPhi();</div>
+<div class="line"><a id="l07917" name="l07917"></a><span class="lineno"> 7917</span> </div>
+<div class="line"><a id="l07918" name="l07918"></a><span class="lineno"> 7918</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> i = it.index();</div>
+<div class="line"><a id="l07919" name="l07919"></a><span class="lineno"> 7919</span> </div>
+<div class="line"><a id="l07920" name="l07920"></a><span class="lineno"> 7920</span>        densitiesCDR[i]           = &amp;(*phi[lvl])[din];</div>
+<div class="line"><a id="l07921" name="l07921"></a><span class="lineno"> 7921</span>        densitiesCDRReg[i]        = &amp;(densitiesCDR[i]-&gt;getFArrayBox());</div>
+<div class="line"><a id="l07922" name="l07922"></a><span class="lineno"> 7922</span>        densityGradientsCDR[i]    = &amp;(*(*densityGradientsCDRAMR[i])[lvl])[din];</div>
+<div class="line"><a id="l07923" name="l07923"></a><span class="lineno"> 7923</span>        densityGradientsCDRReg[i] = &amp;(densityGradientsCDR[i]-&gt;getFArrayBox());</div>
+<div class="line"><a id="l07924" name="l07924"></a><span class="lineno"> 7924</span>      }</div>
+<div class="line"><a id="l07925" name="l07925"></a><span class="lineno"> 7925</span> </div>
+<div class="line"><a id="l07926" name="l07926"></a><span class="lineno"> 7926</span>      <span class="comment">// Handle to valid grid cells.</span></div>
+<div class="line"><a id="l07927" name="l07927"></a><span class="lineno"> 7927</span>      <span class="keyword">const</span> BaseFab&lt;bool&gt;&amp; validCells = (*<a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getValidCells(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>)[lvl])[din];</div>
+<div class="line"><a id="l07928" name="l07928"></a><span class="lineno"> 7928</span> </div>
+<div class="line"><a id="l07929" name="l07929"></a><span class="lineno"> 7929</span>      <span class="comment">// Handle to output variables</span></div>
+<div class="line"><a id="l07930" name="l07930"></a><span class="lineno"> 7930</span>      EBCellFAB&amp; physicsPlotVars    = (*a_physicsPlotVars[lvl])[din];</div>
+<div class="line"><a id="l07931" name="l07931"></a><span class="lineno"> 7931</span>      FArrayBox&amp; physicsPlotVarsReg = physicsPlotVars.getFArrayBox();</div>
+<div class="line"><a id="l07932" name="l07932"></a><span class="lineno"> 7932</span> </div>
+<div class="line"><a id="l07933" name="l07933"></a><span class="lineno"> 7933</span>      <span class="comment">// Things that will be populated in the kernels.</span></div>
+<div class="line"><a id="l07934" name="l07934"></a><span class="lineno"> 7934</span>      Vector&lt;Real&gt;     densities(numPlasmaSpecies);</div>
+<div class="line"><a id="l07935" name="l07935"></a><span class="lineno"> 7935</span>      Vector&lt;RealVect&gt; densityGradients(numPlasmaSpecies);</div>
+<div class="line"><a id="l07936" name="l07936"></a><span class="lineno"> 7936</span> </div>
+<div class="line"><a id="l07937" name="l07937"></a><span class="lineno"> 7937</span>      <span class="comment">// Regular cells</span></div>
+<div class="line"><a id="l07938" name="l07938"></a><span class="lineno"> 7938</span>      <span class="keyword">auto</span> regularKernel = [&amp;](<span class="keyword">const</span> IntVect&amp; iv) -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line"><a id="l07939" name="l07939"></a><span class="lineno"> 7939</span>        <span class="keywordflow">if</span> (ebisBox.isRegular(iv) &amp;&amp; validCells(iv, 0)) {</div>
+<div class="line"><a id="l07940" name="l07940"></a><span class="lineno"> 7940</span>          <span class="keyword">const</span> RealVect pos = probLo + dx * (RealVect(iv) + 0.5 * RealVect::Unit);</div>
+<div class="line"><a id="l07941" name="l07941"></a><span class="lineno"> 7941</span>          <span class="keyword">const</span> RealVect E   = RealVect(</div>
+<div class="line"><a id="l07942" name="l07942"></a><span class="lineno"> 7942</span>            D_DECL(electricFieldReg(iv, 0), electricFieldReg(iv, 1), electricFieldReg(iv, 2)));</div>
+<div class="line"><a id="l07943" name="l07943"></a><span class="lineno"> 7943</span> </div>
+<div class="line"><a id="l07944" name="l07944"></a><span class="lineno"> 7944</span>          <span class="comment">// Populate gradients.</span></div>
+<div class="line"><a id="l07945" name="l07945"></a><span class="lineno"> 7945</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numItoSpecies; i++) {</div>
+<div class="line"><a id="l07946" name="l07946"></a><span class="lineno"> 7946</span>            densities[i]        = (*densitiesItoReg[i])(iv, 0);</div>
+<div class="line"><a id="l07947" name="l07947"></a><span class="lineno"> 7947</span>            densityGradients[i] = RealVect(D_DECL((*densityGradientsItoReg[i])(iv, 0),</div>
+<div class="line"><a id="l07948" name="l07948"></a><span class="lineno"> 7948</span>                                                  (*densityGradientsItoReg[i])(iv, 1),</div>
+<div class="line"><a id="l07949" name="l07949"></a><span class="lineno"> 7949</span>                                                  (*densityGradientsItoReg[i])(iv, 2)));</div>
+<div class="line"><a id="l07950" name="l07950"></a><span class="lineno"> 7950</span>          }</div>
+<div class="line"><a id="l07951" name="l07951"></a><span class="lineno"> 7951</span> </div>
+<div class="line"><a id="l07952" name="l07952"></a><span class="lineno"> 7952</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numCdrSpecies; i++) {</div>
+<div class="line"><a id="l07953" name="l07953"></a><span class="lineno"> 7953</span>            densities[numItoSpecies + i]        = (*densitiesCDRReg[i])(iv, 0);</div>
+<div class="line"><a id="l07954" name="l07954"></a><span class="lineno"> 7954</span>            densityGradients[numItoSpecies + i] = RealVect(D_DECL((*densityGradientsCDRReg[i])(iv, 0),</div>
+<div class="line"><a id="l07955" name="l07955"></a><span class="lineno"> 7955</span>                                                                  (*densityGradientsCDRReg[i])(iv, 1),</div>
+<div class="line"><a id="l07956" name="l07956"></a><span class="lineno"> 7956</span>                                                                  (*densityGradientsCDRReg[i])(iv, 2)));</div>
+<div class="line"><a id="l07957" name="l07957"></a><span class="lineno"> 7957</span>          }</div>
 <div class="line"><a id="l07958" name="l07958"></a><span class="lineno"> 7958</span> </div>
-<div class="line"><a id="l07959" name="l07959"></a><span class="lineno"> 7959</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numVars; i++) {</div>
-<div class="line"><a id="l07960" name="l07960"></a><span class="lineno"> 7960</span>            physicsPlotVarsReg(iv, i) = plotVars[i];</div>
-<div class="line"><a id="l07961" name="l07961"></a><span class="lineno"> 7961</span>          }</div>
-<div class="line"><a id="l07962" name="l07962"></a><span class="lineno"> 7962</span>        }</div>
-<div class="line"><a id="l07963" name="l07963"></a><span class="lineno"> 7963</span>      };</div>
-<div class="line"><a id="l07964" name="l07964"></a><span class="lineno"> 7964</span> </div>
-<div class="line"><a id="l07965" name="l07965"></a><span class="lineno"> 7965</span>      <span class="comment">// Irregular cells</span></div>
-<div class="line"><a id="l07966" name="l07966"></a><span class="lineno"> 7966</span>      <span class="keyword">auto</span> irregularKernel = [&amp;](<span class="keyword">const</span> VolIndex&amp; vof) -&gt; <span class="keywordtype">void</span> {</div>
-<div class="line"><a id="l07967" name="l07967"></a><span class="lineno"> 7967</span>        <span class="keywordflow">if</span> (validCells(vof.gridIndex(), 0)) {</div>
-<div class="line"><a id="l07968" name="l07968"></a><span class="lineno"> 7968</span>          <span class="keyword">const</span> RealVect pos = probLo + dx * (RealVect(vof.gridIndex()) + 0.5 * RealVect::Unit);</div>
-<div class="line"><a id="l07969" name="l07969"></a><span class="lineno"> 7969</span>          <span class="keyword">const</span> RealVect E   = RealVect(D_DECL(electricField(vof, 0), electricField(vof, 1), electricField(vof, 2)));</div>
-<div class="line"><a id="l07970" name="l07970"></a><span class="lineno"> 7970</span> </div>
-<div class="line"><a id="l07971" name="l07971"></a><span class="lineno"> 7971</span>          <span class="comment">// Populate gradients.</span></div>
-<div class="line"><a id="l07972" name="l07972"></a><span class="lineno"> 7972</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numItoSpecies; i++) {</div>
-<div class="line"><a id="l07973" name="l07973"></a><span class="lineno"> 7973</span>            densities[i]        = (*densitiesIto[i])(vof, 0);</div>
-<div class="line"><a id="l07974" name="l07974"></a><span class="lineno"> 7974</span>            densityGradients[i] = RealVect(D_DECL((*densityGradientsIto[i])(vof, 0),</div>
-<div class="line"><a id="l07975" name="l07975"></a><span class="lineno"> 7975</span>                                                  (*densityGradientsIto[i])(vof, 1),</div>
-<div class="line"><a id="l07976" name="l07976"></a><span class="lineno"> 7976</span>                                                  (*densityGradientsIto[i])(vof, 2)));</div>
-<div class="line"><a id="l07977" name="l07977"></a><span class="lineno"> 7977</span>          }</div>
-<div class="line"><a id="l07978" name="l07978"></a><span class="lineno"> 7978</span> </div>
-<div class="line"><a id="l07979" name="l07979"></a><span class="lineno"> 7979</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numCdrSpecies; i++) {</div>
-<div class="line"><a id="l07980" name="l07980"></a><span class="lineno"> 7980</span>            densities[numItoSpecies + i]        = (*densitiesCDR[i])(vof, 0);</div>
-<div class="line"><a id="l07981" name="l07981"></a><span class="lineno"> 7981</span>            densityGradients[numItoSpecies + i] = RealVect(D_DECL((*densityGradientsCDR[i])(vof, 0),</div>
-<div class="line"><a id="l07982" name="l07982"></a><span class="lineno"> 7982</span>                                                                  (*densityGradientsCDR[i])(vof, 1),</div>
-<div class="line"><a id="l07983" name="l07983"></a><span class="lineno"> 7983</span>                                                                  (*densityGradientsCDR[i])(vof, 2)));</div>
-<div class="line"><a id="l07984" name="l07984"></a><span class="lineno"> 7984</span>          }</div>
-<div class="line"><a id="l07985" name="l07985"></a><span class="lineno"> 7985</span> </div>
-<div class="line"><a id="l07986" name="l07986"></a><span class="lineno"> 7986</span>          <span class="comment">// Do the physics advance.</span></div>
-<div class="line"><a id="l07987" name="l07987"></a><span class="lineno"> 7987</span>          <span class="keyword">const</span> Vector&lt;Real&gt; plotVars = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getPlotVariables(E, pos, densities, densityGradients, dx, 1.0);</div>
-<div class="line"><a id="l07988" name="l07988"></a><span class="lineno"> 7988</span> </div>
-<div class="line"><a id="l07989" name="l07989"></a><span class="lineno"> 7989</span>          CH_assert(plotVars.size() == numVars);</div>
+<div class="line"><a id="l07959" name="l07959"></a><span class="lineno"> 7959</span>          <span class="comment">// Do the physics advance.</span></div>
+<div class="line"><a id="l07960" name="l07960"></a><span class="lineno"> 7960</span>          <span class="keyword">const</span> Vector&lt;Real&gt; plotVars = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getPlotVariables(E, pos, densities, densityGradients, dx, 1.0);</div>
+<div class="line"><a id="l07961" name="l07961"></a><span class="lineno"> 7961</span> </div>
+<div class="line"><a id="l07962" name="l07962"></a><span class="lineno"> 7962</span>          CH_assert(plotVars.size() == numVars);</div>
+<div class="line"><a id="l07963" name="l07963"></a><span class="lineno"> 7963</span> </div>
+<div class="line"><a id="l07964" name="l07964"></a><span class="lineno"> 7964</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numVars; i++) {</div>
+<div class="line"><a id="l07965" name="l07965"></a><span class="lineno"> 7965</span>            physicsPlotVarsReg(iv, i) = plotVars[i];</div>
+<div class="line"><a id="l07966" name="l07966"></a><span class="lineno"> 7966</span>          }</div>
+<div class="line"><a id="l07967" name="l07967"></a><span class="lineno"> 7967</span>        }</div>
+<div class="line"><a id="l07968" name="l07968"></a><span class="lineno"> 7968</span>      };</div>
+<div class="line"><a id="l07969" name="l07969"></a><span class="lineno"> 7969</span> </div>
+<div class="line"><a id="l07970" name="l07970"></a><span class="lineno"> 7970</span>      <span class="comment">// Irregular cells</span></div>
+<div class="line"><a id="l07971" name="l07971"></a><span class="lineno"> 7971</span>      <span class="keyword">auto</span> irregularKernel = [&amp;](<span class="keyword">const</span> VolIndex&amp; vof) -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line"><a id="l07972" name="l07972"></a><span class="lineno"> 7972</span>        <span class="keywordflow">if</span> (validCells(vof.gridIndex(), 0)) {</div>
+<div class="line"><a id="l07973" name="l07973"></a><span class="lineno"> 7973</span>          <span class="keyword">const</span> RealVect pos = probLo + dx * (RealVect(vof.gridIndex()) + 0.5 * RealVect::Unit);</div>
+<div class="line"><a id="l07974" name="l07974"></a><span class="lineno"> 7974</span>          <span class="keyword">const</span> RealVect E   = RealVect(D_DECL(electricField(vof, 0), electricField(vof, 1), electricField(vof, 2)));</div>
+<div class="line"><a id="l07975" name="l07975"></a><span class="lineno"> 7975</span> </div>
+<div class="line"><a id="l07976" name="l07976"></a><span class="lineno"> 7976</span>          <span class="comment">// Populate gradients.</span></div>
+<div class="line"><a id="l07977" name="l07977"></a><span class="lineno"> 7977</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numItoSpecies; i++) {</div>
+<div class="line"><a id="l07978" name="l07978"></a><span class="lineno"> 7978</span>            densities[i]        = (*densitiesIto[i])(vof, 0);</div>
+<div class="line"><a id="l07979" name="l07979"></a><span class="lineno"> 7979</span>            densityGradients[i] = RealVect(D_DECL((*densityGradientsIto[i])(vof, 0),</div>
+<div class="line"><a id="l07980" name="l07980"></a><span class="lineno"> 7980</span>                                                  (*densityGradientsIto[i])(vof, 1),</div>
+<div class="line"><a id="l07981" name="l07981"></a><span class="lineno"> 7981</span>                                                  (*densityGradientsIto[i])(vof, 2)));</div>
+<div class="line"><a id="l07982" name="l07982"></a><span class="lineno"> 7982</span>          }</div>
+<div class="line"><a id="l07983" name="l07983"></a><span class="lineno"> 7983</span> </div>
+<div class="line"><a id="l07984" name="l07984"></a><span class="lineno"> 7984</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numCdrSpecies; i++) {</div>
+<div class="line"><a id="l07985" name="l07985"></a><span class="lineno"> 7985</span>            densities[numItoSpecies + i]        = (*densitiesCDR[i])(vof, 0);</div>
+<div class="line"><a id="l07986" name="l07986"></a><span class="lineno"> 7986</span>            densityGradients[numItoSpecies + i] = RealVect(D_DECL((*densityGradientsCDR[i])(vof, 0),</div>
+<div class="line"><a id="l07987" name="l07987"></a><span class="lineno"> 7987</span>                                                                  (*densityGradientsCDR[i])(vof, 1),</div>
+<div class="line"><a id="l07988" name="l07988"></a><span class="lineno"> 7988</span>                                                                  (*densityGradientsCDR[i])(vof, 2)));</div>
+<div class="line"><a id="l07989" name="l07989"></a><span class="lineno"> 7989</span>          }</div>
 <div class="line"><a id="l07990" name="l07990"></a><span class="lineno"> 7990</span> </div>
-<div class="line"><a id="l07991" name="l07991"></a><span class="lineno"> 7991</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numVars; i++) {</div>
-<div class="line"><a id="l07992" name="l07992"></a><span class="lineno"> 7992</span>            physicsPlotVars(vof, i) = plotVars[i];</div>
-<div class="line"><a id="l07993" name="l07993"></a><span class="lineno"> 7993</span>          }</div>
-<div class="line"><a id="l07994" name="l07994"></a><span class="lineno"> 7994</span>        }</div>
-<div class="line"><a id="l07995" name="l07995"></a><span class="lineno"> 7995</span>      };</div>
-<div class="line"><a id="l07996" name="l07996"></a><span class="lineno"> 7996</span> </div>
-<div class="line"><a id="l07997" name="l07997"></a><span class="lineno"> 7997</span>      <span class="comment">// Run the kernels.</span></div>
-<div class="line"><a id="l07998" name="l07998"></a><span class="lineno"> 7998</span>      VoFIterator&amp; vofit = (*<a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getVofIterator(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>)[lvl])[din];</div>
-<div class="line"><a id="l07999" name="l07999"></a><span class="lineno"> 7999</span> </div>
-<div class="line"><a id="l08000" name="l08000"></a><span class="lineno"> 8000</span>      <a class="code hl_function" href="namespaceBoxLoops.html#aa237179546062b6d0f1037ac83043922">BoxLoops::loop&lt;D_DECL(1, 1, 1)&gt;</a>(cellBox, regularKernel);</div>
-<div class="line"><a id="l08001" name="l08001"></a><span class="lineno"> 8001</span>      <a class="code hl_function" href="namespaceBoxLoops.html#aa237179546062b6d0f1037ac83043922">BoxLoops::loop</a>(vofit, irregularKernel);</div>
-<div class="line"><a id="l08002" name="l08002"></a><span class="lineno"> 8002</span>    }</div>
-<div class="line"><a id="l08003" name="l08003"></a><span class="lineno"> 8003</span>  }</div>
+<div class="line"><a id="l07991" name="l07991"></a><span class="lineno"> 7991</span>          <span class="comment">// Do the physics advance.</span></div>
+<div class="line"><a id="l07992" name="l07992"></a><span class="lineno"> 7992</span>          <span class="keyword">const</span> Vector&lt;Real&gt; plotVars = <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#abb1f80401ab7865b9c5666bdc283912d">m_physics</a>-&gt;getPlotVariables(E, pos, densities, densityGradients, dx, 1.0);</div>
+<div class="line"><a id="l07993" name="l07993"></a><span class="lineno"> 7993</span> </div>
+<div class="line"><a id="l07994" name="l07994"></a><span class="lineno"> 7994</span>          CH_assert(plotVars.size() == numVars);</div>
+<div class="line"><a id="l07995" name="l07995"></a><span class="lineno"> 7995</span> </div>
+<div class="line"><a id="l07996" name="l07996"></a><span class="lineno"> 7996</span>          <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; numVars; i++) {</div>
+<div class="line"><a id="l07997" name="l07997"></a><span class="lineno"> 7997</span>            physicsPlotVars(vof, i) = plotVars[i];</div>
+<div class="line"><a id="l07998" name="l07998"></a><span class="lineno"> 7998</span>          }</div>
+<div class="line"><a id="l07999" name="l07999"></a><span class="lineno"> 7999</span>        }</div>
+<div class="line"><a id="l08000" name="l08000"></a><span class="lineno"> 8000</span>      };</div>
+<div class="line"><a id="l08001" name="l08001"></a><span class="lineno"> 8001</span> </div>
+<div class="line"><a id="l08002" name="l08002"></a><span class="lineno"> 8002</span>      <span class="comment">// Run the kernels.</span></div>
+<div class="line"><a id="l08003" name="l08003"></a><span class="lineno"> 8003</span>      VoFIterator&amp; vofit = (*<a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;getVofIterator(<a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>)[lvl])[din];</div>
 <div class="line"><a id="l08004" name="l08004"></a><span class="lineno"> 8004</span> </div>
-<div class="line"><a id="l08005" name="l08005"></a><span class="lineno"> 8005</span>  <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;average(a_physicsPlotVars, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>, Average::Arithmetic, Interval(0, numVars - 1));</div>
-<div class="line"><a id="l08006" name="l08006"></a><span class="lineno"> 8006</span>  <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;interpGhost(a_physicsPlotVars, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>);</div>
-<div class="line"><a id="l08007" name="l08007"></a><span class="lineno"> 8007</span>}</div>
+<div class="line"><a id="l08005" name="l08005"></a><span class="lineno"> 8005</span>      <a class="code hl_function" href="namespaceBoxLoops.html#aa237179546062b6d0f1037ac83043922">BoxLoops::loop&lt;D_DECL(1, 1, 1)&gt;</a>(cellBox, regularKernel);</div>
+<div class="line"><a id="l08006" name="l08006"></a><span class="lineno"> 8006</span>      <a class="code hl_function" href="namespaceBoxLoops.html#aa237179546062b6d0f1037ac83043922">BoxLoops::loop</a>(vofit, irregularKernel);</div>
+<div class="line"><a id="l08007" name="l08007"></a><span class="lineno"> 8007</span>    }</div>
+<div class="line"><a id="l08008" name="l08008"></a><span class="lineno"> 8008</span>  }</div>
+<div class="line"><a id="l08009" name="l08009"></a><span class="lineno"> 8009</span> </div>
+<div class="line"><a id="l08010" name="l08010"></a><span class="lineno"> 8010</span>  <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;average(a_physicsPlotVars, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>, Average::Arithmetic, Interval(0, numVars - 1));</div>
+<div class="line"><a id="l08011" name="l08011"></a><span class="lineno"> 8011</span>  <a class="code hl_variable" href="classTimeStepper.html#abb8b1988c11c8a4e257b068f3158f9b3">m_amr</a>-&gt;interpGhost(a_physicsPlotVars, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">m_fluidRealm</a>, <a class="code hl_variable" href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1ab465042a461ad75324a476229fe815">m_plasmaPhase</a>);</div>
+<div class="line"><a id="l08012" name="l08012"></a><span class="lineno"> 8012</span>}</div>
 </div>
 </div>
-<div class="line"><a id="l08008" name="l08008"></a><span class="lineno"> 8008</span> </div>
-<div class="line"><a id="l08009" name="l08009"></a><span class="lineno"> 8009</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
-<div class="line"><a id="l08010" name="l08010"></a><span class="lineno"> 8010</span> </div>
-<div class="line"><a id="l08011" name="l08011"></a><span class="lineno"> 8011</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l08013" name="l08013"></a><span class="lineno"> 8013</span> </div>
+<div class="line"><a id="l08014" name="l08014"></a><span class="lineno"> 8014</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
+<div class="line"><a id="l08015" name="l08015"></a><span class="lineno"> 8015</span> </div>
+<div class="line"><a id="l08016" name="l08016"></a><span class="lineno"> 8016</span><span class="preprocessor">#endif</span></div>
 </div>
 </div>
 </div>
@@ -8673,7 +8678,7 @@ $(function() {
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0b4128cea425a39371aef47a5cfcb0a3"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0b4128cea425a39371aef47a5cfcb0a3">Physics::ItoKMC::ItoKMCStepper::getParticleStatistics</a></div><div class="ttdeci">virtual void getParticleStatistics(Real &amp;a_avgParticles, Real &amp;a_sigma, Real &amp;a_minParticles, Real &amp;a_maxParticles, int &amp;a_minRank, int &amp;a_maxRank)</div><div class="ttdoc">Compute some particle statistics.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:2394</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0b733e8071e67b17ea10c3f514c9c094"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0b733e8071e67b17ea10c3f514c9c094">Physics::ItoKMC::ItoKMCStepper&lt; ItoSolver, CdrCTU, McPhoto, FieldSolverMG &gt;::setSolidDomainBcs</a></div><div class="ttdeci">virtual void setSolidDomainBcs() noexcept</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:919</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0bc394d9ec6d2dff309a290435f11fec"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0bc394d9ec6d2dff309a290435f11fec">Physics::ItoKMC::ItoKMCStepper&lt; ItoSolver, CdrCTU, McPhoto, FieldSolverMG &gt;::m_sigmaSolver</a></div><div class="ttdeci">RefCountedPtr&lt; SurfaceODESolver&lt; 1 &gt; &gt; m_sigmaSolver</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepper.H:440</div></div>
-<div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0d4712bdecdfd8aa5c7fc05d618fefa0"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0d4712bdecdfd8aa5c7fc05d618fefa0">Physics::ItoKMC::ItoKMCStepper::computePhysicsPlotVariables</a></div><div class="ttdeci">virtual void computePhysicsPlotVariables(EBAMRCellData &amp;a_physicsPlotVars) noexcept</div><div class="ttdoc">Compute physics plot variables.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7840</div></div>
+<div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0d4712bdecdfd8aa5c7fc05d618fefa0"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0d4712bdecdfd8aa5c7fc05d618fefa0">Physics::ItoKMC::ItoKMCStepper::computePhysicsPlotVariables</a></div><div class="ttdeci">virtual void computePhysicsPlotVariables(EBAMRCellData &amp;a_physicsPlotVars) noexcept</div><div class="ttdoc">Compute physics plot variables.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7845</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0f914b3b50986a48ee3ed64e7469b88a"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0f914b3b50986a48ee3ed64e7469b88a">Physics::ItoKMC::ItoKMCStepper::computeReactiveMeanEnergiesPerCell</a></div><div class="ttdeci">virtual void computeReactiveMeanEnergiesPerCell(EBAMRCellData &amp;a_meanEnergies) noexcept</div><div class="ttdoc">Compute the mean particle energy in all grid cells.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:4920</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a0fb0c6ee311d27df4ab7c5b0f53ff94b"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a0fb0c6ee311d27df4ab7c5b0f53ff94b">Physics::ItoKMC::ItoKMCStepper&lt; ItoSolver, CdrCTU, McPhoto, FieldSolverMG &gt;::m_conductivityCell</a></div><div class="ttdeci">EBAMRCellData m_conductivityCell</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepper.H:719</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a1018f371d85a63b4ca6e5c6de0195828"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a1018f371d85a63b4ca6e5c6de0195828">Physics::ItoKMC::ItoKMCStepper::m_particleAdvectionDt</a></div><div class="ttdeci">Real m_particleAdvectionDt</div><div class="ttdoc">The particle advective time step.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepper.H:640</div></div>
@@ -8701,7 +8706,7 @@ $(function() {
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a32cbacb05348a1914afa8f5e7700632e"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a32cbacb05348a1914afa8f5e7700632e">Physics::ItoKMC::ItoKMCStepper&lt; ItoSolver, CdrCTU, McPhoto, FieldSolverMG &gt;::fillNeutralDensity</a></div><div class="ttdeci">virtual void fillNeutralDensity() noexcept</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:2778</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a33190dbbf686efefea65f740f81a8eb8"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a33190dbbf686efefea65f740f81a8eb8">Physics::ItoKMC::ItoKMCStepper::setVoltage</a></div><div class="ttdeci">virtual void setVoltage(const std::function&lt; Real(const Real a_time)&gt; &amp;a_voltage) noexcept</div><div class="ttdoc">Set voltage used for the simulation.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:2766</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a37159148bdd0387a9f6dae4f8c8fa229"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37159148bdd0387a9f6dae4f8c8fa229">Physics::ItoKMC::ItoKMCStepper::getTime</a></div><div class="ttdeci">virtual Real getTime() const noexcept</div><div class="ttdoc">Get current simulation time.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:2895</div></div>
-<div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a37e612a0299753f479f54aa5f2fb4bed"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37e612a0299753f479f54aa5f2fb4bed">Physics::ItoKMC::ItoKMCStepper::getCheckpointLoads</a></div><div class="ttdeci">virtual Vector&lt; long int &gt; getCheckpointLoads(const std::string &amp;a_realm, const int a_level) const override</div><div class="ttdoc">Get computational loads to be checkpointed.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7791</div></div>
+<div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a37e612a0299753f479f54aa5f2fb4bed"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a37e612a0299753f479f54aa5f2fb4bed">Physics::ItoKMC::ItoKMCStepper::getCheckpointLoads</a></div><div class="ttdeci">virtual Vector&lt; long int &gt; getCheckpointLoads(const std::string &amp;a_realm, const int a_level) const override</div><div class="ttdoc">Get computational loads to be checkpointed.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7796</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a38962bd222ff6b86f2e3a462050f95f2"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a38962bd222ff6b86f2e3a462050f95f2">Physics::ItoKMC::ItoKMCStepper::computeDummyPhysicsDt</a></div><div class="ttdeci">virtual void computeDummyPhysicsDt() noexcept</div><div class="ttdoc">Special routine which performs a dummy KMC advance over a zero time step.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7183</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a39a4942db9c07c680cb5230e8f98b3c9"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a39a4942db9c07c680cb5230e8f98b3c9">Physics::ItoKMC::ItoKMCStepper::reconcileParticles</a></div><div class="ttdeci">void reconcileParticles(const EBAMRCellData &amp;a_newParticlesPerCell, const EBAMRCellData &amp;a_oldParticlesPerCell, const EBAMRCellData &amp;a_newPhotonsPerCell, const EBAMRCellData &amp;a_cdrProduction, const EBAMRCellData &amp;a_electricField) const noexcept</div><div class="ttdoc">Reconcile particles. At the bottom, this will call the physics interface for particle reconciliation.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:5588</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a39b03821aa407650a2546abf54c40af3"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a39b03821aa407650a2546abf54c40af3">Physics::ItoKMC::ItoKMCStepper::getNumberOfPlotVariables</a></div><div class="ttdeci">virtual int getNumberOfPlotVariables() const noexcept override</div><div class="ttdoc">Get number of plot variables for the output file.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:1811</div></div>
@@ -8757,7 +8762,7 @@ $(function() {
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a7824f74638a163e2ee8a27a9217fafac"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7824f74638a163e2ee8a27a9217fafac">Physics::ItoKMC::ItoKMCStepper::parseDualGrid</a></div><div class="ttdeci">virtual void parseDualGrid() noexcept</div><div class="ttdoc">Parse dual or single realm calculations.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:341</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a78fe0c5e5824a9f3a130cb5e8061af64"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a78fe0c5e5824a9f3a130cb5e8061af64">Physics::ItoKMC::ItoKMCStepper::computeQsurfSpecies</a></div><div class="ttdeci">virtual Real computeQsurfSpecies(const int a_species) const noexcept</div><div class="ttdoc">Compute the charge held by one surface species.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7405</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a7b4cf782feaf3960583a2371e517b80a"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7b4cf782feaf3960583a2371e517b80a">Physics::ItoKMC::ItoKMCStepper::reconcilePhotoionization</a></div><div class="ttdeci">virtual void reconcilePhotoionization() noexcept</div><div class="ttdoc">Reconcile the results from photoionization reactions.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:5991</div></div>
-<div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a7fa151b03c4917905616e8a6bbcfec5c"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7fa151b03c4917905616e8a6bbcfec5c">Physics::ItoKMC::ItoKMCStepper::loadBalanceFluidRealm</a></div><div class="ttdeci">virtual void loadBalanceFluidRealm(Vector&lt; Vector&lt; int &gt; &gt; &amp;a_procs, Vector&lt; Vector&lt; Box &gt; &gt; &amp;a_boxes, const std::string a_realm, const Vector&lt; DisjointBoxLayout &gt; &amp;a_grids, const int a_lmin, const int a_finestLevel) noexcept</div><div class="ttdoc">Routine called by loadBalanceBoxes and used for particle-based load balancing.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7740</div></div>
+<div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a7fa151b03c4917905616e8a6bbcfec5c"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a7fa151b03c4917905616e8a6bbcfec5c">Physics::ItoKMC::ItoKMCStepper::loadBalanceFluidRealm</a></div><div class="ttdeci">virtual void loadBalanceFluidRealm(Vector&lt; Vector&lt; int &gt; &gt; &amp;a_procs, Vector&lt; Vector&lt; Box &gt; &gt; &amp;a_boxes, const std::string a_realm, const Vector&lt; DisjointBoxLayout &gt; &amp;a_grids, const int a_lmin, const int a_finestLevel) noexcept</div><div class="ttdoc">Routine called by loadBalanceBoxes and used for particle-based load balancing.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7745</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a8176f7a3875c0cf9ad0b676fdaddf575"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a8176f7a3875c0cf9ad0b676fdaddf575">Physics::ItoKMC::ItoKMCStepper::getPlotVariableNames</a></div><div class="ttdeci">virtual Vector&lt; std::string &gt; getPlotVariableNames() const noexcept override</div><div class="ttdoc">Get plot variable names.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:1872</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a82535c0bd3081204877a66036eb6ecaa"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a82535c0bd3081204877a66036eb6ecaa">Physics::ItoKMC::ItoKMCStepper&lt; ItoSolver, CdrCTU, McPhoto, FieldSolverMG &gt;::m_fluidRealm</a></div><div class="ttdeci">std::string m_fluidRealm</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepper.H:393</div></div>
 <div class="ttc" id="aclassPhysics_1_1ItoKMC_1_1ItoKMCStepper_html_a825da516f09af56d8dea2b617dd4d63d"><div class="ttname"><a href="classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#a825da516f09af56d8dea2b617dd4d63d">Physics::ItoKMC::ItoKMCStepper::sortPhotonsByCell</a></div><div class="ttdeci">virtual void sortPhotonsByCell(const McPhoto::WhichContainer a_which) noexcept</div><div class="ttdoc">Sort photons by cells.</div><div class="ttdef"><b>Definition</b> CD_ItoKMCStepperImplem.H:7472</div></div>

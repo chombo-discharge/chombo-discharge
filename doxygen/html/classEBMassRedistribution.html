@@ -100,13 +100,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9a367b6a0b7c139370aec08f02d9b615" id="r_a9a367b6a0b7c139370aec08f02d9b615"><td class="memItemLeft" align="right" valign="top"><a id="a9a367b6a0b7c139370aec08f02d9b615" name="a9a367b6a0b7c139370aec08f02d9b615"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EBMassRedistribution</b> (const <a class="el" href="classEBMassRedistribution.html">EBMassRedistribution</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:a9a367b6a0b7c139370aec08f02d9b615"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor is not allowed. <br /></td></tr>
-<tr class="memitem:a3bea068aedd9918463361cc8652ba178" id="r_a3bea068aedd9918463361cc8652ba178"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bea068aedd9918463361cc8652ba178">EBMassRedistribution</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoarsened, const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgRefined, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fineCellsRefined, const EBLevelGrid &amp;a_eblgFine, const int a_refToCoar, const int a_refToFine, const int a_redistRadius) noexcept</td></tr>
-<tr class="memdesc:a3bea068aedd9918463361cc8652ba178"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calls the define function and puts object in usable state.  <br /></td></tr>
+<tr class="memitem:aaf71c438d5259e6f546e6daa47ff73ea" id="r_aaf71c438d5259e6f546e6daa47ff73ea"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf71c438d5259e6f546e6daa47ff73ea">EBMassRedistribution</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoarsened, const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgRefined, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fineCellsRefined, const EBLevelGrid &amp;a_eblgFine, const int a_refToCoar, const int a_refToFine, const int a_redistRadius, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:aaf71c438d5259e6f546e6daa47ff73ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calls the define function and puts object in usable state.  <br /></td></tr>
 <tr class="memitem:ac90260c06e14ecb6e8631e84aafdaf9d" id="r_ac90260c06e14ecb6e8631e84aafdaf9d"><td class="memItemLeft" align="right" valign="top"><a id="ac90260c06e14ecb6e8631e84aafdaf9d" name="ac90260c06e14ecb6e8631e84aafdaf9d"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBMassRedistribution</b> () noexcept</td></tr>
 <tr class="memdesc:ac90260c06e14ecb6e8631e84aafdaf9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
-<tr class="memitem:aa0d205b7c9bb2d1597fb9b31871fee82" id="r_aa0d205b7c9bb2d1597fb9b31871fee82"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0d205b7c9bb2d1597fb9b31871fee82">define</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoarsened, const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgRefined, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fineCellsRefined, const EBLevelGrid &amp;a_eblgFine, const int a_refToCoar, const int a_refToFine, const int a_redistRadius) noexcept</td></tr>
-<tr class="memdesc:aa0d205b7c9bb2d1597fb9b31871fee82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function. Puts object in usable state.  <br /></td></tr>
+<tr class="memitem:a7a880996ccb67192ff484f313c58580f" id="r_a7a880996ccb67192ff484f313c58580f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a880996ccb67192ff484f313c58580f">define</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoarsened, const EBLevelGrid &amp;a_eblg, const EBLevelGrid &amp;a_eblgRefined, const RefCountedPtr&lt; LevelData&lt; BaseFab&lt; bool &gt; &gt; &gt; &amp;a_fineCellsRefined, const EBLevelGrid &amp;a_eblgFine, const int a_refToCoar, const int a_refToFine, const int a_redistRadius, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:a7a880996ccb67192ff484f313c58580f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function. Puts object in usable state.  <br /></td></tr>
 <tr class="memitem:ac88c4347752d5052370fe50ecefb34f0" id="r_ac88c4347752d5052370fe50ecefb34f0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac88c4347752d5052370fe50ecefb34f0">redistributeCoar</a> (LevelData&lt; EBCellFAB &gt; &amp;a_phiCoar, const LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_deltaM, const Real &amp;a_scaleCoar, const Interval &amp;a_variables) const noexcept</td></tr>
 <tr class="memdesc:ac88c4347752d5052370fe50ecefb34f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redistribute the input quantity to the coarse level.  <br /></td></tr>
 <tr class="memitem:ae18ca253ca3f0080bc29df356c8293f5" id="r_ae18ca253ca3f0080bc29df356c8293f5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae18ca253ca3f0080bc29df356c8293f5">redistributeLevel</a> (LevelData&lt; EBCellFAB &gt; &amp;a_phi, const LevelData&lt; BaseIVFAB&lt; Real &gt; &gt; &amp;a_deltaM, const Real &amp;a_scale, const Interval &amp;a_variables) const noexcept</td></tr>
@@ -147,6 +147,11 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_refToFine</b></td></
 <tr class="memitem:a425cc54ae88edbfb5d6f233740a876ff" id="r_a425cc54ae88edbfb5d6f233740a876ff"><td class="memItemLeft" align="right" valign="top"><a id="a425cc54ae88edbfb5d6f233740a876ff" name="a425cc54ae88edbfb5d6f233740a876ff"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_redistRadius</b></td></tr>
 <tr class="memdesc:a425cc54ae88edbfb5d6f233740a876ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Radius of the redistribution neighbourhood, in cells. <br /></td></tr>
+<tr class="memitem:a519df9801ba8d3080d61671f162af006" id="r_a519df9801ba8d3080d61671f162af006"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a519df9801ba8d3080d61671f162af006">m_dx</a></td></tr>
+<tr class="memdesc:a519df9801ba8d3080d61671f162af006"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing of this level in each direction.  <br /></td></tr>
+<tr class="memitem:a319a0e6c5942f9fa7fcd677ae85182be" id="r_a319a0e6c5942f9fa7fcd677ae85182be"><td class="memItemLeft" align="right" valign="top"><a id="a319a0e6c5942f9fa7fcd677ae85182be" name="a319a0e6c5942f9fa7fcd677ae85182be"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
+<tr class="memdesc:a319a0e6c5942f9fa7fcd677ae85182be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower corner of the domain. <br /></td></tr>
 <tr class="memitem:af0132c471d30dc8b970818cdb1cf11f5" id="r_af0132c471d30dc8b970818cdb1cf11f5"><td class="memItemLeft" align="right" valign="top"><a id="af0132c471d30dc8b970818cdb1cf11f5" name="af0132c471d30dc8b970818cdb1cf11f5"></a>
 EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgCoar</b></td></tr>
 <tr class="memdesc:af0132c471d30dc8b970818cdb1cf11f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grids on coarser level. <br /></td></tr>
@@ -201,8 +206,8 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 <p>Every cell in the neighborhood of cell i gets a weight 1/totalVolume. Note that proper division by the grid resolution is not made here; the user will have to ensure proper scaling of his/her variables when calling the actual redistribution functions. The scaling factors depend on what is actually being redistributed, and the user will need to work this out on paper.</p>
 <p>The code has only been verified and validated for a redistribution radius of 1, which is what chombo-discharge uses. Larger radii are accepted but untested; with radius 2, mass is known to be lost across a refinement ratio of 4. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a3bea068aedd9918463361cc8652ba178" name="a3bea068aedd9918463361cc8652ba178"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3bea068aedd9918463361cc8652ba178">&#9670;&#160;</a></span>EBMassRedistribution()</h2>
+<a id="aaf71c438d5259e6f546e6daa47ff73ea" name="aaf71c438d5259e6f546e6daa47ff73ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf71c438d5259e6f546e6daa47ff73ea">&#9670;&#160;</a></span>EBMassRedistribution()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -253,7 +258,17 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_redistRadius</em></span>&#160;)</td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_redistRadius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -273,6 +288,8 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refToCoar</td><td>Refinement factor between this level and the coarse level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refToFine</td><td>Refinement factor between this level and the fine level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_redistRadius</td><td>Radius of the redistribution neighbourhood, in cells. Only verified and validated for 1. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of this level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgRefined</td><td>Refined grids, with geometry copied from the fine level (see <a class="el" href="classPhaseRealm.html#a62d6a36f4e4d8f285d4110d8ed1321fb" title="Define the refined coarse grids m_eblgFiCo, with geometry copied from the finer level.">PhaseRealm::defineEBLevelGridFiCo</a>). Their ghost cells must reach a_refToFine * a_redistRadius cells. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_fineCellsRefined</td><td>Cells of a_eblgRefined that hold the fine level's geometry, for assertions (null without a fine level and in release builds). </td></tr>
   </table>
@@ -282,8 +299,8 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="aa0d205b7c9bb2d1597fb9b31871fee82" name="aa0d205b7c9bb2d1597fb9b31871fee82"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa0d205b7c9bb2d1597fb9b31871fee82">&#9670;&#160;</a></span>define()</h2>
+<a id="a7a880996ccb67192ff484f313c58580f" name="a7a880996ccb67192ff484f313c58580f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a880996ccb67192ff484f313c58580f">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -334,7 +351,17 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_redistRadius</em></span>&#160;)</td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_redistRadius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -356,6 +383,8 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refToCoar</td><td>Refinement factor between this level and the coarse level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refToFine</td><td>Refinement factor between this level and the fine level </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_redistRadius</td><td>Radius of the redistribution neighbourhood, in cells. Only verified and validated for 1. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing of this level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -579,6 +608,31 @@ LevelData&lt; EBCellFAB &gt;&#160;</td><td class="memItemRight" valign="bottom">
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a519df9801ba8d3080d61671f162af006" name="a519df9801ba8d3080d61671f162af006"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a519df9801ba8d3080d61671f162af006">&#9670;&#160;</a></span>m_dx</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect EBMassRedistribution::m_dx</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Grid spacing of this level in each direction. </p>
+<p>With m_probLo, it places cells in r. The redistribution is volume weighted, and in an axisymmetric build a cell's volume carries its radius. See <a class="el" href="namespaceMeasure.html" title="Physical volumes and areas of whole cells and faces, and of the EB in a cut cell, in Cartesian and in...">Measure</a>. </p>
+
+</div>
+</div>
 <a id="ad4ddeecbc1aee14af0f2f8dcdf8ba536" name="ad4ddeecbc1aee14af0f2f8dcdf8ba536"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad4ddeecbc1aee14af0f2f8dcdf8ba536">&#9670;&#160;</a></span>m_redistStencilsCoar</h2>
 

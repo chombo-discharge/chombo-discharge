@@ -109,13 +109,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a92eae1f8b9a996224dff85eb2f1fe309" id="r_a92eae1f8b9a996224dff85eb2f1fe309"><td class="memItemLeft" align="right" valign="top"><a id="a92eae1f8b9a996224dff85eb2f1fe309" name="a92eae1f8b9a996224dff85eb2f1fe309"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EBCoarAve</b> (const <a class="el" href="classEBCoarAve.html">EBCoarAve</a> &amp;a_other)=delete</td></tr>
 <tr class="memdesc:a92eae1f8b9a996224dff85eb2f1fe309"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor not allowed. <br /></td></tr>
-<tr class="memitem:a312d9ad7882fbd7f67f298a35c4844f5" id="r_a312d9ad7882fbd7f67f298a35c4844f5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a312d9ad7882fbd7f67f298a35c4844f5">EBCoarAve</a> (const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int &amp;a_refRat) noexcept</td></tr>
-<tr class="memdesc:a312d9ad7882fbd7f67f298a35c4844f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defining constructor. Calls the define function.  <br /></td></tr>
+<tr class="memitem:a235bd423b6a1f565559665ab25b75420" id="r_a235bd423b6a1f565559665ab25b75420"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a235bd423b6a1f565559665ab25b75420">EBCoarAve</a> (const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int &amp;a_refRat, const RealVect &amp;a_dxCoar, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:a235bd423b6a1f565559665ab25b75420"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defining constructor. Calls the define function.  <br /></td></tr>
 <tr class="memitem:ac7b40c4822be50ce1466c5261df1ef0f" id="r_ac7b40c4822be50ce1466c5261df1ef0f"><td class="memItemLeft" align="right" valign="top"><a id="ac7b40c4822be50ce1466c5261df1ef0f" name="ac7b40c4822be50ce1466c5261df1ef0f"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBCoarAve</b> () noexcept</td></tr>
 <tr class="memdesc:ac7b40c4822be50ce1466c5261df1ef0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
-<tr class="memitem:afb32a6c0a70831aa90da67b84ee6b9ef" id="r_afb32a6c0a70831aa90da67b84ee6b9ef"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb32a6c0a70831aa90da67b84ee6b9ef">define</a> (const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int &amp;a_refRat) noexcept</td></tr>
-<tr class="memdesc:afb32a6c0a70831aa90da67b84ee6b9ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function &ndash; puts operator in usable state.  <br /></td></tr>
+<tr class="memitem:a6c3186d6d0febfbdd2fd88804db3ffc6" id="r_a6c3186d6d0febfbdd2fd88804db3ffc6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c3186d6d0febfbdd2fd88804db3ffc6">define</a> (const EBLevelGrid &amp;a_eblgFine, const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgCoFi, const LayoutData&lt; BaseIVFAB&lt; Vector&lt; VolIndex &gt; &gt; &gt; &amp;a_finerVoFs, const int &amp;a_refRat, const RealVect &amp;a_dxCoar, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:a6c3186d6d0febfbdd2fd88804db3ffc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function &ndash; puts operator in usable state.  <br /></td></tr>
 <tr class="memitem:a00983438d13b51d4012984fa4864d0cb" id="r_a00983438d13b51d4012984fa4864d0cb"><td class="memItemLeft" align="right" valign="top"><a id="a00983438d13b51d4012984fa4864d0cb" name="a00983438d13b51d4012984fa4864d0cb"></a>
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classEBCoarAve.html">EBCoarAve</a> &amp;fabin)=delete</td></tr>
 <tr class="memdesc:a00983438d13b51d4012984fa4864d0cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assignment not allowed. <br /></td></tr>
@@ -163,6 +163,11 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 <tr class="memitem:a1e46f492f3e34cb7d6943129e86c2ed3" id="r_a1e46f492f3e34cb7d6943129e86c2ed3"><td class="memItemLeft" align="right" valign="top"><a id="a1e46f492f3e34cb7d6943129e86c2ed3" name="a1e46f492f3e34cb7d6943129e86c2ed3"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>m_refRat</b></td></tr>
 <tr class="memdesc:a1e46f492f3e34cb7d6943129e86c2ed3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refinement ratio. <br /></td></tr>
+<tr class="memitem:ade15b9e2d9beabe05c6d425f0c82ae4d" id="r_ade15b9e2d9beabe05c6d425f0c82ae4d"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade15b9e2d9beabe05c6d425f0c82ae4d">m_dxCoar</a></td></tr>
+<tr class="memdesc:ade15b9e2d9beabe05c6d425f0c82ae4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing of the coarse level in each direction.  <br /></td></tr>
+<tr class="memitem:aa1f9d3e0450fa89ed26e863381c90260" id="r_aa1f9d3e0450fa89ed26e863381c90260"><td class="memItemLeft" align="right" valign="top"><a id="aa1f9d3e0450fa89ed26e863381c90260" name="aa1f9d3e0450fa89ed26e863381c90260"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
+<tr class="memdesc:aa1f9d3e0450fa89ed26e863381c90260"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower corner of the domain. <br /></td></tr>
 <tr class="memitem:aac25d4750365d2f2328d48f1125e7945" id="r_aac25d4750365d2f2328d48f1125e7945"><td class="memItemLeft" align="right" valign="top"><a id="aac25d4750365d2f2328d48f1125e7945" name="aac25d4750365d2f2328d48f1125e7945"></a>
 EBLevelGrid&#160;</td><td class="memItemRight" valign="bottom"><b>m_eblgFine</b></td></tr>
 <tr class="memdesc:aac25d4750365d2f2328d48f1125e7945"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fine grids. <br /></td></tr>
@@ -224,8 +229,8 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 <div class="textblock"><p>Class which replaces data at coarse level of refinement with average at fine level of refinement. </p>
 <p>When defining this class, use the EBLevelGrid-based constructors if the coarsened grids are available. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a312d9ad7882fbd7f67f298a35c4844f5" name="a312d9ad7882fbd7f67f298a35c4844f5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a312d9ad7882fbd7f67f298a35c4844f5">&#9670;&#160;</a></span>EBCoarAve()</h2>
+<a id="a235bd423b6a1f565559665ab25b75420" name="a235bd423b6a1f565559665ab25b75420"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a235bd423b6a1f565559665ab25b75420">&#9670;&#160;</a></span>EBCoarAve()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -256,7 +261,17 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const int &amp;</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>&#160;)</td>
+          <td class="paramtype">const int &amp;</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -274,6 +289,8 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgCoFi</td><td>Coarsened fine grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_finerVoFs</td><td>Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement ratio between coarse and level </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid spacing of the coarse level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -779,8 +796,8 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 </div>
 </div>
-<a id="afb32a6c0a70831aa90da67b84ee6b9ef" name="afb32a6c0a70831aa90da67b84ee6b9ef"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afb32a6c0a70831aa90da67b84ee6b9ef">&#9670;&#160;</a></span>define()</h2>
+<a id="a6c3186d6d0febfbdd2fd88804db3ffc6" name="a6c3186d6d0febfbdd2fd88804db3ffc6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c3186d6d0febfbdd2fd88804db3ffc6">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -811,7 +828,17 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const int &amp;</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>&#160;)</td>
+          <td class="paramtype">const int &amp;</td>          <td class="paramname"><span class="paramname"><em>a_refRat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -829,6 +856,8 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgCoFi</td><td>Coarsened fine grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_finerVoFs</td><td>Finer VoFs of the irregular VoFs of the coarsened fine grids, on their grids. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement ratio between coarse and level </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid spacing of the coarse level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1209,6 +1238,31 @@ LayoutData&lt; BaseIVFAB&lt; VoFStencil &gt; &gt;&#160;</td><td class="memItemRi
 
 <p>Stencils for harmonic coarsening of volume data. </p>
 <dl class="section note"><dt>Note</dt><dd>This is different than the cellConservative and cellArithmetic stencils because its weights are all one and the harmonic average is applied differently. </dd></dl>
+
+</div>
+</div>
+<a id="ade15b9e2d9beabe05c6d425f0c82ae4d" name="ade15b9e2d9beabe05c6d425f0c82ae4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade15b9e2d9beabe05c6d425f0c82ae4d">&#9670;&#160;</a></span>m_dxCoar</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect EBCoarAve::m_dxCoar</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Grid spacing of the coarse level in each direction. </p>
+<p>With m_probLo, it places cells in r; conservative averages weight finer cells by their radii in an axisymmetric build. See <a class="el" href="namespaceMeasure.html#a718ea203c408cdeb71d117e749ad2fcc" title="Radius of a finer cell&#39;s centre over that of the coarser cell holding it.">Measure::radiusRatio</a>. </p>
 
 </div>
 </div>
