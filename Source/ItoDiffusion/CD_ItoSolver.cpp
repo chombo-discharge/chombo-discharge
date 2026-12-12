@@ -36,6 +36,7 @@
 #include <CD_KDParticleMerge.H>
 #include <CD_EBParticleMesh.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int ItoSolver::m_comp;
@@ -54,6 +55,10 @@ ItoSolver::ItoSolver()
     m_plotDeposition(DepositionType::CIC)
 {
   CH_TIME("ItoSolver::ItoSolver");
+
+#ifdef CD_RZ
+  MayDay::Abort("ItoSolver::ItoSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
+#endif
 
   // Default is to not merge particles
   m_particleCellMerger = [](ParticleSoA<ItoMergeParticle>& a_particles, const CellInfo& a_cellInfo, const int a_ppc) {
@@ -809,7 +814,6 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
     const DataIterator&      dit    = dbl.dataIterator();
     const EBISLayout&        ebisl  = m_amr->getEBISLayout(m_realm, m_phase)[lvl];
     const RealVect           dx     = m_amr->getDx()[lvl];
-    const Real               vol    = dx.product();
     const RealVect           probLo = m_amr->getProbLo();
 
     const int nbox = dit.size();
@@ -827,7 +831,7 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
           const RealVect cellPos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
           const Real     phi     = a_densityFunc(cellPos);
 
-          const std::vector<long long> particleWeights = sampleParticles(vol, phi, ppc);
+          const std::vector<long long> particleWeights = sampleParticles(Measure::cellVolume(iv, dx, probLo), phi, ppc);
 
           const RealVect lo = probLo + (RealVect(iv)) * dx;
           const RealVect hi = probLo + (RealVect(iv) + RealVect::Unit) * dx;
@@ -857,7 +861,10 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
           DataOps::computeMinValidBox(lo, hi, normal, bndryCentroid, dx);
 
           // Partition particle weights.
-          const std::vector<long long> particleWeights = sampleParticles(kappa * vol, phi, ppc);
+          const std::vector<long long> particleWeights = sampleParticles(
+            kappa * Measure::cellVolume(vof.gridIndex(), dx, probLo),
+            phi,
+            ppc);
 
           // Sample the particles.
           for (const auto& w : particleWeights) {
