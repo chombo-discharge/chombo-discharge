@@ -25,10 +25,6 @@ constexpr int RtSolver::m_nComp;
 RtSolver::RtSolver()
 {
   CH_TIME("RtSolver::RtSolver");
-
-#ifdef CD_RZ
-  MayDay::Abort("RtSolver::RtSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
 }
 
 RtSolver::~RtSolver()
