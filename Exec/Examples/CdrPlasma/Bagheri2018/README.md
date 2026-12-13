@@ -9,8 +9,8 @@ in axisymmetric coordinates.
 A positive streamer starts from a Gaussian seed of ionization next to the upper electrode of a 1.25 cm plane-plane gap, with 15 kV/cm across the gap, and propagates towards the grounded lower electrode.
 The model has drift-diffusion electrons and immobile ions, with the paper's analytic transport coefficients for dry air.
 
-* Input script: bagheri2018.inputs
-* Plasma chemistry: case1.json, case2.json and case3.json, selected with `CdrPlasmaJSON.chemistry_file`
+* Input script: case1.inputs, case2.inputs and case3.inputs
+* Plasma chemistry: case1.json, case2.json and case3.json, corresponding to the ones above. 
 * Transport table: bagheri2018_coefficients.dat
 * make_chemistry.py writes the transport table and the chemistry files.
 
@@ -33,15 +33,9 @@ To compile:
 
 To run with MPI:
 
-```mpirun -np <num_proc> main2d.*.RZ.ex bagheri2018.inputs```
+```mpirun -np <num_proc> main2d.*.RZ.ex case1.inputs```
 
 # Output
 
-The program writes the time, the streamer length L, the largest field E_max, the number of electrons, and the total charge to `bagheri2018.dat`, as in the paper's figures.
+The program writes the time, the streamer length L, the largest field E_max, the number of electrons, and the total charge to `case#.dat`, as in the paper's figures.
 Plot files are written to the plt folder.
-
-The figure below shows L, E_max and the number of electrons for the three cases (black), together with the published results of the six codes in the paper.
-The published data are available from DANS, https://doi.org/10.17026/dans-x7r-266f.
-The codes agree well for cases 1 and 3, while their maximum fields differ widely for case 2.
-
-<img src="bagheri2018.png" alt="Comparison with the six codes of Bagheri et al." width="900"/>

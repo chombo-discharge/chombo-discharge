@@ -286,17 +286,6 @@ public:
   usesStateRedistribution() const noexcept;
 
   /**
-   * @brief Compute a random gaussian white noise source term.
-   * @param[out] a_noiseSource Source term
-   * @param[in]  a_cellPhi     Cell-centered states
-   * @param[in]  a_dt          Time step of the update that the source is used in, signed as in computeDivG: the
-   * result S is for the update phi - a_dt*S, so an update phi + dt*S passes -dt.
-   * @note Used e.g. for fluctuating hydrodynamics.
-   */
-  virtual void
-  gwnDiffusionSource(EBAMRCellData& a_noiseSource, const EBAMRCellData& a_cellPhi, const Real a_dt);
-
-  /**
    * @brief Perform pre-regrid operations.
    * @param[in] a_lbase          Coarsest level that changed during regrid.
    * @param[in] a_oldFinestLevel Finest grid level before the regrid operation.
@@ -1183,23 +1172,6 @@ protected:
    */
   virtual std::string
   makeBcString(const int a_dir, const Side::LoHiSide a_side) const;
-
-  /**
-   * @brief Gaussian noise field
-   * @param[out] a_noise Gaussian white nosie
-   * @param[out] a_sigma Standard deviation
-   */
-  virtual void
-  fillGwn(EBAMRFluxData& a_noise, const Real a_sigma);
-
-  /**
-   * @brief Use Heaviside smoothing for computing face-centered states.
-   * @param[out] a_facePhi Face centered state
-   * @param[in]  a_cellPhi Cell-centered states
-   * @note This is only intended to be used with FHD functionality.
-   */
-  virtual void
-  smoothHeavisideFaces(EBAMRFluxData& a_facePhi, const EBAMRCellData& a_cellPhi);
 
   /**
    * @brief Write data to output. Convenience function.
