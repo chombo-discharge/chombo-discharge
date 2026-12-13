@@ -20,6 +20,7 @@
 #include <CD_IrregAddOp.H>
 #include <CD_EBAMRSurfaceDeposition.H>
 #include <CD_VofUtils.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 EBAMRSurfaceDeposition::EBAMRSurfaceDeposition() noexcept : m_debug(false), m_verbose(false)
@@ -273,8 +274,9 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
     const DataIterator&      dit    = dbl.dataIterator();
     const int                nbox   = dit.size();
 
-    // The boundary area is stored in units of the area of an x-face.
-    const Real xFaceArea = D_TERM(1.0, *m_dx[lvl][1], *m_dx[lvl][2]);
+    // The boundary area is stored in units of the area of an x-face, or of an r-face at the cell centre in an
+    // axisymmetric build, see Measure::ebArea.
+    const RealVect dx = m_dx[lvl];
 
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
@@ -309,7 +311,7 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
           for (int i = 0; i < vofs.size(); i++) {
             const Real areaEB = ebisBox.bndryArea(vofs[i]);
             if (areaEB > std::numeric_limits<Real>::min()) {
-              totalArea += areaEB * xFaceArea;
+              totalArea += areaEB * Measure::ebArea(1.0, iv, dx, m_probLo);
 
               stencilVoFs.push_back(vofs[i]);
             }
@@ -386,10 +388,16 @@ EBAMRSurfaceDeposition::defineCoarseToFineStencils() noexcept
         // VoFs and boundary areas are those of the coarse level.
         const Vector<VolIndex> siblings = VofUtils::getStoredFinerVoFs(coarVoF, ebisBoxCoFi, finerVoFs[din], refRat);
 
+        // In an axisymmetric build a fine cell's EB area relative to the coarse cell's also carries the ratio of their
+        // radii, see Measure::radiusRatio.
         Real fineArea = 0.0;
         for (int i = 0; i < siblings.size(); i++) {
           if (ebisBoxFine.isIrregular(siblings[i].gridIndex())) {
-            fineArea += ebisBoxFine.bndryArea(siblings[i]);
+            fineArea += ebisBoxFine.bndryArea(siblings[i]) * Measure::radiusRatio(siblings[i].gridIndex(),
+                                                                                  coarVoF.gridIndex(),
+                                                                                  refRat,
+                                                                                  m_dx[lvl - 1],
+                                                                                  m_probLo);
           }
         }
 
@@ -480,7 +488,12 @@ EBAMRSurfaceDeposition::defineFineToCoarseStencils() noexcept
           stencil.add(coarVoF, 0.0);
         }
         else {
-          const Real weight = fineArea * dxFactor / coarArea;
+          const Real weight = fineArea * dxFactor / coarArea *
+                              Measure::radiusRatio(fineGhostVoF.gridIndex(),
+                                                   coarVoF.gridIndex(),
+                                                   m_refRat[lvl - 1],
+                                                   m_dx[lvl - 1],
+                                                   m_probLo);
 
           stencil.add(coarVoF, weight);
         }
