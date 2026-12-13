@@ -15,6 +15,7 @@
 
 // Our includes
 #include <CD_ItoKMCBackgroundEvaluator.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
@@ -382,11 +383,11 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateElectrodeSurfaceCharge() const n
   (this->m_amr)->interpToCentroids(electricField, this->m_fluidRealm, this->m_plasmaPhase);
 
   for (int lvl = 0; lvl <= (this->m_amr)->getFinestLevel(); lvl++) {
-    const DisjointBoxLayout& dbl   = (this->m_amr)->getGrids(this->m_fluidRealm)[lvl];
-    const EBISLayout&        ebisl = (this->m_amr)->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[lvl];
-    const DataIterator&      dit   = dbl.dataIterator();
-    const RealVect           dx    = (this->m_amr)->getDx()[lvl];
-    const Real               dA    = D_TERM(1.0, *dx[1], *dx[2]);
+    const DisjointBoxLayout& dbl    = (this->m_amr)->getGrids(this->m_fluidRealm)[lvl];
+    const EBISLayout&        ebisl  = (this->m_amr)->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[lvl];
+    const DataIterator&      dit    = dbl.dataIterator();
+    const RealVect           dx     = (this->m_amr)->getDx()[lvl];
+    const RealVect           probLo = (this->m_amr)->getProbLo();
 
     const int numBoxes = dit.size();
 
@@ -404,7 +405,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateElectrodeSurfaceCharge() const n
           const RealVect e            = RealVect(D_DECL(E(vof, 0), E(vof, 1), E(vof, 2)));
           const Real     areaFrac     = ebisbox.bndryArea(vof);
 
-          Enorm += eps(vof, 0) * e.dotProduct(normalVector) * areaFrac * dA;
+          Enorm += eps(vof, 0) * e.dotProduct(normalVector) * areaFrac *
+                   Measure::ebArea(1.0, vof.gridIndex(), dx, probLo);
         }
       };
 
@@ -446,11 +448,11 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOpticalExcitations() const noexc
 
     if (solver->getName() == m_opticalSolver) {
       for (int lvl = 0; lvl <= (this->m_amr)->getFinestLevel(); lvl++) {
-        const DisjointBoxLayout& dbl   = (this->m_amr)->getGrids(this->m_fluidRealm)[lvl];
-        const EBISLayout&        ebisl = (this->m_amr)->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[lvl];
-        const DataIterator&      dit   = dbl.dataIterator();
-        const RealVect           dx    = (this->m_amr)->getDx()[lvl];
-        const Real               dV    = dx.product();
+        const DisjointBoxLayout& dbl    = (this->m_amr)->getGrids(this->m_fluidRealm)[lvl];
+        const EBISLayout&        ebisl  = (this->m_amr)->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[lvl];
+        const DataIterator&      dit    = dbl.dataIterator();
+        const RealVect           dx     = (this->m_amr)->getDx()[lvl];
+        const RealVect           probLo = (this->m_amr)->getProbLo();
 
         const int numBoxes = dit.size();
 
@@ -469,8 +471,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOpticalExcitations() const noexc
 
           auto regularKernel = [&](const IntVect& iv) -> void {
             if (ebisbox.isRegular(iv) && validCells(iv)) {
-              sumPhi += phiReg(iv, 0) * dV;
-              sumSrc += srcReg(iv, 0) * dV;
+              sumPhi += phiReg(iv, 0) * Measure::cellVolume(iv, dx, probLo);
+              sumSrc += srcReg(iv, 0) * Measure::cellVolume(iv, dx, probLo);
             }
           };
 
@@ -478,11 +480,11 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOpticalExcitations() const noexc
             if (ebisbox.isIrregular(vof.gridIndex()) && validCells(vof.gridIndex(), 0)) {
               const Real kappa = ebisbox.volFrac(vof);
 
-              // Volume integral -- cut cells contribute their actual fluid volume kappa*dV (the regular kernel
-              // uses the full dV, kappa=1). kappa was previously computed here but not applied, over-counting
-              // cut cells by 1/kappa.
-              sumPhi += kappa * phi(vof, 0) * dV;
-              sumSrc += kappa * src(vof, 0) * dV;
+              // Volume integral -- cut cells contribute their actual fluid volume kappa times the cell volume (the
+              // regular kernel uses the full volume, kappa=1). kappa was previously computed here but not applied,
+              // over-counting cut cells by 1/kappa.
+              sumPhi += kappa * phi(vof, 0) * Measure::cellVolume(vof.gridIndex(), dx, probLo);
+              sumSrc += kappa * src(vof, 0) * Measure::cellVolume(vof.gridIndex(), dx, probLo);
             }
           };
 
