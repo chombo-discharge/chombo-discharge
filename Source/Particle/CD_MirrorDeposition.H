@@ -217,6 +217,9 @@ jacobian(const Real a_twoH, const Real a_K, const Real a_d, Real& a_denominator)
  *
  * followed by the Jacobian above. Note that d is the FIRST ITERATE of the signed distance, not the signed distance
  * itself; that is what the error budget of the scheme was measured against.
+ * @details In axisymmetric builds (DIM=RZ) the patch is a curve in (r, z), and the Jacobian is multiplied by r'/r,
+ * where r is the radius of the particle and r' that of its image, because the volume element is 2*pi*r*dr*dz. The
+ * guards below apply to that product. An image at r' < 0 is returned at -r'.
  * @details On refusal the image is still produced, with a Jacobian of one. A refused image is deliberately NOT
  * dropped: dropping it removes the very correction the mirror exists to apply, in exactly the cells where the
  * correction is largest.
