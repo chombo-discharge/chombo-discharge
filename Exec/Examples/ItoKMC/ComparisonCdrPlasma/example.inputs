@@ -364,7 +364,6 @@ CdrPlasmaGodunovStepper.diffusion_order       = 2                ## Diffusion or
 CdrPlasmaGodunovStepper.relax_time            = 500.             ## Relaxation time. Not necessary for the semi-implicit scheme.
 CdrPlasmaGodunovStepper.fast_poisson          = 1                ## Solve Poisson every this time steps. Mostly for debugging.
 CdrPlasmaGodunovStepper.fast_rte              = 1                ## Solve RTE every this time steps. Mostly for debugging.
-CdrPlasmaGodunovStepper.fhd                   = false            ## Set to true if you want to add a stochastic diffusion flux
 CdrPlasmaGodunovStepper.source_comp           = interp           ## Interpolated interp, or upwind X for species X
 CdrPlasmaGodunovStepper.floor_cdr             = true             ## Floor CDR solvers to avoid negative densities
 CdrPlasmaGodunovStepper.debug                 = false            ## Turn on debugging messages. Also monitors mass if it was injected into the system.

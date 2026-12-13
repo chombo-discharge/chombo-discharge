@@ -238,11 +238,6 @@ protected:
   bool m_floor;
 
   /**
-   * @brief If true, add a stochastic diffusion flux.
-   */
-  bool m_fhd;
-
-  /**
    * @brief Regrid slopes or not
    */
   bool m_regridSlopes;
@@ -503,12 +498,6 @@ protected:
    */
   void
   parseProfile();
-
-  /**
-   * @brief Parse inclusion of random diffusion flux.
-   */
-  void
-  parseFHD();
 
   /**
    * @brief Parse whether or not to use slopes when regridding
