@@ -100,6 +100,12 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab92959e17f2a5d720eb7bfb0c817f2f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Physical area of one of a cell's whole faces.  <br /></td></tr>
 <tr class="memitem:ac1b220233e0f51a93517a6e2dfb87f29" id="r_ac1b220233e0f51a93517a6e2dfb87f29"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1b220233e0f51a93517a6e2dfb87f29">faceWeight</a> (const IntVect &amp;a_cell, const int a_dir, const Side::LoHiSide a_side, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept</td></tr>
 <tr class="memdesc:ac1b220233e0f51a93517a6e2dfb87f29"><td class="mdescLeft">&#160;</td><td class="mdescRight">The factor that turns a Cartesian finite-volume divergence into the axisymmetric one, for one face of a cell.  <br /></td></tr>
+<tr class="memitem:aa7284d362ba37f42ffb85efe70c0d8c6" id="r_aa7284d362ba37f42ffb85efe70c0d8c6"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7284d362ba37f42ffb85efe70c0d8c6">cellVolume</a> (const RealVect &amp;a_cellCenter, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:aa7284d362ba37f42ffb85efe70c0d8c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Physical volume of a whole cell, from the position of its centre.  <br /></td></tr>
+<tr class="memitem:a383864eb97df328cbadb54bd978e171c" id="r_a383864eb97df328cbadb54bd978e171c"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a383864eb97df328cbadb54bd978e171c">faceArea</a> (const RealVect &amp;a_cellCenter, const int a_dir, const Side::LoHiSide a_side, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:a383864eb97df328cbadb54bd978e171c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Physical area of one of a cell's whole faces, from the position of the cell centre.  <br /></td></tr>
+<tr class="memitem:a0531c44f3962a92441059192170ad339" id="r_a0531c44f3962a92441059192170ad339"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0531c44f3962a92441059192170ad339">ebArea</a> (const Real a_bndryArea, const RealVect &amp;a_cellCenter, const RealVect &amp;a_dx) noexcept</td></tr>
+<tr class="memdesc:a0531c44f3962a92441059192170ad339"><td class="mdescLeft">&#160;</td><td class="mdescRight">Physical area of the EB in a cut cell, from the position of the cell centre.  <br /></td></tr>
 <tr class="memitem:a718ea203c408cdeb71d117e749ad2fcc" id="r_a718ea203c408cdeb71d117e749ad2fcc"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a718ea203c408cdeb71d117e749ad2fcc">radiusRatio</a> (const IntVect &amp;a_fine, const IntVect &amp;a_coarse, const int a_refRat, const RealVect &amp;a_dxCoar, const RealVect &amp;a_probLo) noexcept</td></tr>
 <tr class="memdesc:a718ea203c408cdeb71d117e749ad2fcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Radius of a finer cell's centre over that of the coarser cell holding it.  <br /></td></tr>
 <tr class="memitem:ab00126854c6280f48954223ee6c68481" id="r_ab00126854c6280f48954223ee6c68481"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab00126854c6280f48954223ee6c68481">ebArea</a> (const Real a_bndryArea, const IntVect &amp;a_cell, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept</td></tr>
@@ -118,7 +124,7 @@ constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>axisymmetri
 <p>Every function takes the lower corner of the domain, which places a cell in r. Cartesian results do not depend on it. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ab94bf55f2b3275c3334eac7ecd6292ab" name="ab94bf55f2b3275c3334eac7ecd6292ab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab94bf55f2b3275c3334eac7ecd6292ab">&#9670;&#160;</a></span>cellVolume()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab94bf55f2b3275c3334eac7ecd6292ab">&#9670;&#160;</a></span>cellVolume() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -162,6 +168,45 @@ constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>axisymmetri
 
 </div>
 </div>
+<a id="aa7284d362ba37f42ffb85efe70c0d8c6" name="aa7284d362ba37f42ffb85efe70c0d8c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7284d362ba37f42ffb85efe70c0d8c6">&#9670;&#160;</a></span>cellVolume() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real Measure::cellVolume </td>
+          <td>(</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cellCenter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Physical volume of a whole cell, from the position of its centre. </p>
+<p>For code that knows a cell by its physical position, such as plasma models. See <a class="el" href="#ab94bf55f2b3275c3334eac7ecd6292ab" title="Physical volume of a whole cell.">cellVolume(const IntVect&amp;, const RealVect&amp;, const RealVect&amp;)</a>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cellCenter</td><td>Physical position of the cell centre. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>dx.product(), or 2 pi r_c dr dz in an axisymmetric build. </dd></dl>
+
+</div>
+</div>
 <a id="a8119c1163e767f9ee1dd7d0894b2b768" name="a8119c1163e767f9ee1dd7d0894b2b768"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8119c1163e767f9ee1dd7d0894b2b768">&#9670;&#160;</a></span>coordinateSystem()</h2>
 
@@ -191,7 +236,7 @@ constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>axisymmetri
 </div>
 </div>
 <a id="ab00126854c6280f48954223ee6c68481" name="ab00126854c6280f48954223ee6c68481"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab00126854c6280f48954223ee6c68481">&#9670;&#160;</a></span>ebArea()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab00126854c6280f48954223ee6c68481">&#9670;&#160;</a></span>ebArea() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -241,8 +286,53 @@ constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>axisymmetri
 
 </div>
 </div>
+<a id="a0531c44f3962a92441059192170ad339" name="a0531c44f3962a92441059192170ad339"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0531c44f3962a92441059192170ad339">&#9670;&#160;</a></span>ebArea() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real Measure::ebArea </td>
+          <td>(</td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_bndryArea</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cellCenter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Physical area of the EB in a cut cell, from the position of the cell centre. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryArea</td><td>The boundary area EBData stores for the cell. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cellCenter</td><td>Physical position of the cell centre. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>a_bndryArea times the area of an x-face, or of an r-face at the cell centre in an axisymmetric build. </dd></dl>
+
+</div>
+</div>
 <a id="ab92959e17f2a5d720eb7bfb0c817f2f8" name="ab92959e17f2a5d720eb7bfb0c817f2f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab92959e17f2a5d720eb7bfb0c817f2f8">&#9670;&#160;</a></span>faceArea()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab92959e17f2a5d720eb7bfb0c817f2f8">&#9670;&#160;</a></span>faceArea() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -295,6 +385,57 @@ constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>axisymmetri
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>dx.product() / dx[a_dir], or 2 pi r_f dz for an r-face at r_f and 2 pi r_c dr for a z-face in an axisymmetric build. </dd></dl>
+
+</div>
+</div>
+<a id="a383864eb97df328cbadb54bd978e171c" name="a383864eb97df328cbadb54bd978e171c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a383864eb97df328cbadb54bd978e171c">&#9670;&#160;</a></span>faceArea() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real Measure::faceArea </td>
+          <td>(</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cellCenter</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_dir</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Side::LoHiSide</td>          <td class="paramname"><span class="paramname"><em>a_side</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dx</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Physical area of one of a cell's whole faces, from the position of the cell centre. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cellCenter</td><td>Physical position of the cell centre. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dir</td><td>Direction of the face. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_side</td><td>Side of the cell the face is on. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid spacing in each direction. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>dx.product() / dx[a_dir], or the areas of faceArea(const IntVect&amp;, ...) in an axisymmetric build. </dd></dl>
 
 </div>
 </div>

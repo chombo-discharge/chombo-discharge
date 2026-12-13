@@ -584,7 +584,7 @@ var searchData=
   ['cellstart_581',['cellStart',['../classParticleSoA.html#af8d2fef94930d96d3b1f5be1c048f41c',1,'ParticleSoA']]],
   ['celltagger_582',['CellTagger',['../classCellTagger.html',1,'CellTagger'],['../classCellTagger.html#ae9a5f74e92822c111cedeae30b0bbeeb',1,'CellTagger::CellTagger()']]],
   ['celltype_583',['cellType',['../classEBStateRedistribution.html#af6a24bde84efd54313c5ddd8f4083635',1,'EBStateRedistribution']]],
-  ['cellvolume_584',['cellVolume',['../namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab',1,'Measure']]],
+  ['cellvolume_584',['cellVolume',['../namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab',1,'Measure::cellVolume(const IntVect &amp;a_cell, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept'],['../namespaceMeasure.html#aa7284d362ba37f42ffb85efe70c0d8c6',1,'Measure::cellVolume(const RealVect &amp;a_cellCenter, const RealVect &amp;a_dx) noexcept']]],
   ['center_585',['Center',['../namespaceParticleManagement.html#a3015120827881edf88ebd1576e7595e2a4f1f6016fc9f3f2353c0cc7c67b292bd',1,'ParticleManagement']]],
   ['centroid_586',['Centroid',['../classPhysics_1_1ItoKMC_1_1ItoKMCPhysics.html#aa6e9e09095e6fb652536663026257774a9b49197cf2fea5efc68ef8a88489e1b6',1,'Physics::ItoKMC::ItoKMCPhysics::Centroid'],['../namespaceParticleManagement.html#aafa95bcf264040644a65b68463081527a9b49197cf2fea5efc68ef8a88489e1b6',1,'ParticleManagement::Centroid']]],
   ['centroidshift_587',['centroidShift',['../classPolyhedralGeometryShop.html#a2d5e31cd2441545089b456e6027cb4c4',1,'PolyhedralGeometryShop']]],

@@ -1,7 +1,7 @@
 var searchData=
 [
   ['face_0',['face',['../classPolyhedralEB_1_1CutCellFaceOverrides.html#aaf6644fef89bbef46b832bac7e4abd6f',1,'PolyhedralEB::CutCellFaceOverrides']]],
-  ['facearea_1',['faceArea',['../namespaceMeasure.html#ab92959e17f2a5d720eb7bfb0c817f2f8',1,'Measure']]],
+  ['facearea_1',['faceArea',['../namespaceMeasure.html#ab92959e17f2a5d720eb7bfb0c817f2f8',1,'Measure::faceArea(const IntVect &amp;a_cell, const int a_dir, const Side::LoHiSide a_side, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept'],['../namespaceMeasure.html#a383864eb97df328cbadb54bd978e171c',1,'Measure::faceArea(const RealVect &amp;a_cellCenter, const int a_dir, const Side::LoHiSide a_side, const RealVect &amp;a_dx) noexcept']]],
   ['facecentroid_2',['faceCentroid',['../classPolyhedralEB_1_1CutCellBody.html#a2c89b4537642f9936c0fbbcadb861e56',1,'PolyhedralEB::CutCellBody']]],
   ['facecorners_3',['faceCorners',['../namespacePolyhedralEB_1_1detail.html#aad97c615a8764c56c5f6821a2352b7fb',1,'PolyhedralEB::detail']]],
   ['faceedges_4',['faceEdges',['../namespacePolyhedralEB_1_1detail.html#a60c21e8a0cb93d0e82de73685870e73c',1,'PolyhedralEB::detail']]],

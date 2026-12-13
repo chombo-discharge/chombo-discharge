@@ -39,7 +39,7 @@ var searchData=
   ['cellstart_36',['cellStart',['../classParticleSoA.html#af8d2fef94930d96d3b1f5be1c048f41c',1,'ParticleSoA']]],
   ['celltagger_37',['CellTagger',['../classCellTagger.html#ae9a5f74e92822c111cedeae30b0bbeeb',1,'CellTagger']]],
   ['celltype_38',['cellType',['../classEBStateRedistribution.html#af6a24bde84efd54313c5ddd8f4083635',1,'EBStateRedistribution']]],
-  ['cellvolume_39',['cellVolume',['../namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab',1,'Measure']]],
+  ['cellvolume_39',['cellVolume',['../namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab',1,'Measure::cellVolume(const IntVect &amp;a_cell, const RealVect &amp;a_dx, const RealVect &amp;a_probLo) noexcept'],['../namespaceMeasure.html#aa7284d362ba37f42ffb85efe70c0d8c6',1,'Measure::cellVolume(const RealVect &amp;a_cellCenter, const RealVect &amp;a_dx) noexcept']]],
   ['centroidshift_40',['centroidShift',['../classPolyhedralGeometryShop.html#a2d5e31cd2441545089b456e6027cb4c4',1,'PolyhedralGeometryShop']]],
   ['chebyshevkernel_41',['chebyshevKernel',['../classEBHelmholtzOp.html#a8585d6dd5e5352e06effa08d29e56883',1,'EBHelmholtzOp']]],
   ['checkcellsort_42',['checkCellSort',['../classParticleSoA.html#ae95f87c525b1b01080d8f85474ee8fd4',1,'ParticleSoA']]],
