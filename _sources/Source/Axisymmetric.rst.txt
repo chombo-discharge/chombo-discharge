@@ -54,9 +54,10 @@ Particles
 A computational particle at :math:`(r, z)` stands for a ring, and its weight is the number of physical particles on the ring.
 Particles move in three dimensions: a particle is placed at :math:`(r, 0, z)`, moved, and projected back onto :math:`(r, z)` by :math:`r' = \sqrt{x^2 + y^2}`.
 Diffusion steps are three-dimensional Gaussian displacements, so that there is no drift term that is singular on the axis, and a particle never gets a negative radius.
+A step that carries a particle through :math:`r = 0` continues on the other side of the axis, at the radius :math:`|r|`, so that the axis never absorbs particles.
 
 Deposition onto the mesh divides by the physical cell volumes.
-The part of a CIC or TSC cloud that lies beyond the axis is deposited into the cell mirrored about it.
+The part of a CIC or TSC cloud that lies beyond the axis is deposited into the cell mirrored about it, as at every other domain face.
 With planar cloud weights this would put too much into the cells next to the axis: for a uniform density, about 9% too much into the axis cell with CIC and 17% with TSC.
 A small share of each cloud is therefore moved outward across every radial face, by the amount that makes the deposit of a uniform density exact in every cell.
 The clouds still sum to the particle weight.

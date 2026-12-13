@@ -603,6 +603,7 @@ Refinement boundaries introduce additional complications in the deposition schem
 #. Coarse-grid particles whose deposition clouds stick underneath the fine-level.
 
 In addition, there can be complications near physical boundaries, such as domain or embedded boundaries.
+At a non-periodic domain face, the part of a CIC or TSC cloud that lies outside the domain is deposited into the cell mirrored across the face, so that the deposit conserves the particle's strength.
 
 .. _Fig:ParticleDeposition:
 .. figure:: /_static/figures/ParticleDeposition.png

@@ -154,8 +154,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:aee2a71166ad500be99d9017135a20c8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell box that exactly covers the support of a cloud of the given per-direction width.  <br /></td></tr>
 <tr class="memitem:affaa3f995cdbb25b7bab81eafda60489" id="r_affaa3f995cdbb25b7bab81eafda60489"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affaa3f995cdbb25b7bab81eafda60489">radialFactor</a> (const IntVect &amp;a_cell) const noexcept</td></tr>
 <tr class="memdesc:affaa3f995cdbb25b7bab81eafda60489"><td class="mdescLeft">&#160;</td><td class="mdescRight">The factor that turns a deposit per dx^SpaceDim into one per physical cell volume.  <br /></td></tr>
-<tr class="memitem:a0a5e2b68ea2da27e84decd99ed10e77a" id="r_a0a5e2b68ea2da27e84decd99ed10e77a"><td class="memItemLeft" align="right" valign="top">IntVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a5e2b68ea2da27e84decd99ed10e77a">foldAxis</a> (const IntVect &amp;a_cell) const noexcept</td></tr>
-<tr class="memdesc:a0a5e2b68ea2da27e84decd99ed10e77a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cell a cloud's share for a cell deposits into, which is the cell itself except across the axis.  <br /></td></tr>
+<tr class="memitem:a17a5d4d9df74c76fc5eb5416aa42494c" id="r_a17a5d4d9df74c76fc5eb5416aa42494c"><td class="memItemLeft" align="right" valign="top">IntVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17a5d4d9df74c76fc5eb5416aa42494c">foldDomain</a> (const IntVect &amp;a_cell) const noexcept</td></tr>
+<tr class="memdesc:a17a5d4d9df74c76fc5eb5416aa42494c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cell a cloud's share for a cell deposits into, which is the cell itself except outside the domain.  <br /></td></tr>
 <tr class="memitem:a57a5798a4d22704f4a224cb79db07411" id="r_a57a5798a4d22704f4a224cb79db07411"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57a5798a4d22704f4a224cb79db07411">hasAxis</a> () const noexcept</td></tr>
 <tr class="memdesc:a57a5798a4d22704f4a224cb79db07411"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the clouds are corrected for the axis.  <br /></td></tr>
 <tr class="memitem:afcfb7ba6c053d9ebc5cff7c1779f90a3" id="r_afcfb7ba6c053d9ebc5cff7c1779f90a3"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcfb7ba6c053d9ebc5cff7c1779f90a3">axisParity</a> (const IntVect &amp;a_cell, const int a_comp, const int a_numComp) const noexcept</td></tr>
@@ -1433,8 +1433,8 @@ template&lt;typename P, typename Traits&gt; </div>
 
 </div>
 </div>
-<a id="a0a5e2b68ea2da27e84decd99ed10e77a" name="a0a5e2b68ea2da27e84decd99ed10e77a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a5e2b68ea2da27e84decd99ed10e77a">&#9670;&#160;</a></span>foldAxis()</h2>
+<a id="a17a5d4d9df74c76fc5eb5416aa42494c" name="a17a5d4d9df74c76fc5eb5416aa42494c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17a5d4d9df74c76fc5eb5416aa42494c">&#9670;&#160;</a></span>foldDomain()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1443,7 +1443,7 @@ template&lt;typename P, typename Traits&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">IntVect EBParticleMesh::foldAxis </td>
+          <td class="memname">IntVect EBParticleMesh::foldDomain </td>
           <td>(</td>
           <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cell</em></span></td><td>)</td>
           <td> const</td>
@@ -1456,8 +1456,8 @@ template&lt;typename P, typename Traits&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>The cell a cloud's share for a cell deposits into, which is the cell itself except across the axis. </p>
-<p>In an axisymmetric build with the axis on the low r side of the domain, the part of a cloud beyond r = 0 lies on the other side of the axis, in the cell mirrored about it. Folding it there keeps the deposit inside the domain and its total equal to the particle's strength. Cartesian builds return the cell unchanged. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The cell a cloud's share for a cell deposits into, which is the cell itself except outside the domain. </p>
+<p>The part of a cloud that lies beyond a non-periodic domain face is mirrored about that face, into the cell reflected across it. This keeps the deposit inside the domain and its total equal to the particle's strength. In an axisymmetric build with the axis on the low r side of the domain, the face at r = 0 is the axis, and the mirrored cell is where that part of the cloud lies on the other side of it. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell the cloud covers. </td></tr>
   </table>

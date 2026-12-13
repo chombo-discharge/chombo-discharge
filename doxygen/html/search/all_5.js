@@ -71,7 +71,7 @@ var searchData=
   ['floormass_68',['floorMass',['../classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper.html#a4a37fc3b1e41c797cb885083ab5d6faa',1,'Physics::CdrPlasma::CdrPlasmaGodunovStepper']]],
   ['fluxcorrection_69',['fluxCorrection',['../classCdrCTU.html#adbe78ea886704aa288647aaa2f752404',1,'CdrCTU']]],
   ['fluxfunction_70',['FluxFunction',['../classCdrDomainBC.html#a6ffe2fab3e0f415bf30fb5d68efdcb51',1,'CdrDomainBC']]],
-  ['foldaxis_71',['foldAxis',['../classEBParticleMesh.html#a0a5e2b68ea2da27e84decd99ed10e77a',1,'EBParticleMesh']]],
+  ['folddomain_71',['foldDomain',['../classEBParticleMesh.html#a17a5d4d9df74c76fc5eb5416aa42494c',1,'EBParticleMesh']]],
   ['forcedt_72',['forceDt',['../classPhysics_1_1RadiativeTransfer_1_1RadiativeTransferStepper.html#ab4de1a40959a4745c1a62fb847e51ca1',1,'Physics::RadiativeTransfer::RadiativeTransferStepper']]],
   ['forwardisotropicdiffusion_73',['forwardIsotropicDiffusion',['../classPhysics_1_1ItoKMC_1_1ItoKMCPhysics.html#a1f76f5b854241c5beeca90dff60a40be',1,'Physics::ItoKMC::ItoKMCPhysics']]],
   ['fpr_74',['FPR',['../CD__ItoKMCPhysics_8H.html#a4bffe9f3da397ffff4e232fe664d52af',1,'Physics::ItoKMC']]],
