@@ -144,5 +144,6 @@ var searchData=
   ['axisymmetricdomainintersection_141',['axisymmetricDomainIntersection',['../classParticleOps.html#a2b6de5a0189f9955aab1a49b252f79f2',1,'ParticleOps']]],
   ['axisymmetricebintersectionbisect_142',['axisymmetricEBIntersectionBisect',['../classParticleOps.html#a3399c04078b6f0ede02f28d8343f8c20',1,'ParticleOps']]],
   ['axisymmetricebintersectionraycast_143',['axisymmetricEBIntersectionRaycast',['../classParticleOps.html#a8e575524efc25be970238b50011c0b95',1,'ParticleOps']]],
-  ['axisymmetricflight_144',['axisymmetricFlight',['../classParticleOps.html#ad97f663da5826f57b60303efeadf794a',1,'ParticleOps']]]
+  ['axisymmetricflight_144',['axisymmetricFlight',['../classParticleOps.html#ad97f663da5826f57b60303efeadf794a',1,'ParticleOps']]],
+  ['axisymmetricflightvelocity_145',['axisymmetricFlightVelocity',['../classParticleOps.html#ac11d5d01eee7137332f67654ca1ff9af',1,'ParticleOps']]]
 ];

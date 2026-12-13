@@ -107,7 +107,8 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>SoA payload for Monte Carlo radiative-transfer photons. </p>
-<p>kappa is the mean absorption coefficient (inverse mean free path); velocity is the photon propagation velocity (one member per spatial dimension; the z-component exists only when CH_SPACEDIM == 3). Weight and position are container-owned columns, NOT payload members. All payload columns (kappa and velocity) are checkpointed; position and weight are always checkpointed by the container, so no h5Columns subset is declared. </p>
+<p>kappa is the mean absorption coefficient (inverse mean free path); velocity is the photon propagation velocity (one member per spatial dimension; the z-component exists only when CH_SPACEDIM == 3). Weight and position are container-owned columns, NOT payload members. All payload columns (kappa and velocity) are checkpointed; position and weight are always checkpointed by the container, so no h5Columns subset is declared.</p>
+<p>In axisymmetric builds (DIM=RZ) a photon in (r, z) stands for a ring, but flies in a straight line in three dimensions. It is kept at azimuth zero: v_x and v_y are the radial and axial components of its velocity, and v_t is the azimuthal one, which is needed to continue the flight from one step to the next. </p>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>Source/RadiativeTransfer/<a class="el" href="CD__Photon_8H_source.html">CD_Photon.H</a></li>
 </ul>

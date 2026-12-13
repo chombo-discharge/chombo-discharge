@@ -121,6 +121,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a75b851dbeba8214bdc2477a2b49a5cd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a number from a normal distribution centered on zero and variance 1.  <br /></td></tr>
 <tr class="memitem:a4a0489c21f11efa3c5dea6c36e3e31e4" id="r_a4a0489c21f11efa3c5dea6c36e3e31e4"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a0489c21f11efa3c5dea6c36e3e31e4">getDirection</a> ()</td></tr>
 <tr class="memdesc:a4a0489c21f11efa3c5dea6c36e3e31e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a random direction in space.  <br /></td></tr>
+<tr class="memitem:aa1e47b0e8ac0dff6a7b47fd55d55093c" id="r_aa1e47b0e8ac0dff6a7b47fd55d55093c"><td class="memItemLeft" align="right" valign="top">static std::array&lt; Real, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1e47b0e8ac0dff6a7b47fd55d55093c">getDirection3D</a> ()</td></tr>
+<tr class="memdesc:aa1e47b0e8ac0dff6a7b47fd55d55093c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a random direction in three dimensions, drawn uniformly on the unit sphere.  <br /></td></tr>
 <tr class="memitem:a09ee3f890d9129102b14aad35112b02c" id="r_a09ee3f890d9129102b14aad35112b02c"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a09ee3f890d9129102b14aad35112b02c template"><td class="memItemLeft" align="right" valign="top">static Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09ee3f890d9129102b14aad35112b02c">get</a> (T &amp;a_distribution)</td></tr>
 <tr class="memdesc:a09ee3f890d9129102b14aad35112b02c"><td class="mdescLeft">&#160;</td><td class="mdescRight">For getting a random number from a user-supplied distribution. T must be a distribution for which we can call T(s_rng).  <br /></td></tr>
@@ -317,6 +319,34 @@ template&lt;typename T, typename&gt; </div>
 
 <p>Get a random direction in space. </p>
 <p>Uses Marsaglia algorithm. </p><dl class="section return"><dt>Returns</dt><dd>Direction </dd></dl>
+
+</div>
+</div>
+<a id="aa1e47b0e8ac0dff6a7b47fd55d55093c" name="aa1e47b0e8ac0dff6a7b47fd55d55093c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1e47b0e8ac0dff6a7b47fd55d55093c">&#9670;&#160;</a></span>getDirection3D()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt; Real, 3 &gt; Random::getDirection3D </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get a random direction in three dimensions, drawn uniformly on the unit sphere. </p>
+<p>For axisymmetric builds, where particles move in three dimensions and are projected onto (r, z). </p><dl class="section return"><dt>Returns</dt><dd>The unit vector (x, y, z). </dd></dl>
 
 </div>
 </div>

@@ -98,6 +98,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a183dba4225e9ce4e1891365070c65e0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position after an isotropic diffusion step in three dimensions, projected onto the (r, z) plane.  <br /></td></tr>
 <tr class="memitem:ad97f663da5826f57b60303efeadf794a" id="r_ad97f663da5826f57b60303efeadf794a"><td class="memItemLeft" align="right" valign="top">static RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad97f663da5826f57b60303efeadf794a">axisymmetricFlight</a> (const RealVect &amp;a_start, const std::array&lt; Real, 3 &gt; &amp;a_direction, const Real a_distance) noexcept</td></tr>
 <tr class="memdesc:ad97f663da5826f57b60303efeadf794a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position at a distance along a straight flight in three dimensions, projected onto the (r, z) plane.  <br /></td></tr>
+<tr class="memitem:ac11d5d01eee7137332f67654ca1ff9af" id="r_ac11d5d01eee7137332f67654ca1ff9af"><td class="memItemLeft" align="right" valign="top">static std::array&lt; Real, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac11d5d01eee7137332f67654ca1ff9af">axisymmetricFlightVelocity</a> (const RealVect &amp;a_start, const std::array&lt; Real, 3 &gt; &amp;a_velocity, const Real a_time) noexcept</td></tr>
+<tr class="memdesc:ac11d5d01eee7137332f67654ca1ff9af"><td class="mdescLeft">&#160;</td><td class="mdescRight">The velocity at the end of a straight flight in three dimensions, in the frame of the end point.  <br /></td></tr>
 <tr class="memitem:a2b6de5a0189f9955aab1a49b252f79f2" id="r_a2b6de5a0189f9955aab1a49b252f79f2"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b6de5a0189f9955aab1a49b252f79f2">axisymmetricDomainIntersection</a> (const RealVect &amp;a_start, const std::array&lt; Real, 3 &gt; &amp;a_direction, const Real a_distance, const RealVect &amp;a_probLo, const RealVect &amp;a_probHi, Real &amp;a_s) noexcept</td></tr>
 <tr class="memdesc:a2b6de5a0189f9955aab1a49b252f79f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where a straight flight in three dimensions first leaves an axisymmetric domain.  <br /></td></tr>
 <tr class="memitem:a3399c04078b6f0ede02f28d8343f8c20" id="r_a3399c04078b6f0ede02f28d8343f8c20"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3399c04078b6f0ede02f28d8343f8c20">axisymmetricEBIntersectionBisect</a> (const RefCountedPtr&lt; BaseIF &gt; &amp;a_impFunc, const RealVect &amp;a_start, const std::array&lt; Real, 3 &gt; &amp;a_direction, const Real a_distance, const Real a_bisectStep, Real &amp;a_s) noexcept</td></tr>
@@ -401,6 +403,51 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The position (sqrt(x^2 + y^2), z) reached. </dd></dl>
+
+</div>
+</div>
+<a id="ac11d5d01eee7137332f67654ca1ff9af" name="ac11d5d01eee7137332f67654ca1ff9af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac11d5d01eee7137332f67654ca1ff9af">&#9670;&#160;</a></span>axisymmetricFlightVelocity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt; Real, 3 &gt; ParticleOps::axisymmetricFlightVelocity </td>
+          <td>(</td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::array&lt; Real, 3 &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_velocity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_time</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The velocity at the end of a straight flight in three dimensions, in the frame of the end point. </p>
+<p>For axisymmetric builds. A particle at (r, z) is placed at (r, 0, z) with the velocity a_velocity = (v_r, v_theta, v_z), and flies in a straight line for the time a_time. The velocity does not change, but the radial and azimuthal directions do: the result is the velocity resolved along the radial, azimuthal and axial directions at the end point, where the particle is placed at azimuth zero again. The angular momentum r*v_theta is conserved. A flight that ends on the axis has no azimuthal direction there, and gets v_theta = 0. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_start</td><td>Starting position (r, z). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_velocity</td><td>Velocity (v_r, v_theta, v_z) at the start. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_time</td><td>Time of flight. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The velocity (v_r, v_theta, v_z) at the end point. </dd></dl>
 
 </div>
 </div>
