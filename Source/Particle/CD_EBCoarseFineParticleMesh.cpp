@@ -19,6 +19,7 @@
 #include <CD_EBCoarseFineParticleMesh.H>
 #include <CD_EBAddOp.H>
 #include <CD_BoxLoops.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 constexpr int EBCoarseFineParticleMesh::m_comp;
@@ -32,12 +33,14 @@ EBCoarseFineParticleMesh::EBCoarseFineParticleMesh() noexcept : m_isDefined(fals
 EBCoarseFineParticleMesh::EBCoarseFineParticleMesh(const EBLevelGrid& a_eblgCoar,
                                                    const EBLevelGrid& a_eblgFine,
                                                    const int          a_refRat,
-                                                   const IntVect      a_ghost) noexcept
+                                                   const IntVect      a_ghost,
+                                                   const RealVect&    a_dxCoar,
+                                                   const RealVect&    a_probLo) noexcept
   : m_verbose(false)
 {
   CH_TIME("EBCoarseFineParticleMesh::EBCoarseFineParticleMesh");
 
-  this->define(a_eblgCoar, a_eblgFine, a_refRat, a_ghost);
+  this->define(a_eblgCoar, a_eblgFine, a_refRat, a_ghost, a_dxCoar, a_probLo);
 }
 
 EBCoarseFineParticleMesh::~EBCoarseFineParticleMesh() noexcept
@@ -49,7 +52,9 @@ void
 EBCoarseFineParticleMesh::define(const EBLevelGrid& a_eblgCoar,
                                  const EBLevelGrid& a_eblgFine,
                                  const int          a_refRat,
-                                 const IntVect      a_ghost) noexcept
+                                 const IntVect      a_ghost,
+                                 const RealVect&    a_dxCoar,
+                                 const RealVect&    a_probLo) noexcept
 {
   CH_TIME("EBCoarseFineParticleMesh::define");
 
@@ -67,6 +72,8 @@ EBCoarseFineParticleMesh::define(const EBLevelGrid& a_eblgCoar,
   m_eblgFine = a_eblgFine;
   m_refRat   = a_refRat;
   m_ghost    = a_ghost;
+  m_dxCoar   = a_dxCoar;
+  m_probLo   = a_probLo;
 
   // Make the coarsened fine grids.
   coarsen(m_eblgCoFi, m_eblgFine, m_refRat);
@@ -226,7 +233,9 @@ EBCoarseFineParticleMesh::addFineGhostsToCoarse(LevelData<EBCellFAB>&       a_co
       auto regularKernel = [&](const IntVect& ivFine) -> void {
         const IntVect ivCoar = coarsen(ivFine, m_refRat);
 
-        coFiDataReg(ivCoar, comp) += fineDataReg(ivFine, comp) * factor;
+        // a fine cell's volume over the coarse cell's carries the ratio of their radii in an axisymmetric build
+        coFiDataReg(ivCoar, comp) += fineDataReg(ivFine, comp) * factor *
+                                     Measure::radiusRatio(ivFine, ivCoar, m_refRat, m_dxCoar, m_probLo);
       };
 
       // Not vectorizable: fine->coarse scatter via coarsen(ivFine) is a non-contiguous write
@@ -250,7 +259,9 @@ EBCoarseFineParticleMesh::addFineGhostsToCoarse(LevelData<EBCellFAB>&       a_co
       const VolIndex coarVoF = ebislFine.coarsen(fineVoF, m_refRat, din);
 
       for (int comp = 0; comp < m_nComp; comp++) {
-        coFiData(coarVoF, comp) += fineData(fineVoF, comp) * factor;
+        coFiData(coarVoF,
+                 comp) += fineData(fineVoF, comp) * factor *
+                          Measure::radiusRatio(fineVoF.gridIndex(), coarVoF.gridIndex(), m_refRat, m_dxCoar, m_probLo);
       }
     };
 

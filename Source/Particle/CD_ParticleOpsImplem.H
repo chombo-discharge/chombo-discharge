@@ -38,6 +38,181 @@ ParticleOps::getParticleCellIndex(const RealVect& a_particlePosition,
                         std::floor((a_particlePosition[2] - a_probLo[2]) / a_dx[2])));
 }
 
+inline RealVect
+ParticleOps::axisymmetricDiffusionStep(const RealVect& a_position, const Real a_sigma) noexcept
+{
+  CH_assert(SpaceDim == 2);
+
+  const Real dx = a_sigma * Random::getNormal01();
+  const Real dy = a_sigma * Random::getNormal01();
+  const Real dz = a_sigma * Random::getNormal01();
+
+  const Real x = a_position[0] + dx;
+
+  return RealVect(D_DECL(std::sqrt(x * x + dy * dy), a_position[1] + dz, 0.0));
+}
+
+inline RealVect
+ParticleOps::axisymmetricFlight(const RealVect&            a_start,
+                                const std::array<Real, 3>& a_direction,
+                                const Real                 a_distance) noexcept
+{
+  CH_assert(SpaceDim == 2);
+
+  const Real x = a_start[0] + a_distance * a_direction[0];
+  const Real y = a_distance * a_direction[1];
+  const Real z = a_start[1] + a_distance * a_direction[2];
+
+  return RealVect(D_DECL(std::sqrt(x * x + y * y), z, 0.0));
+}
+
+inline bool
+ParticleOps::axisymmetricDomainIntersection(const RealVect&            a_start,
+                                            const std::array<Real, 3>& a_direction,
+                                            const Real                 a_distance,
+                                            const RealVect&            a_probLo,
+                                            const RealVect&            a_probHi,
+                                            Real&                      a_s) noexcept
+{
+  CH_assert(SpaceDim == 2);
+  CH_assert(a_distance > 0.0);
+
+  // Along the flight, x(t) = r0 + t ux, y(t) = t uy and z(t) = z0 + t uz, with t the distance flown, so that
+  // r(t)^2 = A t^2 + B t + C.
+  const Real A = a_direction[0] * a_direction[0] + a_direction[1] * a_direction[1];
+  const Real B = 2.0 * a_start[0] * a_direction[0];
+  const Real C = a_start[0] * a_start[0];
+
+  Real tExit = std::numeric_limits<Real>::max();
+
+  // the outer cylinder, which the flight leaves at the larger root
+  if (A > 0.0) {
+    const Real disc = B * B - 4.0 * A * (C - a_probHi[0] * a_probHi[0]);
+
+    if (disc >= 0.0) {
+      const Real t = (-B + std::sqrt(disc)) / (2.0 * A);
+
+      if (t > 0.0) {
+        tExit = std::min(tExit, t);
+      }
+    }
+  }
+
+  // the inner cylinder of a hollow domain, which the flight enters at the smaller root
+  if (a_probLo[0] > 0.0 && A > 0.0) {
+    const Real disc = B * B - 4.0 * A * (C - a_probLo[0] * a_probLo[0]);
+
+    if (disc >= 0.0) {
+      const Real t = (-B - std::sqrt(disc)) / (2.0 * A);
+
+      if (t > 0.0) {
+        tExit = std::min(tExit, t);
+      }
+    }
+  }
+
+  // the planes z = z_lo and z = z_hi
+  if (a_direction[2] > 0.0) {
+    tExit = std::min(tExit, (a_probHi[1] - a_start[1]) / a_direction[2]);
+  }
+  else if (a_direction[2] < 0.0) {
+    tExit = std::min(tExit, (a_probLo[1] - a_start[1]) / a_direction[2]);
+  }
+
+  a_s = tExit / a_distance;
+
+  return tExit <= a_distance;
+}
+
+inline bool
+ParticleOps::axisymmetricEBIntersectionBisect(const RefCountedPtr<BaseIF>& a_impFunc,
+                                              const RealVect&              a_start,
+                                              const std::array<Real, 3>&   a_direction,
+                                              const Real                   a_distance,
+                                              const Real                   a_bisectStep,
+                                              Real&                        a_s) noexcept
+{
+  CH_assert(SpaceDim == 2);
+
+  a_s = std::numeric_limits<Real>::max();
+
+  const auto f = [&](const Real a_t) -> Real {
+    return a_impFunc->value(ParticleOps::axisymmetricFlight(a_start, a_direction, a_t));
+  };
+
+  const int  numSteps = std::max(1, static_cast<int>(std::ceil(a_distance / a_bisectStep)));
+  const Real step     = a_distance / numSteps;
+
+  Real tLower = 0.0;
+  Real fLo    = f(tLower);
+
+  for (int istep = 0; istep < numSteps; istep++) {
+    const Real tUpper = tLower + step;
+    const Real fHi    = f(tUpper);
+
+    if (fLo * fHi <= 0.0) {
+      Real a  = tLower;
+      Real b  = tUpper;
+      Real fa = fLo;
+
+      for (int iter = 0; iter < 60 && (b - a) > 1.E-12 * a_distance; iter++) {
+        const Real m  = 0.5 * (a + b);
+        const Real fm = f(m);
+
+        if (fa * fm <= 0.0) {
+          b = m;
+        }
+        else {
+          a  = m;
+          fa = fm;
+        }
+      }
+
+      a_s = 0.5 * (a + b) / a_distance;
+
+      return true;
+    }
+
+    tLower = tUpper;
+    fLo    = fHi;
+  }
+
+  return false;
+}
+
+inline bool
+ParticleOps::axisymmetricEBIntersectionRaycast(const RefCountedPtr<BaseIF>& a_impFunc,
+                                               const RealVect&              a_start,
+                                               const std::array<Real, 3>&   a_direction,
+                                               const Real                   a_distance,
+                                               const Real                   a_tolerance,
+                                               Real&                        a_s) noexcept
+{
+  CH_assert(SpaceDim == 2);
+
+  a_s = std::numeric_limits<Real>::max();
+
+  const auto dist = [&](const Real a_t) -> Real {
+    return std::abs(a_impFunc->value(ParticleOps::axisymmetricFlight(a_start, a_direction, a_t)));
+  };
+
+  Real t = 0.0;
+  Real d = dist(t);
+
+  while (d < a_distance - t) {
+    if (d < a_tolerance) {
+      a_s = t / a_distance;
+
+      return true;
+    }
+
+    t += d;
+    d = dist(t);
+  }
+
+  return false;
+}
+
 template <typename P, typename Traits>
 inline void
 ParticleOps::getPhysicalParticlesPerCell(EBAMRCellData& a_ppc, const ParticleContainer<P, Traits>& a_src) noexcept

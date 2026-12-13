@@ -167,9 +167,21 @@ public:
   randomPosition(const RealVect& a_lo, const RealVect& a_hi) noexcept;
 
   /**
+   * @brief Return a position distributed uniformly in the volume a physical box occupies.
+   * @details In Cartesian coordinates this is randomPosition(a_lo, a_hi). In an axisymmetric build the box (a_lo,
+   * a_hi) in (r, z) is a ring, whose volume element is 2 pi r dr dz, so r is drawn with a density proportional to r.
+   * @param[in] a_lo Lower-left corner, in physical coordinates
+   * @param[in] a_hi Upper-right corner, in physical coordinates
+   * @return Return value
+   */
+  inline static RealVect
+  randomPositionInVolume(const RealVect& a_lo, const RealVect& a_hi) noexcept;
+
+  /**
    * @brief Draw a random position physical somewhere in a grid cell.
    * @details This is the version that respects cut-cells -- it will draw a position (through rejection sampling) such
-   * that the particle ends up on the correct side of the EB.
+   * that the particle ends up on the correct side of the EB. In an axisymmetric build the position is distributed
+   * uniformly in the volume of the ring, as in randomPositionInVolume.
    * @param[in] a_cellPos       Cell-center position.
    * @param[in] a_lo            Lower-left corner of volume that encloses the cut-cell. This is relative to the unit
    * cell.

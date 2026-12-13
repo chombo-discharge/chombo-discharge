@@ -56,10 +56,6 @@ ItoSolver::ItoSolver()
 {
   CH_TIME("ItoSolver::ItoSolver");
 
-#ifdef CD_RZ
-  MayDay::Abort("ItoSolver::ItoSolver - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
-
   // Default is to not merge particles
   m_particleCellMerger = [](ParticleSoA<ItoMergeParticle>& a_particles, const CellInfo& a_cellInfo, const int a_ppc) {
 
@@ -838,7 +834,7 @@ ItoSolver::generateParticlesFromDensity(ParticleContainer<ItoParticle>&         
 
           // Partition the particle weights.
           for (const auto& w : particleWeights) {
-            const RealVect x = Random::randomPosition(lo, hi);
+            const RealVect x = Random::randomPositionInVolume(lo, hi);
 
             particles.append(x, static_cast<double>(w));
           }
