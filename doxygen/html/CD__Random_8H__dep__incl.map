@@ -1,154 +1,154 @@
 <map id="Source/Utilities/CD_Random.H" name="Source/Utilities/CD_Random.H">
-<area shape="rect" id="Node000001" title="File containing some useful static methods related to random number generation." alt="" coords="1523,5,1666,50"/>
-<area shape="rect" id="Node000002" href="$CD__BrownianWalkerStepper_8cpp.html" title="Implementation of CD_BrownianWalkerStepper.H." alt="" coords="2869,789,3102,834"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1682,26,1901,27,2181,36,2323,45,2454,57,2565,74,2649,95,2777,143,2832,168,2880,197,2919,233,2948,276,2967,330,2973,397,2973,610,2978,710,2985,790,2981,787,2972,710,2968,611,2968,397,2962,331,2944,278,2915,236,2877,202,2829,173,2775,148,2647,101,2564,79,2453,62,2323,50,2181,41,1901,33,1683,31"/>
-<area shape="rect" id="Node000003" href="$CD__CdrPlasmaJSON_8cpp.html" title="Implementation of CD_CdrPlasmaJSON.H." alt="" coords="345,469,543,530"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1505,35,1238,57,1070,73,899,93,741,117,610,145,559,161,521,177,497,195,491,203,489,212,489,307,486,352,478,396,457,469,453,467,473,395,481,351,484,307,484,211,486,201,493,191,518,173,558,156,609,140,740,112,899,88,1069,68,1237,52,1510,33"/>
-<area shape="rect" id="Node000004" href="$CD__ItoKMCPhysicsImplem_8H.html" title="Implementation of CD_ItoKMCPhysics.H." alt="" coords="74,477,321,522"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1505,33,1305,42,1049,55,800,75,697,87,619,101,569,109,520,112,430,118,394,127,366,144,356,155,348,170,341,212,341,307,338,335,330,361,301,409,265,449,230,478,226,475,261,445,297,406,325,359,333,334,336,307,336,211,343,169,351,152,362,139,392,122,429,113,520,107,569,103,618,95,696,82,799,70,1048,50,1305,37,1510,31"/>
-<area shape="rect" id="Node000021" href="$CD__TracerParticleStepperImplem_8H.html" title="Implementation of CD_TracerParticleStepper.H." alt="" coords="618,477,870,522"/>
-<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="1505,32,1311,44,1194,56,1078,72,971,96,925,110,884,126,850,144,825,165,809,187,804,212,804,307,799,356,787,404,757,479,753,475,782,402,794,355,799,307,799,211,805,185,821,161,847,140,882,121,923,105,970,90,1077,67,1193,50,1310,39,1510,30"/>
-<area shape="rect" id="Node000023" href="$CD__CdrSolver_8cpp.html" title="Implementation of CD_CdrSolver.H." alt="" coords="1026,98,1227,143"/>
-<area shape="poly" id="edge23_Node000001_Node000023" title=" " alt="" coords="1505,47,1228,102,1226,97,1510,45"/>
-<area shape="rect" id="Node000024" href="$CD__Driver_8cpp.html" title="Implementation of CD_Driver.H." alt="" coords="1251,106,1456,134"/>
-<area shape="poly" id="edge24_Node000001_Node000024" title=" " alt="" coords="1521,57,1390,108,1387,103,1525,55"/>
-<area shape="rect" id="Node000025" href="$CD__ItoSolver_8cpp.html" title="Implementation of CD_ItoSolver.H." alt="" coords="2096,587,2240,632"/>
-<area shape="poly" id="edge25_Node000001_Node000025" title=" " alt="" coords="1626,59,1821,261,1922,362,1982,419,2005,433,2026,441,2046,450,2070,467,2098,496,2123,528,2159,587,2154,585,2119,531,2094,499,2066,471,2044,455,2024,446,2003,438,1978,423,1918,366,1817,265,1625,64"/>
-<area shape="rect" id="Node000026" href="$CD__ItoSolverImplem_8H.html" title="Implementation of CD_ItoSolver.H." alt="" coords="2637,376,2811,421"/>
-<area shape="poly" id="edge26_Node000001_Node000026" title=" " alt="" coords="1681,29,1909,36,2192,50,2448,69,2540,82,2593,96,2656,131,2700,168,2733,216,2763,283,2767,308,2762,333,2741,377,2738,373,2757,332,2761,308,2757,284,2729,219,2697,172,2653,135,2591,100,2539,87,2447,75,2192,55,1909,42,1682,34"/>
-<area shape="rect" id="Node000035" href="$CD__KMCSolverImplem_8H.html" title="Implementation of CD_KMCSolver.H." alt="" coords="5,98,195,143"/>
-<area shape="poly" id="edge42_Node000001_Node000035" title=" " alt="" coords="1505,34,1004,59,665,78,320,101,197,111,194,107,320,95,665,72,1003,53,1510,31"/>
-<area shape="rect" id="Node000037" href="$CD__KDParticleMergeImplem_8H.html" title="Implementation of CD_KDParticleMerge.H." alt="" coords="1408,376,1608,421"/>
-<area shape="poly" id="edge46_Node000001_Node000037" title=" " alt="" coords="1591,63,1579,143,1546,276,1517,377,1512,374,1541,275,1573,142,1588,68"/>
-<area shape="rect" id="Node000040" href="$CD__ParticleManagementImplem_8H.html" title="Implementation of CD_ParticleManagement.H." alt="" coords="1183,283,1409,328"/>
-<area shape="poly" id="edge51_Node000001_Node000040" title=" " alt="" coords="1586,63,1554,162,1534,207,1514,237,1491,255,1465,270,1411,290,1409,285,1463,265,1488,251,1510,234,1530,205,1549,160,1583,67"/>
-<area shape="rect" id="Node000045" href="$CD__McPhoto_8cpp.html" title="Implementation of CD_McPhoto.H." alt="" coords="1846,477,2029,522"/>
-<area shape="poly" id="edge95_Node000001_Node000045" title=" " alt="" coords="1612,62,1636,131,1645,171,1648,212,1648,307,1651,343,1662,370,1681,394,1709,418,1769,443,1868,477,1862,477,1767,448,1707,423,1678,397,1658,373,1646,345,1643,307,1643,212,1639,172,1631,133,1610,67"/>
-<area shape="rect" id="Node000046" href="$CD__ParticleOpsImplem_8H.html" title="Implementation of CD_ParticleOps.H." alt="" coords="2415,98,2580,143"/>
-<area shape="poly" id="edge70_Node000001_Node000046" title=" " alt="" coords="1682,35,2417,110,2412,112,1682,40"/>
-<area shape="rect" id="Node000142" href="$CD__Photon_8H.html" title="SoA payload for Monte Carlo radiative&#45;transfer photons." alt="" coords="911,283,1094,328"/>
-<area shape="poly" id="edge96_Node000001_Node000142" title=" " alt="" coords="1568,60,1523,105,1469,145,1374,194,1274,233,1178,264,1096,286,1094,281,1176,259,1272,228,1372,189,1467,140,1520,101,1563,63"/>
-<area shape="rect" id="Node000143" href="$CD__Random_8cpp.html" title="Implementation of CD_Random.H." alt="" coords="2983,98,3126,143"/>
-<area shape="poly" id="edge100_Node000001_Node000143" title=" " alt="" coords="1681,25,1906,26,2224,35,2592,56,2780,73,2964,95,2985,101,2980,101,2964,101,2779,78,2591,61,2224,40,1906,32,1682,31"/>
-<area shape="rect" id="Node000144" href="$CD__RandomImplem_8H.html" title="Implementation of CD_Random.H." alt="" coords="3151,98,3297,143"/>
-<area shape="poly" id="edge101_Node000001_Node000144" title=" " alt="" coords="1682,28,1987,35,2404,49,2822,68,2995,81,3127,95,3153,102,3148,102,3126,101,2995,86,2821,74,2404,54,1987,41,1683,33"/>
-<area shape="rect" id="Node000005" href="$CD__ItoKMCPhysics_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCPhysics abstract base class." alt="" coords="357,595,619,623"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="263,525,449,593,444,596,263,531"/>
-<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="443,591,264,525,263,520,447,588"/>
-<area shape="rect" id="Node000006" href="$CD__ItoKMCPhysics_8cpp.html" title="Implementation of CD_ItoKMCPhysics.H." alt="" coords="626,696,900,724"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="539,626,729,695,723,697,538,631"/>
-<area shape="rect" id="Node000007" href="$CD__ItoKMCStepper_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCStepper abstract TimeStepper." alt="" coords="1760,696,2021,724"/>
-<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="556,624,631,637,788,655,948,670,1263,690,1544,701,1762,708,1757,708,1544,707,1262,696,947,675,787,661,630,643,557,630"/>
-<area shape="rect" id="Node000009" href="$CD__ItoKMCTagger_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCTagger abstract CellTagger." alt="" coords="758,798,1012,825"/>
-<area shape="poly" id="edge17_Node000005_Node000009" title=" " alt="" coords="563,624,631,637,695,643,780,648,860,659,892,670,914,686,922,700,926,715,922,746,910,775,896,799,893,795,905,773,917,745,920,715,917,702,910,690,889,675,859,664,779,653,695,648,630,643,564,629"/>
-<area shape="rect" id="Node000019" href="$CD__ItoKMCJSON_8H.html" title="Declaration of a ItoKMC plasma model which reads reactions from a JSON file." alt="" coords="374,688,602,733"/>
-<area shape="poly" id="edge18_Node000005_Node000019" title=" " alt="" coords="489,636,490,689,486,686,487,641"/>
-<area shape="rect" id="Node000008" href="$CD__ItoKMCStepperImplem_8H.html" title="Implementation of CD_ItoKMCStepper.H." alt="" coords="1766,789,2015,834"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="1884,738,1885,790,1881,787,1881,742"/>
-<area shape="poly" id="edge10_Node000007_Node000009" title=" " alt="" coords="1742,726,1013,800,1013,795,1747,725"/>
-<area shape="rect" id="Node000015" href="$CD__ItoKMCGodunovStepper_8H.html" title="Declaration of a class which uses a semi&#45;implicit Godunov method for Ito plasma equations." alt="" coords="1527,781,1742,842"/>
-<area shape="poly" id="edge14_Node000007_Node000015" title=" " alt="" coords="1845,730,1714,783,1712,777,1840,731"/>
-<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="1897,772,1895,727,1899,723,1901,775"/>
-<area shape="rect" id="Node000010" href="$CD__ItoKMCFieldTagger_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCFieldTagger abstract CellTagger." alt="" coords="1031,899,1260,944"/>
-<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="932,829,1096,898,1090,898,930,834"/>
-<area shape="rect" id="Node000014" href="$CD__ItoKMCTaggerImplem_8H.html" title="Implementation of CD_ItoKMCTagger.H." alt="" coords="765,899,1006,944"/>
-<area shape="poly" id="edge12_Node000009_Node000014" title=" " alt="" coords="879,839,880,900,876,897,875,843"/>
-<area shape="poly" id="edge13_Node000014_Node000009" title=" " alt="" coords="892,882,890,828,893,824,896,885"/>
-<area shape="rect" id="Node000018" href="$CD__ItoKMCGodunovStepperImplem_8H.html" title="Implementation of CD_ItoKMCGodunovStepper.H." alt="" coords="1511,890,1758,952"/>
-<area shape="poly" id="edge15_Node000015_Node000018" title=" " alt="" coords="1628,856,1628,892,1625,888,1624,860"/>
-<area shape="poly" id="edge16_Node000018_Node000015" title=" " alt="" coords="1642,873,1641,845,1645,841,1646,876"/>
-<area shape="rect" id="Node000020" href="$CD__ItoKMCJSON_8cpp.html" title="Implementation of CD_ItoKMCJSON.H." alt="" coords="425,789,666,834"/>
-<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="509,744,535,790,530,788,507,748"/>
-<area shape="rect" id="Node000022" href="$CD__TracerParticleStepper_8H.html" title="Declaration of the Physics::TracerParticle::TracerParticleStepper TimeStepper." alt="" coords="643,587,845,632"/>
-<area shape="poly" id="edge21_Node000021_Node000022" title=" " alt="" coords="737,535,739,587,734,585,734,540"/>
-<area shape="poly" id="edge22_Node000022_Node000021" title=" " alt="" coords="750,570,750,525,753,520,755,572"/>
-<area shape="rect" id="Node000027" href="$CD__ItoSolver_8H.html" title="Declaration of solver class for Ito diffusion." alt="" coords="2482,477,2627,522"/>
-<area shape="poly" id="edge27_Node000026_Node000027" title=" " alt="" coords="2669,428,2585,479,2583,474,2664,429"/>
-<area shape="poly" id="edge32_Node000027_Node000007" title=" " alt="" coords="2478,527,2416,553,2355,581,2326,597,2305,613,2283,628,2253,642,2195,662,2134,678,2019,699,2018,693,2133,672,2193,657,2251,638,2281,623,2302,609,2323,593,2352,576,2414,548,2473,528"/>
-<area shape="poly" id="edge40_Node000027_Node000025" title=" " alt="" coords="2470,524,2241,590,2240,585,2465,526"/>
-<area shape="poly" id="edge41_Node000027_Node000026" title=" " alt="" coords="2612,467,2692,422,2697,420,2613,472"/>
-<area shape="rect" id="Node000028" href="$CD__BrownianWalkerStepper_8H.html" title="Declaration of the Physics::BrownianWalker::BrownianWalkerStepper class." alt="" coords="2341,688,2560,733"/>
-<area shape="poly" id="edge28_Node000027_Node000028" title=" " alt="" coords="2553,536,2544,588,2524,641,2504,668,2480,690,2478,685,2500,664,2519,639,2539,587,2550,539"/>
-<area shape="rect" id="Node000029" href="$CD__BrownianWalkerTagger_8H.html" title="Declaration of the Physics::BrownianWalker::BrownianWalkerTagger class." alt="" coords="2584,587,2797,632"/>
-<area shape="poly" id="edge30_Node000027_Node000029" title=" " alt="" coords="2595,529,2666,587,2661,586,2593,534"/>
-<area shape="rect" id="Node000031" href="$CD__ItoLayout_8H.html" title="Declaration of a class that holds a set of ItoSolvers." alt="" coords="2365,587,2510,632"/>
-<area shape="poly" id="edge33_Node000027_Node000031" title=" " alt="" coords="2522,532,2462,589,2460,584,2517,534"/>
-<area shape="poly" id="edge29_Node000028_Node000002" title=" " alt="" coords="2576,732,2872,789,2866,789,2576,737"/>
-<area shape="rect" id="Node000030" href="$CD__BrownianWalkerTagger_8cpp.html" title="Implementation of CD_BrownianWalkerTagger.H." alt="" coords="2585,688,2810,733"/>
-<area shape="poly" id="edge31_Node000029_Node000030" title=" " alt="" coords="2695,645,2698,689,2694,686,2691,649"/>
-<area shape="poly" id="edge35_Node000031_Node000007" title=" " alt="" coords="2364,636,2347,643,2174,676,2014,699,2014,693,2173,671,2346,637,2359,637"/>
-<area shape="poly" id="edge34_Node000031_Node000028" title=" " alt="" coords="2444,645,2450,689,2446,686,2441,649"/>
-<area shape="rect" id="Node000032" href="$CD__ItoIterator_8H.html" title="Declaration of an iterator class for ItoLayout." alt="" coords="2173,688,2318,733"/>
-<area shape="poly" id="edge36_Node000031_Node000032" title=" " alt="" coords="2384,638,2288,690,2287,685,2379,640"/>
-<area shape="rect" id="Node000034" href="$CD__ItoLayoutImplem_8H.html" title="Implementation of CD_ItoLayout.H." alt="" coords="2038,789,2215,834"/>
-<area shape="poly" id="edge39_Node000031_Node000034" title=" " alt="" coords="2353,635,2335,643,2280,652,2234,653,2214,656,2193,661,2173,672,2151,690,2135,712,2125,739,2121,766,2120,791,2116,787,2116,765,2120,738,2130,710,2147,686,2170,668,2191,656,2213,650,2234,648,2280,647,2334,637,2348,636"/>
-<area shape="poly" id="edge37_Node000032_Node000034" title=" " alt="" coords="2211,742,2153,791,2151,786,2206,743"/>
-<area shape="poly" id="edge38_Node000034_Node000031" title=" " alt="" coords="2136,772,2146,728,2156,706,2171,686,2194,668,2215,656,2237,650,2258,648,2304,647,2358,637,2382,633,2387,632,2359,643,2304,652,2258,653,2238,656,2217,661,2197,672,2175,690,2161,708,2151,730,2139,776"/>
-<area shape="rect" id="Node000036" href="$CD__KMCSolver_8H.html" title="Class for running Kinetic Monte Carlo functionality." alt="" coords="5,191,195,235"/>
-<area shape="poly" id="edge43_Node000035_Node000036" title=" " alt="" coords="91,156,95,191,90,190,91,161"/>
-<area shape="poly" id="edge44_Node000036_Node000005" title=" " alt="" coords="80,252,57,310,36,384,32,423,34,461,44,497,63,529,82,544,109,557,182,577,269,591,359,601,355,603,269,596,181,582,107,562,79,548,59,532,39,499,29,462,27,423,31,383,52,308,81,247"/>
-<area shape="poly" id="edge45_Node000036_Node000035" title=" " alt="" coords="106,175,108,146,108,140,112,175"/>
-<area shape="rect" id="Node000038" href="$CD__KDParticleMerge_8H.html" title="Declaration of distributed, MPI&#45;safe whole&#45;patch kd&#45;tree super&#45;particle merge algorithms." alt="" coords="1672,477,1822,522"/>
-<area shape="poly" id="edge47_Node000037_Node000038" title=" " alt="" coords="1567,425,1689,477,1684,477,1567,430"/>
-<area shape="poly" id="edge48_Node000038_Node000025" title=" " alt="" coords="1822,524,1834,528,1973,563,2098,593,2093,593,1972,569,1833,533,1822,530"/>
-<area shape="poly" id="edge49_Node000038_Node000037" title=" " alt="" coords="1685,471,1568,424,1568,419,1691,471"/>
-<area shape="rect" id="Node000039" href="$CD__ParticleMergers_8H.html" title="Umbrella header pulling in every ParticleManagement super&#45;particle merge algorithm." alt="" coords="1148,587,1292,632"/>
-<area shape="poly" id="edge50_Node000038_Node000039" title=" " alt="" coords="1654,515,1464,549,1305,581,1278,589,1277,584,1303,576,1463,544,1659,514"/>
-<area shape="rect" id="Node000041" href="$CD__ParticleManagement_8H.html" title="Namespace containing various particle management utilities." alt="" coords="1208,376,1384,421"/>
-<area shape="poly" id="edge52_Node000040_Node000041" title=" " alt="" coords="1289,341,1291,377,1286,374,1286,346"/>
-<area shape="poly" id="edge54_Node000041_Node000003" title=" " alt="" coords="1190,408,926,434,606,471,544,481,542,476,605,466,926,428,1195,406"/>
-<area shape="poly" id="edge55_Node000041_Node000004" title=" " alt="" coords="1190,403,1027,411,813,423,574,443,334,471,290,479,287,474,333,466,573,438,813,418,1027,406,1195,401"/>
-<area shape="poly" id="edge56_Node000041_Node000007" title=" " alt="" coords="1399,421,1500,446,1560,466,1576,482,1584,497,1592,512,1605,528,1672,583,1744,630,1811,668,1865,696,1859,696,1809,672,1741,635,1669,587,1601,532,1587,515,1579,499,1572,485,1557,471,1498,451,1399,426"/>
-<area shape="poly" id="edge57_Node000041_Node000020" title=" " alt="" coords="1190,404,1148,413,1102,425,1058,444,1019,471,992,502,977,534,970,568,968,601,965,636,958,670,943,703,914,735,880,749,820,764,666,793,665,788,818,759,879,744,910,730,938,700,953,668,960,635,963,601,965,567,972,533,987,499,1016,467,1056,439,1100,420,1147,407,1195,402"/>
-<area shape="poly" id="edge58_Node000041_Node000021" title=" " alt="" coords="1190,419,866,479,865,474,1195,417"/>
-<area shape="poly" id="edge60_Node000041_Node000025" title=" " alt="" coords="1399,419,1530,447,1604,466,1623,482,1633,498,1644,514,1661,528,1696,542,1743,554,1860,575,1986,590,2098,602,2093,603,1986,595,1859,580,1742,559,1694,547,1659,533,1640,518,1629,501,1619,485,1601,471,1529,452,1399,424"/>
-<area shape="poly" id="edge59_Node000041_Node000027" title=" " alt="" coords="1400,418,1603,435,1914,456,2485,493,2479,494,1914,462,1603,441,1400,424"/>
-<area shape="poly" id="edge61_Node000041_Node000038" title=" " alt="" coords="1399,419,1529,440,1654,466,1684,476,1679,477,1653,471,1528,446,1399,424"/>
-<area shape="poly" id="edge68_Node000041_Node000039" title=" " alt="" coords="1190,415,1098,438,1060,453,1037,470,1028,485,1025,499,1028,513,1037,529,1059,553,1087,572,1117,586,1150,597,1145,597,1116,591,1084,577,1055,557,1032,532,1023,515,1020,499,1023,483,1033,467,1057,449,1096,433,1195,413"/>
-<area shape="poly" id="edge67_Node000041_Node000040" title=" " alt="" coords="1303,359,1302,331,1305,326,1307,362"/>
-<area shape="rect" id="Node000042" href="$CD__BrownianWalkerSpecies_8cpp.html" title="Implementation of CD_BrownianWalkerSpecies.H." alt="" coords="1047,477,1281,522"/>
-<area shape="poly" id="edge53_Node000041_Node000042" title=" " alt="" coords="1258,429,1194,479,1191,475,1253,431"/>
-<area shape="rect" id="Node000043" href="$CD__NearestNeighborParticleMerge_8H.html" title="Declaration of a distributed, MPI&#45;safe nearest&#45;neighbor particle&#45;merge algorithm." alt="" coords="1305,477,1546,522"/>
-<area shape="poly" id="edge62_Node000041_Node000043" title=" " alt="" coords="1336,427,1400,477,1395,477,1335,433"/>
-<area shape="poly" id="edge69_Node000041_Node000045" title=" " alt="" coords="1399,418,1522,433,1618,440,1714,447,1834,466,1870,477,1865,477,1833,471,1713,453,1618,445,1522,438,1400,424"/>
-<area shape="poly" id="edge63_Node000043_Node000025" title=" " alt="" coords="1561,519,1616,528,2098,598,2093,598,1616,533,1561,525"/>
-<area shape="poly" id="edge66_Node000043_Node000039" title=" " alt="" coords="1373,529,1263,589,1260,584,1368,531"/>
-<area shape="rect" id="Node000044" href="$CD__NearestNeighborParticleMergeImplem_8H.html" title="Implementation of CD_NearestNeighborParticleMerge.H." alt="" coords="1316,578,1543,640"/>
-<area shape="poly" id="edge64_Node000043_Node000044" title=" " alt="" coords="1420,535,1422,579,1418,576,1417,540"/>
-<area shape="poly" id="edge65_Node000044_Node000043" title=" " alt="" coords="1434,561,1432,525,1435,520,1439,564"/>
-<area shape="rect" id="Node000047" href="$CD__ParticleOps_8H.html" title="Declaration of a static class containing some common useful particle routines that would otherwise be..." alt="" coords="2427,191,2568,235"/>
-<area shape="poly" id="edge71_Node000046_Node000047" title=" " alt="" coords="2490,156,2492,192,2487,189,2487,160"/>
-<area shape="poly" id="edge72_Node000047_Node000002" title=" " alt="" coords="2583,212,2688,223,2745,234,2799,251,2847,275,2887,306,2902,325,2913,347,2920,371,2923,397,2923,610,2928,661,2942,711,2976,790,2971,787,2937,713,2923,662,2917,611,2917,397,2915,372,2908,349,2897,328,2883,310,2845,279,2797,256,2743,239,2687,228,2583,217"/>
-<area shape="poly" id="edge73_Node000047_Node000008" title=" " alt="" coords="2583,220,2614,228,2644,241,2672,258,2694,282,2701,294,2702,305,2694,329,2681,348,2665,358,2647,366,2627,378,2565,423,2518,447,2472,471,2409,517,2364,558,2318,599,2253,642,2220,659,2193,668,2132,690,2022,743,1931,791,1929,786,2020,739,2130,686,2191,663,2218,654,2251,638,2315,595,2361,554,2406,513,2469,466,2516,442,2563,418,2624,374,2645,362,2662,354,2677,344,2690,327,2697,305,2696,296,2690,285,2668,262,2642,245,2613,233,2583,225"/>
-<area shape="poly" id="edge74_Node000047_Node000018" title=" " alt="" coords="2583,219,2627,227,2673,239,2719,257,2761,281,2790,303,2811,326,2827,349,2838,374,2849,429,2851,498,2851,610,2853,678,2846,706,2825,735,2791,761,2746,785,2693,806,2633,825,2493,856,2338,880,2176,897,2020,909,1759,921,1759,915,2019,904,2176,892,2337,875,2492,851,2631,820,2692,801,2744,780,2788,756,2821,731,2841,704,2848,678,2845,611,2845,498,2843,430,2833,375,2823,352,2807,329,2786,307,2759,286,2717,262,2672,244,2626,232,2583,224"/>
-<area shape="poly" id="edge82_Node000047_Node000025" title=" " alt="" coords="2409,227,2312,252,2271,267,2246,285,2244,352,2244,421,2231,469,2214,516,2181,589,2177,585,2210,514,2226,468,2239,420,2239,351,2242,282,2269,262,2310,247,2414,226"/>
-<area shape="poly" id="edge83_Node000047_Node000026" title=" " alt="" coords="2583,225,2676,248,2714,263,2738,282,2748,305,2749,330,2744,355,2736,377,2733,373,2739,354,2744,330,2743,306,2734,285,2711,268,2674,253,2583,231"/>
-<area shape="poly" id="edge94_Node000047_Node000045" title=" " alt="" coords="2409,218,2236,233,2132,245,2026,260,1925,281,1836,307,1767,339,1741,358,1724,377,1716,398,1723,419,1740,430,1775,444,1867,477,1862,477,1773,449,1738,434,1719,422,1710,398,1719,375,1738,354,1764,335,1834,302,1924,276,2025,255,2131,239,2236,228,2414,217"/>
-<area shape="poly" id="edge93_Node000047_Node000046" title=" " alt="" coords="2504,174,2504,145,2507,141,2508,177"/>
-<area shape="rect" id="Node000048" href="$CD__AmrMeshImplem_8H.html" title="Implementation of CD_AmrMesh.H." alt="" coords="1958,283,2181,328"/>
-<area shape="poly" id="edge75_Node000047_Node000048" title=" " alt="" coords="2409,233,2173,285,2172,280,2415,232"/>
-<area shape="rect" id="Node000133" href="$CD__EBAMRSurfaceDepositionImplem_8H.html" title="Implementation of CD_EBAMRSurfaceDeposition.H." alt="" coords="2256,283,2514,328"/>
-<area shape="poly" id="edge84_Node000047_Node000133" title=" " alt="" coords="2461,244,2413,285,2411,280,2457,246"/>
-<area shape="rect" id="Node000140" href="$CD__EBParticleMesh_8H.html" title="Single&#45;patch ParticleSoA deposit/interpolate onto an embedded&#45;boundary mesh." alt="" coords="2538,283,2680,328"/>
-<area shape="poly" id="edge87_Node000047_Node000140" title=" " alt="" coords="2536,243,2585,283,2580,282,2535,248"/>
-<area shape="rect" id="Node000049" href="$CD__AmrMesh_8H.html" title="Declaration of core class for handling AMR&#45;related operations (with embedded boundaries)." alt="" coords="1992,384,2229,412"/>
-<area shape="poly" id="edge76_Node000048_Node000049" title=" " alt="" coords="2078,340,2101,385,2096,383,2076,345"/>
-<area shape="poly" id="edge79_Node000049_Node000027" title=" " alt="" coords="2185,413,2485,482,2480,482,2184,419"/>
-<area shape="poly" id="edge77_Node000049_Node000029" title=" " alt="" coords="2237,412,2493,444,2640,466,2664,493,2679,526,2688,558,2691,588,2687,585,2683,560,2674,528,2659,496,2637,471,2492,449,2238,417"/>
-<area shape="poly" id="edge80_Node000049_Node000038" title=" " alt="" coords="2034,417,1834,471,1809,479,1807,474,1833,466,2040,416"/>
-<area shape="poly" id="edge81_Node000049_Node000044" title=" " alt="" coords="2106,426,2085,482,2067,510,2043,533,2005,551,1953,567,1890,579,1821,589,1675,602,1544,608,1543,603,1675,597,1820,584,1890,574,1951,562,2003,546,2040,528,2063,507,2080,480,2102,429"/>
-<area shape="poly" id="edge78_Node000049_Node000048" title=" " alt="" coords="2104,369,2086,331,2088,326,2109,371"/>
-<area shape="rect" id="Node000134" href="$CD__EBAMRSurfaceDeposition_8H.html" title="Declaration of a class for handling surface deposition of particles with EB and AMR." alt="" coords="2304,376,2512,421"/>
-<area shape="poly" id="edge85_Node000133_Node000134" title=" " alt="" coords="2387,341,2397,377,2393,375,2384,345"/>
-<area shape="poly" id="edge86_Node000134_Node000133" title=" " alt="" coords="2405,360,2397,331,2400,326,2410,362"/>
-<area shape="poly" id="edge88_Node000140_Node000025" title=" " alt="" coords="2592,340,2563,383,2526,423,2500,440,2479,450,2428,471,2208,589,2206,584,2426,466,2476,445,2498,436,2522,419,2559,380,2587,343"/>
-<area shape="poly" id="edge89_Node000140_Node000026" title=" " alt="" coords="2649,335,2699,376,2694,375,2648,340"/>
-<area shape="rect" id="Node000122" href="$CD__McPhoto_8H.html" title="Declaration of a radiative transfer solver which uses Monte Carlo sampling of computational or real p..." alt="" coords="1734,376,1917,421"/>
-<area shape="poly" id="edge90_Node000140_Node000122" title=" " alt="" coords="2520,329,2371,351,2251,360,2132,366,1980,379,1918,386,1917,381,1980,373,2131,360,2251,354,2370,346,2526,328"/>
-<area shape="poly" id="edge91_Node000122_Node000007" title=" " alt="" coords="1932,419,2000,440,2027,453,2043,467,2053,483,2058,500,2057,535,2043,569,2020,601,1993,632,1963,659,1911,699,1909,694,1960,655,1989,628,2016,598,2038,566,2051,534,2053,501,2048,486,2039,470,2024,457,1998,445,1932,424"/>
-<area shape="poly" id="edge92_Node000122_Node000045" title=" " alt="" coords="1862,428,1916,477,1910,476,1860,433"/>
-<area shape="poly" id="edge97_Node000142_Node000005" title=" " alt="" coords="900,334,834,358,757,388,679,425,607,471,591,485,580,499,557,532,501,597,498,593,553,529,576,496,587,482,604,467,677,421,755,383,832,353,905,332"/>
-<area shape="poly" id="edge98_Node000142_Node000018" title=" " alt="" coords="999,341,997,384,997,431,1004,481,1020,529,1040,566,1063,600,1118,664,1182,719,1252,766,1324,806,1396,840,1526,890,1521,889,1394,844,1322,811,1249,771,1179,723,1114,667,1059,604,1035,569,1015,531,999,483,992,432,991,383,996,346"/>
-<area shape="poly" id="edge99_Node000142_Node000122" title=" " alt="" coords="1109,318,1171,325,1736,387,1731,388,1170,331,1110,323"/>
-<area shape="poly" id="edge102_Node000144_Node000001" title=" " alt="" coords="3133,96,2994,84,2813,72,2384,52,1964,40,1667,33,1667,28,1964,34,2384,47,2813,67,2995,79,3138,96"/>
+<area shape="rect" id="Node000001" title="File containing some useful static methods related to random number generation." alt="" coords="1430,5,1573,50"/>
+<area shape="rect" id="Node000002" href="$CD__BrownianWalkerStepper_8cpp.html" title="Implementation of CD_BrownianWalkerStepper.H." alt="" coords="2937,789,3170,834"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1588,27,1817,31,2111,41,2261,50,2399,62,2518,77,2607,95,2766,137,2838,158,2901,183,2954,216,2977,237,2995,261,3010,289,3022,320,3028,356,3031,397,3031,610,3038,710,3051,790,3047,787,3033,711,3025,611,3025,397,3023,357,3016,322,3006,291,2991,264,2973,241,2951,221,2899,188,2836,163,2765,142,2606,101,2517,82,2399,67,2260,55,2111,46,1816,36,1589,32"/>
+<area shape="rect" id="Node000003" href="$CD__CdrPlasmaJSON_8cpp.html" title="Implementation of CD_CdrPlasmaJSON.H." alt="" coords="85,469,283,530"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1412,31,1207,39,944,51,688,71,583,84,503,101,424,115,354,127,326,138,304,153,290,177,285,212,285,307,278,354,260,399,237,438,213,470,209,467,232,435,255,397,273,353,280,307,280,211,285,176,300,150,323,133,352,122,423,110,502,95,582,79,687,65,943,45,1207,34,1417,29"/>
+<area shape="rect" id="Node000004" href="$CD__ItoKMCPhysicsImplem_8H.html" title="Implementation of CD_ItoKMCPhysics.H." alt="" coords="307,477,554,522"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1412,33,1298,41,1152,53,992,73,832,101,772,109,711,110,600,110,555,116,536,123,520,133,507,146,497,163,491,185,489,212,489,307,484,356,473,404,444,478,439,476,467,402,479,355,484,307,484,212,486,184,493,161,503,142,517,128,534,118,554,111,600,104,711,105,772,103,832,95,991,67,1152,48,1298,36,1417,31"/>
+<area shape="rect" id="Node000021" href="$CD__TracerParticleStepperImplem_8H.html" title="Implementation of CD_TracerParticleStepper.H." alt="" coords="630,477,882,522"/>
+<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="1411,34,1233,49,1127,62,1022,80,927,103,849,133,819,150,796,169,782,189,777,212,777,307,772,402,762,478,757,476,766,402,772,307,772,211,777,187,792,165,816,145,846,128,925,98,1021,75,1126,57,1232,44,1416,32"/>
+<area shape="rect" id="Node000023" href="$CD__Driver_8cpp.html" title="Implementation of CD_Driver.H." alt="" coords="1132,106,1337,134"/>
+<area shape="poly" id="edge23_Node000001_Node000023" title=" " alt="" coords="1421,57,1275,108,1273,103,1426,54"/>
+<area shape="rect" id="Node000024" href="$CD__ItoSolver_8cpp.html" title="Implementation of CD_ItoSolver.H." alt="" coords="2108,587,2252,632"/>
+<area shape="poly" id="edge24_Node000001_Node000024" title=" " alt="" coords="1530,59,1711,264,1805,365,1863,418,1893,432,1921,439,1973,440,2024,442,2052,450,2083,466,2114,493,2140,526,2174,588,2169,586,2135,529,2110,497,2080,471,2050,455,2024,448,1972,445,1920,444,1891,437,1860,423,1801,369,1707,268,1529,64"/>
+<area shape="rect" id="Node000025" href="$CD__ItoSolverImplem_8H.html" title="Implementation of CD_ItoSolver.H." alt="" coords="2716,376,2889,421"/>
+<area shape="poly" id="edge25_Node000001_Node000025" title=" " alt="" coords="1588,29,1827,36,2128,50,2400,69,2497,82,2554,96,2601,122,2643,155,2680,194,2713,235,2765,314,2796,377,2791,374,2760,317,2709,238,2676,197,2639,159,2598,126,2552,100,2496,87,2399,75,2127,55,1827,42,1590,34"/>
+<area shape="rect" id="Node000034" href="$CD__KMCSolverImplem_8H.html" title="Implementation of CD_KMCSolver.H." alt="" coords="5,98,195,143"/>
+<area shape="poly" id="edge41_Node000001_Node000034" title=" " alt="" coords="1412,33,924,55,597,75,264,101,197,108,194,104,264,95,597,69,924,50,1416,30"/>
+<area shape="rect" id="Node000036" href="$CD__KDParticleMergeImplem_8H.html" title="Implementation of CD_KDParticleMerge.H." alt="" coords="1289,376,1490,421"/>
+<area shape="poly" id="edge45_Node000001_Node000036" title=" " alt="" coords="1492,63,1398,377,1394,374,1488,67"/>
+<area shape="rect" id="Node000039" href="$CD__ParticleManagementImplem_8H.html" title="Implementation of CD_ParticleManagement.H." alt="" coords="1064,283,1290,328"/>
+<area shape="poly" id="edge50_Node000001_Node000039" title=" " alt="" coords="1480,61,1460,99,1443,139,1435,173,1422,205,1395,237,1372,255,1346,269,1292,289,1290,284,1344,264,1369,250,1392,233,1418,202,1430,171,1438,137,1455,97,1477,65"/>
+<area shape="rect" id="Node000044" href="$CD__McPhoto_8cpp.html" title="Implementation of CD_McPhoto.H." alt="" coords="1858,477,2041,522"/>
+<area shape="poly" id="edge95_Node000001_Node000044" title=" " alt="" coords="1511,63,1523,133,1529,212,1529,307,1530,342,1535,370,1548,394,1572,419,1606,442,1638,455,1668,460,1699,461,1765,458,1803,459,1846,466,1880,477,1874,477,1845,471,1803,465,1765,463,1699,466,1668,466,1636,460,1604,447,1569,423,1544,398,1530,372,1525,343,1524,307,1524,212,1518,133,1508,67"/>
+<area shape="rect" id="Node000045" href="$CD__ParticleOpsImplem_8H.html" title="Implementation of CD_ParticleOps.H." alt="" coords="2376,98,2541,143"/>
+<area shape="poly" id="edge69_Node000001_Node000045" title=" " alt="" coords="1588,35,2378,110,2373,112,1588,40"/>
+<area shape="rect" id="Node000142" href="$CD__Photon_8H.html" title="SoA payload for Monte Carlo radiative&#45;transfer photons." alt="" coords="843,283,1026,328"/>
+<area shape="poly" id="edge96_Node000001_Node000142" title=" " alt="" coords="1468,59,1414,104,1351,145,1261,190,1168,229,1008,285,1006,280,1166,224,1259,185,1348,140,1411,100,1463,62"/>
+<area shape="rect" id="Node000143" href="$CD__Random_8cpp.html" title="Implementation of CD_Random.H." alt="" coords="3040,98,3184,143"/>
+<area shape="poly" id="edge100_Node000001_Node000143" title=" " alt="" coords="1588,28,2305,50,2719,70,2891,82,3022,95,3043,101,3037,101,3021,101,2891,87,2719,75,2305,55,1589,34"/>
+<area shape="rect" id="Node000144" href="$CD__RandomImplem_8H.html" title="Implementation of CD_Random.H." alt="" coords="3208,98,3354,143"/>
+<area shape="poly" id="edge101_Node000001_Node000144" title=" " alt="" coords="1588,28,1920,34,2381,47,2845,67,3038,80,3184,95,3210,102,3205,102,3184,101,3037,85,2844,72,2380,52,1919,39,1589,33"/>
+<area shape="rect" id="Node000005" href="$CD__ItoKMCPhysics_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCPhysics abstract base class." alt="" coords="369,595,631,623"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="445,533,488,595,483,595,444,538"/>
+<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="488,582,451,525,453,520,494,582"/>
+<area shape="rect" id="Node000006" href="$CD__ItoKMCPhysics_8cpp.html" title="Implementation of CD_ItoKMCPhysics.H." alt="" coords="638,696,912,724"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="551,626,741,695,735,697,550,631"/>
+<area shape="rect" id="Node000007" href="$CD__ItoKMCStepper_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCStepper abstract TimeStepper." alt="" coords="1839,696,2100,724"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="568,624,643,637,810,656,980,671,1314,692,1612,702,1841,709,1836,709,1612,708,1314,697,979,677,809,662,642,643,569,630"/>
+<area shape="rect" id="Node000009" href="$CD__ItoKMCTagger_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCTagger abstract CellTagger." alt="" coords="770,798,1024,825"/>
+<area shape="poly" id="edge17_Node000005_Node000009" title=" " alt="" coords="575,624,643,637,707,643,792,648,872,659,904,670,926,686,934,700,938,715,934,746,922,775,908,799,905,795,917,773,929,745,932,715,929,702,922,690,901,675,871,664,791,653,707,648,642,643,576,629"/>
+<area shape="rect" id="Node000019" href="$CD__ItoKMCJSON_8H.html" title="Declaration of a ItoKMC plasma model which reads reactions from a JSON file." alt="" coords="386,688,614,733"/>
+<area shape="poly" id="edge18_Node000005_Node000019" title=" " alt="" coords="501,636,502,689,498,686,499,641"/>
+<area shape="rect" id="Node000008" href="$CD__ItoKMCStepperImplem_8H.html" title="Implementation of CD_ItoKMCStepper.H." alt="" coords="1845,789,2094,834"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="1963,738,1964,790,1960,787,1959,742"/>
+<area shape="poly" id="edge10_Node000007_Node000009" title=" " alt="" coords="1821,726,1025,801,1025,796,1826,724"/>
+<area shape="rect" id="Node000015" href="$CD__ItoKMCGodunovStepper_8H.html" title="Declaration of a class which uses a semi&#45;implicit Godunov method for Ito plasma equations." alt="" coords="1606,781,1821,842"/>
+<area shape="poly" id="edge14_Node000007_Node000015" title=" " alt="" coords="1924,730,1792,783,1791,777,1919,731"/>
+<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="1976,772,1974,727,1977,723,1980,775"/>
+<area shape="rect" id="Node000010" href="$CD__ItoKMCFieldTagger_8H.html" title="Declaration of the Physics::ItoKMC::ItoKMCFieldTagger abstract CellTagger." alt="" coords="1043,899,1272,944"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="944,829,1108,898,1102,898,942,834"/>
+<area shape="rect" id="Node000014" href="$CD__ItoKMCTaggerImplem_8H.html" title="Implementation of CD_ItoKMCTagger.H." alt="" coords="777,899,1018,944"/>
+<area shape="poly" id="edge12_Node000009_Node000014" title=" " alt="" coords="891,839,892,900,888,897,887,843"/>
+<area shape="poly" id="edge13_Node000014_Node000009" title=" " alt="" coords="904,882,902,828,905,824,908,885"/>
+<area shape="rect" id="Node000018" href="$CD__ItoKMCGodunovStepperImplem_8H.html" title="Implementation of CD_ItoKMCGodunovStepper.H." alt="" coords="1590,890,1837,952"/>
+<area shape="poly" id="edge15_Node000015_Node000018" title=" " alt="" coords="1706,856,1707,892,1703,888,1703,860"/>
+<area shape="poly" id="edge16_Node000018_Node000015" title=" " alt="" coords="1720,873,1720,845,1723,841,1724,876"/>
+<area shape="rect" id="Node000020" href="$CD__ItoKMCJSON_8cpp.html" title="Implementation of CD_ItoKMCJSON.H." alt="" coords="437,789,678,834"/>
+<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="521,744,547,790,542,788,519,748"/>
+<area shape="rect" id="Node000022" href="$CD__TracerParticleStepper_8H.html" title="Declaration of the Physics::TracerParticle::TracerParticleStepper TimeStepper." alt="" coords="655,587,857,632"/>
+<area shape="poly" id="edge21_Node000021_Node000022" title=" " alt="" coords="749,535,751,587,746,585,746,540"/>
+<area shape="poly" id="edge22_Node000022_Node000021" title=" " alt="" coords="762,570,762,525,765,520,767,572"/>
+<area shape="rect" id="Node000026" href="$CD__ItoSolver_8H.html" title="Declaration of solver class for Ito diffusion." alt="" coords="2520,477,2664,522"/>
+<area shape="poly" id="edge26_Node000025_Node000026" title=" " alt="" coords="2737,427,2631,479,2630,474,2732,428"/>
+<area shape="poly" id="edge31_Node000026_Node000007" title=" " alt="" coords="2508,525,2437,552,2366,581,2338,597,2317,612,2295,627,2265,642,2213,661,2159,677,2058,699,2057,693,2157,672,2211,656,2263,638,2292,623,2314,608,2335,592,2364,576,2435,547,2503,526"/>
+<area shape="poly" id="edge39_Node000026_Node000024" title=" " alt="" coords="2507,523,2253,592,2252,586,2502,524"/>
+<area shape="poly" id="edge40_Node000026_Node000025" title=" " alt="" coords="2659,468,2761,422,2767,420,2660,473"/>
+<area shape="rect" id="Node000027" href="$CD__BrownianWalkerStepper_8H.html" title="Declaration of the Physics::BrownianWalker::BrownianWalkerStepper class." alt="" coords="2420,688,2639,733"/>
+<area shape="poly" id="edge27_Node000026_Node000027" title=" " alt="" coords="2583,535,2537,690,2534,686,2579,539"/>
+<area shape="rect" id="Node000028" href="$CD__BrownianWalkerTagger_8H.html" title="Declaration of the Physics::BrownianWalker::BrownianWalkerTagger class." alt="" coords="2596,587,2809,632"/>
+<area shape="poly" id="edge29_Node000026_Node000028" title=" " alt="" coords="2626,530,2683,587,2678,585,2624,535"/>
+<area shape="rect" id="Node000030" href="$CD__ItoLayout_8H.html" title="Declaration of a class that holds a set of ItoSolvers." alt="" coords="2377,587,2522,632"/>
+<area shape="poly" id="edge32_Node000026_Node000030" title=" " alt="" coords="2554,530,2479,589,2477,584,2549,532"/>
+<area shape="poly" id="edge28_Node000027_Node000002" title=" " alt="" coords="2654,732,2941,789,2936,788,2654,738"/>
+<area shape="rect" id="Node000029" href="$CD__BrownianWalkerTagger_8cpp.html" title="Implementation of CD_BrownianWalkerTagger.H." alt="" coords="2663,688,2889,733"/>
+<area shape="poly" id="edge30_Node000028_Node000029" title=" " alt="" coords="2729,641,2763,689,2758,687,2726,646"/>
+<area shape="poly" id="edge34_Node000030_Node000007" title=" " alt="" coords="2375,636,2359,643,2205,675,2065,698,2065,693,2204,670,2358,637,2370,637"/>
+<area shape="poly" id="edge33_Node000030_Node000027" title=" " alt="" coords="2477,641,2514,689,2510,687,2475,646"/>
+<area shape="rect" id="Node000031" href="$CD__ItoIterator_8H.html" title="Declaration of an iterator class for ItoLayout." alt="" coords="2252,688,2396,733"/>
+<area shape="poly" id="edge35_Node000030_Node000031" title=" " alt="" coords="2413,640,2352,690,2350,685,2408,642"/>
+<area shape="rect" id="Node000033" href="$CD__ItoLayoutImplem_8H.html" title="Implementation of CD_ItoLayout.H." alt="" coords="2117,789,2294,834"/>
+<area shape="poly" id="edge38_Node000030_Node000033" title=" " alt="" coords="2366,636,2276,671,2230,690,2214,713,2205,740,2200,766,2199,791,2195,787,2195,765,2200,738,2210,711,2226,686,2274,666,2361,637"/>
+<area shape="poly" id="edge36_Node000031_Node000033" title=" " alt="" coords="2289,742,2232,791,2230,786,2284,743"/>
+<area shape="poly" id="edge37_Node000033_Node000030" title=" " alt="" coords="2215,772,2226,729,2236,706,2250,686,2304,663,2393,633,2399,631,2306,668,2254,690,2240,709,2231,730,2219,776"/>
+<area shape="rect" id="Node000035" href="$CD__KMCSolver_8H.html" title="Class for running Kinetic Monte Carlo functionality." alt="" coords="5,191,195,235"/>
+<area shape="poly" id="edge42_Node000034_Node000035" title=" " alt="" coords="91,156,95,191,90,190,91,161"/>
+<area shape="poly" id="edge43_Node000035_Node000005" title=" " alt="" coords="82,252,62,310,45,384,42,423,45,461,56,497,75,529,94,544,121,557,194,577,281,591,371,601,367,603,281,596,193,582,119,562,91,548,71,532,51,499,40,462,36,423,39,383,57,308,83,247"/>
+<area shape="poly" id="edge44_Node000035_Node000034" title=" " alt="" coords="106,175,108,146,108,140,112,175"/>
+<area shape="rect" id="Node000037" href="$CD__KDParticleMerge_8H.html" title="Declaration of distributed, MPI&#45;safe whole&#45;patch kd&#45;tree super&#45;particle merge algorithms." alt="" coords="1684,477,1834,522"/>
+<area shape="poly" id="edge46_Node000036_Node000037" title=" " alt="" coords="1486,422,1654,466,1686,477,1681,478,1653,471,1486,428"/>
+<area shape="poly" id="edge47_Node000037_Node000024" title=" " alt="" coords="1834,524,1846,528,1985,563,2110,593,2105,593,1984,569,1845,533,1834,530"/>
+<area shape="poly" id="edge48_Node000037_Node000036" title=" " alt="" coords="1687,472,1677,471,1490,423,1490,418,1678,466,1692,472"/>
+<area shape="rect" id="Node000038" href="$CD__ParticleMergers_8H.html" title="Umbrella header pulling in every ParticleManagement super&#45;particle merge algorithm." alt="" coords="1160,587,1304,632"/>
+<area shape="poly" id="edge49_Node000037_Node000038" title=" " alt="" coords="1666,515,1476,549,1317,581,1290,589,1289,584,1315,576,1475,544,1671,514"/>
+<area shape="rect" id="Node000040" href="$CD__ParticleManagement_8H.html" title="Namespace containing various particle management utilities." alt="" coords="1089,376,1266,421"/>
+<area shape="poly" id="edge51_Node000039_Node000040" title=" " alt="" coords="1170,341,1172,377,1167,375,1167,346"/>
+<area shape="poly" id="edge53_Node000040_Node000003" title=" " alt="" coords="1071,402,922,410,727,422,511,441,295,471,284,473,281,469,294,466,511,436,727,416,921,405,1076,401"/>
+<area shape="poly" id="edge54_Node000040_Node000004" title=" " alt="" coords="1072,413,618,471,556,480,554,476,617,466,1076,410"/>
+<area shape="poly" id="edge55_Node000040_Node000007" title=" " alt="" coords="1280,418,1366,425,1434,425,1466,427,1499,433,1534,446,1572,466,1588,481,1596,497,1603,513,1617,528,1655,559,1697,586,1784,633,1865,669,1932,696,1926,696,1863,674,1781,638,1694,591,1652,563,1613,532,1599,515,1591,499,1584,484,1569,471,1531,451,1497,438,1465,432,1434,430,1366,430,1281,424"/>
+<area shape="poly" id="edge56_Node000040_Node000020" title=" " alt="" coords="1094,426,1061,447,1033,471,1007,504,994,538,987,572,984,605,980,638,972,671,955,703,926,735,892,749,832,764,678,793,677,788,830,759,891,744,922,730,951,700,967,669,975,637,978,604,982,571,988,537,1003,502,1029,467,1057,443,1089,428"/>
+<area shape="poly" id="edge57_Node000040_Node000021" title=" " alt="" coords="1072,425,849,479,848,474,1077,423"/>
+<area shape="poly" id="edge59_Node000040_Node000024" title=" " alt="" coords="1281,418,1333,424,1378,426,1455,425,1491,427,1529,433,1570,446,1616,466,1635,481,1646,498,1656,514,1673,528,1708,542,1755,554,1872,575,1998,590,2110,602,2105,603,1998,595,1871,580,1754,559,1706,547,1671,533,1652,518,1641,501,1631,485,1613,471,1568,451,1528,438,1491,432,1455,431,1378,431,1332,430,1281,424"/>
+<area shape="poly" id="edge58_Node000040_Node000026" title=" " alt="" coords="1281,418,1858,454,2522,494,2517,495,1858,460,1281,423"/>
+<area shape="poly" id="edge60_Node000040_Node000037" title=" " alt="" coords="1281,418,1390,432,1475,439,1560,447,1666,466,1698,477,1693,477,1665,471,1559,453,1475,444,1389,438,1281,424"/>
+<area shape="poly" id="edge67_Node000040_Node000038" title=" " alt="" coords="1093,427,1068,448,1049,470,1041,486,1038,500,1041,514,1049,529,1071,553,1099,572,1129,586,1162,597,1157,597,1128,591,1096,577,1067,557,1044,532,1036,515,1033,500,1036,484,1044,467,1064,444,1089,430"/>
+<area shape="poly" id="edge66_Node000040_Node000039" title=" " alt="" coords="1184,359,1184,331,1187,326,1189,362"/>
+<area shape="rect" id="Node000041" href="$CD__BrownianWalkerSpecies_8cpp.html" title="Implementation of CD_BrownianWalkerSpecies.H." alt="" coords="1059,477,1293,522"/>
+<area shape="poly" id="edge52_Node000040_Node000041" title=" " alt="" coords="1178,434,1179,478,1174,475,1175,438"/>
+<area shape="rect" id="Node000042" href="$CD__NearestNeighborParticleMerge_8H.html" title="Declaration of a distributed, MPI&#45;safe nearest&#45;neighbor particle&#45;merge algorithm." alt="" coords="1317,477,1558,522"/>
+<area shape="poly" id="edge61_Node000040_Node000042" title=" " alt="" coords="1249,424,1383,476,1378,477,1248,429"/>
+<area shape="poly" id="edge68_Node000040_Node000044" title=" " alt="" coords="1281,418,1440,434,1565,439,1689,445,1762,453,1846,466,1883,477,1878,477,1845,471,1761,458,1689,450,1565,444,1440,440,1282,424"/>
+<area shape="poly" id="edge62_Node000042_Node000024" title=" " alt="" coords="1573,519,1628,528,2110,598,2105,598,1628,533,1573,525"/>
+<area shape="poly" id="edge65_Node000042_Node000038" title=" " alt="" coords="1385,529,1275,589,1272,584,1380,531"/>
+<area shape="rect" id="Node000043" href="$CD__NearestNeighborParticleMergeImplem_8H.html" title="Implementation of CD_NearestNeighborParticleMerge.H." alt="" coords="1328,578,1555,640"/>
+<area shape="poly" id="edge63_Node000042_Node000043" title=" " alt="" coords="1432,535,1434,579,1430,576,1429,540"/>
+<area shape="poly" id="edge64_Node000043_Node000042" title=" " alt="" coords="1446,561,1444,525,1447,520,1451,564"/>
+<area shape="rect" id="Node000046" href="$CD__ParticleOps_8H.html" title="Declaration of a static class containing some common useful particle routines that would otherwise be..." alt="" coords="2388,191,2529,235"/>
+<area shape="poly" id="edge70_Node000045_Node000046" title=" " alt="" coords="2451,156,2453,192,2449,189,2448,160"/>
+<area shape="poly" id="edge71_Node000046_Node000002" title=" " alt="" coords="2544,217,2638,226,2740,239,2832,257,2869,268,2896,281,2932,304,2958,327,2974,357,2980,397,2980,610,2987,662,3003,711,3023,755,3042,790,3037,788,3018,757,2998,713,2981,663,2975,611,2975,397,2969,358,2954,331,2928,308,2893,286,2867,273,2831,262,2739,244,2637,231,2545,223"/>
+<area shape="poly" id="edge72_Node000046_Node000008" title=" " alt="" coords="2541,240,2572,258,2598,282,2625,316,2641,350,2645,367,2644,384,2638,403,2628,422,2615,437,2601,446,2573,453,2542,457,2526,462,2510,471,2492,486,2481,500,2470,516,2452,532,2411,559,2367,581,2113,735,2011,791,2009,786,2111,730,2364,576,2408,554,2449,528,2466,512,2477,497,2488,482,2506,466,2524,457,2541,452,2572,448,2599,441,2611,433,2623,419,2633,401,2638,384,2639,367,2636,351,2620,319,2594,285,2569,262,2540,245"/>
+<area shape="poly" id="edge73_Node000046_Node000018" title=" " alt="" coords="2544,226,2641,248,2742,281,2833,314,2868,336,2903,374,2921,405,2929,433,2929,498,2929,610,2932,678,2924,706,2903,735,2869,761,2825,785,2772,806,2711,825,2572,856,2416,880,2255,897,2098,909,1838,921,1837,915,2098,904,2255,892,2416,875,2571,851,2710,820,2770,801,2823,780,2866,756,2899,731,2920,704,2926,678,2924,611,2924,498,2924,434,2917,407,2899,378,2865,340,2831,319,2740,286,2639,253,2544,231"/>
+<area shape="poly" id="edge81_Node000046_Node000024" title=" " alt="" coords="2447,248,2410,331,2385,378,2357,422,2319,472,2277,518,2205,589,2202,584,2273,514,2315,468,2352,419,2380,375,2405,329,2442,251"/>
+<area shape="poly" id="edge82_Node000046_Node000025" title=" " alt="" coords="2544,225,2622,246,2661,261,2699,281,2727,302,2753,327,2791,377,2786,375,2749,331,2724,306,2696,286,2659,266,2620,251,2543,230"/>
+<area shape="poly" id="edge94_Node000046_Node000044" title=" " alt="" coords="2371,217,2181,229,2065,239,1946,254,1833,274,1733,301,1690,318,1654,336,1625,356,1605,378,1577,421,1569,445,1571,450,1576,453,1602,455,1699,450,1767,453,1846,466,1879,477,1874,477,1845,471,1766,458,1699,455,1602,460,1575,459,1567,454,1563,445,1572,419,1601,374,1622,352,1651,331,1688,313,1731,296,1832,269,1945,249,2065,234,2181,223,2376,216"/>
+<area shape="poly" id="edge93_Node000046_Node000045" title=" " alt="" coords="2465,174,2465,145,2468,141,2470,177"/>
+<area shape="rect" id="Node000047" href="$CD__AmrMeshImplem_8H.html" title="Implementation of CD_AmrMesh.H." alt="" coords="1862,283,2085,328"/>
+<area shape="poly" id="edge74_Node000046_Node000047" title=" " alt="" coords="2371,231,2086,286,2085,281,2376,230"/>
+<area shape="rect" id="Node000133" href="$CD__EBAMRSurfaceDepositionImplem_8H.html" title="Implementation of CD_EBAMRSurfaceDeposition.H." alt="" coords="2110,283,2368,328"/>
+<area shape="poly" id="edge83_Node000046_Node000133" title=" " alt="" coords="2395,241,2292,285,2290,280,2390,242"/>
+<area shape="rect" id="Node000140" href="$CD__EBParticleMesh_8H.html" title="Single&#45;patch ParticleSoA deposit/interpolate onto an embedded&#45;boundary mesh." alt="" coords="2442,283,2584,328"/>
+<area shape="poly" id="edge86_Node000046_Node000140" title=" " alt="" coords="2481,246,2503,284,2498,282,2478,251"/>
+<area shape="rect" id="Node000048" href="$CD__AmrMesh_8H.html" title="Declaration of core class for handling AMR&#45;related operations (with embedded boundaries)." alt="" coords="1873,384,2111,412"/>
+<area shape="poly" id="edge75_Node000047_Node000048" title=" " alt="" coords="1973,341,1985,385,1980,383,1971,345"/>
+<area shape="poly" id="edge78_Node000048_Node000026" title=" " alt="" coords="2087,413,2522,486,2517,487,2087,418"/>
+<area shape="poly" id="edge76_Node000048_Node000028" title=" " alt="" coords="2083,412,2123,418,2405,429,2579,442,2642,452,2664,459,2678,467,2697,494,2707,527,2710,559,2708,588,2704,585,2704,559,2702,528,2693,496,2674,471,2662,464,2641,458,2579,447,2405,435,2122,423,2083,418"/>
+<area shape="poly" id="edge79_Node000048_Node000037" title=" " alt="" coords="1949,418,1811,479,1809,474,1944,420"/>
+<area shape="poly" id="edge80_Node000048_Node000043" title=" " alt="" coords="2021,420,2041,442,2056,468,2066,501,2065,516,2055,532,2031,546,1986,558,1856,578,1700,594,1556,604,1555,599,1699,588,1855,573,1985,553,2029,541,2051,528,2060,515,2061,502,2051,470,2037,445,2020,425"/>
+<area shape="poly" id="edge77_Node000048_Node000047" title=" " alt="" coords="1992,368,1984,331,1987,326,1997,370"/>
+<area shape="rect" id="Node000134" href="$CD__EBAMRSurfaceDeposition_8H.html" title="Declaration of a class for handling surface deposition of particles with EB and AMR." alt="" coords="2134,376,2343,421"/>
+<area shape="poly" id="edge84_Node000133_Node000134" title=" " alt="" coords="2231,341,2233,377,2229,374,2228,346"/>
+<area shape="poly" id="edge85_Node000134_Node000133" title=" " alt="" coords="2245,359,2245,330,2248,326,2250,362"/>
+<area shape="poly" id="edge87_Node000140_Node000024" title=" " alt="" coords="2569,335,2590,353,2605,375,2613,399,2611,410,2605,422,2590,439,2574,448,2540,455,2504,457,2485,462,2465,471,2446,486,2433,501,2420,517,2400,533,2340,556,2246,589,2244,584,2338,551,2397,528,2417,513,2429,498,2442,482,2463,466,2484,457,2503,452,2540,449,2572,443,2586,435,2600,419,2606,409,2608,399,2600,377,2586,357,2568,340"/>
+<area shape="poly" id="edge88_Node000140_Node000025" title=" " alt="" coords="2597,330,2736,376,2731,375,2597,336"/>
+<area shape="rect" id="Node000141" href="$CD__EBAMRParticleMesh_8H.html" title="Declaration of an AMR driver that deposits/interpolates ParticleContainer particles." alt="" coords="2418,376,2590,421"/>
+<area shape="poly" id="edge89_Node000140_Node000141" title=" " alt="" coords="2511,342,2508,378,2504,374,2508,346"/>
+<area shape="rect" id="Node000122" href="$CD__McPhoto_8H.html" title="Declaration of a radiative transfer solver which uses Monte Carlo sampling of computational or real p..." alt="" coords="1615,376,1798,421"/>
+<area shape="poly" id="edge90_Node000140_Node000122" title=" " alt="" coords="2424,322,2380,331,2235,347,2121,356,2007,364,1862,379,1799,386,1798,381,1861,373,2007,359,2121,350,2234,341,2380,325,2430,321"/>
+<area shape="poly" id="edge91_Node000122_Node000007" title=" " alt="" coords="1814,417,2055,467,2071,497,2075,529,2069,563,2055,596,2018,656,1983,698,1980,694,2014,653,2051,594,2063,561,2069,529,2066,498,2052,471,1813,423"/>
+<area shape="poly" id="edge92_Node000122_Node000044" title=" " alt="" coords="1774,424,1899,477,1894,477,1773,430"/>
+<area shape="poly" id="edge97_Node000142_Node000005" title=" " alt="" coords="859,336,743,391,679,428,619,471,592,499,569,532,513,597,510,593,565,529,588,496,616,467,676,424,741,387,864,333"/>
+<area shape="poly" id="edge98_Node000142_Node000018" title=" " alt="" coords="946,340,980,430,1004,481,1033,529,1091,599,1160,662,1235,717,1313,765,1393,805,1470,839,1607,890,1601,889,1468,844,1391,810,1311,769,1232,721,1156,666,1087,603,1028,532,999,483,975,432,944,345"/>
+<area shape="poly" id="edge99_Node000142_Node000122" title=" " alt="" coords="1041,324,1052,325,1617,386,1612,389,1052,331,1042,329"/>
+<area shape="poly" id="edge102_Node000144_Node000001" title=" " alt="" coords="3190,96,3037,83,2835,70,2360,51,1896,38,1574,33,1573,27,1896,33,2360,45,2836,65,3037,78,3195,96"/>
 </map>

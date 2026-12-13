@@ -526,6 +526,5 @@ var searchData=
   ['gridindex_523',['gridIndex',['../structLevelTiles_1_1LevelAndBox.html#a343285f033f9368443b68160862d5042',1,'LevelTiles::LevelAndBox']]],
   ['gridreport_524',['gridReport',['../classDriver.html#a3da91a3c074c0c8ef8fb33bb8d3b9a75',1,'Driver']]],
   ['growiffull_525',['growIfFull',['../classParticleSoA.html#ac49feac0efc534ea1efdba967963169b',1,'ParticleSoA']]],
-  ['growto_526',['growTo',['../classParticleSoA.html#abada58a88f7b3eb43b6e65136f810cdd',1,'ParticleSoA']]],
-  ['gwndiffusionsource_527',['gwnDiffusionSource',['../classCdrSolver.html#a9c63e54375c3f6f20c2dc12f124d9ed7',1,'CdrSolver']]]
+  ['growto_526',['growTo',['../classParticleSoA.html#abada58a88f7b3eb43b6e65136f810cdd',1,'ParticleSoA']]]
 ];

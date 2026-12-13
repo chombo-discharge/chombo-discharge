@@ -163,8 +163,6 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~CdrSolver</b> ()<
 <tr class="memdesc:a7f9f472e928b355d563bd5334483920d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turn a conservative divergence into the right-hand side of the stabilized update.  <br /></td></tr>
 <tr class="memitem:a90fde02557cc02a5c34b2250dba82379" id="r_a90fde02557cc02a5c34b2250dba82379"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90fde02557cc02a5c34b2250dba82379">usesStateRedistribution</a> () const noexcept</td></tr>
 <tr class="memdesc:a90fde02557cc02a5c34b2250dba82379"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if the cut-cell stabilization is state redistribution.  <br /></td></tr>
-<tr class="memitem:a9c63e54375c3f6f20c2dc12f124d9ed7" id="r_a9c63e54375c3f6f20c2dc12f124d9ed7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c63e54375c3f6f20c2dc12f124d9ed7">gwnDiffusionSource</a> (EBAMRCellData &amp;a_noiseSource, const EBAMRCellData &amp;a_cellPhi, const Real a_dt)</td></tr>
-<tr class="memdesc:a9c63e54375c3f6f20c2dc12f124d9ed7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a random gaussian white noise source term.  <br /></td></tr>
 <tr class="memitem:ab55aa8718586ff2316626acc3698e49a" id="r_ab55aa8718586ff2316626acc3698e49a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab55aa8718586ff2316626acc3698e49a">preRegrid</a> (const int a_lbase, const int a_oldFinestLevel)</td></tr>
 <tr class="memdesc:ab55aa8718586ff2316626acc3698e49a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform pre-regrid operations.  <br /></td></tr>
 <tr class="memitem:a9393d5d9ccd070b555b7bff640ee6d8e" id="r_a9393d5d9ccd070b555b7bff640ee6d8e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9393d5d9ccd070b555b7bff640ee6d8e">deallocate</a> ()</td></tr>
@@ -336,10 +334,6 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseRegridSl
 <tr class="memdesc:a88e4d5966ffc4ae9699619014eaacb24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse slope regrid. <br /></td></tr>
 <tr class="memitem:af89cf561173855d612997e5fca4a607b" id="r_af89cf561173855d612997e5fca4a607b"><td class="memItemLeft" align="right" valign="top">virtual std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af89cf561173855d612997e5fca4a607b">makeBcString</a> (const int a_dir, const Side::LoHiSide a_side) const</td></tr>
 <tr class="memdesc:af89cf561173855d612997e5fca4a607b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shortcut for making a boundary condition string.  <br /></td></tr>
-<tr class="memitem:a444e0136504fa6746458741c9dcf5f4f" id="r_a444e0136504fa6746458741c9dcf5f4f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a444e0136504fa6746458741c9dcf5f4f">fillGwn</a> (EBAMRFluxData &amp;a_noise, const Real a_sigma)</td></tr>
-<tr class="memdesc:a444e0136504fa6746458741c9dcf5f4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gaussian noise field.  <br /></td></tr>
-<tr class="memitem:a717520ff49df061821a7411db2b00123" id="r_a717520ff49df061821a7411db2b00123"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a717520ff49df061821a7411db2b00123">smoothHeavisideFaces</a> (EBAMRFluxData &amp;a_facePhi, const EBAMRCellData &amp;a_cellPhi)</td></tr>
-<tr class="memdesc:a717520ff49df061821a7411db2b00123"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use Heaviside smoothing for computing face-centered states.  <br /></td></tr>
 <tr class="memitem:aa3002142a53e3862de273d259df44967" id="r_aa3002142a53e3862de273d259df44967"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3002142a53e3862de273d259df44967">writeData</a> (LevelData&lt; EBCellFAB &gt; &amp;a_output, int &amp;a_comp, const EBAMRCellData &amp;a_data, const std::string &amp;a_outputRealm, const int a_level, const bool a_interpToCentroids, const bool a_interpGhost) const noexcept</td></tr>
 <tr class="memdesc:aa3002142a53e3862de273d259df44967"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write data to output. Convenience function.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -1965,44 +1959,6 @@ Virtual because some solvers might want to do this differently. </dd></dl>
 
 </div>
 </div>
-<a id="a444e0136504fa6746458741c9dcf5f4f" name="a444e0136504fa6746458741c9dcf5f4f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a444e0136504fa6746458741c9dcf5f4f">&#9670;&#160;</a></span>fillGwn()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void CdrSolver::fillGwn </td>
-          <td>(</td>
-          <td class="paramtype">EBAMRFluxData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_noise</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_sigma</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Gaussian noise field. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_noise</td><td>Gaussian white nosie </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_sigma</td><td>Standard deviation </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <a id="ada68d63038371ea21f526696459c51f6" name="ada68d63038371ea21f526696459c51f6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ada68d63038371ea21f526696459c51f6">&#9670;&#160;</a></span>getCellCenteredVelocity()</h2>
 
@@ -2365,51 +2321,6 @@ Virtual because some solvers might want to do this differently. </dd></dl>
 
 <p>Get the CDR species. </p>
 <dl class="section return"><dt>Returns</dt><dd>m_species </dd></dl>
-
-</div>
-</div>
-<a id="a9c63e54375c3f6f20c2dc12f124d9ed7" name="a9c63e54375c3f6f20c2dc12f124d9ed7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9c63e54375c3f6f20c2dc12f124d9ed7">&#9670;&#160;</a></span>gwnDiffusionSource()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void CdrSolver::gwnDiffusionSource </td>
-          <td>(</td>
-          <td class="paramtype">EBAMRCellData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_noiseSource</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const EBAMRCellData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cellPhi</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Compute a random gaussian white noise source term. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_noiseSource</td><td>Source term </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_cellPhi</td><td>Cell-centered states </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step of the update that the source is used in, signed as in computeDivG: the result S is for the update phi - a_dt*S, so an update phi + dt*S passes -dt. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section note"><dt>Note</dt><dd>Used e.g. for fluctuating hydrodynamics. </dd></dl>
 
 </div>
 </div>
@@ -3721,45 +3632,6 @@ Virtual because some solvers might want to do this differently. </dd></dl>
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="a717520ff49df061821a7411db2b00123" name="a717520ff49df061821a7411db2b00123"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a717520ff49df061821a7411db2b00123">&#9670;&#160;</a></span>smoothHeavisideFaces()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void CdrSolver::smoothHeavisideFaces </td>
-          <td>(</td>
-          <td class="paramtype">EBAMRFluxData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_facePhi</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const EBAMRCellData &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cellPhi</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Use Heaviside smoothing for computing face-centered states. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">a_facePhi</td><td>Face centered state </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_cellPhi</td><td>Cell-centered states </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section note"><dt>Note</dt><dd>This is only intended to be used with FHD functionality. </dd></dl>
 
 </div>
 </div>
