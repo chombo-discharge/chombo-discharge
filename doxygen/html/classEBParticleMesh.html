@@ -81,7 +81,9 @@ $(function() {
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
+<a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
 <a href="classEBParticleMesh-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">EBParticleMesh Class Reference</div></div>
 </div><!--header-->
@@ -150,16 +152,35 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a2f43bda525d8841bdd9ef5329e36ac29"><td class="mdescLeft">&#160;</td><td class="mdescRight">NGP deposition of one particle.  <br /></td></tr>
 <tr class="memitem:aee2a71166ad500be99d9017135a20c8b" id="r_aee2a71166ad500be99d9017135a20c8b"><td class="memItemLeft" align="right" valign="top">Box&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee2a71166ad500be99d9017135a20c8b">cloudBox</a> (const RealVect &amp;a_position, const RealVect &amp;a_particleWidth) const noexcept</td></tr>
 <tr class="memdesc:aee2a71166ad500be99d9017135a20c8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cell box that exactly covers the support of a cloud of the given per-direction width.  <br /></td></tr>
-<tr class="memitem:a58f1ac6fc7f6ca2b2fba82a48b8c0242" id="r_a58f1ac6fc7f6ca2b2fba82a48b8c0242"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58f1ac6fc7f6ca2b2fba82a48b8c0242">depositParticleCIC</a> (EBCellFAB &amp;a_rho, const int a_comp, const RealVect &amp;a_position, const RealVect &amp;a_particleWidth, const Real &amp;a_volumeFactor, const Real *a_strength, const int &amp;a_numComp, const bool a_forceIrregNGP, const Box &amp;a_clipBox) const noexcept</td></tr>
-<tr class="memdesc:a58f1ac6fc7f6ca2b2fba82a48b8c0242"><td class="mdescLeft">&#160;</td><td class="mdescRight">CIC deposition of one particle.  <br /></td></tr>
-<tr class="memitem:a080cb37e71f869e6721c4658ab65c41c" id="r_a080cb37e71f869e6721c4658ab65c41c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a080cb37e71f869e6721c4658ab65c41c">depositParticleTSC</a> (EBCellFAB &amp;a_rho, const int a_comp, const RealVect &amp;a_position, const RealVect &amp;a_particleWidth, const Real &amp;a_volumeFactor, const Real *a_strength, const int &amp;a_numComp, const bool a_forceIrregNGP, const Box &amp;a_clipBox) const noexcept</td></tr>
-<tr class="memdesc:a080cb37e71f869e6721c4658ab65c41c"><td class="mdescLeft">&#160;</td><td class="mdescRight">TSC deposition of one particle.  <br /></td></tr>
+<tr class="memitem:affaa3f995cdbb25b7bab81eafda60489" id="r_affaa3f995cdbb25b7bab81eafda60489"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affaa3f995cdbb25b7bab81eafda60489">radialFactor</a> (const IntVect &amp;a_cell) const noexcept</td></tr>
+<tr class="memdesc:affaa3f995cdbb25b7bab81eafda60489"><td class="mdescLeft">&#160;</td><td class="mdescRight">The factor that turns a deposit per dx^SpaceDim into one per physical cell volume.  <br /></td></tr>
+<tr class="memitem:a0a5e2b68ea2da27e84decd99ed10e77a" id="r_a0a5e2b68ea2da27e84decd99ed10e77a"><td class="memItemLeft" align="right" valign="top">IntVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a5e2b68ea2da27e84decd99ed10e77a">foldAxis</a> (const IntVect &amp;a_cell) const noexcept</td></tr>
+<tr class="memdesc:a0a5e2b68ea2da27e84decd99ed10e77a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cell a cloud's share for a cell deposits into, which is the cell itself except across the axis.  <br /></td></tr>
+<tr class="memitem:a57a5798a4d22704f4a224cb79db07411" id="r_a57a5798a4d22704f4a224cb79db07411"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57a5798a4d22704f4a224cb79db07411">hasAxis</a> () const noexcept</td></tr>
+<tr class="memdesc:a57a5798a4d22704f4a224cb79db07411"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the clouds are corrected for the axis.  <br /></td></tr>
+<tr class="memitem:afcfb7ba6c053d9ebc5cff7c1779f90a3" id="r_afcfb7ba6c053d9ebc5cff7c1779f90a3"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcfb7ba6c053d9ebc5cff7c1779f90a3">axisParity</a> (const IntVect &amp;a_cell, const int a_comp, const int a_numComp) const noexcept</td></tr>
+<tr class="memdesc:afcfb7ba6c053d9ebc5cff7c1779f90a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The sign of a component read from or deposited into the cell mirrored across the axis.  <br /></td></tr>
+<tr class="memitem:a07076fa32352a2305a8777511fbc0214" id="r_a07076fa32352a2305a8777511fbc0214"><td class="memItemLeft" align="right" valign="top">std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07076fa32352a2305a8777511fbc0214">axisTransfer</a> (const <a class="el" href="CD__DepositionType_8H.html#a3e0386e57e39a4ba4ec16c3d7734a486">DepositionType</a> a_type, const Real a_width) const</td></tr>
+<tr class="memdesc:a07076fa32352a2305a8777511fbc0214"><td class="mdescLeft">&#160;</td><td class="mdescRight">The coefficients of the transfer across the radial faces that makes a cloud deposit a uniform density exactly in an axisymmetric domain.  <br /></td></tr>
+<tr class="memitem:a50ef5f1ff43bd043c4dd7c7fdaf811cf" id="r_a50ef5f1ff43bd043c4dd7c7fdaf811cf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50ef5f1ff43bd043c4dd7c7fdaf811cf">axisRadialWeights</a> (Real *a_weights, const Real a_position, const int a_lo, const int a_hi, const <a class="el" href="CD__DepositionType_8H.html#a3e0386e57e39a4ba4ec16c3d7734a486">DepositionType</a> a_type, const Real a_width, const std::vector&lt; Real &gt; &amp;a_transfer) const noexcept</td></tr>
+<tr class="memdesc:a50ef5f1ff43bd043c4dd7c7fdaf811cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">The radial weights of a CIC or TSC cloud in an axisymmetric domain with the axis.  <br /></td></tr>
+<tr class="memitem:aead54a54ea8506f6875685c60bf5b5cd" id="r_aead54a54ea8506f6875685c60bf5b5cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aead54a54ea8506f6875685c60bf5b5cd">depositParticleCIC</a> (EBCellFAB &amp;a_rho, const int a_comp, const RealVect &amp;a_position, const RealVect &amp;a_particleWidth, const Real &amp;a_volumeFactor, const Real *a_strength, const int &amp;a_numComp, const bool a_forceIrregNGP, const Box &amp;a_clipBox, const std::vector&lt; Real &gt; &amp;a_axisTransfer) const noexcept</td></tr>
+<tr class="memdesc:aead54a54ea8506f6875685c60bf5b5cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">CIC deposition of one particle.  <br /></td></tr>
+<tr class="memitem:a66aff2c92058c49b07db04d78ee79c17" id="r_a66aff2c92058c49b07db04d78ee79c17"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66aff2c92058c49b07db04d78ee79c17">depositParticleTSC</a> (EBCellFAB &amp;a_rho, const int a_comp, const RealVect &amp;a_position, const RealVect &amp;a_particleWidth, const Real &amp;a_volumeFactor, const Real *a_strength, const int &amp;a_numComp, const bool a_forceIrregNGP, const Box &amp;a_clipBox, const std::vector&lt; Real &gt; &amp;a_axisTransfer) const noexcept</td></tr>
+<tr class="memdesc:a66aff2c92058c49b07db04d78ee79c17"><td class="mdescLeft">&#160;</td><td class="mdescRight">TSC deposition of one particle.  <br /></td></tr>
 <tr class="memitem:af97df79d636589e0cf92eb26d45d9493" id="r_af97df79d636589e0cf92eb26d45d9493"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af97df79d636589e0cf92eb26d45d9493">interpolateParticleNGP</a> (Real *a_particleField, const EBCellFAB &amp;a_meshData, const int a_comp, const RealVect &amp;a_position, const int &amp;a_numComp) const noexcept</td></tr>
 <tr class="memdesc:af97df79d636589e0cf92eb26d45d9493"><td class="mdescLeft">&#160;</td><td class="mdescRight">NGP interpolation onto one particle.  <br /></td></tr>
 <tr class="memitem:a9cc9de2ad7affba551f4804735678d30" id="r_a9cc9de2ad7affba551f4804735678d30"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cc9de2ad7affba551f4804735678d30">interpolateParticleCIC</a> (Real *a_particleField, const EBCellFAB &amp;a_meshData, const int a_comp, const Box &amp;a_validBox, const Box &amp;a_gatherBox, const RealVect &amp;a_position, const int &amp;a_numComp, const bool a_forceIrregNGP) const noexcept</td></tr>
 <tr class="memdesc:a9cc9de2ad7affba551f4804735678d30"><td class="mdescLeft">&#160;</td><td class="mdescRight">CIC interpolation onto one particle.  <br /></td></tr>
 <tr class="memitem:abd8b1a086fd11c0a6fa09fd9dbd7c51b" id="r_abd8b1a086fd11c0a6fa09fd9dbd7c51b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd8b1a086fd11c0a6fa09fd9dbd7c51b">interpolateParticleTSC</a> (Real *a_particleField, const EBCellFAB &amp;a_meshData, const int a_comp, const Box &amp;a_validBox, const Box &amp;a_gatherBox, const RealVect &amp;a_position, const int &amp;a_numComp, const bool a_forceIrregNGP) const noexcept</td></tr>
 <tr class="memdesc:abd8b1a086fd11c0a6fa09fd9dbd7c51b"><td class="mdescLeft">&#160;</td><td class="mdescRight">TSC interpolation onto one particle.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-static-methods" class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
+Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:a80861d5a3a6b4e5a53511bda10e64663" id="r_a80861d5a3a6b4e5a53511bda10e64663"><td class="memItemLeft" align="right" valign="top">static Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80861d5a3a6b4e5a53511bda10e64663">cicOverlap</a> (const Real a_lo, const Real a_width) noexcept</td></tr>
+<tr class="memdesc:a80861d5a3a6b4e5a53511bda10e64663"><td class="mdescLeft">&#160;</td><td class="mdescRight">The part of a CIC cloud that overlaps a cell, along one direction.  <br /></td></tr>
+<tr class="memitem:a91674f50fefba742847efc956198320a" id="r_a91674f50fefba742847efc956198320a"><td class="memItemLeft" align="right" valign="top">static Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91674f50fefba742847efc956198320a">tscOverlap</a> (const Real a_lo, const Real a_width) noexcept</td></tr>
+<tr class="memdesc:a91674f50fefba742847efc956198320a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The part of a TSC cloud that overlaps a cell, along one direction.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -180,6 +201,12 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_dx</b></td></tr
 <tr class="memitem:adee47c5c59822fee2cc16fedd1d9a3c6" id="r_adee47c5c59822fee2cc16fedd1d9a3c6"><td class="memItemLeft" align="right" valign="top"><a id="adee47c5c59822fee2cc16fedd1d9a3c6" name="adee47c5c59822fee2cc16fedd1d9a3c6"></a>
 RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
 <tr class="memdesc:adee47c5c59822fee2cc16fedd1d9a3c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower-left corner of the computational domain. <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-static-attribs" class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
+Static Protected Attributes</h2></td></tr>
+<tr class="memitem:a2f25f86ad40647294fe8d57a8da8b304" id="r_a2f25f86ad40647294fe8d57a8da8b304"><td class="memItemLeft" align="right" valign="top"><a id="a2f25f86ad40647294fe8d57a8da8b304" name="a2f25f86ad40647294fe8d57a8da8b304"></a>
+static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>s_maxRadialCells</b> = 64</td></tr>
+<tr class="memdesc:a2f25f86ad40647294fe8d57a8da8b304"><td class="mdescLeft">&#160;</td><td class="mdescRight">The largest number of radial cells a cloud may cover in an axisymmetric domain with the axis. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Deposits/interpolates <a class="el" href="classParticleSoA.html" title="Arena-backed Struct-of-Arrays particle container for a single grid patch.">ParticleSoA</a> leaves on a single patch, with embedded-boundary (cut-cell) awareness. </p>
@@ -241,6 +268,197 @@ RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="afcfb7ba6c053d9ebc5cff7c1779f90a3" name="afcfb7ba6c053d9ebc5cff7c1779f90a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afcfb7ba6c053d9ebc5cff7c1779f90a3">&#9670;&#160;</a></span>axisParity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real EBParticleMesh::axisParity </td>
+          <td>(</td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cell</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_comp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_numComp</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The sign of a component read from or deposited into the cell mirrored across the axis. </p>
+<p>The radial component of a vector changes sign across the axis; scalars and the other vector components do not. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell the cloud covers, before folding. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_comp</td><td>The component, counted from the first component of the quantity. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_numComp</td><td>The number of components of the quantity (1 or SpaceDim). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>-1 for the radial component of a vector in a mirrored cell, and +1 otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="a50ef5f1ff43bd043c4dd7c7fdaf811cf" name="a50ef5f1ff43bd043c4dd7c7fdaf811cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50ef5f1ff43bd043c4dd7c7fdaf811cf">&#9670;&#160;</a></span>axisRadialWeights()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EBParticleMesh::axisRadialWeights </td>
+          <td>(</td>
+          <td class="paramtype">Real *</td>          <td class="paramname"><span class="paramname"><em>a_weights</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_lo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_hi</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="CD__DepositionType_8H.html#a3e0386e57e39a4ba4ec16c3d7734a486">DepositionType</a></td>          <td class="paramname"><span class="paramname"><em>a_type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_width</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_transfer</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The radial weights of a CIC or TSC cloud in an axisymmetric domain with the axis. </p>
+<p>Fills the planar weights of the cells a_lo to a_hi, unnormalized as cicOverlap and tscOverlap return them, then moves the axisTransfer correction across every face between two cells on the r &gt;= 0 side. Cells across the axis keep their planar weight; the caller folds them. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">a_weights</td><td>Weights of the cells a_lo to a_hi, in order. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_position</td><td>The particle's radial coordinate. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_lo</td><td>The first cell. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_hi</td><td>The last cell. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_type</td><td>CIC or TSC. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_width</td><td>The cloud width, in cells. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_transfer</td><td>The coefficients from axisTransfer for this type and width. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a07076fa32352a2305a8777511fbc0214" name="a07076fa32352a2305a8777511fbc0214"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07076fa32352a2305a8777511fbc0214">&#9670;&#160;</a></span>axisTransfer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; Real &gt; EBParticleMesh::axisTransfer </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="CD__DepositionType_8H.html#a3e0386e57e39a4ba4ec16c3d7734a486">DepositionType</a></td>          <td class="paramname"><span class="paramname"><em>a_type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_width</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The coefficients of the transfer across the radial faces that makes a cloud deposit a uniform density exactly in an axisymmetric domain. </p>
+<p>A cloud with planar radial weights W_j deposits the right amount into every cell away from the axis, but the part folded across the axis adds E_j = 2 int_{rho &lt; 0} W_j(rho) |rho| drho to cell j near it, with rho the particle radius in cells. Moving T_f = K_f W_{f-1} W_f from cell f-1 to cell f, for every face f &gt;= 1, removes that excess when C_f = sum_{j &lt; f} E_j and K_f = C_f / M_f with M_f = int_{rho &gt;= 0} W_{f-1} W_f rho drho. The transfer leaves the cloud total at one. Beyond the reach of the folded part C_f and M_f / f are constant, so K_f = K_F F / f for the faces f past the returned ones. The integrands are piecewise polynomials of degree at most five, so four-point Gauss-Legendre between their breakpoints is exact. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_type</td><td>CIC or TSC. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_width</td><td>The cloud width, in cells. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>K_1, ..., K_F. Empty for NGP and when there is no axis. </dd></dl>
+
+</div>
+</div>
+<a id="a80861d5a3a6b4e5a53511bda10e64663" name="a80861d5a3a6b4e5a53511bda10e64663"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80861d5a3a6b4e5a53511bda10e64663">&#9670;&#160;</a></span>cicOverlap()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real EBParticleMesh::cicOverlap </td>
+          <td>(</td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_lo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_width</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The part of a CIC cloud that overlaps a cell, along one direction. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_lo</td><td>The cell's lower edge minus the particle position, in cells. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_width</td><td>The cloud width, in cells. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The overlap length, in cells. Divide by a_width for the share of the cloud. </dd></dl>
+
+</div>
+</div>
 <a id="aee2a71166ad500be99d9017135a20c8b" name="aee2a71166ad500be99d9017135a20c8b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aee2a71166ad500be99d9017135a20c8b">&#9670;&#160;</a></span>cloudBox()</h2>
 
@@ -845,8 +1063,8 @@ template&lt;typename P, typename Traits, typename GatherFunc&gt; </div>
 
 </div>
 </div>
-<a id="a58f1ac6fc7f6ca2b2fba82a48b8c0242" name="a58f1ac6fc7f6ca2b2fba82a48b8c0242"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a58f1ac6fc7f6ca2b2fba82a48b8c0242">&#9670;&#160;</a></span>depositParticleCIC()</h2>
+<a id="aead54a54ea8506f6875685c60bf5b5cd" name="aead54a54ea8506f6875685c60bf5b5cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aead54a54ea8506f6875685c60bf5b5cd">&#9670;&#160;</a></span>depositParticleCIC()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -897,7 +1115,12 @@ template&lt;typename P, typename Traits, typename GatherFunc&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Box &amp;</td>          <td class="paramname"><span class="paramname"><em>a_clipBox</em></span>&#160;) const</td>
+          <td class="paramtype">const Box &amp;</td>          <td class="paramname"><span class="paramname"><em>a_clipBox</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_axisTransfer</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -919,6 +1142,7 @@ template&lt;typename P, typename Traits, typename GatherFunc&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_numComp</td><td>Number of components. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_forceIrregNGP</td><td>Force NGP in cut cells. Requires the particle's cell to be in the EBISBox. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_clipBox</td><td>Cells the cloud may deposit into. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_axisTransfer</td><td>The axisTransfer coefficients for this cloud; empty when there is no axis. </td></tr>
   </table>
   </dd>
 </dl>
@@ -987,8 +1211,8 @@ template&lt;typename P, typename Traits, typename GatherFunc&gt; </div>
 
 </div>
 </div>
-<a id="a080cb37e71f869e6721c4658ab65c41c" name="a080cb37e71f869e6721c4658ab65c41c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a080cb37e71f869e6721c4658ab65c41c">&#9670;&#160;</a></span>depositParticleTSC()</h2>
+<a id="a66aff2c92058c49b07db04d78ee79c17" name="a66aff2c92058c49b07db04d78ee79c17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66aff2c92058c49b07db04d78ee79c17">&#9670;&#160;</a></span>depositParticleTSC()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1039,7 +1263,12 @@ template&lt;typename P, typename Traits, typename GatherFunc&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Box &amp;</td>          <td class="paramname"><span class="paramname"><em>a_clipBox</em></span>&#160;) const</td>
+          <td class="paramtype">const Box &amp;</td>          <td class="paramname"><span class="paramname"><em>a_clipBox</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; Real &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_axisTransfer</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -1061,6 +1290,7 @@ template&lt;typename P, typename Traits, typename GatherFunc&gt; </div>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_numComp</td><td>Number of components. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_forceIrregNGP</td><td>Force NGP in cut cells. Requires the particle's cell to be in the EBISBox. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_clipBox</td><td>Cells the cloud may deposit into. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_axisTransfer</td><td>The axisTransfer coefficients for this cloud; empty when there is no axis. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1200,6 +1430,68 @@ template&lt;typename P, typename Traits&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a0a5e2b68ea2da27e84decd99ed10e77a" name="a0a5e2b68ea2da27e84decd99ed10e77a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a5e2b68ea2da27e84decd99ed10e77a">&#9670;&#160;</a></span>foldAxis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">IntVect EBParticleMesh::foldAxis </td>
+          <td>(</td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cell</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The cell a cloud's share for a cell deposits into, which is the cell itself except across the axis. </p>
+<p>In an axisymmetric build with the axis on the low r side of the domain, the part of a cloud beyond r = 0 lies on the other side of the axis, in the cell mirrored about it. Folding it there keeps the deposit inside the domain and its total equal to the particle's strength. Cartesian builds return the cell unchanged. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell the cloud covers. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The cell to deposit into. </dd></dl>
+
+</div>
+</div>
+<a id="a57a5798a4d22704f4a224cb79db07411" name="a57a5798a4d22704f4a224cb79db07411"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57a5798a4d22704f4a224cb79db07411">&#9670;&#160;</a></span>hasAxis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool EBParticleMesh::hasAxis </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether the clouds are corrected for the axis. </p>
+<p>True in an axisymmetric build whose domain has the axis on its low r side. </p><dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespaceMeasure.html#a8b1009bda3fcae3af578d3ee8bc26c4b" title="Whether this is an axisymmetric build.">Measure::axisymmetric</a> &amp;&amp; m_probLo[0] == 0. </dd></dl>
 
 </div>
 </div>
@@ -1732,6 +2024,79 @@ template&lt;typename P, typename Traits&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="affaa3f995cdbb25b7bab81eafda60489" name="affaa3f995cdbb25b7bab81eafda60489"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affaa3f995cdbb25b7bab81eafda60489">&#9670;&#160;</a></span>radialFactor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real EBParticleMesh::radialFactor </td>
+          <td>(</td>
+          <td class="paramtype">const IntVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_cell</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The factor that turns a deposit per dx^SpaceDim into one per physical cell volume. </p>
+<p>One in Cartesian coordinates. In an axisymmetric build a cell's volume is 2 pi r_c dr dz, so the deposit is divided by 2 pi r_c: the cloud's weights still sum to one, and the deposited amount times the cell volumes sums to the particle's strength. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_cell</td><td>The cell deposited into. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>dx.product() / <a class="el" href="namespaceMeasure.html#ab94bf55f2b3275c3334eac7ecd6292ab" title="Physical volume of a whole cell.">Measure::cellVolume</a>. </dd></dl>
+
+</div>
+</div>
+<a id="a91674f50fefba742847efc956198320a" name="a91674f50fefba742847efc956198320a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91674f50fefba742847efc956198320a">&#9670;&#160;</a></span>tscOverlap()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real EBParticleMesh::tscOverlap </td>
+          <td>(</td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_lo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_width</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel protected">protected</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The part of a TSC cloud that overlaps a cell, along one direction. </p>
+<p>The cloud is a hat with half-width a_width/2 and unit peak. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_lo</td><td>The cell's lower edge minus the particle position, in cells. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_width</td><td>The cloud width, in cells. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The integral of the hat over the cell. Multiply by 2/a_width for the share of the cloud. </dd></dl>
 
 </div>
 </div>

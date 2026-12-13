@@ -136,5 +136,13 @@ var searchData=
   ['averagediffusioncoefficientscelltoface_133',['averageDiffusionCoefficientsCellToFace',['../classPhysics_1_1ItoKMC_1_1ItoKMCStepper.html#ae136078a6309d418c674a5de0d1c9a3f',1,'Physics::ItoKMC::ItoKMCStepper']]],
   ['averagefacetocell_134',['averageFaceToCell',['../classDataOps.html#a27be7454e1e4133b1f8c4a592221028a',1,'DataOps::averageFaceToCell(EBAMRCellData &amp;a_cellData, const EBAMRFluxData &amp;a_faceData, const Vector&lt; ProblemDomain &gt; &amp;a_domains, const Vector&lt; RefCountedPtr&lt; LayoutData&lt; VoFIterator &gt; &gt; &gt; &amp;a_vofIter)'],['../classDataOps.html#a96cc3a46f99490a036e182d6448e3f99',1,'DataOps::averageFaceToCell(LevelData&lt; EBCellFAB &gt; &amp;a_cellData, const LevelData&lt; EBFluxFAB &gt; &amp;a_fluxData, const ProblemDomain &amp;a_domain, LayoutData&lt; VoFIterator &gt; &amp;a_vofIter)']]],
   ['averagevelocitytofaces_135',['averageVelocityToFaces',['../classCdrSolver.html#a2c2fc0117757f6198bfa24a8481a684b',1,'CdrSolver']]],
-  ['axby_136',['axby',['../classAMRMultigridKrylovOp.html#a8f8f8cc08553079f7a1789894226b178',1,'AMRMultigridKrylovOp::axby()'],['../classEBHelmholtzOp.html#a0d5b4cd2407b1c002ad9e8139477df05',1,'EBHelmholtzOp::axby()'],['../classMFHelmholtzOp.html#a6d050a3021de6a4c27a6b714010a6037',1,'MFHelmholtzOp::axby()'],['../classDataOps.html#affeaff7994a57f6d0c08aeb47f546b3d',1,'DataOps::axby()']]]
+  ['axby_136',['axby',['../classAMRMultigridKrylovOp.html#a8f8f8cc08553079f7a1789894226b178',1,'AMRMultigridKrylovOp::axby()'],['../classEBHelmholtzOp.html#a0d5b4cd2407b1c002ad9e8139477df05',1,'EBHelmholtzOp::axby()'],['../classMFHelmholtzOp.html#a6d050a3021de6a4c27a6b714010a6037',1,'MFHelmholtzOp::axby()'],['../classDataOps.html#affeaff7994a57f6d0c08aeb47f546b3d',1,'DataOps::axby()']]],
+  ['axisparity_137',['axisParity',['../classEBParticleMesh.html#afcfb7ba6c053d9ebc5cff7c1779f90a3',1,'EBParticleMesh']]],
+  ['axisradialweights_138',['axisRadialWeights',['../classEBParticleMesh.html#a50ef5f1ff43bd043c4dd7c7fdaf811cf',1,'EBParticleMesh']]],
+  ['axistransfer_139',['axisTransfer',['../classEBParticleMesh.html#a07076fa32352a2305a8777511fbc0214',1,'EBParticleMesh']]],
+  ['axisymmetricdiffusionstep_140',['axisymmetricDiffusionStep',['../classParticleOps.html#a183dba4225e9ce4e1891365070c65e0c',1,'ParticleOps']]],
+  ['axisymmetricdomainintersection_141',['axisymmetricDomainIntersection',['../classParticleOps.html#a2b6de5a0189f9955aab1a49b252f79f2',1,'ParticleOps']]],
+  ['axisymmetricebintersectionbisect_142',['axisymmetricEBIntersectionBisect',['../classParticleOps.html#a3399c04078b6f0ede02f28d8343f8c20',1,'ParticleOps']]],
+  ['axisymmetricebintersectionraycast_143',['axisymmetricEBIntersectionRaycast',['../classParticleOps.html#a8e575524efc25be970238b50011c0b95',1,'ParticleOps']]],
+  ['axisymmetricflight_144',['axisymmetricFlight',['../classParticleOps.html#ad97f663da5826f57b60303efeadf794a',1,'ParticleOps']]]
 ];

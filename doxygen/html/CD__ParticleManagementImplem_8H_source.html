@@ -973,66 +973,116 @@ $(function() {
 <div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span> </div>
 <div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span>  std::normal_distribution&lt;Real&gt; gauss(0.0, a_radius);</div>
 <div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span> </div>
-<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>  <span class="keyword">auto</span> ranGauss = [&amp;]() -&gt; RealVect {</div>
-<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>    <span class="keywordflow">return</span> a_center + <a class="code hl_function" href="classRandom.html#a09ee3f890d9129102b14aad35112b02c">Random::get</a>(gauss) * <a class="code hl_function" href="classRandom.html#a4a0489c21f11efa3c5dea6c36e3e31e4">Random::getDirection</a>();</div>
-<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>  };</div>
+<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span><span class="preprocessor">#ifdef CD_RZ</span></div>
+<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>  <span class="comment">// In an axisymmetric build the blob is the three-dimensional one centred at (r, 0, z), projected onto (r, z).</span></div>
+<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>  std::normal_distribution&lt;Real&gt; normal(0.0, 1.0);</div>
 <div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span> </div>
-<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>  drawRandomParticles(a_particles, a_numParticles, ranGauss);</div>
-<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>}</div>
-</div>
+<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>  <span class="keyword">auto</span> ranGauss = [&amp;]() -&gt; RealVect {</div>
+<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>    Real u[3] = {<a class="code hl_function" href="classRandom.html#a09ee3f890d9129102b14aad35112b02c">Random::get</a>(normal), <a class="code hl_function" href="classRandom.html#a09ee3f890d9129102b14aad35112b02c">Random::get</a>(normal), <a class="code hl_function" href="classRandom.html#a09ee3f890d9129102b14aad35112b02c">Random::get</a>(normal)};</div>
 <div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span> </div>
-<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> P, <span class="keyword">typename</span> Traits, <span class="keyword">typename</span> T, <span class="keyword">typename</span>&gt;</div>
-<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span><span class="keyword">inline</span> <span class="keywordtype">void</span></div>
-<div class="foldopen" id="foldopen00895" data-start="{" data-end="}">
-<div class="line"><a id="l00895" name="l00895"></a><span class="lineno"><a class="line" href="namespaceParticleManagement.html#a234548d92bb85cec421a31c933893dda">  895</a></span>drawBoxParticles(<a class="code hl_class" href="classParticleSoA.html">ParticleSoA&lt;P, Traits&gt;</a>&amp; a_particles,</div>
-<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>                 <span class="keyword">const</span> T                 a_numParticles,</div>
-<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>                 <span class="keyword">const</span> RealVect&amp;         a_loCorner,</div>
-<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>                 <span class="keyword">const</span> RealVect&amp;         a_hiCorner) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>{</div>
-<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>  CH_TIME(<span class="stringliteral">&quot;ParticleManagement::drawBoxParticles(SoA)&quot;</span>);</div>
-<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span> </div>
-<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>  CH_assert(a_hiCorner &gt;= a_loCorner);</div>
-<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span> </div>
-<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>  <span class="keyword">auto</span> ranBox = [&amp;]() -&gt; RealVect {</div>
-<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>    <span class="keywordflow">return</span> RealVect(D_DECL(a_loCorner[0] + (a_hiCorner[0] - a_loCorner[0]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>(),</div>
-<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span>                           a_loCorner[1] + (a_hiCorner[1] - a_loCorner[1]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>(),</div>
-<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>                           a_loCorner[2] + (a_hiCorner[2] - a_loCorner[2]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>()));</div>
-<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span>  };</div>
-<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span> </div>
-<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span>  drawRandomParticles(a_particles, a_numParticles, ranBox);</div>
-<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span>}</div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>    <span class="keyword">const</span> Real length = std::sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]);</div>
+<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>    <span class="keyword">const</span> Real g      = <a class="code hl_function" href="classRandom.html#a09ee3f890d9129102b14aad35112b02c">Random::get</a>(gauss);</div>
+<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span> </div>
+<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>    <span class="keyword">const</span> Real x = a_center[0] + g * u[0] / length;</div>
+<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>    <span class="keyword">const</span> Real y = g * u[1] / length;</div>
+<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>    <span class="keyword">const</span> Real z = a_center[1] + g * u[2] / length;</div>
+<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span> </div>
+<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>    <span class="keywordflow">return</span> RealVect(D_DECL(std::sqrt(x * x + y * y), z, 0.0));</div>
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>  };</div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>  <span class="keyword">auto</span> ranGauss = [&amp;]() -&gt; RealVect {</div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>    <span class="keywordflow">return</span> a_center + <a class="code hl_function" href="classRandom.html#a09ee3f890d9129102b14aad35112b02c">Random::get</a>(gauss) * <a class="code hl_function" href="classRandom.html#a4a0489c21f11efa3c5dea6c36e3e31e4">Random::getDirection</a>();</div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>  };</div>
+<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span> </div>
+<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span>  drawRandomParticles(a_particles, a_numParticles, ranGauss);</div>
+<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span>}</div>
 </div>
-<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span> </div>
-<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> P, <span class="keyword">typename</span> Traits, <span class="keyword">typename</span> T, <span class="keyword">typename</span>&gt;</div>
-<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span><span class="keyword">inline</span> <span class="keywordtype">void</span></div>
-<div class="foldopen" id="foldopen00915" data-start="{" data-end="}">
-<div class="line"><a id="l00915" name="l00915"></a><span class="lineno"><a class="line" href="namespaceParticleManagement.html#a39b599e114e7e81a60b1722ae94d256c">  915</a></span>drawSphereParticles(<a class="code hl_class" href="classParticleSoA.html">ParticleSoA&lt;P, Traits&gt;</a>&amp; a_particles,</div>
-<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>                    <span class="keyword">const</span> T                 a_numParticles,</div>
-<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>                    <span class="keyword">const</span> RealVect&amp;         a_center,</div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>                    <span class="keyword">const</span> Real              a_radius) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>{</div>
-<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>  CH_TIME(<span class="stringliteral">&quot;ParticleManagement::drawSphereParticles(SoA)&quot;</span>);</div>
+<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span> </div>
+<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> P, <span class="keyword">typename</span> Traits, <span class="keyword">typename</span> T, <span class="keyword">typename</span>&gt;</div>
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span><span class="keyword">inline</span> <span class="keywordtype">void</span></div>
+<div class="foldopen" id="foldopen00913" data-start="{" data-end="}">
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno"><a class="line" href="namespaceParticleManagement.html#a234548d92bb85cec421a31c933893dda">  913</a></span>drawBoxParticles(<a class="code hl_class" href="classParticleSoA.html">ParticleSoA&lt;P, Traits&gt;</a>&amp; a_particles,</div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>                 <span class="keyword">const</span> T                 a_numParticles,</div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span>                 <span class="keyword">const</span> RealVect&amp;         a_loCorner,</div>
+<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>                 <span class="keyword">const</span> RealVect&amp;         a_hiCorner) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>{</div>
+<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>  CH_TIME(<span class="stringliteral">&quot;ParticleManagement::drawBoxParticles(SoA)&quot;</span>);</div>
+<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span> </div>
+<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>  CH_assert(a_hiCorner &gt;= a_loCorner);</div>
 <div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span> </div>
-<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>  <span class="keyword">auto</span> ranSphere = [&amp;]() -&gt; RealVect {</div>
-<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>    RealVect x = std::numeric_limits&lt;Real&gt;::max() * RealVect::Unit;</div>
-<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span> </div>
-<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>    <span class="keywordflow">while</span> (x.vectorLength() &gt; a_radius) {</div>
-<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> d = 0; d &lt; SpaceDim; d++) {</div>
-<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>        x[d] = a_radius * <a class="code hl_function" href="classRandom.html#a4f6bd6e78fccf3554f1718b7d0788334">Random::getUniformReal11</a>();</div>
-<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>      }</div>
-<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>    }</div>
+<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span><span class="preprocessor">#ifdef CD_RZ</span></div>
+<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>  <span class="comment">// In an axisymmetric build the box is the body of revolution r_lo &lt;= r &lt;= r_hi, z_lo &lt;= z &lt;= z_hi, and r is drawn</span></div>
+<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>  <span class="comment">// so that the particles are uniform in its volume.</span></div>
+<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>  CH_assert(a_loCorner[0] &gt;= 0.0);</div>
+<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span> </div>
+<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>  <span class="keyword">auto</span> ranBox = [&amp;]() -&gt; RealVect {</div>
+<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>    <span class="keyword">const</span> Real r2Lo = a_loCorner[0] * a_loCorner[0];</div>
+<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>    <span class="keyword">const</span> Real r2Hi = a_hiCorner[0] * a_hiCorner[0];</div>
 <div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span> </div>
-<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>    <span class="keywordflow">return</span> x + a_center;</div>
-<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span>  };</div>
-<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span> </div>
-<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>  drawRandomParticles(a_particles, a_numParticles, ranSphere);</div>
-<div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span>}</div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>    <span class="keywordflow">return</span> RealVect(D_DECL(std::sqrt(r2Lo + (r2Hi - r2Lo) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>()),</div>
+<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span>                           a_loCorner[1] + (a_hiCorner[1] - a_loCorner[1]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>(),</div>
+<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span>                           0.0));</div>
+<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>  };</div>
+<div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span>  <span class="keyword">auto</span> ranBox = [&amp;]() -&gt; RealVect {</div>
+<div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span>    <span class="keywordflow">return</span> RealVect(D_DECL(a_loCorner[0] + (a_hiCorner[0] - a_loCorner[0]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>(),</div>
+<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span>                           a_loCorner[1] + (a_hiCorner[1] - a_loCorner[1]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>(),</div>
+<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span>                           a_loCorner[2] + (a_hiCorner[2] - a_loCorner[2]) * <a class="code hl_function" href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a>()));</div>
+<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span>  };</div>
+<div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00942" name="l00942"></a><span class="lineno">  942</span> </div>
+<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span>  drawRandomParticles(a_particles, a_numParticles, ranBox);</div>
+<div class="line"><a id="l00944" name="l00944"></a><span class="lineno">  944</span>}</div>
 </div>
-<div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span>} <span class="comment">// namespace ParticleManagement</span></div>
-<div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span> </div>
-<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
-<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span> </div>
-<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00945" name="l00945"></a><span class="lineno">  945</span> </div>
+<div class="line"><a id="l00946" name="l00946"></a><span class="lineno">  946</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> P, <span class="keyword">typename</span> Traits, <span class="keyword">typename</span> T, <span class="keyword">typename</span>&gt;</div>
+<div class="line"><a id="l00947" name="l00947"></a><span class="lineno">  947</span><span class="keyword">inline</span> <span class="keywordtype">void</span></div>
+<div class="foldopen" id="foldopen00948" data-start="{" data-end="}">
+<div class="line"><a id="l00948" name="l00948"></a><span class="lineno"><a class="line" href="namespaceParticleManagement.html#a39b599e114e7e81a60b1722ae94d256c">  948</a></span>drawSphereParticles(<a class="code hl_class" href="classParticleSoA.html">ParticleSoA&lt;P, Traits&gt;</a>&amp; a_particles,</div>
+<div class="line"><a id="l00949" name="l00949"></a><span class="lineno">  949</span>                    <span class="keyword">const</span> T                 a_numParticles,</div>
+<div class="line"><a id="l00950" name="l00950"></a><span class="lineno">  950</span>                    <span class="keyword">const</span> RealVect&amp;         a_center,</div>
+<div class="line"><a id="l00951" name="l00951"></a><span class="lineno">  951</span>                    <span class="keyword">const</span> Real              a_radius) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00952" name="l00952"></a><span class="lineno">  952</span>{</div>
+<div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span>  CH_TIME(<span class="stringliteral">&quot;ParticleManagement::drawSphereParticles(SoA)&quot;</span>);</div>
+<div class="line"><a id="l00954" name="l00954"></a><span class="lineno">  954</span> </div>
+<div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span><span class="preprocessor">#ifdef CD_RZ</span></div>
+<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span>  <span class="comment">// In an axisymmetric build the sphere is the three-dimensional one centred at (r, 0, z), projected onto (r, z).</span></div>
+<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span>  <span class="keyword">auto</span> ranSphere = [&amp;]() -&gt; RealVect {</div>
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span>    Real x[3] = {a_radius, a_radius, a_radius};</div>
+<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span> </div>
+<div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span>    <span class="keywordflow">while</span> (x[0] * x[0] + x[1] * x[1] + x[2] * x[2] &gt; a_radius * a_radius) {</div>
+<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> d = 0; d &lt; 3; d++) {</div>
+<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span>        x[d] = a_radius * <a class="code hl_function" href="classRandom.html#a4f6bd6e78fccf3554f1718b7d0788334">Random::getUniformReal11</a>();</div>
+<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span>      }</div>
+<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>    }</div>
+<div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span> </div>
+<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span>    <span class="keyword">const</span> Real rx = a_center[0] + x[0];</div>
+<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span> </div>
+<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span>    <span class="keywordflow">return</span> RealVect(D_DECL(std::sqrt(rx * rx + x[1] * x[1]), a_center[1] + x[2], 0.0));</div>
+<div class="line"><a id="l00969" name="l00969"></a><span class="lineno">  969</span>  };</div>
+<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00971" name="l00971"></a><span class="lineno">  971</span>  <span class="keyword">auto</span> ranSphere = [&amp;]() -&gt; RealVect {</div>
+<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span>    RealVect x = std::numeric_limits&lt;Real&gt;::max() * RealVect::Unit;</div>
+<div class="line"><a id="l00973" name="l00973"></a><span class="lineno">  973</span> </div>
+<div class="line"><a id="l00974" name="l00974"></a><span class="lineno">  974</span>    <span class="keywordflow">while</span> (x.vectorLength() &gt; a_radius) {</div>
+<div class="line"><a id="l00975" name="l00975"></a><span class="lineno">  975</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> d = 0; d &lt; SpaceDim; d++) {</div>
+<div class="line"><a id="l00976" name="l00976"></a><span class="lineno">  976</span>        x[d] = a_radius * <a class="code hl_function" href="classRandom.html#a4f6bd6e78fccf3554f1718b7d0788334">Random::getUniformReal11</a>();</div>
+<div class="line"><a id="l00977" name="l00977"></a><span class="lineno">  977</span>      }</div>
+<div class="line"><a id="l00978" name="l00978"></a><span class="lineno">  978</span>    }</div>
+<div class="line"><a id="l00979" name="l00979"></a><span class="lineno">  979</span> </div>
+<div class="line"><a id="l00980" name="l00980"></a><span class="lineno">  980</span>    <span class="keywordflow">return</span> x + a_center;</div>
+<div class="line"><a id="l00981" name="l00981"></a><span class="lineno">  981</span>  };</div>
+<div class="line"><a id="l00982" name="l00982"></a><span class="lineno">  982</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00983" name="l00983"></a><span class="lineno">  983</span> </div>
+<div class="line"><a id="l00984" name="l00984"></a><span class="lineno">  984</span>  drawRandomParticles(a_particles, a_numParticles, ranSphere);</div>
+<div class="line"><a id="l00985" name="l00985"></a><span class="lineno">  985</span>}</div>
+</div>
+<div class="line"><a id="l00986" name="l00986"></a><span class="lineno">  986</span>} <span class="comment">// namespace ParticleManagement</span></div>
+<div class="line"><a id="l00987" name="l00987"></a><span class="lineno">  987</span> </div>
+<div class="line"><a id="l00988" name="l00988"></a><span class="lineno">  988</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
+<div class="line"><a id="l00989" name="l00989"></a><span class="lineno">  989</span> </div>
+<div class="line"><a id="l00990" name="l00990"></a><span class="lineno">  990</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aCD__ParticleLoops_8H_html"><div class="ttname"><a href="CD__ParticleLoops_8H.html">CD_ParticleLoops.H</a></div><div class="ttdoc">Declaration of a namespace for SIMD-decorated loops over SoA particles.</div></div>
 <div class="ttc" id="aCD__ParticleManagement_8H_html"><div class="ttname"><a href="CD__ParticleManagement_8H.html">CD_ParticleManagement.H</a></div><div class="ttdoc">Namespace containing various particle management utilities.</div></div>
 <div class="ttc" id="aCD__Random_8H_html"><div class="ttname"><a href="CD__Random_8H.html">CD_Random.H</a></div><div class="ttdoc">File containing some useful static methods related to random number generation.</div></div>
@@ -1045,7 +1095,7 @@ $(function() {
 <div class="ttc" id="aclassRandom_html_a4a0489c21f11efa3c5dea6c36e3e31e4"><div class="ttname"><a href="classRandom.html#a4a0489c21f11efa3c5dea6c36e3e31e4">Random::getDirection</a></div><div class="ttdeci">static RealVect getDirection()</div><div class="ttdoc">Get a random direction in space.</div><div class="ttdef"><b>Definition</b> CD_RandomImplem.H:183</div></div>
 <div class="ttc" id="aclassRandom_html_a4f6bd6e78fccf3554f1718b7d0788334"><div class="ttname"><a href="classRandom.html#a4f6bd6e78fccf3554f1718b7d0788334">Random::getUniformReal11</a></div><div class="ttdeci">static Real getUniformReal11()</div><div class="ttdoc">Get a uniform real number on the interval [-1,1].</div><div class="ttdef"><b>Definition</b> CD_RandomImplem.H:167</div></div>
 <div class="ttc" id="aclassRandom_html_a6b7bc4a5071c4946e36f9fabdaf7490d"><div class="ttname"><a href="classRandom.html#a6b7bc4a5071c4946e36f9fabdaf7490d">Random::getUniformReal01</a></div><div class="ttdeci">static Real getUniformReal01()</div><div class="ttdoc">Get a uniform real number on the interval [0,1].</div><div class="ttdef"><b>Definition</b> CD_RandomImplem.H:159</div></div>
-<div class="ttc" id="aclassRandom_html_abbf104cf0592945d21c289b11b2d6984"><div class="ttname"><a href="classRandom.html#abbf104cf0592945d21c289b11b2d6984">Random::randomPosition</a></div><div class="ttdeci">static RealVect randomPosition(const RealVect &amp;a_lo, const RealVect &amp;a_hi) noexcept</div><div class="ttdoc">Return a random position in the cube (a_lo, a_hi);.</div><div class="ttdef"><b>Definition</b> CD_RandomImplem.H:287</div></div>
+<div class="ttc" id="aclassRandom_html_abbf104cf0592945d21c289b11b2d6984"><div class="ttname"><a href="classRandom.html#abbf104cf0592945d21c289b11b2d6984">Random::randomPosition</a></div><div class="ttdeci">static RealVect randomPosition(const RealVect &amp;a_lo, const RealVect &amp;a_hi) noexcept</div><div class="ttdoc">Return a random position in the cube (a_lo, a_hi);.</div><div class="ttdef"><b>Definition</b> CD_RandomImplem.H:331</div></div>
 <div class="ttc" id="anamespaceParticleLoops_html_a00a84427e650034af595bdb9b2cde5de"><div class="ttname"><a href="namespaceParticleLoops.html#a00a84427e650034af595bdb9b2cde5de">ParticleLoops::loop</a></div><div class="ttdeci">ALWAYS_INLINE void loop(const ParticleSoA&lt; P, Traits &gt; &amp;a_soa, Functor &amp;&amp;a_kernel)</div><div class="ttdoc">Launch a kernel over every particle in a ParticleSoA, decorating the loop with CD_PRAGMA_SIMD.</div><div class="ttdef"><b>Definition</b> CD_ParticleLoops.H:87</div></div>
 <div class="ttc" id="anamespaceParticleManagement_1_1detail_html_a75da0267b905c8cf9309c456257e1128"><div class="ttname"><a href="namespaceParticleManagement_1_1detail.html#a75da0267b905c8cf9309c456257e1128">ParticleManagement::detail::kdSplitDisplace</a></div><div class="ttdeci">RealVect kdSplitDisplace(const KDSplitPlacement a_placement, const RealVect &amp;a_parent, const RealVect &amp;a_cellLo, const RealVect &amp;a_dx, const RealVect &amp;a_spacing) noexcept</div><div class="ttdoc">Place one piece of a split particle.</div><div class="ttdef"><b>Definition</b> CD_ParticleManagementImplem.H:242</div></div>
 <div class="ttc" id="anamespaceParticleManagement_1_1detail_html_ae710761a4d142bed68b899b5fca1b1a1"><div class="ttname"><a href="namespaceParticleManagement_1_1detail.html#ae710761a4d142bed68b899b5fca1b1a1">ParticleManagement::detail::buildKDCellLeaves</a></div><div class="ttdeci">void buildKDCellLeaves(const std::vector&lt; P &gt; &amp;a_particles, const int a_maxLeaves, const RealVect &amp;a_weightMedianLength, const bool a_capWeights, const std::function&lt; RealVect(const RealVect &amp;)&gt; &amp;a_splitPosition, const BinaryParticleReconcile&lt; P &gt; &amp;a_particleReconcile, std::vector&lt; std::pair&lt; const P *, const P * &gt; &gt; &amp;a_leaves) noexcept</div><div class="ttdoc">Build a KD partition of a list of particles and return the leaf particle ranges.</div><div class="ttdef"><b>Definition</b> CD_ParticleManagementImplem.H:275</div></div>

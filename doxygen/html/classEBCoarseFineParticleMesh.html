@@ -98,13 +98,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa9223e5ce668dfa37a71bb655f7a1962" id="r_aa9223e5ce668dfa37a71bb655f7a1962"><td class="memItemLeft" align="right" valign="top"><a id="aa9223e5ce668dfa37a71bb655f7a1962" name="aa9223e5ce668dfa37a71bb655f7a1962"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EBCoarseFineParticleMesh</b> () noexcept</td></tr>
 <tr class="memdesc:aa9223e5ce668dfa37a71bb655f7a1962"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. Leaves object in undefined state and subsequently requires a call to define. <br /></td></tr>
-<tr class="memitem:a651430c6a68bf11e14d98fccf9143d1a" id="r_a651430c6a68bf11e14d98fccf9143d1a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a651430c6a68bf11e14d98fccf9143d1a">EBCoarseFineParticleMesh</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgFine, const int a_refRat, const IntVect a_ghost) noexcept</td></tr>
-<tr class="memdesc:a651430c6a68bf11e14d98fccf9143d1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calls define.  <br /></td></tr>
+<tr class="memitem:ae0b7a51924f040093ebd28cf16de7d2c" id="r_ae0b7a51924f040093ebd28cf16de7d2c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0b7a51924f040093ebd28cf16de7d2c">EBCoarseFineParticleMesh</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgFine, const int a_refRat, const IntVect a_ghost, const RealVect &amp;a_dxCoar, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:ae0b7a51924f040093ebd28cf16de7d2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Calls define.  <br /></td></tr>
 <tr class="memitem:a91ac30302ad4f8fac7f26d3a1b3cad6c" id="r_a91ac30302ad4f8fac7f26d3a1b3cad6c"><td class="memItemLeft" align="right" valign="top"><a id="a91ac30302ad4f8fac7f26d3a1b3cad6c" name="a91ac30302ad4f8fac7f26d3a1b3cad6c"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBCoarseFineParticleMesh</b> () noexcept</td></tr>
 <tr class="memdesc:a91ac30302ad4f8fac7f26d3a1b3cad6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor (does nothing). <br /></td></tr>
-<tr class="memitem:a9e351ed56180a1bb49aaf58a4edc092e" id="r_a9e351ed56180a1bb49aaf58a4edc092e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e351ed56180a1bb49aaf58a4edc092e">define</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgFine, const int a_refRat, const IntVect a_ghost) noexcept</td></tr>
-<tr class="memdesc:a9e351ed56180a1bb49aaf58a4edc092e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
+<tr class="memitem:a78bd2e255014ebe5bb5d191676f334a9" id="r_a78bd2e255014ebe5bb5d191676f334a9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78bd2e255014ebe5bb5d191676f334a9">define</a> (const EBLevelGrid &amp;a_eblgCoar, const EBLevelGrid &amp;a_eblgFine, const int a_refRat, const IntVect a_ghost, const RealVect &amp;a_dxCoar, const RealVect &amp;a_probLo) noexcept</td></tr>
+<tr class="memdesc:a78bd2e255014ebe5bb5d191676f334a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Define function.  <br /></td></tr>
 <tr class="memitem:a1e17e413892b84ba2c803d663a622fd9" id="r_a1e17e413892b84ba2c803d663a622fd9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e17e413892b84ba2c803d663a622fd9">addFineGhostsToCoarse</a> (LevelData&lt; EBCellFAB &gt; &amp;a_coarData, const LevelData&lt; EBCellFAB &gt; &amp;a_fineData) const noexcept</td></tr>
 <tr class="memdesc:a1e17e413892b84ba2c803d663a622fd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Coarsen the fine-level ghost cells and add them to the coarse level.  <br /></td></tr>
 <tr class="memitem:ae7c923a3761a196b73dbea62c88d0553" id="r_ae7c923a3761a196b73dbea62c88d0553"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7c923a3761a196b73dbea62c88d0553">addInvalidCoarseToFine</a> (LevelData&lt; EBCellFAB &gt; &amp;a_fineData, const LevelData&lt; EBCellFAB &gt; &amp;a_coarData, const bool a_cutCellsHoldDensity) const noexcept</td></tr>
@@ -159,6 +159,11 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>m_refRat</b></td></tr>
 <tr class="memitem:aab2fa0638640b04d4e80dc86353f4f3a" id="r_aab2fa0638640b04d4e80dc86353f4f3a"><td class="memItemLeft" align="right" valign="top"><a id="aab2fa0638640b04d4e80dc86353f4f3a" name="aab2fa0638640b04d4e80dc86353f4f3a"></a>
 IntVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_ghost</b></td></tr>
 <tr class="memdesc:aab2fa0638640b04d4e80dc86353f4f3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of ghost cells in data holders. <br /></td></tr>
+<tr class="memitem:a9e4d6512f7fb6612409fc0dbb7e61b40" id="r_a9e4d6512f7fb6612409fc0dbb7e61b40"><td class="memItemLeft" align="right" valign="top">RealVect&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e4d6512f7fb6612409fc0dbb7e61b40">m_dxCoar</a></td></tr>
+<tr class="memdesc:a9e4d6512f7fb6612409fc0dbb7e61b40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid spacing of the coarse level in each direction.  <br /></td></tr>
+<tr class="memitem:a55512a29a11ebda9ec95c1d6ea3b178b" id="r_a55512a29a11ebda9ec95c1d6ea3b178b"><td class="memItemLeft" align="right" valign="top"><a id="a55512a29a11ebda9ec95c1d6ea3b178b" name="a55512a29a11ebda9ec95c1d6ea3b178b"></a>
+RealVect&#160;</td><td class="memItemRight" valign="bottom"><b>m_probLo</b></td></tr>
+<tr class="memdesc:a55512a29a11ebda9ec95c1d6ea3b178b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower corner of the domain. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-static-attribs" class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
 Static Protected Attributes</h2></td></tr>
@@ -176,8 +181,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 <li>addInvalidCoarseToFine interpolates the coarse-level deposit under the fine grid to the fine level, for when the coarse-grid clouds deposit under the fine level but the mass should end up on the fine level. </li>
 </ol>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a651430c6a68bf11e14d98fccf9143d1a" name="a651430c6a68bf11e14d98fccf9143d1a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a651430c6a68bf11e14d98fccf9143d1a">&#9670;&#160;</a></span>EBCoarseFineParticleMesh()</h2>
+<a id="ae0b7a51924f040093ebd28cf16de7d2c" name="ae0b7a51924f040093ebd28cf16de7d2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae0b7a51924f040093ebd28cf16de7d2c">&#9670;&#160;</a></span>EBCoarseFineParticleMesh()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -203,7 +208,17 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const IntVect</td>          <td class="paramname"><span class="paramname"><em>a_ghost</em></span>&#160;)</td>
+          <td class="paramtype">const IntVect</td>          <td class="paramname"><span class="paramname"><em>a_ghost</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -220,6 +235,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgFine</td><td>Fine grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement factory between levels </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ghost</td><td>Number of ghost cells in mesh data holders. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid spacing of the coarse level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -309,8 +326,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 
 </div>
 </div>
-<a id="a9e351ed56180a1bb49aaf58a4edc092e" name="a9e351ed56180a1bb49aaf58a4edc092e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e351ed56180a1bb49aaf58a4edc092e">&#9670;&#160;</a></span>define()</h2>
+<a id="a78bd2e255014ebe5bb5d191676f334a9" name="a78bd2e255014ebe5bb5d191676f334a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78bd2e255014ebe5bb5d191676f334a9">&#9670;&#160;</a></span>define()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -336,7 +353,17 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const IntVect</td>          <td class="paramname"><span class="paramname"><em>a_ghost</em></span>&#160;)</td>
+          <td class="paramtype">const IntVect</td>          <td class="paramname"><span class="paramname"><em>a_ghost</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dxCoar</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const RealVect &amp;</td>          <td class="paramname"><span class="paramname"><em>a_probLo</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -353,6 +380,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
     <tr><td class="paramdir">[in]</td><td class="paramname">a_eblgFine</td><td>Fine grids </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_refRat</td><td>Refinement factory between levels </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_ghost</td><td>Number of ghost cells in mesh data holders. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dxCoar</td><td>Grid spacing of the coarse level in each direction, which with a_probLo places cells in r. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_probLo</td><td>Lower corner of the domain. </td></tr>
   </table>
   </dd>
 </dl>
@@ -407,6 +436,31 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 
 <p>Copier for copying data from the coarsened fine level to the coarse level. </p>
 <dl class="section note"><dt>Note</dt><dd>This copier moves from valid+ghost in the source to valid+ghost in the destination. </dd></dl>
+
+</div>
+</div>
+<a id="a9e4d6512f7fb6612409fc0dbb7e61b40" name="a9e4d6512f7fb6612409fc0dbb7e61b40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e4d6512f7fb6612409fc0dbb7e61b40">&#9670;&#160;</a></span>m_dxCoar</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">RealVect EBCoarseFineParticleMesh::m_dxCoar</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Grid spacing of the coarse level in each direction. </p>
+<p>With m_probLo, it places cells in r: in an axisymmetric build a fine cell's mass is weighted by its radius over the coarse cell's when it is added to the coarse level. See <a class="el" href="namespaceMeasure.html#a718ea203c408cdeb71d117e749ad2fcc" title="Radius of a finer cell&#39;s centre over that of the coarser cell holding it.">Measure::radiusRatio</a>. </p>
 
 </div>
 </div>
