@@ -68,6 +68,13 @@ The mirror image is reflected across the embedded boundary in :math:`(r, z)`, an
 Particles that are drawn in a region, e.g. as initial data, are uniform in the three-dimensional volume of that region.
 A box in :math:`(r, z)` is the body of revolution of the box, and a sphere or a Gaussian blob centred at :math:`(r_0, z_0)` is the three-dimensional one centred at :math:`(r_0, 0, z_0)`.
 
+.. note::
+
+   Since every computational particle off the axis stands for a ring, a stochastic fluctuation off the axis is a ring too.
+   In particle simulations such as ``ItoKMC``, fluctuations in ionization and photoionization can therefore grow into ring-shaped structures off the axis, where a three-dimensional simulation would grow a localized branch.
+   This is a property of the stochastic model in axisymmetric coordinates, and increasing the number of computational particles or photons does not remove it.
+   Use a fluid model such as ``CdrPlasma`` when a deterministic solution with suppressed fluctuations is wanted, and a three-dimensional particle simulation to study stochastic branching.
+
 Monte Carlo photons
 -------------------
 
