@@ -610,13 +610,8 @@ It is still quite possible to parse lots of data into the solvers, e.g., setting
 <p>To provide an example, the code snippet below shows the implementation of this routine for the <code class="docutils literal notranslate"><span class="pre">TimeStepper</span></code> implementation for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id1">
 <span id="list-advectiondiffusionsteppersetupsolvers"></span><div class="code-block-caption"><span class="caption-number">Listing 6 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">setupSolvers</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id1" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">MayDay</span><span class="o">::</span><span class="n">Error</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::parseIntegrator -- logic bust"</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">setupSolvers</span><span class="p">()</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::setupSolvers</span><span class="p">()</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::setupSolvers"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -637,6 +632,11 @@ It is still quite possible to parse lots of data into the solvers, e.g., setting
 <span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setAmr</span><span class="p">(</span><span class="n">m_amr</span><span class="p">);</span>
 <span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setComputationalGeometry</span><span class="p">(</span><span class="n">m_computationalGeometry</span><span class="p">);</span>
 <span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setRealm</span><span class="p">(</span><span class="n">m_realm</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isMobile</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isDiffusive</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">MayDay</span><span class="o">::</span><span class="n">Error</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::setupSolvers - can't turn off both advection AND diffusion"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -659,17 +659,17 @@ Solvers will typically allocate a subset of these operators, but for multiphysic
 An example of this is given in <a class="reference internal" href="#list-advectiondiffusionstepperregister"><span class="std std-numref">Listing 7</span></a>, which shows how this routine is implemented for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id2">
 <span id="list-advectiondiffusionstepperregister"></span><div class="code-block-caption"><span class="caption-number">Listing 7 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">registerOperators</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id2" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="n">m_amr</span><span class="o">-&gt;</span><span class="n">registerRealm</span><span class="p">(</span><span class="n">m_realm</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">registerOperators</span><span class="p">()</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::registerOperators</span><span class="p">()</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::registerOperators"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::registerOperators"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">// Let the solver do this -- it knows what it needs.</span>
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">registerOperators</span><span class="p">();</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -681,15 +681,16 @@ This step is done <em>after</em> the grids have been initialized by <a class="re
 Again using <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a> as an example,</p>
 <div class="literal-block-wrapper docutils container" id="id3">
 <span id="list-advectiondiffusionstepperallocate"></span><div class="code-block-caption"><span class="caption-number">Listing 8 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">allocate</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id3" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="c1">// Let the solver do this -- it knows what it needs.</span>
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">registerOperators</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">allocate</span><span class="p">()</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::allocate</span><span class="p">()</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::allocate"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::allocate"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">allocate</span><span class="p">();</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -704,13 +705,8 @@ For discharge problems, this can involve filling the solvers with initial densit
 A simpler example is again given by <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id4">
 <span id="list-advectiondiffusionstepperinitialdata"></span><div class="code-block-caption"><span class="caption-number">Listing 9 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">initialData</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id4" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">allocate</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">initialData</span><span class="p">()</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::initialData</span><span class="p">()</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::initialData"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -725,6 +721,11 @@ A simpler example is again given by <a class="reference internal" href="../Appli
 <span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setEbFlux</span><span class="p">(</span><span class="mf">0.0</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isDiffusive</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setDiffusionCoefficient</span><span class="p">(</span><span class="n">m_diffCo</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isMobile</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">m_velocity</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -763,17 +764,17 @@ If it plots a single vector, it must return a value of <code class="docutils lit
 Below we include the implementation of this routine for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id5">
 <span id="list-advectiondiffusionsteppergetnumplotvars"></span><div class="code-block-caption"><span class="caption-number">Listing 10 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">getNumberOfPlotVariables</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id5" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isMobile</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">m_velocity</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-
-<span class="kt">int</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">getNumberOfPlotVariables</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span>
+<span class="nf">AdvectionDiffusionStepper::getNumberOfPlotVariables</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::getNumberOfPlotVariables"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::getNumberOfPlotVariables"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">// Not plotting anything of our own, so return whatever the solver wants to plot.</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">getNumberOfPlotVariables</span><span class="p">();</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -785,15 +786,16 @@ This list must have the same length as the returned value of <code class="docuti
 Below we include the implementation of this routine for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id6">
 <span id="list-advectiondiffusionsteppergetplotvarnames"></span><div class="code-block-caption"><span class="caption-number">Listing 11 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">getPlotVariableNames</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id6" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="c1">// Not plotting anything of our own, so return whatever the solver wants to plot.</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">getNumberOfPlotVariables</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="n">Vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span>
 <span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">getPlotVariableNames</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::getPlotVariableNames"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::getPlotVariableNames"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">getPlotVariableNames</span><span class="p">();</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -823,13 +825,8 @@ Usually, solvers will have their own <code class="docutils literal notranslate">
 An example is given below for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id7">
 <span id="list-advectiondiffusionstepperwriteplotdata"></span><div class="code-block-caption"><span class="caption-number">Listing 12 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">writePlotData</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id7" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">getPlotVariableNames</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">writePlotData</span><span class="p">(</span><span class="n">LevelData</span><span class="o">&lt;</span><span class="n">EBCellFAB</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_output</span><span class="p">,</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::writePlotData</span><span class="p">(</span><span class="n">LevelData</span><span class="o">&lt;</span><span class="n">EBCellFAB</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_output</span><span class="p">,</span>
 <span class="w">                                         </span><span class="kt">int</span><span class="o">&amp;</span><span class="w">                  </span><span class="n">a_icomp</span><span class="p">,</span>
 <span class="w">                                         </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w">    </span><span class="n">a_outputRealm</span><span class="p">,</span>
 <span class="w">                                         </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w">             </span><span class="n">a_level</span><span class="p">)</span><span class="w"> </span><span class="k">const</span>
@@ -838,6 +835,12 @@ An example is given below for the <a class="reference internal" href="../Applica
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::writePlotData"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">CH_assert</span><span class="p">(</span><span class="n">a_level</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="n">CH_assert</span><span class="p">(</span><span class="n">a_level</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">m_amr</span><span class="o">-&gt;</span><span class="n">getFinestLevel</span><span class="p">());</span>
+
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">writePlotData</span><span class="p">(</span><span class="n">a_output</span><span class="p">,</span><span class="w"> </span><span class="n">a_icomp</span><span class="p">,</span><span class="w"> </span><span class="n">a_outputRealm</span><span class="p">,</span><span class="w"> </span><span class="n">a_level</span><span class="p">);</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -865,16 +868,16 @@ The function signature is</p>
 Below, we again include an example for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id8">
 <span id="list-advectiondiffusionstepperwritechkdata"></span><div class="code-block-caption"><span class="caption-number">Listing 13 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">writeCheckpointData</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id8" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">m_velocity</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-
-<span class="cp">#ifdef CH_USE_HDF5</span>
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">writeCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::writeCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span><span class="w"> </span><span class="k">const</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::writeCheckpointData"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::writeCheckpointData"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">writeCheckpointLevel</span><span class="p">(</span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -906,16 +909,16 @@ The data is read on a level-by-level basis, with a function signature</p>
 E.g., the example for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a> is</p>
 <div class="literal-block-wrapper docutils container" id="id9">
 <span id="list-advectiondiffusionstepperreadchkdata"></span><div class="code-block-caption"><span class="caption-number">Listing 14 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">readCheckpointData</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id9" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">writeCheckpointLevel</span><span class="p">(</span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
-<span class="p">}</span>
-<span class="cp">#endif</span>
-
-<span class="cp">#ifdef CH_USE_HDF5</span>
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">readCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::readCheckpointData</span><span class="p">(</span><span class="n">CheckpointData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::readCheckpointData"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::readCheckpointData"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">readCheckpointLevel</span><span class="p">(</span><span class="n">a_checkpoint</span><span class="p">,</span><span class="w"> </span><span class="n">a_lvl</span><span class="p">);</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -936,13 +939,8 @@ Moreover, many <code class="docutils literal notranslate"><span class="pre">Time
 For the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a> the implementation is as follows:</p>
 <div class="literal-block-wrapper docutils container" id="id10">
 <span id="list-advectiondiffusionsteppercomputedt"></span><div class="code-block-caption"><span class="caption-number">Listing 15 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">computeDt</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id10" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="n">CH_assert</span><span class="p">(</span><span class="n">a_level</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">m_amr</span><span class="o">-&gt;</span><span class="n">getFinestLevel</span><span class="p">());</span>
-
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">writePlotData</span><span class="p">(</span><span class="n">a_output</span><span class="p">,</span><span class="w"> </span><span class="n">a_icomp</span><span class="p">,</span><span class="w"> </span><span class="n">a_outputRealm</span><span class="p">,</span><span class="w"> </span><span class="n">a_level</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="n">Real</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">computeDt</span><span class="p">()</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">Real</span>
+<span class="nf">AdvectionDiffusionStepper::computeDt</span><span class="p">()</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::computeDt"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -989,6 +987,12 @@ For the <a class="reference internal" href="../Applications/AdvectionDiffusionMo
 <span class="w">    </span><span class="k">break</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">max</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">m_minDt</span><span class="p">);</span>
+<span class="w">  </span><span class="n">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">m_maxDt</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">dt</span><span class="p">;</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -1017,13 +1021,8 @@ It is, however, quite possible to advance the equations of motion over a time th
 For simpler problems this routine is relatively straightforward to implement, however, also in a way that involves AMR and cut-cells.</p>
 <div class="literal-block-wrapper docutils container" id="id11">
 <span id="list-advectiondiffusionstepperadvance"></span><div class="code-block-caption"><span class="caption-number">Listing 16 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">advance</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id11" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="n">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">m_maxDt</span><span class="p">);</span>
-
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">dt</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="n">Real</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">advance</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_dt</span><span class="p">)</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">Real</span>
+<span class="nf">AdvectionDiffusionStepper::advance</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_dt</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::advance"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -1112,6 +1111,11 @@ For simpler problems this routine is relatively straightforward to implement, ho
 
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">procID</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">m_debug</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"step = "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">m_timeStep</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\t\t\t</span><span class="s">"</span>
+<span class="w">              </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"mass conservation % = "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mf">100.</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">finalMass</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">initialMass</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">initialMass</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">a_dt</span><span class="p">;</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -1127,13 +1131,8 @@ This routine simply ensures that <code class="docutils literal notranslate"><spa
 The implementation for <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a> is</p>
 <div class="literal-block-wrapper docutils container" id="id12">
 <span id="list-advectiondiffusionsteppersync"></span><div class="code-block-caption"><span class="caption-number">Listing 17 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">synchronizeSolverTimes</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id12" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">a_dt</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">synchronizeSolverTimes</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_step</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_dt</span><span class="p">)</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::synchronizeSolverTimes</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_step</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">a_dt</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::synchronizeSolverTimes"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -1141,6 +1140,11 @@ The implementation for <a class="reference internal" href="../Applications/Advec
 <span class="w">  </span><span class="p">}</span>
 
 <span class="w">  </span><span class="n">m_timeStep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a_step</span><span class="p">;</span>
+<span class="w">  </span><span class="n">m_time</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">a_time</span><span class="p">;</span>
+<span class="w">  </span><span class="n">m_dt</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">a_dt</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setTime</span><span class="p">(</span><span class="n">a_step</span><span class="p">,</span><span class="w"> </span><span class="n">a_time</span><span class="p">,</span><span class="w"> </span><span class="n">a_dt</span><span class="p">);</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -1185,16 +1189,16 @@ This will virtually always include caching the old-grid simulation state, both f
 Solvers usually know how to do this, and in some cases this function can be deceptively simple, as illustrated by the implementation of this function in <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id13">
 <span id="list-advectiondiffusionstepperpreregrid"></span><div class="code-block-caption"><span class="caption-number">Listing 18 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">preRegrid</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id13" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="n">m_dt</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">a_dt</span><span class="p">;</span>
-
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setTime</span><span class="p">(</span><span class="n">a_step</span><span class="p">,</span><span class="w"> </span><span class="n">a_time</span><span class="p">,</span><span class="w"> </span><span class="n">a_dt</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">preRegrid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lbase</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_oldFinestLevel</span><span class="p">)</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::preRegrid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lbase</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_oldFinestLevel</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::preRegrid"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pout</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"AdvectionDiffusionStepper::preRegrid"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">endl</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">preRegrid</span><span class="p">(</span><span class="n">a_lbase</span><span class="p">,</span><span class="w"> </span><span class="n">a_oldFinestLevel</span><span class="p">);</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
@@ -1207,13 +1211,8 @@ At the time when <code class="docutils literal notranslate"><span class="pre">re
 Solvers are usually implemented with their own regrid routine, and if the only things that need to be regridded are the solvers, the implementation of this routine can be comparatively simple, as illustrated below for the <a class="reference internal" href="../Applications/AdvectionDiffusionModel.html#chap-advectiondiffusionmodel"><span class="std std-ref">Advection-diffusion model</span></a>:</p>
 <div class="literal-block-wrapper docutils container" id="id14">
 <span id="list-advectiondiffusionstepperregrid"></span><div class="code-block-caption"><span class="caption-number">Listing 19 </span><span class="caption-text">Implementation of the <code class="docutils literal notranslate"><span class="pre">regrid</span></code> routine for a simple advection-diffusion problem.</span><a class="headerlink" href="#id14" title="Permalink to this code"></a></div>
-<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">preRegrid</span><span class="p">(</span><span class="n">a_lbase</span><span class="p">,</span><span class="w"> </span><span class="n">a_oldFinestLevel</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="kt">void</span>
-<span class="n">AdvectionDiffusionStepper</span><span class="o">::</span><span class="n">regrid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lmin</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_oldFinestLevel</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_newFinestLevel</span><span class="p">)</span>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span>
+<span class="nf">AdvectionDiffusionStepper::regrid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_lmin</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_oldFinestLevel</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a_newFinestLevel</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">CH_TIME</span><span class="p">(</span><span class="s">"AdvectionDiffusionStepper::regrid"</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_verbosity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -1227,6 +1226,11 @@ Solvers are usually implemented with their own regrid routine, and if the only t
 
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isDiffusive</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setDiffusionCoefficient</span><span class="p">(</span><span class="n">m_diffCo</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">isMobile</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">m_solver</span><span class="o">-&gt;</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">m_velocity</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
 </pre></div>
 </div>
 </div>
