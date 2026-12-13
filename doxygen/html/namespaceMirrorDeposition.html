@@ -485,6 +485,7 @@ constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>numComp</b> 
 <p>Implements the first iterate of the signed distance to the patch,</p>
 <p>w = x - x_c, eta = n_c . w, d = eta + (1/2) w . (S_c w), nhat = normalize(n_c + S_c w), R(x) = x - 2*d*nhat,</p>
 <p>followed by the Jacobian above. Note that d is the FIRST ITERATE of the signed distance, not the signed distance itself; that is what the error budget of the scheme was measured against.</p>
+<p>In axisymmetric builds (DIM=RZ) the patch is a curve in (r, z), and the Jacobian is multiplied by r'/r, where r is the radius of the particle and r' that of its image, because the volume element is 2*pi*r*dr*dz. The guards below apply to that product. An image at r' &lt; 0 is returned at -r'.</p>
 <p>On refusal the image is still produced, with a Jacobian of one. A refused image is deliberately NOT dropped: dropping it removes the very correction the mirror exists to apply, in exactly the cells where the correction is largest. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Particle position, physical. </td></tr>

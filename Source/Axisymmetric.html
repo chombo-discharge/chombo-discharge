@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axisymmetric coordinates &mdash; chombo-discharge  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/my_theme.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Chombo-3 basics" href="ChomboBasics.html" />
+    <link rel="prev" title="Spatial discretization" href="SpatialDiscretization.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            chombo-discharge
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Documentation.html">Using this documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Control.html">Controlling <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Testing.html">Code testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Base/Acknowledgements.html">Acknowledgements</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Design</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="DesignOverview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Driver.html">Driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ComputationalGeometry.html">ComputationalGeometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TimeStepper.html">TimeStepper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="AmrMesh.html">AmrMesh</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CellTagger.html">CellTagger</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Discretization</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="SpatialDiscretization.html">Spatial discretization</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Axisymmetric coordinates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#building">Building</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#conventions">Conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#discretization">Discretization</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#boundary-conditions-on-the-axis">Boundary conditions on the axis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#particles">Particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#monte-carlo-photons">Monte Carlo photons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limitations">Limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="ChomboBasics.html"><code class="docutils literal notranslate"><span class="pre">Chombo-3</span></code> basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MeshData.html">Mesh data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Particles.html">Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Realm.html">Realm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="LinearSolvers.html">Linear solvers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="VV.html">Verification and validation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Solvers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/CDR.html">Convection-Diffusion-Reaction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/Electrostatics.html">Electrostatic solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/Ito.html">Îto diffusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/KineticMonteCarlo.html">Kinetic Monte Carlo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/MeshODESolver.html">Mesh ODE solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/RTE.html">Radiative transfer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/SurfaceODESolver.html">Surface ODE solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Solvers/TracerParticles.html">Tracer particles</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Multi-physics applications</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/CdrPlasmaModel.html">CDR plasma model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/DischargeInceptionModel.html">Discharge inception model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/ItoKMC.html">Îto-KMC plasma model</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Single-solver applications</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/AdvectionDiffusionModel.html">Advection-diffusion model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/BrownianWalkerModel.html">Brownian walker</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/ElectrostaticsModel.html">Electrostatics model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/GeometryModel.html">Geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/MeshODEModel.html">Mesh ODE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/RadiativeTransferModel.html">Radiative transfer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Applications/TracerParticleModel.html">Tracer particle model</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Utilities</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Utilities/DataParser.html">Data parsing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Utilities/LookupTable.html">LookupTable1D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Utilities/RandomNumbers.html">Random numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Utilities/LeastSquares.html">Least squares</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Contrib/Contributions.html">Contributions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Contrib/CodeStandard.html">Code standard</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Bibliography</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ZZReferences.html">References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">chombo-discharge</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Axisymmetric coordinates</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/Source/Axisymmetric.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="axisymmetric-coordinates">
+<span id="chap-axisymmetric"></span><h1>Axisymmetric coordinates<a class="headerlink" href="#axisymmetric-coordinates" title="Permalink to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> can be compiled for axisymmetric problems in cylindrical <span class="math notranslate nohighlight">\((r, z)\)</span> coordinates.
+The computational domain is a two-dimensional box in <span class="math notranslate nohighlight">\((r, z)\)</span>, and every cell stands for the ring that it sweeps out when it is rotated about the axis <span class="math notranslate nohighlight">\(r = 0\)</span>.</p>
+<section id="building">
+<h2>Building<a class="headerlink" href="#building" title="Permalink to this heading"></a></h2>
+<p>Axisymmetric builds use <code class="docutils literal notranslate"><span class="pre">DIM=RZ</span></code> on the <code class="docutils literal notranslate"><span class="pre">make</span></code> command line, e.g.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-s<span class="w"> </span>-j8<span class="w"> </span><span class="nv">OPT</span><span class="o">=</span>HIGH<span class="w"> </span><span class="nv">DEBUG</span><span class="o">=</span>FALSE<span class="w"> </span><span class="nv">MPI</span><span class="o">=</span>TRUE<span class="w"> </span><span class="nv">DIM</span><span class="o">=</span>RZ
+</pre></div>
+</div>
+<p>Chombo is then compiled in two dimensions, and <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> is compiled with the macro <code class="docutils literal notranslate"><span class="pre">CD_RZ</span></code>.
+The executables and libraries get the suffix <code class="docutils literal notranslate"><span class="pre">.RZ</span></code> in their names, so that axisymmetric and Cartesian builds of the same application do not overwrite each other.
+<code class="docutils literal notranslate"><span class="pre">DIM=RZ</span></code> must be given on the command line, and cannot be set in <code class="docutils literal notranslate"><span class="pre">Make.defs.local</span></code>.</p>
+</section>
+<section id="conventions">
+<h2>Conventions<a class="headerlink" href="#conventions" title="Permalink to this heading"></a></h2>
+<ul class="simple">
+<li><p>The first coordinate is the radius <span class="math notranslate nohighlight">\(r\)</span> and the second the axial coordinate <span class="math notranslate nohighlight">\(z\)</span>.
+Vectors such as the electric field have the components <span class="math notranslate nohighlight">\((E_r, E_z)\)</span>.</p></li>
+<li><p>The domain must lie at <span class="math notranslate nohighlight">\(r \geq 0\)</span>, i.e. <code class="docutils literal notranslate"><span class="pre">AmrMesh.lo_corner</span></code> must have a non-negative first component.
+A domain that starts at <span class="math notranslate nohighlight">\(r = 0\)</span> has the symmetry axis as its low <span class="math notranslate nohighlight">\(r\)</span> boundary.
+A domain that starts at <span class="math notranslate nohighlight">\(r &gt; 0\)</span> is hollow.</p></li>
+<li><p>Geometries are bodies of revolution about the axis.
+The implicit functions are evaluated in <span class="math notranslate nohighlight">\((r, z)\)</span>, e.g. a sphere centred on the axis is a circle centred at <span class="math notranslate nohighlight">\((0, z_0)\)</span>.</p></li>
+<li><p>The embedded boundary is generated with <code class="docutils literal notranslate"><span class="pre">Driver.geometry_generation</span> <span class="pre">=</span> <span class="pre">polyhedral</span></code>, which computes the cut-cell volumes, areas and centroids with the radius as a weight.
+The other geometry generators are refused.</p></li>
+</ul>
+</section>
+<section id="discretization">
+<h2>Discretization<a class="headerlink" href="#discretization" title="Permalink to this heading"></a></h2>
+<p>All finite-volume operators use the physical cell volumes <span class="math notranslate nohighlight">\(2\pi r_c\Delta r\Delta z\)</span> and face areas <span class="math notranslate nohighlight">\(2\pi r_f\Delta z\)</span> (radial faces) and <span class="math notranslate nohighlight">\(2\pi r_c\Delta r\)</span> (axial faces), with the corresponding radius-weighted volume and area fractions in cut cells.
+They are collected in the <code class="docutils literal notranslate"><span class="pre">Measure</span></code> namespace (<code class="docutils literal notranslate"><span class="pre">Source/Utilities/CD_Measure.H</span></code>), which also gives the Cartesian values in Cartesian builds.
+Faces on the axis have zero area, so no flux crosses the axis whatever the boundary condition says.
+Coarsening, interpolation between levels, refluxing and cut-cell redistribution are weighted by the radius, so that they conserve the physical mass.</p>
+<section id="boundary-conditions-on-the-axis">
+<h3>Boundary conditions on the axis<a class="headerlink" href="#boundary-conditions-on-the-axis" title="Permalink to this heading"></a></h3>
+<p>The axis is a boundary of the computational domain and needs a boundary condition in the input file.</p>
+<ul class="simple">
+<li><p>The field solver and the Eddington SP1 radiative transfer solver require <code class="docutils literal notranslate"><span class="pre">neumann</span> <span class="pre">0.0</span></code> on the axis, and stop with an error otherwise.</p></li>
+<li><p>For the convection-diffusion-reaction solvers the choice does not matter since the axis faces have zero area, and <code class="docutils literal notranslate"><span class="pre">wall</span></code> is the natural one.</p></li>
+</ul>
+</section>
+</section>
+<section id="particles">
+<h2>Particles<a class="headerlink" href="#particles" title="Permalink to this heading"></a></h2>
+<p>A computational particle at <span class="math notranslate nohighlight">\((r, z)\)</span> stands for a ring, and its weight is the number of physical particles on the ring.
+Particles move in three dimensions: a particle is placed at <span class="math notranslate nohighlight">\((r, 0, z)\)</span>, moved, and projected back onto <span class="math notranslate nohighlight">\((r, z)\)</span> by <span class="math notranslate nohighlight">\(r' = \sqrt{x^2 + y^2}\)</span>.
+Diffusion steps are three-dimensional Gaussian displacements, so that there is no drift term that is singular on the axis, and a particle never gets a negative radius.</p>
+<p>Deposition onto the mesh divides by the physical cell volumes.
+The part of a CIC or TSC cloud that lies beyond the axis is deposited into the cell mirrored about it.
+With planar cloud weights this would put too much into the cells next to the axis: for a uniform density, about 9% too much into the axis cell with CIC and 17% with TSC.
+A small share of each cloud is therefore moved outward across every radial face, by the amount that makes the deposit of a uniform density exact in every cell.
+The clouds still sum to the particle weight.
+Interpolation reads the cells mirrored about the axis, where the radial component of a vector changes sign, so that linear fields are interpolated exactly up to the axis.
+All the cut-cell deposition methods are available, including <code class="docutils literal notranslate"><span class="pre">mirror</span></code>.
+The mirror image is reflected across the embedded boundary in <span class="math notranslate nohighlight">\((r, z)\)</span>, and its weight is multiplied by <span class="math notranslate nohighlight">\(r'/r\)</span>, the ratio of the image radius to the particle radius, because the volume element is <span class="math notranslate nohighlight">\(2\pi r\,dr\,dz\)</span>.</p>
+<p>Particles that are drawn in a region, e.g. as initial data, are uniform in the three-dimensional volume of that region.
+A box in <span class="math notranslate nohighlight">\((r, z)\)</span> is the body of revolution of the box, and a sphere or a Gaussian blob centred at <span class="math notranslate nohighlight">\((r_0, z_0)\)</span> is the three-dimensional one centred at <span class="math notranslate nohighlight">\((r_0, 0, z_0)\)</span>.</p>
+</section>
+<section id="monte-carlo-photons">
+<h2>Monte Carlo photons<a class="headerlink" href="#monte-carlo-photons" title="Permalink to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">McPhoto</span></code> photons are drawn in a random direction in three dimensions and fly in a straight line from <span class="math notranslate nohighlight">\((r, 0, z)\)</span>.
+Their path projects onto a curve in <span class="math notranslate nohighlight">\((r, z)\)</span>, and the domain and embedded boundaries are crossed where that curve crosses them.
+The crossings with the embedded boundaries are found by bisection, or with <code class="docutils literal notranslate"><span class="pre">intersection_alg</span> <span class="pre">=</span> <span class="pre">raycast</span></code> by marching along the straight line in steps of the distance to the boundary.
+That distance, for a body of revolution, is the distance in <span class="math notranslate nohighlight">\((r, z)\)</span> from the projected point.
+In transient mode a photon carries its azimuthal velocity <span class="math notranslate nohighlight">\(v_\theta\)</span> as well as <span class="math notranslate nohighlight">\((v_r, v_z)\)</span>.
+After each step it is placed at azimuth zero again, and its velocity is resolved along the new radial and azimuthal directions.</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Permalink to this heading"></a></h2>
+<p>Plot files are written in <span class="math notranslate nohighlight">\((r, z)\)</span>.
+Axisymmetric plot and checkpoint files record the coordinate system, and a restart from a file written with the other coordinate system is refused.</p>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Permalink to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">state</span></code> redistribution in the convection-diffusion-reaction solvers is not supported; use <code class="docutils literal notranslate"><span class="pre">volume</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="SpatialDiscretization.html" class="btn btn-neutral float-left" title="Spatial discretization" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ChomboBasics.html" class="btn btn-neutral float-right" title="Chombo-3 basics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2022, SINTEF Energy Research.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
