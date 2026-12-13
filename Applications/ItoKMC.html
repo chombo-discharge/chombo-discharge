@@ -2617,10 +2617,11 @@ The user must specify</p>
 <section id="gaussian-distribution">
 <h5>Gaussian distribution<a class="headerlink" href="#gaussian-distribution" title="Permalink to this heading"></a></h5>
 <p>Particles can be randomly drawn from a Gaussian distribution by including a <code class="docutils literal notranslate"><span class="pre">gaussian</span> <span class="pre">distribution</span></code>.
+The particle density is proportional to <span class="math notranslate nohighlight">\(\exp\left(-\left|\mathbf{x}-\mathbf{x}_0\right|^2/\left(2R^2\right)\right)\)</span>.
 The user must specify</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">center</span></code> The sphere center.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code> The sphere radius.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">center</span></code> The center <span class="math notranslate nohighlight">\(\mathbf{x}_0\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code> The standard deviation <span class="math notranslate nohighlight">\(R\)</span> of each coordinate.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">num</span> <span class="pre">particles</span></code> Number of computational particles that are drawn.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">weight</span></code> Particle weights.</p></li>
 </ul>

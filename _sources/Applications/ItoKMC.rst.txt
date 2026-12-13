@@ -1443,10 +1443,11 @@ Gaussian distribution
 ^^^^^^^^^^^^^^^^^^^^^
 
 Particles can be randomly drawn from a Gaussian distribution by including a ``gaussian distribution``.
+The particle density is proportional to :math:`\exp\left(-\left|\mathbf{x}-\mathbf{x}_0\right|^2/\left(2R^2\right)\right)`.
 The user must specify
 
-* ``center`` The sphere center.
-* ``radius`` The sphere radius.
+* ``center`` The center :math:`\mathbf{x}_0`.
+* ``radius`` The standard deviation :math:`R` of each coordinate.
 * ``num particles`` Number of computational particles that are drawn.
 * ``weight`` Particle weights.
 

@@ -312,7 +312,7 @@ template&lt;typename Packed&gt; </div>
 <b>Initial value:</b><div class="fragment"><div class="line"> std::function&lt;void(<span class="keyword">const</span> <a class="code hl_struct" href="structParticleManagement_1_1MergeParticle.html">MergeParticle&lt;Packed&gt;</a>&amp; a_first,</div>
 <div class="line">                                                  <span class="keyword">const</span> <a class="code hl_struct" href="structParticleManagement_1_1MergeParticle.html">MergeParticle&lt;Packed&gt;</a>&amp; a_second,</div>
 <div class="line">                                                  <span class="keyword">const</span> <a class="code hl_struct" href="structParticleManagement_1_1MergeParticle.html">MergeParticle&lt;Packed&gt;</a>&amp; a_merged)&gt;</div>
-<div class="ttc" id="astructParticleManagement_1_1MergeParticle_html"><div class="ttname"><a href="structParticleManagement_1_1MergeParticle.html">ParticleManagement::MergeParticle</a></div><div class="ttdoc">Minimal, payload-agnostic description of one particle as input to a distributed merge.</div><div class="ttdef"><b>Definition</b> CD_ParticleManagement.H:524</div></div>
+<div class="ttc" id="astructParticleManagement_1_1MergeParticle_html"><div class="ttname"><a href="structParticleManagement_1_1MergeParticle.html">ParticleManagement::MergeParticle</a></div><div class="ttdoc">Minimal, payload-agnostic description of one particle as input to a distributed merge.</div><div class="ttdef"><b>Definition</b> CD_ParticleManagement.H:527</div></div>
 </div><!-- fragment -->
 <p>Optional per-merge diagnostic callback: observe every individual merge as it commits. </p>
 <p>Consumed as a template parameter (not required to be exactly this std::function). Called once per committed merge (trivial-tier or judge-side) with both parents' full pre-merge data and the resulting merged particle (finalized but not yet placed; see placeMergedParticles()). Default is a no-op. Intended for invariant checks, e.g. recomputing the weighted centroid from the parents and comparing against a_merged.position. </p><dl class="params"><dt>Parameters</dt><dd>
@@ -765,12 +765,12 @@ template&lt;typename P, typename Traits, typename T, typename&gt; </div>
 </div><div class="memdoc">
 
 <p>Draw Gaussian-distributed particles into an SoA container (unit weight; positions only). </p>
-<p>Each rank draws its own a_numParticles share with weight 1; routing to owners happens when the buffer is added to a <a class="el" href="classParticleContainer.html" title="AMR-hierarchy container of computational particles, stored per patch in Struct-of-Arrays form.">ParticleContainer</a>. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Each rank draws its own a_numParticles share with weight 1; routing to owners happens when the buffer is added to a <a class="el" href="classParticleContainer.html" title="AMR-hierarchy container of computational particles, stored per patch in Struct-of-Arrays form.">ParticleContainer</a>. The particle density is proportional to exp(-|x - a_center|^2/(2 a_radius^2)), i.e. each coordinate is normally distributed with standard deviation a_radius. In axisymmetric builds the blob is the three-dimensional one centred at (r, 0, z), with (r, z) = a_center, and the drawn positions are projected onto (r, z). </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">a_particles</td><td>Output SoA buffer (cleared on entry). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_numParticles</td><td>Number of particles. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_center</td><td>Gaussian blob center. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Gaussian blob radius. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_radius</td><td>Standard deviation of each coordinate. </td></tr>
   </table>
   </dd>
 </dl>
