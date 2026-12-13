@@ -33,6 +33,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_Timer.H>
 #include <CD_Location.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
@@ -99,10 +100,6 @@ template <typename I, typename C, typename R, typename F>
 ItoKMCStepper<I, C, R, F>::ItoKMCStepper() noexcept
 {
   CH_TIME("ItoKMCStepper::ItoKMCStepper");
-
-#ifdef CD_RZ
-  MayDay::Abort("ItoKMCStepper::ItoKMCStepper - axisymmetric coordinates (DIM=RZ) are not supported yet");
-#endif
 
   m_verbosity                        = -1;
   m_profile                          = false;
@@ -1260,8 +1257,7 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
       const EBISLayout&        ebislGas   = m_amr->getEBISLayout(m_fluidRealm, m_plasmaPhase)[lvl];
       const EBISLayout&        ebislSolid = m_amr->getEBISLayout(m_fluidRealm, phase::solid)[lvl];
       const RealVect           dx         = m_amr->getDx()[lvl];
-      const Real               dxArea     = D_TERM(1.0, *dx[1], *dx[2]);
-      const Real               dxVol      = dx.product();
+      const RealVect           probLo     = m_amr->getProbLo();
 
       const int nbox = dit.size();
 
@@ -1371,10 +1367,11 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
           const Real      kappa    = ebisboxSolid.volFrac(solidVoF);
 
           for (int i = 0; i < numSolidSpecies; i++) {
-            const Real numInjected = solidInjection[i] * gasArea * dxArea;
+            // the physical EB area and the cell volume, see Measure
+            const Real numInjected = solidInjection[i] * gasArea * Measure::ebArea(1.0, iv, dx, probLo);
 
-            (*phiFABs[i])(solidVoF, 0) += numInjected / dxVol;
-            (*deltaMassFABs[i])(solidVoF, 0) = numInjected * (1.0 - kappa) / dxVol;
+            (*phiFABs[i])(solidVoF, 0) += numInjected / Measure::cellVolume(iv, dx, probLo);
+            (*deltaMassFABs[i])(solidVoF, 0) = numInjected * (1.0 - kappa) / Measure::cellVolume(iv, dx, probLo);
           }
         };
 
@@ -4878,7 +4875,6 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_
   CH_assert(a_ppc.nComp() == numCdrSpecies);
 
   const RealVect dx     = m_amr->getDx()[a_level];
-  const Real     vol    = dx.product();
   const RealVect probLo = m_amr->getProbLo();
 
   // TLDR: We go through each solver and add the number of PHYSICAL particles per cell to a_ppc.
@@ -4896,7 +4892,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_
     // floor/strided-component store, verified via opt-record), so the original guarded form is kept.
     auto regularKernel = [&](const IntVect& iv) -> void {
       if (a_ebisbox.isRegular(iv)) {
-        ppcRegular(iv, idx) = std::max(zero, std::floor(phiReg(iv, 0) * vol));
+        ppcRegular(iv, idx) = std::max(zero, std::floor(phiReg(iv, 0) * Measure::cellVolume(iv, dx, probLo)));
       }
     };
 
@@ -4904,7 +4900,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_
     auto irregularKernel = [&](const VolIndex& vof) -> void {
       const Real kappa = a_ebisbox.volFrac(vof);
 
-      a_ppc(vof, idx) = std::max(zero, std::floor(kappa * phi(vof, 0) * vol));
+      a_ppc(vof, idx) = std::max(zero,
+                                 std::floor(kappa * phi(vof, 0) * Measure::cellVolume(vof.gridIndex(), dx, probLo)));
     };
 
     // Run the kernels.
@@ -6102,7 +6099,8 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBAMRCellData& a_cdrChang
             auto kernel = [&](const VolIndex& vof) -> void {
               const Real kappa = ebisbox.volFrac(vof);
 
-              deltaMass(vof, 0) = change(vof, idx) * (1.0 - kappa) / dx.product();
+              deltaMass(vof, 0) = change(vof, idx) * (1.0 - kappa) /
+                                  Measure::cellVolume(vof.gridIndex(), dx, m_amr->getProbLo());
             };
 
             VoFIterator& vofit = (*m_amr->getVofIterator(m_fluidRealm, m_plasmaPhase)[lvl])[din];
@@ -6170,7 +6168,8 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
 
   CH_assert(a_cdrChange.nComp() == numCdrSpecies);
 
-  const Real volume = a_dx.product();
+  const Real     volume = a_dx.product();
+  const RealVect probLo = m_amr->getProbLo();
 
   for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
     RefCountedPtr<CdrSolver>& solver = solverIt();
@@ -6182,7 +6181,22 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
     // Source = change/volume
     src.setVal(0.0);
     src.plus(a_cdrChange, index, 0, 1);
-    src /= volume;
+    // Divided by the cell volumes, which differ between cells in an axisymmetric build.
+    if (Measure::axisymmetric) {
+      FArrayBox&     srcReg = src.getFArrayBox();
+      const EBGraph& graph  = src.getEBISBox().getEBGraph();
+
+      BoxLoops::loop(srcReg.box(), [&](const IntVect& iv) -> void {
+        srcReg(iv, 0) /= Measure::cellVolume(iv, a_dx, probLo);
+      });
+
+      for (VoFIterator vofit(graph.getMultiCells(srcReg.box()), graph); vofit.ok(); ++vofit) {
+        src(vofit(), 0) /= Measure::cellVolume(vofit().gridIndex(), a_dx, probLo);
+      }
+    }
+    else {
+      src /= volume;
+    }
 
     // Phi += change/volume
     phi += src;

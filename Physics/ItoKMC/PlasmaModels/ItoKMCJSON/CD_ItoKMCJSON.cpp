@@ -26,6 +26,7 @@
 #include <CD_DataParser.H>
 #include <CD_ParticleManagement.H>
 #include <CD_DataOps.H>
+#include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
@@ -4484,7 +4485,7 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
                                    const Vector<Real>& a_surfaceDensities,
                                    const Vector<Real>& a_solidArrival,
                                    const RealVect& /*a_E*/,
-                                   const RealVect& /*a_physicalCellCenter*/,
+                                   const RealVect& a_physicalCellCenter,
                                    const RealVect& /*a_bndryNormal*/,
                                    const Real      a_bndryArea,
                                    const RealVect& a_dx,
@@ -4510,7 +4511,7 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
     a_solidInjection[i] = 0.0;
   }
 
-  const Real physicalArea = a_bndryArea * D_TERM(1.0, *a_dx[1], *a_dx[2]);
+  const Real physicalArea = Measure::ebArea(a_bndryArea, a_physicalCellCenter, a_dx);
 
   if (physicalArea > 0.0) {
 
@@ -4596,7 +4597,9 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
 
   // Update basic reaction rates.
   const Real E = a_E.vectorLength();
-  const Real V = a_dx.product();
+  // The volume of the cell, the ring at the cell's radius in an axisymmetric build. The position is the cell centre in
+  // regular cells.
+  const Real V = Measure::cellVolume(a_pos, a_dx);
 
   for (int i = 0; i < a_kmcReactions.size(); i++) {
     a_kmcReactions[i]->rate() = m_kmcReactionRates[i](E, V, a_dx, a_dt, a_pos, a_numParticles);
@@ -4694,7 +4697,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
   // Surface species only live on dielectrics. There, the densities are turned into whole numbers of surface
   // particles. The small tolerance keeps a density that holds a whole number of particles from losing one to
   // round-off.
-  const Real physicalArea      = a_bndryArea * D_TERM(1.0, *a_dx[1], *a_dx[2]);
+  const Real physicalArea      = Measure::ebArea(a_bndryArea, a_cellCenter, a_dx);
   const bool hasSurfaceSpecies = a_isDielectric && numSurfaceSpecies > 0 && physicalArea > 0.0;
 
   std::vector<long long> surfaceAvailable(numSurfaceSpecies, 0LL);
@@ -4806,7 +4809,12 @@ ItoKMCJSON::secondaryEmissionDomain(Vector<ParticleSoA<ItoParticle>>& a_secondar
       return Random::randomPosition(a_cellCenter, lo, hi, a_bndryCentroid, a_bndryNormal, a_dx, 0.0);
     }
 
+#ifdef CD_RZ
+    // Uniform in the volume of the cell's ring.
+    return Random::randomPositionInVolume(a_cellCenter + lo * a_dx, a_cellCenter + hi * a_dx);
+#else
     return a_cellCenter + Random::randomPosition(lo, hi) * a_dx;
+#endif
   };
 
   // Surface species do not take part in domain emission.
@@ -4829,7 +4837,8 @@ ItoKMCJSON::secondaryEmissionDomain(Vector<ParticleSoA<ItoParticle>>& a_secondar
                               m_domainFieldEmission[faceIndex],
                               a_E,
                               a_cellCenter + a_cellCentroid * a_dx,
-                              a_faceArea * a_dx.product() / a_dx[a_dir],
+                              Measure::axisymmetric ? a_faceArea * Measure::faceArea(a_cellCenter, a_dir, a_side, a_dx)
+                                                    : a_faceArea * a_dx.product() / a_dx[a_dir],
                               a_dt);
   }
 }

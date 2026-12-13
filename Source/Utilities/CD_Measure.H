@@ -113,6 +113,38 @@ faceWeight(const IntVect&       a_cell,
            const RealVect&      a_probLo) noexcept;
 
 /**
+ * @brief Physical volume of a whole cell, from the position of its centre.
+ * @details For code that knows a cell by its physical position, such as plasma models. See
+ * cellVolume(const IntVect&, const RealVect&, const RealVect&).
+ * @param[in] a_cellCenter Physical position of the cell centre.
+ * @param[in] a_dx         Grid spacing in each direction.
+ * @return dx.product(), or 2 pi r_c dr dz in an axisymmetric build.
+ */
+inline Real
+cellVolume(const RealVect& a_cellCenter, const RealVect& a_dx) noexcept;
+
+/**
+ * @brief Physical area of one of a cell's whole faces, from the position of the cell centre.
+ * @param[in] a_cellCenter Physical position of the cell centre.
+ * @param[in] a_dir        Direction of the face.
+ * @param[in] a_side       Side of the cell the face is on.
+ * @param[in] a_dx         Grid spacing in each direction.
+ * @return dx.product() / dx[a_dir], or the areas of faceArea(const IntVect&, ...) in an axisymmetric build.
+ */
+inline Real
+faceArea(const RealVect& a_cellCenter, const int a_dir, const Side::LoHiSide a_side, const RealVect& a_dx) noexcept;
+
+/**
+ * @brief Physical area of the EB in a cut cell, from the position of the cell centre.
+ * @param[in] a_bndryArea  The boundary area EBData stores for the cell.
+ * @param[in] a_cellCenter Physical position of the cell centre.
+ * @param[in] a_dx         Grid spacing in each direction.
+ * @return a_bndryArea times the area of an x-face, or of an r-face at the cell centre in an axisymmetric build.
+ */
+inline Real
+ebArea(const Real a_bndryArea, const RealVect& a_cellCenter, const RealVect& a_dx) noexcept;
+
+/**
  * @brief Radius of a finer cell's centre over that of the coarser cell holding it.
  * @details The weight of a finer cell, or of a finer z-face, in a conservative average onto the coarser one: its
  * measure is the coarser one's times this ratio, over refRat^SpaceDim (refRat^(SpaceDim-1) for a face). One in
