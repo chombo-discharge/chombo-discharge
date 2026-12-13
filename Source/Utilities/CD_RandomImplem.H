@@ -27,6 +27,7 @@
 // Our includes
 #include <CD_Random.H>
 #include <CD_Location.H>
+#include <CD_Units.H>
 #include <CD_NamespaceHeader.H>
 
 inline void
@@ -177,6 +178,18 @@ Random::getNormal01()
   CH_assert(s_seeded);
 
   return s_normal01(s_rng);
+}
+
+inline std::array<Real, 3>
+Random::getDirection3D()
+{
+  CH_assert(s_seeded);
+
+  const Real z   = 2.0 * Random::getUniformReal01() - 1.0;
+  const Real phi = 2.0 * Units::pi * Random::getUniformReal01();
+  const Real s   = std::sqrt(std::max(0.0, 1.0 - z * z));
+
+  return {s * std::cos(phi), s * std::sin(phi), z};
 }
 
 inline RealVect
