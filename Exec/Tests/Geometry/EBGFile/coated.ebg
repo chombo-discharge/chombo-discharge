@@ -1,0 +1,17 @@
+ebg 1
+
+# A grounded rod with a dielectric coating written on top of it, so that the coating covers the rod's tip. Two blocks
+# of different permittivity touch below the rod, which the geometry warns about.
+material air     { kind = "gas" }
+material metal   { kind = "electrode", live = true }
+material coating { kind = "dielectric", permittivity = 3 }
+material soft    { kind = "dielectric", permittivity = 2 }
+material hard    { kind = "dielectric", permittivity = 8 }
+
+object overlay {
+  region gas   = box((-1, -1, -1), (1, 1, 1)) material air
+  region rod   = capsule((0, 0, 0), (0, 2, 0), 0.1) material metal
+  region cover = sphere((0, 0, 0), 0.2) material coating
+  region left  = box((-0.8, -0.8, -0.8), (0, -0.4, 0.8)) material soft
+  region right = box((0, -0.8, -0.8), (0.8, -0.4, 0.8)) material hard
+}

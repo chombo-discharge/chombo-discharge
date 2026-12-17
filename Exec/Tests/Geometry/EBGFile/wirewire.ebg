@@ -1,0 +1,21 @@
+ebg 1
+
+# Two insulated wires along z, as the WireWire geometry builds them with its default options. The sheaths are written
+# first, so the wires lie on top of them.
+param r_wire   = 0.1
+param r_sheath = 0.15
+param offset   = 0.15
+param smooth   = 0.01
+
+sheaths = smooth_union(infinite_cylinder((0, offset, 0), r_sheath, "z"),
+                       infinite_cylinder((0, -offset, 0), r_sheath, "z"), smooth = smooth)
+
+material insulation { kind = "dielectric", permittivity = 4 }
+material positive   { kind = "electrode", live = true, voltage_fraction = 0.5 }
+material negative   { kind = "electrode", live = true, voltage_fraction = -0.5 }
+
+object overlay {
+  region sheath = sheaths material insulation
+  region first  = infinite_cylinder((0, offset, 0), r_wire, "z") material positive
+  region second = infinite_cylinder((0, -offset, 0), r_wire, "z") material negative
+}

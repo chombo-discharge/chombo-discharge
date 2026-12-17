@@ -743,9 +743,11 @@ protected:
   /**
    * @brief Build the composite implicit functions of the two phases from the electrodes and dielectrics.
    * @details The gas phase is the region outside every object; the solid phase is the region inside the
-   * dielectrics and outside the electrodes, and is left null when there are no dielectrics.
+   * dielectrics and outside the electrodes, and is left null when there are no dielectrics. This is called more than
+   * once. An override sets m_implicitFunctionGas and m_implicitFunctionSolid, and must freeze m_ebgPool before it
+   * returns, without building anything into it.
    */
-  void
+  virtual void
   buildImplicitFunctions();
 
   /**
