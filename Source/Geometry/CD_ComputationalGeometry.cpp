@@ -150,7 +150,7 @@ ComputationalGeometry::~ComputationalGeometry()
 }
 
 int
-ComputationalGeometry::getMaxGeometricTagDepth(const RealVect& a_pos) const
+ComputationalGeometry::getMaxGeometricTagDepth(const RealVect& a_cellCenter, const RealVect& a_dx) const
 {
   if (m_tagBoxes.empty()) {
     return std::numeric_limits<int>::max();
@@ -159,7 +159,7 @@ ComputationalGeometry::getMaxGeometricTagDepth(const RealVect& a_pos) const
   int depth = 0;
 
   for (const auto& tagBox : m_tagBoxes) {
-    if (tagBox.first.isPointInside(a_pos)) {
+    if (tagBox.first.isPointInside(a_cellCenter)) {
       depth = std::max(depth, tagBox.second);
     }
   }
