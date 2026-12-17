@@ -233,25 +233,6 @@ FieldSolver::computeDisplacementField(MFAMRCellData& a_displacementField, const 
 
   if (m_multifluidIndexSpace->numPhases() > 1 && dielectrics.size() > 0) {
 
-    // Lambda which returns the relative permittivity at some position
-    auto permittivity = [&dielectrics](const RealVect& pos) -> Real {
-      Real minDist = std::numeric_limits<Real>::infinity();
-      int  closest = 0;
-
-      for (int i = 0; i < dielectrics.size(); i++) {
-        const RefCountedPtr<BaseIF> func = dielectrics[i].getImplicitFunction();
-
-        const Real curDist = func->value(pos);
-
-        if (std::abs(curDist) <= std::abs(minDist)) {
-          minDist = curDist;
-          closest = i;
-        }
-      }
-
-      return dielectrics[closest].getPermittivity(pos);
-    };
-
     // Iterate through data
     for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
       const RealVect           dx     = m_amr->getDx()[lvl];
@@ -278,7 +259,7 @@ FieldSolver::computeDisplacementField(MFAMRCellData& a_displacementField, const 
         auto regularKernel = [&](const IntVect& iv) -> void {
           if (ebisbox.isRegular(iv)) {
             const RealVect pos    = probLo + (0.5 * RealVect::Unit + RealVect(iv)) * dx;
-            const Real     epsRel = permittivity(pos);
+            const Real     epsRel = this->getDielectricPermittivity(pos);
 
             for (int comp = 0; comp < SpaceDim; comp++) {
               Dreg(iv, comp) *= epsRel;
@@ -289,14 +270,14 @@ FieldSolver::computeDisplacementField(MFAMRCellData& a_displacementField, const 
         // Irregular kernel
         auto irregularKernel = [&](const VolIndex& vof) -> void {
           const RealVect pos    = probLo + Location::position(m_dataLocation, vof, ebisbox, dx);
-          const Real     epsRel = permittivity(pos);
+          const Real     epsRel = this->getDielectricPermittivity(pos);
 
           for (int comp = 0; comp < SpaceDim; comp++) {
             Dsol(vof, comp) *= epsRel;
           }
         };
 
-        // Not vectorizable: permittivity(pos) makes virtual BaseIF::value calls per cell.
+        // Not vectorizable: getDielectricPermittivity makes virtual BaseIF::value calls per cell.
         // Multi-cut N/A: singly-cut cells must use centroid position (irregular path).
         BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, regularKernel);
         BoxLoops::loop(vofit, irregularKernel);
