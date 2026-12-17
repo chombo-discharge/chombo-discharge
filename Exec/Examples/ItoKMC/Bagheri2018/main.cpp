@@ -28,7 +28,7 @@
 #include <CD_ItoKMCStreamerTagger.H>
 #include <CD_Location.H>
 #include <CD_ParallelOps.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_Rod.H>
 #include <CD_Units.H>
 
@@ -255,7 +255,7 @@ main(int argc, char* argv[])
   // Without the rod the electrodes are the domain boundaries, as in the paper. The rod is an optional electrode that
   // reaches from the upper boundary down to the seed.
   auto compgeom = rod ? RefCountedPtr<ComputationalGeometry>(new Rod())
-                      : RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+                      : RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics  = RefCountedPtr<ItoKMCPhysics>(new ItoKMCJSON());
   auto stepper  = RefCountedPtr<ItoKMCStepper<I, C, R, F>>(new Bagheri2018Stepper(physics, report, interval));

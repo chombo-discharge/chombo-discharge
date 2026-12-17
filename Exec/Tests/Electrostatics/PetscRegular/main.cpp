@@ -23,7 +23,7 @@
 #include <CD_RefinementBoxTagger.H>
 #include <CD_FieldSolverGMG.H>
 #include <CD_FieldSolverAMG.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <CD_ParallelOps.H>
 #include <CD_Units.H>
@@ -210,7 +210,7 @@ main(int argc, char* argv[])
   // Scoped so that the PETSc objects are destroyed before ChomboDischarge::finalize finalizes PETSc and MPI.
   {
     // The driver sets up the mesh. Its FieldStepper uses FieldSolverGMG, so the operators GMG needs are registered.
-    auto        compgeom = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+    auto        compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto        amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
     std::string realm;
 

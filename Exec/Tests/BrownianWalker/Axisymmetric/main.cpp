@@ -21,7 +21,7 @@
 #include <CD_ItoSolver.H>
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_BrownianWalkerStepper.H>
 #include <CD_DataOps.H>
 
@@ -76,7 +76,7 @@ main(int argc, char* argv[])
 
   check(v[0] == 0.0, "the blob must be centred on the axis");
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto solver      = RefCountedPtr<ItoSolver>(new ItoSolver());
   auto timestepper = RefCountedPtr<TimeStepper>(new BrownianWalkerStepper(solver));

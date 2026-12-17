@@ -11,17 +11,16 @@ For other problems, such as ones involving electric fields, the classification i
 
    Here is the `ComputationalGeometry C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classComputationalGeometry.html>`_.
    
-``ComputationalGeometry`` is *not* an abstract class.
-The default implementation is an empty geometry, i.e., a geometry without any solid objects.
-Several pre-defined geometries are included in :file:`$DISCHARGE_HOME/Geometries`.
-
-Making a non-empty ``ComputationalGeometry`` class requires that you inherit from ``ComputationalGeometry`` and instantiate the class members specified in :numref:`ComputationalGeometryMembers`.
+``ComputationalGeometry`` reads the geometry from an ``.ebg`` file, see :ref:`Chap:EBGFile`.
+With ``ComputationalGeometry.file = regular`` the geometry has no solid objects.
+Several C++ geometries are still included in :file:`$DISCHARGE_HOME/Geometries`; they are being replaced by ``.ebg`` files.
+They inherit from ``ComputationalGeometry`` and instantiate the class members specified in :numref:`ComputationalGeometryMembers`, and run only with ``ComputationalGeometry.file = regular``.
 
 .. _ComputationalGeometryMembers:		    
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of the ``ComputationalGeometry`` base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.
-   :lines: 515-597
+   :lines: 530-612
    :emphasize-lines: 55, 60, 83
    :dedent: 2
 
@@ -121,7 +120,7 @@ It is possible to retrieve the implicit functions for the electrodes and dielect
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :caption: Member functions for retrieving the defined electrodes and dielectrics. 
    :language: c++
-   :lines: 108-120
+   :lines: 123-135
    :dedent: 2
 
 Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
@@ -148,15 +147,20 @@ There is no corresponding function for the interior of the electrodes as the sol
 Geometries from .ebg files
 --------------------------
 
-The ``EBGFile`` geometry in :file:`$DISCHARGE_HOME/Geometries/EBGFile` reads its electrodes and dielectrics from a file written in the EBGeometry language.
-It is selected like every other geometry, e.g. ``setup.py -geometry EBGFile``, and takes these input options:
+``ComputationalGeometry`` reads its electrodes and dielectrics from a file written in the EBGeometry language.
+Its input options are all required:
 
-* ``EBGFile.file`` names the file, relative to the run directory.
+* ``ComputationalGeometry.file`` names the file, relative to the run directory, or is ``regular`` for a geometry without solid objects.
   Every MPI rank reads the file itself.
-* ``EBGFile.param.<name> = <value>`` sets the file's ``param <name>``, written as in the file, e.g. ``EBGFile.param.r_wire = 0.12``.
-  A name the file does not define stops the run.
-  ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
-  A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
+* ``ComputationalGeometry.verbose`` makes every member function announce itself in ``pout``.
+* ``ComputationalGeometry.profile`` reports the levels and timings of the grid generation.
+* ``ComputationalGeometry.refine_angles`` splits irregular boxes whose normals differ by more than this angle; a negative value uses ``Driver.refine_angles``.
+* ``ComputationalGeometry.num_tag_boxes`` is the number of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
+
+``ComputationalGeometry.param.<name> = <value>`` sets the file's ``param <name>``, written as in the file, e.g. ``ComputationalGeometry.param.r_wire = 0.12``.
+A name the file does not define stops the run, and so does any ``ComputationalGeometry.param.<name>`` with ``ComputationalGeometry.file = regular``.
+ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
+A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
 
 The file's ``object`` must be an ``overlay``.
 Each of its regions needs a material, and each material a ``kind``:
@@ -175,6 +179,7 @@ Each of its regions needs a material, and each material a ``kind``:
      - None. The region is skipped.
 
 Any other key stops the run, as does any error in the file.
+A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
 The message gives the file, line and column where they are known.
 
 **Materials.**
@@ -197,7 +202,7 @@ This replaces the construction in :eq:`ElectrodeRegion` and :eq:`DielectricRegio
 **Dielectrics in contact.**
 There is one solid phase, so the field solver does not resolve an interface between two dielectrics.
 A cell takes the permittivity of the dielectric that contains it.
-``EBGFile`` warns about every pair of dielectric regions that may touch and have different permittivities.
+``ComputationalGeometry`` warns about every pair of dielectric regions that may touch and have different permittivities.
 
 **Refinement limits.**
 A domain named ``refinement`` limits how far geometric tags refine near each of its surface groups.

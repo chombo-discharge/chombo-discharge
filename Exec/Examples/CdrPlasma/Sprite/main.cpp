@@ -6,7 +6,7 @@
 #include <CD_RtLayoutImplem.H>
 #include <CD_McPhoto.H>
 #include <CD_CdrPlasmaJSON.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaStreamerTagger.H>
 
@@ -20,7 +20,7 @@ main(int argc, char* argv[])
 
   Random::seed();
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics     = RefCountedPtr<CdrPlasmaPhysics>(new CdrPlasmaJSON());
   auto timestepper = RefCountedPtr<CdrPlasmaStepper>(new CdrPlasmaGodunovStepper(physics));

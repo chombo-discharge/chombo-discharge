@@ -15,6 +15,7 @@
 
 // Std includes
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -32,6 +33,7 @@
 
 // Our includes
 #include <CD_Dielectric.H>
+#include <CD_EBGeometryIF.H>
 #include <CD_Electrode.H>
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_RealBox.H>
@@ -45,12 +47,18 @@ class HDF5Handle;
 class PolyhedralGeometryShop;
 
 /**
- * @brief Abstract base class for geometries
- * @details This class encapsulates computational geometries in chombo-discharge. If you construct this object as-is,
- * you will get a blank geometry. To include EBs one must set the electrodes and dielectrics. This is not a pure
- * function, so you can set those objects directly from a ComputationalGeometry object. However, in almost all cases one
- * will want to derive from ComputationalGeometry and create a parametrized geometry (that is what
- * $DISCHARGE_HOME/Geometries is for!).
+ * @brief The computational geometry: the electrodes and dielectrics, and the generation of the cut cells.
+ * @details The geometry is read from the EBGeometry .ebg file named by ComputationalGeometry.file, or is regular
+ * (no electrodes or dielectrics) when that key is 'regular'. The file's object must be an overlay whose regions each
+ * have a material with a "kind": "electrode", "dielectric" or "gas". Each electrode and dielectric region becomes an
+ * electrode or a dielectric whose implicit function is the region's own, so that a region written on top of another
+ * covers it. Electrodes and dielectrics are numbered in the order their regions are written. Gas regions are skipped;
+ * the gas phase is everything outside the electrode and dielectric regions. The phase functions are those of the
+ * electrode and dielectric regions, and of the dielectric regions, each taken as one solid, so that two regions in
+ * contact do not put a boundary between them. A file without electrode or dielectric regions gives a regular geometry.
+ * The file is 3D; 2D simulations slice it through z = 0. The run stops on any error in the file, with the file, line
+ * and column where they are known. A derived class may add electrodes and dielectrics instead, but only with
+ * ComputationalGeometry.file = regular.
  */
 class ComputationalGeometry
 {
@@ -78,7 +86,10 @@ public:
   using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K>;
 
   /**
-   * @brief Constructor. Sets a blank geometry.
+   * @brief Constructor. Reads the class options and, unless ComputationalGeometry.file is 'regular', the file.
+   * @details Each param of the file can be set with ComputationalGeometry.param.\<name\>, written as in the file. A
+   * name the file does not define stops the run, and so does any such key with 'regular'. ParmParse reads the value
+   * first, so it may not hold double quotes, an '=' or a leading '-name'.
    */
   ComputationalGeometry();
 
@@ -94,10 +105,14 @@ public:
    * default reads the boxes ComputationalGeometry.tag_box<n>_lo/hi/depth and tests the cell center against them.
    * Without boxes it permits every depth. With boxes, a cell whose center is inside one or more boxes gets the largest
    * depth among them, and a cell whose center is outside every box gets depth zero, so the grid there stays on the
-   * coarsest level. The polyhedral generator resolves the geometry no finer than this depth where it splits a box
-   * only because the geometric tags refine its surface (Driver.refine_electrodes and Driver.refine_dielectrics); the
-   * curvature, edge-crossing and multi-valued rules still resolve the geometry to the EB depth. The other generators
-   * resolve the geometry to the EB depth along every surface.
+   * coarsest level. The file's refinement domain limits the depth further: the cell center and each of the cell's
+   * corners is mapped to the surface closest to it within the region it is in, and that surface to its group of the
+   * refinement domain. The cell takes the smallest max_refine among those groups and the tag boxes' depth; a surface
+   * in no group sets no limit, and neither does a file without a refinement domain. The polyhedral generator resolves
+   * the geometry no finer than this depth where it splits a box only because the geometric tags refine its surface
+   * (Driver.refine_electrodes and Driver.refine_dielectrics); the curvature, edge-crossing and multi-valued rules still
+   * resolve the geometry to the EB depth. The other generators resolve the geometry to the EB depth along every
+   * surface.
    * @param[in] a_cellCenter Cell center in physical space.
    * @param[in] a_dx         Cell size.
    * @return The number of levels geometric tags may refine to in the cell.
@@ -597,6 +612,40 @@ protected:
   Real m_eps0;
 
   /**
+   * @brief The .ebg file the geometry is read from (ComputationalGeometry.file), or 'regular' for none.
+   */
+  std::string m_file;
+
+  /**
+   * @brief Gas-phase function from the file: outside the electrode and dielectric regions taken as one solid. Null
+   * when the file has no electrode or dielectric regions, or when no file is read.
+   */
+  RefCountedPtr<BaseIF> m_fileGasFunction;
+
+  /**
+   * @brief Solid-phase function from the file: inside the dielectric regions taken as one solid. Null without
+   * dielectric regions.
+   */
+  RefCountedPtr<BaseIF> m_fileSolidFunction;
+
+  /**
+   * @brief The implicit functions of the electrodes and then the dielectrics read from the file, in order.
+   * @details buildImplicitFunctions() checks the electrodes and dielectrics against them, so that a derived class
+   * cannot add or replace solids of a file.
+   */
+  std::vector<const BaseIF*> m_fileSolids;
+
+  /**
+   * @brief The file's refinement domain, which maps a surface to its surface group. Empty when the file has none.
+   */
+  std::optional<EBGeometry::Domain<Real, EBGeometry::TapeFeature::Weld>> m_refinement;
+
+  /**
+   * @brief The max_refine of each surface group of the refinement domain.
+   */
+  std::vector<int> m_maxRefine;
+
+  /**
    * @brief Boxes in physical space, each with the depth that geometric tags may refine to inside it.
    * @details Read from ComputationalGeometry.num_tag_boxes and ComputationalGeometry.tag_box<n>_lo/hi/depth. Empty
    * means geometric tags are not restricted.
@@ -660,13 +709,12 @@ protected:
   int m_maxBlockSize;
 
   /**
-   * @brief Whether makeGrids reports its levels and its timings to pout. ComputationalGeometry.profile, off by
-   * default.
+   * @brief Whether makeGrids reports its levels and its timings to pout. ComputationalGeometry.profile.
    */
   bool m_profile;
 
   /**
-   * @brief Whether every member function announces itself in pout. ComputationalGeometry.verbose, off by default.
+   * @brief Whether every member function announces itself in pout. ComputationalGeometry.verbose.
    */
   bool m_verbose;
 
@@ -755,11 +803,18 @@ protected:
   reportGrids() const;
 
   /**
+   * @brief Read the .ebg file: the electrodes, the dielectrics, the phase functions and the refinement domain.
+   * @param[in] a_file The file, relative to the run directory.
+   */
+  void
+  readFile(const std::string& a_file);
+
+  /**
    * @brief Build the composite implicit functions of the two phases from the electrodes and dielectrics.
-   * @details The gas phase is the region outside every object; the solid phase is the region inside the
-   * dielectrics and outside the electrodes, and is left null when there are no dielectrics. This is called more than
-   * once. An override sets m_implicitFunctionGas and m_implicitFunctionSolid, and must freeze m_ebgPool before it
-   * returns, without building anything into it.
+   * @details With a file, the phase functions are the file's. Otherwise the gas phase is the region outside every
+   * object, and the solid phase is the region inside the dielectrics and outside the electrodes, left null when there
+   * are no dielectrics. This is called more than once. An override sets m_implicitFunctionGas and
+   * m_implicitFunctionSolid, and must freeze m_ebgPool before it returns, without building anything into it.
    */
   virtual void
   buildImplicitFunctions();

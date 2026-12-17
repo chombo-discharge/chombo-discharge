@@ -24,7 +24,7 @@
 #include <CD_Location.H>
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_AdvectionDiffusionStepper.H>
 
 using namespace ChomboDischarge;
@@ -212,7 +212,7 @@ diffusion()
   Real errors[2];
 
   for (int i = 0; i < 2; i++) {
-    auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+    auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
     auto solver      = RefCountedPtr<CdrSolver>(new CdrCTU());
     auto timestepper = RefCountedPtr<AdvectionDiffusionStepper>(new AdvectionDiffusionStepper(solver));
@@ -281,7 +281,7 @@ converging()
     return std::exp(2.0 * contraction * a_time) * std::exp(-(r * r + dz * dz) / (blobRadius * blobRadius));
   };
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto solver      = RefCountedPtr<CdrSolver>(new CdrCTU());
   auto timestepper = RefCountedPtr<AdvectionDiffusionStepper>(new AdvectionDiffusionStepper(solver));

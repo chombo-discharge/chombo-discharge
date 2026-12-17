@@ -14,7 +14,7 @@ parser.add_argument('-procs',           type=int,  help='Processors to use when 
 parser.add_argument('-discharge_home',  type=str,  help="Source code base directory", default=os.environ.get('DISCHARGE_HOME', os.getcwd()))
 parser.add_argument('-base_dir',        type=str,  help="Base directory of mini-app", default="./MyApplications")
 parser.add_argument('-app_name',        type=str,  help="Mini app name. An error message is issued if the name already exists")
-parser.add_argument('-geometry',        type=str,  help="Geometry class", default="RegularGeometry")
+parser.add_argument('-geometry',        type=str,  help="Geometry class", default="ComputationalGeometry")
 
 args = parser.parse_args()
 

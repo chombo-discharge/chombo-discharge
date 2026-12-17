@@ -14,7 +14,7 @@ parser.add_argument('-app_name',        type=str,  help="Program folder. An erro
 parser.add_argument('-field_solver',    type=str,  help="Field solver (default: %(default)s)", default="FieldSolverMG")
 parser.add_argument('-particle_type',   type=str,  help="Tracer particle type (default: %(default)s)", default="TracerParticle<2,2>")
 parser.add_argument('-cdr_solver',      type=str,  help="Tracer particle type (default: %(default)s)", default="CdrCTU")
-parser.add_argument('-geometry',        type=str,  help="Geometry class (default: %(default)s)", default="RegularGeometry")
+parser.add_argument('-geometry',        type=str,  help="Geometry class (default: %(default)s)", default="ComputationalGeometry")
 
 args = parser.parse_args()
 
