@@ -22,7 +22,7 @@
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
 #include <CD_Random.H>
-#include <CD_Cylinder.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_SpherePlane.H>
 #include <CD_BrownianWalkerStepper.H>
 
@@ -72,7 +72,7 @@ main(int argc, char* argv[])
     compgeom = RefCountedPtr<ComputationalGeometry>(new SpherePlane());
   }
   else if (geometry == "rod") {
-    compgeom = RefCountedPtr<ComputationalGeometry>(new Cylinder());
+    compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   }
   else {
     MayDay::Abort("AxisymmetricMirror test: 'geometry' must be 'sphere' or 'rod'");

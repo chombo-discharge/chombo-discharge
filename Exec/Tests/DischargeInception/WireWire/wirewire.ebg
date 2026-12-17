@@ -1,0 +1,21 @@
+ebg 1
+
+# Two insulated wires along z, with voltage fractions 0.5 and -0.5. The sheaths are smoothly joined and written
+# first, so the wires lie on top of them.
+param r_wire   = 500E-6
+param r_sheath = 600E-6
+param offset   = 600E-6
+param smooth   = 10E-6
+
+sheaths = smooth_union(infinite_cylinder((0, offset, 0), r_sheath, "z"),
+                       infinite_cylinder((0, -offset, 0), r_sheath, "z"), smooth = smooth)
+
+material insulation { kind = "dielectric", permittivity = 4 }
+material positive   { kind = "electrode", live = true, voltage_fraction = 0.5 }
+material negative   { kind = "electrode", live = true, voltage_fraction = -0.5 }
+
+object overlay {
+  region sheath = sheaths material insulation
+  region first  = infinite_cylinder((0, offset, 0), r_wire, "z") material positive
+  region second = infinite_cylinder((0, -offset, 0), r_wire, "z") material negative
+}

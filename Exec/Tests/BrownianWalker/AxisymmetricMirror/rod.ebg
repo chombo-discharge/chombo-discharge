@@ -1,0 +1,10 @@
+ebg 1
+
+# A live rod of radius 0.3 on the axis, with its ends far outside the domain.
+param radius = 0.3
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region rod = cylinder((0, -10, 0), (0, 10, 0), radius) material metal
+}

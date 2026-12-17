@@ -1,0 +1,10 @@
+ebg 1
+
+# A live cylinder electrode of radius 0.25 along the diagonal of the xy plane, with its ends far outside the domain.
+param radius = 0.25
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region rod = cylinder((-10, -10, 0), (10, 10, 0), radius) material metal
+}

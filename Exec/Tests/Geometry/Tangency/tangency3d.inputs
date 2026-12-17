@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = cylinder.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false           ## Announce every member function in pout
+ComputationalGeometry.profile           = false           ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1              ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0               ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -75,19 +75,6 @@ Driver.grow_geo_tags                = 2             ## How much to grow tags whe
 Driver.refine_angles                = 15.           ## Refine cells if angle between elements exceed this value.
 Driver.refine_electrodes            = 0             ## Refine electrode surfaces. -1 => equal to refine_geometry
 Driver.refine_dielectrics           = 0             ## Refine dielectric surfaces. -1 => equal to refine_geometry
-
-# ====================================================================================================
-# Cylinder geometry class options
-# ====================================================================================================
-Cylinder.turn_off          = false        ## Turn on/off geometry
-Cylinder.fluid_outside     = true         ## Solution region on inside/outside
-Cylinder.material          = electrode    ## Material type. 'dielectric' or 'electrode'
-Cylinder.live              = true         ## If electrode, this sets the live/grounded voltage
-Cylinder.permittivity      = 4            ## If dielectric, this sets the permittivity
-Cylinder.z_coord           = 0.0          ## z-coordinate if doing 2D
-Cylinder.center1           = -10 -10 0    ## One endpoint. Must have 3 entries
-Cylinder.center2           = 10  10 0     ## Other endpoint. Must have 3 entries.
-Cylinder.radius            = 0.25         ## Cylinder radius.
 
 # ====================================================================================================
 # PolyhedralGeometryShop class options

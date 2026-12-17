@@ -1,8 +1,7 @@
 # ====================================================================================================
 # Voltage curve
 # ====================================================================================================
-WireWire.potential     = 1.5E3
-WireWire.basename      = pout
+ItoKMC.potential     = 1.5E3    ## Potential of the live wire
 
 # ====================================================================================================
 # AmrMesh class options
@@ -42,11 +41,11 @@ AmrMesh.mirror_min_denom        = 1.E-4                ## Mirror deposition: ref
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = wirewire.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false           ## Announce every member function in pout
+ComputationalGeometry.profile           = false           ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1              ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0               ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -224,27 +223,6 @@ McPhoto.source_type              = number           ## 'number'      -> Source t
                                                     # 'rate'        -> Source terms contains the rate
 McPhoto.deposition               = cic              ## 'ngp'  -> nearest grid point, 'cic' -> cloud-in-cell
 McPhoto.deposition_cf            = transition       ## 'interp', 'halo', 'halo_ngp', 'transition'.
-
-# ====================================================================================================
-# WireWire geometry class options
-#
-# Note: For this geometry the wires get a partial voltage. Insulation sheaths are turned off
-#       if the dielectric radius is smaller than the electrode radius.
-# ====================================================================================================
-WireWire.insulation_permittivity     = 4.0      ## Insulation permittivity
-WireWire.smooth_length               = 10E-6    ## Smoothing length
-
-WireWire.first.on                    = true        ## Wire on or not
-WireWire.first.electrode_radius      = 500E-6      ## Wire radius
-WireWire.first.potential             = 0.5         ## Relative potential on wire
-WireWire.first.dielectric_radius     = 600E-6      ## Sheath radius
-WireWire.first.center                = 0 600E-6    ## Wire center
-
-WireWire.second.on                    = true         ## Wire on or not
-WireWire.second.electrode_radius      = 500E-6       ## Wire radius
-WireWire.second.potential             = -0.5         ## Relative potential on wire
-WireWire.second.dielectric_radius     = 600E-6       ## Sheath radius
-WireWire.second.center                = 0 -600E-6    ## Wire center
 
 # ====================================================================================================
 # ItoKMCGodunovStepper class options

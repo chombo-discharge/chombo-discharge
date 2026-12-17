@@ -1,0 +1,46 @@
+ebg 1
+
+# A grooved dielectric shaft through a live hollow electrode, both along y.
+
+# The electrode: a hollow cylinder with rounded edges along z, made of two cylinders and two tori, stretched to its
+# length, turned to lie along +y and moved into place.
+param r_inner     = 1.7500001E-2
+param r_outer     = 2.001E-2
+param curvature   = 300E-6
+param length      = 4.00123E-2
+param e_translate = (2.1E-3, 0, 0)
+
+h            = curvature / 2
+outer_cyl    = cylinder((0, 0, -h), (0, 0, h), r_outer - h)
+inner_cyl    = cylinder((0, 0, -h), (0, 0, h), r_inner + h)
+outer_torus  = rotate(torus((0, 0, 0), r_outer - h, h), 90, "x")
+inner_torus  = rotate(torus((0, 0, 0), r_inner + h, h), 90, "x")
+ring         = union(union(difference(outer_cyl, inner_cyl), outer_torus), inner_torus)
+holder       = elongate(ring, (0, 0, (length - curvature) / 2))
+electrode    = translate(rotate(holder, -90, "x"), e_translate)
+
+# The dielectric: a shaft along z with circular grooves, made by removing a row of tori from an infinite cylinder,
+# turned to lie along +y and moved into place.
+param permittivity    = 4.3
+param r_shaft         = 1.49991E-2
+param profile_major   = 1.5E-2
+param profile_minor   = 1E-3
+param profile_period  = 2.5E-3
+param profile_lo      = 0
+param profile_hi      = 24
+param profile_shift   = 4.0E-3
+param profile_smooth  = 0.0002
+param d_translate     = (0, 0, 0)
+
+core    = infinite_cylinder((0, 0, 0), r_shaft, "z")
+groove  = rotate(torus((0, 0, 0), profile_major, profile_minor), 90, "x")
+grooves = translate(repeat(groove, (1, 1, profile_period), (0, 0, profile_lo), (0, 0, profile_hi)), (0, 0, profile_shift))
+shaft   = translate(rotate(smooth_difference(core, grooves, smooth = profile_smooth), -90, "x"), d_translate)
+
+material metal      { kind = "electrode", live = true }
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region holder = electrode material metal
+  region shaft  = shaft material insulation
+}

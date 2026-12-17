@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = shaft.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false        ## Announce every member function in pout
+ComputationalGeometry.profile           = false        ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1           ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0            ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -121,53 +121,6 @@ FieldSolverGMG.gmg_cycle                 = vcycle       ## Cycle type. Only 'vcy
 FieldSolverGMG.gmg_smoother              = red_black    ## Relaxation type. 'jacobi', 'multi_color', or 'red_black'
 FieldSolverGMG.gmg_relax_factor          = 1.0          ## Adjustable SOR factor
 FieldSolverGMG.gmg_reflux_free           = false        ## If true, use reflux-free AMR operator
-
-# ====================================================================================================
-# MechanicalShaft geometry class options
-# ====================================================================================================
-MechanicalShaft.eps0     = 1    ## Background permittivity
-
-# Electrode settings
---------------------
-MechanicalShaft.electrode.live             = true       ## Live electrode or not
-MechanicalShaft.electrode.endpoint1        = -10 0 0    ## One endpoint
-MechanicalShaft.electrode.endpoint2        = 10 0 0     ## Other endpoint
-MechanicalShaft.electrode.outer_radius     = 0.8        ## Electrode outer radius
-MechanicalShaft.electrode.inner_radius     = 0.4        ## Electrode inner radius
-MechanicalShaft.electrode.curvature        = 0.1        ## Outer curvature
-
-# Mechshaft settings
---------------------
-MechanicalShaft.dielectric.shaft_shape      = polygon    ## 'polygon', 'cylinder', or 'cyl_profile'
-MechanicalShaft.dielectric.permittivity     = 4.0        ## Dielectric permittivity
-
-# Subsettings for polygonal cross section
------------------------------------------
-MechanicalShaft.dielectric.polygon.endpoint1     = 0 0 -4    ## One endpoint
-MechanicalShaft.dielectric.polygon.endpoint2     = 0 0  4    ## Other endpoint
-MechanicalShaft.dielectric.polygon.num_sides     = 5         ## Number of sides for polygon shape.
-MechanicalShaft.dielectric.polygon.radius        = 0.4       ## Dielectric rod radius
-MechanicalShaft.dielectric.polygon.curvature     = 0.2       ## Rounding radius
-
-# Subsettings for 'cylinder'
-----------------------------
-MechanicalShaft.dielectric.cylinder.endpoint1     = -10 0 0    ## Endpoint 1
-MechanicalShaft.dielectric.cylinder.endpoint2     = 10 0 0     ## Endpoint 2
-MechanicalShaft.dielectric.cylinder.radius        = 0.25       ## Cylinder radius
-MechanicalShaft.dielectric.cylinder.curvature     = 0.1        ## Rounding radius
-
-# Subsettings for 'cyl_profile'
--------------------------------
-MechanicalShaft.dielectric.cyl_profile.endpoint1           = 0 0 -4    ## Endpoint 1
-MechanicalShaft.dielectric.cyl_profile.endpoint2           = 0 0  4    ## Endpoint 2
-MechanicalShaft.dielectric.cyl_profile.cylinder_radius     = 0.3       ## Cylinder radius
-MechanicalShaft.dielectric.cyl_profile.torus_major         = 0.3       ## Major torus radius
-MechanicalShaft.dielectric.cyl_profile.torus_minor         = 0.1       ## Minor torus radius
-MechanicalShaft.dielectric.cyl_profile.torus_distance      = 0.2       ## Distance between each torus
-MechanicalShaft.dielectric.cyl_profile.nleft               = 6         ## Number of toroids to the left of center
-MechanicalShaft.dielectric.cyl_profile.nright              = 6         ## Number of toroids to the right of center
-MechanicalShaft.dielectric.cyl_profile.shift               = 0         ## Toroid shift from center
-MechanicalShaft.dielectric.cyl_profile.curvature           = 0.1       ## Curvature
 
 # ====================================================================================================
 # FIELD_STEPPER CLASS OPTIONS

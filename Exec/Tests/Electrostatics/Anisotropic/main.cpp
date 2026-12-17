@@ -9,7 +9,7 @@
 // in every direction, and the order of convergence of the volume-weighted L1 error must not fall below a minimum.
 #include <CD_Driver.H>
 #include <CD_FieldSolverGMG.H>
-#include <CD_CoaxialCable.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <CD_Location.H>
 #include <CD_ParallelOps.H>
@@ -46,10 +46,10 @@ computeError(AmrMesh& a_amr, MFAMRCellData& a_potential)
   Real c;
   Real eps;
 
-  ParmParse("CoaxialCable.inner").get("radius", a);
-  ParmParse("CoaxialCable.outer").get("radius", b);
-  ParmParse("CoaxialCable.dielectric").get("radius", c);
-  ParmParse("CoaxialCable.dielectric").get("eps", eps);
+  ParmParse("ComputationalGeometry.param").get("r_inner", a);
+  ParmParse("ComputationalGeometry.param").get("r_outer", b);
+  ParmParse("ComputationalGeometry.param").get("r_dielectric", c);
+  ParmParse("ComputationalGeometry.param").get("eps", eps);
 
   const Real B1 = 1.0 / (eps * std::log(c / b) - std::log(c / a));
   const Real B2 = eps * B1;
@@ -107,7 +107,7 @@ main(int argc, char* argv[])
 
   pp.get("min_order", minOrder);
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new CoaxialCable());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<FieldStepper<FieldSolverGMG>>(new FieldStepper<FieldSolverGMG>());

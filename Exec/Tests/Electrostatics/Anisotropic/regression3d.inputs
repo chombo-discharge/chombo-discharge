@@ -37,11 +37,15 @@ AmrMesh.load_balance            = volume            ## Load balancing algorithm.
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file                   = coaxial3d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose                = false            ## Announce every member function in pout
+ComputationalGeometry.profile                = false            ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles          = -1               ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes          = 0                ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.param.r_inner          = 1.0              ## Inner electrode radius, read by the test for the exact solution
+ComputationalGeometry.param.r_dielectric     = 2.0              ## Dielectric radius
+ComputationalGeometry.param.r_outer          = 3.0              ## Outer electrode radius
+ComputationalGeometry.param.eps              = 10.0             ## Dielectric permittivity
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -140,21 +144,6 @@ FieldStepper.init_rho         = 0.0               ## Space charge density
 FieldStepper.init_sigma       = 0.0               ## Surface charge density
 FieldStepper.rho_center       = -0.5 -0.5 -0.5    ## Space charge blob center
 FieldStepper.rho_radius       = 0.25              ## Space charge blob radius
-
-# ====================================================================================================
-# COAXIAL_CABLE CLASS OPTIONS
-# ====================================================================================================
-CoaxialCable.endpoint1             = 0 0 -10    ## One endpoint. Only this one is used in 2D.
-CoaxialCable.endpoint2             = 0 0 10     ## Other endpoint.
-CoaxialCable.outer.on              = true       ## Use the outer electrode or not
-CoaxialCable.outer.radius          = 3.0        ## Outer electrode radius
-CoaxialCable.outer.live            = false      ## Live or not
-CoaxialCable.inner.on              = true       ## Use the inner electrode or not
-CoaxialCable.inner.radius          = 1.0        ## Inner electrode radius
-CoaxialCable.inner.live            = true       ## Live or not
-CoaxialCable.dielectric.on         = true       ## Use the dielectric or not
-CoaxialCable.dielectric.radius     = 2.0        ## Dielectric radius
-CoaxialCable.dielectric.eps        = 10.0       ## Dielectric permittivity
 
 # ====================================================================================================
 # ANISOTROPIC TEST OPTIONS
