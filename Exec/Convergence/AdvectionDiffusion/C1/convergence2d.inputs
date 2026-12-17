@@ -117,7 +117,7 @@ RodDielectric.electrode.radius        = 0.05     ## Electrode radius
 RodDielectric.electrode.live          = true     ## Live or not
 
 RodDielectric.dielectric.on               = true      ## Use dielectric or not
-RodDielectric.dielectric.shape            = sphere    ## 'plane', 'box', 'perlin_box', 'sphere'.
+RodDielectric.dielectric.shape            = sphere    ## 'plane', 'box', 'sphere'.
 RodDielectric.dielectric.permittivity     = 4         ## Dielectric permittivity
 
 # Subsettings for 'plane'
@@ -128,17 +128,6 @@ RodDielectric.plane.normal     = 0 0 1       ## Plane normal vector (outward)
 RodDielectric.box.lo_corner     = -.75 -.75 -.75    ## Lo box corner
 RodDielectric.box.hi_corner     = .75  .75 -.25     ## High box corner
 RodDielectric.box.curvature     = 0.2
-
-# Subsettings for 'perlin_box'
-RodDielectric.perlin_box.point             = 0  0 -0.5    ## Slab center-point (side with roughness)
-RodDielectric.perlin_box.normal            = 0  0  1      ## Slab normal
-RodDielectric.perlin_box.curvature         = 0.5          ## Slab rounding radius
-RodDielectric.perlin_box.dimensions        = 1  1  10     ## Slab dimensions
-RodDielectric.perlin_box.noise_amp         = 0.1          ## Noise amplitude
-RodDielectric.perlin_box.noise_octaves     = 1            ## Noise octaves
-RodDielectric.perlin_box.noise_persist     = 0.5          ## Octave persistence
-RodDielectric.perlin_box.noise_freq        = 5 5 5        ## Noise frequency
-RodDielectric.perlin_box.noise_reseed      = false        ## Reseed noise or not
 
 # Subsettings for sphere
 RodDielectric.sphere.center     = 0 0     ## Low corner

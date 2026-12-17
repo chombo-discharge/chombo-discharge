@@ -66,13 +66,6 @@ protected:
    */
   static RefCountedPtr<BaseIF>
   getSphere();
-
-  /**
-   * @brief Get a Perlin-noise-perturbed box implicit function.
-   * @return Signed distance function for a Perlin box.
-   */
-  static RefCountedPtr<BaseIF>
-  getPerlinBox();
 };
 
 #include <CD_NamespaceFooter.H>

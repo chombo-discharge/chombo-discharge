@@ -1,9 +1,9 @@
 // The plane z = 0 lying on a node plane, with a checkerboard of height a at its nodes. Every face in the node plane
 // carries corners b+a, b-a, b+a, b-a, so its signs alternate, and the function at its centre is b. With b < 0 the
 // face joins its fluid corners, so the cell above holds two solid tips of height about a in a cell of fluid, and
-// the cell below holds a strip of fluid. Dialling a down to round-off reproduces the NoisePlane configuration;
-// dialling it up makes the tips real geometry. Either way the cell above is kept: its fluid is one piece and
-// fills nearly all of it.
+// the cell below holds a strip of fluid. Dialling a down to round-off gives a nearly flat surface whose corner signs
+// still alternate; dialling it up makes the tips real geometry. Either way the cell above is kept: its fluid is one
+// piece and fills nearly all of it.
 #include <CD_Driver.H>
 #include <CD_GeometryStepper.H>
 
