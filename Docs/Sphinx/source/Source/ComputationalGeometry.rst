@@ -194,6 +194,24 @@ There is one solid phase, so the field solver does not resolve an interface betw
 A cell takes the permittivity of the dielectric that contains it.
 ``EBGFile`` warns about every pair of dielectric regions that may touch and have different permittivities.
 
+**Refinement limits.**
+A domain named ``refinement`` limits how far geometric tags refine near each of its surface groups.
+Each group takes one key, ``max_refine``: a whole number from 0 to 1000 that bounds the finest level the grids reach near the group's surfaces, just as a tag box's depth does.
+``remaining()`` selects every surface no other group holds:
+
+.. code-block:: text
+
+   domain refinement {
+     group tip  = label("tip") { max_refine = 2 }
+     group rest = remaining() { max_refine = 1 }
+   }
+
+For a tagged cell, the cell center and each of its corners is mapped to the surface closest to it within the region it is in.
+The cell takes the smallest ``max_refine`` among the groups of those surfaces, and the smaller of that and the tag boxes' depth (see :ref:`Chap:SpatialDiscretization`).
+A surface in no group sets no limit, and neither does a file without a ``refinement`` domain.
+The domain takes no subdomains.
+The limits restrict only the simulation grids; the geometry is still resolved to ``AmrMesh.max_eb_depth`` along every surface.
+
 **Dimensions.**
 The file is 3D.
 2D simulations slice it through :math:`z = 0`, and in axisymmetric simulations the :math:`y` axis is the axis of symmetry.

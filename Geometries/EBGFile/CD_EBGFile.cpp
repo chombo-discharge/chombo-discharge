@@ -12,6 +12,7 @@
 
 // Std includes
 #include <algorithm>
+#include <cmath>
 #include <exception>
 #include <sstream>
 #include <string>
@@ -207,6 +208,42 @@ EBGFile::EBGFile()
       }
     }
 
+    // A domain named "refinement" limits how far geometric tags refine near each of its surface groups.
+    for (uint32_t d = 0; d < model.getNumDomains(); d++) {
+      const Language::ModelDomain& domain = model.domain(d);
+
+      if (domain.name() != "refinement") {
+        continue;
+      }
+
+      if (domain.getNumSubdomains() > 0) {
+        throw Language::Error(domain.subdomainSpan(0), "the refinement domain takes surface groups, not subdomains");
+      }
+
+      m_refinement.emplace(*m_ebgPool, tape, domain.setup());
+      m_maxRefine.resize(domain.getNumSurfaceGroups());
+
+      for (uint32_t g = 0; g < domain.getNumSurfaceGroups(); g++) {
+        const Language::Properties& properties = domain.surfaceGroupProperties(g);
+
+        for (const std::string& key : properties.keys()) {
+          if (key != "max_refine") {
+            throw Language::Error(properties.spanOf(key),
+                                  "surface group '" + domain.surfaceGroupName(g) + "' has the unknown key '" + key +
+                                    "'; a group of the refinement domain takes max_refine");
+          }
+        }
+
+        const double maxRefine = properties.number("max_refine");
+
+        if (!(maxRefine >= 0.0) || maxRefine != std::floor(maxRefine) || maxRefine > 1000.0) {
+          throw Language::Error(properties.spanOf("max_refine"), "max_refine must be a whole number from 0 to 1000");
+        }
+
+        m_maxRefine[g] = static_cast<int>(maxRefine);
+      }
+    }
+
     const EBGeometry::Subdomains objects(*m_ebgPool, objectSet, 1);
     const EBGeometry::Subdomains dielectrics(*m_ebgPool, dielectricSet, 1);
 
@@ -225,6 +262,41 @@ EBGFile::EBGFile()
 EBGFile::~EBGFile()
 {
   CH_TIME("EBGFile::~EBGFile");
+}
+
+int
+EBGFile::getMaxGeometricTagDepth(const RealVect& a_cellCenter, const RealVect& a_dx) const
+{
+  int depth = ComputationalGeometry::getMaxGeometricTagDepth(a_cellCenter, a_dx);
+
+  if (m_refinement) {
+    const EBGeometryIF::Tape& tape = m_refinement->tape();
+
+    // The cell center and the cell's corners, each mapped to the surface closest to it within the region it is in.
+    for (int corner = -1; corner < (1 << SpaceDim); corner++) {
+      RealVect pos = a_cellCenter;
+
+      if (corner >= 0) {
+        for (int dir = 0; dir < SpaceDim; dir++) {
+          pos[dir] += (((corner >> dir) & 1) == 1 ? 0.5 : -0.5) * a_dx[dir];
+        }
+      }
+
+#if CH_SPACEDIM == 2
+      const EBGeometry::Vec3T<Real> p(pos[0], pos[1], 0.0);
+#else
+      const EBGeometry::Vec3T<Real> p(pos[0], pos[1], pos[2]);
+#endif
+
+      const uint32_t group = m_refinement->surfaceGroupOf(tape.closestSurface(p, tape.region(p)));
+
+      if (group != EBGeometry::SurfaceGroups::None) {
+        depth = std::min(depth, m_maxRefine[group]);
+      }
+    }
+  }
+
+  return depth;
 }
 
 void

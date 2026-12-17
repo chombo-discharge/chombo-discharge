@@ -13,12 +13,17 @@
 #ifndef CD_EBGFILE_H
 #define CD_EBGFILE_H
 
+// Std includes
+#include <optional>
+#include <vector>
+
 // Chombo includes
 #include <BaseIF.H>
 #include <RefCountedPtr.H>
 
 // Our includes
 #include <CD_ComputationalGeometry.H>
+#include <CD_EBGeometryIF.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -48,6 +53,20 @@ public:
    */
   virtual ~EBGFile();
 
+  /**
+   * @brief Get the depth that geometric tags may refine to in a cell.
+   * @details The smaller of the tag boxes' depth (see ComputationalGeometry::getMaxGeometricTagDepth()) and the
+   * limits of the file's refinement domain. The cell center and each of the cell's corners is mapped to the surface
+   * closest to it within the region it is in, and that surface to its group of the refinement domain. The cell takes
+   * the smallest max_refine among those groups; a surface in no group sets no limit, and neither does a file without
+   * a refinement domain.
+   * @param[in] a_cellCenter Cell center in physical space.
+   * @param[in] a_dx         Cell size.
+   * @return The number of levels geometric tags may refine to in the cell.
+   */
+  virtual int
+  getMaxGeometricTagDepth(const RealVect& a_cellCenter, const RealVect& a_dx) const override;
+
 protected:
   /**
    * @brief Set the phase functions built from the file, and freeze the pool.
@@ -64,6 +83,16 @@ protected:
    * @brief Solid-phase function: inside the dielectric regions taken as one solid. Null without dielectrics.
    */
   RefCountedPtr<BaseIF> m_solidFunction;
+
+  /**
+   * @brief The file's refinement domain, which maps a surface to its surface group. Empty when the file has none.
+   */
+  std::optional<EBGeometry::Domain<Real, EBGeometry::TapeFeature::Weld>> m_refinement;
+
+  /**
+   * @brief The max_refine of each surface group of the refinement domain.
+   */
+  std::vector<int> m_maxRefine;
 };
 
 #include <CD_NamespaceFooter.H>

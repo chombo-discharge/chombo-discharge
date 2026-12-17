@@ -1,0 +1,18 @@
+ebg 1
+
+# A needle above a grounded plane. The refinement domain lets geometric tags refine two levels near the needle's tip,
+# and one level near every other surface.
+material needle { kind = "electrode", live = true }
+material ground { kind = "electrode", live = false }
+
+rod = union(capsule((0, -0.4, 0), (0, 2, 0), 0.04).label("shank"), sphere((0, -0.4, 0), 0.06).label("tip"))
+
+object overlay {
+  region rod   = rod material needle
+  region plane = box((-2, -2, -2), (2, -0.8, 2)).label("plane") material ground
+}
+
+domain refinement {
+  group tip  = label("tip") { max_refine = 2 }
+  group rest = remaining() { max_refine = 1 }
+}
