@@ -983,11 +983,11 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>m_nCo
 </div><div class="memdoc">
 
 <p>Get relative permittivity at some point in space. </p>
-<dl class="section note"><dt>Note</dt><dd>This routine is used for computing the permittivity inside dielectrics. </dd></dl>
+<p>A position inside one or more dielectrics takes the permittivity of the one among them whose surface is closest. A position outside every dielectric takes the permittivity of the dielectric whose surface is closest. </p><dl class="section note"><dt>Note</dt><dd>This routine is used for computing the permittivity inside dielectrics. </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classDielectric.html" title="dielectric class. Simple tuple.">Dielectric</a> permittivity </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Pos </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_pos</td><td>Physical position </td></tr>
   </table>
   </dd>
 </dl>
