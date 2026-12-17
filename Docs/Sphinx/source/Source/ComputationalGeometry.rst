@@ -143,4 +143,63 @@ where ``a_phase`` will be ``phase::gas`` or ``phase::solid``.
 This function will return the implicit function corresponding to all boundaries that contain the gas phase (``phase::gas``) or dielectric phase (``phase::solid``).
 There is no corresponding function for the interior of the electrodes as the solutions are uninteresting in these regions.
 
+.. _Chap:EBGFile:
 
+Geometries from .ebg files
+--------------------------
+
+The ``EBGFile`` geometry in :file:`$DISCHARGE_HOME/Geometries/EBGFile` reads its electrodes and dielectrics from a file written in the EBGeometry language.
+It is selected like every other geometry, e.g. ``setup.py -geometry EBGFile``, and takes these input options:
+
+* ``EBGFile.file`` names the file, relative to the run directory.
+  Every MPI rank reads the file itself.
+* ``EBGFile.param.<name> = <value>`` sets the file's ``param <name>``, written as in the file, e.g. ``EBGFile.param.r_wire = 0.12``.
+  A name the file does not define stops the run.
+  ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
+  A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
+
+The file's ``object`` must be an ``overlay``.
+Each of its regions needs a material, and each material a ``kind``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 85
+
+   * - ``kind``
+     - Keys
+   * - ``"electrode"``
+     - ``live`` (``true`` or ``false``, required) and ``voltage_fraction`` (optional, 1 by default).
+   * - ``"dielectric"``
+     - ``permittivity`` (the constant relative permittivity, required and positive).
+   * - ``"gas"``
+     - None. The region is skipped.
+
+Any other key stops the run, as does any error in the file.
+The message gives the file, line and column where they are known.
+
+**Overlay order.**
+EBGeometry lays each region of an overlay on top of the ones written before it, so the regions never overlap.
+Each electrode and dielectric gets its region's own implicit function, which means that a region written on top of another covers it.
+For example, a dielectric written after an electrode coats it.
+Electrodes and dielectrics are numbered in the order their regions are written.
+
+**Phases.**
+The gas phase is everything outside the electrode and dielectric regions, gas regions included.
+The solid phase is the dielectric regions.
+Each phase function takes its regions as one solid, so two regions in contact have no boundary between them.
+This replaces the construction in :eq:`ElectrodeRegion` and :eq:`DielectricRegion`, which would put a spurious boundary on, for example, the surface of a wire inside its insulation.
+
+**Dielectrics in contact.**
+There is one solid phase, so the field solver does not resolve an interface between two dielectrics.
+A cell takes the permittivity of the dielectric that contains it.
+``EBGFile`` warns about every pair of dielectric regions that may touch and have different permittivities.
+
+**Dimensions.**
+The file is 3D.
+2D simulations slice it through :math:`z = 0`, and in axisymmetric simulations the :math:`y` axis is the axis of symmetry.
+
+The test :file:`$DISCHARGE_HOME/Exec/Tests/Geometry/EBGFile` writes the ``WireWire`` geometry as a file:
+
+.. literalinclude:: ../../../../Exec/Tests/Geometry/EBGFile/wirewire.ebg
+   :caption: Two insulated wires as an ``.ebg`` file.
+   :language: none

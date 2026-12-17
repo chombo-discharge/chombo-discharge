@@ -29,10 +29,11 @@
 
 /**
  * @brief Binding of an EBGeometry expression to Chombo's implicit functions.
- * @details The function is either the whole object's signed distance or the function of one region of the object's
- * overlay, in which case several implicit functions share one tape. Copies share the tape and the pool, and each copy
- * holds the pool so that the tape cannot outlive it. Since EBGeometry is inherently 3D and chombo-discharge is both 2D
- * and 3D, the object is sliced through a specified z-coordinate in 2D simulations.
+ * @details The function is the whole object's signed distance, the function of one region of the object's overlay, or
+ * the function of a set of regions taken as one solid. The latter two let several implicit functions share one tape.
+ * Copies share the tape and the pool, and each copy holds the pool so that the tape cannot outlive it. Since EBGeometry
+ * is inherently 3D and chombo-discharge is both 2D and 3D, the object is sliced through a specified z-coordinate in 2D
+ * simulations.
  */
 class EBGeometryIF : public BaseIF
 {
@@ -88,6 +89,25 @@ public:
                const Real                               a_zCoord);
 
   /**
+   * @brief Constructor from a compiled tape. Evaluates a set of the tape's regions as one solid.
+   * @details The tape and the set table are shared, not copied. The function is negative exactly inside the set and
+   * zero only where one of its regions meets a region outside it, never on the contact between two of its own. Aborts
+   * if the subdomain is not one of the table's.
+   * @param[in] a_pool       Pool that holds the tape and the table.
+   * @param[in] a_tape       Compiled object.
+   * @param[in] a_subdomains Table that puts each of the tape's regions in a set, or in none.
+   * @param[in] a_subdomain  Set to evaluate.
+   * @param[in] a_flipInside Hook for making inside -> outside.
+   * @param[in] a_zCoord     z-coordinate through which the object is sliced in 2D.
+   */
+  EBGeometryIF(const std::shared_ptr<EBGeometry::Pool>& a_pool,
+               const Tape&                              a_tape,
+               const EBGeometry::Subdomains&            a_subdomains,
+               const uint32_t                           a_subdomain,
+               const bool                               a_flipInside,
+               const Real                               a_zCoord);
+
+  /**
    * @brief Copy constructor. The copy shares the tape and the pool.
    * @param[in] a_inputIF Other implicit function.
    */
@@ -99,7 +119,7 @@ public:
   virtual ~EBGeometryIF();
 
   /**
-   * @brief Value function. Returns the function of the object or region, negative on the inside unless flipped.
+   * @brief Value function. Returns the function of the object, region or set, negative on the inside unless flipped.
    * @param[in] a_point Physical position.
    * @return Function value at the given point
    */
@@ -125,9 +145,19 @@ protected:
   Tape m_tape;
 
   /**
-   * @brief Region that is evaluated, or WholeObject.
+   * @brief Region that is evaluated, or WholeObject. Unused when a set is evaluated.
    */
   uint32_t m_region;
+
+  /**
+   * @brief Table that puts the tape's regions in sets. Empty unless a set is evaluated.
+   */
+  EBGeometry::Subdomains m_subdomains;
+
+  /**
+   * @brief Set that is evaluated, or EBGeometry::Subdomains::None when a region or the whole object is.
+   */
+  uint32_t m_subdomain;
 
   /**
    * @brief Hook for making outside -> inside

@@ -22,7 +22,12 @@ EBGeometryIF::EBGeometryIF(const std::shared_ptr<EBGeometry::Pool>& a_pool,
                            const EBGeometry::Expr<Real>&            a_expression,
                            const bool                               a_flipInside,
                            const Real                               a_zCoord)
-  : m_pool(a_pool), m_tape(*a_pool, a_expression), m_region(WholeObject), m_flipInside(a_flipInside), m_zCoord(a_zCoord)
+  : m_pool(a_pool),
+    m_tape(*a_pool, a_expression),
+    m_region(WholeObject),
+    m_subdomain(EBGeometry::Subdomains::None),
+    m_flipInside(a_flipInside),
+    m_zCoord(a_zCoord)
 {
   CH_TIME("EBGeometryIF::EBGeometryIF(Expr)");
 }
@@ -32,7 +37,12 @@ EBGeometryIF::EBGeometryIF(const std::shared_ptr<EBGeometry::Pool>& a_pool,
                            const uint32_t                           a_region,
                            const bool                               a_flipInside,
                            const Real                               a_zCoord)
-  : m_pool(a_pool), m_tape(a_tape), m_region(a_region), m_flipInside(a_flipInside), m_zCoord(a_zCoord)
+  : m_pool(a_pool),
+    m_tape(a_tape),
+    m_region(a_region),
+    m_subdomain(EBGeometry::Subdomains::None),
+    m_flipInside(a_flipInside),
+    m_zCoord(a_zCoord)
 {
   CH_TIME("EBGeometryIF::EBGeometryIF(Tape)");
 
@@ -45,10 +55,33 @@ EBGeometryIF::EBGeometryIF(const std::shared_ptr<EBGeometry::Pool>& a_pool,
   }
 }
 
+EBGeometryIF::EBGeometryIF(const std::shared_ptr<EBGeometry::Pool>& a_pool,
+                           const Tape&                              a_tape,
+                           const EBGeometry::Subdomains&            a_subdomains,
+                           const uint32_t                           a_subdomain,
+                           const bool                               a_flipInside,
+                           const Real                               a_zCoord)
+  : m_pool(a_pool),
+    m_tape(a_tape),
+    m_region(WholeObject),
+    m_subdomains(a_subdomains),
+    m_subdomain(a_subdomain),
+    m_flipInside(a_flipInside),
+    m_zCoord(a_zCoord)
+{
+  CH_TIME("EBGeometryIF::EBGeometryIF(Subdomains)");
+
+  if (m_subdomain >= m_subdomains.getNumSubdomains()) {
+    MayDay::Abort("EBGeometryIF::EBGeometryIF(Subdomains) - the subdomain is not one of the table's");
+  }
+}
+
 EBGeometryIF::EBGeometryIF(const EBGeometryIF& a_inputIF)
   : m_pool(a_inputIF.m_pool),
     m_tape(a_inputIF.m_tape),
     m_region(a_inputIF.m_region),
+    m_subdomains(a_inputIF.m_subdomains),
+    m_subdomain(a_inputIF.m_subdomain),
     m_flipInside(a_inputIF.m_flipInside),
     m_zCoord(a_inputIF.m_zCoord)
 {}
@@ -65,7 +98,17 @@ EBGeometryIF::value(const RealVect& a_point) const
   const EBGeometry::Vec3T<Real> p(a_point[0], a_point[1], a_point[2]);
 #endif
 
-  const Real ret = (m_region == WholeObject) ? m_tape.signedDistance(p) : m_tape.signedDistance(p, m_region);
+  Real ret;
+
+  if (m_subdomain != EBGeometry::Subdomains::None) {
+    ret = m_tape.signedDistance(p, m_subdomains, m_subdomain);
+  }
+  else if (m_region != WholeObject) {
+    ret = m_tape.signedDistance(p, m_region);
+  }
+  else {
+    ret = m_tape.signedDistance(p);
+  }
 
   return m_flipInside ? -ret : ret;
 }

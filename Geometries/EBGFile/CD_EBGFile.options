@@ -1,0 +1,9 @@
+# ====================================================================================================
+# EBGFile geometry class options
+#
+# Note: Each region of the file's overlay needs a material with a kind: "electrode" (keys live and
+#       voltage_fraction), "dielectric" (key permittivity) or "gas". A param of the file is set with
+#       EBGFile.param.<name> = <value>, written as in the file. ParmParse reads the value first, so it may not hold
+#       double quotes, an '=' or a leading '-name'.
+# ====================================================================================================
+EBGFile.file     = geometry.ebg    ## The .ebg file, relative to the run directory
