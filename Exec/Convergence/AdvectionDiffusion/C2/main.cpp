@@ -12,7 +12,7 @@
 
 #include <CD_Driver.H>
 #include <CD_CdrCTU.H>
-#include <CD_RodDielectric.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_AdvectionDiffusionStepper.H>
 #include <CD_AdvectionDiffusionTagger.H>
 #include <CD_DischargeIO.H>
@@ -42,7 +42,7 @@ main(int argc, char* argv[])
   std::vector<std::array<Real, 3>> norms;
 
   // Set geometry and AMR
-  RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new RodDielectric());
+  RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   RefCountedPtr<AmrMesh>               amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
 
   // Set up basic AdvectionDiffusion

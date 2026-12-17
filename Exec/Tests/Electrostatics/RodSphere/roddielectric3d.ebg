@@ -1,0 +1,14 @@
+ebg 1
+
+# A live rod.
+
+# The rod's rounded ends reach the two endpoints.
+param rod_radius = 0.1
+param endpoint1  = (0, 0, 0)
+param endpoint2  = (0, 0, 2)
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region rod = capsule(endpoint1, endpoint2, rod_radius) material metal
+}

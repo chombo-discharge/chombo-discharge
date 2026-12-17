@@ -1,0 +1,21 @@
+ebg 1
+
+# A live rod and a dielectric box with rounded edges.
+
+param permittivity = 4
+param box_lo        = (-0.75, -0.75, -0.75)
+param box_hi        = (0.75, 0.75, -0.25)
+param box_curvature = 0.2
+
+# The rod's rounded ends reach the two endpoints.
+param rod_radius = 0.1
+param endpoint1  = (0, 0, 2)
+param endpoint2  = (0, 0, 0.5)
+
+material insulation { kind = "dielectric", permittivity = permittivity }
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region dielectric = rounded_box((box_lo + box_hi) / 2, box_hi - box_lo, box_curvature) material insulation
+  region rod = capsule(endpoint1, endpoint2, rod_radius) material metal
+}

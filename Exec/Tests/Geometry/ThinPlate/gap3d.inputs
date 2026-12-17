@@ -77,16 +77,6 @@ Driver.refine_electrodes            = -1                   ## Refine electrode s
 Driver.refine_dielectrics           = -1                   ## Refine dielectric surfaces. -1 => equal to refine_geometry
 
 # ====================================================================================================
-# ROD_DIELECTRIC CLASS OPTIONS
-# ====================================================================================================
-
-# Subsettings for 'plane'
-
-# Subsettings for 'box'
-
-# Subsettings for sphere
-
-# ====================================================================================================
 # ThinPlate class options
 # ====================================================================================================
 ThinPlate.normal        = 1 1 0        ## Plate normal, 45 degrees about z

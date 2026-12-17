@@ -6,7 +6,7 @@
 #include <CD_RtLayoutImplem.H>
 #include <CD_EddingtonSP1.H>
 #include <CD_CdrPlasmaJSON.H>
-#include <CD_RodDielectric.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaStreamerTagger.H>
 #include <ParmParse.H>
@@ -91,7 +91,7 @@ main(int argc, char* argv[])
   for (const auto& cells : nCells) {
 
     // Set geometry and AMR
-    RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new RodDielectric());
+    RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     RefCountedPtr<AmrMesh>               amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
 
     // Set up physics

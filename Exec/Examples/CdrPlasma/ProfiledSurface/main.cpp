@@ -6,7 +6,7 @@
 #include <CD_RtLayoutImplem.H>
 #include <CD_EddingtonSP1.H>
 #include <CD_CdrPlasmaJSON.H>
-#include <CD_RodPlaneProfile.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaStreamerTagger.H>
 #include <CD_DataParser.H>
@@ -19,7 +19,7 @@ main(int argc, char* argv[])
 {
   ChomboDischarge::initialize(argc, argv);
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RodPlaneProfile());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics     = RefCountedPtr<CdrPlasmaPhysics>(new CdrPlasmaJSON());
   auto timestepper = RefCountedPtr<CdrPlasmaStepper>(new CdrPlasmaGodunovStepper(physics));

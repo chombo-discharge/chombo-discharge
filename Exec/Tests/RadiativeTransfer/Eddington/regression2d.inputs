@@ -37,11 +37,11 @@ AmrMesh.load_balance            = volume         ## Load balancing algorithm. Va
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = roddielectric2d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false                  ## Announce every member function in pout
+ComputationalGeometry.profile           = false                  ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                     ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                      ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -115,23 +115,6 @@ EddingtonSP1.bc.y.lo                   = larsen 0.0    ## Bc on domain side. 'di
 EddingtonSP1.bc.y.hi                   = larsen 0.0    ## Bc on domain side. 'dirichlet', 'neuman', or 'larsen'
 EddingtonSP1.bc.z.lo                   = larsen 0.0    ## Bc on domain side. 'dirichlet', 'neuman', or 'larsen'
 EddingtonSP1.bc.z.hi                   = larsen 0.0    ## Bc on domain side. 'dirichlet', 'neuman', or 'larsen'
-
-# ====================================================================================================
-# ROD_DIELECTRIC CLASS OPTIONS
-# ====================================================================================================
-RodDielectric.electrode.on            = false    ## Use electrode or not
-RodDielectric.electrode.endpoint1     = 0 0 0    ## One endpoint
-RodDielectric.electrode.endpoint2     = 0 0 2    ## Other endpoint
-RodDielectric.electrode.radius        = 0.1      ## Electrode radius
-RodDielectric.electrode.live          = true     ## Live or not
-
-RodDielectric.dielectric.on               = true      ## Use dielectric or not
-RodDielectric.dielectric.shape            = sphere    ## 'plane', 'box', 'sphere'.
-RodDielectric.dielectric.permittivity     = 4         ## Dielectric permittivity
-
-# Subsettings for sphere
-RodDielectric.sphere.center     = 0 0 0    ## Sphere center
-RodDielectric.sphere.radius     = 0.15     ## Radius
 
 # ====================================================================================================
 # RadiativeTransferStepper class options

@@ -37,11 +37,11 @@ AmrMesh.load_balance            = volume         ## Load balancing algorithm. Va
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = roddielectric2d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false                  ## Announce every member function in pout
+ComputationalGeometry.profile           = false                  ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                     ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                      ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -107,23 +107,6 @@ ItoSolver.plot_deposition           = cic            ## Cloud-in-cell for plotti
 ItoSolver.deposition                = cic            ## Deposition type.
 ItoSolver.deposition_irreg          = mirror         ## Cut-cell deposition: 'native', 'ngp', 'mirror', 'redistribute', 'redistribute_blended'
 ItoSolver.deposition_cf             = transition     ## 'interp', 'halo', 'halo_ngp', 'transition'.
-
-# ====================================================================================================
-# ROD_DIELECTRIC CLASS OPTIONS
-# ====================================================================================================
-RodDielectric.electrode.on            = false     ## Use electrode or not
-RodDielectric.electrode.endpoint1     = 0 0       ## One endpoint
-RodDielectric.electrode.endpoint2     = 0 1       ## Other endpoint
-RodDielectric.electrode.radius        = 100E-6    ## Electrode radius
-RodDielectric.electrode.live          = true      ## Live or not
-
-RodDielectric.dielectric.on               = true      ## Use dielectric or not
-RodDielectric.dielectric.shape            = sphere    ## 'plane', 'box', 'sphere'.
-RodDielectric.dielectric.permittivity     = 4         ## Dielectric permittivity
-
-# Subsettings for sphere
-RodDielectric.sphere.center     = 0 0 0    ## Low corner
-RodDielectric.sphere.radius     = 0.15     ## Radius
 
 # ====================================================================================================
 # BROWNIAN_WALKER PHYSICS CLASS OPTIONS

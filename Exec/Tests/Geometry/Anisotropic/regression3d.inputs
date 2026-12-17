@@ -77,16 +77,6 @@ Driver.refine_electrodes            = -1                   ## Refine electrode s
 Driver.refine_dielectrics           = -1                   ## Refine dielectric surfaces. -1 => equal to refine_geometry
 
 # ====================================================================================================
-# ROD_DIELECTRIC CLASS OPTIONS
-# ====================================================================================================
-
-# Subsettings for 'plane'
-
-# Subsettings for 'box'
-
-# Subsettings for sphere
-
-# ====================================================================================================
 # AnisotropicSphere class options
 # ====================================================================================================
 AnisotropicSphere.radius               = 0.5        ## Sphere radius

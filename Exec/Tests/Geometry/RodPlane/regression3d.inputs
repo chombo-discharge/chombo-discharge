@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = regression3d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false               ## Announce every member function in pout
+ComputationalGeometry.profile           = false               ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                  ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                   ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -75,29 +75,3 @@ Driver.grow_geo_tags                = 2                    ## How much to grow t
 Driver.refine_angles                = 30.                  ## Refine cells if angle between elements exceed this value.
 Driver.refine_electrodes            = -1                   ## Refine electrode surfaces. -1 => equal to refine_geometry
 Driver.refine_dielectrics           = -1                   ## Refine dielectric surfaces. -1 => equal to refine_geometry
-
-# ====================================================================================================
-# ROD_DIELECTRIC CLASS OPTIONS
-# ====================================================================================================
-RodDielectric.electrode.on            = true       ## Use electrode or not
-RodDielectric.electrode.endpoint1     = 0 0 2      ## One endpoint
-RodDielectric.electrode.endpoint2     = 0 0 0.5    ## Other endpoint
-RodDielectric.electrode.radius        = 0.1        ## Electrode radius
-RodDielectric.electrode.live          = true       ## Live or not
-
-RodDielectric.dielectric.on               = true     ## Use dielectric or not
-RodDielectric.dielectric.shape            = plane    ## 'plane', 'box', 'sphere'.
-RodDielectric.dielectric.permittivity     = 4        ## Dielectric permittivity
-
-# Subsettings for 'plane'
-RodDielectric.plane.point      = 0 0 -0.5    ## Plane point
-RodDielectric.plane.normal     = 0 0 1       ## Plane normal vector (outward)
-
-# Subsettings for 'box'
-RodDielectric.box.lo_corner     = -.75 -.75 -.75    ## Lo box corner
-RodDielectric.box.hi_corner     = .75  .75 -.25     ## High box corner
-RodDielectric.box.curvature     = 0.2
-
-# Subsettings for sphere
-RodDielectric.sphere.center     = 0 0 -0.5    ## Low corner
-RodDielectric.sphere.radius     = 0.25        ## Radius
