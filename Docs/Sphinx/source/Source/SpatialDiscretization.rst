@@ -415,7 +415,7 @@ A geometric tag on level :math:`l` is kept only if :math:`l` is less than the de
 Where boxes overlap, the largest depth among them applies.
 Outside every box the depth is zero, so geometric tags do not refine there at all; without any boxes they are not restricted.
 The tags are restricted before they are grown by ``Driver.grow_geo_tags``.
-A geometry can replace the boxes with its own rule by overriding ``ComputationalGeometry::getMaxGeometricTagDepth``.
+A geometry can change the rule by overriding ``ComputationalGeometry::getMaxGeometricTagDepth``; ``EBGFile`` takes the smaller of the boxes' depth and its own limits, see :ref:`Chap:EBGFile`.
 Only the simulation grids are restricted: with polyhedral geometry generation the geometry itself is still resolved to ``AmrMesh.max_eb_depth`` along every surface.
 
 The other two cases are more complicated, and are covered by the :ref:`Chap:CellTagger` classes.
