@@ -414,7 +414,7 @@ Driver::getGeometryTags()
         const IntVect  iv  = ivsIt();
         const RealVect pos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
 
-        if (lvl >= m_computationalGeometry->getMaxGeometricTagDepth(pos)) {
+        if (lvl >= m_computationalGeometry->getMaxGeometricTagDepth(pos, dx)) {
           rejected |= iv;
         }
       }
