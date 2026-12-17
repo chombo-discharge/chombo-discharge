@@ -42,11 +42,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = roddielectric2d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false                  ## Announce every member function in pout
+ComputationalGeometry.profile           = false                  ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                     ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                      ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -210,32 +210,6 @@ EddingtonSP1.gmg_smoother              = red_black    ## Relaxation type. 'jacob
 SurfaceODESolver.verbosity     = -1              ## Chattiness
 SurfaceODESolver.regrid        = conservative    ## Regrid method. 'conservative' or 'arithmetic'
 SurfaceODESolver.plt_vars      = phi             ## Plot variables. Valid arguments are 'phi' and 'rhs'
-
-# ====================================================================================================
-# RodDielectric geometry class options
-# ====================================================================================================
-RodDielectric.electrode.on            = true      ## Use electrode or not
-RodDielectric.electrode.endpoint1     = 0 0       ## One endpoint
-RodDielectric.electrode.endpoint2     = 0 1       ## Other endpoint
-RodDielectric.electrode.radius        = 250E-6    ## Electrode radius
-RodDielectric.electrode.live          = true      ## Live or not
-
-RodDielectric.dielectric.on               = false    ## Use dielectric or not
-RodDielectric.dielectric.shape            = box      ## 'plane', 'box', 'sphere'
-RodDielectric.dielectric.permittivity     = 4        ## Dielectric permittivity
-
-# Subsettings for 'plane'
-RodDielectric.plane.point      = 0 0 0    ## Plane point
-RodDielectric.plane.normal     = 0 0 1    ## Plane normal vector (outward)
-
-# Subsettings for 'box'
-RodDielectric.box.lo_corner     = 0 0 0    ## Low corner
-RodDielectric.box.hi_corner     = 1 1 1    ## Hi corner
-RodDielectric.box.curvature     = 0.1
-
-# Subsettings for sphere
-RodDielectric.sphere.center     = 0 0 0    ## Low corner
-RodDielectric.sphere.radius     = 0.5      ## Radius
 
 # ====================================================================================================
 # CdrPlasmaGodunovStepper options

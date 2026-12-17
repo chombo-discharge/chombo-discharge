@@ -1,0 +1,41 @@
+ebg 1
+
+# A live rod above a dielectric plate whose top face has circular grooves, smoothly cut out.
+# The plate reaches far along z and the grooves are spheres, so that the slice at z = 0 is the 2D profile.
+
+param rod_radius  = 500.E-6
+param rod_center1 = (0.0, 7.5E-3, 0)
+param rod_center2 = (0.0, 1.0, 0)
+
+param permittivity  = 3.0
+param plane_point   = (0.0, 5E-3, 0)
+param plane_width   = 7.200123E-2
+param profile_left  = 18
+param profile_right = 18
+param profile_dist  = 1948E-6
+param profile_shift = (1.03E-3, 459E-6, 0)
+param profile_curv  = 100E-6
+param circle_radius = 974E-6
+
+# The rod's rounded ends reach rod_center1 and rod_center2.
+rod  = capsule(rod_center1, rod_center2, rod_radius)
+
+# The plate's top face sits a hair below plane_point, so that it does not fall on a grid line.
+top      = plane_point - (0, 1.234E-8, 0)
+plate_lo = top - (0.5 * plane_width, 1E3, 1E3)
+plate_hi = top + (0.5 * plane_width, 0, 1E3)
+plate    = rounded_box((plate_lo + plate_hi) / 2, plate_hi - plate_lo, profile_curv)
+groove   = sphere(plane_point, circle_radius)
+
+# profile_left grooves to the left of the center and profile_right to its right, profile_dist apart.
+grooves = repeat(translate(groove, (0.5 * profile_dist, 0, 0) + profile_shift), (profile_dist, 1, 1),
+                 (profile_left, 0, 0), (profile_right - 1, 0, 0))
+slab    = smooth_difference(plate, grooves, smooth = profile_curv)
+
+material metal      { kind = "electrode", live = true }
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region dielectric = slab material insulation
+  region rod        = rod material metal
+}

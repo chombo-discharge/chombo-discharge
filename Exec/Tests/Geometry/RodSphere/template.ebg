@@ -1,0 +1,20 @@
+ebg 1
+
+# A live rod and a dielectric sphere.
+
+param permittivity = 4
+param sphere_center = (0, 0, 0)
+param sphere_radius = 0.5
+
+# The rod's rounded ends reach the two endpoints.
+param rod_radius = 0.1
+param endpoint1  = (0, 0, 2)
+param endpoint2  = (0, 0, 0.5)
+
+material insulation { kind = "dielectric", permittivity = permittivity }
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region dielectric = sphere(sphere_center, sphere_radius) material insulation
+  region rod = capsule(endpoint1, endpoint2, rod_radius) material metal
+}

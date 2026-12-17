@@ -1,0 +1,41 @@
+ebg 1
+
+# A live wheel standing on its rim above a dielectric box whose top face is profiled.
+
+param wheel_radius    = 3E-2
+param wheel_curvature = 1E-3
+param wheel_center    = (0, 3.7E-2, 0)
+param wheel_stem      = 7.5E-3
+param wheel_smooth    = 1E-3
+
+# The wheel: a flat cylinder with a torus around its rim, in the xy plane, then turned about y to stand upright.
+wheel_rim  = rotate(torus((0, 0, 0), wheel_radius, wheel_curvature), 90, "x")
+wheel_core = cylinder((0, 0, wheel_curvature), (0, 0, -wheel_curvature), wheel_radius)
+wheel_body = union(wheel_rim, wheel_core)
+wheel_axle = capsule((0, 0, 0), (0, 1E10, 0), wheel_stem)
+wheel = translate(rotate(smooth_union(wheel_body, wheel_axle, smooth = wheel_smooth), 90, "y"), wheel_center)
+
+param permittivity   = 1000.0
+param box_dimensions = (7.2000123E-2, 0.020012, 0.14000123)
+param box_translate  = (0, 5.0123E-3, 0)
+param box_curvature  = 100E-6
+param profile_translate = (0, 250E-6, 0)
+param profile_period    = (4E-3, 1, 1)
+param profile_lo        = (100, 0, 0)
+param profile_hi        = (100, 0, 0)
+param cylinder_radius = 1E-3
+
+# The box hangs below its top face; the profile is cut out of that face.
+block = translate(rounded_box((0, 0, 0), box_dimensions, box_curvature), (0, -0.5 * 0.020012, 0))
+notch    = elongate(sphere((0, 0, 0), cylinder_radius), (0, 0, 1E30))
+notches  = repeat(translate(notch, profile_translate), profile_period, profile_lo, profile_hi)
+slab     = smooth_difference(block, notches, smooth = box_curvature)
+insulator = translate(slab, box_translate)
+
+material metal      { kind = "electrode", live = true }
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region dielectric = insulator material insulation
+  region wheel      = wheel material metal
+}

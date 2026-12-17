@@ -42,11 +42,11 @@ AmrMesh.mirror_min_denom        = 1.E-4               ## Mirror deposition: refu
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = profile.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false          ## Announce every member function in pout
+ComputationalGeometry.profile           = false          ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1             ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0              ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -230,35 +230,6 @@ McPhoto.deposition_cf            = transition       ## 'interp', 'halo', 'halo_n
 SurfaceODESolver.verbosity     = -1              ## Chattiness
 SurfaceODESolver.regrid        = conservative    ## Regrid method. 'conservative' or 'arithmetic'
 SurfaceODESolver.plt_vars      = phi             ## Plot variables. Valid arguments are 'phi' and 'rhs'
-
-# ====================================================================================================
-# DiskProfiledPlane class options
-# ====================================================================================================
-DiskProfiledPlane.use_electrode      = true    ## Turn on/off electrode
-DiskProfiledPlane.use_dielectric     = true    ## Turn on/off dielectric
-
-DiskProfiledPlane.wheel_live                = true           ## Live electrode or not
-DiskProfiledPlane.wheel_radius              = 5E-2           ## Wheel radius
-DiskProfiledPlane.wheel_center              = 0 5.80E-2 0    ## Wheel center
-DiskProfiledPlane.wheel_curvature           = 500E-6         ## Wheel curvature (thickness)
-DiskProfiledPlane.wheel_stem_radius         = -1.0           ## Wheel stem radius (< 0 => turn off this part)
-DiskProfiledPlane.wheel_smooth              = 1E-3           ## Smoothing distance for CSG union
-DiskProfiledPlane.wheel_extra_thickness     = 0.0            ## Extra wheel thickness
-
-DiskProfiledPlane.box_dimensions       = 7.2000123E-2 0.020012 1    ## Box dimensions
-DiskProfiledPlane.box_translate        = 0 5.0123E-3 0              ## Box translation
-DiskProfiledPlane.box_permittivity     = 4.0                        ## Dielectric box permittivity
-DiskProfiledPlane.box_curvature        = 100E-6                     ## Corner curvatures
-
-DiskProfiledPlane.profile_type              = none        ## Profile type. 'square', 'sphere', 'cylinder_d' with d = 'x/y/z'
-DiskProfiledPlane.profile_translate         = 0 0 0       ## Profile translation
-DiskProfiledPlane.profile_repetition_lo     = 36 0 0      ## Repetition pattern in low coordinate direction
-DiskProfiledPlane.profile_repetition_hi     = 36 0 0      ## Repetition pattern in high coordinate direction
-DiskProfiledPlane.profile_period            = 1E-3 1 1    ## Repetition period
-
-DiskProfiledPlane.square_dimensions     = 501E-6 1.02E-3 10    ## Dimensions for squares/square channels
-DiskProfiledPlane.sphere_radius         = 300E-6               ## Radius for sphere profiles
-DiskProfiledPlane.cylinder_radius       = 1E-3                 ## Radius for cylinder profiles
 
 # ====================================================================================================
 # ItoKMCGodunovStepper class options

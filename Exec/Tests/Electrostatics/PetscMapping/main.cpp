@@ -19,7 +19,7 @@
 // Our includes
 #include <CD_Driver.H>
 #include <CD_FieldSolverGMG.H>
-#include <CD_RodDielectric.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <CD_ParallelOps.H>
 
@@ -387,7 +387,7 @@ main(int argc, char* argv[])
   ChomboDischarge::initialize(argc, argv);
 
 #ifdef CH_USE_PETSC
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RodDielectric());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<FieldStepper<FieldSolverGMG>>(new FieldStepper<FieldSolverGMG>());

@@ -18,7 +18,7 @@
 
 // Our includes
 #include <CD_Driver.H>
-#include <CD_DiskProfiledPlane.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <CD_FieldSolverAMG.H>
 #include <CD_FieldSolverGMG.H>
@@ -55,7 +55,7 @@ main(int argc, char* argv[])
 
     // The mesh is refined only around the geometry (Driver.refine_electrodes, refine_dielectrics), so there is no
     // tagger.
-    auto compgeom = RefCountedPtr<ComputationalGeometry>(new DiskProfiledPlane());
+    auto compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
     auto tagger   = RefCountedPtr<CellTagger>(nullptr);
     auto driver   = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));

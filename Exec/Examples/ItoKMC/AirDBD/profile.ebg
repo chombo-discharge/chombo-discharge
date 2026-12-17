@@ -1,0 +1,30 @@
+ebg 1
+
+# A live wheel standing on its rim above a dielectric box.
+
+param wheel_radius    = 5E-2
+param wheel_curvature = 500E-6
+param wheel_center    = (0, 5.80E-2, 0)
+
+# The wheel: a flat cylinder with a torus around its rim, in the xy plane, then turned about y to stand upright.
+wheel_rim  = rotate(torus((0, 0, 0), wheel_radius, wheel_curvature), 90, "x")
+wheel_core = cylinder((0, 0, wheel_curvature), (0, 0, -wheel_curvature), wheel_radius)
+wheel_body = union(wheel_rim, wheel_core)
+wheel = translate(rotate(wheel_body, 90, "y"), wheel_center)
+
+param permittivity   = 4.0
+param box_dimensions = (7.2000123E-2, 0.020012, 1)
+param box_translate  = (0, 5.0123E-3, 0)
+param box_curvature  = 100E-6
+
+# The box hangs below its top face.
+block = translate(rounded_box((0, 0, 0), box_dimensions, box_curvature), (0, -0.5 * 0.020012, 0))
+insulator = translate(block, box_translate)
+
+material metal      { kind = "electrode", live = true }
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region dielectric = insulator material insulation
+  region wheel      = wheel material metal
+}

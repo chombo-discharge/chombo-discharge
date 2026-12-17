@@ -1,7 +1,7 @@
 #include <CD_Driver.H>
 #include <CD_CdrGodunov.H>
 #include <CD_CdrCTU.H>
-#include <CD_RodDielectric.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_AdvectionDiffusionStepper.H>
 #include <CD_AdvectionDiffusionTagger.H>
 
@@ -13,7 +13,7 @@ main(int argc, char* argv[])
 {
   ChomboDischarge::initialize(argc, argv);
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RodDielectric());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto solver      = RefCountedPtr<CdrSolver>(new CdrGodunov());
   auto timestepper = RefCountedPtr<AdvectionDiffusionStepper>(new AdvectionDiffusionStepper(solver));
