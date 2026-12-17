@@ -1,8 +1,8 @@
 // The potential between concentric spheres with a dielectric shell, in axisymmetric (r, z) coordinates. The
-// CoaxialCable geometry is made of circles centred at the origin, which in (r, z) are spheres. The inner electrode
-// (radius a) is at potential one, the outer electrode (radius b) is grounded, and a dielectric with relative
-// permittivity eps fills the space between the inner electrode and the radius c. With R the distance from the origin
-// the exact potential is
+// geometry, coaxial2d.ebg, is made of circles centred at the origin, which in (r, z) are spheres. The inner
+// electrode (radius a) is at potential one, the outer electrode (radius b) is grounded, and a dielectric with
+// relative permittivity eps fills the space between the inner electrode and the radius c. With R the distance from
+// the origin the exact potential is
 //
 //   phi = 1 + B1 (1/R - 1/a) in the dielectric, and phi = B2 (1/R - 1/b) in the gas,
 //
@@ -11,7 +11,7 @@
 // of the volume-weighted L1 error must not fall below a minimum.
 #include <CD_Driver.H>
 #include <CD_FieldSolverGMG.H>
-#include <CD_CoaxialCable.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <CD_Location.H>
 #include <CD_Measure.H>
@@ -50,10 +50,10 @@ computeError(AmrMesh& a_amr, MFAMRCellData& a_potential)
   Real c;
   Real eps;
 
-  ParmParse("CoaxialCable.inner").get("radius", a);
-  ParmParse("CoaxialCable.outer").get("radius", b);
-  ParmParse("CoaxialCable.dielectric").get("radius", c);
-  ParmParse("CoaxialCable.dielectric").get("eps", eps);
+  ParmParse("ComputationalGeometry.param").get("r_inner", a);
+  ParmParse("ComputationalGeometry.param").get("r_outer", b);
+  ParmParse("ComputationalGeometry.param").get("r_dielectric", c);
+  ParmParse("ComputationalGeometry.param").get("eps", eps);
 
   const Real B1 = 1.0 / (eps * (1.0 / c - 1.0 / b) - (1.0 / c - 1.0 / a));
   const Real B2 = eps * B1;
@@ -112,7 +112,7 @@ main(int argc, char* argv[])
 
   pp.get("min_order", minOrder);
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new CoaxialCable());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<FieldStepper<FieldSolverGMG>>(new FieldStepper<FieldSolverGMG>());

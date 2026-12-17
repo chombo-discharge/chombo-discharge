@@ -3,7 +3,7 @@
 This example solves a streamer inception problem for complex geometry consisting of an electrode and an insulator.
 It was set up from $DISCHARGE_HOME/Physics/StreamerInception using
 
-```./setup.py -base_dir=Exec/Examples/StreamerInception -app_name=MechanicalShaft -geometry=MechanicalShaft```
+```./setup.py -base_dir=Exec/Examples/StreamerInception -app_name=MechanicalShaft```
 
 The program uses input data for atmospheric-pressure air, computed using BOLSIG+.
 

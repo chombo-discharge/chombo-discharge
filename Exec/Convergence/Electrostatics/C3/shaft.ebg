@@ -1,0 +1,20 @@
+ebg 1
+
+# A dielectric shaft along z, perpendicular to the background field: five-sided, with radius 0.4 and corner radius 0.2.
+# It is the complement of a smooth union of the half-spaces outside its sides, which are written out because the
+# format has no trigonometry.
+param permittivity = 4.0
+
+exterior = smooth_union(
+  plane((0.447213595499958, 0.0, 0), (-0.8090169943749475, -0.5877852522924731, 0)),
+  plane((0.13819660112501053, 0.42532540417602, 0), (0.30901699437494734, -0.9510565162951536, 0)),
+  plane((-0.36180339887498947, 0.2628655560595669, 0), (1.0, -1.2246467991473532e-16, 0)),
+  plane((-0.3618033988749896, -0.2628655560595668, 0), (0.30901699437494756, 0.9510565162951535, 0)),
+  plane((0.13819660112501045, -0.42532540417602005, 0), (-0.8090169943749473, 0.5877852522924734, 0)),
+  smooth = 0.2)
+
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region shaft = complement(exterior) material insulation
+}

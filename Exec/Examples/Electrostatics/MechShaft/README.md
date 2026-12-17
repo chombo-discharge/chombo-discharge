@@ -3,7 +3,7 @@
 This example solves the Poisson equation for the electric field around a simplified mechanical bushing.
 It was set up from $DISCHARGE_HOME/Physics/Electrostatics using
 
-```./setup.py -base_dir=Examples/Electrostatics -app_name=MechShaft -dim=3 -geometry=MechanicalShaft```
+```./setup.py -base_dir=Examples/Electrostatics -app_name=MechShaft -dim=3```
 
 This example will take a few minutes to complete, and should be used with MPI.
 To compile it and run it, type

@@ -226,7 +226,7 @@ With polyhedral geometry generation the limits also stop the geometry from being
 The file is 3D.
 2D simulations slice it through :math:`z = 0`, and in axisymmetric simulations the :math:`y` axis is the axis of symmetry.
 
-The test :file:`$DISCHARGE_HOME/Exec/Tests/Geometry/EBGFile` writes the ``WireWire`` geometry as a file:
+The test :file:`$DISCHARGE_HOME/Exec/Tests/Geometry/EBGFile` describes two insulated wires in a file:
 
 .. literalinclude:: ../../../../Exec/Tests/Geometry/EBGFile/wirewire.ebg
    :caption: Two insulated wires as an ``.ebg`` file.

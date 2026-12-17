@@ -1,6 +1,6 @@
 #include <CD_Driver.H>
 #include <CD_FieldSolverGMG.H>
-#include <CD_MechanicalShaft.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <ParmParse.H>
 
@@ -72,7 +72,7 @@ main(int argc, char* argv[])
   std::vector<std::array<Real, 3>> norms;
 
   // Set geometry and AMR
-  RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new MechanicalShaft());
+  RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   RefCountedPtr<AmrMesh>               amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
   RefCountedPtr<CellTagger>            tagger   = RefCountedPtr<CellTagger>(NULL);
 

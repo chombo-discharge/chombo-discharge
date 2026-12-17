@@ -1,0 +1,44 @@
+ebg 1
+
+# A hexagonal dielectric shaft through a live hollow electrode, both along y.
+
+# The electrode: a hollow cylinder with rounded edges along z, made of two cylinders and two tori, stretched to its
+# length, turned to lie along +y and moved into place.
+param r_inner     = 1.0
+param r_outer     = 1.5
+param curvature   = 0.1
+param length      = 1.0
+param e_translate = (0, 0, 0)
+
+h            = curvature / 2
+outer_cyl    = cylinder((0, 0, -h), (0, 0, h), r_outer - h)
+inner_cyl    = cylinder((0, 0, -h), (0, 0, h), r_inner + h)
+outer_torus  = rotate(torus((0, 0, 0), r_outer - h, h), 90, "x")
+inner_torus  = rotate(torus((0, 0, 0), r_inner + h, h), 90, "x")
+ring         = union(union(difference(outer_cyl, inner_cyl), outer_torus), inner_torus)
+holder       = elongate(ring, (0, 0, (length - curvature) / 2))
+electrode    = translate(rotate(holder, -90, "x"), e_translate)
+
+# The dielectric: a 6-sided shaft along z with corner radius 0.1 and radius 0.5, the complement of a smooth
+# union of the half-spaces outside its sides, turned to lie along +y and moved into place. The planes are those of the
+# sides, written out because the format has no trigonometry.
+param permittivity = 4.0
+param d_translate  = (0, 0, 0)
+
+exterior = smooth_union(
+  plane((0.5154700538379252, 0.0, 0), (-0.8660254037844387, -0.49999999999999994, 0)),
+  plane((0.25773502691896266, 0.4464101615137755, 0), (-6.123233995736766e-17, -1.0, 0)),
+  plane((-0.2577350269189625, 0.44641016151377555, 0), (0.8660254037844385, -0.5000000000000003, 0)),
+  plane((-0.5154700538379252, 6.31268751488929e-17, 0), (0.8660254037844388, 0.4999999999999997, 0)),
+  plane((-0.25773502691896283, -0.4464101615137754, 0), (1.8369701987210297e-16, 1.0, 0)),
+  plane((0.2577350269189623, -0.4464101615137757, 0), (-0.8660254037844384, 0.5000000000000004, 0)),
+  smooth = 0.1)
+shaft = translate(rotate(complement(exterior), -90, "x"), d_translate)
+
+material metal      { kind = "electrode", live = true }
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region holder = electrode material metal
+  region shaft  = shaft material insulation
+}

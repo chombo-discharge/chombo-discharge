@@ -37,7 +37,7 @@ AmrMesh.load_balance            = volume         ## Load balancing algorithm. Va
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.file              = rod.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
 ComputationalGeometry.verbose           = false      ## Announce every member function in pout
 ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
 ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
@@ -142,19 +142,6 @@ BrownianWalker.constant_velocity     = 1 1 0         ## Advective field when vel
 BrownianWalker.refine_curv     = 0.1     ## Refine if curvature exceeds this
 BrownianWalker.refine_magn     = 1E-2    ## Only tag if magnitude eceeds this
 BrownianWalker.buffer          = 0       ## Grow tagged cells
-
-# ====================================================================================================
-# Cylinder geometry class options
-# ====================================================================================================
-Cylinder.turn_off          = false        ## Turn on/off geometry
-Cylinder.fluid_outside     = true         ## Solution region on inside/outside
-Cylinder.material          = electrode    ## Material type. 'dielectric' or 'electrode'
-Cylinder.live              = true         ## If electrode, this sets the live/grounded voltage
-Cylinder.permittivity      = 4            ## If dielectric, this sets the permittivity
-Cylinder.z_coord           = 0.0          ## z-coordinate if doing 2D
-Cylinder.center1           = 0 -10 0      ## One endpoint, on the axis. Must have 3 entries
-Cylinder.center2           = 0  10 0      ## Other endpoint, on the axis. Must have 3 entries.
-Cylinder.radius            = 0.3          ## Cylinder radius.
 
 # ====================================================================================================
 # AxisymmetricMirror class options

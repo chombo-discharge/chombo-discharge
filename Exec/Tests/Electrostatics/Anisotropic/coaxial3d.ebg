@@ -1,0 +1,21 @@
+ebg 1
+
+# A coaxial cable, as cylinders from (0, 0, -10) to (0, 0, 10): a grounded outer electrode, a dielectric shell and a
+# live inner electrode. The test reads the radii and the permittivity from ComputationalGeometry.param.<name>, so they
+# are set there.
+param r_inner      = 1.0
+param r_dielectric = 2.0
+param r_outer      = 3.0
+param eps          = 10.0
+param end1         = (0, 0, -10)
+param end2         = (0, 0, 10)
+
+material outer_metal { kind = "electrode", live = false }
+material insulation  { kind = "dielectric", permittivity = eps }
+material inner_metal { kind = "electrode", live = true }
+
+object overlay {
+  region outer      = complement(cylinder(end1, end2, r_outer)) material outer_metal
+  region insulation = cylinder(end1, end2, r_dielectric) material insulation
+  region inner      = cylinder(end1, end2, r_inner) material inner_metal
+}

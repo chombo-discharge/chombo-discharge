@@ -1,6 +1,6 @@
 #include <CD_Driver.H>
 #include <CD_EddingtonSP1.H>
-#include <CD_CoaxialCable.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_RadiativeTransferStepper.H>
 #include <ParmParse.H>
 
@@ -67,7 +67,7 @@ main(int argc, char* argv[])
   std::vector<std::array<Real, 3>> norms;
 
   // Set geometry and AMR
-  RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new CoaxialCable());
+  RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   RefCountedPtr<AmrMesh>               amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
   RefCountedPtr<CellTagger>            tagger   = RefCountedPtr<CellTagger>(NULL);
 

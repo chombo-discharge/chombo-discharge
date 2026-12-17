@@ -1,0 +1,11 @@
+ebg 1
+
+# A coaxial cable, as cylinders from (0, 0, -2) to (0, 0, 2): an outer electrode of radius 0.75 (live).
+param end1 = (0, 0, -2)
+param end2 = (0, 0, 2)
+
+material outer_metal { kind = "electrode", live = true }
+
+object overlay {
+  region outer = complement(cylinder(end1, end2, 0.75)) material outer_metal
+}

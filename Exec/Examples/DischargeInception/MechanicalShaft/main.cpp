@@ -1,6 +1,6 @@
 #include <CD_Driver.H>
 #include <CD_FieldSolverGMG.H>
-#include <CD_MechanicalShaft.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_DischargeInceptionStepper.H>
 #include <CD_DischargeInceptionTagger.H>
 #include <CD_LookupTable1D.H>
@@ -81,7 +81,7 @@ main(int argc, char* argv[])
   };
 
   // clang-format off
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new MechanicalShaft());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto timestepper = RefCountedPtr<DischargeInceptionStepper<P, F, C>>(new DischargeInceptionStepper<P, F, C>());
   auto celltagger  = RefCountedPtr<DischargeInceptionTagger>(new DischargeInceptionTagger(amr, timestepper->getElectricField(), alphaEff));

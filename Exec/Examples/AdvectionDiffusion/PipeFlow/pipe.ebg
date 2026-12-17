@@ -1,0 +1,10 @@
+ebg 1
+
+# The gas fills a pipe of radius 0.25 along the diagonal of the xy plane; the electrode is everything outside it.
+param radius = 0.25
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region wall = complement(cylinder((-10, -10, 0), (10, 10, 0), radius)) material metal
+}

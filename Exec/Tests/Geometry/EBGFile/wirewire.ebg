@@ -1,6 +1,6 @@
 ebg 1
 
-# Two insulated wires along z, as the WireWire geometry builds them with its default options. The sheaths are written
+# Two insulated wires along z, with voltage fractions 0.5 and -0.5. The sheaths are smoothly joined and written
 # first, so the wires lie on top of them.
 param r_wire   = 0.1
 param r_sheath = 0.15

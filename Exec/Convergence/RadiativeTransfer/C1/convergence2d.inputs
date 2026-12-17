@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = coaxial2d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false            ## Announce every member function in pout
+ComputationalGeometry.profile           = false            ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1               ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -116,27 +116,6 @@ EddingtonSP1.gmg_cycle                 = vcycle       ## Cycle type. Only 'vcycl
 EddingtonSP1.gmg_ebbc_weight           = 2            ## EBBC weight (only for Dirichlet)
 EddingtonSP1.gmg_ebbc_order            = 2            ## EBBC order (only for Dirichlet)
 EddingtonSP1.gmg_smoother              = red_black    ## Relaxation type. 'jacobi', 'red_black', or 'multi_color'
-
-# ====================================================================================================
-# CoaxialCable geometry class options
-#
-# This is a coaxial cable class with outer and inner electrodes, and a dielectric.
-# Use CoaxialCable.endpoint1(2) to specify endpoints. Only endpoint1 is used in 2D.
-# ====================================================================================================
-CoaxialCable.endpoint1     = 0  0  0    ## One endpopint
-CoaxialCable.endpoint2     = 2  2  2    ## Other endpoint
-
-CoaxialCable.outer.on         = true
-CoaxialCable.outer.radius     = 0.75
-CoaxialCable.outer.live       = true
-
-CoaxialCable.inner.on         = false
-CoaxialCable.inner.radius     = 0.25
-CoaxialCable.inner.live       = false
-
-CoaxialCable.dielectric.on         = false
-CoaxialCable.dielectric.radius     = 0.5
-CoaxialCable.dielectric.eps        = 4
 
 # ====================================================================================================
 # RadiativeTransferStepper class options
