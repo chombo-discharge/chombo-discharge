@@ -1626,10 +1626,17 @@ Driver::buildGeometryGrids(const ProblemDomain& a_startDomain)
   const int electrodeLevel  = std::min(m_conductorTagsDepth, stopLevel);
   const int dielectricLevel = std::min(m_dielectricTagsDepth, stopLevel);
 
+  Vector<ProblemDomain> amrDomains;
+
+  for (int lvl = 0; lvl <= stopLevel; lvl++) {
+    amrDomains.push_back(m_amr->getDomains()[lvl]);
+  }
+
   m_computationalGeometry->makeGrids(a_startDomain,
                                      stopDomain,
                                      m_amr->getDomains()[electrodeLevel],
                                      m_amr->getDomains()[dielectricLevel],
+                                     amrDomains,
                                      m_amr->getProbLo(),
                                      startDx,
                                      m_refineAngle,

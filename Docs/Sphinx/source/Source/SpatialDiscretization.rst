@@ -416,6 +416,9 @@ Where boxes overlap, the largest depth among them applies.
 Outside every box the depth is zero, so geometric tags do not refine there at all; without any boxes they are not restricted.
 The tags are restricted before they are grown by ``Driver.grow_geo_tags``.
 A geometry can change the rule by overriding ``ComputationalGeometry::getMaxGeometricTagDepth``; ``EBGFile`` takes the smaller of the boxes' depth and its own limits, see :ref:`Chap:EBGFile`.
-Only the simulation grids are restricted: with polyhedral geometry generation the geometry itself is still resolved to ``AmrMesh.max_eb_depth`` along every surface.
+With polyhedral geometry generation the geometry is restricted too: a box that holds a surface only because ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` reaches it is split only where the depth lets the tags refine one of its cut cells.
+Every cut cell of the box counts, so a surface that shares a box with one the tags refine further can be resolved finer than its own depth, never coarser.
+Boxes split for the angle, for a cell edge the surface crosses twice, or for a cell that falls into more than one piece are still split to ``AmrMesh.max_eb_depth``.
+The other generators resolve the geometry to ``AmrMesh.max_eb_depth`` along every surface whatever the depth.
 
 The other two cases are more complicated, and are covered by the :ref:`Chap:CellTagger` classes.
