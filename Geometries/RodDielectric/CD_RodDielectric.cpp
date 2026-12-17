@@ -17,7 +17,6 @@
 // Our includes
 #include <CD_RodDielectric.H>
 #include <CD_RodIF.H>
-#include <CD_PerlinSlabSdf.H>
 #include <CD_SphereSdf.H>
 #include <CD_RoundedBoxIF.H>
 #include <CD_NamespaceHeader.H>
@@ -88,9 +87,6 @@ RodDielectric::defineInsulator()
   else if (str == "box") {
     bif = ChomboDischarge::RodDielectric::getBox();
   }
-  else if (str == "perlin_box") {
-    bif = ChomboDischarge::RodDielectric::getPerlinBox();
-  }
   else if (str == "sphere") {
     bif = ChomboDischarge::RodDielectric::getSphere();
   }
@@ -149,35 +145,6 @@ RodDielectric::getSphere()
   p = RealVect(D_DECL(v[0], v[1], v[2]));
 
   return RefCountedPtr<BaseIF>(new SphereSdf(p, r, false));
-}
-
-RefCountedPtr<BaseIF>
-RodDielectric::getPerlinBox()
-{
-  ParmParse pp("RodDielectric.perlin_box");
-
-  Vector<Real> v(SpaceDim);
-  RealVect     p, n, xyz, freq;
-  Real         amp, persist, curv;
-  int          octaves;
-  bool         reseed;
-
-  pp.get("curvature", curv);
-  pp.get("noise_octaves", octaves);
-  pp.get("noise_amp", amp);
-  pp.get("noise_reseed", reseed);
-  pp.get("noise_persist", persist);
-
-  pp.getarr("point", v, 0, SpaceDim);
-  p = RealVect(D_DECL(v[0], v[1], v[2]));
-  pp.getarr("normal", v, 0, SpaceDim);
-  n = RealVect(D_DECL(v[0], v[1], v[2]));
-  pp.getarr("dimensions", v, 0, SpaceDim);
-  xyz = RealVect(D_DECL(v[0], v[1], v[2]));
-  pp.getarr("noise_freq", v, 0, SpaceDim);
-  freq = RealVect(D_DECL(v[0], v[1], v[2]));
-
-  return RefCountedPtr<BaseIF>(new PerlinSlabSdf(p, n, xyz, freq, octaves, amp, persist, curv, reseed, false));
 }
 
 #include <CD_NamespaceFooter.H>

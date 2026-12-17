@@ -479,7 +479,6 @@ set needed for `Source/`, `Physics/`, `Exec/`, `Docs/`, `Geometries/`:
 
 ```
 ans       # LevelData<EBCellFAB> ans variable in CD_MFHelmholtzOp.cpp
-ba        # const int BA = p[B] + Z in CD_PerlinSdf.cpp
 fpr       # FPR type alias in ItoKMC
 hashi     # bool hasHi = ... (lowercased: hashi) in several AmrMesh/Elliptic files
 inout     # GeometryService::InOut Chombo type in CD_ScanShop

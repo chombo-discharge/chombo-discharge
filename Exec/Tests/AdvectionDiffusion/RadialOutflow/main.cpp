@@ -20,7 +20,7 @@
 // Our includes
 #include <CD_Driver.H>
 #include <CD_CdrCTU.H>
-#include <CD_RoughSphere.H>
+#include <CD_EBGFile.H>
 #include <CD_RefinementBoxTagger.H>
 #include <CD_AdvectionDiffusionStepper.H>
 
@@ -38,7 +38,7 @@ using namespace Physics::AdvectionDiffusion;
  *   - 'half_space': 1 for x > 0 and 0 elsewhere,
  *   - 'uniform': 1 everywhere.
  *
- * The sphere is RoughSphere without noise, and the refinement is given by RefinementBoxTagger.
+ * The sphere is read from sphere.ebg, and the refinement is given by RefinementBoxTagger.
  */
 int
 main(int argc, char* argv[])
@@ -88,7 +88,7 @@ main(int argc, char* argv[])
     return (r > 0.0) ? speed * a_pos / r : RealVect::Zero;
   };
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RoughSphere());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new EBGFile());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto solver      = RefCountedPtr<CdrSolver>(new CdrCTU());
   auto timestepper = RefCountedPtr<AdvectionDiffusionStepper>(new AdvectionDiffusionStepper(solver));

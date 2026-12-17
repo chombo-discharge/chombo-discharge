@@ -1,0 +1,8 @@
+ebg 1
+
+# A live electrode sphere of radius 0.5 at the origin. In 2D the geometry is the slice z = 0, a circle.
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region sphere = sphere((0, 0, 0), 0.5) material metal
+}

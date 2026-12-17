@@ -9,12 +9,6 @@ Dielectric box with corner curvature:
 </p>
 
 
-Dielectric box with corner curvature and surface roughness:
-<p float="left">
-<img src="RodPerlinBox2D.png" alt="2D" width="400"/>
-<img src="RodPerlinBox3D.png" alt="3D" width="400"/>
-</p>
-
 Dielectric infinite plane:
 <p float="left">
 <img src="RodPlane2D.png" alt="2D" width="400"/>

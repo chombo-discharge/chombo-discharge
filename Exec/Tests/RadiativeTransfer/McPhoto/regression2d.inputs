@@ -104,7 +104,7 @@ RodDielectric.electrode.radius        = 0.1      ## Electrode radius
 RodDielectric.electrode.live          = true     ## Live or not
 
 RodDielectric.dielectric.on               = true      ## Use dielectric or not
-RodDielectric.dielectric.shape            = sphere    ## 'plane', 'box', 'perlin_box', 'sphere'.
+RodDielectric.dielectric.shape            = sphere    ## 'plane', 'box', 'sphere'.
 RodDielectric.dielectric.permittivity     = 4         ## Dielectric permittivity
 
 # Subsettings for sphere

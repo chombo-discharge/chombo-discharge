@@ -75,8 +75,6 @@ Driver.refine_dielectrics           = -1                   ## Refine dielectric 
 
 # Subsettings for 'box'
 
-# Subsettings for 'perlin_box'
-
 # Subsettings for sphere
 
 # ====================================================================================================
