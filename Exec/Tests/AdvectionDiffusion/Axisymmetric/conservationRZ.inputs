@@ -37,11 +37,13 @@ AmrMesh.load_balance            = volume         ## Load balancing algorithm. Va
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = sphere.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false         ## Announce every member function in pout
+ComputationalGeometry.profile           = false         ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1            ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0             ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.param.radius      = 0.25          ## Radius of the sphere electrode, centred on the axis
+ComputationalGeometry.param.center      = 0.3           ## z-coordinate of the sphere's centre
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -149,11 +151,9 @@ AdvectionDiffusion.buffer          = 0       ## Grow tagged cells
 # ====================================================================================================
 # Axisymmetric class options
 # ====================================================================================================
-Axisymmetric.mode              = conservation    ## 'conservation', 'diffusion' or 'converging'
-Axisymmetric.sphere.radius     = 0.25            ## Radius of the sphere electrode, centred on the axis
-Axisymmetric.sphere.center     = 0.3             ## z-coordinate of the sphere's centre
-Axisymmetric.omega             = 1.0             ## Angular velocity of the rotation about the sphere's centre
-Axisymmetric.blob_radius       = 0.15            ## Radius of the initial blob
-Axisymmetric.blob_center       = 0.2 -0.3        ## Centre of the initial blob
-Axisymmetric.steps             = 20              ## Number of steps
-Axisymmetric.tolerance         = 1.E-12          ## Largest relative change of the total mass
+Axisymmetric.mode            = conservation    ## 'conservation', 'diffusion' or 'converging'
+Axisymmetric.omega           = 1.0             ## Angular velocity of the rotation about the sphere's centre
+Axisymmetric.blob_radius     = 0.15            ## Radius of the initial blob
+Axisymmetric.blob_center     = 0.2 -0.3        ## Centre of the initial blob
+Axisymmetric.steps           = 20              ## Number of steps
+Axisymmetric.tolerance       = 1.E-12          ## Largest relative change of the total mass

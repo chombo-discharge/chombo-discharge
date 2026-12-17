@@ -12,6 +12,7 @@
 
 // Std includes
 #include <cmath>
+#include <memory>
 
 // Chombo includes
 #include <ParmParse.H>
@@ -22,9 +23,9 @@
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
 #include <CD_ComputationalGeometry.H>
+#include <CD_EBGeometryIF.H>
 #include <CD_RadiativeTransferStepper.H>
 #include <CD_ParticleOps.H>
-#include <CD_SphereSdf.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::RadiativeTransfer;
@@ -132,7 +133,11 @@ main(int argc, char* argv[])
   const Real                  a      = 0.25;
   const Real                  zc     = 0.1;
   const Real                  length = 1.0;
-  const RefCountedPtr<BaseIF> sphere(new SphereSdf(RealVect(D_DECL(0.0, zc, 0.0)), a, false));
+  const RefCountedPtr<BaseIF> sphere(
+    new EBGeometryIF(std::make_shared<EBGeometry::Pool>(EBGeometry::hostMemoryResource()),
+                     EBGeometry::SphereSDF<Real>(EBGeometry::Vec3T<Real>(0.0, zc, 0.0), a),
+                     true,
+                     0.0));
 
   const int  numDirections = 200;
   const Real golden        = M_PI * (3.0 - std::sqrt(5.0));

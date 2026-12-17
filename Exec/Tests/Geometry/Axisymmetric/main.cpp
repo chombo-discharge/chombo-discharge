@@ -8,32 +8,9 @@
 #include <CD_Location.H>
 #include <CD_Measure.H>
 #include <CD_Units.H>
-#include <EllipsoidIF.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::Geometry;
-
-class AxisymmetricSphere : public ComputationalGeometry
-{
-public:
-  AxisymmetricSphere()
-  {
-    ParmParse pp("AxisymmetricSphere");
-
-    Real         radius;
-    Vector<Real> center(SpaceDim);
-
-    pp.get("radius", radius);
-    pp.getarr("center", center, 0, SpaceDim);
-
-    // positive inside the electrode, negative in the gas
-    m_electrodes.push_back(
-      Electrode(RefCountedPtr<BaseIF>(
-                  new EllipsoidIF(radius * RealVect::Unit, RealVect(D_DECL(center[0], center[1], 0.0)), false)),
-                true,
-                1.0));
-  }
-};
 
 /**
  * @brief Abort with a message unless a condition holds.
@@ -162,7 +139,7 @@ main(int argc, char* argv[])
 {
   ChomboDischarge::initialize(argc, argv);
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new AxisymmetricSphere());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<GeometryStepper>(new GeometryStepper());
@@ -170,19 +147,23 @@ main(int argc, char* argv[])
 
   engine->setupAndRun();
 
+  // The sphere is read from sphere.ebg, with its radius and centre set by ComputationalGeometry.param.<name>.
+  ParmParse ppGeometry("ComputationalGeometry.param");
   ParmParse pp("AxisymmetricSphere");
 
-  Real         radius;
-  Real         tolerance;
-  Real         normalTolerance;
-  Vector<Real> center(SpaceDim);
+  Real radius;
+  Real centerR;
+  Real centerZ;
+  Real tolerance;
+  Real normalTolerance;
 
-  pp.get("radius", radius);
-  pp.getarr("center", center, 0, SpaceDim);
+  ppGeometry.get("radius", radius);
+  ppGeometry.get("center_r", centerR);
+  ppGeometry.get("center_z", centerZ);
   pp.get("tolerance", tolerance);
   pp.get("normal_tolerance", normalTolerance);
 
-  const RealVect c = RealVect(D_DECL(center[0], center[1], 0.0));
+  const RealVect c = RealVect(D_DECL(centerR, centerZ, 0.0));
 
   checkVolumeAndArea(*amr, radius, c, tolerance);
   checkNormals(*amr, c, normalTolerance);

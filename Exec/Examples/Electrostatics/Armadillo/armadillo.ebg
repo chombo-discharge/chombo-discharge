@@ -1,0 +1,8 @@
+ebg 1
+
+# A live electrode read from armadillo.stl.
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region electrode = mesh("armadillo.stl") material metal
+}

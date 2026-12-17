@@ -36,11 +36,12 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = sphere.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false         ## Announce every member function in pout
+ComputationalGeometry.profile           = false         ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1            ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0             ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.param.radius      = 0.5           ## Sphere radius
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -79,7 +80,6 @@ Driver.refine_dielectrics           = -1                   ## Refine dielectric 
 # ====================================================================================================
 # AnisotropicSphere class options
 # ====================================================================================================
-AnisotropicSphere.radius               = 0.5       ## Sphere radius
 AnisotropicSphere.tolerance            = 2.E-4     ## Largest relative error in the gas volume and the EB area
 AnisotropicSphere.normal_tolerance     = 1.E-8     ## Largest error in a unit EB normal. A chord of a circle is exactly normal to the radius through its midpoint
 AnisotropicSphere.moment_tolerance     = 1.E-10    ## Largest difference in a moment between a sphere and its stretch

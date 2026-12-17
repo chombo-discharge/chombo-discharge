@@ -1,0 +1,22 @@
+ebg 1
+
+# Two dielectric boxes with different permittivities that touch along the plane x = 0, below a live rod along y. The
+# boxes reach far along z so that the slice through z = 0 is the two-dimensional geometry.
+param rod_radius    = 0.1
+param endpoint1     = (0, 0, 0)
+param endpoint2     = (0, 2, 0)
+param curvature     = 0.05
+param permittivity1 = 2
+param permittivity2 = 8
+
+material metal { kind = "electrode", live = true }
+material soft  { kind = "dielectric", permittivity = permittivity1 }
+material hard  { kind = "dielectric", permittivity = permittivity2 }
+
+# The boxes share the face x = 0, where their distances cancel to round-off. The weld joins regions closer than
+# 1E-6, so that the face is one interface between the dielectrics rather than a gas sheet of zero thickness.
+object overlay(weld = 1E-6) {
+  region dielectric1 = rounded_box((-0.4, -0.5, 0), (0.8, 0.6, 2000), curvature) material soft
+  region dielectric2 = rounded_box((0.4, -0.5, 0), (0.8, 0.6, 2000), curvature) material hard
+  region rod = capsule(endpoint1, endpoint2, rod_radius) material metal
+}

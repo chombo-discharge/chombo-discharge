@@ -36,11 +36,14 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file               = sphere.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose            = false         ## Announce every member function in pout
+ComputationalGeometry.profile            = false         ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles      = -1            ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes      = 0             ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.param.radius       = 0.5           ## Sphere radius
+ComputationalGeometry.param.center_r     = 0             ## Radial coordinate of the sphere centre; off the axis the body is a torus
+ComputationalGeometry.param.center_z     = 0             ## Axial coordinate of the sphere centre
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -79,8 +82,6 @@ Driver.refine_dielectrics           = -1                   ## Refine dielectric 
 # ====================================================================================================
 # AxisymmetricSphere class options
 # ====================================================================================================
-AxisymmetricSphere.radius               = 0.5      ## Sphere radius
-AxisymmetricSphere.center               = 0 0      ## Sphere centre; off the axis the body is a torus
 AxisymmetricSphere.tolerance            = 2.E-4    ## Largest relative error in the gas volume (relative to the body) and the EB area
 AxisymmetricSphere.normal_tolerance     = 2.E-3    ## Largest error in a unit EB normal, against the circle normal at the boundary centroid
 

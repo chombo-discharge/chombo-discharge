@@ -1,0 +1,16 @@
+ebg 1
+
+# An infinite live plate of the given thickness, rotated 45 degrees about z, whose mid-plane lies at the signed
+# distance offset from the origin.
+param thickness = 0.015625
+param offset    = 0
+
+# The unit normal, 45 degrees about z.
+normal = (0.7071067811865476, 0.7071067811865476, 0)
+plate  = intersection(plane((offset + 0.5 * thickness) * normal, normal), plane((offset - 0.5 * thickness) * normal, (0, 0, 0) - normal))
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region plate = plate material metal
+}

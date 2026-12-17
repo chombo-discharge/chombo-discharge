@@ -16,7 +16,6 @@
 
 // Chombo includes
 #include <ParmParse.H>
-#include <EllipsoidIF.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -29,33 +28,6 @@
 
 using namespace ChomboDischarge;
 using namespace Physics::AdvectionDiffusion;
-
-/**
- * @brief A sphere electrode centred on the axis, a ball in (r, z).
- */
-class AxisymmetricSphere : public ComputationalGeometry
-{
-public:
-  /**
-   * @brief Constructor. Reads the radius and the z-coordinate of the centre.
-   */
-  AxisymmetricSphere()
-  {
-    ParmParse pp("Axisymmetric.sphere");
-
-    Real radius;
-    Real center;
-
-    pp.get("radius", radius);
-    pp.get("center", center);
-
-    // positive inside the electrode, negative in the gas
-    m_electrodes.push_back(Electrode(
-      RefCountedPtr<BaseIF>(new EllipsoidIF(radius * RealVect::Unit, RealVect(D_DECL(0.0, center, 0.0)), false)),
-      true,
-      1.0));
-  }
-};
 
 /**
  * @brief Abort with a message unless a condition holds.
@@ -131,7 +103,7 @@ conservation()
   pp.get("blob_radius", blobRadius);
   pp.getarr("blob_center", v, 0, SpaceDim);
   pp.get("tolerance", tolerance);
-  ParmParse("Axisymmetric.sphere").get("center", sphereCenter);
+  ParmParse("ComputationalGeometry.param").get("center", sphereCenter);
 
   const RealVect blobCenter = RealVect(D_DECL(v[0], v[1], v[2]));
 
@@ -143,7 +115,7 @@ conservation()
   const auto massAfter = [&](const int a_steps) -> Real {
     ParmParse().addEntries("Driver.max_steps = " + std::to_string(a_steps));
 
-    auto compgeom    = RefCountedPtr<ComputationalGeometry>(new AxisymmetricSphere());
+    auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
     auto solver      = RefCountedPtr<CdrSolver>(new CdrCTU());
     auto timestepper = RefCountedPtr<AdvectionDiffusionStepper>(new AdvectionDiffusionStepper(solver));

@@ -36,11 +36,13 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file                = gap.ebg      ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose             = false        ## Announce every member function in pout
+ComputationalGeometry.profile             = false        ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles       = -1           ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes       = 0            ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.param.thickness     = 0.0078125    ## A quarter cell at 64^3 over [-1,1] (dx = 0.03125)
+ComputationalGeometry.param.offset        = 0.0          ## Signed distance of the plate's mid-plane from the origin
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -75,14 +77,6 @@ Driver.grow_geo_tags                = 2                    ## How much to grow t
 Driver.refine_angles                = 30.                  ## Refine cells if angle between elements exceed this value.
 Driver.refine_electrodes            = -1                   ## Refine electrode surfaces. -1 => equal to refine_geometry
 Driver.refine_dielectrics           = -1                   ## Refine dielectric surfaces. -1 => equal to refine_geometry
-
-# ====================================================================================================
-# ThinPlate class options
-# ====================================================================================================
-ThinPlate.normal        = 1 1 0        ## Plate normal, 45 degrees about z
-ThinPlate.thickness     = 0.0078125    ## A quarter cell at 64^3 over [-1,1] (dx = 0.03125)
-ThinPlate.offset        = 0.0          ## Signed distance of the plate's mid-plane from the origin
-ThinPlate.invert        = true         ## Swap gas and solid, making the plate a gap of gas through solid
 
 # ====================================================================================================
 # PolyhedralGeometryShop class options

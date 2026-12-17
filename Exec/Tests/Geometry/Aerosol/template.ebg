@@ -1,0 +1,8 @@
+ebg 1
+
+# One dielectric sphere of permittivity 5 at the origin.
+material particle { kind = "dielectric", permittivity = 5.0 }
+
+object overlay {
+  region spheres = sphere((0, 0, 0), 0.5) material particle
+}
