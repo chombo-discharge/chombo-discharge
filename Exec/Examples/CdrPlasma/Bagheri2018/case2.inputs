@@ -38,7 +38,7 @@ AmrMesh.mirror_min_denom        = 1.E-4              ## Mirror deposition: refus
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.file              = regular    ## 'regular': the electrodes are the domain boundaries. rod.ebg adds a rod electrode on the axis
 ComputationalGeometry.verbose           = false      ## Announce every member function in pout
 ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
 ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
@@ -263,14 +263,5 @@ CdrPlasmaStreamerTagger.max_coarsen_lvl       = 3        ## Set max coarsening d
 # Bagheri2018 class options
 # ====================================================================================================
 Bagheri2018.voltage             = 18.75E3      ## Potential of the upper boundary, 15 kV/cm across the gap
-Bagheri2018.rod                 = false        ## Use a rod electrode (the Rod options below) instead of the plane-plane gap
 Bagheri2018.report_file         = case2.dat    ## t, L, E_max, N_e and Q, as in the paper's figures
 Bagheri2018.report_interval     = 1.E-9        ## Time between two lines of the report
-
-# ====================================================================================================
-# Rod class options. Only used with Bagheri2018.rod = true.
-# ====================================================================================================
-Rod.radius     = 200E-6            ## Rod radius
-Rod.point1     = 0.0 1.0E-2 0.0    ## Lower endpoint, at the height of the seed
-Rod.point2     = 0.0 2.0E-2 0.0    ## Upper endpoint, through the upper boundary
-Rod.live       = true              ## Live or not

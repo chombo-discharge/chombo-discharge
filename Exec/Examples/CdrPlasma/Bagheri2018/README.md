@@ -21,7 +21,7 @@ The three cases are
 * case 3: background ionization 1e9 m^-3, photoionization with the three-term Helmholtz fit of Bourdon et al.
 
 The electrodes are the domain boundaries, as in the paper.
-`Bagheri2018.rod = true` replaces the upper electrode by a rod electrode on the axis.
+`ComputationalGeometry.file = rod.ebg` adds a rod electrode on the axis to the live upper boundary.
 
 # Compilation
 
