@@ -72,4 +72,20 @@ Electrode::getFraction() const
   return (m_voltageFraction);
 }
 
+void
+Electrode::setMaterial(const std::string& a_material)
+{
+  CH_TIME("Electrode::setMaterial");
+
+  m_material = a_material;
+}
+
+const std::string&
+Electrode::getMaterial() const
+{
+  CH_TIME("Electrode::getMaterial");
+
+  return m_material;
+}
+
 #include <CD_NamespaceFooter.H>

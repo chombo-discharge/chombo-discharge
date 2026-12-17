@@ -519,6 +519,23 @@ ItoKMCStepper<I, C, R, F>::setupSolvers() noexcept
   this->setupSigma();
   this->setupSurfaceSpecies();
   this->setupSolidCdr();
+
+  // The physics tells the surfaces apart by the material names the geometry gives them.
+  Vector<std::string> electrodeMaterials;
+  Vector<std::string> dielectricMaterials;
+
+  const Vector<Electrode>&  electrodes  = m_computationalGeometry->getElectrodes();
+  const Vector<Dielectric>& dielectrics = m_computationalGeometry->getDielectrics();
+
+  for (int i = 0; i < electrodes.size(); i++) {
+    electrodeMaterials.push_back(electrodes[i].getMaterial());
+  }
+
+  for (int i = 0; i < dielectrics.size(); i++) {
+    dielectricMaterials.push_back(dielectrics[i].getMaterial());
+  }
+
+  m_physics->defineMaterials(electrodeMaterials, dielectricMaterials);
 }
 
 template <typename I, typename C, typename R, typename F>
@@ -1230,6 +1247,8 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
     const int      numSurfaceSpecies = m_physics->getNumSurfaceSpecies();
     const RealVect probLo            = m_amr->getProbLo();
 
+    const Vector<Dielectric>& dielectrics = m_computationalGeometry->getDielectrics();
+
     // Mass change on the solid side of the EB, one holder per solid species.
     std::vector<Scratch<EBAMRIVData>> solidScratchEB;
     solidScratchEB.reserve(numSolidSpecies);
@@ -1337,6 +1356,20 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
 
           const RealVect pos = probLo + Location::position(Location::Cell::Center, gasVoF, ebisboxGas, dx);
 
+          // The dielectric is the one whose implicit function is closest to zero at the boundary centroid.
+          const RealVect physPos  = pos + ebisboxGas.bndryCentroid(gasVoF) * dx;
+          int            matIndex = -1;
+          Real           minDist  = std::numeric_limits<Real>::max();
+
+          for (int i = 0; i < dielectrics.size(); i++) {
+            const Real curDist = dielectrics[i].getImplicitFunction()->value(physPos);
+
+            if (std::abs(curDist) < std::abs(minDist)) {
+              minDist  = curDist;
+              matIndex = i;
+            }
+          }
+
           m_physics->surfaceSolidExchangeEB(surfaceDensityChange,
                                             solidInjection,
                                             surfaceDensities,
@@ -1346,7 +1379,8 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
                                             ebisboxGas.normal(gasVoF),
                                             gasArea,
                                             dx,
-                                            a_dt);
+                                            a_dt,
+                                            matIndex);
 
           // The surface charge gains what arrived and loses what was injected.
           Real chargeChange = 0.0;
@@ -4710,7 +4744,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(LevelData<EBCellFA
 
   const int numItoSpecies = m_physics->getNumItoSpecies();
 
-  CH_assert(a_ppc.nComp() == numItoSpecies);
+  CH_assert(a_ppc.nComp() == std::max(numItoSpecies, 1));
 
   const DisjointBoxLayout& dbl   = m_amr->getGrids(m_particleRealm)[a_level];
   const EBISLayout&        ebisl = m_amr->getEBISLayout(m_particleRealm, m_plasmaPhase)[a_level];
@@ -4744,7 +4778,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBCellFAB&      a_
 
   const int numItoSpecies = m_physics->getNumItoSpecies();
 
-  CH_assert(a_ppc.nComp() == numItoSpecies);
+  CH_assert(a_ppc.nComp() == std::max(numItoSpecies, 1));
 
   const RealVect dx     = m_amr->getDx()[a_level];
   const RealVect probLo = m_amr->getProbLo();
@@ -4834,7 +4868,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(LevelData<EBCellFA
 
   const int numCdrSpecies = m_physics->getNumCdrSpecies();
 
-  CH_assert(a_ppc.nComp() == numCdrSpecies);
+  CH_assert(a_ppc.nComp() == std::max(numCdrSpecies, 1));
 
   if (numCdrSpecies > 0) {
     const DisjointBoxLayout& dbl   = m_amr->getGrids(m_fluidRealm)[a_level];
@@ -4872,7 +4906,7 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_
 
   const int numCdrSpecies = m_physics->getNumCdrSpecies();
 
-  CH_assert(a_ppc.nComp() == numCdrSpecies);
+  CH_assert(a_ppc.nComp() == std::max(numCdrSpecies, 1));
 
   const RealVect dx     = m_amr->getDx()[a_level];
   const RealVect probLo = m_amr->getProbLo();
@@ -5347,7 +5381,7 @@ ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(LevelData<EBCellFAB>&         
   const int numPhotonSpecies = m_physics->getNumPhotonSpecies();
 
   CH_assert(a_particlesPerCell.nComp() == numPlasmaSpecies);
-  CH_assert(a_newPhotonsPerCell.nComp() == numPhotonSpecies);
+  CH_assert(a_newPhotonsPerCell.nComp() == std::max(numPhotonSpecies, 1));
   CH_assert(a_electricField.nComp() == SpaceDim);
 
   const DisjointBoxLayout& dbl = m_amr->getGrids(m_fluidRealm)[a_level];
@@ -5407,7 +5441,7 @@ ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(EBCellFAB&                    
   const int numPhotonSpecies = m_physics->getNumPhotonSpecies();
 
   CH_assert(a_particlesPerCell.nComp() == numPlasmaSpecies);
-  CH_assert(a_newPhotonsPerCell.nComp() == numPhotonSpecies);
+  CH_assert(a_newPhotonsPerCell.nComp() == std::max(numPhotonSpecies, 1));
   CH_assert(a_electricField.nComp() == SpaceDim);
 
   // Geometric information that we require.
@@ -5626,9 +5660,9 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const LevelData<EBCellFAB>& a_newP
   const int numItoSpecies    = m_physics->getNumItoSpecies();
   const int numPhotonSpecies = m_physics->getNumPhotonSpecies();
 
-  CH_assert(a_newParticlesPerCell.nComp() == numItoSpecies);
-  CH_assert(a_oldParticlesPerCell.nComp() == numItoSpecies);
-  CH_assert(a_newPhotonsPerCell.nComp() == numPhotonSpecies);
+  CH_assert(a_newParticlesPerCell.nComp() == std::max(numItoSpecies, 1));
+  CH_assert(a_oldParticlesPerCell.nComp() == std::max(numItoSpecies, 1));
+  CH_assert(a_newPhotonsPerCell.nComp() == std::max(numPhotonSpecies, 1));
   CH_assert(a_electricField.nComp() == SpaceDim);
 
   const DisjointBoxLayout& dbl = m_amr->getGrids(m_particleRealm)[a_level];
@@ -5683,9 +5717,9 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBCellFAB& a_newParticlesPer
   const int numCdrSpecies    = m_physics->getNumCdrSpecies();
   const int numPhotonSpecies = m_physics->getNumPhotonSpecies();
 
-  CH_assert(a_newParticlesPerCell.nComp() == numItoSpecies);
-  CH_assert(a_oldParticlesPerCell.nComp() == numItoSpecies);
-  CH_assert(a_newPhotonsPerCell.nComp() == numPhotonSpecies);
+  CH_assert(a_newParticlesPerCell.nComp() == std::max(numItoSpecies, 1));
+  CH_assert(a_oldParticlesPerCell.nComp() == std::max(numItoSpecies, 1));
+  CH_assert(a_newPhotonsPerCell.nComp() == std::max(numPhotonSpecies, 1));
   CH_assert(a_electricField.nComp() == SpaceDim);
 
   // Geometric information that we need.
@@ -6134,7 +6168,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const LevelData<EBCellFAB>& a_c
 
   const int numCdrSpecies = m_physics->getNumCdrSpecies();
 
-  CH_assert(a_cdrChange.nComp() == numCdrSpecies);
+  CH_assert(a_cdrChange.nComp() == std::max(numCdrSpecies, 1));
 
   const DisjointBoxLayout& dbl = m_amr->getGrids(m_fluidRealm)[a_level];
   const DataIterator&      dit = dbl.dataIterator();
@@ -6166,7 +6200,7 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
 
   const int numCdrSpecies = m_physics->getNumCdrSpecies();
 
-  CH_assert(a_cdrChange.nComp() == numCdrSpecies);
+  CH_assert(a_cdrChange.nComp() == std::max(numCdrSpecies, 1));
 
   const Real     volume = a_dx.product();
   const RealVect probLo = m_amr->getProbLo();

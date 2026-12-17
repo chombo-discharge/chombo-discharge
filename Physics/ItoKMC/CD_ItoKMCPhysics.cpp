@@ -152,7 +152,8 @@ ItoKMCPhysics::surfaceSolidExchangeEB(Vector<Real>& a_surfaceDensityChange,
                                       const RealVect& /*a_bndryNormal*/,
                                       const Real /*a_bndryArea*/,
                                       const RealVect& /*a_dx*/,
-                                      const Real /*a_dt*/) const noexcept
+                                      const Real /*a_dt*/,
+                                      const int /*a_matIndex*/) const noexcept
 {
   for (int i = 0; i < a_surfaceDensityChange.size(); i++) {
     a_surfaceDensityChange[i] = 0.0;
@@ -161,6 +162,16 @@ ItoKMCPhysics::surfaceSolidExchangeEB(Vector<Real>& a_surfaceDensityChange,
   for (int i = 0; i < a_solidInjection.size(); i++) {
     a_solidInjection[i] = 0.0;
   }
+}
+
+void
+ItoKMCPhysics::defineMaterials(const Vector<std::string>& a_electrodeMaterials,
+                               const Vector<std::string>& a_dielectricMaterials) noexcept
+{
+  CH_TIME("ItoKMCPhysics::defineMaterials");
+
+  m_electrodeMaterials  = a_electrodeMaterials;
+  m_dielectricMaterials = a_dielectricMaterials;
 }
 
 bool

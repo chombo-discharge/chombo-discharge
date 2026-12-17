@@ -167,6 +167,8 @@ EBGFile::EBGFile()
         m_electrodes.push_back(
           Electrode(RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, tape, r, true, 0.0)), live, voltageFraction));
 
+        m_electrodes.back().setMaterial(index.getMaterialLabelName(material));
+
         objectSet[r] = 0;
       }
       else if (kind == dielectricKind) {
@@ -178,6 +180,8 @@ EBGFile::EBGFile()
 
         m_dielectrics.push_back(
           Dielectric(RefCountedPtr<BaseIF>(new EBGeometryIF(m_ebgPool, tape, r, true, 0.0)), permittivity));
+
+        m_dielectrics.back().setMaterial(index.getMaterialLabelName(material));
 
         objectSet[r]      = 0;
         dielectricSet[r]  = 0;

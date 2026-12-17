@@ -76,7 +76,7 @@ The constructor for the electrode class is given in :numref:`List:Electrode`.
 .. _List:Electrode:
 .. literalinclude:: ../../../../Source/Geometry/CD_Electrode.H
    :caption: Constructor for the ``Electrode`` object.
-   :lines: 34-41
+   :lines: 37-44
    :language: c++
    :dedent: 2
 
@@ -102,7 +102,7 @@ The constructors for this class are
 .. literalinclude:: ../../../../Source/Geometry/CD_Dielectric.H
    :caption: Constructors for the ``Dielectric`` object.
    :language: c++
-   :lines: 37-51
+   :lines: 38-52
    :dedent: 2
 
 where the ``a_baseIF`` argument is the level-set function and the second argument sets the permittivity.
@@ -176,6 +176,11 @@ Each of its regions needs a material, and each material a ``kind``:
 
 Any other key stops the run, as does any error in the file.
 The message gives the file, line and column where they are known.
+
+**Materials.**
+Each electrode and dielectric is named after its region's material.
+Physics modules can tell materials apart by these names; ``ItoKMCJSON`` applies emission and surface reactions per material (see :ref:`Chap:ItoKMCMaterials`).
+The geometries written in C++ leave the names empty.
 
 **Overlay order.**
 EBGeometry lays each region of an overlay on top of the ones written before it, so the regions never overlap.

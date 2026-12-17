@@ -317,6 +317,19 @@ public:
   parseRuntimeOptions() noexcept;
 
   /**
+   * @brief Give the physics the material names of the geometry's electrodes and dielectrics.
+   * @details Called by the stepper once the geometry is known and before any emission. The material index passed to
+   * surfaceEmissionEB() and surfaceSolidExchangeEB() indexes these lists: a_electrodeMaterials when the surface is an
+   * electrode, a_dielectricMaterials when it is a dielectric. A name is empty where the geometry did not name the
+   * material. The default stores the names in m_electrodeMaterials and m_dielectricMaterials.
+   * @param[in] a_electrodeMaterials  Material name of each electrode, in the geometry's order.
+   * @param[in] a_dielectricMaterials Material name of each dielectric, in the geometry's order.
+   */
+  virtual void
+  defineMaterials(const Vector<std::string>& a_electrodeMaterials,
+                  const Vector<std::string>& a_dielectricMaterials) noexcept;
+
+  /**
    * @brief Set initial surface charge. Default is 0, override if you want.
    * @param[in] a_time Simulation time
    * @param[in] a_pos  Physical coordinate
@@ -518,6 +531,7 @@ public:
    * @param[in]  a_bndryArea            Gas-side cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).
    * @param[in]  a_dx                   Grid resolution on this level in each direction.
    * @param[in]  a_dt                   Time step.
+   * @param[in]  a_matIndex             Index of the dielectric among the geometry's dielectrics.
    */
   virtual void
   surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
@@ -529,7 +543,8 @@ public:
                          const RealVect&     a_bndryNormal,
                          const Real          a_bndryArea,
                          const RealVect&     a_dx,
-                         const Real          a_dt) const noexcept;
+                         const Real          a_dt,
+                         const int           a_matIndex) const noexcept;
 
   /**
    * @brief Resolve secondary emission on one face of the computational domain.
@@ -832,6 +847,16 @@ protected:
    * @brief List of reactions for the KMC solver
    */
   std::vector<KMCReaction> m_kmcReactions;
+
+  /**
+   * @brief Material name of each electrode, in the geometry's order. Set by defineMaterials().
+   */
+  Vector<std::string> m_electrodeMaterials;
+
+  /**
+   * @brief Material name of each dielectric, in the geometry's order. Set by defineMaterials().
+   */
+  Vector<std::string> m_dielectricMaterials;
 
   /**
    * @brief List of photoionization reactions
