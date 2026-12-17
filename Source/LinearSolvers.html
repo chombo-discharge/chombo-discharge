@@ -378,13 +378,13 @@ This is the natural boundary condition on a dielectric surface, for example.</p>
 <span id="chap-jumpcondition"></span><h3>Jump conditions<a class="headerlink" href="#jump-conditions" title="Permalink to this heading"></a></h3>
 <p>For the case of discontinuous coefficients there is a jump condition on the interface between two materials:</p>
 <div class="math notranslate nohighlight" id="equation-jump-condition">
-<span class="eqno">(4)<a class="headerlink" href="#equation-jump-condition" title="Permalink to this equation"></a></span>\[b_1\partial_{n_1}\Phi + b_2\partial_{n_2}\Phi = \sigma,\]</div>
+<span class="eqno">(2)<a class="headerlink" href="#equation-jump-condition" title="Permalink to this equation"></a></span>\[b_1\partial_{n_1}\Phi + b_2\partial_{n_2}\Phi = \sigma,\]</div>
 <p>where <span class="math notranslate nohighlight">\(b_1\)</span> and <span class="math notranslate nohighlight">\(b_2\)</span> are the Helmholtz equation coefficients on each side of the interface, and <span class="math notranslate nohighlight">\(n_1 = -n_2\)</span> are the normal vectors pointing away from the interface in each phase.
 The jump factor is <span class="math notranslate nohighlight">\(\sigma\)</span>, and can be thought of as the surface charge density on the dielectric.</p>
 </section>
 <section id="discretization">
 <h3>Discretization<a class="headerlink" href="#discretization" title="Permalink to this heading"></a></h3>
-<p>To incorporate the jump condition in the Helmholtz discretization, we use a gradient reconstruction to obtain an approximation of <span class="math notranslate nohighlight">\(\Phi\)</span> on the boundary, using <a class="reference internal" href="#equation-jump-condition">Eq. 4</a>.
+<p>To incorporate the jump condition in the Helmholtz discretization, we use a gradient reconstruction to obtain an approximation of <span class="math notranslate nohighlight">\(\Phi\)</span> on the boundary, using <a class="reference internal" href="#equation-jump-condition">Eq. 2</a>.
 We then use this value to impose a Dirichlet boundary condition during multigrid relaxation.
 Recalling the gradient reconstruction <span class="math notranslate nohighlight">\(\frac{\partial\Phi}{\partial n} = w_{\textrm{B}}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i}}\Phi_{\mathbf{i}}\)</span>, the matching condition (see <a class="reference internal" href="#fig-jumpcondition"><span class="std std-numref">Fig. 22</span></a>) can be written as</p>
 <div class="math notranslate nohighlight">

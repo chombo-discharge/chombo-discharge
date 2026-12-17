@@ -190,12 +190,12 @@
 <span id="chap-itodiffusion"></span><h1>Îto diffusion<a class="headerlink" href="#ito-diffusion" title="Permalink to this heading"></a></h1>
 <p>The Îto diffusion model advances computational particles as drifting Brownian walkers</p>
 <div class="math notranslate nohighlight" id="equation-ito-diffusion">
-<span class="eqno">(9)<a class="headerlink" href="#equation-ito-diffusion" title="Permalink to this equation"></a></span>\[\Delta\mathbf{X} = \left(\mathbf{V} + \nabla D\right)\Delta t + \sqrt{2D\Delta t}\mathbf{W}\]</div>
+<span class="eqno">(7)<a class="headerlink" href="#equation-ito-diffusion" title="Permalink to this equation"></a></span>\[\Delta\mathbf{X} = \left(\mathbf{V} + \nabla D\right)\Delta t + \sqrt{2D\Delta t}\mathbf{W}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\mathbf{X}\)</span> is the spatial position of a particle, <span class="math notranslate nohighlight">\(\mathbf{V}\)</span> the particle drift velocity, and <span class="math notranslate nohighlight">\(D\)</span> is the diffusion coefficient <em>in the continuum limit</em>.
 The vector term <span class="math notranslate nohighlight">\(\mathbf{W}\)</span> indicates a random number sampled from a Gaussian distribution with mean value of 0 and standard deviation of 1.</p>
 <section id="the-nabla-d-drift-correction">
 <span id="chap-itodiffusiongradient"></span><h2>The <span class="math notranslate nohighlight">\(\nabla D\)</span> drift correction<a class="headerlink" href="#the-nabla-d-drift-correction" title="Permalink to this heading"></a></h2>
-<p><a class="reference internal" href="#equation-ito-diffusion">Eq. 9</a> is an Îto-interpretation update, and the <span class="math notranslate nohighlight">\(\nabla D\)</span> term in its drift is what makes it
+<p><a class="reference internal" href="#equation-ito-diffusion">Eq. 7</a> is an Îto-interpretation update, and the <span class="math notranslate nohighlight">\(\nabla D\)</span> term in its drift is what makes it
 transport the same diffusive flux as the fluid solvers.
 Without that term the update is <span class="math notranslate nohighlight">\(\Delta\mathbf{X} = \mathbf{V}\Delta t + \sqrt{2D\Delta t}\mathbf{W}\)</span>,
 whose Fokker-Planck equation is</p>
@@ -208,7 +208,7 @@ whose Fokker-Planck equation is</p>
 <p>i.e. the flux <span class="math notranslate nohighlight">\(\mathbf{V}n - D\nabla n\)</span>.
 The two differ by <span class="math notranslate nohighlight">\(\nabla\cdot\left(n\nabla D\right)\)</span> and coincide exactly where <span class="math notranslate nohighlight">\(D\)</span> is constant in
 space, which is why the discrepancy is invisible in any test with a constant diffusion coefficient.
-Adding <span class="math notranslate nohighlight">\(\nabla D\)</span> to the drift, as <a class="reference internal" href="#equation-ito-diffusion">Eq. 9</a> does, recovers the fluid form; equivalently, it
+Adding <span class="math notranslate nohighlight">\(\nabla D\)</span> to the drift, as <a class="reference internal" href="#equation-ito-diffusion">Eq. 7</a> does, recovers the fluid form; equivalently, it
 integrates the stochastic equation in the Hänggi-Klimontovich (anti-Îto) interpretation.</p>
 <p>The correction is on by default and can be turned off with</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ItoSolver.diffusion_grad_drift = true
@@ -275,7 +275,7 @@ These extra fields are used for storing the following information in the particl
 </section>
 <section id="itosolver">
 <span id="chap-itosolver"></span><h2>ItoSolver<a class="headerlink" href="#itosolver" title="Permalink to this heading"></a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">ItoSolver</span></code> class encapsulates the implementation of <a class="reference internal" href="#equation-ito-diffusion">Eq. 9</a> in <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code>.
+<p>The <code class="docutils literal notranslate"><span class="pre">ItoSolver</span></code> class encapsulates the implementation of <a class="reference internal" href="#equation-ito-diffusion">Eq. 7</a> in <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code>.
 This class can advance a set of computational particles (see <a class="reference internal" href="#chap-itoparticle"><span class="std std-ref">ItoParticle</span></a>) with the following functionality:</p>
 <ol class="arabic simple">
 <li><p>Move particles with a microscopic drift-diffusion model.</p></li>
@@ -832,9 +832,9 @@ The implementation uses the random number generators in <a class="reference inte
 </section>
 <section id="input-options">
 <span id="chap-itoinput"></span><h2>Input options<a class="headerlink" href="#input-options" title="Permalink to this heading"></a></h2>
-<p>Several input options are available for configuring the run-time configuration of <code class="docutils literal notranslate"><span class="pre">ItoSolver</span></code>, which are listed in <a class="reference internal" href="#itoinputoptions"><span class="std std-numref">Listing 30</span></a>.</p>
+<p>Several input options are available for configuring the run-time configuration of <code class="docutils literal notranslate"><span class="pre">ItoSolver</span></code>, which are listed in <a class="reference internal" href="#itoinputoptions"><span class="std std-numref">Listing 31</span></a>.</p>
 <div class="literal-block-wrapper docutils container" id="itoinputoptions">
-<div class="code-block-caption"><span class="caption-number">Listing 30 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">ItoSolver</span></code> class.
+<div class="code-block-caption"><span class="caption-number">Listing 31 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">ItoSolver</span></code> class.
 Most are run-time configurable; <code class="docutils literal notranslate"><span class="pre">seed</span></code> and <code class="docutils literal notranslate"><span class="pre">diffusion_grad_drift</span></code> are read once at setup.</span><a class="headerlink" href="#itoinputoptions" title="Permalink to this code"></a></div>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># ====================================================================================================</span>
 <span class="c1"># ItoSolver class options</span>

@@ -179,7 +179,7 @@
 <span id="chap-cdr"></span><h1>Convection-Diffusion-Reaction<a class="headerlink" href="#convection-diffusion-reaction" title="Permalink to this heading"></a></h1>
 <p>Here, we discuss the discretization of the equation</p>
 <div class="math notranslate nohighlight" id="equation-cdr-equation">
-<span class="eqno">(5)<a class="headerlink" href="#equation-cdr-equation" title="Permalink to this equation"></a></span>\[\frac{\partial \phi}{\partial t} + \nabla\cdot\left(\mathbf{v} \phi - D\nabla \phi\right) = S.\]</div>
+<span class="eqno">(3)<a class="headerlink" href="#equation-cdr-equation" title="Permalink to this equation"></a></span>\[\frac{\partial \phi}{\partial t} + \nabla\cdot\left(\mathbf{v} \phi - D\nabla \phi\right) = S.\]</div>
 <p>We assume that <span class="math notranslate nohighlight">\(\phi\)</span> is discretized by cell-centered averages (note that cell centers may lie inside solid boundaries), and use finite volume methods to construct fluxes in cut cells and regular cells.
 Here, <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> indicates a drift velocity and <span class="math notranslate nohighlight">\(D\)</span> is the (isotropic) diffusion coefficient.</p>
 <div class="admonition note">
@@ -205,10 +205,10 @@ This includes both explicit and implicit discretizations, where the implicit dis
 <p>Currently, we mostly use the <a class="reference internal" href="#chap-cdrctu"><span class="std std-ref">CdrCTU</span></a> class which contains a second order accurate discretization with slope limiters.
 <a class="reference internal" href="#chap-cdrgodunov"><span class="std std-ref">CdrGodunov</span></a> is a similar operator, but the advection code for this is distributed by the <code class="docutils literal notranslate"><span class="pre">Chombo</span></code> team.
 The C++ API for these classes can be obtained from <a class="reference external" href="https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCdrSolver.html">https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCdrSolver.html</a> and references therein.</p>
-<p>Explicit advance methods for <a class="reference internal" href="#equation-cdr-equation">Eq. 5</a> only require an approximation to the right-hand side of the equation.
+<p>Explicit advance methods for <a class="reference internal" href="#equation-cdr-equation">Eq. 3</a> only require an approximation to the right-hand side of the equation.
 These approximations are encapsulated by the following functions:</p>
 <div class="literal-block-wrapper docutils container" id="id7">
-<span id="cdr-div-functions"></span><div class="code-block-caption"><span class="caption-number">Listing 25 </span><span class="caption-text">List of functions responsible for calculating approximations to divergence operators.</span><a class="headerlink" href="#id7" title="Permalink to this code"></a></div>
+<span id="cdr-div-functions"></span><div class="code-block-caption"><span class="caption-number">Listing 26 </span><span class="caption-text">List of functions responsible for calculating approximations to divergence operators.</span><a class="headerlink" href="#id7" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
 <span class="cm"> * @brief Compute div(J) explicitly, where J = nV - D*grad(n)</span>
 <span class="cm"> * @param[out] a_divJ             Divergence term, i.e. finite volume approximation to</span>
@@ -292,7 +292,7 @@ These approximations are encapsulated by the following functions:</p>
 In the current structure, <a class="reference internal" href="#chap-cdrmultigrid"><span class="std std-ref">CdrMultigrid</span></a> supplies the diffusive discretization and <a class="reference internal" href="#chap-cdrctu"><span class="std std-ref">CdrCTU</span></a> supplies the advective discretization.</p>
 <p>The implicit advance methods for <code class="docutils literal notranslate"><span class="pre">CdrSolver</span></code> are encapsulated by the following functions:</p>
 <div class="literal-block-wrapper docutils container" id="id8">
-<span id="cdr-implicit-diffusion"></span><div class="code-block-caption"><span class="caption-number">Listing 26 </span><span class="caption-text">List of current implicit diffusion advance functions.</span><a class="headerlink" href="#id8" title="Permalink to this code"></a></div>
+<span id="cdr-implicit-diffusion"></span><div class="code-block-caption"><span class="caption-number">Listing 27 </span><span class="caption-text">List of current implicit diffusion advance functions.</span><a class="headerlink" href="#id8" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
 <span class="cm"> * @brief Implicit diffusion Euler advance with source term.</span>
 <span class="cm"> * @param[in,out] a_newPhi Solution at time t + dt</span>
@@ -337,7 +337,7 @@ In the current structure, <a class="reference internal" href="#chap-cdrmultigrid
 In general, we seek a method-of-lines update <span class="math notranslate nohighlight">\(\phi^{k+1} = \phi^k - \Delta t \left[\nabla\cdot \mathbf{G}^k\right]\)</span> where <span class="math notranslate nohighlight">\(\left[\nabla\cdot\mathbf{G}\right]\)</span> is a stable numerical approximation based on some finite volume approximation.</p>
 <p>Pure finite volume methods use</p>
 <div class="math notranslate nohighlight" id="equation-conservativeupdate">
-<span class="eqno">(6)<a class="headerlink" href="#equation-conservativeupdate" title="Permalink to this equation"></a></span>\[\phi^{k+1} = \phi^k - \frac{\Delta t}{\kappa \Delta x^{\textrm{DIM}}}\int_V\nabla\cdot\mathbf{G}dV,\]</div>
+<span class="eqno">(4)<a class="headerlink" href="#equation-conservativeupdate" title="Permalink to this equation"></a></span>\[\phi^{k+1} = \phi^k - \frac{\Delta t}{\kappa \Delta x^{\textrm{DIM}}}\int_V\nabla\cdot\mathbf{G}dV,\]</div>
 <p>where <span class="math notranslate nohighlight">\(\kappa\)</span> is the volume fraction of a grid cell, <span class="math notranslate nohighlight">\(\textrm{DIM}\)</span> is the spatial dimension and the volume integral is written as discretized surface integral</p>
 <div class="math notranslate nohighlight">
 \[\int_V\nabla\cdot\mathbf{G}dV =\sum_{f\in f(V)}\left(\mathbf{G}_f\cdot \mathbf{n}_f\right)\alpha_f\Delta x^{\textrm{DIM} -1}.\]</div>
@@ -349,7 +349,7 @@ In general, we seek a method-of-lines update <span class="math notranslate nohig
 </figcaption>
 </figure>
 <p>However, taking <span class="math notranslate nohighlight">\([\nabla\cdot\mathbf{G}^k]\)</span> to be this sum leads to a time step constraint proportional to <span class="math notranslate nohighlight">\(\kappa\)</span>, which can be arbitrarily small.
-This leads to an unacceptable time step constraint for <a class="reference internal" href="#equation-conservativeupdate">Eq. 6</a>.
+This leads to an unacceptable time step constraint for <a class="reference internal" href="#equation-conservativeupdate">Eq. 4</a>.
 The solvers therefore stabilize the update in the cut cells, which allows a normal time step constraint.
 The stabilization is selected with the solver option <code class="docutils literal notranslate"><span class="pre">which_redistribution</span></code>:</p>
 <ul class="simple">
@@ -458,7 +458,7 @@ This differs from <span id="id4">[<a class="reference internal" href="../ZZRefer
 <span id="chap-explicitadvection"></span><h3>Explicit advection<a class="headerlink" href="#explicit-advection" title="Permalink to this heading"></a></h3>
 <p>Scalar advection updates follow the computation of the explicit divergence discussed in <a class="reference internal" href="#chap-explicitdivergence"><span class="std std-ref">Explicit divergences and redistribution</span></a>.
 The face-centered fluxes <span class="math notranslate nohighlight">\(\mathbf{G} = \phi\mathbf{v}\)</span> are computed by instantiation classes for the convection-diffusion-reaction solvers.
-The function signature for explicit advection (<code class="docutils literal notranslate"><span class="pre">computeDivF</span></code>) was given in <a class="reference internal" href="#cdr-div-functions"><span class="std std-numref">Listing 25</span></a>.</p>
+The function signature for explicit advection (<code class="docutils literal notranslate"><span class="pre">computeDivF</span></code>) was given in <a class="reference internal" href="#cdr-div-functions"><span class="std std-numref">Listing 26</span></a>.</p>
 <p>The face-centered fluxes are computed by using the velocities and boundary conditions that reside in the solver, and the result is put in <code class="docutils literal notranslate"><span class="pre">a_divF</span></code> using the procedure outlined above.
 In the simplest case, these fluxes are simply calculated using an upwind rule, potentially extrapolated with slope-limiters from the cell-center.
 In more complex cases, we use both the normal and transverse slopes in a cell.
@@ -478,7 +478,7 @@ The argument <code class="docutils literal notranslate"><span class="pre">a_dt</
 <section id="explicit-diffusion">
 <span id="chap-explicitdiffusion"></span><h3>Explicit diffusion<a class="headerlink" href="#explicit-diffusion" title="Permalink to this heading"></a></h3>
 <p>Explicit diffusion is performed in much the same way as explicit advection, with the exception that the general flux <span class="math notranslate nohighlight">\(\mathbf{G} = D\nabla\phi\)</span> is computed by using centered differences on face centers.
-The function signature for explicit diffusion (<code class="docutils literal notranslate"><span class="pre">computeDivD</span></code>) was given in <a class="reference internal" href="#cdr-div-functions"><span class="std std-numref">Listing 25</span></a>.</p>
+The function signature for explicit diffusion (<code class="docutils literal notranslate"><span class="pre">computeDivD</span></code>) was given in <a class="reference internal" href="#cdr-div-functions"><span class="std std-numref">Listing 26</span></a>.</p>
 <p>For example, to use an explicit Euler update of a diffusion-only problem, we increment in the same way as for explicit advection:</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">CdrSolver</span><span class="o">*</span><span class="w"> </span><span class="n">solver</span><span class="p">;</span>
 
@@ -495,7 +495,7 @@ The function signature for explicit diffusion (<code class="docutils literal not
 The reason for this is that the cut-cell overhead is only applied once on the combined flux <span class="math notranslate nohighlight">\(\phi\mathbf{v} - D\nabla\phi\)</span> rather than on the individual fluxes.
 For non-split methods this leads to some performance improvement since the interpolation of fluxes on cut-cell faces only needs to be performed once.
 The signature for this is precisely the same as for explicit advection and diffusion, but aggregated as a function <code class="docutils literal notranslate"><span class="pre">computeDivJ</span></code>.
-The function signature is given in <a class="reference internal" href="#cdr-div-functions"><span class="std std-numref">Listing 25</span></a>.</p>
+The function signature is given in <a class="reference internal" href="#cdr-div-functions"><span class="std std-numref">Listing 26</span></a>.</p>
 <p>For example, in order to perform an advection-diffusion advance over a time step <span class="math notranslate nohighlight">\(\Delta t\)</span>, one would perform the following:</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">CdrSolver</span><span class="o">*</span><span class="w"> </span><span class="n">solver</span><span class="p">;</span>
 

@@ -177,7 +177,7 @@ Note that <code class="docutils literal notranslate"><span class="pre">EBAMRTags
 The refinement flags themselves are owned by <a class="reference internal" href="Driver.html#chap-driver"><span class="std std-ref">Driver</span></a>, and are used to generate new grids that cover all the cell tags.</p>
 <p>A part of the current C++ header file for <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code> is included below, where we highlight the functions that must be implemented in order to create a new refinement method.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
-<span id="celltaggerpurefunctions"></span><div class="code-block-caption"><span class="caption-number">Listing 23 </span><span class="caption-text">Header file for <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code>.</span><a class="headerlink" href="#id1" title="Permalink to this code"></a></div>
+<span id="celltaggerpurefunctions"></span><div class="code-block-caption"><span class="caption-number">Listing 24 </span><span class="caption-text">Header file for <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code>.</span><a class="headerlink" href="#id1" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
 <span class="cm"> * @brief Regrid function for cell tagger (in case it uses transient storage to do things)</span>
 <span class="cm"> * @details This function exists because implementations may require data to be allocated on a mesh. This function is</span>
@@ -209,7 +209,7 @@ The refinement flags themselves are owned by <a class="reference internal" href=
 </div>
 <section id="implementing-a-new-celltagger">
 <h2>Implementing a new <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code><a class="headerlink" href="#implementing-a-new-celltagger" title="Permalink to this heading"></a></h2>
-<p>To implement a new <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code>, the pure functions listed in <a class="reference internal" href="#celltaggerpurefunctions"><span class="std std-numref">Listing 23</span></a> must be implemented.
+<p>To implement a new <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code>, the pure functions listed in <a class="reference internal" href="#celltaggerpurefunctions"><span class="std std-numref">Listing 24</span></a> must be implemented.
 Below, we discuss these in turn:</p>
 <section id="regrid">
 <h3>regrid<a class="headerlink" href="#regrid" title="Permalink to this heading"></a></h3>
@@ -219,7 +219,7 @@ This routine should reallocate this  storage during regrids.</p>
 </section>
 <section id="tagcells">
 <h3>tagCells<a class="headerlink" href="#tagcells" title="Permalink to this heading"></a></h3>
-<p>When the regrid routine enters, the <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code> will be asked to generate the refinement flags through the <code class="docutils literal notranslate"><span class="pre">tagCells</span></code> function in <a class="reference internal" href="#celltaggerpurefunctions"><span class="std std-numref">Listing 23</span></a>.
+<p>When the regrid routine enters, the <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code> will be asked to generate the refinement flags through the <code class="docutils literal notranslate"><span class="pre">tagCells</span></code> function in <a class="reference internal" href="#celltaggerpurefunctions"><span class="std std-numref">Listing 24</span></a>.
 This routine should add cells that will be refined, and remove cells that will be coarsened.
 The return value of this function is a boolean that should return <code class="docutils literal notranslate"><span class="pre">false</span></code> if no new tags were found.
 While it is possible to skip this test, we note that returning <code class="docutils literal notranslate"><span class="pre">true</span></code> also when no new refinement regions were found will trigger a full regrid.</p>
@@ -276,9 +276,9 @@ Here, <code class="docutils literal notranslate"><span class="pre">&lt;num&gt;</
 If the user specifies <code class="docutils literal notranslate"><span class="pre">num_ref_boxes</span> <span class="pre">=</span> <span class="pre">2</span></code>, then <code class="docutils literal notranslate"><span class="pre">ref_box1_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">ref_box1_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">ref_box2_lo</span></code>, and <code class="docutils literal notranslate"><span class="pre">ref_box2_hi</span></code> must all be defined.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ref_box&lt;num&gt;_lvl</span></code>, which specifies the refinement depth corresponding to box <code class="docutils literal notranslate"><span class="pre">&lt;num&gt;</span></code>.</p></li>
 </ul>
-<p>An example of the manual refinement syntax is given in <a class="reference internal" href="#celltaggeroptions"><span class="std std-numref">Listing 24</span></a>.</p>
+<p>An example of the manual refinement syntax is given in <a class="reference internal" href="#celltaggeroptions"><span class="std std-numref">Listing 25</span></a>.</p>
 <div class="literal-block-wrapper docutils container" id="id2">
-<span id="celltaggeroptions"></span><div class="code-block-caption"><span class="caption-number">Listing 24 </span><span class="caption-text">Default class options for <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code>, including the manual refinement syntax and buffer region definition.</span><a class="headerlink" href="#id2" title="Permalink to this code"></a></div>
+<span id="celltaggeroptions"></span><div class="code-block-caption"><span class="caption-number">Listing 25 </span><span class="caption-text">Default class options for <code class="docutils literal notranslate"><span class="pre">CellTagger</span></code>, including the manual refinement syntax and buffer region definition.</span><a class="headerlink" href="#id2" title="Permalink to this code"></a></div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span># ====================================================================================================
 # CellTagger class options
 # ====================================================================================================
@@ -309,7 +309,7 @@ Under the hood, the <code class="docutils literal notranslate"><span class="pre"
 Adding a grid cell for refinement which lies outside the patch will lead to memory corruptions.
 Frequently, however, it is necessary to add <em>buffer regions</em> to ensure that an area-of-interest around the tagged region is also refined.
 This is done by growing the final generated tags by specifying the <code class="docutils literal notranslate"><span class="pre">buffer</span></code>.
-The syntax for this is given in <a class="reference internal" href="#celltaggeroptions"><span class="std std-numref">Listing 24</span></a>.
+The syntax for this is given in <a class="reference internal" href="#celltaggeroptions"><span class="std std-numref">Listing 25</span></a>.
 Just before passing the flags into <code class="docutils literal notranslate"><span class="pre">AmrMesh</span></code> grid generation routines, the tagged cells are put into a different data holder (<code class="docutils literal notranslate"><span class="pre">IntVectSet</span></code>), and this data holder <em>can</em> contain cells that are outside the patch boundaries.</p>
 </section>
 </section>

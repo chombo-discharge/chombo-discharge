@@ -1,7 +1,7 @@
-<map id="Source/ImplicitFunctions/CD_NewIntersectionIF.H" name="Source/ImplicitFunctions/CD_NewIntersectionIF.H">
-<area shape="rect" id="Node000001" title="Declaration of a signed distance function which is infinitely far away from everything." alt="" coords="135,5,316,50"/>
+<map id="Source/Geometry/CD_NewIntersectionIF.H" name="Source/Geometry/CD_NewIntersectionIF.H">
+<area shape="rect" id="Node000001" title="Declaration of a signed distance function which is infinitely far away from everything." alt="" coords="141,5,300,50"/>
 <area shape="rect" id="Node000002" href="$CD__ComputationalGeometry_8cpp.html" title="Implementation of CD_ComputationalGeometry.H." alt="" coords="5,98,220,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="189,59,141,100,138,95,185,61"/>
-<area shape="rect" id="Node000003" href="$CD__NewIntersectionIF_8cpp.html" title="Implementation of NewIntersectionIF.H." alt="" coords="243,98,438,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="266,57,316,98,310,97,264,62"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="186,59,140,100,137,95,181,61"/>
+<area shape="rect" id="Node000003" href="$CD__NewIntersectionIF_8cpp.html" title="Implementation of NewIntersectionIF.H." alt="" coords="244,98,416,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="259,57,306,98,301,97,257,62"/>
 </map>

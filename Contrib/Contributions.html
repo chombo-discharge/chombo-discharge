@@ -490,7 +490,7 @@ pull request if you have made changes to RST files.</p>
 <code class="docutils literal notranslate"><span class="pre">else</span></code> on new line after closing brace.</p></li>
 </ul>
 <p>To format all source files in the repository:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>find<span class="w"> </span>Source<span class="w"> </span>Physics<span class="w"> </span>Geometries<span class="w"> </span>Exec<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.H"</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.cpp"</span><span class="w"> </span><span class="se">\)</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>find<span class="w"> </span>Source<span class="w"> </span>Physics<span class="w"> </span>Exec<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.H"</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.cpp"</span><span class="w"> </span><span class="se">\)</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-exec<span class="w"> </span>clang-format<span class="w"> </span>-i<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
 </pre></div>
 </div>
@@ -504,7 +504,7 @@ The active check families target C++14: <code class="docutils literal notranslat
 (<code class="docutils literal notranslate"><span class="pre">loop-convert</span></code>, <code class="docutils literal notranslate"><span class="pre">make-unique</span></code>, <code class="docutils literal notranslate"><span class="pre">use-auto</span></code>, <code class="docutils literal notranslate"><span class="pre">use-default-member-init</span></code>,
 <code class="docutils literal notranslate"><span class="pre">use-nullptr</span></code>, <code class="docutils literal notranslate"><span class="pre">use-override</span></code>), <code class="docutils literal notranslate"><span class="pre">performance-*</span></code>, and <code class="docutils literal notranslate"><span class="pre">readability-*</span></code>,
 with noisy or inapplicable checks disabled.
-Only <code class="docutils literal notranslate"><span class="pre">.cpp</span></code> files under <code class="docutils literal notranslate"><span class="pre">Source/</span></code>, <code class="docutils literal notranslate"><span class="pre">Physics/</span></code>, <code class="docutils literal notranslate"><span class="pre">Exec/</span></code>, and <code class="docutils literal notranslate"><span class="pre">Geometries/</span></code>
+Only <code class="docutils literal notranslate"><span class="pre">.cpp</span></code> files under <code class="docutils literal notranslate"><span class="pre">Source/</span></code>, <code class="docutils literal notranslate"><span class="pre">Physics/</span></code>, and <code class="docutils literal notranslate"><span class="pre">Exec/</span></code>
 are analysed directly; headers are checked transitively.</p>
 </section>
 <section id="generating-compile-commands-json">
@@ -559,7 +559,7 @@ source files in seconds.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cppcheck<span class="w"> </span>--enable<span class="o">=</span>warning,performance,portability<span class="w"> </span><span class="se">\</span>
 <span class="w">         </span>--suppress<span class="o">=</span>missingInclude<span class="w"> </span>--suppress<span class="o">=</span>missingIncludeSystem<span class="w"> </span><span class="se">\</span>
 <span class="w">         </span>--inline-suppr<span class="w"> </span>--error-exitcode<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<span class="w">         </span>Source/<span class="w"> </span>Physics/<span class="w"> </span>Geometries/<span class="w"> </span>Exec/
+<span class="w">         </span>Source/<span class="w"> </span>Physics/<span class="w"> </span>Exec/
 </pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">--inline-suppr</span></code> flag enables per-line suppression comments in source:</p>

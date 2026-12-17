@@ -41,6 +41,5 @@ var searchData=
   ['photon_38',['Photon',['../structPhoton.html',1,'']]],
   ['polygon_39',['Polygon',['../structPolyhedralEB_1_1CutCellBody_1_1Polygon.html',1,'PolyhedralEB::CutCellBody']]],
   ['polyhedralebgraph_40',['PolyhedralEBGraph',['../classPolyhedralEBGraph.html',1,'']]],
-  ['polyhedralgeometryshop_41',['PolyhedralGeometryShop',['../classPolyhedralGeometryShop.html',1,'']]],
-  ['profileplaneif_42',['ProfilePlaneIF',['../classProfilePlaneIF.html',1,'']]]
+  ['polyhedralgeometryshop_41',['PolyhedralGeometryShop',['../classPolyhedralGeometryShop.html',1,'']]]
 ];

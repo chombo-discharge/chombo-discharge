@@ -212,7 +212,7 @@
 <span id="chap-cdrplasmamodel"></span><h1>CDR plasma model<a class="headerlink" href="#cdr-plasma-model" title="Permalink to this heading"></a></h1>
 <p>In the CDR plasma model we are solving</p>
 <div class="math notranslate nohighlight" id="equation-cdrplasmaequations">
-<span class="eqno">(12)<a class="headerlink" href="#equation-cdrplasmaequations" title="Permalink to this equation"></a></span>\[\begin{split}&amp;\nabla\cdot\left(\epsilon_r\nabla\Phi\right) = -\frac{\rho}{\epsilon_0},\\
+<span class="eqno">(10)<a class="headerlink" href="#equation-cdrplasmaequations" title="Permalink to this equation"></a></span>\[\begin{split}&amp;\nabla\cdot\left(\epsilon_r\nabla\Phi\right) = -\frac{\rho}{\epsilon_0},\\
 &amp;\frac{\partial\sigma}{\partial t} = F_\sigma,\\
 &amp;\frac{\partial n}{\partial t} + \nabla\cdot\left(\mathbf{v} n - D\nabla n\right) = S,\end{split}\]</div>
 <p>The above equations must be supported by additional boundary conditions on electrodes and insulating surfaces.</p>
@@ -229,7 +229,7 @@ They can also be more easily adapted to scattering media.
 They are, on the other hand, inherently stochastic which implies that some extra caution must be exercised when integrating the equations of motion.</p>
 <p>The coupling that is (currently) available in <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> is</p>
 <div class="math notranslate nohighlight" id="equation-cdrplasmacoupling">
-<span class="eqno">(13)<a class="headerlink" href="#equation-cdrplasmacoupling" title="Permalink to this equation"></a></span>\[\begin{split}\epsilon_r =&amp; \epsilon_r(\mathbf{x}),\\
+<span class="eqno">(11)<a class="headerlink" href="#equation-cdrplasmacoupling" title="Permalink to this equation"></a></span>\[\begin{split}\epsilon_r =&amp; \epsilon_r(\mathbf{x}),\\
 \mathbf{v} =&amp; \mathbf{v}\left(t, \mathbf{x}, \mathbf{E}, n\right),\\
 D =&amp; \mathbf{v}\left(t, \mathbf{x}, \mathbf{E}, n\right),\\
 S =&amp; S\left(t, \mathbf{x}, \mathbf{E}, \nabla\mathbf{E}, n, \nabla n, \Psi\right),\\
@@ -257,7 +257,7 @@ This physics model also includes the following subfolders:</p>
 </ol>
 <section id="time-discretizations">
 <h2>Time discretizations<a class="headerlink" href="#time-discretizations" title="Permalink to this heading"></a></h2>
-<p>Here, we discuss two discretizations of <a class="reference internal" href="#equation-cdrplasmaequations">Eq. 12</a>.
+<p>Here, we discuss two discretizations of <a class="reference internal" href="#equation-cdrplasmaequations">Eq. 10</a>.
 Firstly, note that there are two layers to the time integrators:</p>
 <ol class="arabic simple">
 <li><p>A pure class <code class="docutils literal notranslate"><span class="pre">CdrPlasmaStepper</span></code> which inherits from <code class="docutils literal notranslate"><span class="pre">TimeSteppers</span></code> but does not implement an <code class="docutils literal notranslate"><span class="pre">advance</span></code> method.
@@ -419,7 +419,7 @@ In general, each correction raises the discretization order by one.</p>
 <span id="chap-cdrplasmaphysics"></span><h2>CdrPlasmaPhysics<a class="headerlink" href="#cdrplasmaphysics" title="Permalink to this heading"></a></h2>
 <section id="overview">
 <h3>Overview<a class="headerlink" href="#overview" title="Permalink to this heading"></a></h3>
-<p><a class="reference internal" href="#chap-cdrplasmaphysics"><span class="std std-ref">CdrPlasmaPhysics</span></a> is an abstract class which represents the plasma physics for the CDR plasma module, i.e. it provides the coupling functions in <a class="reference internal" href="#equation-cdrplasmacoupling">Eq. 13</a>.
+<p><a class="reference internal" href="#chap-cdrplasmaphysics"><span class="std std-ref">CdrPlasmaPhysics</span></a> is an abstract class which represents the plasma physics for the CDR plasma module, i.e. it provides the coupling functions in <a class="reference internal" href="#equation-cdrplasmacoupling">Eq. 11</a>.
 The source code for the class resides in <code class="file docutils literal notranslate"><span class="pre">/Physics/CdrPlasma/CD_CdrPlasmaPhysics.H</span></code>.
 Note that the entire class is an interface, whose implementations are used by the time integrators that advance the equations.</p>
 <p>There are no default input parameters for <a class="reference internal" href="#chap-cdrplasmaphysics"><span class="std std-ref">CdrPlasmaPhysics</span></a>, as users must generally implement their own kinetics.
@@ -2137,17 +2137,17 @@ The folders contains
 To set up a new problem, use the Python script. For example:
 
 <span class="sb">```shell</span>
-python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span>/home/foo/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyPlasmaModel<span class="w"> </span>-geometry<span class="o">=</span>Vessel
+python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span>/home/foo/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyPlasmaModel
 <span class="sb">```</span>
 
 To install within chombo-discharge:
 
 <span class="sb">```shell</span>
-python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span><span class="nv">$DISCHARGE_HOME</span>/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyPlasmaModel<span class="w"> </span>-geometry<span class="o">=</span>Vessel
+python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span><span class="nv">$DISCHARGE_HOME</span>/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyPlasmaModel
 <span class="sb">```</span>
 
 The application will then be installed to $DISCHARGE_HOME/MyApplications/MyPlasmaApplication
-The user will need to modify the geometry and set the initial conditions through the inputs file. 
+The setup copies a starting geometry, <span class="sb">`template.ebg`</span>, into the application. Edit it, set <span class="sb">`ComputationalGeometry.file = template.ebg`</span> in the inputs file, and set the initial conditions there too. Writing a geometry is described in the [<span class="nt">documentation</span>](<span class="na">https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry</span>).
 
 <span class="gu">## Modifying the application</span>
 Users are free to modify this application, e.g. adding new initial conditions and flow fields.

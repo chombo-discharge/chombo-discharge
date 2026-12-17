@@ -200,7 +200,7 @@
 <span id="chap-electrostatics"></span><h1>Electrostatic solver<a class="headerlink" href="#electrostatic-solver" title="Permalink to this heading"></a></h1>
 <p>Here, we discuss the discretization of the equation</p>
 <div class="math notranslate nohighlight" id="equation-poisson">
-<span class="eqno">(7)<a class="headerlink" href="#equation-poisson" title="Permalink to this equation"></a></span>\[\nabla\cdot\left(\epsilon_r\nabla\Phi\right) = -\frac{\rho}{\epsilon_0}\]</div>
+<span class="eqno">(5)<a class="headerlink" href="#equation-poisson" title="Permalink to this equation"></a></span>\[\nabla\cdot\left(\epsilon_r\nabla\Phi\right) = -\frac{\rho}{\epsilon_0}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\Phi\)</span> is the electric potential, <span class="math notranslate nohighlight">\(\rho\)</span> is the space charge density, and <span class="math notranslate nohighlight">\(\epsilon_0\)</span> is the vacuum permittivity.
 The relative permittivity is <span class="math notranslate nohighlight">\(\epsilon_r = \epsilon_r\left(\mathbf{x}\right)\)</span> and can additionally be discontinuous at gas-dielectric interfaces.</p>
 <div class="admonition note">
@@ -222,7 +222,7 @@ It is the default field solver of the time steppers in <code class="file docutil
 </div>
 <p>On gas-dielectric interfaces we enforce an extra equation</p>
 <div class="math notranslate nohighlight" id="equation-gaussbc">
-<span class="eqno">(8)<a class="headerlink" href="#equation-gaussbc" title="Permalink to this equation"></a></span>\[\epsilon_1\partial_{n_1}\Phi + \epsilon_2\partial_{n_2}\Phi = \sigma/\epsilon_0\]</div>
+<span class="eqno">(6)<a class="headerlink" href="#equation-gaussbc" title="Permalink to this equation"></a></span>\[\epsilon_1\partial_{n_1}\Phi + \epsilon_2\partial_{n_2}\Phi = \sigma/\epsilon_0\]</div>
 <p>where <span class="math notranslate nohighlight">\(\mathbf{n}_1 = -\mathbf{n}_2\)</span> are the normal vectors pointing away from interface, and <span class="math notranslate nohighlight">\(\sigma\)</span> is the surface charge density.</p>
 <p>We point out that this equation can be enforced in various formats.
 The most common case is that <span class="math notranslate nohighlight">\(\partial_n\Phi\)</span> are free parameters and <span class="math notranslate nohighlight">\(\sigma\)</span> is a fixed parameter.
@@ -467,7 +467,7 @@ the absolute tangential distance.</p>
 <span id="chap-poissonebbc"></span><h2>EB boundary conditions<a class="headerlink" href="#eb-boundary-conditions" title="Permalink to this heading"></a></h2>
 <section id="electrodes">
 <h3>Electrodes<a class="headerlink" href="#electrodes" title="Permalink to this heading"></a></h3>
-<p>For the current <code class="docutils literal notranslate"><span class="pre">FieldSolver</span></code> the natural BC at the EB is Dirichlet with a specified voltage, whereas on dielectrics we enforce <a class="reference internal" href="#equation-gaussbc">Eq. 8</a>.
+<p>For the current <code class="docutils literal notranslate"><span class="pre">FieldSolver</span></code> the natural BC at the EB is Dirichlet with a specified voltage, whereas on dielectrics we enforce <a class="reference internal" href="#equation-gaussbc">Eq. 6</a>.
 The voltage on the electrodes are automatically retrieved from the specified voltages on the electrodes in the geometry being used (see <a class="reference internal" href="../Source/ComputationalGeometry.html#chap-computationalgeometry"><span class="std std-ref">ComputationalGeometry</span></a>).
 The exception to this is that while <a class="reference internal" href="../Source/ComputationalGeometry.html#chap-computationalgeometry"><span class="std std-ref">ComputationalGeometry</span></a> specifies that an electrode will be at some fraction of a specified voltage, <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> uses this fraction <em>and</em> the specified voltage wave form in <code class="docutils literal notranslate"><span class="pre">setVoltage</span></code>.</p>
 <p>To understand how the voltage on the electrode is being set, we first remark that our implementation uses a completely general specification of the voltage on each electrode in both space and time.
@@ -542,7 +542,7 @@ This is encapsulated by the pure member function</p>
 </section>
 <section id="fieldsolvergmg">
 <span id="chap-fieldsolvergmg"></span><h2>FieldSolverGMG<a class="headerlink" href="#fieldsolvergmg" title="Permalink to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> implements a multigrid routine for solving <a class="reference internal" href="#equation-poisson">Eq. 7</a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> implements a multigrid routine for solving <a class="reference internal" href="#equation-poisson">Eq. 5</a>.</p>
 <p>The discretization used by <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> is described in <a class="reference internal" href="../Source/LinearSolvers.html#chap-linearsolvers"><span class="std std-ref">Linear solvers</span></a>.
 The underlying solver type is a Helmholtz solver, but <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> considers only the Laplacian term.
 For further details on the spatial discretization, see <a class="reference internal" href="../Source/LinearSolvers.html#chap-linearsolvers"><span class="std std-ref">Linear solvers</span></a>.</p>
@@ -552,7 +552,7 @@ For further details on the spatial discretization, see <a class="reference inter
 Some of these switches are intended for parsing boundary conditions, whereas others are settings for operating multigrid or for I/O.
 The current list of configuration options are indicated below</p>
 <div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-number">Listing 27 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> class. Runtime adjustable options are highlighted.</span><a class="headerlink" href="#id5" title="Permalink to this code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 28 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> class. Runtime adjustable options are highlighted.</span><a class="headerlink" href="#id5" title="Permalink to this code"></a></div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span># ====================================================================================================
 # FieldSolverGMG class options
 # ====================================================================================================
@@ -638,7 +638,7 @@ The solvers do not store the residual, so it cannot be plotted, and listing <cod
 </section>
 <section id="saturation-charge-bc">
 <span id="chap-poissondielectricbc"></span><h3>Saturation charge BC<a class="headerlink" href="#saturation-charge-bc" title="Permalink to this heading"></a></h3>
-<p>As mentioned above, on dielectric interfaces the user can choose to specify which “form” of <a class="reference internal" href="#equation-gaussbc">Eq. 8</a> to solve.
+<p>As mentioned above, on dielectric interfaces the user can choose to specify which “form” of <a class="reference internal" href="#equation-gaussbc">Eq. 6</a> to solve.
 If the user wants the natural form in which the surface charge is the free parameter, he can specify</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>FieldSolverGMG.which_jump = natural
 </pre></div>
@@ -677,7 +677,7 @@ The matrix is still not symmetric: the coarse-fine interpolation stencils and th
 <section id="id1">
 <h3>Solver configuration<a class="headerlink" href="#id1" title="Permalink to this heading"></a></h3>
 <div class="literal-block-wrapper docutils container" id="id6">
-<div class="code-block-caption"><span class="caption-number">Listing 28 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">FieldSolverAMG</span></code> class.</span><a class="headerlink" href="#id6" title="Permalink to this code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 29 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">FieldSolverAMG</span></code> class.</span><a class="headerlink" href="#id6" title="Permalink to this code"></a></div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span># ====================================================================================================
 # FieldSolverAMG class options
 # ====================================================================================================
@@ -756,7 +756,7 @@ Refining the grid until the feature is resolved removes them from the rows, e.g.
 </section>
 <section id="fieldsolvermg">
 <span id="chap-fieldsolvermg"></span><h2>FieldSolverMG<a class="headerlink" href="#fieldsolvermg" title="Permalink to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">FieldSolverMG</span></code> solves <a class="reference internal" href="#equation-poisson">Eq. 7</a> with geometric multigrid, as <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> does, and repeats the solve with algebraic multigrid, as <code class="docutils literal notranslate"><span class="pre">FieldSolverAMG</span></code> does, when geometric multigrid fails to converge.
+<p><code class="docutils literal notranslate"><span class="pre">FieldSolverMG</span></code> solves <a class="reference internal" href="#equation-poisson">Eq. 5</a> with geometric multigrid, as <code class="docutils literal notranslate"><span class="pre">FieldSolverGMG</span></code> does, and repeats the solve with algebraic multigrid, as <code class="docutils literal notranslate"><span class="pre">FieldSolverAMG</span></code> does, when geometric multigrid fails to converge.
 It is used like any other <code class="docutils literal notranslate"><span class="pre">FieldSolver</span></code>, e.g. as <code class="docutils literal notranslate"><span class="pre">FieldStepper&lt;FieldSolverMG&gt;</span></code>, and is the default field solver of the <code class="docutils literal notranslate"><span class="pre">ItoKMC</span></code> and <code class="docutils literal notranslate"><span class="pre">DischargeInception</span></code> time steppers, and of the application setup scripts in <code class="file docutils literal notranslate"><span class="pre">/Physics</span></code>.
 The algebraic multigrid fallback requires a build with <code class="docutils literal notranslate"><span class="pre">USE_PETSC</span> <span class="pre">=</span> <span class="pre">TRUE</span></code> (see <a class="reference internal" href="../Base/Installation.html#chap-installation"><span class="std std-ref">Installation</span></a>).
 Without PETSc, <code class="docutils literal notranslate"><span class="pre">FieldSolverMG</span></code> solves with geometric multigrid only.</p>
@@ -781,7 +781,7 @@ FieldSolverMG::solve -- geometric multigrid converged again
 <section id="id2">
 <h3>Solver configuration<a class="headerlink" href="#id2" title="Permalink to this heading"></a></h3>
 <div class="literal-block-wrapper docutils container" id="id7">
-<div class="code-block-caption"><span class="caption-number">Listing 29 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">FieldSolverMG</span></code> class.</span><a class="headerlink" href="#id7" title="Permalink to this code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 30 </span><span class="caption-text">Input options for the <code class="docutils literal notranslate"><span class="pre">FieldSolverMG</span></code> class.</span><a class="headerlink" href="#id7" title="Permalink to this code"></a></div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span># ====================================================================================================
 # FieldSolverMG class options
 # ====================================================================================================

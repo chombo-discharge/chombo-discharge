@@ -299,6 +299,5 @@ var searchData=
   ['cutcellbody_296',['CutCellBody',['../classPolyhedralEB_1_1CutCellBody.html#a8c00df0524d2cc14233d7cf37761c248',1,'PolyhedralEB::CutCellBody::CutCellBody() noexcept'],['../classPolyhedralEB_1_1CutCellBody.html#aa1b0830034108ec2f7b27fd1e01aa01a',1,'PolyhedralEB::CutCellBody::CutCellBody(const CutCellBody &amp;a_other) noexcept']]],
   ['cutcellfaceoverrides_297',['CutCellFaceOverrides',['../classPolyhedralEB_1_1CutCellFaceOverrides.html#ac7ad3e053a548b3d0f1cae8bc335910f',1,'PolyhedralEB::CutCellFaceOverrides']]],
   ['cutcellsurface_298',['CutCellSurface',['../classPolyhedralEB_1_1CutCellSurface.html#adb94be9e96ae1d416272150b7defcdef',1,'PolyhedralEB::CutCellSurface']]],
-  ['cutchild_299',['cutChild',['../classPolyhedralEB_1_1CutCellBody.html#afa7b66fce44519f093e5f2c3c78add01',1,'PolyhedralEB::CutCellBody']]],
-  ['cylindersdf_300',['CylinderSdf',['../classCylinderSdf.html#a19a08c3a455abee2c778d0b552f16ac0',1,'CylinderSdf::CylinderSdf(const RealVect &amp;a_center1, const RealVect &amp;a_center2, const Real &amp;a_radius, const bool &amp;a_fluidInside)'],['../classCylinderSdf.html#a8c45809c4a95be65fc2970718d195065',1,'CylinderSdf::CylinderSdf(const CylinderSdf &amp;a_inputIF)']]]
+  ['cutchild_299',['cutChild',['../classPolyhedralEB_1_1CutCellBody.html#afa7b66fce44519f093e5f2c3c78add01',1,'PolyhedralEB::CutCellBody']]]
 ];

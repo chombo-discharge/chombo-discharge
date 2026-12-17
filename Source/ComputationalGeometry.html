@@ -67,7 +67,18 @@
 <li class="toctree-l2"><a class="reference internal" href="#dielectric">Dielectric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#retrieving-parts">Retrieving parts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#retrieving-compound-implicit-functions">Retrieving compound implicit functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#geometries-from-ebg-files">Geometries from .ebg files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#geometries-from-ebg-files">Geometries from .ebg files</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#writing-a-geometry">Writing a geometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#input-options">Input options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#materials-and-their-keys">Materials and their keys</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#material-names">Material names</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#overlay-order">Overlay order</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#phases">Phases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dielectrics-in-contact">Dielectrics in contact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#refinement-limits">Refinement limits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dimensions">Dimensions</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="TimeStepper.html">TimeStepper</a></li>
@@ -164,10 +175,9 @@ For other problems, such as ones involving electric fields, the classification i
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> reads the geometry from an <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file, see <a class="reference internal" href="#chap-ebgfile"><span class="std std-ref">Geometries from .ebg files</span></a>.
 With <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.file</span> <span class="pre">=</span> <span class="pre">regular</span></code> the geometry has no solid objects.
-Several C++ geometries are still included in <code class="file docutils literal notranslate"><span class="pre">$DISCHARGE_HOME/Geometries</span></code>; they are being replaced by <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> files.
-They inherit from <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> and instantiate the class members specified in <a class="reference internal" href="#computationalgeometrymembers"><span class="std std-numref">Listing 2</span></a>, and run only with <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.file</span> <span class="pre">=</span> <span class="pre">regular</span></code>.</p>
+The file fills in the class members specified in <a class="reference internal" href="#computationalgeometrymembers"><span class="std std-numref">Listing 2</span></a>.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
-<span id="computationalgeometrymembers"></span><div class="code-block-caption"><span class="caption-number">Listing 2 </span><span class="caption-text">Data members of the <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.</span><a class="headerlink" href="#id1" title="Permalink to this code"></a></div>
+<span id="computationalgeometrymembers"></span><div class="code-block-caption"><span class="caption-number">Listing 2 </span><span class="caption-text">Data members of <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> that describe the geometry. The highlighted members are filled in from the file.</span><a class="headerlink" href="#id1" title="Permalink to this code"></a></div>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
 <span class="cm"> * @brief Threshold for Vof computation</span>
 <span class="cm"> */</span>
@@ -263,19 +273,9 @@ These are described in detail below.</p>
 These functions are analytic functions that describe the inside and outside regions of a solid object, and usually appear in the form <span class="math notranslate nohighlight">\(f: \mathbb{R}^3\rightarrow \mathbb{R}\)</span>.
 We point out that there <em>is</em> support in <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> for turning surface meshes into such functions, and arbitrary complex geometries can therefore be generated.
 In <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> we always use signed distance functions wherever we can.</p>
-<p>When geometries are created, the <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> class will first create the (approximations to the) compound signed distance functions that describe two possible material phases (gas and solid).
-Here, the <em>solid</em> phase is the part of the computational domain inside the dielectrics, while the <em>gas phase</em> is the part of the computational domain that is outside both the electrodes and the dielectrics.</p>
-<p>Because of this, there is a corresponding logic that underpins the partition into the three relevant domains.
-Let <span class="math notranslate nohighlight">\(A\cup B\)</span> be the union of two objects <span class="math notranslate nohighlight">\(A\)</span> and <span class="math notranslate nohighlight">\(B\)</span>, and <span class="math notranslate nohighlight">\(A \cap B\)</span> be the intersection of the same objects.
-Furthermore, let <span class="math notranslate nohighlight">\(f_1, f_2, \ldots\)</span> denote the implicit functions for the electrodes.
-The electrode region is then given by</p>
-<div class="math notranslate nohighlight" id="equation-electroderegion">
-<span class="eqno">(1)<a class="headerlink" href="#equation-electroderegion" title="Permalink to this equation"></a></span>\[f = f_1 \cup f_2 \cup \ldots.\]</div>
-<p>For the dielectric region, the canonical definition in <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> is that this region is composed of all regions that are inside a dielectric but outside of a provided electrode (note that the user can override this behavior in his/her implementation of <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code>).
-Specifically, if <span class="math notranslate nohighlight">\(g_1, g_2, \ldots\)</span> are the dielectric implicit functions, the dielectric region is given by</p>
-<div class="math notranslate nohighlight" id="equation-dielectricregion">
-<span class="eqno">(2)<a class="headerlink" href="#equation-dielectricregion" title="Permalink to this equation"></a></span>\[g = \left(g_1 \cup g_2 \cup \ldots \right) \cap f^\complement\]</div>
-<p>The region occupied by the gas is then given by <span class="math notranslate nohighlight">\(\left(f \cup g\right)^\complement\)</span>.</p>
+<p>When geometries are created, the <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> class first builds the implicit functions of the two material phases, gas and solid.
+The <em>solid</em> phase is the part of the computational domain inside the dielectrics, while the <em>gas phase</em> is the part of the computational domain that is outside both the electrodes and the dielectrics.
+Both are built from the regions of the <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file, see the paragraphs on overlay order and phases in <a class="reference internal" href="#chap-ebgfile"><span class="std std-ref">Geometries from .ebg files</span></a>.</p>
 </section>
 <section id="electrode">
 <span id="chap-electrode"></span><h2>Electrode<a class="headerlink" href="#electrode" title="Permalink to this heading"></a></h2>
@@ -365,7 +365,7 @@ This is frequently used when, e.g., colliding particles with the embedded bounda
 <section id="retrieving-compound-implicit-functions">
 <h2>Retrieving compound implicit functions<a class="headerlink" href="#retrieving-compound-implicit-functions" title="Permalink to this heading"></a></h2>
 <p>When generating the geometry we compute the implicit functions for each <em>phase</em>, the gas-phase, the dielectric-phase, and the electrodes.
-We outlined this process in <a class="reference internal" href="#equation-electroderegion">Eq. 1</a> and <a class="reference internal" href="#equation-dielectricregion">Eq. 2</a>.</p>
+They are built from the regions of the <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file, see <a class="reference internal" href="#chap-ebgfile"><span class="std std-ref">Geometries from .ebg files</span></a>.</p>
 <p>To retrieve the implicit function corresponding to a particular phase, use</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">RefCountedPtr</span><span class="o">&lt;</span><span class="n">BaseIF</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">getImplicitFunction</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">phase</span><span class="o">::</span><span class="n">which_phase</span><span class="w"> </span><span class="n">a_phase</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
 </pre></div>
@@ -377,7 +377,66 @@ There is no corresponding function for the interior of the electrodes as the sol
 <section id="geometries-from-ebg-files">
 <span id="chap-ebgfile"></span><h2>Geometries from .ebg files<a class="headerlink" href="#geometries-from-ebg-files" title="Permalink to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> reads its electrodes and dielectrics from a file written in the EBGeometry language.
-Its input options are all required:</p>
+The language itself, with its shapes, operations, regions, materials and domains, is described in the <a class="reference external" href="https://rmrsk.github.io/EBGeometry/Language.html">EBGeometry language guide</a>, and its grammar and error messages in the <a class="reference external" href="https://rmrsk.github.io/EBGeometry/LanguageReference.html">EBGeometry language reference</a>.
+The language gives material and surface-group properties no meaning of their own.
+This section describes the ones <code class="docutils literal notranslate"><span class="pre">chombo-discharge</span></code> reads, and how it turns the file into electrodes and dielectrics.</p>
+<section id="writing-a-geometry">
+<h3>Writing a geometry<a class="headerlink" href="#writing-a-geometry" title="Permalink to this heading"></a></h3>
+<p>The file below is the starting point for a new geometry.
+The Python setup tools of every physics module copy it into a new application as <code class="file docutils literal notranslate"><span class="pre">template.ebg</span></code>, and it is found in <code class="file docutils literal notranslate"><span class="pre">$DISCHARGE_HOME/Source/Geometry/template.ebg</span></code>.
+It describes a live rod above a dielectric slab on a grounded plate, and fits the domain <span class="math notranslate nohighlight">\(-1 &lt; x, y, z &lt; 1\)</span>:</p>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-number">Listing 6 </span><span class="caption-text">The starting point for a new geometry.</span><a class="headerlink" href="#id5" title="Permalink to this code"></a></div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ebg 1
+
+# A live rod above a dielectric slab on a grounded plate, for the domain -1 &lt; x, y, z &lt; 1. The rod lies on the y axis,
+# so the file also gives a geometry in 2D and in axisymmetric simulations.
+param r_rod = 0.1  # The radius of the rod
+param gap   = 0.3  # The distance from the rod's tip to the slab
+param slab  = 0.2  # The thickness of the slab
+param eps   = 4    # The relative permittivity of the slab
+
+plate_top = -0.8
+slab_top  = plate_top + slab
+
+material metal  { kind = "electrode", live = true }
+material ground { kind = "electrode", live = false }
+material solid  { kind = "dielectric", permittivity = eps }
+
+object overlay {
+  region plate = box((-2, -2, -2), (2, plate_top, 2)) material ground
+  region slab  = box((-2, plate_top, -2), (2, slab_top, 2)) material solid
+  region rod   = capsule((0, slab_top + gap, 0), (0, 2, 0), r_rod).label("rod") material metal
+}
+
+domain refinement {
+  group rod  = label("rod") { max_refine = 2 }
+  group rest = remaining() { max_refine = 1 }
+}
+</pre></div>
+</div>
+</div>
+<p>Line by line:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ebg</span> <span class="pre">1</span></code> is the version of the language, on the first line of every file.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">param</span></code> is a value that can be set from the input file without changing the <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file, e.g. <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.param.gap</span> <span class="pre">=</span> <span class="pre">0.5</span></code>.
+<code class="docutils literal notranslate"><span class="pre">plate_top</span></code> and <code class="docutils literal notranslate"><span class="pre">slab_top</span></code> are plain values, which can not be set from outside.</p></li>
+<li><p>Each <code class="docutils literal notranslate"><span class="pre">material</span></code> gives its <code class="docutils literal notranslate"><span class="pre">kind</span></code> and the keys of that kind, see <a class="reference internal" href="#materials-and-their-keys">Materials and their keys</a>.
+<code class="docutils literal notranslate"><span class="pre">metal</span></code> is a live electrode, <code class="docutils literal notranslate"><span class="pre">ground</span></code> a grounded electrode and <code class="docutils literal notranslate"><span class="pre">solid</span></code> a dielectric with relative permittivity <code class="docutils literal notranslate"><span class="pre">eps</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">box</span></code> and <code class="docutils literal notranslate"><span class="pre">capsule</span></code> are built-in shapes, see the <a class="reference external" href="https://rmrsk.github.io/EBGeometry/LanguageShapes.html">EBGeometry shape list</a>.
+<code class="docutils literal notranslate"><span class="pre">.label(&quot;rod&quot;)</span></code> names the rod’s surface so that the refinement domain can select it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">object</span> <span class="pre">overlay</span></code> holds the regions.
+Each region is a shape and a material, and lies on top of the ones written before it, see <a class="reference internal" href="#overlay-order">Overlay order</a>.
+Everything outside the regions is gas.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">domain</span> <span class="pre">refinement</span></code> limits how far geometric tags refine near the rod and near the other surfaces, see <a class="reference internal" href="#refinement-limits">Refinement limits</a>.</p></li>
+</ul>
+<p>To use the file, set <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.file</span> <span class="pre">=</span> <span class="pre">template.ebg</span></code> in the input file.
+The shapes reach beyond the domain, so that the plate and the slab fill it from side to side and the rod enters through the upper boundary.
+The file is 3D; a 2D simulation slices it through <span class="math notranslate nohighlight">\(z = 0\)</span>, see <a class="reference internal" href="#dimensions">Dimensions</a>.</p>
+</section>
+<section id="input-options">
+<h3>Input options<a class="headerlink" href="#input-options" title="Permalink to this heading"></a></h3>
+<p>The input options of <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> are all required:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.file</span></code> names the file, relative to the run directory, or is <code class="docutils literal notranslate"><span class="pre">regular</span></code> for a geometry without solid objects.
 Every MPI rank reads the file itself.</p></li>
@@ -390,53 +449,79 @@ Every MPI rank reads the file itself.</p></li>
 A name the file does not define stops the run, and so does any <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.param.&lt;name&gt;</span></code> with <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry.file</span> <span class="pre">=</span> <span class="pre">regular</span></code>.
 ParmParse reads the value first: it drops double quotes, takes an <code class="docutils literal notranslate"><span class="pre">=</span></code> as the start of another option, and takes a <code class="docutils literal notranslate"><span class="pre">-</span></code> followed by a letter as a flag.
 A value with a string, a keyword argument or a leading <code class="docutils literal notranslate"><span class="pre">-name</span></code> therefore belongs in the file; write <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">-</span> <span class="pre">name</span></code> for the negated param.</p>
+</section>
+<section id="materials-and-their-keys">
+<h3>Materials and their keys<a class="headerlink" href="#materials-and-their-keys" title="Permalink to this heading"></a></h3>
 <p>The file’s <code class="docutils literal notranslate"><span class="pre">object</span></code> must be an <code class="docutils literal notranslate"><span class="pre">overlay</span></code>.
 Each of its regions needs a material, and each material a <code class="docutils literal notranslate"><span class="pre">kind</span></code>:</p>
 <table class="colwidths-given docutils align-default">
 <colgroup>
 <col style="width: 15%" />
-<col style="width: 85%" />
+<col style="width: 25%" />
+<col style="width: 60%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">kind</span></code></p></th>
-<th class="head"><p>Keys</p></th>
+<th class="head"><p>Key</p></th>
+<th class="head"><p>Meaning</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;electrode&quot;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">live</span></code> (<code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>, required) and <code class="docutils literal notranslate"><span class="pre">voltage_fraction</span></code> (optional, 1 by default).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">live</span></code></p></td>
+<td><p>Required, <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>.
+A live electrode is held at the applied voltage times its <code class="docutils literal notranslate"><span class="pre">voltage_fraction</span></code>; an electrode that is not live is grounded.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dielectric&quot;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">permittivity</span></code> (the constant relative permittivity, required and positive).</p></td>
+<tr class="row-odd"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">voltage_fraction</span></code></p></td>
+<td><p>Optional, 1 by default.
+The fraction of the applied voltage a live electrode is held at, e.g. <code class="docutils literal notranslate"><span class="pre">-0.5</span></code> for an electrode at minus half the voltage.
+It has no effect on an electrode that is not live.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gas&quot;</span></code></p></td>
-<td><p>None. The region is skipped.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dielectric&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">permittivity</span></code></p></td>
+<td><p>Required.
+The relative permittivity, which is constant and positive.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gas&quot;</span></code></p></td>
+<td></td>
+<td><p>The region is gas, as is everything outside the regions.
+A gas region is only needed where it covers a part of a region written before it.</p></td>
 </tr>
 </tbody>
 </table>
-<p>Any other key stops the run, as does any error in the file.
+<p>The applied voltage is set by the application, which passes it to the field solver.
+Any other key stops the run, as does any error in the file.
 A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
 The message gives the file, line and column where they are known.</p>
-<p><strong>Materials.</strong>
-Each electrode and dielectric is named after its region’s material.
-Physics modules can tell materials apart by these names; <code class="docutils literal notranslate"><span class="pre">ItoKMCJSON</span></code> applies emission and surface reactions per material (see <a class="reference internal" href="../Applications/ItoKMC.html#chap-itokmcmaterials"><span class="std std-ref">Surface physics per material</span></a>).
-The geometries written in C++ leave the names empty.</p>
-<p><strong>Overlay order.</strong>
-EBGeometry lays each region of an overlay on top of the ones written before it, so the regions never overlap.
+</section>
+<section id="material-names">
+<h3>Material names<a class="headerlink" href="#material-names" title="Permalink to this heading"></a></h3>
+<p>Each electrode and dielectric is named after its region’s material.
+Physics modules can tell materials apart by these names; <code class="docutils literal notranslate"><span class="pre">ItoKMCJSON</span></code> applies emission and surface reactions per material (see <a class="reference internal" href="../Applications/ItoKMC.html#chap-itokmcmaterials"><span class="std std-ref">Surface physics per material</span></a>).</p>
+</section>
+<section id="overlay-order">
+<h3>Overlay order<a class="headerlink" href="#overlay-order" title="Permalink to this heading"></a></h3>
+<p>EBGeometry lays each region of an overlay on top of the ones written before it, so the regions never overlap.
 Each electrode and dielectric gets its region’s own implicit function, which means that a region written on top of another covers it.
 For example, a dielectric written after an electrode coats it.
 Electrodes and dielectrics are numbered in the order their regions are written.</p>
-<p><strong>Phases.</strong>
-The gas phase is everything outside the electrode and dielectric regions, gas regions included.
+</section>
+<section id="phases">
+<h3>Phases<a class="headerlink" href="#phases" title="Permalink to this heading"></a></h3>
+<p>The gas phase is everything outside the electrode and dielectric regions, gas regions included.
 The solid phase is the dielectric regions.
-Each phase function takes its regions as one solid, so two regions in contact have no boundary between them.
-This replaces the construction in <a class="reference internal" href="#equation-electroderegion">Eq. 1</a> and <a class="reference internal" href="#equation-dielectricregion">Eq. 2</a>, which would put a spurious boundary on, for example, the surface of a wire inside its insulation.</p>
-<p><strong>Dielectrics in contact.</strong>
-There is one solid phase, so the field solver does not resolve an interface between two dielectrics.
+Each phase function takes its regions as one solid, so two regions in contact have no boundary between them, for example on the surface of a wire inside its insulation.</p>
+</section>
+<section id="dielectrics-in-contact">
+<h3>Dielectrics in contact<a class="headerlink" href="#dielectrics-in-contact" title="Permalink to this heading"></a></h3>
+<p>There is one solid phase, so the field solver does not resolve an interface between two dielectrics.
 A cell takes the permittivity of the dielectric that contains it.
 <code class="docutils literal notranslate"><span class="pre">ComputationalGeometry</span></code> warns about every pair of dielectric regions that may touch and have different permittivities.</p>
-<p><strong>Refinement limits.</strong>
-A domain named <code class="docutils literal notranslate"><span class="pre">refinement</span></code> limits how far geometric tags refine near each of its surface groups.
+</section>
+<section id="refinement-limits">
+<h3>Refinement limits<a class="headerlink" href="#refinement-limits" title="Permalink to this heading"></a></h3>
+<p>A domain named <code class="docutils literal notranslate"><span class="pre">refinement</span></code> limits how far geometric tags refine near each of its surface groups.
 Each group takes one key, <code class="docutils literal notranslate"><span class="pre">max_refine</span></code>: a whole number from 0 to 1000 that bounds the finest level the grids reach near the group’s surfaces, just as a tag box’s depth does.
 <code class="docutils literal notranslate"><span class="pre">remaining()</span></code> selects every surface no other group holds:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>domain refinement {
@@ -450,12 +535,14 @@ The cell takes the smallest <code class="docutils literal notranslate"><span cla
 A surface in no group sets no limit, and neither does a file without a <code class="docutils literal notranslate"><span class="pre">refinement</span></code> domain.
 The domain takes no subdomains.
 With polyhedral geometry generation the limits also stop the geometry from being resolved finer where <code class="docutils literal notranslate"><span class="pre">Driver.refine_electrodes</span></code> or <code class="docutils literal notranslate"><span class="pre">Driver.refine_dielectrics</span></code> alone would resolve it, as described for the tag boxes in <a class="reference internal" href="SpatialDiscretization.html#chap-spatialdiscretization"><span class="std std-ref">Spatial discretization</span></a>.</p>
-<p><strong>Dimensions.</strong>
-The file is 3D.
+</section>
+<section id="dimensions">
+<h3>Dimensions<a class="headerlink" href="#dimensions" title="Permalink to this heading"></a></h3>
+<p>The file is 3D.
 2D simulations slice it through <span class="math notranslate nohighlight">\(z = 0\)</span>, and in axisymmetric simulations the <span class="math notranslate nohighlight">\(y\)</span> axis is the axis of symmetry.</p>
 <p>The test <code class="file docutils literal notranslate"><span class="pre">$DISCHARGE_HOME/Exec/Tests/Geometry/EBGFile</span></code> describes two insulated wires in a file:</p>
-<div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-number">Listing 6 </span><span class="caption-text">Two insulated wires as an <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file.</span><a class="headerlink" href="#id5" title="Permalink to this code"></a></div>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-number">Listing 7 </span><span class="caption-text">Two insulated wires as an <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file.</span><a class="headerlink" href="#id6" title="Permalink to this code"></a></div>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ebg 1
 
 # Two insulated wires along z, with voltage fractions 0.5 and -0.5. The sheaths are smoothly joined and written
@@ -480,6 +567,7 @@ object overlay {
 </pre></div>
 </div>
 </div>
+</section>
 </section>
 </section>
 

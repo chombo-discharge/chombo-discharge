@@ -194,7 +194,7 @@
 <p>The discharge inception model computes the inception voltage and probability of discharge inception for arbitrary geometries and voltage forms.
 For estimating the streamer inception, the module resolves the electron avalanche integral</p>
 <div class="math notranslate nohighlight" id="equation-k-integral">
-<span class="eqno">(14)<a class="headerlink" href="#equation-k-integral" title="Permalink to this equation"></a></span>\[K\left(\mathbf{x}\right) = \int_{\mathbf{x}}^{\text{until }\alpha_{\text{eff}} \leq 0} \alpha_{\text{eff}}(E,\mathbf{x}^\prime)\text{d}l\]</div>
+<span class="eqno">(12)<a class="headerlink" href="#equation-k-integral" title="Permalink to this equation"></a></span>\[K\left(\mathbf{x}\right) = \int_{\mathbf{x}}^{\text{until }\alpha_{\text{eff}} \leq 0} \alpha_{\text{eff}}(E,\mathbf{x}^\prime)\text{d}l\]</div>
 <p>where <span class="math notranslate nohighlight">\(E = |\mathbf{E}|\)</span> and where <span class="math notranslate nohighlight">\(\alpha_{\text{eff}}(E,\mathbf{x}) = \alpha(E,\mathbf{x}) - \eta(E,\mathbf{x})\)</span> is the effective ionization coefficient.
 The integration runs along electric field lines.</p>
 <p>The discharge inception model solves for <span class="math notranslate nohighlight">\(K = K\left(\mathbf{x}\right)\)</span> for all <span class="math notranslate nohighlight">\(\mathbf{x}\)</span>, i.e., the inception integral is evaluated for all starting positions of the first electron.
@@ -269,7 +269,7 @@ The template parameters indicate the following:</p>
 </section>
 <section id="stationary-mode">
 <span id="chap-stationarymode"></span><h2>Stationary mode<a class="headerlink" href="#stationary-mode" title="Permalink to this heading"></a></h2>
-<p>The stationary mode resolves <a class="reference internal" href="#equation-k-integral">Eq. 14</a> for a range of voltages, including both positive and negative polarities.
+<p>The stationary mode resolves <a class="reference internal" href="#equation-k-integral">Eq. 12</a> for a range of voltages, including both positive and negative polarities.
 This procedure occurs through the following steps:</p>
 <ol class="arabic simple">
 <li><p>Solve for the background field with an applied voltage <span class="math notranslate nohighlight">\(U = 1\)</span> on all live electrodes.</p></li>
@@ -323,7 +323,7 @@ The exact solution for <span class="math notranslate nohighlight">\(P(t)\)</span
 \[\lambda(t) = \int_{V_c(t)}\left\langle\frac{\partial n_e}{\partial t}\right\rangle\left(1 - \frac{\eta}{\alpha}\right)\text{d}V + \int_{A_c(t)}\frac{\left\langle j_e\right\rangle}{e}\left(1-\frac{\eta}{\alpha}\right)\text{d} A,\]</div>
 <p>Inserting the expression for <span class="math notranslate nohighlight">\(\lambda\)</span> and integrating for <span class="math notranslate nohighlight">\(P(t)\)</span> yields</p>
 <div class="math notranslate nohighlight" id="equation-dischargeinceptionprobability">
-<span class="eqno">(15)<a class="headerlink" href="#equation-dischargeinceptionprobability" title="Permalink to this equation"></a></span>\[P(t) = 1  - \exp\left[-\int_0^t\left(\int_{V_c(t^\prime)}\left\langle\frac{dn_{\text{e}}}{dt^\prime}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V + \int_{A_c(t^\prime)}\frac{j_e}{q_{\text{e}}}\left(1-\frac{\eta}{\alpha}\right) \text{d}A\right)\text{d}t^\prime\right].\]</div>
+<span class="eqno">(13)<a class="headerlink" href="#equation-dischargeinceptionprobability" title="Permalink to this equation"></a></span>\[P(t) = 1  - \exp\left[-\int_0^t\left(\int_{V_c(t^\prime)}\left\langle\frac{dn_{\text{e}}}{dt^\prime}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V + \int_{A_c(t^\prime)}\frac{j_e}{q_{\text{e}}}\left(1-\frac{\eta}{\alpha}\right) \text{d}A\right)\text{d}t^\prime\right].\]</div>
 <p>Here, <span class="math notranslate nohighlight">\(\left\langle\frac{d n_{\text{e}}}{dt}\right\rangle\)</span> is the electron production rate from both background ionization and electron detachment, i.e.</p>
 <div class="math notranslate nohighlight">
 \[\left\langle\frac{d n_{\text{e}}}{dt}\right\rangle = S_{\text{bg}} + k_d \left\langle n_-\right\rangle,\]</div>
@@ -335,7 +335,7 @@ Note that, internally, we always ensure that <span class="math notranslate nohig
 <h3>Statistical time lag<a class="headerlink" href="#statistical-time-lag" title="Permalink to this heading"></a></h3>
 <p>We also compute the probability of a first electron appearing in the time interval <span class="math notranslate nohighlight">\([t, t+\Delta t]\)</span>, given by</p>
 <div class="math notranslate nohighlight" id="equation-dischargeinceptionprobability2">
-<span class="eqno">(16)<a class="headerlink" href="#equation-dischargeinceptionprobability2" title="Permalink to this equation"></a></span>\[\Delta P(t, t+\Delta t) = \left[1-P(t)\right] \left(\int_{V_c(t^\prime)}\left\langle\frac{dn_{\text{e}}}{dt^\prime}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V + \int_{A_c(t^\prime)}\frac{j_e}{q_{\text{e}}}\left(1-\frac{\eta}{\alpha}\right) \text{d}A\right)\Delta t\]</div>
+<span class="eqno">(14)<a class="headerlink" href="#equation-dischargeinceptionprobability2" title="Permalink to this equation"></a></span>\[\Delta P(t, t+\Delta t) = \left[1-P(t)\right] \left(\int_{V_c(t^\prime)}\left\langle\frac{dn_{\text{e}}}{dt^\prime}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V + \int_{A_c(t^\prime)}\frac{j_e}{q_{\text{e}}}\left(1-\frac{\eta}{\alpha}\right) \text{d}A\right)\Delta t\]</div>
 <p>When running in transient mode the user must set the voltage curve, and pay particular caution to setting the initial ion density, mobility, and detachment rates.</p>
 <p>The statistical time lag, or average waiting time for the first electron, is available from the computed data, and is given by integrating <span class="math notranslate nohighlight">\(t \text{d}P\)</span>, which yields</p>
 <div class="math notranslate nohighlight">
@@ -590,7 +590,7 @@ For any position <span class="math notranslate nohighlight">\(\mathbf{x}\)</span
 </section>
 <section id="id1">
 <h3>Inception probability<a class="headerlink" href="#id1" title="Permalink to this heading"></a></h3>
-<p>The inception probability is given by <a class="reference internal" href="#equation-dischargeinceptionprobability">Eq. 15</a> and is computed using straightforward numerical quadrature:</p>
+<p>The inception probability is given by <a class="reference internal" href="#equation-dischargeinceptionprobability">Eq. 13</a> and is computed using straightforward numerical quadrature:</p>
 <div class="math notranslate nohighlight">
 \[\int_{V_c}\left\langle\frac{dn_{\text{e}}}{dt}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V \approx \sum_{\mathbf{i}\in K_\mathbf{i} &gt; K_c} \left(\left\langle\frac{dn_{\text{e}}}{dt}\right\rangle\right)_{\mathbf{i}}\left(1 - \frac{\eta_{\mathbf{i}}}{\alpha_{\mathbf{i}}}\right)\kappa_{\mathbf{i}}\Delta V_{\mathbf{i}},\]</div>
 <p>and similarly for the surface integral.</p>
@@ -696,16 +696,17 @@ The user must supply transport coefficients, geometry, and electron sources.
 To set up a new problem, use the Python script. For example:
 
 <span class="sb">```shell</span>
-python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span>/home/foo/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyDischargeInception<span class="w"> </span>-geometry<span class="o">=</span>Vessel
+python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span>/home/foo/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyDischargeInception
 <span class="sb">```</span>
 
 To install within chombo-discharge:
 
 <span class="sb">```shell</span>
-python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span><span class="nv">$DISCHARGE_HOME</span>/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyDischargeInception<span class="w"> </span>-geometry<span class="o">=</span>Vessel
+python<span class="w"> </span>setup.py<span class="w"> </span>-base_dir<span class="o">=</span><span class="nv">$DISCHARGE_HOME</span>/MyApplications<span class="w"> </span>-app_name<span class="o">=</span>MyDischargeInception
 <span class="sb">```</span>
 
 The application will then be installed to $DISCHARGE_HOME/MyApplications/MyDischargeInception.
+The setup copies a starting geometry, <span class="sb">`template.ebg`</span>, into the application. Edit it, set <span class="sb">`ComputationalGeometry.file = template.ebg`</span> in the inputs file, and set the transport coefficients and electron sources in the application. Writing a geometry is described in the [<span class="nt">documentation</span>](<span class="na">https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry</span>).
 </pre></div>
 </div>
 <p>To see available setup options, use</p>

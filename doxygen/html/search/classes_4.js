@@ -49,7 +49,6 @@ var searchData=
   ['eddingtonsp1_46',['EddingtonSP1',['../classEddingtonSP1.html',1,'']]],
   ['eddingtonsp1domainbc_47',['EddingtonSP1DomainBc',['../classEddingtonSP1DomainBc.html',1,'']]],
   ['electrode_48',['Electrode',['../classElectrode.html',1,'']]],
-  ['electrodearray_49',['ElectrodeArray',['../classElectrodeArray.html',1,'']]],
-  ['electrostaticdomainbc_50',['ElectrostaticDomainBc',['../classElectrostaticDomainBc.html',1,'']]],
-  ['electrostaticebbc_51',['ElectrostaticEbBc',['../classElectrostaticEbBc.html',1,'']]]
+  ['electrostaticdomainbc_49',['ElectrostaticDomainBc',['../classElectrostaticDomainBc.html',1,'']]],
+  ['electrostaticebbc_50',['ElectrostaticEbBc',['../classElectrostaticEbBc.html',1,'']]]
 ];
