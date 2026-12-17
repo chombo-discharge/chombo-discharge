@@ -11,7 +11,7 @@ The following packages are *required*:
 
 * ``Chombo``, which is supplied with ``chombo-discharge``.
 * The C++ JSON file parser `<https://github.com/nlohmann/json>`_.
-* The ``EBGeometry`` package, see `<https://github.com/rmrsk/EBGeometry>`_.
+* The ``EBGeometry`` package, see `<https://github.com/EBGeometry/EBGeometry>`_.
 * LAPACK and BLAS
 
 The ``Chombo``, ``nlohmann/json``, and ``EBGeometry`` dependencies are automatically handled by ``chombo-discharge`` through git submodules.
