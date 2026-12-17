@@ -793,9 +793,11 @@ protected:
 
   /**
    * @brief Get relative permittivity at some point in space
+   * @details A position inside one or more dielectrics takes the permittivity of the one among them whose surface is
+   * closest. A position outside every dielectric takes the permittivity of the dielectric whose surface is closest.
    * @note This routine is used for computing the permittivity inside dielectrics.
    * @return Dielectric permittivity
-   * @param[in] a_pos Pos
+   * @param[in] a_pos Physical position
    */
   inline Real
   getDielectricPermittivity(const RealVect& a_pos) const;

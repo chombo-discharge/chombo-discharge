@@ -583,6 +583,9 @@ ItoKMCJSON::initializeGasLaw()
     this->throwParserError(parseError);
   }
 
+  // The gas law is plotted only if the JSON file asks for it.
+  m_plotGas = false;
+
   if (m_json["gas"]["law"].contains("plot")) {
     m_plotGas = m_json["gas"]["law"]["plot"].get<bool>();
   }
