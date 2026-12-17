@@ -19,6 +19,9 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 // Third-party includes
 #include <nlohmann/json.hpp>
@@ -120,6 +123,19 @@ public:
    */
   virtual void
   parseRuntimeOptions() noexcept override;
+
+  /**
+   * @brief Give the physics the material names of the geometry's electrodes and dielectrics.
+   * @details Checks every material the chemistry file names against them: the material must exist and be of the kind
+   * the entry is for, and no material may be called 'electrode', 'dielectric' or 'domain'. Each material then gets
+   * its own emission reactions, surface reactions and field emission: the entries without 'surface' for its kind,
+   * and the entries that name it, in the order of the chemistry file. Entries add up; none replaces another.
+   * @param[in] a_electrodeMaterials  Material name of each electrode, in the geometry's order.
+   * @param[in] a_dielectricMaterials Material name of each dielectric, in the geometry's order.
+   */
+  virtual void
+  defineMaterials(const Vector<std::string>& a_electrodeMaterials,
+                  const Vector<std::string>& a_dielectricMaterials) noexcept override;
 
   /**
    * @brief Get the neutral density at a position in space
@@ -296,6 +312,7 @@ public:
    * @param[in]  a_bndryArea            Gas-side cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).
    * @param[in]  a_dx                   Grid resolution on this level in each direction.
    * @param[in]  a_dt                   Time step.
+   * @param[in]  a_matIndex             Index of the dielectric among the geometry's dielectrics.
    */
   virtual void
   surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
@@ -307,7 +324,8 @@ public:
                          const RealVect&     a_bndryNormal,
                          const Real          a_bndryArea,
                          const RealVect&     a_dx,
-                         const Real          a_dt) const noexcept override;
+                         const Real          a_dt,
+                         const int           a_matIndex) const noexcept override;
 
   /**
    * @brief Resolve secondary emission at the EB.
@@ -648,6 +666,45 @@ protected:
   std::array<std::vector<std::pair<int, FunctionEN>>, 2 * SpaceDim> m_domainFieldEmission;
 
   /**
+   * @brief Every field emission reaction on an electrode or dielectric, in the order of the chemistry file.
+   * @details Each with the 'surface' it was given: 'electrode', 'dielectric', or a material name.
+   */
+  std::vector<std::pair<std::string, std::pair<int, FunctionEN>>> m_fieldEmissions;
+
+  /**
+   * @brief Every material the chemistry file names, as (material, kind, entry).
+   * @details The kind is 'electrode' or 'dielectric' for entries that are only for that kind, and empty for field
+   * emission, which takes either. defineMaterials() checks them against the geometry.
+   */
+  std::vector<std::tuple<std::string, std::string, std::string>> m_materialReferences;
+
+  /**
+   * @brief The emission reactions of each electrode, in the geometry's order. Built by defineMaterials().
+   */
+  std::vector<ItoKMCSurfaceReactionSet> m_electrodeSurfaceReactions;
+
+  /**
+   * @brief The emission and surface reactions of each dielectric, in the geometry's order. Built by
+   * defineMaterials().
+   */
+  std::vector<ItoKMCSurfaceReactionSet> m_dielectricSurfaceReactions;
+
+  /**
+   * @brief The field emission of each electrode, in the geometry's order. Built by defineMaterials().
+   */
+  std::vector<std::vector<std::pair<int, FunctionEN>>> m_electrodeMaterialFieldEmission;
+
+  /**
+   * @brief The field emission of each dielectric, in the geometry's order. Built by defineMaterials().
+   */
+  std::vector<std::vector<std::pair<int, FunctionEN>>> m_dielectricMaterialFieldEmission;
+
+  /**
+   * @brief Whether defineMaterials() has run.
+   */
+  bool m_materialsDefined = false;
+
+  /**
    * @brief Townsend ionization coefficient. Defined during parseAlpha
    */
   FunctionEX m_alpha;
@@ -930,9 +987,14 @@ protected:
 
   /**
    * @brief Initialize the first-order surface species reactions from the 'surface reactions' array.
+   * @details An entry with 'surface' applies only to the dielectric material it names; see appliesToMaterial().
+   * @param[in]     a_material  Material whose reactions are wanted. Empty for the reactions of every dielectric.
+   * @param[in,out] a_reactions Set the reactions are added to.
+   * @param[in]     a_report    Record the materials the entries name (see m_materialReferences). True in the
+   *                            constructor's pass only.
    */
   virtual void
-  initializeSurfaceReactions();
+  initializeSurfaceReactions(const std::string& a_material, ItoKMCSurfaceReactionSet& a_reactions, const bool a_report);
 
   /**
    * @brief Initialize the solid species from the 'solid species' array.
@@ -965,10 +1027,63 @@ protected:
 
   /**
    * @brief Initialize surface reactions
-   * @param[in] a_surface Surface type: 'dielectric', 'electrode', or 'domain'.
+   * @details An entry of 'dielectric emission' or 'electrode emission' with 'surface' applies only to the material it
+   * names; see appliesToMaterial().
+   * @param[in]     a_surface   Surface type: 'dielectric', 'electrode', or 'domain'.
+   * @param[in]     a_material  Material whose reactions are wanted. Empty for the reactions of every material of the
+   *                            kind.
+   * @param[in,out] a_reactions Set the reactions are added to.
+   * @param[in]     a_report    Record the materials the entries name (see m_materialReferences). True in the
+   *                            constructor's pass only. Charged species without surface species reactions are warned
+   *                            about in that pass if no entry names a material, else in each dielectric material's
+   *                            pass.
    */
   virtual void
-  initializeSurfaceEmission(const std::string& a_surface);
+  initializeSurfaceEmission(const std::string&        a_surface,
+                            const std::string&        a_material,
+                            ItoKMCSurfaceReactionSet& a_reactions,
+                            const bool                a_report);
+
+  /**
+   * @brief Whether an entry of the chemistry file applies to a material.
+   * @details An entry without 'surface' applies to every material of its kind. An entry with 'surface' names one
+   * material and applies to that material only; the kinds 'electrode', 'dielectric' and 'domain' are not material
+   * names and stop the run there.
+   * @param[in] a_json     The entry.
+   * @param[in] a_kind     Kind of surface the entry is for, 'electrode' or 'dielectric'.
+   * @param[in] a_material Material asked about. Empty for every material of the kind.
+   * @param[in] a_context  Path to the entry in the chemistry file, used in error messages.
+   * @param[in] a_report   Record the material the entry names in m_materialReferences.
+   * @return True if the entry applies to a_material.
+   */
+  bool
+  appliesToMaterial(const nlohmann::json& a_json,
+                    const std::string&    a_kind,
+                    const std::string&    a_material,
+                    const std::string&    a_context,
+                    const bool            a_report);
+
+  /**
+   * @brief The emission and surface reactions of a material.
+   * @details Before defineMaterials(), and for an index the geometry does not have, the reactions of every material
+   * of the kind. Stops the run if the chemistry file names materials and defineMaterials() was not called.
+   * @param[in] a_isDielectric Dielectric or electrode.
+   * @param[in] a_matIndex     Index of the material among the geometry's dielectrics or electrodes.
+   * @return The reactions.
+   */
+  const ItoKMCSurfaceReactionSet&
+  getSurfaceReactions(const bool a_isDielectric, const int a_matIndex) const noexcept;
+
+  /**
+   * @brief The field emission of a material.
+   * @details Before defineMaterials(), and for an index the geometry does not have, the field emission of every
+   * material of the kind. Stops the run if the chemistry file names materials and defineMaterials() was not called.
+   * @param[in] a_isDielectric Dielectric or electrode.
+   * @param[in] a_matIndex     Index of the material among the geometry's dielectrics or electrodes.
+   * @return The field emission reactions, as (Ito species index, current density) pairs.
+   */
+  const std::vector<std::pair<int, FunctionEN>>&
+  getFieldEmission(const bool a_isDielectric, const int a_matIndex) const noexcept;
 
   /**
    * @brief Parse the 'boundaries' list of a domain emission entry.
@@ -1017,6 +1132,7 @@ protected:
    * multinomial draw weighted by the rates. A reaction whose plasma products the field would push back onto the
    * surface does not fire.
    * @param[in,out] a_secondaryParticles Secondary particles; products are appended.
+   * @param[in]     a_surfaceSpeciesReactions The surface species reactions of the material, indexed by surface species.
    * @param[in,out] a_surfaceAvailable   Number of surface particles of each surface species available to react.
    * @param[in,out] a_surfaceChange      Net number of surface particles of each surface species created.
    * @param[in]     a_releasePosition    Draws a release position for one group of products.
@@ -1024,12 +1140,13 @@ protected:
    * @param[in]     a_dt                 Time step.
    */
   virtual void
-  sampleSurfaceSpeciesReactions(Vector<ParticleSoA<ItoParticle>>& a_secondaryParticles,
-                                std::vector<long long>&           a_surfaceAvailable,
-                                std::vector<long long>&           a_surfaceChange,
-                                const std::function<RealVect()>&  a_releasePosition,
-                                const bool                        a_isCathode,
-                                const Real                        a_dt) const noexcept;
+  sampleSurfaceSpeciesReactions(Vector<ParticleSoA<ItoParticle>>&          a_secondaryParticles,
+                                const std::vector<ItoKMCSurfaceReactions>& a_surfaceSpeciesReactions,
+                                std::vector<long long>&                    a_surfaceAvailable,
+                                std::vector<long long>&                    a_surfaceChange,
+                                const std::function<RealVect()>&           a_releasePosition,
+                                const bool                                 a_isCathode,
+                                const Real                                 a_dt) const noexcept;
 
   /**
    * @brief Check if the field pushes all the plasma products of a reaction pathway away from the surface.

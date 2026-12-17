@@ -94,4 +94,20 @@ Dielectric::getPermittivity(const RealVect& a_pos) const
   return ret;
 }
 
+void
+Dielectric::setMaterial(const std::string& a_material)
+{
+  CH_TIME("Dielectric::setMaterial");
+
+  m_material = a_material;
+}
+
+const std::string&
+Dielectric::getMaterial() const
+{
+  CH_TIME("Dielectric::getMaterial");
+
+  return m_material;
+}
+
 #include <CD_NamespaceFooter.H>

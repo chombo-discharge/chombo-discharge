@@ -1,0 +1,13 @@
+ebg 1
+
+# A rod above two dielectric slabs of the same permittivity but different materials. The chemistry file gives each
+# material its own surface physics.
+material needle  { kind = "electrode", live = true }
+material glass   { kind = "dielectric", permittivity = 4 }
+material polymer { kind = "dielectric", permittivity = 4 }
+
+object overlay {
+  region rod   = capsule((0, 1E-3, 0), (0, 1, 0), 2E-4) material needle
+  region left  = box((-1, -1, -1), (0, -2.1E-3, 1)) material glass
+  region right = box((0, -1, -1), (1, -2.1E-3, 1)) material polymer
+}

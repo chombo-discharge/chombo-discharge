@@ -72,10 +72,10 @@ ItoKMCJSON::ItoKMCJSON() : m_verbose(false), m_previewRates(false), m_abortOnUnk
   this->initializeTownsendCoefficient("eta");
   this->initializePlasmaReactions();
   this->initializePhotoReactions();
-  this->initializeSurfaceEmission("dielectric");
-  this->initializeSurfaceEmission("electrode");
-  this->initializeSurfaceEmission("domain");
-  this->initializeSurfaceReactions();
+  this->initializeSurfaceEmission("dielectric", "", m_surfaceReactions, true);
+  this->initializeSurfaceEmission("electrode", "", m_surfaceReactions, true);
+  this->initializeSurfaceEmission("domain", "", m_surfaceReactions, true);
+  this->initializeSurfaceReactions("", m_surfaceReactions, true);
   this->initializeFieldEmission();
 
   // Initialize the particle placement algorithm
@@ -2443,7 +2443,10 @@ ItoKMCJSON::initializePhotoReactions()
 }
 
 void
-ItoKMCJSON::initializeSurfaceEmission(const std::string& a_surface)
+ItoKMCJSON::initializeSurfaceEmission(const std::string&        a_surface,
+                                      const std::string&        a_material,
+                                      ItoKMCSurfaceReactionSet& a_reactions,
+                                      const bool                a_report)
 {
   CH_TIME("ItoKMCJSON::initializeSurfaceEmission");
   if (m_verbose) {
@@ -2472,6 +2475,9 @@ ItoKMCJSON::initializeSurfaceEmission(const std::string& a_surface)
   // surface species.
   std::vector<bool> assignedToSurface(m_itoSpecies.size(), false);
 
+  // Whether an entry names a material, so that the materials can differ in which species they assign.
+  bool namesMaterial = false;
+
   for (const auto& reactionJSON : m_json[reactionSpecifier]) {
     if (!(reactionJSON.contains("reaction"))) {
       this->throwParserError(baseError + " but one of the reactions is missing the field 'reaction'");
@@ -2494,7 +2500,15 @@ ItoKMCJSON::initializeSurfaceEmission(const std::string& a_surface)
       domainFaces = this->parseDomainBoundaries(reactionJSON, context);
     }
     else {
-      this->checkKeys(reactionJSON, {"reaction", "efficiency", "efficiencies", "@"}, context);
+      this->checkKeys(reactionJSON, {"reaction", "efficiency", "efficiencies", "@", "surface"}, context);
+    }
+
+    // An entry with 'surface' applies to the material it names, an entry without it to every material of the kind.
+    // Domain entries take no 'surface' and apply to every domain face they list.
+    const bool applies = isDomain || this->appliesToMaterial(reactionJSON, a_surface, a_material, context, a_report);
+
+    if (!isDomain && reactionJSON.contains("surface")) {
+      namesMaterial = true;
     }
 
     std::vector<std::string> reactants;
@@ -2638,9 +2652,13 @@ ItoKMCJSON::initializeSurfaceEmission(const std::string& a_surface)
 
         this->checkSurfaceChargeConservation(chargeIn, chargeOut, baseErrorID);
 
-        if (isPlasma) {
+        if (isPlasma && applies) {
           assignedToSurface[reactantIndex] = true;
         }
+      }
+
+      if (!applies) {
+        continue;
       }
 
       // Create the reaction and append it to the set.
@@ -2655,44 +2673,51 @@ ItoKMCJSON::initializeSurfaceEmission(const std::string& a_surface)
                                                                        : ItoKMCSurfaceReactionSet::Species::Photon;
 
         for (const auto& face : domainFaces) {
-          m_surfaceReactions.addDomain(reactantIndex, reaction, face.first, face.second, speciesType);
+          a_reactions.addDomain(reactantIndex, reaction, face.first, face.second, speciesType);
         }
       }
       else if (isPlasma && a_surface == "dielectric") {
-        m_surfaceReactions.add(reactantIndex,
-                               reaction,
-                               ItoKMCSurfaceReactionSet::Surface::Dielectric,
-                               ItoKMCSurfaceReactionSet::Species::Plasma);
+        a_reactions.add(reactantIndex,
+                        reaction,
+                        ItoKMCSurfaceReactionSet::Surface::Dielectric,
+                        ItoKMCSurfaceReactionSet::Species::Plasma);
       }
       else if (isPlasma && a_surface == "electrode") {
-        m_surfaceReactions.add(reactantIndex,
-                               reaction,
-                               ItoKMCSurfaceReactionSet::Surface::Electrode,
-                               ItoKMCSurfaceReactionSet::Species::Plasma);
+        a_reactions.add(reactantIndex,
+                        reaction,
+                        ItoKMCSurfaceReactionSet::Surface::Electrode,
+                        ItoKMCSurfaceReactionSet::Species::Plasma);
       }
       else if (isPhoton && a_surface == "dielectric") {
-        m_surfaceReactions.add(reactantIndex,
-                               reaction,
-                               ItoKMCSurfaceReactionSet::Surface::Dielectric,
-                               ItoKMCSurfaceReactionSet::Species::Photon);
+        a_reactions.add(reactantIndex,
+                        reaction,
+                        ItoKMCSurfaceReactionSet::Surface::Dielectric,
+                        ItoKMCSurfaceReactionSet::Species::Photon);
       }
       else if (isPhoton && a_surface == "electrode") {
-        m_surfaceReactions.add(reactantIndex,
-                               reaction,
-                               ItoKMCSurfaceReactionSet::Surface::Electrode,
-                               ItoKMCSurfaceReactionSet::Species::Photon);
+        a_reactions.add(reactantIndex,
+                        reaction,
+                        ItoKMCSurfaceReactionSet::Surface::Electrode,
+                        ItoKMCSurfaceReactionSet::Species::Photon);
       }
     }
   }
 
   // With surface species, the charge of a charged Ito species that hits a dielectric goes into the surface charge but
-  // is unassigned, unless a dielectric emission reaction gives it to, or takes it against, a surface species.
-  if (a_surface == "dielectric" && m_surfaceSpecies.size() > 0) {
+  // is unassigned, unless a dielectric emission reaction gives it to, or takes it against, a surface species. Without
+  // entries that name a material every dielectric has the same reactions, and the constructor's pass warns. With them,
+  // the pass of each dielectric material warns for that material.
+  const bool warnKind     = a_report && !namesMaterial;
+  const bool warnMaterial = !a_report && namesMaterial && !(a_material.empty());
+
+  if (a_surface == "dielectric" && m_surfaceSpecies.size() > 0 && (warnKind || warnMaterial)) {
+    const std::string where = warnMaterial ? " on the dielectric material '" + a_material + "'" : "";
+
     for (int i = 0; i < m_itoSpecies.size(); i++) {
       if (m_itoSpecies[i]->getChargeNumber() != 0 && !(assignedToSurface[i])) {
         this->throwParserWarning(baseError + " - charged species '" + m_itoSpecies[i]->getName() +
-                                 "' has no dielectric emission reaction with surface species. Its charge goes into "
-                                 "the surface charge but no surface species accounts for it");
+                                 "' has no dielectric emission reaction with surface species" + where +
+                                 ". Its charge goes into the surface charge but no surface species accounts for it");
       }
     }
   }
@@ -2939,7 +2964,9 @@ ItoKMCJSON::parseSolidCoefficient(const nlohmann::json& a_json, const std::strin
 }
 
 void
-ItoKMCJSON::initializeSurfaceReactions()
+ItoKMCJSON::initializeSurfaceReactions(const std::string&        a_material,
+                                       ItoKMCSurfaceReactionSet& a_reactions,
+                                       const bool                a_report)
 {
   CH_TIME("ItoKMCJSON::initializeSurfaceReactions");
   if (m_verbose) {
@@ -2960,7 +2987,14 @@ ItoKMCJSON::initializeSurfaceReactions()
     const std::string reaction    = this->trim(reactionJSON["reaction"].get<std::string>());
     const std::string baseErrorID = std::string{baseError}.append(" for reaction '").append(reaction).append("'");
 
-    this->checkKeys(reactionJSON, {"reaction", "rate"}, "surface reactions/" + reaction);
+    this->checkKeys(reactionJSON, {"reaction", "rate", "surface"}, "surface reactions/" + reaction);
+
+    // An entry with 'surface' applies to the dielectric material it names, an entry without it to every dielectric.
+    const bool applies = this->appliesToMaterial(reactionJSON,
+                                                 "dielectric",
+                                                 a_material,
+                                                 "surface reactions/" + reaction,
+                                                 a_report);
 
     if (this->containsWildcard(reaction)) {
       this->throwParserError(baseErrorID + " but wildcards are not supported in surface reactions");
@@ -3040,16 +3074,18 @@ ItoKMCJSON::initializeSurfaceReactions()
                                " but a solid species arriving at the surface must become surface species");
       }
 
-      const std::vector<ItoKMCSurfaceReactions>& arrivals = m_surfaceReactions.getSolidArrivalReactions();
-
-      if (arrivals.size() > solidReactant && !(arrivals[solidReactant].getEfficiencies().empty())) {
-        this->throwParserError(baseErrorID + " but the solid species already has an arrival reaction");
-      }
-
       this->checkSurfaceChargeConservation(m_solidSpecies[solidReactant]->getChargeNumber(), chargeOut, baseErrorID);
 
-      m_surfaceReactions.addSolidArrivalReaction(
-        ItoKMCSurfaceReaction((size_t)solidReactant, std::list<size_t>(), std::list<size_t>(), surfaceProducts, 1.0));
+      if (applies) {
+        const std::vector<ItoKMCSurfaceReactions>& arrivals = a_reactions.getSolidArrivalReactions();
+
+        if (arrivals.size() > solidReactant && !(arrivals[solidReactant].getEfficiencies().empty())) {
+          this->throwParserError(baseErrorID + " but the solid species already has an arrival reaction");
+        }
+
+        a_reactions.addSolidArrivalReaction(
+          ItoKMCSurfaceReaction((size_t)solidReactant, std::list<size_t>(), std::list<size_t>(), surfaceProducts, 1.0));
+      }
     }
     else {
       if (!(reactionJSON.contains("rate"))) {
@@ -3073,11 +3109,13 @@ ItoKMCJSON::initializeSurfaceReactions()
           this->throwParserError(baseErrorID + " but a surface reaction can not produce both Ito and solid species");
         }
 
-        m_surfaceReactions.addSolidInjectionReaction(
-          ItoKMCSurfaceReaction((size_t)surfaceReactant, solidProducts, std::list<size_t>(), surfaceProducts, rate));
+        if (applies) {
+          a_reactions.addSolidInjectionReaction(
+            ItoKMCSurfaceReaction((size_t)surfaceReactant, solidProducts, std::list<size_t>(), surfaceProducts, rate));
+        }
       }
-      else {
-        m_surfaceReactions.addSurfaceSpeciesReaction(
+      else if (applies) {
+        a_reactions.addSurfaceSpeciesReaction(
           ItoKMCSurfaceReaction((size_t)surfaceReactant, productIndices, std::list<size_t>(), surfaceProducts, rate));
       }
     }
@@ -3160,8 +3198,13 @@ ItoKMCJSON::initializeFieldEmission()
       }
     }
 
+    // Anything but a kind of surface names a material, of either kind.
+    if (surface.empty()) {
+      this->throwParserError(baseError + " but 'surface' must be 'dielectric', 'electrode', 'domain', or a material");
+    }
+
     if (!(surface == "electrode" || surface == "dielectric" || surface == "domain")) {
-      this->throwParserError(baseError + " but 'surface' must be 'dielectric', 'electrode', or 'domain'");
+      m_materialReferences.emplace_back(surface, "", context);
     }
 
     std::vector<std::pair<int, Side::LoHiSide>> domainFaces;
@@ -3243,6 +3286,10 @@ ItoKMCJSON::initializeFieldEmission()
     else if (surface == "dielectric") {
       m_dielectricFieldEmission.emplace_back(speciesIndex, J);
     }
+
+    if (surface != "domain") {
+      m_fieldEmissions.emplace_back(surface, std::make_pair(speciesIndex, J));
+    }
     else {
       for (const auto& face : domainFaces) {
         const int faceIndex = 2 * face.first + ((face.second == Side::Lo) ? 0 : 1);
@@ -3251,6 +3298,155 @@ ItoKMCJSON::initializeFieldEmission()
       }
     }
   }
+}
+
+bool
+ItoKMCJSON::appliesToMaterial(const nlohmann::json& a_json,
+                              const std::string&    a_kind,
+                              const std::string&    a_material,
+                              const std::string&    a_context,
+                              const bool            a_report)
+{
+  CH_TIME("ItoKMCJSON::appliesToMaterial");
+  if (m_verbose) {
+    pout() << m_className + "::appliesToMaterial" << endl;
+  }
+
+  if (!(a_json.contains("surface"))) {
+    return true;
+  }
+
+  const std::string material = this->trim(a_json["surface"].get<std::string>());
+
+  if (material.empty() || material == "electrode" || material == "dielectric" || material == "domain") {
+    this->throwParserError(a_context +
+                           " but 'surface' must name a material; leave it out to apply the entry to every " + a_kind);
+  }
+
+  if (a_report) {
+    m_materialReferences.emplace_back(material, a_kind, a_context);
+  }
+
+  return material == a_material;
+}
+
+void
+ItoKMCJSON::defineMaterials(const Vector<std::string>& a_electrodeMaterials,
+                            const Vector<std::string>& a_dielectricMaterials) noexcept
+{
+  CH_TIME("ItoKMCJSON::defineMaterials");
+  if (m_verbose) {
+    pout() << m_className + "::defineMaterials" << endl;
+  }
+
+  ItoKMCPhysics::defineMaterials(a_electrodeMaterials, a_dielectricMaterials);
+
+  auto isOneOf = [](const std::string& a_name, const Vector<std::string>& a_names) -> bool {
+    for (int i = 0; i < a_names.size(); i++) {
+      if (a_names[i] == a_name) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  // A material named like a kind of surface would make 'surface' ambiguous.
+  for (const std::string kind : {"electrode", "dielectric", "domain"}) {
+    if (isOneOf(kind, a_electrodeMaterials) || isOneOf(kind, a_dielectricMaterials)) {
+      this->throwParserError("ItoKMCJSON::defineMaterials - the geometry names a material '" + kind +
+                             "', which the chemistry file reads as a kind of surface");
+    }
+  }
+
+  // Every material the chemistry file names must be one of the geometry's, of the kind the entry is for.
+  for (const auto& reference : m_materialReferences) {
+    const std::string& material = std::get<0>(reference);
+    const std::string& kind     = std::get<1>(reference);
+    const std::string& context  = std::get<2>(reference);
+
+    const bool isElectrode  = isOneOf(material, a_electrodeMaterials);
+    const bool isDielectric = isOneOf(material, a_dielectricMaterials);
+
+    if (!isElectrode && !isDielectric) {
+      this->throwParserError(context + " names the material '" + material + "', but the geometry has no such material");
+    }
+    if (kind == "electrode" && !isElectrode) {
+      this->throwParserError(context + " names the material '" + material + "', which is not an electrode material");
+    }
+    if (kind == "dielectric" && !isDielectric) {
+      this->throwParserError(context + " names the material '" + material + "', which is not a dielectric material");
+    }
+  }
+
+  // Each material gets the entries without 'surface' and those that name it, in the order of the chemistry file.
+  m_electrodeSurfaceReactions.assign(a_electrodeMaterials.size(), ItoKMCSurfaceReactionSet());
+  m_dielectricSurfaceReactions.assign(a_dielectricMaterials.size(), ItoKMCSurfaceReactionSet());
+  m_electrodeMaterialFieldEmission.assign(a_electrodeMaterials.size(), std::vector<std::pair<int, FunctionEN>>());
+  m_dielectricMaterialFieldEmission.assign(a_dielectricMaterials.size(), std::vector<std::pair<int, FunctionEN>>());
+
+  for (int i = 0; i < a_electrodeMaterials.size(); i++) {
+    this->initializeSurfaceEmission("electrode", a_electrodeMaterials[i], m_electrodeSurfaceReactions[i], false);
+
+    for (const auto& fieldEmission : m_fieldEmissions) {
+      if (fieldEmission.first == "electrode" ||
+          (!(a_electrodeMaterials[i].empty()) && fieldEmission.first == a_electrodeMaterials[i])) {
+        m_electrodeMaterialFieldEmission[i].push_back(fieldEmission.second);
+      }
+    }
+  }
+
+  for (int i = 0; i < a_dielectricMaterials.size(); i++) {
+    this->initializeSurfaceEmission("dielectric", a_dielectricMaterials[i], m_dielectricSurfaceReactions[i], false);
+    this->initializeSurfaceReactions(a_dielectricMaterials[i], m_dielectricSurfaceReactions[i], false);
+
+    for (const auto& fieldEmission : m_fieldEmissions) {
+      if (fieldEmission.first == "dielectric" ||
+          (!(a_dielectricMaterials[i].empty()) && fieldEmission.first == a_dielectricMaterials[i])) {
+        m_dielectricMaterialFieldEmission[i].push_back(fieldEmission.second);
+      }
+    }
+  }
+
+  m_materialsDefined = true;
+}
+
+const ItoKMCSurfaceReactionSet&
+ItoKMCJSON::getSurfaceReactions(const bool a_isDielectric, const int a_matIndex) const noexcept
+{
+  // Entries that name a material are only sorted out once the materials are known.
+  if (!m_materialsDefined && !(m_materialReferences.empty())) {
+    MayDay::Abort("ItoKMCJSON::getSurfaceReactions - the chemistry file names materials, but defineMaterials was "
+                  "not called");
+  }
+
+  const std::vector<ItoKMCSurfaceReactionSet>& reactions = a_isDielectric ? m_dielectricSurfaceReactions
+                                                                          : m_electrodeSurfaceReactions;
+
+  if (a_matIndex >= 0 && a_matIndex < reactions.size()) {
+    return reactions[a_matIndex];
+  }
+
+  return m_surfaceReactions;
+}
+
+const std::vector<std::pair<int, ItoKMCJSON::FunctionEN>>&
+ItoKMCJSON::getFieldEmission(const bool a_isDielectric, const int a_matIndex) const noexcept
+{
+  if (!m_materialsDefined && !(m_materialReferences.empty())) {
+    MayDay::Abort("ItoKMCJSON::getFieldEmission - the chemistry file names materials, but defineMaterials was not "
+                  "called");
+  }
+
+  const std::vector<std::vector<std::pair<int, FunctionEN>>>& fieldEmission = a_isDielectric
+                                                                                ? m_dielectricMaterialFieldEmission
+                                                                                : m_electrodeMaterialFieldEmission;
+
+  if (a_matIndex >= 0 && a_matIndex < fieldEmission.size()) {
+    return fieldEmission[a_matIndex];
+  }
+
+  return a_isDielectric ? m_dielectricFieldEmission : m_electrodeFieldEmission;
 }
 
 std::vector<std::pair<int, Side::LoHiSide>>
@@ -4492,11 +4688,14 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
                                    const RealVect& /*a_bndryNormal*/,
                                    const Real      a_bndryArea,
                                    const RealVect& a_dx,
-                                   const Real      a_dt) const noexcept
+                                   const Real      a_dt,
+                                   const int       a_matIndex) const noexcept
 {
   if (m_verbose) {
     pout() << m_className + "::surfaceSolidExchangeEB" << endl;
   }
+
+  const ItoKMCSurfaceReactionSet& surfaceReactions = this->getSurfaceReactions(true, a_matIndex);
 
   const int numSurfaceSpecies = m_surfaceSpecies.size();
   const int numSolidSpecies   = m_solidSpecies.size();
@@ -4520,7 +4719,7 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
 
     // Injection. The surface densities become whole numbers of surface particles, as in surfaceEmissionEB(), and
     // each one is injected with probability 1 - exp(-K dt).
-    const std::vector<ItoKMCSurfaceReactions>& injections = m_surfaceReactions.getSolidInjectionReactions();
+    const std::vector<ItoKMCSurfaceReactions>& injections = surfaceReactions.getSolidInjectionReactions();
 
     for (size_t s = 0; s < injections.size(); s++) {
       const ItoKMCSurfaceReactions& reactions = injections[s];
@@ -4569,7 +4768,7 @@ ItoKMCJSON::surfaceSolidExchangeEB(Vector<Real>&       a_surfaceDensityChange,
     }
 
     // Arrival. The solid species that reached the surface become the surface products of their arrival reaction.
-    const std::vector<ItoKMCSurfaceReactions>& arrivals = m_surfaceReactions.getSolidArrivalReactions();
+    const std::vector<ItoKMCSurfaceReactions>& arrivals = surfaceReactions.getSolidArrivalReactions();
 
     for (size_t j = 0; j < arrivals.size(); j++) {
       const std::vector<std::list<size_t>>& surfaceProducts = arrivals[j].getSurfaceProducts();
@@ -4690,9 +4889,12 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
                               const RealVect&                         a_dx,
                               const Real                              a_dt,
                               const bool                              a_isDielectric,
-                              const int /*a_matIndex*/) const noexcept
+                              const int                               a_matIndex) const noexcept
 {
   const int numSurfaceSpecies = m_surfaceSpecies.size();
+
+  // The reactions of this surface's material: those of every material of its kind, and those named for it.
+  const ItoKMCSurfaceReactionSet& surfaceReactions = this->getSurfaceReactions(a_isDielectric, a_matIndex);
 
   CH_assert(a_surfaceDensities.size() == numSurfaceSpecies);
   CH_assert(a_surfaceDensityChange.size() == numSurfaceSpecies);
@@ -4726,13 +4928,13 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
     a_secondaryCDRFluxes[i] = std::max(a_primaryCDRFluxes[i], 0.0);
   }
 
-  const std::map<size_t, ItoKMCSurfaceReactions>&
-    plasmaReactions = a_isDielectric ? m_surfaceReactions.getDielectricPlasmaReactions()
-                                     : m_surfaceReactions.getElectrodePlasmaReactions();
+  const std::map<size_t, ItoKMCSurfaceReactions>& plasmaReactions = a_isDielectric
+                                                                      ? surfaceReactions.getDielectricPlasmaReactions()
+                                                                      : surfaceReactions.getElectrodePlasmaReactions();
 
-  const std::map<size_t, ItoKMCSurfaceReactions>&
-    photonReactions = a_isDielectric ? m_surfaceReactions.getDielectricPhotonReactions()
-                                     : m_surfaceReactions.getElectrodePhotonReactions();
+  const std::map<size_t, ItoKMCSurfaceReactions>& photonReactions = a_isDielectric
+                                                                      ? surfaceReactions.getDielectricPhotonReactions()
+                                                                      : surfaceReactions.getElectrodePhotonReactions();
 
   // Secondaries are released in the gas part of the cut cell.
   auto releasePosition = [&]() -> RealVect {
@@ -4750,7 +4952,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
                               isCathode);
 
   if (isCathode) {
-    const auto& fieldEmission = a_isDielectric ? m_dielectricFieldEmission : m_electrodeFieldEmission;
+    const auto& fieldEmission = this->getFieldEmission(a_isDielectric, a_matIndex);
 
     this->sampleFieldEmission(a_secondaryParticles,
                               fieldEmission,
@@ -4762,6 +4964,7 @@ ItoKMCJSON::surfaceEmissionEB(Vector<ParticleSoA<ItoParticle>>& a_secondaryParti
 
   if (hasSurfaceSpecies) {
     this->sampleSurfaceSpeciesReactions(a_secondaryParticles,
+                                        surfaceReactions.getSurfaceSpeciesReactions(),
                                         surfaceAvailable,
                                         surfaceChange,
                                         releasePosition,
@@ -4941,21 +5144,20 @@ ItoKMCJSON::sampleSurfaceEmission(Vector<ParticleSoA<ItoParticle>>&             
 }
 
 void
-ItoKMCJSON::sampleSurfaceSpeciesReactions(Vector<ParticleSoA<ItoParticle>>& a_secondaryParticles,
-                                          std::vector<long long>&           a_surfaceAvailable,
-                                          std::vector<long long>&           a_surfaceChange,
-                                          const std::function<RealVect()>&  a_releasePosition,
-                                          const bool                        a_isCathode,
-                                          const Real                        a_dt) const noexcept
+ItoKMCJSON::sampleSurfaceSpeciesReactions(Vector<ParticleSoA<ItoParticle>>&          a_secondaryParticles,
+                                          const std::vector<ItoKMCSurfaceReactions>& a_surfaceSpeciesReactions,
+                                          std::vector<long long>&                    a_surfaceAvailable,
+                                          std::vector<long long>&                    a_surfaceChange,
+                                          const std::function<RealVect()>&           a_releasePosition,
+                                          const bool                                 a_isCathode,
+                                          const Real                                 a_dt) const noexcept
 {
   if (m_verbose) {
     pout() << m_className + "::sampleSurfaceSpeciesReactions" << endl;
   }
 
-  const std::vector<ItoKMCSurfaceReactions>& surfaceSpeciesReactions = m_surfaceReactions.getSurfaceSpeciesReactions();
-
-  for (size_t s = 0; s < surfaceSpeciesReactions.size(); s++) {
-    const ItoKMCSurfaceReactions& reactions = surfaceSpeciesReactions[s];
+  for (size_t s = 0; s < a_surfaceSpeciesReactions.size(); s++) {
+    const ItoKMCSurfaceReactions& reactions = a_surfaceSpeciesReactions[s];
     const std::vector<Real>&      rates     = reactions.getEfficiencies();
 
     Real totalRate = 0.0;
@@ -5110,13 +5312,22 @@ ItoKMCJSON::emitsWithoutPrimariesEB() const noexcept
     pout() << m_className + "::emitsWithoutPrimariesEB" << endl;
   }
 
-  for (const auto& reactions : m_surfaceReactions.getSurfaceSpeciesReactions()) {
-    if (!(reactions.getEfficiencies().empty())) {
-      return true;
+  // Surface species reactions and field emission fire without primaries, on any material that has them.
+  std::vector<const ItoKMCSurfaceReactionSet*> reactionSets{&m_surfaceReactions};
+
+  for (const auto& reactions : m_dielectricSurfaceReactions) {
+    reactionSets.push_back(&reactions);
+  }
+
+  for (const auto* reactionSet : reactionSets) {
+    for (const auto& reactions : reactionSet->getSurfaceSpeciesReactions()) {
+      if (!(reactions.getEfficiencies().empty())) {
+        return true;
+      }
     }
   }
 
-  return !(m_electrodeFieldEmission.empty()) || !(m_dielectricFieldEmission.empty());
+  return !(m_fieldEmissions.empty());
 }
 
 int

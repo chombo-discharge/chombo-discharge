@@ -13,6 +13,9 @@
 #ifndef CD_ELECTRODE_H
 #define CD_ELECTRODE_H
 
+// Std includes
+#include <string>
+
 // Chombo includes
 #include <BaseIF.H>
 #include <RefCountedPtr.H>
@@ -75,6 +78,22 @@ public:
   virtual const Real&
   getFraction() const;
 
+  /**
+   * @brief Set the name of the material the electrode is made of.
+   * @details Physics modules can tell materials apart by name. A geometry that does not name its materials leaves the
+   * name empty.
+   * @param[in] a_material Material name.
+   */
+  virtual void
+  setMaterial(const std::string& a_material);
+
+  /**
+   * @brief Get the name of the material the electrode is made of.
+   * @return m_material, empty if the geometry did not name it.
+   */
+  virtual const std::string&
+  getMaterial() const;
+
 protected:
   /**
    * @brief Implicit function
@@ -95,6 +114,11 @@ protected:
    * @brief Fraction of the live potential
    */
   Real m_voltageFraction;
+
+  /**
+   * @brief Material name, empty if the geometry did not name it.
+   */
+  std::string m_material;
 };
 
 #include <CD_NamespaceFooter.H>

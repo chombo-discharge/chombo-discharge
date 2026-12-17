@@ -1,0 +1,99 @@
+{
+    // Electrons only, drifting onto two dielectric materials. Electrons that hit the glass are captured as surface
+    // electrons, which desorb again; electrons that hit the polymer are absorbed into its unassigned surface charge.
+    "gas" : {
+	"background species" : [
+	    {
+		"id": "N2",
+		"molar fraction" : {
+		    "type" : "constant",
+		    "value" : 1.0
+		}
+	    }
+	],
+	"law" : {
+	    "id" : "ideal_gas",
+	    "ideal_gas" : {
+		"type" : "ideal",
+		"temperature" : 300,
+		"pressure" : 1E5
+	    }
+	}
+    },
+    "particle placement": {
+	"method": "centroid"
+    },
+    "alpha": {
+	"type" : "constant",
+	"value" : 0.0
+    },
+    "eta" : {
+	"type" : "constant",
+	"value" : 0.0
+    },
+    "plasma species" :
+    [
+	{
+            "id": "e",
+	    "Z" : -1,
+	    "solver" : "ito",
+	    "mobile" : true,
+	    "diffusive" : false,
+	    "mobility" : {
+		"type" : "constant",
+		"value" : 0.1
+	    },
+	    "initial particles" : [
+		{
+		    // A thin layer just above the slabs, whose top is at y = -2.1 mm.
+		    "uniform distribution" : {
+			"low corner" : [ -3.5E-3, -2.05E-3, -3.5E-3 ],
+			"high corner" : [ 3.5E-3, -1.7E-3, 3.5E-3 ],
+			"num particles": 2000,
+			"weight" : 1
+		    }
+		}
+	    ]
+        }
+    ],
+    "surface species":
+    [
+	{
+	    "id": "e(s)",
+	    "Z": -1
+	}
+    ],
+    "electrode emission":
+    [
+	{
+	    "reaction": "e -> (null)",	// No 'surface': applies to every electrode.
+	    "efficiency": 1.0
+	}
+    ],
+    "dielectric emission":
+    [
+	{
+	    "reaction": "e -> e(s)",	// Electrons that hit the glass are captured on its surface.
+	    "efficiency": 1.0,
+	    "surface": "glass"
+	}
+    ],
+    "surface reactions":
+    [
+	{
+	    "reaction": "e(s) -> e",	// Desorption of surface electrons from the glass.
+	    "rate": 1E8,
+	    "surface": "glass"
+	}
+    ],
+    "field emission":
+    [
+	{
+	    "species": "e",		// Field emission from the rod's material only.
+	    "surface": "needle",
+	    "type": "fowler-nordheim",
+	    "work": 4.5,
+	    "beta": 1.0
+	}
+    ]
+}
