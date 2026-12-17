@@ -1,0 +1,48 @@
+ebg 1
+
+# A needle and a stepped rod pointing down the y axis.
+
+# The needle: a cylinder cut by a cone, offset by the tip radius to round it. Its tip is at the origin and its back
+# end at y = needle_end, just beyond the domain's face at y = 4E-2.
+param needle_end        = 4.5E-2
+param needle_radius     = 200E-6
+param needle_tip_radius = 100E-6
+param needle_angle      = 30
+
+needle_body = cylinder((0, 0, 0), (0, 0, -needle_end + needle_tip_radius), needle_radius - needle_tip_radius)
+needle_cone = translate(rotate(infinite_cone((0, 0, 0), needle_angle), 90, "x"), (0, 0, -needle_tip_radius))
+needle      = offset(smooth_intersection(needle_body, needle_cone, smooth = 0.25 * needle_tip_radius), needle_tip_radius)
+
+# The rod: a thin capsule from rod_begin to rod_midpoint joined smoothly to a thick one from rod_midpoint to rod_end.
+# The thick capsule's rounded back end, which ends at y = rod_end, lies beyond the domain's face at y = 4E-2.
+param rod_small_radius = 2.1E-3
+param rod_big_radius   = 5.1E-3
+param rod_begin        = 0.01
+param rod_midpoint     = 0.021
+param rod_end          = 5E-2
+param rod_smooth       = 5E-3
+
+small_length = (rod_midpoint - rod_begin) + rod_small_radius
+big_length   = rod_end - rod_midpoint
+small        = translate(capsule((0, 0, 0.5 * small_length), (0, 0, -0.5 * small_length), rod_small_radius),
+                         (0, 0, -0.5 * small_length - rod_begin))
+big          = translate(capsule((0, 0, -0.5 * big_length), (0, 0, 0.5 * big_length), rod_big_radius),
+                         (0, 0, -0.5 * big_length - rod_midpoint))
+rod          = smooth_union(small, big, smooth = rod_smooth)
+
+param rod_needle_smooth = 1E-3
+
+# The electrode is clipped by a box marginally larger than the simulation domain [-4E-2, 4E-2]^3, so that its back end
+# is a flat face just outside the domain.
+param domain_half_width = 4E-2
+param clip_margin       = 1E-3
+clip_half = (domain_half_width + clip_margin) * (1, 1, 1)
+clip      = box((0, 0, 0) - clip_half, clip_half)
+
+electrode = intersection(rotate(smooth_union(needle, rod, smooth = rod_needle_smooth), 90, "x"), clip)
+
+material tip { kind = "electrode", live = true }
+
+object overlay {
+  region electrode = electrode material tip
+}

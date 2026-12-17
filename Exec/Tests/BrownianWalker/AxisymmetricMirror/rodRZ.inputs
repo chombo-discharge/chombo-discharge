@@ -146,6 +146,5 @@ BrownianWalker.buffer          = 0       ## Grow tagged cells
 # ====================================================================================================
 # AxisymmetricMirror class options
 # ====================================================================================================
-AxisymmetricMirror.geometry          = rod        ## Electrode on the axis. 'sphere' (SpherePlane) or 'rod' (Cylinder)
 AxisymmetricMirror.num_particles     = 8000000    ## Number of particles drawn in the domain, before those in the sphere are removed
 AxisymmetricMirror.tolerance         = 0.01       ## Largest relative error in the mean density, a statistical tolerance

@@ -1,0 +1,17 @@
+ebg 1
+
+# A rod coming down the z axis.
+
+param rod_radius = 500E-6
+param rod_point  = (0.0, 0.0, 0.075)
+
+up = (0, 0, 1)
+
+# The rod reaches from far above down to rod_point.
+rod = capsule(rod_point + 100 * up, rod_point, rod_radius)
+
+material rod_metal    { kind = "electrode", live = true }
+
+object overlay {
+  region rod    = rod material rod_metal
+}

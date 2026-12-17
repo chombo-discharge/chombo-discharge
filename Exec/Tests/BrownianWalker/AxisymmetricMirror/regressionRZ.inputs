@@ -37,11 +37,11 @@ AmrMesh.load_balance            = volume         ## Load balancing algorithm. Va
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = sphereplane.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false              ## Announce every member function in pout
+ComputationalGeometry.profile           = false              ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                 ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                  ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -144,33 +144,7 @@ BrownianWalker.refine_magn     = 1E-2    ## Only tag if magnitude eceeds this
 BrownianWalker.buffer          = 0       ## Grow tagged cells
 
 # ====================================================================================================
-# SpherePlane geometry class options
-# ====================================================================================================
-SpherePlane.use_sphere            = true     ## Sphere is on/off
-SpherePlane.use_disk              = false    ## Disk is on/off
-SpherePlane.use_sphere_holder     = false    ## Sphere holder is on/off
-SpherePlane.use_disk_holder       = false    ## Disk holder is on/off
-
-SpherePlane.live_sphere     = true     ## Live sphere or not
-SpherePlane.live_disk       = false    ## Live disk or not
-
-SpherePlane.sphere_radius            = 0.3     ## Sphere radius
-SpherePlane.sphere_center            = 0.0     ## Sphere center, on the axis
-SpherePlane.sphere_holder_radius     = 0.1     ## Sphere holder radius
-SpherePlane.sphere_holder_length     = 1.0     ## Sphere holder length
-SpherePlane.sphere_holder_smooth     = 1E-3    ## Smoothing length for sphere-holder CSG union
-
-SpherePlane.disk_radius            = 0.5     ## Disk radius
-SpherePlane.disk_center            = 0.0     ## Disk center
-SpherePlane.disk_thickness         = 0.1     ## Disk thickness
-SpherePlane.disk_curvature         = 0.01    ## Disk corner curvature
-SpherePlane.disk_holder_radius     = 0.1     ## Disk holder radius
-SpherePlane.disk_holder_length     = 1       ## Disk holder length
-SpherePlane.disk_holder_smooth     = 1E-3    ## Smoothing length for disk-holder CSG union
-
-# ====================================================================================================
 # AxisymmetricMirror class options
 # ====================================================================================================
-AxisymmetricMirror.geometry          = sphere     ## Electrode on the axis. 'sphere' (SpherePlane) or 'rod' (Cylinder)
 AxisymmetricMirror.num_particles     = 8000000    ## Number of particles drawn in the domain, before those in the sphere are removed
 AxisymmetricMirror.tolerance         = 0.02       ## Largest relative error in the mean density, a statistical tolerance

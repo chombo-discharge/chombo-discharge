@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = sphereplane.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false              ## Announce every member function in pout
+ComputationalGeometry.profile           = false              ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                 ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                  ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -75,31 +75,3 @@ Driver.grow_geo_tags                = 2                    ## How much to grow t
 Driver.refine_angles                = 30.                  ## Refine cells if angle between elements exceed this value.
 Driver.refine_electrodes            = -1                   ## Refine electrode surfaces. -1 => equal to refine_geometry
 Driver.refine_dielectrics           = -1                   ## Refine dielectric surfaces. -1 => equal to refine_geometry
-
-# ====================================================================================================
-# SpherePlane geometry class options
-#
-# This class represents a sphere-plane gap, consisting of a sphere with sphere holder, and a disk with
-# a disk holder. It is oriented along the Cartesian y-axis.
-# ====================================================================================================
-SpherePlane.use_sphere            = true     ## Sphere is on/off
-SpherePlane.use_disk              = true     ## Disk is on/off
-SpherePlane.use_sphere_holder     = true     ## Sphere holder is on/off
-SpherePlane.use_disk_holder       = false    ## Disk holder is on/off
-
-SpherePlane.live_sphere     = true     ## Live sphere or not
-SpherePlane.live_disk       = false    ## Live disk or not
-
-SpherePlane.sphere_radius            = 50E-3    ## Sphere radius
-SpherePlane.sphere_center            = 70E-3    ## Sphere center
-SpherePlane.sphere_holder_radius     = 36E-3    ## Sphere holder radius
-SpherePlane.sphere_holder_length     = 1.0      ## Sphere holder length
-SpherePlane.sphere_holder_smooth     = 1E-3     ## Smoothing length for sphere-holder CSG union
-
-SpherePlane.disk_radius            = 12E-2    ## Disk radius
-SpherePlane.disk_center            = 0.0      ## Disk center
-SpherePlane.disk_thickness         = 40E-3    ## Disk thickness
-SpherePlane.disk_curvature         = 12E-3    ## Disk corner curvature
-SpherePlane.disk_holder_radius     = 30E-3    ## Disk holder radius
-SpherePlane.disk_holder_length     = 1        ## Disk holder length
-SpherePlane.disk_holder_smooth     = 1E-3     ## Smoothing length for disk-holder CSG union

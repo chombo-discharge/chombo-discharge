@@ -6,7 +6,7 @@
 #include <CD_RtLayoutImplem.H>
 #include <CD_ItoSolver.H>
 #include <CD_McPhoto.H>
-#include <CD_RodNeedleDisk.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_CdrPlasmaJSON.H>
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaStreamerTagger.H>
@@ -33,7 +33,7 @@ main(int argc, char* argv[])
   pp.get("model", model);
   pp.get("potential", potential);
 
-  auto geometry = RefCountedPtr<ComputationalGeometry>(new RodNeedleDisk());
+  auto geometry = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
 
   // The two models are assembled below -- everything downstream of this only sees a TimeStepper and a CellTagger.

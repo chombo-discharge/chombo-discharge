@@ -3,7 +3,7 @@
 This example solves a streamer inception problem for a high voltage vessel geometry. 
 It was set up from $DISCHARGE_HOME/Physics/StreamerInception using
 
-```./setup.py -base_dir=Exec/Examples/StreamerInception -app_name=Vessel -geometry=Vessel```
+```./setup.py -base_dir=Exec/Examples/StreamerInception -app_name=Vessel```
 
 The program uses input data for atmospheric-pressure air, computed using BOLSIG+.
 

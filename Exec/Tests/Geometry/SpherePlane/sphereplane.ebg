@@ -1,0 +1,29 @@
+ebg 1
+
+# A sphere on a holder above a disk, along the y axis.
+
+param sphere_radius        = 50E-3
+param sphere_center        = 70E-3
+param sphere_holder_radius = 36E-3
+param sphere_holder_length = 1.0
+param sphere_holder_smooth = 1E-3
+
+ball = sphere((0, 0, 0), sphere_radius)
+sphere_holder = cylinder((0, 0, 0), (0, sphere_holder_length, 0), sphere_holder_radius)
+upper = translate(smooth_union(ball, sphere_holder, smooth = sphere_holder_smooth), (0, sphere_center, 0))
+
+param disk_radius    = 12E-2
+param disk_center    = 0.0
+param disk_thickness = 40E-3
+param disk_curvature = 12E-3
+
+plate = rounded_cylinder((0, 0, 0), disk_radius, disk_curvature, disk_thickness)
+lower = translate(plate, (0, -(disk_center + 0.5 * disk_thickness), 0))
+
+material sphere_metal { kind = "electrode", live = true }
+material disk_metal   { kind = "electrode", live = false }
+
+object overlay {
+  region sphere = upper material sphere_metal
+  region disk   = lower material disk_metal
+}
