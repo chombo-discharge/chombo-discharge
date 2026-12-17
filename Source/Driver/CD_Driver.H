@@ -562,8 +562,9 @@ protected:
    * @brief Build the grids the index space is generated over, from the start domain to the finest domain.
    * @details Hands ComputationalGeometry::makeGrids the start domain and its spacing, the domain on level max_eb_depth
    * as the stop domain, the domains the geometric tags refine electrode and dielectric surfaces down to
-   * (Driver.refine_electrodes and Driver.refine_dielectrics, at most max_eb_depth), and the simulation's EB ghost count
-   * and refinement angle. Runs before the geometry is built, since the generators read the grids it makes.
+   * (Driver.refine_electrodes and Driver.refine_dielectrics, at most max_eb_depth), the domains of the AMR levels from
+   * the coarsest to max_eb_depth, and the simulation's EB ghost count and refinement angle. Runs before the geometry is
+   * built, since the generators read the grids it makes.
    * @param[in] a_startDomain Coarsest domain built whole; the same domain the scan-based generators begin on.
    */
   void

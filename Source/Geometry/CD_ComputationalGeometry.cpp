@@ -475,16 +475,17 @@ ComputationalGeometry::buildImplicitFunctions()
 }
 
 void
-ComputationalGeometry::makeGrids(const ProblemDomain& a_startDomain,
-                                 const ProblemDomain& a_stopDomain,
-                                 const ProblemDomain& a_electrodeDomain,
-                                 const ProblemDomain& a_dielectricDomain,
-                                 const RealVect&      a_probLo,
-                                 const RealVect&      a_startDx,
-                                 const Real           a_refineAngle,
-                                 const int            a_maxGhostEB,
-                                 const int            a_minBlockSize,
-                                 const int            a_maxBlockSize)
+ComputationalGeometry::makeGrids(const ProblemDomain&         a_startDomain,
+                                 const ProblemDomain&         a_stopDomain,
+                                 const ProblemDomain&         a_electrodeDomain,
+                                 const ProblemDomain&         a_dielectricDomain,
+                                 const Vector<ProblemDomain>& a_amrDomains,
+                                 const RealVect&              a_probLo,
+                                 const RealVect&              a_startDx,
+                                 const Real                   a_refineAngle,
+                                 const int                    a_maxGhostEB,
+                                 const int                    a_minBlockSize,
+                                 const int                    a_maxBlockSize)
 {
   CH_TIME("ComputationalGeometry::makeGrids");
   if (m_verbose) {
@@ -511,6 +512,7 @@ ComputationalGeometry::makeGrids(const ProblemDomain& a_startDomain,
                         a_stopDomain,
                         a_electrodeDomain,
                         a_dielectricDomain,
+                        a_amrDomains,
                         a_probLo,
                         a_startDx,
                         refineAngle,
@@ -525,16 +527,17 @@ ComputationalGeometry::makeGrids(const ProblemDomain& a_startDomain,
 }
 
 void
-ComputationalGeometry::generateGrids(const ProblemDomain& a_startDomain,
-                                     const ProblemDomain& a_stopDomain,
-                                     const ProblemDomain& a_electrodeDomain,
-                                     const ProblemDomain& a_dielectricDomain,
-                                     const RealVect&      a_probLo,
-                                     const RealVect&      a_startDx,
-                                     const Real           a_refineAngle,
-                                     const int            a_maxGhostEB,
-                                     const int            a_minBlockSize,
-                                     const int            a_maxBlockSize)
+ComputationalGeometry::generateGrids(const ProblemDomain&         a_startDomain,
+                                     const ProblemDomain&         a_stopDomain,
+                                     const ProblemDomain&         a_electrodeDomain,
+                                     const ProblemDomain&         a_dielectricDomain,
+                                     const Vector<ProblemDomain>& a_amrDomains,
+                                     const RealVect&              a_probLo,
+                                     const RealVect&              a_startDx,
+                                     const Real                   a_refineAngle,
+                                     const int                    a_maxGhostEB,
+                                     const int                    a_minBlockSize,
+                                     const int                    a_maxBlockSize)
 {
   CH_TIME("ComputationalGeometry::generateGrids");
   if (m_verbose) {
@@ -596,6 +599,20 @@ ComputationalGeometry::generateGrids(const ProblemDomain& a_startDomain,
 
   if (m_electrodeLevel < 0 || m_dielectricLevel < 0) {
     MayDay::Error("ComputationalGeometry::generateGrids - the electrode or dielectric domain is not one of the levels");
+  }
+
+  m_amrLevels.resize(a_amrDomains.size());
+
+  for (int lvl = 0; lvl < a_amrDomains.size(); lvl++) {
+    m_amrLevels[lvl] = this->getLevel(a_amrDomains[lvl]);
+
+    if (m_amrLevels[lvl] < 0) {
+      MayDay::Error("ComputationalGeometry::generateGrids - an AMR domain is not one of the levels");
+    }
+  }
+
+  if (m_amrLevels.size() == 0 || m_amrLevels[m_amrLevels.size() - 1] != m_stopLevel) {
+    MayDay::Error("ComputationalGeometry::generateGrids - the AMR domains do not end at the stop domain");
   }
 
   // A geometry can make its grids more than once, e.g. for a second AMR hierarchy, so nothing is kept from before.
@@ -1182,6 +1199,74 @@ ComputationalGeometry::holdsConductorCell(const Box& a_box, const int a_level) c
     if (gasCut(bit(), 0) != solidCut(bit(), 0)) {
       return true;
     }
+  }
+
+  return false;
+}
+
+bool
+ComputationalGeometry::tagsRefineBeyond(const Box& a_box, const int a_level) const
+{
+  CH_TIME("ComputationalGeometry::tagsRefineBeyond");
+
+  const RealVect dx = m_dx[a_level];
+
+  // Whether the tags may refine a cell centered at a point beyond this level.
+  const auto refinesAt = [&](const RealVect& a_center) -> bool {
+    const int depth = std::max(
+      0,
+      std::min(this->getMaxGeometricTagDepth(a_center, dx), static_cast<int>(m_amrLevels.size()) - 1));
+
+    return a_level < m_amrLevels[depth];
+  };
+
+  // The cells are those classifyBox reads, the box grown by the ghost width, and their node values in each phase
+  // that has a surface.
+  const Box grown = grow(a_box, m_maxGhostEB) & m_domains[a_level].domainBox();
+
+  BaseFab<Real> nodeValues[2];
+  int           numPhases = 0;
+
+  for (const phase::which_phase curPhase : {phase::gas, phase::solid}) {
+    const RefCountedPtr<BaseIF>& implicitFunction = this->getImplicitFunction(curPhase);
+
+    if (!implicitFunction.isNull()) {
+      PolyhedralEB::fillNodeValues(nodeValues[numPhases], *implicitFunction, grown, m_probLo, dx);
+
+      numPhases++;
+    }
+  }
+
+  const Box corners(IntVect::Zero, IntVect::Unit);
+
+  bool anyCut = false;
+
+  for (BoxIterator bit(grown); bit.ok(); ++bit) {
+    const IntVect iv = bit();
+
+    bool isCut = false;
+
+    for (int i = 0; i < numPhases && !isCut; i++) {
+      const bool firstFluid = PolyhedralEB::isFluid(nodeValues[i](iv, 0));
+
+      for (BoxIterator cit(corners); cit.ok() && !isCut; ++cit) {
+        isCut = PolyhedralEB::isFluid(nodeValues[i](iv + cit(), 0)) != firstFluid;
+      }
+    }
+
+    if (isCut) {
+      anyCut = true;
+
+      if (refinesAt(m_probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx)) {
+        return true;
+      }
+    }
+  }
+
+  // A box can be cut where its corners agree, by a surface that enters and leaves through one edge. Its center
+  // decides then.
+  if (!anyCut) {
+    return refinesAt(m_probLo + 0.5 * (RealVect(grown.smallEnd()) + RealVect(grown.bigEnd() + IntVect::Unit)) * dx);
   }
 
   return false;
@@ -1953,10 +2038,10 @@ ComputationalGeometry::splitFlags(const Vector<Box>&                    a_boxes,
     }
 
     // A box holding a surface the geometric tags refine further is split, so that the geometry is resolved wherever
-    // they refine. Driver::getGeometryTags tags as conductor every cell cut in exactly one phase, and as dielectric
-    // every cell cut in the solid phase. A box cut in both phases is decided cell by cell from the surfaces as they
-    // cut the cells, before the fill rule settles them; where the fill rule covers a cell in one phase, the tags can
-    // refine a surface that this rule left whole.
+    // they refine, and no finer than getMaxGeometricTagDepth lets them refine its cut cells. Driver::getGeometryTags
+    // tags as conductor every cell cut in exactly one phase, and as dielectric every cell cut in the solid phase. A box
+    // cut in both phases is decided cell by cell from the surfaces as they cut the cells, before the fill rule settles
+    // them; where the fill rule covers a cell in one phase, the tags can refine a surface that this rule left whole.
     if (reason == SplitReason::None) {
       const bool gasCut   = a_gasTypes[i] == GeometryService::Irregular;
       const bool solidCut = a_solidTypes[i] == GeometryService::Irregular;
@@ -1969,7 +2054,7 @@ ComputationalGeometry::splitFlags(const Vector<Box>&                    a_boxes,
         conductor = (gasCut != solidCut) || this->holdsConductorCell(a_boxes[i], a_level);
       }
 
-      if (dielectric || conductor) {
+      if ((dielectric || conductor) && this->tagsRefineBeyond(a_boxes[i], a_level)) {
         reason = SplitReason::Depth;
       }
     }

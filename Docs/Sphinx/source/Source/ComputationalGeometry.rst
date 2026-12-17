@@ -21,7 +21,7 @@ Making a non-empty ``ComputationalGeometry`` class requires that you inherit fro
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of the ``ComputationalGeometry`` base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.
-   :lines: 509-591
+   :lines: 515-597
    :emphasize-lines: 55, 60, 83
    :dedent: 2
 
@@ -121,7 +121,7 @@ It is possible to retrieve the implicit functions for the electrodes and dielect
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :caption: Member functions for retrieving the defined electrodes and dielectrics. 
    :language: c++
-   :lines: 106-118
+   :lines: 108-120
    :dedent: 2
 
 Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
@@ -210,7 +210,7 @@ For a tagged cell, the cell center and each of its corners is mapped to the surf
 The cell takes the smallest ``max_refine`` among the groups of those surfaces, and the smaller of that and the tag boxes' depth (see :ref:`Chap:SpatialDiscretization`).
 A surface in no group sets no limit, and neither does a file without a ``refinement`` domain.
 The domain takes no subdomains.
-The limits restrict only the simulation grids; the geometry is still resolved to ``AmrMesh.max_eb_depth`` along every surface.
+With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
 
 **Dimensions.**
 The file is 3D.

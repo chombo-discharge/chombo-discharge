@@ -94,8 +94,10 @@ public:
    * default reads the boxes ComputationalGeometry.tag_box<n>_lo/hi/depth and tests the cell center against them.
    * Without boxes it permits every depth. With boxes, a cell whose center is inside one or more boxes gets the largest
    * depth among them, and a cell whose center is outside every box gets depth zero, so the grid there stays on the
-   * coarsest level. Only the simulation grids are restricted; the geometry itself is still resolved to the EB depth
-   * along every surface.
+   * coarsest level. The polyhedral generator resolves the geometry no finer than this depth where it splits a box
+   * only because the geometric tags refine its surface (Driver.refine_electrodes and Driver.refine_dielectrics); the
+   * curvature, edge-crossing and multi-valued rules still resolve the geometry to the EB depth. The other generators
+   * resolve the geometry to the EB depth along every surface.
    * @param[in] a_cellCenter Cell center in physical space.
    * @param[in] a_dx         Cell size.
    * @return The number of levels geometric tags may refine to in the cell.
@@ -213,6 +215,9 @@ public:
    * on a coarser level that holds an electrode surface is split.
    * @param[in] a_dielectricDomain Domain the geometric tags refine dielectric surfaces down to, one of the levels. A
    * box on a coarser level that holds a dielectric surface is split.
+   * @param[in] a_amrDomains  Domains of the AMR levels, from the coarsest to a_stopDomain, each one of the levels. A
+   * box that holds a surface only the geometric tags refine is split where getMaxGeometricTagDepth permits the tags to
+   * refine some cut cell of it, read as an AMR level.
    * @param[in] a_probLo       Lower-left corner of the domain.
    * @param[in] a_startDx      Grid spacing on a_startDomain in each direction.
    * @param[in] a_refineAngle  Driver's tag angle, in degrees; boxes split by it unless refine_angle is set.
@@ -225,16 +230,17 @@ public:
    * readGrids.
    */
   virtual void
-  makeGrids(const ProblemDomain& a_startDomain,
-            const ProblemDomain& a_stopDomain,
-            const ProblemDomain& a_electrodeDomain,
-            const ProblemDomain& a_dielectricDomain,
-            const RealVect&      a_probLo,
-            const RealVect&      a_startDx,
-            const Real           a_refineAngle,
-            const int            a_maxGhostEB,
-            const int            a_minBlockSize,
-            const int            a_maxBlockSize);
+  makeGrids(const ProblemDomain&         a_startDomain,
+            const ProblemDomain&         a_stopDomain,
+            const ProblemDomain&         a_electrodeDomain,
+            const ProblemDomain&         a_dielectricDomain,
+            const Vector<ProblemDomain>& a_amrDomains,
+            const RealVect&              a_probLo,
+            const RealVect&              a_startDx,
+            const Real                   a_refineAngle,
+            const int                    a_maxGhostEB,
+            const int                    a_minBlockSize,
+            const int                    a_maxBlockSize);
 
   /**
    * @brief Write the grids, and the polyhedral graph built over them, to a file, once, as makeGrids and buildGeometries
@@ -637,6 +643,12 @@ protected:
   int m_dielectricLevel;
 
   /**
+   * @brief Level of each AMR domain among the levels makeGrids builds, from the coarsest AMR level to the stop level.
+   * @details Turns a depth from getMaxGeometricTagDepth, which counts AMR levels, into a level of the generator.
+   */
+  Vector<int> m_amrLevels;
+
+  /**
    * @brief Tile size, in cells. ComputationalGeometry.min_block_size, 8 when not given.
    */
   int m_minBlockSize;
@@ -774,6 +786,7 @@ protected:
    * @param[in] a_stopDomain       Finest domain built.
    * @param[in] a_electrodeDomain  Domain the geometric tags refine electrode surfaces down to.
    * @param[in] a_dielectricDomain Domain the geometric tags refine dielectric surfaces down to.
+   * @param[in] a_amrDomains       Domains of the AMR levels, from the coarsest to a_stopDomain.
    * @param[in] a_probLo           Lower-left corner of the domain.
    * @param[in] a_startDx          Grid spacing on a_startDomain in each direction.
    * @param[in] a_refineAngle      Angle, in degrees, between neighbouring normals above which a box is split.
@@ -782,16 +795,17 @@ protected:
    * @param[in] a_maxBlockSize     Super-tile size.
    */
   void
-  generateGrids(const ProblemDomain& a_startDomain,
-                const ProblemDomain& a_stopDomain,
-                const ProblemDomain& a_electrodeDomain,
-                const ProblemDomain& a_dielectricDomain,
-                const RealVect&      a_probLo,
-                const RealVect&      a_startDx,
-                const Real           a_refineAngle,
-                const int            a_maxGhostEB,
-                const int            a_minBlockSize,
-                const int            a_maxBlockSize);
+  generateGrids(const ProblemDomain&         a_startDomain,
+                const ProblemDomain&         a_stopDomain,
+                const ProblemDomain&         a_electrodeDomain,
+                const ProblemDomain&         a_dielectricDomain,
+                const Vector<ProblemDomain>& a_amrDomains,
+                const RealVect&              a_probLo,
+                const RealVect&              a_startDx,
+                const Real                   a_refineAngle,
+                const int                    a_maxGhostEB,
+                const int                    a_minBlockSize,
+                const int                    a_maxBlockSize);
 
   /**
    * @brief Read the grids generateGrids built from the graph file.
@@ -1031,6 +1045,21 @@ protected:
    */
   bool
   holdsConductorCell(const Box& a_box, const int a_level) const;
+
+  /**
+   * @brief Whether the geometric tags may refine some cut cell of a box to the next finer level.
+   * @details The cells are those of the box grown by the ghost width, as classifyBox reads them. A cell is cut when
+   * its corners disagree under isFluid in some phase. The tags may refine it when the depth getMaxGeometricTagDepth
+   * gives at its center, as an AMR level, is a level finer than a_level. Stops at the first cell that permits it. A box
+   * with no such cell is cut between its corners, and the center of the grown box decides. Every cut cell counts,
+   * whichever surface made the box a candidate, so a surface can be resolved finer than its own depth where it shares
+   * a box with a surface the tags refine further; never coarser.
+   * @param[in] a_box   The box, on a_level.
+   * @param[in] a_level Level of the box.
+   * @return True if the tags may refine some cut cell of the box beyond a_level.
+   */
+  bool
+  tagsRefineBeyond(const Box& a_box, const int a_level) const;
 
   /**
    * @brief Whether a cell edge of a box is crossed twice by the surface at the spacing of the level above it.
