@@ -2,8 +2,6 @@ import os
 import sys
 
 def write_template(args):
-    # Make sure that every class can be found where they should
-    geofile = args.discharge_home + "/Geometries" + "/" + args.geometry + "/" + args.geometry + ".H"
                     
     # Create app directory if it does not exist
     app_dir = args.base_dir + "/" + args.app_name
@@ -14,7 +12,7 @@ def write_template(args):
     main_filename = app_dir + "/main.cpp"
     mainf = open(main_filename, "w")
     mainf.write('#include <CD_Driver.H>\n')
-    mainf.write('#include <CD_' + args.geometry + '.H>\n')
+    mainf.write('#include <CD_ComputationalGeometry.H>\n')
     mainf.write('#include <CD_MeshODEStepper.H>\n')    
     mainf.write("\n")
     mainf.write("using namespace ChomboDischarge;\n")
@@ -23,7 +21,7 @@ def write_template(args):
     mainf.write("int main(int argc, char* argv[]){\n")
     mainf.write("  ChomboDischarge::initialize(argc, argv);\n")    
     mainf.write("\n")
-    mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new " + args.geometry + "());\n")
+    mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
     mainf.write("  auto timestepper = RefCountedPtr<TimeStepper> (new MeshODEStepper<1>());\n")
     mainf.write("  auto engine      = RefCountedPtr<Driver> (new Driver(compgeom, timestepper, amr));\n")

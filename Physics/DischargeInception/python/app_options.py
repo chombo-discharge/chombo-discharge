@@ -14,7 +14,6 @@ def write_template(args):
                      args.discharge_home + "/Source/TracerParticles/CD_TracerParticleSolver.options", \
                      args.discharge_home + "/Source/Electrostatics/CD_" + args.field_solver + ".options", \
                      args.discharge_home + "/Source/ConvectionDiffusionReaction/CD_CdrCTU.options", \
-                     args.discharge_home + "/Geometries/" + args.geometry + "/CD_" + args.geometry + ".options", \
                      args.discharge_home + "/Physics/DischargeInception/CD_DischargeInceptionStepper.options",\
                      args.discharge_home + "/Physics/DischargeInception/CD_DischargeInceptionTagger.options"]
 

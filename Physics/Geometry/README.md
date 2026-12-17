@@ -10,16 +10,18 @@ The source files consist of the following:
 To set up a new problem, use the Python script. For example:
 
 ```shell
-python setup.py -base_dir=/home/foo/MyApplications -app_name=MyGeometry -geometry=Vessel
+python setup.py -base_dir=/home/foo/MyApplications -app_name=MyGeometry
 ```
 
 To install within chombo-discharge:
 
 ```shell
-python setup.py -base_dir=$DISCHARGE_HOME/MyApplications -app_name=MyGeometry -geometry=Vessel
+python setup.py -base_dir=$DISCHARGE_HOME/MyApplications -app_name=MyGeometry
 ```
 
 The application will be installed to $DISCHARGE_HOME/MyApplications/MyGeometry.
+
+The setup copies a starting geometry, `template.ebg`, into the application. Edit it and set `ComputationalGeometry.file = template.ebg` in the inputs file. Run the application to see the grids. Writing a geometry is described in the [documentation](https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry).
 
 ## Modifying the application
 Users are free to modify this application.

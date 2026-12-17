@@ -10,17 +10,17 @@ The source files consist of the following:
 To set up a new problem, use the Python script. For example:
 
 ```shell
-python setup.py -base_dir=/home/foo/MyApplications -app_name=MyTracerParticle -geometry=Vessel
+python setup.py -base_dir=/home/foo/MyApplications -app_name=MyTracerParticle
 ```
 
 To install within chombo-discharge:
 
 ```shell
-python setup.py -base_dir=$DISCHARGE_HOME/MyApplications -app_name=MyTracerParticle -geometry=Vessel
+python setup.py -base_dir=$DISCHARGE_HOME/MyApplications -app_name=MyTracerParticle
 ```
 
 The application will then be installed to $DISCHARGE_HOME/MyApplications/TracerParticle.
-The user will need to modify the geometry and set the initial conditions through the inputs file. 
+The setup copies a starting geometry, `template.ebg`, into the application. Edit it, set `ComputationalGeometry.file = template.ebg` in the inputs file, and set the initial conditions there too. Writing a geometry is described in the [documentation](https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry).
 
 ## Modifying the application
 The application is simply set up to track particles in various flow fields. 

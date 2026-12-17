@@ -31,13 +31,10 @@
 #include <TreeIntVectSet.H>
 #include <SPMD.H>
 #include <MFIndexSpace.H>
-#include <IntersectionIF.H>
-#include <UnionIF.H>
 #include <AllRegularService.H>
 #include <GeometryService.H>
 #include <WrappedGShop.H>
 #include <GeometryShop.H>
-#include <ComplementIF.H>
 #include <MayDay.H>
 #include <ParmParse.H>
 #ifdef CH_USE_HDF5
@@ -731,64 +728,29 @@ ComputationalGeometry::buildImplicitFunctions()
   // threads. Freezing the pool turns any later build into it into an abort rather than a race.
   m_ebgPool->freeze();
 
-  if (m_file != "regular") {
-    std::vector<const BaseIF*> solids;
-
-    for (int i = 0; i < m_electrodes.size(); i++) {
-      solids.push_back(&(*(m_electrodes[i].getImplicitFunction())));
-    }
-
-    for (int i = 0; i < m_dielectrics.size(); i++) {
-      solids.push_back(&(*(m_dielectrics[i].getImplicitFunction())));
-    }
-
-    if (solids != m_fileSolids) {
-      MayDay::Error("ComputationalGeometry::buildImplicitFunctions - the electrodes and dielectrics are not those of "
-                    "ComputationalGeometry.file; a derived class may add them only with ComputationalGeometry.file = "
-                    "regular");
-    }
-
-    if (!m_fileSolids.empty()) {
-      m_implicitFunctionGas   = m_fileGasFunction;
-      m_implicitFunctionSolid = m_fileSolidFunction;
-
-      return;
-    }
-  }
-
-  Vector<BaseIF*> dielectricParts;
-  Vector<BaseIF*> electrodeParts;
-  Vector<BaseIF*> allParts;
-
-  for (int i = 0; i < m_dielectrics.size(); i++) {
-    dielectricParts.push_back(&(*(m_dielectrics[i].getImplicitFunction())));
-    allParts.push_back(&(*(m_dielectrics[i].getImplicitFunction())));
-  }
+  std::vector<const BaseIF*> solids;
 
   for (int i = 0; i < m_electrodes.size(); i++) {
-    electrodeParts.push_back(&(*(m_electrodes[i].getImplicitFunction())));
-    allParts.push_back(&(*(m_electrodes[i].getImplicitFunction())));
+    solids.push_back(&(*(m_electrodes[i].getImplicitFunction())));
   }
 
-  // The gas phase is the intersection of the region outside every object, so IntersectionIF is correct here.
-  m_implicitFunctionGas = RefCountedPtr<BaseIF>(new NewIntersectionIF(allParts));
+  for (int i = 0; i < m_dielectrics.size(); i++) {
+    solids.push_back(&(*(m_dielectrics[i].getImplicitFunction())));
+  }
 
-  // The solid phase is the region inside the dielectrics and outside the electrodes: the intersection of the
-  // complement of "outside the dielectrics" with "outside the electrodes". There is none without dielectrics.
-  if (dielectricParts.size() == 0) {
+  if (solids != m_fileSolids) {
+    MayDay::Error("ComputationalGeometry::buildImplicitFunctions - the electrodes and dielectrics are not those of "
+                  "ComputationalGeometry.file");
+  }
+
+  // Without electrodes or dielectrics the gas phase is everywhere and there is no solid phase.
+  if (m_fileSolids.empty()) {
+    m_implicitFunctionGas   = RefCountedPtr<BaseIF>(new NewIntersectionIF(Vector<BaseIF*>()));
     m_implicitFunctionSolid = RefCountedPtr<BaseIF>();
   }
   else {
-    Vector<BaseIF*> parts;
-
-    RefCountedPtr<BaseIF> dielBaseIF = RefCountedPtr<BaseIF>(new NewIntersectionIF(dielectricParts));
-    RefCountedPtr<BaseIF> elecBaseIF = RefCountedPtr<BaseIF>(new NewIntersectionIF(electrodeParts));
-    RefCountedPtr<BaseIF> dielCompIF = RefCountedPtr<BaseIF>(new ComplementIF(*dielBaseIF));
-
-    parts.push_back(&(*dielCompIF));
-    parts.push_back(&(*elecBaseIF));
-
-    m_implicitFunctionSolid = RefCountedPtr<BaseIF>(new IntersectionIF(parts));
+    m_implicitFunctionGas   = m_fileGasFunction;
+    m_implicitFunctionSolid = m_fileSolidFunction;
   }
 }
 

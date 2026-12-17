@@ -13,7 +13,6 @@ parser.add_argument('-discharge_home',  type=str,  help="Source code base direct
 parser.add_argument('-base_dir',        type=str,  help="Base directory of mini-app (default: %(default)s)", default="MyApplications")
 parser.add_argument('-app_name',        type=str,  help="Program folder. An error message is issued if the name already exists (default: %(default)s)", default="MyApplication")
 parser.add_argument('-cdrsolver',       type=str,  help="CDR solver (default: %(default)s)", default="CdrCTU")
-parser.add_argument('-geometry',        type=str,  help="Geometry class (default: %(default)s)", default="ComputationalGeometry")
 parser.add_argument('-stepper',         type=str,  help="Time stepper class (default: %(default)s)", default="AdvectionDiffusionStepper")
 
 args = parser.parse_args()
@@ -33,4 +32,5 @@ else:
 
     # Copy the makefile
     os.system('cp ./python/GNUmakefile ' + args.base_dir + "/" + args.app_name + "/GNUmakefile")
+    os.system('cp ' + args.discharge_home + '/Source/Geometry/template.ebg ' + args.base_dir + "/" + args.app_name + "/template.ebg")
     print('Problem setup successful')

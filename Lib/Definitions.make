@@ -1,9 +1,7 @@
 # These are the names for the various chombo-discharge components. Because we build various components into libraries,
 # it makes sense to give the libraries a name through the makefile system. Here, SOURCE_LIB is the library name for the
-# the library compiled from $DISCHARGE_HOME/Source, GEOMETRY_LIB is the library name for the files compiled from
-# $DISCHARGE_HOME/Geometries and so on.
-SOURCE_LIB     = Source
-GEOMETRIES_LIB = Geometries
+# the library compiled from $DISCHARGE_HOME/Source and so on.
+SOURCE_LIB = Source
 
 # Physics libraries
 ADVDIFF_LIB            = AdvectionDiffusionPhysics
@@ -19,13 +17,11 @@ TRACERPARTICLE_LIB     = TracerParticlePhysics
 
 # Headers where the chombo-discharge source code is located. This should all folders
 # under $DISCHARGE_HOME/Source
-SOURCE_DIRS     := $(shell find $(DISCHARGE_HOME)/Source                     -type d -print)
-GEOMETRIES_DIRS := $(shell find $(DISCHARGE_HOME)/Geometries                 -type d -print)
+SOURCE_DIRS := $(shell find $(DISCHARGE_HOME)/Source -type d -print)
 
-SOURCE_INCLUDE          := $(foreach dir, $(SOURCE_DIRS),          $(addprefix -I, $(dir)))
-GEOMETRIES_INCLUDE      := $(foreach dir, $(GEOMETRIES_DIRS),      $(addprefix -I, $(dir)))
+SOURCE_INCLUDE := $(foreach dir, $(SOURCE_DIRS), $(addprefix -I, $(dir)))
 
-# Same as for source and geometries dirs/includes, but for the physics modules. 
+# Same as for the source dirs/includes, but for the physics modules. 
 ADVDIFF_DIRS            := $(shell find $(DISCHARGE_HOME)/Physics/AdvectionDiffusion -type d -print)
 BROWNIAN_DIRS           := $(shell find $(DISCHARGE_HOME)/Physics/BrownianWalker     -type d -print)
 CDRPLASMA_DIRS          := $(shell find $(DISCHARGE_HOME)/Physics/CdrPlasma          -type d -print)
@@ -48,9 +44,8 @@ RADTRANSFER_INCLUDE        := $(foreach dir, $(RADTRANSFER_DIRS),       $(addpre
 DISCHARGEINCEPTION_INCLUDE := $(foreach dir, $(DISCHARGEINCEPTION_DIRS), $(addprefix -I, $(dir)))
 TRACERPARTICLE_INCLUDE     := $(foreach dir, $(TRACERPARTICLE_DIRS),    $(addprefix -I, $(dir)))
 
-# Source and Geometries headers should always be visible. 
-XTRACPPFLAGS += $(SOURCE_INCLUDE) 
-XTRACPPFLAGS += $(GEOMETRIES_INCLUDE)
+# Source headers should always be visible.
+XTRACPPFLAGS += $(SOURCE_INCLUDE)
 
 # EBGeometry submodule needs to be visible. Its headers use std::thread, so linking needs -pthread.
 XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/EBGeometry
@@ -59,13 +54,13 @@ XTRALIBFLAGS += -pthread
 # Build provenance. GenerateGitHash.sh writes CD_GIT_HASH -- the git description of this source tree
 # -- into a generated header, which CD_DischargeIO.cpp turns into DischargeIO::gitHash(). The header
 # lives outside Source/ so that it is invisible to Doxygen (Docs/doxygen.conf reads only
-# Source/Geometries/Physics) and to SOURCE_DIRS, and it is deliberately NOT a -D flag: Chombo's
+# Source/Physics) and to SOURCE_DIRS, and it is deliberately NOT a -D flag: Chombo's
 # dependency tracking keys on files, never on the VALUES of -D flags, so a hash passed that way would
 # silently never trigger a rebuild. The script rewrites the header only when the hash changes, so the
 # timestamp-based dependency tracking recompiles exactly one object file, and only when it must.
 #
 # The script is run at makefile-parse time rather than from a rule, because Definitions.make is
-# included by every sub-build (Source, Geometries, each Physics module, each application) and a rule
+# included by every sub-build (Source, each Physics module, each application) and a rule
 # would have no single well-defined place to run first. It never fails: a missing git binary, a
 # release tarball with no .git, or a repository git refuses to touch all yield "unknown".
 #
@@ -154,9 +149,8 @@ CD_CONFIG_PRECISION_DONE := 1
 endif
 export CD_CONFIG_PRECISION_DONE
 
-# Source and Geometries libraries should always be visible.
+# The Source library should always be visible.
 XTRALIBFLAGS += $(addprefix -l, $(SOURCE_LIB))$(config)
-XTRALIBFLAGS += $(addprefix -l, $(GEOMETRIES_LIB))$(config)
 XTRALIBFLAGS += -L/$(DISCHARGE_HOME)/Lib
 
 # As a rule we always use EB (embedded boundaries) and MF (multi-fluid) from

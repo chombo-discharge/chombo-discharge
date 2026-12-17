@@ -57,8 +57,7 @@ class PolyhedralGeometryShop;
  * electrode and dielectric regions, and of the dielectric regions, each taken as one solid, so that two regions in
  * contact do not put a boundary between them. A file without electrode or dielectric regions gives a regular geometry.
  * The file is 3D; 2D simulations slice it through z = 0. The run stops on any error in the file, with the file, line
- * and column where they are known. A derived class may add electrodes and dielectrics instead, but only with
- * ComputationalGeometry.file = regular.
+ * and column where they are known.
  */
 class ComputationalGeometry
 {
@@ -631,7 +630,7 @@ protected:
   /**
    * @brief The implicit functions of the electrodes and then the dielectrics read from the file, in order.
    * @details buildImplicitFunctions() checks the electrodes and dielectrics against them, so that a derived class
-   * cannot add or replace solids of a file.
+   * cannot add or replace solids.
    */
   std::vector<const BaseIF*> m_fileSolids;
 
@@ -810,13 +809,11 @@ protected:
   readFile(const std::string& a_file);
 
   /**
-   * @brief Build the composite implicit functions of the two phases from the electrodes and dielectrics.
-   * @details With a file, the phase functions are the file's. Otherwise the gas phase is the region outside every
-   * object, and the solid phase is the region inside the dielectrics and outside the electrodes, left null when there
-   * are no dielectrics. This is called more than once. An override sets m_implicitFunctionGas and
-   * m_implicitFunctionSolid, and must freeze m_ebgPool before it returns, without building anything into it.
+   * @brief Set the implicit functions of the two phases to the file's, and freeze m_ebgPool.
+   * @details Without electrodes or dielectrics the gas phase is everywhere and the solid phase is null. Aborts if the
+   * electrodes and dielectrics are not the file's. This is called more than once.
    */
-  virtual void
+  void
   buildImplicitFunctions();
 
   /**

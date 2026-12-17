@@ -2,8 +2,6 @@ import os
 import sys
 
 def write_template(args):
-    # Make sure that every class can be found where they should
-    geofile = args.discharge_home + "/Geometries" + "/" + args.geometry + "/" + args.geometry + ".H"
                     
     # Create app directory if it does not exist
     app_dir = args.base_dir + "/" + args.app_name
@@ -14,7 +12,7 @@ def write_template(args):
     main_filename = app_dir + "/main.cpp"
     mainf = open(main_filename, "w")
     mainf.write('#include <CD_Driver.H>\n')
-    mainf.write('#include <CD_' + args.geometry + '.H>\n')
+    mainf.write('#include <CD_ComputationalGeometry.H>\n')
     mainf.write('#include <CD_' + args.field_solver + '.H>\n')
     mainf.write('#include <CD_DischargeInceptionStepper.H>\n')
     mainf.write('#include <CD_DischargeInceptionTagger.H>\n')    
@@ -39,7 +37,7 @@ def write_template(args):
     mainf.write("  auto ionDensity    = [&](const RealVect& x) -> Real { return 0.0; };\n")
     mainf.write("  auto voltageCurve  = [&](const Real& time) -> Real { return 1.0;};\n")
     mainf.write("\n")
-    mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new " + args.geometry + "());\n")
+    mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
     mainf.write("  auto timestepper = RefCountedPtr<DischargeInceptionStepper<P, F, C>> (new DischargeInceptionStepper<P, F, C>());\n")
     mainf.write("  auto celltagger  = RefCountedPtr<DischargeInceptionTagger> (new DischargeInceptionTagger(amr, timestepper->getElectricField(), alphaEff));\n");

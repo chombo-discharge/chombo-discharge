@@ -78,8 +78,6 @@ The ``chombo-discharge`` source files are organized as follows:
      -  Source files for the AMR core, solvers, and various utilities.
    * - :file:`Physics`
      - Various implementations that can run the ``chombo-discharge`` source code.
-   * - :file:`Geometries`
-     - Various geometries.
    * - :file:`Submodules`
      - Git submodule dependencies.
    * - :file:`Exec`

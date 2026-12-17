@@ -12,7 +12,6 @@ def write_template(args):
                      args.discharge_home + "/Source/Driver/CD_Driver.options", \
                      args.discharge_home + "/Source/Geometry/CD_ComputationalGeometry.options", \
                      args.discharge_home + "/Source/RadiativeTransfer/CD_" + args.RtSolver + ".options",\
-                     args.discharge_home + "/Geometries/" + args.geometry + "/CD_" + args.geometry + ".options", \
                      args.discharge_home + "/Physics/RadiativeTransfer/CD_RadiativeTransferStepper.options"]
 
     for opt in options_files:

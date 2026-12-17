@@ -5,7 +5,6 @@ import sys
 sys.path.append('./python')
 import app_main
 import app_options
-import app_inc
 
 # Get arguments from input script
 parser = argparse.ArgumentParser();
@@ -14,7 +13,6 @@ parser.add_argument('-procs',           type=int,  help='Processors to use when 
 parser.add_argument('-discharge_home',  type=str,  help="Source code base directory", default=os.environ.get('DISCHARGE_HOME', os.getcwd()))
 parser.add_argument('-base_dir',        type=str,  help="Base directory of mini-app", default="./MyApplications")
 parser.add_argument('-app_name',        type=str,  help="Mini app name. An error message is issued if the name already exists")
-parser.add_argument('-geometry',        type=str,  help="Geometry class", default="ComputationalGeometry")
 
 args = parser.parse_args()
 
@@ -30,9 +28,9 @@ else:
 
     app_main.write_template(args)    # Write main file
     app_options.write_template(args) # Write options file
-    app_inc.copy_dependencies(args)  # Copy dependencies
 
     # Copy the makefile
     os.system('cp ./python/GNUmakefile ' + args.base_dir + "/" + args.app_name + "/GNUmakefile")                
+    os.system('cp ' + args.discharge_home + '/Source/Geometry/template.ebg ' + args.base_dir + "/" + args.app_name + "/template.ebg")
 
     print('Problem setup successful')

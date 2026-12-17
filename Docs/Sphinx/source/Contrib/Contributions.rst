@@ -281,7 +281,7 @@ To format all source files in the repository:
 
 .. code-block:: bash
 
-   find Source Physics Geometries Exec \( -name "*.H" -o -name "*.cpp" \) \
+   find Source Physics Exec \( -name "*.H" -o -name "*.cpp" \) \
        -exec clang-format -i {} +
 
 Or rely on the pre-commit hook, which runs automatically on staged files.
@@ -295,7 +295,7 @@ The active check families target C++14: ``bugprone-*``, ``clang-analyzer-*``,
 (``loop-convert``, ``make-unique``, ``use-auto``, ``use-default-member-init``,
 ``use-nullptr``, ``use-override``), ``performance-*``, and ``readability-*``,
 with noisy or inapplicable checks disabled.
-Only ``.cpp`` files under ``Source/``, ``Physics/``, ``Exec/``, and ``Geometries/``
+Only ``.cpp`` files under ``Source/``, ``Physics/``, and ``Exec/``
 are analysed directly; headers are checked transitively.
 
 Generating ``compile_commands.json``
@@ -366,7 +366,7 @@ Or invoke ``cppcheck`` manually on specific files or directories:
    cppcheck --enable=warning,performance,portability \
             --suppress=missingInclude --suppress=missingIncludeSystem \
             --inline-suppr --error-exitcode=1 \
-            Source/ Physics/ Geometries/ Exec/
+            Source/ Physics/ Exec/
 
 The ``--inline-suppr`` flag enables per-line suppression comments in source:
 

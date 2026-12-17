@@ -4,7 +4,7 @@ Example of `FieldSolverAMG`, which assembles the electrostatic operator as a PET
 Krylov method preconditioned by algebraic multigrid.
 
 The problem is the same as in `Exec/Examples/Electrostatics/ProfiledSurface`: a live wheel electrode above a dielectric
-plate with a profiled surface (`DiskProfiledPlane`). The mesh is refined around the electrode and the dielectric, and
+plate with a profiled surface (`profile_2d.ebg`, `profile_3d.ebg`). The mesh is refined around the electrode and the dielectric, and
 the inputs files are those of `ProfiledSurface` with a `FieldSolverAMG` block added. The embedded-boundary stencils of
 `FieldSolverAMG` (`eb_order = 1`, `eb_weight = 4`) are those of `FieldSolverGMG` with
 `gmg_bc_order = 1` and `gmg_bc_weight = 4`.

@@ -15,7 +15,6 @@ parser.add_argument('-field_solver',   type=str,  default="FieldSolverMG",      
 parser.add_argument('-cdr_solver',     type=str,  default="CdrGodunov",                                  help="CDR solver implementation (default: %(default)s)")
 parser.add_argument('-rte_solver',     type=str,  default="EddingtonSP1",                                help="RTE solver implementation (default: %(default)s)")
 parser.add_argument('-physics',        type=str,  default="CdrPlasmaJSON",                               help="Plasma model (default: %(default)s)")
-parser.add_argument('-geometry',       type=str,  default="ComputationalGeometry",                             help="Geometry class (default: %(default)s)")
 parser.add_argument('-time_stepper',   type=str,  default="CdrPlasmaGodunovStepper",                     help="Time stepping method (default: %(default)s)")
 parser.add_argument('-cell_tagger',    type=str,  default="CdrPlasmaStreamerTagger",                     help="Cell tagging method (default: %(default)s)")
 parser.add_argument('-app_name',       type=str,  default="MyApplication",                               help="Mini app name. An error message is issued if the name already exists")
@@ -38,6 +37,7 @@ else:
 
     # # Copy the makefile
     os.system('cp ./python/GNUmakefile ' + args.base_dir + "/" + args.app_name + "/GNUmakefile")        
+    os.system('cp ' + args.discharge_home + '/Source/Geometry/template.ebg ' + args.base_dir + "/" + args.app_name + "/template.ebg")
 
     print('Problem setup successful')
         
