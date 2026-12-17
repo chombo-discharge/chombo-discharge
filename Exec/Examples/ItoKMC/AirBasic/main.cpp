@@ -4,7 +4,7 @@
 #include <CD_McPhoto.H>
 #include <CD_ItoKMCJSON.H>
 #include <CD_CdrCTU.H>
-#include <CD_RodNeedleDisk.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_ItoKMCGodunovStepper.H>
 #include <CD_ItoKMCStreamerTagger.H>
 
@@ -23,7 +23,7 @@ main(int argc, char* argv[])
 
   Random::seed();
 
-  auto geometry    = RefCountedPtr<ComputationalGeometry>(new RodNeedleDisk());
+  auto geometry    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics     = RefCountedPtr<ItoKMCPhysics>(new ItoKMCJSON());
   auto timestepper = RefCountedPtr<ItoKMCStepper<I, C, R, F>>(new ItoKMCGodunovStepper<I, C, R, F>(physics));

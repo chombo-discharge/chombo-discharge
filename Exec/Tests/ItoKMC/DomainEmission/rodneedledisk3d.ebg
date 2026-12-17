@@ -1,0 +1,29 @@
+ebg 1
+
+# A needle pointing down the y axis.
+
+# The needle: a cylinder cut by a cone, offset by the tip radius to round it. Its tip is at the origin and its back
+# end at y = needle_end, just beyond the domain's face at y = 4E-3.
+param needle_end        = 4.5E-3
+param needle_radius     = 501E-6
+param needle_tip_radius = 251E-6
+param needle_angle      = 30
+
+needle_body = cylinder((0, 0, 0), (0, 0, -needle_end + needle_tip_radius), needle_radius - needle_tip_radius)
+needle_cone = translate(rotate(infinite_cone((0, 0, 0), needle_angle), 90, "x"), (0, 0, -needle_tip_radius))
+needle      = offset(smooth_intersection(needle_body, needle_cone, smooth = 0.25 * needle_tip_radius), needle_tip_radius)
+
+# The electrode is clipped by a box marginally larger than the simulation domain [-4E-3, 4E-3]^3, so that its back end
+# is a flat face just outside the domain.
+param domain_half_width = 4E-3
+param clip_margin       = 1E-4
+clip_half = (domain_half_width + clip_margin) * (1, 1, 1)
+clip      = box((0, 0, 0) - clip_half, clip_half)
+
+electrode = intersection(rotate(needle, 90, "x"), clip)
+
+material tip { kind = "electrode", live = true }
+
+object overlay {
+  region electrode = electrode material tip
+}

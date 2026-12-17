@@ -23,7 +23,6 @@
 #include <CD_ParallelOps.H>
 #include <CD_Random.H>
 #include <CD_ComputationalGeometry.H>
-#include <CD_SpherePlane.H>
 #include <CD_BrownianWalkerStepper.H>
 
 using namespace ChomboDischarge;
@@ -58,26 +57,14 @@ main(int argc, char* argv[])
 
   ParmParse pp("AxisymmetricMirror");
 
-  int         numParticles;
-  Real        tolerance;
-  std::string geometry;
+  int  numParticles;
+  Real tolerance;
 
   pp.get("num_particles", numParticles);
   pp.get("tolerance", tolerance);
-  pp.get("geometry", geometry);
 
-  RefCountedPtr<ComputationalGeometry> compgeom;
-
-  if (geometry == "sphere") {
-    compgeom = RefCountedPtr<ComputationalGeometry>(new SpherePlane());
-  }
-  else if (geometry == "rod") {
-    compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
-  }
-  else {
-    MayDay::Abort("AxisymmetricMirror test: 'geometry' must be 'sphere' or 'rod'");
-  }
-
+  // The electrode on the axis, a sphere or a rod, comes from ComputationalGeometry.file.
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto solver      = RefCountedPtr<ItoSolver>(new ItoSolver());
   auto timestepper = RefCountedPtr<TimeStepper>(new BrownianWalkerStepper(solver));

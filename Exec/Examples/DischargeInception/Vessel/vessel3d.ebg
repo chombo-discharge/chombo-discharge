@@ -1,0 +1,29 @@
+ebg 1
+
+# A rod coming down the z axis toward a mushroom-shaped electrode: a rounded plate on a stem.
+
+param rod_radius = 1E-3
+param rod_point  = (0.0, 0.0, 8E-2)
+param shroom_point  = (0.0, 0.0, 4.1E-2)
+param shroom_R      = 3E-2
+param shroom_r      = 1E-3
+param shroom_d      = 2.5E-3
+param shroom_curv   = 500E-6
+
+up = (0, 0, 1)
+
+# The rod reaches from far above down to rod_point.
+rod = capsule(rod_point + 100 * up, rod_point, rod_radius)
+
+# The plate hangs below shroom_point; the stem runs from its middle far down.
+plate  = translate(rotate(rounded_cylinder((0, 0, 0), shroom_R, shroom_curv, shroom_d), 90, "x"), shroom_point - 0.5 * shroom_d * up)
+stem   = cylinder(shroom_point - 0.5 * shroom_d * up, shroom_point - (shroom_d + 1E4) * up, shroom_r)
+shroom = smooth_union(stem, plate, smooth = shroom_curv)
+
+material rod_metal    { kind = "electrode", live = true }
+material shroom_metal { kind = "electrode", live = false }
+
+object overlay {
+  region rod    = rod material rod_metal
+  region shroom = shroom material shroom_metal
+}

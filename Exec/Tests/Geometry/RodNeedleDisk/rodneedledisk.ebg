@@ -1,0 +1,60 @@
+ebg 1
+
+# A needle and a stepped rod pointing down the y axis, over a disk.
+
+# The needle: a cylinder cut by a cone, offset by the tip radius to round it. Its tip is at the origin and its back
+# end at y = needle_end, inside the rod.
+param needle_end        = 0.4
+param needle_radius     = 0.025
+param needle_tip_radius = 0.01
+param needle_angle      = 30
+
+needle_body = cylinder((0, 0, 0), (0, 0, -needle_end + needle_tip_radius), needle_radius - needle_tip_radius)
+needle_cone = translate(rotate(infinite_cone((0, 0, 0), needle_angle), 90, "x"), (0, 0, -needle_tip_radius))
+needle      = offset(smooth_intersection(needle_body, needle_cone, smooth = 0.25 * needle_tip_radius), needle_tip_radius)
+
+# The rod: a thin capsule from rod_begin to rod_midpoint joined smoothly to a thick one from rod_midpoint to rod_end.
+# The thick capsule's rounded back end, which ends at y = rod_end, lies beyond the domain's face at y = 1.
+param rod_small_radius = 0.1
+param rod_big_radius   = 0.2
+param rod_begin        = 0.25
+param rod_midpoint     = 0.75
+param rod_end          = 1.25
+param rod_smooth       = 0.1
+
+small_length = (rod_midpoint - rod_begin) + rod_small_radius
+big_length   = rod_end - rod_midpoint
+small        = translate(capsule((0, 0, 0.5 * small_length), (0, 0, -0.5 * small_length), rod_small_radius),
+                         (0, 0, -0.5 * small_length - rod_begin))
+big          = translate(capsule((0, 0, -0.5 * big_length), (0, 0, 0.5 * big_length), rod_big_radius),
+                         (0, 0, -0.5 * big_length - rod_midpoint))
+rod          = smooth_union(small, big, smooth = rod_smooth)
+
+# The electrode is clipped by a box marginally larger than the simulation domain [-1, 1]^3, so that its back end
+# is a flat face just outside the domain.
+param domain_half_width = 1
+param clip_margin       = 0.025
+clip_half = (domain_half_width + clip_margin) * (1, 1, 1)
+clip      = box((0, 0, 0) - clip_half, clip_half)
+
+electrode = intersection(rotate(union(needle, rod), 90, "x"), clip)
+
+# The disk: a flat cylinder with a torus around its rim, centred at y = disk_point. It is disk_curvature thick, plus
+# disk_thickness.
+param disk_point     = -0.5
+param disk_radius    = 0.5
+param disk_curvature = 0.05
+param disk_thickness = 0.0
+
+disk_core  = cylinder((0, 0, -0.5 * disk_curvature), (0, 0, 0.5 * disk_curvature), disk_radius)
+disk_rim   = rotate(torus((0, 0, 0), disk_radius, 0.5 * disk_curvature), 90, "x")
+disk_plate = translate(elongate(union(disk_core, disk_rim), (0, 0, 0.5 * disk_thickness)), (0, 0, -disk_point))
+disk       = rotate(disk_plate, 90, "x")
+
+material tip { kind = "electrode", live = false }
+material plate { kind = "electrode", live = true }
+
+object overlay {
+  region electrode = electrode material tip
+  region disk      = disk material plate
+}

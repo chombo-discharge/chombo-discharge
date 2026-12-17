@@ -42,11 +42,11 @@ AmrMesh.mirror_min_denom        = 1.E-4             ## Mirror deposition: refuse
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = vessel3d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false           ## Announce every member function in pout
+ComputationalGeometry.profile           = false           ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1              ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0               ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -215,28 +215,6 @@ EddingtonSP1.gmg_smoother              = red_black    ## Relaxation type. 'jacob
 SurfaceODESolver.verbosity     = -1              ## Chattiness
 SurfaceODESolver.regrid        = conservative    ## Regrid method. 'conservative' or 'arithmetic'
 SurfaceODESolver.plt_vars      = phi             ## Plot variables. Valid arguments are 'phi' and 'rhs'
-
-# ====================================================================================================
-# Vessel geometry class options
-#
-# This class is a pin-mushroom type geometry commonly used in high-voltage pressure/vacuum
-# Vessel. It (currently) consists of a rod electrode and a "mushroom" flat plate electrode, set up
-# along +y/+z in 2D/3D
-# ====================================================================================================
-Vessel.use_rod        = true     ## Rod is on/off
-Vessel.use_shroom     = false    ## Plate is on/off
-
-Vessel.rod_point      = 0.0 0.0 0.075    ## Rod center point
-Vessel.rod_radius     = 500E-6           ## Rod radius
-
-Vessel.shroom_point     = 0. 0.0 -2.5E-2    ## Mushroom center point
-Vessel.shroom_R         = 2.5E-2            ## Mushroom head radius
-Vessel.shroom_r         = 1E-3              ## Mushroom stem radius
-Vessel.shroom_d         = 2E-3              ## Mushroom head thickness
-Vessel.shroom_curv      = 2E-3              ## Mushroom corner curvatures
-
-Vessel.live_rod        = true     ## Rod is live or not
-Vessel.live_shroom     = false    ## Mushroom is live or not
 
 # ====================================================================================================
 # CdrPlasmaGodunovStepper options

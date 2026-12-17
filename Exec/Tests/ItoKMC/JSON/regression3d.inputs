@@ -42,11 +42,11 @@ AmrMesh.mirror_min_denom        = 1.E-4                ## Mirror deposition: ref
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = rodneedledisk3d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false                  ## Announce every member function in pout
+ComputationalGeometry.profile           = false                  ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                     ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                      ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -229,35 +229,6 @@ McPhoto.deposition_cf            = transition       ## 'interp', 'halo', 'halo_n
 SurfaceODESolver.verbosity     = -1              ## Chattiness
 SurfaceODESolver.regrid        = conservative    ## Regrid method. 'conservative' or 'arithmetic'
 SurfaceODESolver.plt_vars      = phi             ## Plot variables. Valid arguments are 'phi' and 'rhs'
-
-# ====================================================================================================
-# RodNeedleDisk geometry class options
-# ====================================================================================================
-RodNeedleDisk.use_rod         = false    ## Turn on/off rod
-RodNeedleDisk.use_needle      = true     ## Turn on/off needle
-RodNeedleDisk.use_disk        = false    ## Turn on/off disk
-RodNeedleDisk.orientation     = "-y"     ## Orientation
-RodNeedleDisk.translate       = 0 0 0    ## Geometric translation
-RodNeedleDisk.rod_live        = true     ## Rod/needle live or not
-RodNeedleDisk.disk_live       = false    ## Disk live or not
-
-RodNeedleDisk.rod_begin             = 0.001     ## Start position for part of rod with small radius
-RodNeedleDisk.rod_midpoint          = 0.0021    ## Crossing point between small-radius portion with large-radius portion
-RodNeedleDisk.rod_end               = 1.0       ## Stop position for rod
-RodNeedleDisk.rod_small_radius      = 2.1E-4    ## Radius for small-radius part of rod
-RodNeedleDisk.rod_big_radius        = 5.1E-4    ## Radius for large-radius part of rod
-RodNeedleDisk.rod_smooth            = 5E-4      ## Transition length between small/big radius parts
-RodNeedleDisk.rod_needle_smooth     = 1E-4      ## Transition length between needle and actual rod
-
-RodNeedleDisk.needle_length         = 100       ## Needle length (from some origin)
-RodNeedleDisk.needle_radius         = 501E-6    ## Needle radius
-RodNeedleDisk.needle_tip_radius     = 251E-6    ## Needle tip radius
-RodNeedleDisk.needle_angle          = 30        ## Full opening angle of needle tip (in degrees)
-
-RodNeedleDisk.disk_point               = -0.5    ## Top position of disk
-RodNeedleDisk.disk_radius              = 0.5     ## Disk radius
-RodNeedleDisk.disk_curvature           = 0.05    ## Disk edge curvature (also the minimum disk thickness)
-RodNeedleDisk.disk_extra_thickness     = 0.0     ## Extra disk thickness
 
 # ====================================================================================================
 # ItoKMCGodunovStepper class options
