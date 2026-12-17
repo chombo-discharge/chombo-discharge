@@ -11,17 +11,16 @@ For other problems, such as ones involving electric fields, the classification i
 
    Here is the `ComputationalGeometry C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classComputationalGeometry.html>`_.
    
-``ComputationalGeometry`` is *not* an abstract class.
-The default implementation is an empty geometry, i.e., a geometry without any solid objects.
-Several pre-defined geometries are included in :file:`$DISCHARGE_HOME/Geometries`.
-
-Making a non-empty ``ComputationalGeometry`` class requires that you inherit from ``ComputationalGeometry`` and instantiate the class members specified in :numref:`ComputationalGeometryMembers`.
+``ComputationalGeometry`` reads the geometry from an ``.ebg`` file, see :ref:`Chap:EBGFile`.
+With ``ComputationalGeometry.file = regular`` the geometry has no solid objects.
+Several C++ geometries are still included in :file:`$DISCHARGE_HOME/Geometries`; they are being replaced by ``.ebg`` files.
+They inherit from ``ComputationalGeometry`` and instantiate the class members specified in :numref:`ComputationalGeometryMembers`, and run only with ``ComputationalGeometry.file = regular``.
 
 .. _ComputationalGeometryMembers:		    
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of the ``ComputationalGeometry`` base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.
-   :lines: 507-589
+   :lines: 530-612
    :emphasize-lines: 55, 60, 83
    :dedent: 2
 
@@ -76,7 +75,7 @@ The constructor for the electrode class is given in :numref:`List:Electrode`.
 .. _List:Electrode:
 .. literalinclude:: ../../../../Source/Geometry/CD_Electrode.H
    :caption: Constructor for the ``Electrode`` object.
-   :lines: 34-41
+   :lines: 37-44
    :language: c++
    :dedent: 2
 
@@ -102,7 +101,7 @@ The constructors for this class are
 .. literalinclude:: ../../../../Source/Geometry/CD_Dielectric.H
    :caption: Constructors for the ``Dielectric`` object.
    :language: c++
-   :lines: 37-51
+   :lines: 38-52
    :dedent: 2
 
 where the ``a_baseIF`` argument is the level-set function and the second argument sets the permittivity.
@@ -121,7 +120,7 @@ It is possible to retrieve the implicit functions for the electrodes and dielect
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :caption: Member functions for retrieving the defined electrodes and dielectrics. 
    :language: c++
-   :lines: 104-116
+   :lines: 123-135
    :dedent: 2
 
 Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
@@ -143,4 +142,92 @@ where ``a_phase`` will be ``phase::gas`` or ``phase::solid``.
 This function will return the implicit function corresponding to all boundaries that contain the gas phase (``phase::gas``) or dielectric phase (``phase::solid``).
 There is no corresponding function for the interior of the electrodes as the solutions are uninteresting in these regions.
 
+.. _Chap:EBGFile:
 
+Geometries from .ebg files
+--------------------------
+
+``ComputationalGeometry`` reads its electrodes and dielectrics from a file written in the EBGeometry language.
+Its input options are all required:
+
+* ``ComputationalGeometry.file`` names the file, relative to the run directory, or is ``regular`` for a geometry without solid objects.
+  Every MPI rank reads the file itself.
+* ``ComputationalGeometry.verbose`` makes every member function announce itself in ``pout``.
+* ``ComputationalGeometry.profile`` reports the levels and timings of the grid generation.
+* ``ComputationalGeometry.refine_angles`` splits irregular boxes whose normals differ by more than this angle; a negative value uses ``Driver.refine_angles``.
+* ``ComputationalGeometry.num_tag_boxes`` is the number of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
+
+``ComputationalGeometry.param.<name> = <value>`` sets the file's ``param <name>``, written as in the file, e.g. ``ComputationalGeometry.param.r_wire = 0.12``.
+A name the file does not define stops the run, and so does any ``ComputationalGeometry.param.<name>`` with ``ComputationalGeometry.file = regular``.
+ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
+A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
+
+The file's ``object`` must be an ``overlay``.
+Each of its regions needs a material, and each material a ``kind``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 85
+
+   * - ``kind``
+     - Keys
+   * - ``"electrode"``
+     - ``live`` (``true`` or ``false``, required) and ``voltage_fraction`` (optional, 1 by default).
+   * - ``"dielectric"``
+     - ``permittivity`` (the constant relative permittivity, required and positive).
+   * - ``"gas"``
+     - None. The region is skipped.
+
+Any other key stops the run, as does any error in the file.
+A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
+The message gives the file, line and column where they are known.
+
+**Materials.**
+Each electrode and dielectric is named after its region's material.
+Physics modules can tell materials apart by these names; ``ItoKMCJSON`` applies emission and surface reactions per material (see :ref:`Chap:ItoKMCMaterials`).
+The geometries written in C++ leave the names empty.
+
+**Overlay order.**
+EBGeometry lays each region of an overlay on top of the ones written before it, so the regions never overlap.
+Each electrode and dielectric gets its region's own implicit function, which means that a region written on top of another covers it.
+For example, a dielectric written after an electrode coats it.
+Electrodes and dielectrics are numbered in the order their regions are written.
+
+**Phases.**
+The gas phase is everything outside the electrode and dielectric regions, gas regions included.
+The solid phase is the dielectric regions.
+Each phase function takes its regions as one solid, so two regions in contact have no boundary between them.
+This replaces the construction in :eq:`ElectrodeRegion` and :eq:`DielectricRegion`, which would put a spurious boundary on, for example, the surface of a wire inside its insulation.
+
+**Dielectrics in contact.**
+There is one solid phase, so the field solver does not resolve an interface between two dielectrics.
+A cell takes the permittivity of the dielectric that contains it.
+``ComputationalGeometry`` warns about every pair of dielectric regions that may touch and have different permittivities.
+
+**Refinement limits.**
+A domain named ``refinement`` limits how far geometric tags refine near each of its surface groups.
+Each group takes one key, ``max_refine``: a whole number from 0 to 1000 that bounds the finest level the grids reach near the group's surfaces, just as a tag box's depth does.
+``remaining()`` selects every surface no other group holds:
+
+.. code-block:: text
+
+   domain refinement {
+     group tip  = label("tip") { max_refine = 2 }
+     group rest = remaining() { max_refine = 1 }
+   }
+
+For a tagged cell, the cell center and each of its corners is mapped to the surface closest to it within the region it is in.
+The cell takes the smallest ``max_refine`` among the groups of those surfaces, and the smaller of that and the tag boxes' depth (see :ref:`Chap:SpatialDiscretization`).
+A surface in no group sets no limit, and neither does a file without a ``refinement`` domain.
+The domain takes no subdomains.
+With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
+
+**Dimensions.**
+The file is 3D.
+2D simulations slice it through :math:`z = 0`, and in axisymmetric simulations the :math:`y` axis is the axis of symmetry.
+
+The test :file:`$DISCHARGE_HOME/Exec/Tests/Geometry/EBGFile` describes two insulated wires in a file:
+
+.. literalinclude:: ../../../../Exec/Tests/Geometry/EBGFile/wirewire.ebg
+   :caption: Two insulated wires as an ``.ebg`` file.
+   :language: none

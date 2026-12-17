@@ -188,6 +188,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>killKMC</b> () const 
 <tr class="memdesc:a7dc34c72891621ccefa995ac84d1c673"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the internal mapping from plasma-species index to solver type and solver index.  <br /></td></tr>
 <tr class="memitem:aa632c381a987a629a4432d40fa057406" id="r_aa632c381a987a629a4432d40fa057406"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa632c381a987a629a4432d40fa057406">parseRuntimeOptions</a> () noexcept</td></tr>
 <tr class="memdesc:aa632c381a987a629a4432d40fa057406"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse run-time options.  <br /></td></tr>
+<tr class="memitem:a6fdf2f13eb16fabee0153f3cf2eef696" id="r_a6fdf2f13eb16fabee0153f3cf2eef696"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fdf2f13eb16fabee0153f3cf2eef696">defineMaterials</a> (const Vector&lt; std::string &gt; &amp;a_electrodeMaterials, const Vector&lt; std::string &gt; &amp;a_dielectricMaterials) noexcept</td></tr>
+<tr class="memdesc:a6fdf2f13eb16fabee0153f3cf2eef696"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give the physics the material names of the geometry's electrodes and dielectrics.  <br /></td></tr>
 <tr class="memitem:a596bb3b284dca6cf0bd0c82b100f8cdd" id="r_a596bb3b284dca6cf0bd0c82b100f8cdd"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a596bb3b284dca6cf0bd0c82b100f8cdd">initialSigma</a> (const Real a_time, const RealVect &amp;a_pos) const</td></tr>
 <tr class="memdesc:a596bb3b284dca6cf0bd0c82b100f8cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set initial surface charge. Default is 0, override if you want.  <br /></td></tr>
 <tr class="memitem:a6accd05bace5e41d24d901720ea8a892" id="r_a6accd05bace5e41d24d901720ea8a892"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6accd05bace5e41d24d901720ea8a892">computeMobilities</a> (Vector&lt; Real &gt; &amp;a_mobilities, const Real a_time, const RealVect &amp;a_pos, const RealVect &amp;a_E) const noexcept=0</td></tr>
@@ -204,8 +206,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>killKMC</b> () const 
 <tr class="memdesc:a6e80691b8af518c001e96e3aeb1542f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve secondary emission at the EB.  <br /></td></tr>
 <tr class="memitem:a0d68af89ea12e9542a7364ac6083c658" id="r_a0d68af89ea12e9542a7364ac6083c658"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d68af89ea12e9542a7364ac6083c658">surfaceEmissionEB</a> (Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structItoParticle.html">ItoParticle</a> &gt; &gt; &amp;a_secondaryParticles, Vector&lt; Real &gt; &amp;a_cdrFluxes, Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structPhoton.html">Photon</a> &gt; &gt; &amp;a_secondaryPhotons, Vector&lt; Real &gt; &amp;a_surfaceDensityChange, const Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structItoParticle.html">ItoParticle</a> &gt; &gt; &amp;a_primaryParticles, const Vector&lt; Real &gt; &amp;a_cdrFluxesExtrap, const Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structPhoton.html">Photon</a> &gt; &gt; &amp;a_primaryPhotons, const Vector&lt; Real &gt; &amp;a_surfaceDensities, const RealVect &amp;a_E, const RealVect &amp;a_physicalCellCenter, const RealVect &amp;a_cellCentroid, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal, const Real a_bndryArea, const RealVect &amp;a_dx, const Real a_dt, const bool a_isDielectric, const int a_matIndex) const noexcept</td></tr>
 <tr class="memdesc:a0d68af89ea12e9542a7364ac6083c658"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve secondary emission and surface-species kinetics at the EB.  <br /></td></tr>
-<tr class="memitem:ad689cebbd51a2ed86eb6b8f98275230f" id="r_ad689cebbd51a2ed86eb6b8f98275230f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad689cebbd51a2ed86eb6b8f98275230f">surfaceSolidExchangeEB</a> (Vector&lt; Real &gt; &amp;a_surfaceDensityChange, Vector&lt; Real &gt; &amp;a_solidInjection, const Vector&lt; Real &gt; &amp;a_surfaceDensities, const Vector&lt; Real &gt; &amp;a_solidArrival, const RealVect &amp;a_E, const RealVect &amp;a_physicalCellCenter, const RealVect &amp;a_bndryNormal, const Real a_bndryArea, const RealVect &amp;a_dx, const Real a_dt) const noexcept</td></tr>
-<tr class="memdesc:ad689cebbd51a2ed86eb6b8f98275230f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exchange charge between the surface species and the solid species through a dielectric surface.  <br /></td></tr>
+<tr class="memitem:a3301b68fe22febcb80684128f51f4c4d" id="r_a3301b68fe22febcb80684128f51f4c4d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3301b68fe22febcb80684128f51f4c4d">surfaceSolidExchangeEB</a> (Vector&lt; Real &gt; &amp;a_surfaceDensityChange, Vector&lt; Real &gt; &amp;a_solidInjection, const Vector&lt; Real &gt; &amp;a_surfaceDensities, const Vector&lt; Real &gt; &amp;a_solidArrival, const RealVect &amp;a_E, const RealVect &amp;a_physicalCellCenter, const RealVect &amp;a_bndryNormal, const Real a_bndryArea, const RealVect &amp;a_dx, const Real a_dt, const int a_matIndex) const noexcept</td></tr>
+<tr class="memdesc:a3301b68fe22febcb80684128f51f4c4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exchange charge between the surface species and the solid species through a dielectric surface.  <br /></td></tr>
 <tr class="memitem:ad6051a97d91df75a69d3a6ff0625cc19" id="r_ad6051a97d91df75a69d3a6ff0625cc19"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6051a97d91df75a69d3a6ff0625cc19">secondaryEmissionDomain</a> (Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structItoParticle.html">ItoParticle</a> &gt; &gt; &amp;a_secondaryParticles, Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structPhoton.html">Photon</a> &gt; &gt; &amp;a_secondaryPhotons, const Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structItoParticle.html">ItoParticle</a> &gt; &gt; &amp;a_primaryParticles, const Vector&lt; <a class="el" href="classParticleSoA.html">ParticleSoA</a>&lt; <a class="el" href="structPhoton.html">Photon</a> &gt; &gt; &amp;a_primaryPhotons, const RealVect &amp;a_E, const RealVect &amp;a_cellCenter, const RealVect &amp;a_cellCentroid, const RealVect &amp;a_bndryCentroid, const RealVect &amp;a_bndryNormal, const int a_dir, const Side::LoHiSide a_side, const Real a_faceArea, const RealVect &amp;a_dx, const Real a_dt) const noexcept=0</td></tr>
 <tr class="memdesc:ad6051a97d91df75a69d3a6ff0625cc19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve secondary emission on one face of the computational domain.  <br /></td></tr>
 <tr class="memitem:a5d512d7130182eeafcbd37306c1bfa73" id="r_a5d512d7130182eeafcbd37306c1bfa73"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d512d7130182eeafcbd37306c1bfa73">advanceKMC</a> (Vector&lt; <a class="el" href="CD__ItoKMCPhysics_8H.html#a4bffe9f3da397ffff4e232fe664d52af">FPR</a> &gt; &amp;a_numParticles, Vector&lt; <a class="el" href="CD__ItoKMCPhysics_8H.html#a4bffe9f3da397ffff4e232fe664d52af">FPR</a> &gt; &amp;a_numNewPhotons, Real &amp;a_physicsDt, const Vector&lt; Real &gt; &amp;a_phi, const Vector&lt; RealVect &gt; &amp;a_gradPhi, const Real a_dt, const RealVect a_E, const RealVect a_pos, const RealVect &amp;a_dx, const Real a_kappa) const</td></tr>
@@ -304,6 +306,12 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 <tr class="memitem:aaf93dd374d062265d09611aa5ea6677e" id="r_aaf93dd374d062265d09611aa5ea6677e"><td class="memItemLeft" align="right" valign="top"><a id="aaf93dd374d062265d09611aa5ea6677e" name="aaf93dd374d062265d09611aa5ea6677e"></a>
 std::vector&lt; <a class="el" href="CD__ItoKMCPhysics_8H.html#a8f47c91d68eaf41acfaf74ffb4027768">KMCReaction</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_kmcReactions</b></td></tr>
 <tr class="memdesc:aaf93dd374d062265d09611aa5ea6677e"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of reactions for the KMC solver. <br /></td></tr>
+<tr class="memitem:ab794da434e5a3cce57a6b5ea9b6a6186" id="r_ab794da434e5a3cce57a6b5ea9b6a6186"><td class="memItemLeft" align="right" valign="top"><a id="ab794da434e5a3cce57a6b5ea9b6a6186" name="ab794da434e5a3cce57a6b5ea9b6a6186"></a>
+Vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_electrodeMaterials</b></td></tr>
+<tr class="memdesc:ab794da434e5a3cce57a6b5ea9b6a6186"><td class="mdescLeft">&#160;</td><td class="mdescRight">Material name of each electrode, in the geometry's order. Set by <a class="el" href="#a6fdf2f13eb16fabee0153f3cf2eef696" title="Give the physics the material names of the geometry&#39;s electrodes and dielectrics.">defineMaterials()</a>. <br /></td></tr>
+<tr class="memitem:acc15d314ddd43112a51b2eee37e6eb04" id="r_acc15d314ddd43112a51b2eee37e6eb04"><td class="memItemLeft" align="right" valign="top"><a id="acc15d314ddd43112a51b2eee37e6eb04" name="acc15d314ddd43112a51b2eee37e6eb04"></a>
+Vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_dielectricMaterials</b></td></tr>
+<tr class="memdesc:acc15d314ddd43112a51b2eee37e6eb04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Material name of each dielectric, in the geometry's order. Set by <a class="el" href="#a6fdf2f13eb16fabee0153f3cf2eef696" title="Give the physics the material names of the geometry&#39;s electrodes and dielectrics.">defineMaterials()</a>. <br /></td></tr>
 <tr class="memitem:a50274f528c0ad5aa85a7161b8d67892e" id="r_a50274f528c0ad5aa85a7161b8d67892e"><td class="memItemLeft" align="right" valign="top"><a id="a50274f528c0ad5aa85a7161b8d67892e" name="a50274f528c0ad5aa85a7161b8d67892e"></a>
 std::vector&lt; <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCPhotoReaction.html">ItoKMCPhotoReaction</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_photoReactions</b></td></tr>
 <tr class="memdesc:a50274f528c0ad5aa85a7161b8d67892e"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of photoionization reactions. <br /></td></tr>
@@ -960,6 +968,46 @@ static std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bott
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Computed upstream position </dd></dl>
+
+</div>
+</div>
+<a id="a6fdf2f13eb16fabee0153f3cf2eef696" name="a6fdf2f13eb16fabee0153f3cf2eef696"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fdf2f13eb16fabee0153f3cf2eef696">&#9670;&#160;</a></span>defineMaterials()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ItoKMCPhysics::defineMaterials </td>
+          <td>(</td>
+          <td class="paramtype">const Vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_electrodeMaterials</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_dielectricMaterials</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Give the physics the material names of the geometry's electrodes and dielectrics. </p>
+<p>Called by the stepper once the geometry is known and before any emission. The material index passed to <a class="el" href="#a0d68af89ea12e9542a7364ac6083c658" title="Resolve secondary emission and surface-species kinetics at the EB.">surfaceEmissionEB()</a> and <a class="el" href="#a3301b68fe22febcb80684128f51f4c4d" title="Exchange charge between the surface species and the solid species through a dielectric surface.">surfaceSolidExchangeEB()</a> indexes these lists: a_electrodeMaterials when the surface is an electrode, a_dielectricMaterials when it is a dielectric. A name is empty where the geometry did not name the material. The default stores the names in m_electrodeMaterials and m_dielectricMaterials. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_electrodeMaterials</td><td>Material name of each electrode, in the geometry's order. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_dielectricMaterials</td><td>Material name of each dielectric, in the geometry's order. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a7ffe1c06012ffb010e0d200362692cc3">Physics::ItoKMC::ItoKMCJSON</a>.</p>
 
 </div>
 </div>
@@ -2795,8 +2843,8 @@ static std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bott
 
 </div>
 </div>
-<a id="ad689cebbd51a2ed86eb6b8f98275230f" name="ad689cebbd51a2ed86eb6b8f98275230f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad689cebbd51a2ed86eb6b8f98275230f">&#9670;&#160;</a></span>surfaceSolidExchangeEB()</h2>
+<a id="a3301b68fe22febcb80684128f51f4c4d" name="a3301b68fe22febcb80684128f51f4c4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3301b68fe22febcb80684128f51f4c4d">&#9670;&#160;</a></span>surfaceSolidExchangeEB()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2852,7 +2900,12 @@ static std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bott
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>&#160;) const</td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>a_matIndex</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -2878,11 +2931,12 @@ static std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bott
     <tr><td class="paramdir">[in]</td><td class="paramname">a_bndryArea</td><td>Gas-side cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution on this level in each direction. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_matIndex</td><td>Index of the dielectric among the geometry's dielectrics. </td></tr>
   </table>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a31189dcb94619a41ca25ac1715148133">Physics::ItoKMC::ItoKMCJSON</a>.</p>
+<p>Reimplemented in <a class="el" href="classPhysics_1_1ItoKMC_1_1ItoKMCJSON.html#a6dc7d5da7259ade433555f22cf557b63">Physics::ItoKMC::ItoKMCJSON</a>.</p>
 
 </div>
 </div>

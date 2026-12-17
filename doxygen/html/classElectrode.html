@@ -109,6 +109,10 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~Electrode</b> ()<
 <tr class="memdesc:ab4f7a59367d3624c7c30ec6fe3c4e72f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get live or not.  <br /></td></tr>
 <tr class="memitem:a1c7a373fab6e397cf62d7f5e024339e6" id="r_a1c7a373fab6e397cf62d7f5e024339e6"><td class="memItemLeft" align="right" valign="top">virtual const Real &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c7a373fab6e397cf62d7f5e024339e6">getFraction</a> () const</td></tr>
 <tr class="memdesc:a1c7a373fab6e397cf62d7f5e024339e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get fraction of live voltage.  <br /></td></tr>
+<tr class="memitem:a8289c75a37de80e2819c038dd906ccc2" id="r_a8289c75a37de80e2819c038dd906ccc2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8289c75a37de80e2819c038dd906ccc2">setMaterial</a> (const std::string &amp;a_material)</td></tr>
+<tr class="memdesc:a8289c75a37de80e2819c038dd906ccc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the name of the material the electrode is made of.  <br /></td></tr>
+<tr class="memitem:a3184e5b38613ba72171f615efcbee0bb" id="r_a3184e5b38613ba72171f615efcbee0bb"><td class="memItemLeft" align="right" valign="top">virtual const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3184e5b38613ba72171f615efcbee0bb">getMaterial</a> () const</td></tr>
+<tr class="memdesc:a3184e5b38613ba72171f615efcbee0bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the name of the material the electrode is made of.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -124,6 +128,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b> = fal
 <tr class="memitem:ae7d3a103fc55adc31f3abad5fb7999bf" id="r_ae7d3a103fc55adc31f3abad5fb7999bf"><td class="memItemLeft" align="right" valign="top"><a id="ae7d3a103fc55adc31f3abad5fb7999bf" name="ae7d3a103fc55adc31f3abad5fb7999bf"></a>
 Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_voltageFraction</b></td></tr>
 <tr class="memdesc:ae7d3a103fc55adc31f3abad5fb7999bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fraction of the live potential. <br /></td></tr>
+<tr class="memitem:aee3210813fb0b08746f14372d3c4897c" id="r_aee3210813fb0b08746f14372d3c4897c"><td class="memItemLeft" align="right" valign="top"><a id="aee3210813fb0b08746f14372d3c4897c" name="aee3210813fb0b08746f14372d3c4897c"></a>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><b>m_material</b></td></tr>
+<tr class="memdesc:aee3210813fb0b08746f14372d3c4897c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Material name, empty if the geometry did not name it. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classElectrode.html" title="Electrode class for encapsulating the concept of an electrical conductor.">Electrode</a> class for encapsulating the concept of an electrical conductor. </p>
@@ -266,6 +273,34 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_voltageFraction</b>
 
 </div>
 </div>
+<a id="a3184e5b38613ba72171f615efcbee0bb" name="a3184e5b38613ba72171f615efcbee0bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3184e5b38613ba72171f615efcbee0bb">&#9670;&#160;</a></span>getMaterial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string &amp; Electrode::getMaterial </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the name of the material the electrode is made of. </p>
+<dl class="section return"><dt>Returns</dt><dd>m_material, empty if the geometry did not name it. </dd></dl>
+
+</div>
+</div>
 <a id="ab4f7a59367d3624c7c30ec6fe3c4e72f" name="ab4f7a59367d3624c7c30ec6fe3c4e72f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab4f7a59367d3624c7c30ec6fe3c4e72f">&#9670;&#160;</a></span>isLive()</h2>
 
@@ -291,6 +326,39 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_voltageFraction</b>
 
 <p>Get live or not. </p>
 <dl class="section return"><dt>Returns</dt><dd>Returns m_isLive </dd></dl>
+
+</div>
+</div>
+<a id="a8289c75a37de80e2819c038dd906ccc2" name="a8289c75a37de80e2819c038dd906ccc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8289c75a37de80e2819c038dd906ccc2">&#9670;&#160;</a></span>setMaterial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Electrode::setMaterial </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_material</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the name of the material the electrode is made of. </p>
+<p><a class="el" href="namespacePhysics.html" title="Namespace containing physics models for use with chombo-discharge.">Physics</a> modules can tell materials apart by name. A geometry that does not name its materials leaves the name empty. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_material</td><td>Material name. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

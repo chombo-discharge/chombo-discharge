@@ -88,59 +88,73 @@ $(function() {
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#ifndef CD_ELECTRODE_H</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#define CD_ELECTRODE_H</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">// Chombo includes</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;BaseIF.H&gt;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;RefCountedPtr.H&gt;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">// Our includes</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;CD_NamespaceHeader.H&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span></div>
-<div class="foldopen" id="foldopen00026" data-start="{" data-end="};">
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classElectrode.html">   26</a></span><span class="keyword">class </span><a class="code hl_function" href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode</a></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>{</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  <a class="code hl_function" href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode</a>();</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  <a class="code hl_function" href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> <span class="keywordtype">bool</span> a_live, <span class="keyword">const</span> Real a_voltageFraction = 1.0);</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="classElectrode.html#aaea00b81726c5cad6a390659870ead58">   46</a></span>  <span class="keyword">virtual</span> <a class="code hl_function" href="classElectrode.html#aaea00b81726c5cad6a390659870ead58">~Electrode</a>();</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <a class="code hl_function" href="classElectrode.html#a29a63a20e07ca6470d60800270824662">define</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> <span class="keywordtype">bool</span> a_live, <span class="keyword">const</span> Real a_voltageFraction = 1.0);</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span></div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <a class="code hl_function" href="classElectrode.html#ab9345f3767ad0ac50babe43119088f61">getImplicitFunction</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span></div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> <span class="keywordtype">bool</span>&amp;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <a class="code hl_function" href="classElectrode.html#ab4f7a59367d3624c7c30ec6fe3c4e72f">isLive</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> Real&amp;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  <a class="code hl_function" href="classElectrode.html#a1c7a373fab6e397cf62d7f5e024339e6">getFraction</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="classElectrode.html#a40e901798cab095e9fffd15629e3a278">   82</a></span>  RefCountedPtr&lt;BaseIF&gt; <a class="code hl_variable" href="classElectrode.html#a40e901798cab095e9fffd15629e3a278">m_baseIF</a>;</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno"><a class="line" href="classElectrode.html#a6adef93614d628bd478ed8dbf6a5d7a6">   87</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classElectrode.html#a6adef93614d628bd478ed8dbf6a5d7a6">m_isLive</a>;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno"><a class="line" href="classElectrode.html#a8903f0170017e238e450dc0d6e19a549">   92</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classElectrode.html#a8903f0170017e238e450dc0d6e19a549">m_isDefined</a> = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span></div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno"><a class="line" href="classElectrode.html#ae7d3a103fc55adc31f3abad5fb7999bf">   97</a></span>  Real <a class="code hl_variable" href="classElectrode.html#ae7d3a103fc55adc31f3abad5fb7999bf">m_voltageFraction</a>;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>};</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">// Std includes</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// Chombo includes</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;BaseIF.H&gt;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;RefCountedPtr.H&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// Our includes</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;CD_NamespaceHeader.H&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span></div>
+<div class="foldopen" id="foldopen00029" data-start="{" data-end="};">
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classElectrode.html">   29</a></span><span class="keyword">class </span><a class="code hl_function" href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode</a></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  <a class="code hl_function" href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode</a>();</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <a class="code hl_function" href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> <span class="keywordtype">bool</span> a_live, <span class="keyword">const</span> Real a_voltageFraction = 1.0);</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="classElectrode.html#aaea00b81726c5cad6a390659870ead58">   49</a></span>  <span class="keyword">virtual</span> <a class="code hl_function" href="classElectrode.html#aaea00b81726c5cad6a390659870ead58">~Electrode</a>();</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <a class="code hl_function" href="classElectrode.html#a29a63a20e07ca6470d60800270824662">define</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> <span class="keywordtype">bool</span> a_live, <span class="keyword">const</span> Real a_voltageFraction = 1.0);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <a class="code hl_function" href="classElectrode.html#ab9345f3767ad0ac50babe43119088f61">getImplicitFunction</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> <span class="keywordtype">bool</span>&amp;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <a class="code hl_function" href="classElectrode.html#ab4f7a59367d3624c7c30ec6fe3c4e72f">isLive</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> Real&amp;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  <a class="code hl_function" href="classElectrode.html#a1c7a373fab6e397cf62d7f5e024339e6">getFraction</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  <a class="code hl_function" href="classElectrode.html#a8289c75a37de80e2819c038dd906ccc2">setMaterial</a>(<span class="keyword">const</span> std::string&amp; a_material);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> std::string&amp;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  <a class="code hl_function" href="classElectrode.html#a3184e5b38613ba72171f615efcbee0bb">getMaterial</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="classElectrode.html#a40e901798cab095e9fffd15629e3a278">  101</a></span>  RefCountedPtr&lt;BaseIF&gt; <a class="code hl_variable" href="classElectrode.html#a40e901798cab095e9fffd15629e3a278">m_baseIF</a>;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="classElectrode.html#a6adef93614d628bd478ed8dbf6a5d7a6">  106</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classElectrode.html#a6adef93614d628bd478ed8dbf6a5d7a6">m_isLive</a>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span></div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno"><a class="line" href="classElectrode.html#a8903f0170017e238e450dc0d6e19a549">  111</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classElectrode.html#a8903f0170017e238e450dc0d6e19a549">m_isDefined</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno"><a class="line" href="classElectrode.html#ae7d3a103fc55adc31f3abad5fb7999bf">  116</a></span>  Real <a class="code hl_variable" href="classElectrode.html#ae7d3a103fc55adc31f3abad5fb7999bf">m_voltageFraction</a>;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="classElectrode.html#aee3210813fb0b08746f14372d3c4897c">  121</a></span>  std::string <a class="code hl_variable" href="classElectrode.html#aee3210813fb0b08746f14372d3c4897c">m_material</a>;</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>};</div>
 </div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclassElectrode_html_a1c7a373fab6e397cf62d7f5e024339e6"><div class="ttname"><a href="classElectrode.html#a1c7a373fab6e397cf62d7f5e024339e6">Electrode::getFraction</a></div><div class="ttdeci">virtual const Real &amp; getFraction() const</div><div class="ttdoc">Get fraction of live voltage.</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:66</div></div>
 <div class="ttc" id="aclassElectrode_html_a29a63a20e07ca6470d60800270824662"><div class="ttname"><a href="classElectrode.html#a29a63a20e07ca6470d60800270824662">Electrode::define</a></div><div class="ttdeci">virtual void define(const RefCountedPtr&lt; BaseIF &gt; &amp;a_baseIF, const bool a_live, const Real a_voltageFraction=1.0)</div><div class="ttdoc">Define function.</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:35</div></div>
-<div class="ttc" id="aclassElectrode_html_a40e901798cab095e9fffd15629e3a278"><div class="ttname"><a href="classElectrode.html#a40e901798cab095e9fffd15629e3a278">Electrode::m_baseIF</a></div><div class="ttdeci">RefCountedPtr&lt; BaseIF &gt; m_baseIF</div><div class="ttdoc">Implicit function.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:82</div></div>
-<div class="ttc" id="aclassElectrode_html_a6adef93614d628bd478ed8dbf6a5d7a6"><div class="ttname"><a href="classElectrode.html#a6adef93614d628bd478ed8dbf6a5d7a6">Electrode::m_isLive</a></div><div class="ttdeci">bool m_isLive</div><div class="ttdoc">Live or not.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:87</div></div>
-<div class="ttc" id="aclassElectrode_html_a8903f0170017e238e450dc0d6e19a549"><div class="ttname"><a href="classElectrode.html#a8903f0170017e238e450dc0d6e19a549">Electrode::m_isDefined</a></div><div class="ttdeci">bool m_isDefined</div><div class="ttdoc">Is defined or not.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:92</div></div>
+<div class="ttc" id="aclassElectrode_html_a3184e5b38613ba72171f615efcbee0bb"><div class="ttname"><a href="classElectrode.html#a3184e5b38613ba72171f615efcbee0bb">Electrode::getMaterial</a></div><div class="ttdeci">virtual const std::string &amp; getMaterial() const</div><div class="ttdoc">Get the name of the material the electrode is made of.</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:84</div></div>
+<div class="ttc" id="aclassElectrode_html_a40e901798cab095e9fffd15629e3a278"><div class="ttname"><a href="classElectrode.html#a40e901798cab095e9fffd15629e3a278">Electrode::m_baseIF</a></div><div class="ttdeci">RefCountedPtr&lt; BaseIF &gt; m_baseIF</div><div class="ttdoc">Implicit function.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:101</div></div>
+<div class="ttc" id="aclassElectrode_html_a6adef93614d628bd478ed8dbf6a5d7a6"><div class="ttname"><a href="classElectrode.html#a6adef93614d628bd478ed8dbf6a5d7a6">Electrode::m_isLive</a></div><div class="ttdeci">bool m_isLive</div><div class="ttdoc">Live or not.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:106</div></div>
+<div class="ttc" id="aclassElectrode_html_a8289c75a37de80e2819c038dd906ccc2"><div class="ttname"><a href="classElectrode.html#a8289c75a37de80e2819c038dd906ccc2">Electrode::setMaterial</a></div><div class="ttdeci">virtual void setMaterial(const std::string &amp;a_material)</div><div class="ttdoc">Set the name of the material the electrode is made of.</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:76</div></div>
+<div class="ttc" id="aclassElectrode_html_a8903f0170017e238e450dc0d6e19a549"><div class="ttname"><a href="classElectrode.html#a8903f0170017e238e450dc0d6e19a549">Electrode::m_isDefined</a></div><div class="ttdeci">bool m_isDefined</div><div class="ttdoc">Is defined or not.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:111</div></div>
 <div class="ttc" id="aclassElectrode_html_aaea00b81726c5cad6a390659870ead58"><div class="ttname"><a href="classElectrode.html#aaea00b81726c5cad6a390659870ead58">Electrode::~Electrode</a></div><div class="ttdeci">virtual ~Electrode()</div><div class="ttdoc">Destructor (does nothing).</div></div>
 <div class="ttc" id="aclassElectrode_html_ab4f7a59367d3624c7c30ec6fe3c4e72f"><div class="ttname"><a href="classElectrode.html#ab4f7a59367d3624c7c30ec6fe3c4e72f">Electrode::isLive</a></div><div class="ttdeci">virtual const bool &amp; isLive() const</div><div class="ttdoc">Get live or not.</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:56</div></div>
 <div class="ttc" id="aclassElectrode_html_ab9345f3767ad0ac50babe43119088f61"><div class="ttname"><a href="classElectrode.html#ab9345f3767ad0ac50babe43119088f61">Electrode::getImplicitFunction</a></div><div class="ttdeci">virtual const RefCountedPtr&lt; BaseIF &gt; &amp; getImplicitFunction() const</div><div class="ttdoc">Get implicit function.</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:48</div></div>
 <div class="ttc" id="aclassElectrode_html_ae635350e449112cf2b9c77f7da9e9034"><div class="ttname"><a href="classElectrode.html#ae635350e449112cf2b9c77f7da9e9034">Electrode::Electrode</a></div><div class="ttdeci">Electrode()</div><div class="ttdoc">Default constructor. Must subsequently call define().</div><div class="ttdef"><b>Definition</b> CD_Electrode.cpp:17</div></div>
-<div class="ttc" id="aclassElectrode_html_ae7d3a103fc55adc31f3abad5fb7999bf"><div class="ttname"><a href="classElectrode.html#ae7d3a103fc55adc31f3abad5fb7999bf">Electrode::m_voltageFraction</a></div><div class="ttdeci">Real m_voltageFraction</div><div class="ttdoc">Fraction of the live potential.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:97</div></div>
+<div class="ttc" id="aclassElectrode_html_ae7d3a103fc55adc31f3abad5fb7999bf"><div class="ttname"><a href="classElectrode.html#ae7d3a103fc55adc31f3abad5fb7999bf">Electrode::m_voltageFraction</a></div><div class="ttdeci">Real m_voltageFraction</div><div class="ttdoc">Fraction of the live potential.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:116</div></div>
+<div class="ttc" id="aclassElectrode_html_aee3210813fb0b08746f14372d3c4897c"><div class="ttname"><a href="classElectrode.html#aee3210813fb0b08746f14372d3c4897c">Electrode::m_material</a></div><div class="ttdeci">std::string m_material</div><div class="ttdoc">Material name, empty if the geometry did not name it.</div><div class="ttdef"><b>Definition</b> CD_Electrode.H:121</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

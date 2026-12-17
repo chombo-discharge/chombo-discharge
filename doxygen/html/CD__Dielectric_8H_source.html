@@ -90,64 +90,76 @@ $(function() {
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">// Std includes</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// Chombo includes</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;BaseIF.H&gt;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;RefCountedPtr.H&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// Our includes</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;CD_NamespaceHeader.H&gt;</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span></div>
-<div class="foldopen" id="foldopen00029" data-start="{" data-end="};">
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classDielectric.html">   29</a></span><span class="keyword">class </span><a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  <a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a>();</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> Real a_permittivity);</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> std::function&lt;Real(<span class="keyword">const</span> RealVect a_pos)&gt;&amp; a_permittivity);</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="classDielectric.html#a7b8d0dcb3d6f2673d6c7a6d726ee2cab">   56</a></span>  <span class="keyword">virtual</span> <a class="code hl_function" href="classDielectric.html#a7b8d0dcb3d6f2673d6c7a6d726ee2cab">~Dielectric</a>();</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <a class="code hl_function" href="classDielectric.html#a51f4a34749bac13dea8e477c5a747656">define</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> Real a_permittivity);</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <a class="code hl_function" href="classDielectric.html#a51f4a34749bac13dea8e477c5a747656">define</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> std::function&lt;Real(<span class="keyword">const</span> RealVect a_pos)&gt;&amp; a_permittivity);</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  <a class="code hl_function" href="classDielectric.html#a0b54c7434a6bddd4f5d8c3f857c42ddb">getImplicitFunction</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  <span class="keyword">virtual</span> Real</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  <a class="code hl_function" href="classDielectric.html#a8fef4250602bec4fda20f4d1b85d89b4">getPermittivity</a>(<span class="keyword">const</span> RealVect&amp; a_pos) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno"><a class="line" href="classDielectric.html#a30cf1257115ba50e297179cf2ce8b08b">   93</a></span>  RefCountedPtr&lt;BaseIF&gt; <a class="code hl_variable" href="classDielectric.html#a30cf1257115ba50e297179cf2ce8b08b">m_baseIF</a>;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="classDielectric.html#a9fd381b6bdd4da72a98cf6e85df1057a">   98</a></span>  Real <a class="code hl_variable" href="classDielectric.html#a9fd381b6bdd4da72a98cf6e85df1057a">m_constantPermittivity</a>;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span></div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="classDielectric.html#ae24bf31061fffbefddc61d4b1b014bf2">  103</a></span>  std::function&lt;Real(<span class="keyword">const</span> RealVect a_pos)&gt; <a class="code hl_variable" href="classDielectric.html#ae24bf31061fffbefddc61d4b1b014bf2">m_variablePermittivity</a>;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span></div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno"><a class="line" href="classDielectric.html#a3877f10712b3e43eb6f786c389de1292">  108</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classDielectric.html#a3877f10712b3e43eb6f786c389de1292">m_useConstant</a>;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span></div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno"><a class="line" href="classDielectric.html#ac4186332f63d2da4683ec3ea7dfe2f5d">  113</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classDielectric.html#ac4186332f63d2da4683ec3ea7dfe2f5d">m_isDefined</a>;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>};</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">// Chombo includes</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;BaseIF.H&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;RefCountedPtr.H&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">// Our includes</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;CD_NamespaceHeader.H&gt;</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span></div>
+<div class="foldopen" id="foldopen00030" data-start="{" data-end="};">
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="classDielectric.html">   30</a></span><span class="keyword">class </span><a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>{</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  <a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a>();</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> Real a_permittivity);</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <a class="code hl_function" href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> std::function&lt;Real(<span class="keyword">const</span> RealVect a_pos)&gt;&amp; a_permittivity);</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="classDielectric.html#a7b8d0dcb3d6f2673d6c7a6d726ee2cab">   57</a></span>  <span class="keyword">virtual</span> <a class="code hl_function" href="classDielectric.html#a7b8d0dcb3d6f2673d6c7a6d726ee2cab">~Dielectric</a>();</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <a class="code hl_function" href="classDielectric.html#a51f4a34749bac13dea8e477c5a747656">define</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> Real a_permittivity);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  <a class="code hl_function" href="classDielectric.html#a51f4a34749bac13dea8e477c5a747656">define</a>(<span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp; a_baseIF, <span class="keyword">const</span> std::function&lt;Real(<span class="keyword">const</span> RealVect a_pos)&gt;&amp; a_permittivity);</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> RefCountedPtr&lt;BaseIF&gt;&amp;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  <a class="code hl_function" href="classDielectric.html#a0b54c7434a6bddd4f5d8c3f857c42ddb">getImplicitFunction</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  <span class="keyword">virtual</span> Real</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  <a class="code hl_function" href="classDielectric.html#a8fef4250602bec4fda20f4d1b85d89b4">getPermittivity</a>(<span class="keyword">const</span> RealVect&amp; a_pos) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span></div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  <a class="code hl_function" href="classDielectric.html#a8f7fc06290767927bb243190d7c2784d">setMaterial</a>(<span class="keyword">const</span> std::string&amp; a_material);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> std::string&amp;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <a class="code hl_function" href="classDielectric.html#af513047a4df585184eecf4e6237a4e6f">getMaterial</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="classDielectric.html#a30cf1257115ba50e297179cf2ce8b08b">  110</a></span>  RefCountedPtr&lt;BaseIF&gt; <a class="code hl_variable" href="classDielectric.html#a30cf1257115ba50e297179cf2ce8b08b">m_baseIF</a>;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno"><a class="line" href="classDielectric.html#a9fd381b6bdd4da72a98cf6e85df1057a">  115</a></span>  Real <a class="code hl_variable" href="classDielectric.html#a9fd381b6bdd4da72a98cf6e85df1057a">m_constantPermittivity</a>;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span></div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno"><a class="line" href="classDielectric.html#ae24bf31061fffbefddc61d4b1b014bf2">  120</a></span>  std::function&lt;Real(<span class="keyword">const</span> RealVect a_pos)&gt; <a class="code hl_variable" href="classDielectric.html#ae24bf31061fffbefddc61d4b1b014bf2">m_variablePermittivity</a>;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span></div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno"><a class="line" href="classDielectric.html#a3877f10712b3e43eb6f786c389de1292">  125</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classDielectric.html#a3877f10712b3e43eb6f786c389de1292">m_useConstant</a>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="classDielectric.html#ac4186332f63d2da4683ec3ea7dfe2f5d">  130</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="classDielectric.html#ac4186332f63d2da4683ec3ea7dfe2f5d">m_isDefined</a>;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span></div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno"><a class="line" href="classDielectric.html#adbe52e6f0ee8fff39835b6f0b11e8fd6">  135</a></span>  std::string <a class="code hl_variable" href="classDielectric.html#adbe52e6f0ee8fff39835b6f0b11e8fd6">m_material</a>;</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>};</div>
 </div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span> </div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span> </div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span><span class="preprocessor">#include &lt;CD_NamespaceFooter.H&gt;</span></div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span> </div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclassDielectric_html_a0b54c7434a6bddd4f5d8c3f857c42ddb"><div class="ttname"><a href="classDielectric.html#a0b54c7434a6bddd4f5d8c3f857c42ddb">Dielectric::getImplicitFunction</a></div><div class="ttdeci">virtual const RefCountedPtr&lt; BaseIF &gt; &amp; getImplicitFunction() const</div><div class="ttdoc">Get level-set function.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.cpp:73</div></div>
-<div class="ttc" id="aclassDielectric_html_a30cf1257115ba50e297179cf2ce8b08b"><div class="ttname"><a href="classDielectric.html#a30cf1257115ba50e297179cf2ce8b08b">Dielectric::m_baseIF</a></div><div class="ttdeci">RefCountedPtr&lt; BaseIF &gt; m_baseIF</div><div class="ttdoc">Implicit function.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:93</div></div>
-<div class="ttc" id="aclassDielectric_html_a3877f10712b3e43eb6f786c389de1292"><div class="ttname"><a href="classDielectric.html#a3877f10712b3e43eb6f786c389de1292">Dielectric::m_useConstant</a></div><div class="ttdeci">bool m_useConstant</div><div class="ttdoc">Use constant permittivity or not.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:108</div></div>
+<div class="ttc" id="aclassDielectric_html_a30cf1257115ba50e297179cf2ce8b08b"><div class="ttname"><a href="classDielectric.html#a30cf1257115ba50e297179cf2ce8b08b">Dielectric::m_baseIF</a></div><div class="ttdeci">RefCountedPtr&lt; BaseIF &gt; m_baseIF</div><div class="ttdoc">Implicit function.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:110</div></div>
+<div class="ttc" id="aclassDielectric_html_a3877f10712b3e43eb6f786c389de1292"><div class="ttname"><a href="classDielectric.html#a3877f10712b3e43eb6f786c389de1292">Dielectric::m_useConstant</a></div><div class="ttdeci">bool m_useConstant</div><div class="ttdoc">Use constant permittivity or not.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:125</div></div>
 <div class="ttc" id="aclassDielectric_html_a51f4a34749bac13dea8e477c5a747656"><div class="ttname"><a href="classDielectric.html#a51f4a34749bac13dea8e477c5a747656">Dielectric::define</a></div><div class="ttdeci">virtual void define(const RefCountedPtr&lt; BaseIF &gt; &amp;a_baseIF, const Real a_permittivity)</div><div class="ttdoc">Define function.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.cpp:46</div></div>
 <div class="ttc" id="aclassDielectric_html_a7b8d0dcb3d6f2673d6c7a6d726ee2cab"><div class="ttname"><a href="classDielectric.html#a7b8d0dcb3d6f2673d6c7a6d726ee2cab">Dielectric::~Dielectric</a></div><div class="ttdeci">virtual ~Dielectric()</div><div class="ttdoc">Destructor (does nothing).</div></div>
+<div class="ttc" id="aclassDielectric_html_a8f7fc06290767927bb243190d7c2784d"><div class="ttname"><a href="classDielectric.html#a8f7fc06290767927bb243190d7c2784d">Dielectric::setMaterial</a></div><div class="ttdeci">virtual void setMaterial(const std::string &amp;a_material)</div><div class="ttdoc">Set the name of the material the dielectric is made of.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.cpp:98</div></div>
 <div class="ttc" id="aclassDielectric_html_a8fef4250602bec4fda20f4d1b85d89b4"><div class="ttname"><a href="classDielectric.html#a8fef4250602bec4fda20f4d1b85d89b4">Dielectric::getPermittivity</a></div><div class="ttdeci">virtual Real getPermittivity(const RealVect &amp;a_pos) const</div><div class="ttdoc">Get permittivity.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.cpp:81</div></div>
 <div class="ttc" id="aclassDielectric_html_a93e25ce2a02b531dd2efa0970333ffcc"><div class="ttname"><a href="classDielectric.html#a93e25ce2a02b531dd2efa0970333ffcc">Dielectric::Dielectric</a></div><div class="ttdeci">Dielectric()</div><div class="ttdoc">Weak constructor, must subsequently call one of the define methods.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.cpp:18</div></div>
-<div class="ttc" id="aclassDielectric_html_a9fd381b6bdd4da72a98cf6e85df1057a"><div class="ttname"><a href="classDielectric.html#a9fd381b6bdd4da72a98cf6e85df1057a">Dielectric::m_constantPermittivity</a></div><div class="ttdeci">Real m_constantPermittivity</div><div class="ttdoc">Constant permittivity.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:98</div></div>
-<div class="ttc" id="aclassDielectric_html_ac4186332f63d2da4683ec3ea7dfe2f5d"><div class="ttname"><a href="classDielectric.html#ac4186332f63d2da4683ec3ea7dfe2f5d">Dielectric::m_isDefined</a></div><div class="ttdeci">bool m_isDefined</div><div class="ttdoc">Is defined or not.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:113</div></div>
-<div class="ttc" id="aclassDielectric_html_ae24bf31061fffbefddc61d4b1b014bf2"><div class="ttname"><a href="classDielectric.html#ae24bf31061fffbefddc61d4b1b014bf2">Dielectric::m_variablePermittivity</a></div><div class="ttdeci">std::function&lt; Real(const RealVect a_pos)&gt; m_variablePermittivity</div><div class="ttdoc">Variable permittivity.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:103</div></div>
+<div class="ttc" id="aclassDielectric_html_a9fd381b6bdd4da72a98cf6e85df1057a"><div class="ttname"><a href="classDielectric.html#a9fd381b6bdd4da72a98cf6e85df1057a">Dielectric::m_constantPermittivity</a></div><div class="ttdeci">Real m_constantPermittivity</div><div class="ttdoc">Constant permittivity.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:115</div></div>
+<div class="ttc" id="aclassDielectric_html_ac4186332f63d2da4683ec3ea7dfe2f5d"><div class="ttname"><a href="classDielectric.html#ac4186332f63d2da4683ec3ea7dfe2f5d">Dielectric::m_isDefined</a></div><div class="ttdeci">bool m_isDefined</div><div class="ttdoc">Is defined or not.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:130</div></div>
+<div class="ttc" id="aclassDielectric_html_adbe52e6f0ee8fff39835b6f0b11e8fd6"><div class="ttname"><a href="classDielectric.html#adbe52e6f0ee8fff39835b6f0b11e8fd6">Dielectric::m_material</a></div><div class="ttdeci">std::string m_material</div><div class="ttdoc">Material name, empty if the geometry did not name it.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:135</div></div>
+<div class="ttc" id="aclassDielectric_html_ae24bf31061fffbefddc61d4b1b014bf2"><div class="ttname"><a href="classDielectric.html#ae24bf31061fffbefddc61d4b1b014bf2">Dielectric::m_variablePermittivity</a></div><div class="ttdeci">std::function&lt; Real(const RealVect a_pos)&gt; m_variablePermittivity</div><div class="ttdoc">Variable permittivity.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.H:120</div></div>
+<div class="ttc" id="aclassDielectric_html_af513047a4df585184eecf4e6237a4e6f"><div class="ttname"><a href="classDielectric.html#af513047a4df585184eecf4e6237a4e6f">Dielectric::getMaterial</a></div><div class="ttdeci">virtual const std::string &amp; getMaterial() const</div><div class="ttdoc">Get the name of the material the dielectric is made of.</div><div class="ttdef"><b>Definition</b> CD_Dielectric.cpp:106</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

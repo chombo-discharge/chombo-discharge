@@ -182,6 +182,7 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#field-emission">Field emission</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#surface-physics-per-material">Surface physics per material</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#warnings-and-caveats">Warnings and caveats</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#higher-order-reactions">Higher-order reactions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#id16">Townsend coefficients</a></li>
@@ -896,6 +897,19 @@ The difference between <code class="docutils literal notranslate"><span class="p
 <span class="w">  </span><span class="nf">parseRuntimeOptions</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * @brief Give the physics the material names of the geometry's electrodes and dielectrics.</span>
+<span class="cm">   * @details Called by the stepper once the geometry is known and before any emission. The material index passed to</span>
+<span class="cm">   * surfaceEmissionEB() and surfaceSolidExchangeEB() indexes these lists: a_electrodeMaterials when the surface is an</span>
+<span class="cm">   * electrode, a_dielectricMaterials when it is a dielectric. A name is empty where the geometry did not name the</span>
+<span class="cm">   * material. The default stores the names in m_electrodeMaterials and m_dielectricMaterials.</span>
+<span class="cm">   * @param[in] a_electrodeMaterials  Material name of each electrode, in the geometry's order.</span>
+<span class="cm">   * @param[in] a_dielectricMaterials Material name of each dielectric, in the geometry's order.</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
+<span class="w">  </span><span class="nf">defineMaterials</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_electrodeMaterials</span><span class="p">,</span>
+<span class="w">                  </span><span class="k">const</span><span class="w"> </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a_dielectricMaterials</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
+
+<span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Set initial surface charge. Default is 0, override if you want.</span>
 <span class="cm">   * @param[in] a_time Simulation time</span>
 <span class="cm">   * @param[in] a_pos  Physical coordinate</span>
@@ -1097,6 +1111,7 @@ The difference between <code class="docutils literal notranslate"><span class="p
 <span class="cm">   * @param[in]  a_bndryArea            Gas-side cut-cell boundary area - not multiplied by dx (2D) or dx^2 (3D).</span>
 <span class="cm">   * @param[in]  a_dx                   Grid resolution on this level in each direction.</span>
 <span class="cm">   * @param[in]  a_dt                   Time step.</span>
+<span class="cm">   * @param[in]  a_matIndex             Index of the dielectric among the geometry's dielectrics.</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span>
 <span class="w">  </span><span class="nf">surfaceSolidExchangeEB</span><span class="p">(</span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&amp;</span><span class="w">       </span><span class="n">a_surfaceDensityChange</span><span class="p">,</span>
@@ -1108,7 +1123,8 @@ The difference between <code class="docutils literal notranslate"><span class="p
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_bndryNormal</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_bndryArea</span><span class="p">,</span>
 <span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">RealVect</span><span class="o">&amp;</span><span class="w">     </span><span class="n">a_dx</span><span class="p">,</span>
-<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_dt</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
+<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="n">Real</span><span class="w">          </span><span class="n">a_dt</span><span class="p">,</span>
+<span class="w">                         </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w">           </span><span class="n">a_matIndex</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief Resolve secondary emission on one face of the computational domain.</span>
@@ -1411,6 +1427,16 @@ The difference between <code class="docutils literal notranslate"><span class="p
 <span class="cm">   * @brief List of reactions for the KMC solver</span>
 <span class="cm">   */</span>
 <span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">KMCReaction</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_kmcReactions</span><span class="p">;</span>
+
+<span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * @brief Material name of each electrode, in the geometry's order. Set by defineMaterials().</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_electrodeMaterials</span><span class="p">;</span>
+
+<span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * @brief Material name of each dielectric, in the geometry's order. Set by defineMaterials().</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="n">Vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_dielectricMaterials</span><span class="p">;</span>
 
 <span class="w">  </span><span class="cm">/**</span>
 <span class="cm">   * @brief List of photoionization reactions</span>
@@ -3579,7 +3605,7 @@ When restarting from a checkpoint file that was written without solid species, t
 <section id="field-emission">
 <h3>Field emission<a class="headerlink" href="#field-emission" title="Permalink to this heading"></a></h3>
 <p>Field emission for a specified species is supported by including a <code class="docutils literal notranslate"><span class="pre">field</span> <span class="pre">emission</span></code> specifier.
-The emitting surface is set by <code class="docutils literal notranslate"><span class="pre">surface</span></code>, which is either <code class="docutils literal notranslate"><span class="pre">electrode</span></code>, <code class="docutils literal notranslate"><span class="pre">dielectric</span></code>, or <code class="docutils literal notranslate"><span class="pre">domain</span></code>.
+The emitting surface is set by <code class="docutils literal notranslate"><span class="pre">surface</span></code>, which is either <code class="docutils literal notranslate"><span class="pre">electrode</span></code>, <code class="docutils literal notranslate"><span class="pre">dielectric</span></code>, <code class="docutils literal notranslate"><span class="pre">domain</span></code>, or the name of a material (see <a class="reference internal" href="#chap-itokmcmaterials"><span class="std std-ref">Surface physics per material</span></a>).
 For <code class="docutils literal notranslate"><span class="pre">domain</span></code>, a <code class="docutils literal notranslate"><span class="pre">boundaries</span></code> array lists the domain faces, as for <code class="docutils literal notranslate"><span class="pre">domain</span> <span class="pre">emission</span></code> (see <a class="reference internal" href="#chap-itokmcdomainemission"><span class="std std-ref">Emission on the domain boundary</span></a>).
 Only negatively charged species are emitted, and only where the surface is a cathode; an entry for any other species has no effect.
 The emitted particles are placed at the centroid of the boundary cell.
@@ -3642,6 +3668,42 @@ Note, however, that the number of emitted electrons is proportional to the area 
 <span class="p">]</span>
 </pre></div>
 </div>
+</section>
+<section id="surface-physics-per-material">
+<span id="chap-itokmcmaterials"></span><h3>Surface physics per material<a class="headerlink" href="#surface-physics-per-material" title="Permalink to this heading"></a></h3>
+<p>A geometry can name the materials its electrodes and dielectrics are made of; a geometry read from an <code class="docutils literal notranslate"><span class="pre">.ebg</span></code> file names them after the file’s materials (see <a class="reference internal" href="../Source/ComputationalGeometry.html#chap-ebgfile"><span class="std std-ref">Geometries from .ebg files</span></a>).
+Entries of <code class="docutils literal notranslate"><span class="pre">electrode</span> <span class="pre">emission</span></code>, <code class="docutils literal notranslate"><span class="pre">dielectric</span> <span class="pre">emission</span></code>, <code class="docutils literal notranslate"><span class="pre">surface</span> <span class="pre">reactions</span></code> and <code class="docutils literal notranslate"><span class="pre">field</span> <span class="pre">emission</span></code> can then apply to one material only:</p>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">electrode</span> <span class="pre">emission</span></code>, <code class="docutils literal notranslate"><span class="pre">dielectric</span> <span class="pre">emission</span></code> and <code class="docutils literal notranslate"><span class="pre">surface</span> <span class="pre">reactions</span></code>, an entry takes an optional <code class="docutils literal notranslate"><span class="pre">&quot;surface&quot;:</span> <span class="pre">&quot;&lt;material&gt;&quot;</span></code>.
+The material must be of the section’s kind: an electrode material in <code class="docutils literal notranslate"><span class="pre">electrode</span> <span class="pre">emission</span></code>, a dielectric material in the other two.
+An entry without <code class="docutils literal notranslate"><span class="pre">surface</span></code> applies to every material of the kind.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">field</span> <span class="pre">emission</span></code>, <code class="docutils literal notranslate"><span class="pre">surface</span></code> takes a material name of either kind as well as <code class="docutils literal notranslate"><span class="pre">electrode</span></code>, <code class="docutils literal notranslate"><span class="pre">dielectric</span></code> and <code class="docutils literal notranslate"><span class="pre">domain</span></code>.</p></li>
+</ul>
+<p>Each material gets the entries that apply to every material of its kind and the entries that name it, in the order of the chemistry file.
+Entries add up; none replaces another.
+A material the geometry does not have, or one of the wrong kind, stops the run, as does a material called <code class="docutils literal notranslate"><span class="pre">electrode</span></code>, <code class="docutils literal notranslate"><span class="pre">dielectric</span></code> or <code class="docutils literal notranslate"><span class="pre">domain</span></code>.
+The kinds are not material names: <code class="docutils literal notranslate"><span class="pre">&quot;surface&quot;:</span> <span class="pre">&quot;dielectric&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">dielectric</span> <span class="pre">emission</span></code> stops the run, since leaving <code class="docutils literal notranslate"><span class="pre">surface</span></code> out already means every dielectric.</p>
+<p>A surface takes the material whose implicit function is closest to zero at the cut cell’s boundary centroid.
+In the example below, electrons that hit the glass are captured as surface electrons and desorb again, while those that hit any other dielectric are absorbed:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="nt">"dielectric emission"</span><span class="p">:</span>
+<span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"reaction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e -&gt; e(s)"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"efficiency"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"surface"</span><span class="p">:</span><span class="w"> </span><span class="s2">"glass"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">],</span>
+<span class="nt">"surface reactions"</span><span class="p">:</span>
+<span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"reaction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e(s) -&gt; e"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"rate"</span><span class="p">:</span><span class="w"> </span><span class="mf">1E8</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"surface"</span><span class="p">:</span><span class="w"> </span><span class="s2">"glass"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>The test <code class="file docutils literal notranslate"><span class="pre">$DISCHARGE_HOME/Exec/Tests/ItoKMC/Materials</span></code> runs this on two touching slabs of glass and polymer.</p>
 </section>
 <section id="warnings-and-caveats">
 <span id="chap-itokmcwarnings"></span><h3>Warnings and caveats<a class="headerlink" href="#warnings-and-caveats" title="Permalink to this heading"></a></h3>

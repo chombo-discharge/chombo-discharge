@@ -81,6 +81,7 @@ $(function() {
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classEBGeometryIF-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">EBGeometryIF Class Reference</div></div>
@@ -114,9 +115,8 @@ Collaboration diagram for EBGeometryIF:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a807388788cba10eca045a1130cae4a6e" id="r_a807388788cba10eca045a1130cae4a6e"><td class="memItemLeft" align="right" valign="top"><a id="a807388788cba10eca045a1130cae4a6e" name="a807388788cba10eca045a1130cae4a6e"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Tape</b> = EBGeometry::Tape&lt;Real&gt;</td></tr>
-<tr class="memdesc:a807388788cba10eca045a1130cae4a6e"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a807388788cba10eca045a1130cae4a6e" title="Tape type that every EBGeometry expression is compiled into.">Tape</a> type that every EBGeometry expression is compiled into. <br /></td></tr>
+<tr class="memitem:a88304dc497fc71dc6b910f8dda54ff58" id="r_a88304dc497fc71dc6b910f8dda54ff58"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">Tape</a> = EBGeometry::Tape&lt;Real, EBGeometry::TapeFeature::Weld&gt;</td></tr>
+<tr class="memdesc:a88304dc497fc71dc6b910f8dda54ff58"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58" title="Tape type that every EBGeometry expression is compiled into.">Tape</a> type that every EBGeometry expression is compiled into.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -124,16 +124,26 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EBGeometryIF</b> ()=delete</td></tr>
 <tr class="memdesc:a31d4d230620953047a972af540628010"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disallowed default constructor. <br /></td></tr>
 <tr class="memitem:ad70f2b4016599277e727a6f0275cc331" id="r_ad70f2b4016599277e727a6f0275cc331"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad70f2b4016599277e727a6f0275cc331">EBGeometryIF</a> (const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;a_pool, const EBGeometry::Expr&lt; Real &gt; &amp;a_expression, const bool a_flipInside, const Real a_zCoord)</td></tr>
-<tr class="memdesc:ad70f2b4016599277e727a6f0275cc331"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Compiles the expression into the pool.  <br /></td></tr>
+<tr class="memdesc:ad70f2b4016599277e727a6f0275cc331"><td class="mdescLeft">&#160;</td><td class="mdescRight">Full constructor. Compiles the expression into the pool and evaluates the whole object.  <br /></td></tr>
+<tr class="memitem:a84db1a28b759d0d1abd426cd10783cc8" id="r_a84db1a28b759d0d1abd426cd10783cc8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84db1a28b759d0d1abd426cd10783cc8">EBGeometryIF</a> (const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;a_pool, const <a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">Tape</a> &amp;a_tape, const uint32_t a_region, const bool a_flipInside, const Real a_zCoord)</td></tr>
+<tr class="memdesc:a84db1a28b759d0d1abd426cd10783cc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor from a compiled tape. Evaluates the whole object or one of its regions.  <br /></td></tr>
+<tr class="memitem:a87a3346b28443d51bb81738e5e73ad22" id="r_a87a3346b28443d51bb81738e5e73ad22"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87a3346b28443d51bb81738e5e73ad22">EBGeometryIF</a> (const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;a_pool, const <a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">Tape</a> &amp;a_tape, const EBGeometry::Subdomains &amp;a_subdomains, const uint32_t a_subdomain, const bool a_flipInside, const Real a_zCoord)</td></tr>
+<tr class="memdesc:a87a3346b28443d51bb81738e5e73ad22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor from a compiled tape. Evaluates a set of the tape's regions as one solid.  <br /></td></tr>
 <tr class="memitem:a7ba553c6da91793cad6b9c196cce86c9" id="r_a7ba553c6da91793cad6b9c196cce86c9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ba553c6da91793cad6b9c196cce86c9">EBGeometryIF</a> (const <a class="el" href="classEBGeometryIF.html">EBGeometryIF</a> &amp;a_inputIF)</td></tr>
 <tr class="memdesc:a7ba553c6da91793cad6b9c196cce86c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor. The copy shares the tape and the pool.  <br /></td></tr>
 <tr class="memitem:a881322bb980fed032406e0477a7d259e" id="r_a881322bb980fed032406e0477a7d259e"><td class="memItemLeft" align="right" valign="top"><a id="a881322bb980fed032406e0477a7d259e" name="a881322bb980fed032406e0477a7d259e"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~EBGeometryIF</b> ()</td></tr>
 <tr class="memdesc:a881322bb980fed032406e0477a7d259e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
 <tr class="memitem:aad58dae0f17a0eb992d75336dd6aafaa" id="r_aad58dae0f17a0eb992d75336dd6aafaa"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad58dae0f17a0eb992d75336dd6aafaa">value</a> (const RealVect &amp;a_point) const override</td></tr>
-<tr class="memdesc:aad58dae0f17a0eb992d75336dd6aafaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Value function. Returns the signed distance to the object, negative on the inside unless flipped.  <br /></td></tr>
+<tr class="memdesc:aad58dae0f17a0eb992d75336dd6aafaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Value function. Returns the function of the object, region or set, negative on the inside unless flipped.  <br /></td></tr>
 <tr class="memitem:a7ee9d7866f2c8aaaef19d4fcfab34a71" id="r_a7ee9d7866f2c8aaaef19d4fcfab34a71"><td class="memItemLeft" align="right" valign="top">virtual BaseIF *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ee9d7866f2c8aaaef19d4fcfab34a71">newImplicitFunction</a> () const override</td></tr>
 <tr class="memdesc:a7ee9d7866f2c8aaaef19d4fcfab34a71"><td class="mdescLeft">&#160;</td><td class="mdescRight">IF factory method.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a80aeb14e3db8729d83cba7003541944f" id="r_a80aeb14e3db8729d83cba7003541944f"><td class="memItemLeft" align="right" valign="top"><a id="a80aeb14e3db8729d83cba7003541944f" name="a80aeb14e3db8729d83cba7003541944f"></a>
+static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>WholeObject</b> = std::numeric_limits&lt;uint32_t&gt;::max()</td></tr>
+<tr class="memdesc:a80aeb14e3db8729d83cba7003541944f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Region number meaning the whole object rather than one of its regions. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -141,8 +151,17 @@ Protected Attributes</h2></td></tr>
 std::shared_ptr&lt; EBGeometry::Pool &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>m_pool</b></td></tr>
 <tr class="memdesc:aad59e194549f1b16fe410d0156a5b9cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pool that holds the tape. <br /></td></tr>
 <tr class="memitem:a7e030d6ecf8c14732ade3ef2eaa18a7e" id="r_a7e030d6ecf8c14732ade3ef2eaa18a7e"><td class="memItemLeft" align="right" valign="top"><a id="a7e030d6ecf8c14732ade3ef2eaa18a7e" name="a7e030d6ecf8c14732ade3ef2eaa18a7e"></a>
-<a class="el" href="#a807388788cba10eca045a1130cae4a6e">Tape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_tape</b></td></tr>
+<a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">Tape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m_tape</b></td></tr>
 <tr class="memdesc:a7e030d6ecf8c14732ade3ef2eaa18a7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiled expression. <br /></td></tr>
+<tr class="memitem:a239a677d702e2aa502f482839bedfa2b" id="r_a239a677d702e2aa502f482839bedfa2b"><td class="memItemLeft" align="right" valign="top"><a id="a239a677d702e2aa502f482839bedfa2b" name="a239a677d702e2aa502f482839bedfa2b"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>m_region</b></td></tr>
+<tr class="memdesc:a239a677d702e2aa502f482839bedfa2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Region that is evaluated, or WholeObject. Unused when a set is evaluated. <br /></td></tr>
+<tr class="memitem:a7505059a2e09e6122bc63ae6df773300" id="r_a7505059a2e09e6122bc63ae6df773300"><td class="memItemLeft" align="right" valign="top"><a id="a7505059a2e09e6122bc63ae6df773300" name="a7505059a2e09e6122bc63ae6df773300"></a>
+EBGeometry::Subdomains&#160;</td><td class="memItemRight" valign="bottom"><b>m_subdomains</b></td></tr>
+<tr class="memdesc:a7505059a2e09e6122bc63ae6df773300"><td class="mdescLeft">&#160;</td><td class="mdescRight">Table that puts the tape's regions in sets. Empty unless a set is evaluated. <br /></td></tr>
+<tr class="memitem:afdabd2efea588aba5234970c3c5fd3de" id="r_afdabd2efea588aba5234970c3c5fd3de"><td class="memItemLeft" align="right" valign="top"><a id="afdabd2efea588aba5234970c3c5fd3de" name="afdabd2efea588aba5234970c3c5fd3de"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>m_subdomain</b></td></tr>
+<tr class="memdesc:afdabd2efea588aba5234970c3c5fd3de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set that is evaluated, or EBGeometry::Subdomains::None when a region or the whole object is. <br /></td></tr>
 <tr class="memitem:a9a93e32b83f542b94e5d41a67f2d6bfb" id="r_a9a93e32b83f542b94e5d41a67f2d6bfb"><td class="memItemLeft" align="right" valign="top"><a id="a9a93e32b83f542b94e5d41a67f2d6bfb" name="a9a93e32b83f542b94e5d41a67f2d6bfb"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_flipInside</b></td></tr>
 <tr class="memdesc:a9a93e32b83f542b94e5d41a67f2d6bfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hook for making outside -&gt; inside. <br /></td></tr>
@@ -152,10 +171,28 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_zCoord</b></td></tr
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Binding of an EBGeometry expression to Chombo's implicit functions. </p>
-<p>The expression is compiled into a tape in the pool given to the constructor. Copies share the tape and the pool, and each copy holds the pool so that the tape cannot outlive it. Since EBGeometry is inherently 3D and chombo-discharge is both 2D and 3D, the object is sliced through a specified z-coordinate in 2D simulations. </p>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<p>The function is the whole object's signed distance, the function of one region of the object's overlay, or the function of a set of regions taken as one solid. The latter two let several implicit functions share one tape. Copies share the tape and the pool, and each copy holds the pool so that the tape cannot outlive it. Since EBGeometry is inherently 3D and chombo-discharge is both 2D and 3D, the object is sliced through a specified z-coordinate in 2D simulations. </p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="a88304dc497fc71dc6b910f8dda54ff58" name="a88304dc497fc71dc6b910f8dda54ff58"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88304dc497fc71dc6b910f8dda54ff58">&#9670;&#160;</a></span>Tape</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">EBGeometryIF::Tape</a> = EBGeometry::Tape&lt;Real, EBGeometry::TapeFeature::Weld&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58" title="Tape type that every EBGeometry expression is compiled into.">Tape</a> type that every EBGeometry expression is compiled into. </p>
+<p>Regions that face each other across a gap narrower than the tape's interface tolerance share one interface. The whole object's signed distance does not depend on this, but each region's does, the background region 0 included. </p>
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad70f2b4016599277e727a6f0275cc331" name="ad70f2b4016599277e727a6f0275cc331"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad70f2b4016599277e727a6f0275cc331">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad70f2b4016599277e727a6f0275cc331">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -183,7 +220,7 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_zCoord</b></td></tr
       </table>
 </div><div class="memdoc">
 
-<p>Full constructor. Compiles the expression into the pool. </p>
+<p>Full constructor. Compiles the expression into the pool and evaluates the whole object. </p>
 <p>Compiling writes to the pool, so no other thread may use the pool while this constructor runs. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_pool</td><td>Pool that the tape is compiled into. </td></tr>
@@ -196,8 +233,110 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_zCoord</b></td></tr
 
 </div>
 </div>
+<a id="a84db1a28b759d0d1abd426cd10783cc8" name="a84db1a28b759d0d1abd426cd10783cc8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84db1a28b759d0d1abd426cd10783cc8">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">EBGeometryIF::EBGeometryIF </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_pool</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">Tape</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_tape</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t</td>          <td class="paramname"><span class="paramname"><em>a_region</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>a_flipInside</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_zCoord</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Constructor from a compiled tape. Evaluates the whole object or one of its regions. </p>
+<p>The tape is shared, not copied, so several implicit functions can evaluate different regions of one tape. A region's function is negative exactly inside the region, and its zero contour is the region's surface, the interfaces with other regions included. Aborts if the pool is null or does not hold the tape, or if the region is neither WholeObject nor one of the tape's regions. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_pool</td><td>Pool that holds the tape. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_tape</td><td>Compiled object. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_region</td><td>Region to evaluate, or WholeObject. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_flipInside</td><td>Hook for making inside -&gt; outside. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_zCoord</td><td>z-coordinate through which the object is sliced in 2D. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a87a3346b28443d51bb81738e5e73ad22" name="a87a3346b28443d51bb81738e5e73ad22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87a3346b28443d51bb81738e5e73ad22">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">EBGeometryIF::EBGeometryIF </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; EBGeometry::Pool &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a_pool</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88304dc497fc71dc6b910f8dda54ff58">Tape</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a_tape</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const EBGeometry::Subdomains &amp;</td>          <td class="paramname"><span class="paramname"><em>a_subdomains</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t</td>          <td class="paramname"><span class="paramname"><em>a_subdomain</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>a_flipInside</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Real</td>          <td class="paramname"><span class="paramname"><em>a_zCoord</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Constructor from a compiled tape. Evaluates a set of the tape's regions as one solid. </p>
+<p>The tape and the set table are shared, not copied. The function is negative exactly inside the set and zero only where one of its regions meets a region outside it, never on the contact between two of its own. Aborts if the subdomain is not one of the table's. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_pool</td><td>Pool that holds the tape and the table. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_tape</td><td>Compiled object. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_subdomains</td><td>Table that puts each of the tape's regions in a set, or in none. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_subdomain</td><td>Set to evaluate. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_flipInside</td><td>Hook for making inside -&gt; outside. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_zCoord</td><td>z-coordinate through which the object is sliced in 2D. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a7ba553c6da91793cad6b9c196cce86c9" name="a7ba553c6da91793cad6b9c196cce86c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ba553c6da91793cad6b9c196cce86c9">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ba553c6da91793cad6b9c196cce86c9">&#9670;&#160;</a></span>EBGeometryIF() <span class="overload">[4/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -273,7 +412,7 @@ Real&#160;</td><td class="memItemRight" valign="bottom"><b>m_zCoord</b></td></tr
 </table>
 </div><div class="memdoc">
 
-<p>Value function. Returns the signed distance to the object, negative on the inside unless flipped. </p>
+<p>Value function. Returns the function of the object, region or set, negative on the inside unless flipped. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">a_point</td><td>Physical position. </td></tr>

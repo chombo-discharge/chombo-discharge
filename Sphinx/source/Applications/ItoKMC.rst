@@ -2604,7 +2604,7 @@ Field emission
 --------------
 
 Field emission for a specified species is supported by including a ``field emission`` specifier.
-The emitting surface is set by ``surface``, which is either ``electrode``, ``dielectric``, or ``domain``.
+The emitting surface is set by ``surface``, which is either ``electrode``, ``dielectric``, ``domain``, or the name of a material (see :ref:`Chap:ItoKMCMaterials`).
 For ``domain``, a ``boundaries`` array lists the domain faces, as for ``domain emission`` (see :ref:`Chap:ItoKMCDomainEmission`).
 Only negatively charged species are emitted, and only where the surface is a cathode; an entry for any other species has no effect.
 The emitted particles are placed at the centroid of the boundary cell.
@@ -2675,6 +2675,48 @@ Below, we show an example that includes both Schottky and Fowler-Nordheim emissi
 	}
     ]		
 
+
+.. _Chap:ItoKMCMaterials:
+
+Surface physics per material
+----------------------------
+
+A geometry can name the materials its electrodes and dielectrics are made of; a geometry read from an ``.ebg`` file names them after the file's materials (see :ref:`Chap:EBGFile`).
+Entries of ``electrode emission``, ``dielectric emission``, ``surface reactions`` and ``field emission`` can then apply to one material only:
+
+* In ``electrode emission``, ``dielectric emission`` and ``surface reactions``, an entry takes an optional ``"surface": "<material>"``.
+  The material must be of the section's kind: an electrode material in ``electrode emission``, a dielectric material in the other two.
+  An entry without ``surface`` applies to every material of the kind.
+* In ``field emission``, ``surface`` takes a material name of either kind as well as ``electrode``, ``dielectric`` and ``domain``.
+
+Each material gets the entries that apply to every material of its kind and the entries that name it, in the order of the chemistry file.
+Entries add up; none replaces another.
+A material the geometry does not have, or one of the wrong kind, stops the run, as does a material called ``electrode``, ``dielectric`` or ``domain``.
+The kinds are not material names: ``"surface": "dielectric"`` in ``dielectric emission`` stops the run, since leaving ``surface`` out already means every dielectric.
+
+A surface takes the material whose implicit function is closest to zero at the cut cell's boundary centroid.
+In the example below, electrons that hit the glass are captured as surface electrons and desorb again, while those that hit any other dielectric are absorbed:
+
+.. code-block:: json
+
+    "dielectric emission":
+    [
+	{
+	    "reaction": "e -> e(s)",
+	    "efficiency": 1.0,
+	    "surface": "glass"
+	}
+    ],
+    "surface reactions":
+    [
+	{
+	    "reaction": "e(s) -> e",
+	    "rate": 1E8,
+	    "surface": "glass"
+	}
+    ]
+
+The test :file:`$DISCHARGE_HOME/Exec/Tests/ItoKMC/Materials` runs this on two touching slabs of glass and polymer.
 
 .. _Chap:ItoKMCWarnings:
 		

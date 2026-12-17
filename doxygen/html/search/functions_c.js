@@ -11,7 +11,7 @@ var searchData=
   ['makecutgrids_8',['makeCutGrids',['../classPolyhedralGeometryShop.html#a5acbe4f2f672b786ed34cdcb5015a4d2',1,'PolyhedralGeometryShop']]],
   ['makediagweights_9',['makeDiagWeights',['../classLeastSquares.html#a81fecd00e40723aa4ef380c34e8a6f31',1,'LeastSquares']]],
   ['makedomains_10',['makeDomains',['../classScanShop.html#a560028473bf705e826c5a7750fb7c14c',1,'ScanShop']]],
-  ['makegrids_11',['makeGrids',['../classComputationalGeometry.html#a31c8acaa7a4947335b49ed71d1c82516',1,'ComputationalGeometry::makeGrids()'],['../classScanShop.html#a6ef4b6482859e790898e511169a5efb5',1,'ScanShop::makeGrids()']]],
+  ['makegrids_11',['makeGrids',['../classComputationalGeometry.html#a9c232674ba7a96f62172d20348703a9e',1,'ComputationalGeometry::makeGrids()'],['../classScanShop.html#a6ef4b6482859e790898e511169a5efb5',1,'ScanShop::makeGrids()']]],
   ['makeindices_12',['makeIndices',['../classMultiIndex.html#a33becf87e6cdea41ee8b917b2b8cbb8a',1,'MultiIndex']]],
   ['makekdcellmerger_13',['makeKDCellMerger',['../namespaceParticleManagement.html#a375f695f09c57e229d51db0a547ab011',1,'ParticleManagement']]],
   ['makeleveltiles_14',['makeLevelTiles',['../classTiledMeshRefine.html#a20eb194bbf08571fdbbe80fe2411d448',1,'TiledMeshRefine']]],

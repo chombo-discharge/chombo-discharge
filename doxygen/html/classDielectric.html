@@ -111,6 +111,10 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~Dielectric</b> ()
 <tr class="memdesc:a0b54c7434a6bddd4f5d8c3f857c42ddb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get level-set function.  <br /></td></tr>
 <tr class="memitem:a8fef4250602bec4fda20f4d1b85d89b4" id="r_a8fef4250602bec4fda20f4d1b85d89b4"><td class="memItemLeft" align="right" valign="top">virtual Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fef4250602bec4fda20f4d1b85d89b4">getPermittivity</a> (const RealVect &amp;a_pos) const</td></tr>
 <tr class="memdesc:a8fef4250602bec4fda20f4d1b85d89b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get permittivity.  <br /></td></tr>
+<tr class="memitem:a8f7fc06290767927bb243190d7c2784d" id="r_a8f7fc06290767927bb243190d7c2784d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f7fc06290767927bb243190d7c2784d">setMaterial</a> (const std::string &amp;a_material)</td></tr>
+<tr class="memdesc:a8f7fc06290767927bb243190d7c2784d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the name of the material the dielectric is made of.  <br /></td></tr>
+<tr class="memitem:af513047a4df585184eecf4e6237a4e6f" id="r_af513047a4df585184eecf4e6237a4e6f"><td class="memItemLeft" align="right" valign="top">virtual const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af513047a4df585184eecf4e6237a4e6f">getMaterial</a> () const</td></tr>
+<tr class="memdesc:af513047a4df585184eecf4e6237a4e6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the name of the material the dielectric is made of.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -129,6 +133,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_useConstant</b></td
 <tr class="memitem:ac4186332f63d2da4683ec3ea7dfe2f5d" id="r_ac4186332f63d2da4683ec3ea7dfe2f5d"><td class="memItemLeft" align="right" valign="top"><a id="ac4186332f63d2da4683ec3ea7dfe2f5d" name="ac4186332f63d2da4683ec3ea7dfe2f5d"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td></tr>
 <tr class="memdesc:ac4186332f63d2da4683ec3ea7dfe2f5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is defined or not. <br /></td></tr>
+<tr class="memitem:adbe52e6f0ee8fff39835b6f0b11e8fd6" id="r_adbe52e6f0ee8fff39835b6f0b11e8fd6"><td class="memItemLeft" align="right" valign="top"><a id="adbe52e6f0ee8fff39835b6f0b11e8fd6" name="adbe52e6f0ee8fff39835b6f0b11e8fd6"></a>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><b>m_material</b></td></tr>
+<tr class="memdesc:adbe52e6f0ee8fff39835b6f0b11e8fd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Material name, empty if the geometry did not name it. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>dielectric class. Simple tuple. </p>
@@ -300,6 +307,34 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
 
 </div>
 </div>
+<a id="af513047a4df585184eecf4e6237a4e6f" name="af513047a4df585184eecf4e6237a4e6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af513047a4df585184eecf4e6237a4e6f">&#9670;&#160;</a></span>getMaterial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string &amp; Dielectric::getMaterial </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the name of the material the dielectric is made of. </p>
+<dl class="section return"><dt>Returns</dt><dd>m_material, empty if the geometry did not name it. </dd></dl>
+
+</div>
+</div>
 <a id="a8fef4250602bec4fda20f4d1b85d89b4" name="a8fef4250602bec4fda20f4d1b85d89b4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8fef4250602bec4fda20f4d1b85d89b4">&#9670;&#160;</a></span>getPermittivity()</h2>
 
@@ -331,6 +366,39 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_isDefined</b></td><
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Returns permittivity for physical coordinates a_pos. </dd></dl>
+
+</div>
+</div>
+<a id="a8f7fc06290767927bb243190d7c2784d" name="a8f7fc06290767927bb243190d7c2784d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f7fc06290767927bb243190d7c2784d">&#9670;&#160;</a></span>setMaterial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Dielectric::setMaterial </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>a_material</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the name of the material the dielectric is made of. </p>
+<p><a class="el" href="namespacePhysics.html" title="Namespace containing physics models for use with chombo-discharge.">Physics</a> modules can tell materials apart by name. A geometry that does not name its materials leaves the name empty. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_material</td><td>Material name. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

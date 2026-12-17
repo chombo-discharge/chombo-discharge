@@ -507,16 +507,3 @@ High-voltage vessel
 * :file:`$DISCHARGE_HOME/Exec/Examples/DischargeInception/Vessel`.
   This program is set up in 2D (stationary) and 3D (transient) for discharge inception in atmospheric air.
   The input data is computed using BOLSIG+.
-
-Electrode with surface roughness
---------------------------------
-
-* :file:`$DISCHARGE_HOME/Exec/Examples/DischargeInception/ElectrodeRoughness`.
-  This program is set up in 2D (stationary) and 3D (transient) for discharge inception on an irregular electrode surface. 
-  We use SF6 transport data as input data, computed using BOLSIG+.
-
-Electrode with surface roughness
---------------------------------
-
-* :file:`$DISCHARGE_HOME/Exec/Examples/DischargeInception/ElectrodeRoughness`.
-  This program is set up in 2D and 3D (stationary) mode, and includes the influence of the Townsend criterion.
