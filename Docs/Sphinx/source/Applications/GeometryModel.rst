@@ -6,7 +6,7 @@ Geometry
 Functionality
 -------------
 
-The ``GeometryStepper`` class is a solver-less class used for supporting the development of new geometries, which in general derive from :ref:`Chap:ComputationalGeometry`.
+The ``GeometryStepper`` class is a solver-less class used for supporting the development of new geometries, which are ``.ebg`` files read by :ref:`Chap:ComputationalGeometry`.
 ``GeometryStepper`` implements :ref:`Chap:TimeStepper` without any true functionality.
 E.g., calling the ``advance`` method simply returns an infinitely large time step, and ``GeometryStepper`` provides no I/O functionality or cell refinement functionality.
 
@@ -28,3 +28,7 @@ To see available setup options, use
 .. code-block:: bash
 
    python setup.py --help
+
+The new application holds :file:`template.ebg`, a starting geometry to edit.
+Set ``ComputationalGeometry.file = template.ebg`` in its input file and run it to see the grids.
+Writing a geometry is described in :ref:`Chap:EBGFile`.

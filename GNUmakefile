@@ -1,5 +1,5 @@
 # This orchestrator drives BOTH the Chombo library build (the `chombo' target) and our own
-# Source/Geometries/Physics builds. The payload-precision config token (see Lib/Definitions.make)
+# Source/Physics builds. The payload-precision config token (see Lib/Definitions.make)
 # must be visible to every one of those sub-builds so all libraries share a single config string.
 # Chombo's makefiles never include Definitions.make, so without pulling the token in here and
 # exporting it the app would compute a token-bearing config and then fail to locate the (untagged)
@@ -8,18 +8,15 @@
 include $(DISCHARGE_HOME)/Lib/Definitions.make
 export XTRACONFIG
 
-all: discharge-source discharge-geometries discharge-physics
+all: discharge-source discharge-physics
 
 chombo:
 	$(MAKE) --directory=$(CHOMBO_HOME) USE_EB=TRUE USE_MF=TRUE lib
 
-discharge-lib: discharge-source discharge-geometries discharge-physics
+discharge-lib: discharge-source discharge-physics
 
 discharge-source: chombo
 	$(MAKE) --directory=$(DISCHARGE_HOME)/Source
-
-discharge-geometries: discharge-source
-	$(MAKE) --directory=$(DISCHARGE_HOME)/Geometries
 
 discharge-physics: discharge-source advectiondiffusion brownianwalker cdrplasma electrostatics geometry ito-kmc meshode radiativetransfer dischargeinception tracerparticle
 
@@ -54,8 +51,7 @@ tracerparticle: discharge-source
 	$(MAKE) --directory=$(DISCHARGE_HOME)/Physics/TracerParticle
 
 libclean:
-	$(MAKE) --directory=$(DISCHARGE_HOME)/Source     pristine
-	$(MAKE) --directory=$(DISCHARGE_HOME)/Geometries pristine
+	$(MAKE) --directory=$(DISCHARGE_HOME)/Source pristine
 
 allclean: libclean
 	$(MAKE) --directory=$(DISCHARGE_HOME)/Physics/AdvectionDiffusion pristine
@@ -77,4 +73,4 @@ pristine: allclean
 	find . -type f -name "*.d" -delete
 	find . -type f -name "*.o" -delete
 
-.PHONY: all chombo discharge-lib discharge-physics discharge-source discharge-geometries advectiondiffusion brownianwalker cdrplasma electrostatics geometry ito-kmc meshode radiativetransfer dischargeinception tracerparticle libclean allclean pristine
+.PHONY: all chombo discharge-lib discharge-physics discharge-source advectiondiffusion brownianwalker cdrplasma electrostatics geometry ito-kmc meshode radiativetransfer dischargeinception tracerparticle libclean allclean pristine

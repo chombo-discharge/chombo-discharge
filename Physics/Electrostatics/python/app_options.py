@@ -13,7 +13,6 @@ def write_template(args):
                      args.discharge_home + "/Source/Geometry/CD_ComputationalGeometry.options", \
                      args.discharge_home + "//Source/Electrostatics/CD_" + args.field_solver + ".options",\
                      args.discharge_home + "/Source/SurfaceODESolver/CD_SurfaceODESolver.options", \
-                     args.discharge_home + "/Geometries/" + args.geometry + "/CD_" + args.geometry + ".options", \
                      args.discharge_home + "/Physics/Electrostatics/CD_FieldStepper.options"]
 
     for opt in options_files:

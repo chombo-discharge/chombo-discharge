@@ -1,0 +1,26 @@
+ebg 1
+
+# A live rod above a dielectric slab on a grounded plate, for the domain -1 < x, y, z < 1. The rod lies on the y axis,
+# so the file also gives a geometry in 2D and in axisymmetric simulations.
+param r_rod = 0.1  # The radius of the rod
+param gap   = 0.3  # The distance from the rod's tip to the slab
+param slab  = 0.2  # The thickness of the slab
+param eps   = 4    # The relative permittivity of the slab
+
+plate_top = -0.8
+slab_top  = plate_top + slab
+
+material metal  { kind = "electrode", live = true }
+material ground { kind = "electrode", live = false }
+material solid  { kind = "dielectric", permittivity = eps }
+
+object overlay {
+  region plate = box((-2, -2, -2), (2, plate_top, 2)) material ground
+  region slab  = box((-2, plate_top, -2), (2, slab_top, 2)) material solid
+  region rod   = capsule((0, slab_top + gap, 0), (0, 2, 0), r_rod).label("rod") material metal
+}
+
+domain refinement {
+  group rod  = label("rod") { max_refine = 2 }
+  group rest = remaining() { max_refine = 1 }
+}

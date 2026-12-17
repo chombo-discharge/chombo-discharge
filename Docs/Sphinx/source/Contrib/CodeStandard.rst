@@ -154,4 +154,4 @@ Before opening a pull request for review, navigate to :file:`$DISCHARGE_HOME` an
 
 .. code-block:: bash
 
-   find Source Physics Geometries Exec \( -name "*.H" -o -name "*.cpp" \) -exec clang-format -i {} +   
+   find Source Physics Exec \( -name "*.H" -o -name "*.cpp" \) -exec clang-format -i {} +   

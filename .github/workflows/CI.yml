@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        directory: [Source, Physics, Geometries, Exec]
+        directory: [Source, Physics, Exec]
 
     steps:
       - uses: actions/checkout@v6
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: codespell-project/actions-codespell@v2
         with:
-          path: Source Docs Exec Physics Geometries
+          path: Source Docs Exec Physics
           ignore_words_file: .codespellignore
           skip: "*.bib,*.js,Docs/Sphinx/build,Docs/doxygen"
 
@@ -85,7 +85,7 @@ jobs:
       - name: Run clang-tidy
         run: |
           mapfile -t changed < <(git diff --name-only origin/${{ github.base_ref }} HEAD \
-            | grep -E '^(Source|Exec|Physics|Geometries)/.*\.cpp$' || true)
+            | grep -E '^(Source|Exec|Physics)/.*\.cpp$' || true)
           [ ${#changed[@]} -eq 0 ] && { echo "No changed .cpp files — skipping"; exit 0; }
           printf '%s\n' "${changed[@]}" | xargs -n1 clang-tidy -p .
 
@@ -121,7 +121,7 @@ jobs:
       - name: Run cppcheck
         run: |
           changed=$(git diff --name-only origin/${{ github.base_ref }} HEAD \
-            | grep -E '^(Source|Exec|Physics|Geometries)/.*\.cpp$' || true)
+            | grep -E '^(Source|Exec|Physics)/.*\.cpp$' || true)
           if [ -z "$changed" ]; then
             echo "No changed .cpp files — skipping"
             exit 0
@@ -226,17 +226,12 @@ jobs:
         uses: actions/cache@v5
         with:
           path: Lib/lib*.a
-          key: gcc-discharge-libs-${{ env.GCC_CACHE_VERSION }}-v${{ matrix.ver }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-petsc${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Source/**/*.cpp', 'Source/**/*.H', 'Geometries/**/*.cpp', 'Geometries/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-gcc') }}
+          key: gcc-discharge-libs-${{ env.GCC_CACHE_VERSION }}-v${{ matrix.ver }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-petsc${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-gcc') }}
 
       - name: Build chombo-discharge/source
         if: steps.cache-discharge.outputs.cache-hit != 'true'
         run: |
           make -s -j${{ env.CORES }} DIM=${{ matrix.dim }} USE_HDF=${{ matrix.hdf }} MPI=${{ matrix.mpi }} USE_PETSC=${{ matrix.mpi }} OPENMPCC=${{ matrix.omp }} PARTICLE_PRECISION=${{ matrix.pp }} discharge-source
-
-      - name: Build chombo-discharge/geometries
-        if: steps.cache-discharge.outputs.cache-hit != 'true'
-        run: |
-          make -s -j${{ env.CORES }} DIM=${{ matrix.dim }} USE_HDF=${{ matrix.hdf }} MPI=${{ matrix.mpi }} USE_PETSC=${{ matrix.mpi }} OPENMPCC=${{ matrix.omp }} PARTICLE_PRECISION=${{ matrix.pp }} discharge-geometries
 
       - name: Build chombo-discharge/physics
         if: steps.cache-discharge.outputs.cache-hit != 'true'
@@ -250,7 +245,7 @@ jobs:
           path: |
             Exec/Tests/**/*.ex
             Exec/Examples/Electrostatics/PETSc/*.ex
-          key: gcc-test-execs-${{ env.GCC_CACHE_VERSION }}-v${{ matrix.ver }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-petsc${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Exec/Examples/Electrostatics/PETSc/*.cpp', 'Source/**/*.cpp', 'Source/**/*.H', 'Geometries/**/*.cpp', 'Geometries/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-gcc') }}
+          key: gcc-test-execs-${{ env.GCC_CACHE_VERSION }}-v${{ matrix.ver }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-petsc${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Exec/Examples/Electrostatics/PETSc/*.cpp', 'Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-gcc') }}
 
       - name: Compile tests
         if: steps.cache-tests.outputs.cache-hit != 'true'
@@ -363,19 +358,13 @@ jobs:
         uses: actions/cache@v5
         with:
           path: Lib/lib*.a
-          key: oneapi-discharge-libs-${{ env.ONEAPI_CACHE_VERSION }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Source/**/*.cpp', 'Source/**/*.H', 'Geometries/**/*.cpp', 'Geometries/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-oneAPI') }}
+          key: oneapi-discharge-libs-${{ env.ONEAPI_CACHE_VERSION }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-oneAPI') }}
 
       - name: Build chombo-discharge/source
         if: steps.cache-discharge.outputs.cache-hit != 'true'
         run: |
           source /opt/intel/oneapi/setvars.sh
           make -s -j${{ env.CORES }} DIM=${{ matrix.dim }} USE_HDF=${{ matrix.hdf }} MPI=${{ matrix.mpi }} OPENMPCC=${{ matrix.omp }} PARTICLE_PRECISION=${{ matrix.pp }} discharge-source
-
-      - name: Build chombo-discharge/geometries
-        if: steps.cache-discharge.outputs.cache-hit != 'true'
-        run: |
-          source /opt/intel/oneapi/setvars.sh
-          make -s -j${{ env.CORES }} DIM=${{ matrix.dim }} USE_HDF=${{ matrix.hdf }} MPI=${{ matrix.mpi }} OPENMPCC=${{ matrix.omp }} PARTICLE_PRECISION=${{ matrix.pp }} discharge-geometries
 
       - name: Build chombo-discharge/physics
         if: steps.cache-discharge.outputs.cache-hit != 'true'
@@ -388,7 +377,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: Exec/Tests/**/*.ex
-          key: oneapi-test-execs-${{ env.ONEAPI_CACHE_VERSION }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Source/**/*.cpp', 'Source/**/*.H', 'Geometries/**/*.cpp', 'Geometries/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-oneAPI') }}
+          key: oneapi-test-execs-${{ env.ONEAPI_CACHE_VERSION }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-oneAPI') }}
 
       - name: Compile tests
         if: steps.cache-tests.outputs.cache-hit != 'true'

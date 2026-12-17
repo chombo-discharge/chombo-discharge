@@ -12,7 +12,6 @@ def write_template(args):
                      args.discharge_home + "/Source/Driver/CD_Driver.options", \
                      args.discharge_home + "/Source/Geometry/CD_ComputationalGeometry.options", \
                      args.discharge_home + "/Source/MeshODESolver/CD_MeshODESolver.options",\
-                     args.discharge_home + "/Geometries/" + args.geometry + "/CD_" + args.geometry + ".options", \
                      args.discharge_home + "/Physics/MeshODE/CD_MeshODEStepper.options"]
 
     for opt in options_files:

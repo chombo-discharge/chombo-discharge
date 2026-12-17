@@ -2,7 +2,7 @@
 
 It was set up from $DISCHARGE_HOME/Physics/Electrostatics using
 
-```./setup.py -base_dir=Examples/Electrostatics -app_name=ProfiledSurface -geometry=DiskProfiledPlane```
+```./setup.py -base_dir=Examples/Electrostatics -app_name=ProfiledSurface```
 
 To compile it in 2D and run it, type
 

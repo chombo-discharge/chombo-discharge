@@ -15,9 +15,8 @@
 # Default owner for everything in the repository.
 *                       @rmrsk
 
-# Core library and geometries.
+# Core library.
 /Source/                @rmrsk
-/Geometries/            @rmrsk
 
 # Physics modules.
 /Physics/               @rmrsk

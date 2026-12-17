@@ -90,10 +90,10 @@ cp Lib/Local/Make.defs.local.template Lib/Local/Make.defs.<hostname>
 ### Building the core library
 
 ```bash
-# Build Chombo + chombo-discharge Source + Geometries + all Physics modules
+# Build Chombo + chombo-discharge Source + all Physics modules
 make -j$(nproc)
 
-# Build only the core discharge library (Source + Geometries, no Physics)
+# Build only the core discharge library (Source, no Physics)
 make discharge-lib -j$(nproc)
 
 # Build a single Physics module, e.g. Electrostatics
@@ -399,7 +399,7 @@ warnings: bad dedent, an unparsable excerpt); some is **silent** — a still-val
 wrong excerpt, with no warning at all.
 
 `pre-commit run --all-files` does **not** catch this — the `sphinx-build` hook is
-`stages: [manual]`. After any change that reformats `Source`/`Physics`/`Geometries`/`Exec` C++
+`stages: [manual]`. After any change that reformats `Source`/`Physics`/`Exec` C++
 files, explicitly rebuild the docs and check for new warnings:
 
 ```bash
@@ -455,7 +455,7 @@ pre-commit run --all-files  # run all hooks on every file
 | `clang-format` | C++ formatting (`.clang-format` config) |
 | `clang-tidy` | Static analysis (requires `compile_commands.json`; skipped in CI) |
 | `reuse` | REUSE/SPDX licence compliance |
-| `codespell` | Spelling in `Source/`, `Docs/`, `Exec/`, `Physics/`, `Geometries/` |
+| `codespell` | Spelling in `Source/`, `Docs/`, `Exec/`, `Physics/` |
 | `format-input-files` | Banner comment format in `.options`/`.inputs` |
 | `check-literalincludes` | Validates all `.. literalinclude::` paths in RST files |
 | `doxygen-check` | Runs `doxygen Docs/doxygen.conf`; fails if warnings remain |
@@ -475,7 +475,7 @@ pre-commit run --all-files  # run all hooks on every file
 ### Codespell ignore list (`.codespellignore`)
 
 Entries must be **lowercase** (codespell lowercases tokens before lookup). Current minimum
-set needed for `Source/`, `Physics/`, `Exec/`, `Docs/`, `Geometries/`:
+set needed for `Source/`, `Physics/`, `Exec/`, `Docs/`:
 
 ```
 ans       # LevelData<EBCellFAB> ans variable in CD_MFHelmholtzOp.cpp

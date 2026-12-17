@@ -2,13 +2,9 @@ import os
 import sys
 
 def write_template(args):
-    # Make sure that every class can be found where they should
-    geofile = args.discharge_home + "/Geometries" + "/" + args.geometry + "/CD_" + args.geometry + ".H"
     tsfile  = args.discharge_home + "/Physics/ItoKMC/TimeSteppers" + "/" + args.time_stepper + "/CD_" + args.time_stepper + ".H"
     kinfile = args.discharge_home + "/Physics/ItoKMC/PlasmaModels" + "/" + args.physics + "/CD_" + args.physics + ".H"
     tagfile = args.discharge_home + "/Physics/ItoKMC/CellTaggers" +  "/" + args.cell_tagger + "/CD_" + args.cell_tagger + ".H"
-    if not os.path.exists(geofile):
-        print('Could not find ' + geofile)
     if not os.path.exists(tsfile):
         print('Could not find ' + tsfile)
     if not os.path.exists(kinfile):
@@ -26,7 +22,7 @@ def write_template(args):
     mainf = open(main_filename, "w")
     mainf.write('#include <CD_Driver.H>\n')
     mainf.write('#include <CD_' + args.physics + '.H>\n')
-    mainf.write('#include <CD_' + args.geometry + '.H>\n')
+    mainf.write('#include <CD_ComputationalGeometry.H>\n')
     mainf.write('#include <CD_' + args.time_stepper + '.H>\n')
     if not args.cell_tagger == "none":
         mainf.write('#include <CD_' + args.cell_tagger + '.H>\n')
@@ -50,7 +46,7 @@ def write_template(args):
     mainf.write('  pp.get("voltage", U0);\n')
     mainf.write("  auto U = [&](const Real t) -> Real { return U0;};\n")    
     mainf.write("\n")
-    mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new " + args.geometry + "());\n")
+    mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
     mainf.write("  auto physics     = RefCountedPtr<ItoKMCPhysics> (new " + args.physics + "());\n")
     mainf.write("  auto timestepper = RefCountedPtr<ItoKMCStepper<I, C, R, F>> (new " + args.time_stepper + "<I, C, R, F>(physics));\n")

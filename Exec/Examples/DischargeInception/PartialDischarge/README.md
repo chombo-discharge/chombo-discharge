@@ -3,7 +3,7 @@
 This example solves a streamer inception problem for a void in a solid insulator.
 It was set up from $DISCHARGE_HOME/Physics/StreamerInception using
 
-```./setup.py -base_dir=Exec/Examples/StreamerInception -app_name=PartialDischarge -geometry=Aerosol```
+```./setup.py -base_dir=Exec/Examples/StreamerInception -app_name=PartialDischarge```
 
 The program uses input data for atmospheric-pressure air, computed using BOLSIG+.
 

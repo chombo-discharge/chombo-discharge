@@ -18,7 +18,7 @@ repos:
     rev: v2.2.6
     hooks:
       - id: codespell
-        files: ^(Source|Docs|Exec|Physics|Geometries)/
+        files: ^(Source|Docs|Exec|Physics)/
         args:
           - "--ignore-words=.codespellignore"
           - "--skip=*.bib,*.js,Docs/Sphinx/build,Docs/doxygen"
@@ -29,14 +29,14 @@ repos:
       #   name: check clang-tidy
       #   entry: clang-tidy -p .
       #   language: system
-      #   files: ^(Source|Exec|Physics|Geometries)/.*\.cpp$
+      #   files: ^(Source|Exec|Physics)/.*\.cpp$
       #   pass_filenames: true
 
       - id: cppcheck
         name: Lightweight static analysis (cppcheck)
         entry: cppcheck
         language: system
-        files: ^(Source|Exec|Physics|Geometries)/.*\.cpp$
+        files: ^(Source|Exec|Physics)/.*\.cpp$
         args:
           - "--enable=warning,performance,portability"
           - "--suppress=missingInclude"

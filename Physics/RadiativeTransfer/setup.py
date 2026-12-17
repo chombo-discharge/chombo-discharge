@@ -12,7 +12,6 @@ parser.add_argument('-discharge_home',  type=str,  help="Source code base direct
 parser.add_argument('-base_dir',        type=str,  help="Base directory of mini-app", default="./mini_apps")
 parser.add_argument('-app_name',        type=str,  help="Mini app name. An error message is issued if the name already exists")
 parser.add_argument('-RtSolver',        type=str,  help="Radiative transfer solver implementation", default="EddingtonSP1")
-parser.add_argument('-geometry',        type=str,  help="Geometry class", default="ComputationalGeometry")
 
 args = parser.parse_args()
 
@@ -34,5 +33,6 @@ else:
 
     # Copy the makefile
     os.system('cp ./python/GNUmakefile ' + "/" + args.base_dir + "/" + args.app_name + "/GNUmakefile")                    
+    os.system('cp ' + args.discharge_home + '/Source/Geometry/template.ebg ' + "/" + args.base_dir + "/" + args.app_name + "/template.ebg")
 
     print('Problem setup successful')

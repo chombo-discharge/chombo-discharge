@@ -13,14 +13,13 @@ For other problems, such as ones involving electric fields, the classification i
    
 ``ComputationalGeometry`` reads the geometry from an ``.ebg`` file, see :ref:`Chap:EBGFile`.
 With ``ComputationalGeometry.file = regular`` the geometry has no solid objects.
-Several C++ geometries are still included in :file:`$DISCHARGE_HOME/Geometries`; they are being replaced by ``.ebg`` files.
-They inherit from ``ComputationalGeometry`` and instantiate the class members specified in :numref:`ComputationalGeometryMembers`, and run only with ``ComputationalGeometry.file = regular``.
+The file fills in the class members specified in :numref:`ComputationalGeometryMembers`.
 
 .. _ComputationalGeometryMembers:		    
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
-   :caption: Data members of the ``ComputationalGeometry`` base class that describe the geometry. Highlighted members must be instantiated by the user in order to create a new geometry.
-   :lines: 530-612
+   :caption: Data members of ``ComputationalGeometry`` that describe the geometry. The highlighted members are filled in from the file.
+   :lines: 529-611
    :emphasize-lines: 55, 60, 83
    :dedent: 2
 
@@ -36,32 +35,9 @@ These functions are analytic functions that describe the inside and outside regi
 We point out that there *is* support in ``chombo-discharge`` for turning surface meshes into such functions, and arbitrary complex geometries can therefore be generated.
 In ``chombo-discharge`` we always use signed distance functions wherever we can. 
 
-When geometries are created, the ``ComputationalGeometry`` class will first create the (approximations to the) compound signed distance functions that describe two possible material phases (gas and solid).
-Here, the *solid* phase is the part of the computational domain inside the dielectrics, while the *gas phase* is the part of the computational domain that is outside both the electrodes and the dielectrics.
-
-Because of this, there is a corresponding logic that underpins the partition into the three relevant domains.
-Let :math:`A\cup B` be the union of two objects :math:`A` and :math:`B`, and :math:`A \cap B` be the intersection of the same objects.
-Furthermore, let :math:`f_1, f_2, \ldots` denote the implicit functions for the electrodes.
-The electrode region is then given by
-
-
-.. math::    
-   :label: ElectrodeRegion
-
-   f = f_1 \cup f_2 \cup \ldots.	   
-
-
-
-For the dielectric region, the canonical definition in ``chombo-discharge`` is that this region is composed of all regions that are inside a dielectric but outside of a provided electrode (note that the user can override this behavior in his/her implementation of ``ComputationalGeometry``).
-Specifically, if :math:`g_1, g_2, \ldots` are the dielectric implicit functions, the dielectric region is given by
-
-
-.. math::
-   :label: DielectricRegion
-
-   g = \left(g_1 \cup g_2 \cup \ldots \right) \cap f^\complement
-
-The region occupied by the gas is then given by :math:`\left(f \cup g\right)^\complement`.
+When geometries are created, the ``ComputationalGeometry`` class first builds the implicit functions of the two material phases, gas and solid.
+The *solid* phase is the part of the computational domain inside the dielectrics, while the *gas phase* is the part of the computational domain that is outside both the electrodes and the dielectrics.
+Both are built from the regions of the ``.ebg`` file, see the paragraphs on overlay order and phases in :ref:`Chap:EBGFile`.
 
 .. _Chap:Electrode:
 
@@ -120,7 +96,7 @@ It is possible to retrieve the implicit functions for the electrodes and dielect
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :caption: Member functions for retrieving the defined electrodes and dielectrics. 
    :language: c++
-   :lines: 123-135
+   :lines: 122-134
    :dedent: 2
 
 Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
@@ -130,7 +106,7 @@ Retrieving compound implicit functions
 --------------------------------------
 
 When generating the geometry we compute the implicit functions for each *phase*, the gas-phase, the dielectric-phase, and the electrodes.
-We outlined this process in :eq:`ElectrodeRegion` and :eq:`DielectricRegion`.
+They are built from the regions of the ``.ebg`` file, see :ref:`Chap:EBGFile`.
 
 To retrieve the implicit function corresponding to a particular phase, use
 
@@ -148,7 +124,43 @@ Geometries from .ebg files
 --------------------------
 
 ``ComputationalGeometry`` reads its electrodes and dielectrics from a file written in the EBGeometry language.
-Its input options are all required:
+The language itself, with its shapes, operations, regions, materials and domains, is described in the `EBGeometry language guide <https://rmrsk.github.io/EBGeometry/Language.html>`_, and its grammar and error messages in the `EBGeometry language reference <https://rmrsk.github.io/EBGeometry/LanguageReference.html>`_.
+The language gives material and surface-group properties no meaning of their own.
+This section describes the ones ``chombo-discharge`` reads, and how it turns the file into electrodes and dielectrics.
+
+Writing a geometry
+__________________
+
+The file below is the starting point for a new geometry.
+The Python setup tools of every physics module copy it into a new application as :file:`template.ebg`, and it is found in :file:`$DISCHARGE_HOME/Source/Geometry/template.ebg`.
+It describes a live rod above a dielectric slab on a grounded plate, and fits the domain :math:`-1 < x, y, z < 1`:
+
+.. literalinclude:: ../../../../Source/Geometry/template.ebg
+   :caption: The starting point for a new geometry.
+   :language: none
+
+Line by line:
+
+* ``ebg 1`` is the version of the language, on the first line of every file.
+* A ``param`` is a value that can be set from the input file without changing the ``.ebg`` file, e.g. ``ComputationalGeometry.param.gap = 0.5``.
+  ``plate_top`` and ``slab_top`` are plain values, which can not be set from outside.
+* Each ``material`` gives its ``kind`` and the keys of that kind, see `Materials and their keys`_.
+  ``metal`` is a live electrode, ``ground`` a grounded electrode and ``solid`` a dielectric with relative permittivity ``eps``.
+* ``box`` and ``capsule`` are built-in shapes, see the `EBGeometry shape list <https://rmrsk.github.io/EBGeometry/LanguageShapes.html>`_.
+  ``.label("rod")`` names the rod's surface so that the refinement domain can select it.
+* ``object overlay`` holds the regions.
+  Each region is a shape and a material, and lies on top of the ones written before it, see `Overlay order`_.
+  Everything outside the regions is gas.
+* ``domain refinement`` limits how far geometric tags refine near the rod and near the other surfaces, see `Refinement limits`_.
+
+To use the file, set ``ComputationalGeometry.file = template.ebg`` in the input file.
+The shapes reach beyond the domain, so that the plate and the slab fill it from side to side and the rod enters through the upper boundary.
+The file is 3D; a 2D simulation slices it through :math:`z = 0`, see `Dimensions`_.
+
+Input options
+_____________
+
+The input options of ``ComputationalGeometry`` are all required:
 
 * ``ComputationalGeometry.file`` names the file, relative to the run directory, or is ``regular`` for a geometry without solid objects.
   Every MPI rank reads the file itself.
@@ -162,49 +174,73 @@ A name the file does not define stops the run, and so does any ``ComputationalGe
 ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
 A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
 
+Materials and their keys
+________________________
+
 The file's ``object`` must be an ``overlay``.
 Each of its regions needs a material, and each material a ``kind``:
 
 .. list-table::
    :header-rows: 1
-   :widths: 15 85
+   :widths: 15 25 60
 
    * - ``kind``
-     - Keys
+     - Key
+     - Meaning
    * - ``"electrode"``
-     - ``live`` (``true`` or ``false``, required) and ``voltage_fraction`` (optional, 1 by default).
+     - ``live``
+     - Required, ``true`` or ``false``.
+       A live electrode is held at the applied voltage times its ``voltage_fraction``; an electrode that is not live is grounded.
+   * - 
+     - ``voltage_fraction``
+     - Optional, 1 by default.
+       The fraction of the applied voltage a live electrode is held at, e.g. ``-0.5`` for an electrode at minus half the voltage.
+       It has no effect on an electrode that is not live.
    * - ``"dielectric"``
-     - ``permittivity`` (the constant relative permittivity, required and positive).
+     - ``permittivity``
+     - Required.
+       The relative permittivity, which is constant and positive.
    * - ``"gas"``
-     - None. The region is skipped.
+     - 
+     - The region is gas, as is everything outside the regions.
+       A gas region is only needed where it covers a part of a region written before it.
 
+The applied voltage is set by the application, which passes it to the field solver.
 Any other key stops the run, as does any error in the file.
 A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
 The message gives the file, line and column where they are known.
 
-**Materials.**
+Material names
+______________
+
 Each electrode and dielectric is named after its region's material.
 Physics modules can tell materials apart by these names; ``ItoKMCJSON`` applies emission and surface reactions per material (see :ref:`Chap:ItoKMCMaterials`).
-The geometries written in C++ leave the names empty.
 
-**Overlay order.**
+Overlay order
+_____________
+
 EBGeometry lays each region of an overlay on top of the ones written before it, so the regions never overlap.
 Each electrode and dielectric gets its region's own implicit function, which means that a region written on top of another covers it.
 For example, a dielectric written after an electrode coats it.
 Electrodes and dielectrics are numbered in the order their regions are written.
 
-**Phases.**
+Phases
+______
+
 The gas phase is everything outside the electrode and dielectric regions, gas regions included.
 The solid phase is the dielectric regions.
-Each phase function takes its regions as one solid, so two regions in contact have no boundary between them.
-This replaces the construction in :eq:`ElectrodeRegion` and :eq:`DielectricRegion`, which would put a spurious boundary on, for example, the surface of a wire inside its insulation.
+Each phase function takes its regions as one solid, so two regions in contact have no boundary between them, for example on the surface of a wire inside its insulation.
 
-**Dielectrics in contact.**
+Dielectrics in contact
+______________________
+
 There is one solid phase, so the field solver does not resolve an interface between two dielectrics.
 A cell takes the permittivity of the dielectric that contains it.
 ``ComputationalGeometry`` warns about every pair of dielectric regions that may touch and have different permittivities.
 
-**Refinement limits.**
+Refinement limits
+_________________
+
 A domain named ``refinement`` limits how far geometric tags refine near each of its surface groups.
 Each group takes one key, ``max_refine``: a whole number from 0 to 1000 that bounds the finest level the grids reach near the group's surfaces, just as a tag box's depth does.
 ``remaining()`` selects every surface no other group holds:
@@ -222,7 +258,9 @@ A surface in no group sets no limit, and neither does a file without a ``refinem
 The domain takes no subdomains.
 With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
 
-**Dimensions.**
+Dimensions
+__________
+
 The file is 3D.
 2D simulations slice it through :math:`z = 0`, and in axisymmetric simulations the :math:`y` axis is the axis of symmetry.
 
