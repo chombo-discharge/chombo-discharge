@@ -1,0 +1,12 @@
+ebg 1
+
+# A live rod electrode, 0.4 mm across, on the axis: from the height of the seed up through the upper boundary.
+param radius = 200E-6
+param point1 = (0, 1.0E-2, 0)
+param point2 = (0, 2.0E-2, 0)
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region rod = capsule(point1, point2, radius) material metal
+}

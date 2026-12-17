@@ -1,0 +1,12 @@
+ebg 1
+
+# A four by four array of live rods with rounded ends along z, spaced 0.5 apart in x and y. The rods form one
+# electrode.
+param radius  = 0.1
+param spacing = 0.5
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region rods = repeat(capsule((-0.75, -0.75, 0), (-0.75, -0.75, 2), radius), (spacing, spacing, 1), (0, 0, 0), (3, 3, 0)) material metal
+}

@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = electrodearray3d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false                   ## Announce every member function in pout
+ComputationalGeometry.profile           = false                   ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1                      ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                       ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -75,23 +75,3 @@ Driver.grow_geo_tags                = 2                    ## How much to grow t
 Driver.refine_angles                = 30.                  ## Refine cells if angle between elements exceed this value.
 Driver.refine_electrodes            = -1                   ## Refine electrode surfaces. -1 => equal to refine_geometry
 Driver.refine_dielectrics           = -1                   ## Refine dielectric surfaces. -1 => equal to refine_geometry
-
-# ----------------------------------------------------------------------------------------------------
-# ELECTRODE_ARRAY CLASS OPTIONS.
-#
-# The endpoint1 and endpoint2 arguments indicate the one of the corners of the electrode array. Use
-# num_x, num_y, and the spacings delta_x and delta_y to adjust the number of electrodes. Everything
-# lives in the xy plane.
-#
-# In 3D, the electrodes are moved in the xy direction only.
-#
-# In 2D, the electrodes are moved in the x-direction only and 'num_y' and 'delta_y' are not used.
-# ----------------------------------------------------------------------------------------------------
-ElectrodeArray.live          = 1                ## Live voltage (1) or not (0)
-ElectrodeArray.radius        = 0.1              ## Radius
-ElectrodeArray.endpoint1     = -0.75 -0.75 0    ## Center for first electrode
-ElectrodeArray.endpoint2     = -0.75 -0.75 2    ## Center for second electrode
-ElectrodeArray.num_x         = 4                ## Number of electrodes in the x-direction
-ElectrodeArray.num_y         = 4                ## Number of electrodes in the y-direction
-ElectrodeArray.delta_x       = 0.5              ## Electrode spacing in the x-direction
-ElectrodeArray.delta_y       = 0.5              ## Electrode spacing in the y-direction

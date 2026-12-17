@@ -31,7 +31,6 @@
 #include <CD_Location.H>
 #include <CD_ParallelOps.H>
 #include <CD_ComputationalGeometry.H>
-#include <CD_Rod.H>
 #include <CD_Units.H>
 
 using namespace ChomboDischarge;
@@ -186,18 +185,15 @@ main(int argc, char* argv[])
 
   Real        voltage;
   Real        interval;
-  bool        rod;
   std::string report;
 
   pp.get("voltage", voltage);
-  pp.get("rod", rod);
   pp.get("report_file", report);
   pp.get("report_interval", interval);
 
-  // Without the rod the electrodes are the domain boundaries, as in the paper. The rod is an optional needle
-  // electrode instead of the Gaussian seed's field enhancement.
-  auto compgeom = rod ? RefCountedPtr<ComputationalGeometry>(new Rod())
-                      : RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
+  // With ComputationalGeometry.file = regular the electrodes are the domain boundaries, as in the paper; rod.ebg adds
+  // a rod electrode.
+  auto compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
 
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics     = RefCountedPtr<CdrPlasmaPhysics>(new CdrPlasmaJSON());

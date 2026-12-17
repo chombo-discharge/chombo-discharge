@@ -1,0 +1,13 @@
+ebg 1
+
+# Two rods with rounded ends on the y axis, tip to tip with a gap of 1 between them: the upper one live, the lower
+# one grounded.
+param radius = 0.25
+
+material live   { kind = "electrode", live = true }
+material ground { kind = "electrode", live = false }
+
+object overlay {
+  region upper = capsule((0, 0.5, 0), (0, 2, 0), radius) material live
+  region lower = capsule((0, -0.5, 0), (0, -2, 0), radius) material ground
+}
