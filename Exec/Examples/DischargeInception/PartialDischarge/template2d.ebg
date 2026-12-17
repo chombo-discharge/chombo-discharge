@@ -1,0 +1,13 @@
+ebg 1
+
+# Three dielectric circles of permittivity 5 along the diagonal, in 2D. template.ebg is the 3D version.
+param radius       = 0.2
+param permittivity = 5.0
+
+particles = bvh_union(sphere((-0.5, -0.5, 0), radius), sphere((0, 0, 0), radius), sphere((0.5, 0.5, 0), radius))
+
+material particle { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region spheres = particles material particle
+}

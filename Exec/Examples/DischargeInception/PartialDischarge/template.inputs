@@ -36,11 +36,11 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = template.ebg    ## The .ebg file, relative to the run directory. template2d.ebg in 2D
+ComputationalGeometry.verbose           = false           ## Announce every member function in pout
+ComputationalGeometry.profile           = false           ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1              ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0               ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # Driver class options
@@ -171,27 +171,6 @@ CdrCTU.gmg_min_cells             = 16           ## Bottom drop
 CdrCTU.gmg_bottom_solver         = bicgstab     ## Bottom solver type. Valid options are 'simple' and 'bicgstab'
 CdrCTU.gmg_cycle                 = vcycle       ## Cycle type. Only 'vcycle' supported for now
 CdrCTU.gmg_smoother              = red_black    ## Relaxation type. 'jacobi', 'multi_color', or 'red_black'
-
-# ====================================================================================================
-# Aerosol geometry class options
-#
-# This class can add an arbitrary number of dielectric spheres, possibly roughy spheres. To use it,
-# you need to set 'num_spheres' to the number of spheres that you want. Each sphere needs a separate
-# radius and center.
-# ====================================================================================================
-Aerosol.num_spheres      = 3        ## Number of spheres
-Aerosol.invert           = false    ## Invert so that instead of particles we have holes
-Aerosol.permittivity     = 5.0      ## Dielectric permittivity
-Aerosol.eps0             = 1        ## Permittivity
-
-Aerosol.sphere1.radius     = 0.2               ## Sphere radius
-Aerosol.sphere1.center     = -0.5 -0.5 -0.5    ## Sphere position
-
-Aerosol.sphere2.radius     = 0.2         ## Sphere radius
-Aerosol.sphere2.center     = 0. 0. 0.    ## Sphere center
-
-Aerosol.sphere3.radius     = 0.2            ## Sphere radius
-Aerosol.sphere3.center     = 0.5 0.5 0.5    ## Sphere center
 
 # ====================================================================================================
 # DischargeInceptionStepper class options

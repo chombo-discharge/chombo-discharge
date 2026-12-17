@@ -1,0 +1,11 @@
+ebg 1
+
+# A live sphere of the given radius, centred on the axis at z = center.
+param radius = 0.25
+param center = 0.3
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region sphere = sphere((0, center, 0), radius) material metal
+}

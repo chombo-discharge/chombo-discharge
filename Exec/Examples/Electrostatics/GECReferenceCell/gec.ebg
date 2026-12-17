@@ -1,0 +1,43 @@
+ebg 1
+
+# The GEC reference cell: two electrode assemblies facing each other across a gap g, each an inner electrode (the
+# lower one live), a ring electrode around it and an insulator behind both, inside a grounded vessel. The vessel wall
+# is joined smoothly to the electrodes; wall_smooth must be positive.
+param vessel_curvature = 1E-3
+param wall_smooth      = 1E-3
+
+H  = 0.1016
+g  = 0.0254
+r1 = 0.0508
+r2 = 0.0523
+r3 = 0.0538
+r4 = 0.1016
+c  = (r2 - r1) / 2
+
+yhat = (0, 1, 0)
+
+inner_lo     = translate(rounded_cylinder((0, 0, 0), r1, c, 1.0), -0.5 * yhat - 0.5 * g * yhat)
+insulator_lo = cylinder(-1 * yhat, -0.5 * g * yhat, 0.5 * (r2 + r3))
+outer_lo     = translate(elongate(torus((0, 0, 0), r3 - c, c), 0.5 * yhat), -0.5 * yhat - 0.5 * (g + 2 * c) * yhat)
+inner_hi     = reflect(inner_lo, "y")
+insulator_hi = reflect(insulator_lo, "y")
+outer_hi     = reflect(outer_lo, "y")
+
+wall     = complement(rounded_cylinder((0, 0, 0), r4, vessel_curvature, H))
+filleted = union(smooth_union(wall, inner_lo, smooth = wall_smooth), smooth_union(wall, outer_lo, smooth = wall_smooth),
+                 smooth_union(wall, inner_hi, smooth = wall_smooth), smooth_union(wall, outer_hi, smooth = wall_smooth))
+vessel   = difference(filleted, inner_lo, outer_lo, insulator_lo, inner_hi, outer_hi, insulator_hi)
+
+material live      { kind = "electrode", live = true }
+material ground    { kind = "electrode", live = false }
+material insulator { kind = "dielectric", permittivity = 2.1 }
+
+object overlay {
+  region insulator_lower = insulator_lo material insulator
+  region insulator_upper = insulator_hi material insulator
+  region inner_lower     = inner_lo material live
+  region outer_lower     = outer_lo material ground
+  region inner_upper     = inner_hi material ground
+  region outer_upper     = outer_hi material ground
+  region vessel          = vessel material ground
+}

@@ -17,23 +17,6 @@
 using namespace ChomboDischarge;
 using namespace Physics::Geometry;
 
-class AnisotropicSphere : public ComputationalGeometry
-{
-public:
-  AnisotropicSphere()
-  {
-    ParmParse pp("AnisotropicSphere");
-
-    Real radius;
-
-    pp.get("radius", radius);
-
-    // positive inside the electrode, negative in the gas
-    m_electrodes.push_back(
-      Electrode(RefCountedPtr<BaseIF>(new EllipsoidIF(radius * RealVect::Unit, RealVect::Zero, false)), true, 1.0));
-  }
-};
-
 /**
  * @brief Abort with a message unless a condition holds.
  * @param[in] a_condition Condition.
@@ -277,7 +260,7 @@ main(int argc, char* argv[])
 {
   ChomboDischarge::initialize(argc, argv);
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new AnisotropicSphere());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<GeometryStepper>(new GeometryStepper());
@@ -285,6 +268,8 @@ main(int argc, char* argv[])
 
   engine->setupAndRun();
 
+  // The sphere is read from sphere.ebg, with its radius set by ComputationalGeometry.param.radius.
+  ParmParse ppGeometry("ComputationalGeometry.param");
   ParmParse pp("AnisotropicSphere");
 
   Real         radius;
@@ -293,7 +278,7 @@ main(int argc, char* argv[])
   Real         momentTolerance;
   Vector<Real> stretch(SpaceDim);
 
-  pp.get("radius", radius);
+  ppGeometry.get("radius", radius);
   pp.get("tolerance", volumeTolerance);
   pp.get("normal_tolerance", normalTolerance);
   pp.get("moment_tolerance", momentTolerance);

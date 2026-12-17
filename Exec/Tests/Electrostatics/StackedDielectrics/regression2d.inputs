@@ -37,11 +37,11 @@ AmrMesh.load_balance            = volume         ## Load balancing algorithm. Va
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file              = stacked2d.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false            ## Announce every member function in pout
+ComputationalGeometry.profile           = false            ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1               ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0                ## Number of boxes restricting geometric tags. 0 => no restriction
 
 # ====================================================================================================
 # DRIVER OPTIONS
@@ -126,21 +126,6 @@ FieldSolverGMG.gmg_relax_factor          = 1.0          ## Adjustable SOR factor
 SurfaceODESolver.verbosity     = -1              ## Chattiness
 SurfaceODESolver.regrid        = conservative    ## Regrid method. 'conservative' or 'arithmetic'
 SurfaceODESolver.plt_vars      = phi             ## Plot variables. Valid arguments are 'phi' and 'rhs'
-
-# ====================================================================================================
-# STACKED_DIELECTRICS OPTIONS (test-local geometry in main.cpp)
-# ====================================================================================================
-StackedDielectrics.electrode.endpoint1          = 0 0          ## One endpoint
-StackedDielectrics.electrode.endpoint2          = 0 2          ## Other endpoint
-StackedDielectrics.electrode.radius             = 0.1          ## Electrode radius
-StackedDielectrics.dielectric1.lo_corner        = -0.8 -0.8    ## Low corner of the first box
-StackedDielectrics.dielectric1.hi_corner        = 0.0 -0.2     ## High corner of the first box
-StackedDielectrics.dielectric1.curvature        = 0.05         ## Radius of curvature of the first box's edges
-StackedDielectrics.dielectric1.permittivity     = 2            ## Permittivity of the first box
-StackedDielectrics.dielectric2.lo_corner        = 0.0 -0.8     ## Low corner of the second box
-StackedDielectrics.dielectric2.hi_corner        = 0.8 -0.2     ## High corner of the second box
-StackedDielectrics.dielectric2.curvature        = 0.05         ## Radius of curvature of the second box's edges
-StackedDielectrics.dielectric2.permittivity     = 8            ## Permittivity of the second box
 
 # ====================================================================================================
 # FIELD_STEPPER CLASS OPTIONS

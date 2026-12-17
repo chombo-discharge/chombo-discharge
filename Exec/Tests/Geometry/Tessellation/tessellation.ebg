@@ -1,0 +1,8 @@
+ebg 1
+
+# A live electrode read from sphere.stl, whose triangles face inward: the electrode is the space outside the mesh.
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region electrode = complement(mesh("sphere.stl")) material metal
+}

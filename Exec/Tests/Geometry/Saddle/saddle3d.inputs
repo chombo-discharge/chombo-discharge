@@ -36,11 +36,14 @@ AmrMesh.mirror_min_denom        = 1.E-4          ## Mirror deposition: refuse (J
 # ====================================================================================================
 # ComputationalGeometry class options
 # ====================================================================================================
-ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
-ComputationalGeometry.verbose           = false      ## Announce every member function in pout
-ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
-ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
-ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.file                = saddle.ebg    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose             = false         ## Announce every member function in pout
+ComputationalGeometry.profile             = false         ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles       = -1            ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes       = 0             ## Number of boxes restricting geometric tags. 0 => no restriction
+ComputationalGeometry.param.spacing       = 0.0625        ## Node spacing; the cell width of the level to probe
+ComputationalGeometry.param.amplitude     = 0.025         ## Radius of the spheres on the diagonal nodes of the face [0,spacing]^2
+ComputationalGeometry.param.offset        = -2.5E-12      ## Height of the plane; -amplitude < offset < 0 keeps the corner signs alternating
 
 # ====================================================================================================
 # Driver class options
@@ -75,14 +78,6 @@ Driver.grow_geo_tags                = 2             ## How much to grow tags whe
 Driver.refine_angles                = 15.           ## Refine cells if angle between elements exceed this value.
 Driver.refine_electrodes            = 0             ## Refine electrode surfaces. -1 => equal to refine_geometry
 Driver.refine_dielectrics           = 0             ## Refine dielectric surfaces. -1 => equal to refine_geometry
-
-# ====================================================================================================
-# Saddle class options
-# ====================================================================================================
-Saddle.spacing       = 0.0625      ## Node spacing of the checkerboard; the cell width of the level to probe
-Saddle.amplitude     = 1.E-11      ## Height of the checkerboard bumps on the node plane z = 0
-Saddle.offset        = -2.5E-12    ## Shift of the plane; |offset| < amplitude keeps the corner signs alternating
-Saddle.isolated      = true        ## Checkerboard on the single face [0,spacing]^2 of the node plane only
 
 # ====================================================================================================
 # PolyhedralGeometryShop class options

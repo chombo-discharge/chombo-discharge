@@ -21,7 +21,7 @@
 
 // Our includes
 #include <CD_Driver.H>
-#include <CD_Aerosol.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_RefinementBoxTagger.H>
 #include <CD_FieldStepper.H>
 #include <CD_FieldSolverGMG.H>
@@ -548,7 +548,7 @@ run(const ExactSolution& a_exact, const Real a_maxRadius, const int a_numWorst, 
   DielectricVoidStepper<T>* stepper = new DielectricVoidStepper<T>();
 
   auto timestepper = RefCountedPtr<TimeStepper>(stepper);
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new Aerosol());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = a_boxTagger ? RefCountedPtr<CellTagger>(new RefinementBoxTagger(amr, realm))
                                  : RefCountedPtr<CellTagger>(nullptr);
@@ -577,30 +577,22 @@ main(int argc, char* argv[])
     ppVoid.get("max_radius", maxRadiusFactor);
     ppVoid.get("box_tagger", boxTagger);
 
-    // The exact solution, from the geometry and domain inputs. The void must be a hole (Aerosol.invert = true).
-    ParmParse ppAerosol("Aerosol");
-    ParmParse ppSphere("Aerosol.sphere1");
+    // The exact solution, from the geometry and domain inputs. void.ebg puts the void at the origin in a dielectric
+    // that fills the domain, and its radius and permittivity are set with ComputationalGeometry.param.<name>.
+    ParmParse ppGeometry("ComputationalGeometry.param");
     ParmParse ppAmr("AmrMesh");
 
-    bool         invert;
-    Real         epsGas;
+    const Real   epsGas = 1.0;
     Real         epsSolid;
     Real         radius;
-    Vector<Real> center(SpaceDim);
+    Vector<Real> center(SpaceDim, 0.0);
     Vector<Real> lo(SpaceDim);
     Vector<Real> hi(SpaceDim);
 
-    ppAerosol.get("invert", invert);
-    ppAerosol.get("eps0", epsGas);
-    ppAerosol.get("permittivity", epsSolid);
-    ppSphere.get("radius", radius);
-    ppSphere.getarr("center", center, 0, SpaceDim);
+    ppGeometry.get("permittivity", epsSolid);
+    ppGeometry.get("radius", radius);
     ppAmr.getarr("lo_corner", lo, 0, SpaceDim);
     ppAmr.getarr("hi_corner", hi, 0, SpaceDim);
-
-    if (!invert) {
-      MayDay::Abort("DielectricVoid -- the exact solution needs Aerosol.invert = true (a gas void)");
-    }
 
     const ExactSolution exact(RealVect(D_DECL(center[0], center[1], center[2])),
                               radius,

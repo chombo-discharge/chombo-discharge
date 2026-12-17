@@ -1,0 +1,10 @@
+ebg 1
+
+# A live sphere of the given radius at the origin.
+param radius = 0.5
+
+material metal { kind = "electrode", live = true }
+
+object overlay {
+  region sphere = sphere((0, 0, 0), radius) material metal
+}

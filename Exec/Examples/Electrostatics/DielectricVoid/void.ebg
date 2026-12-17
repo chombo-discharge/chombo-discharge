@@ -1,0 +1,11 @@
+ebg 1
+
+# A spherical void of radius 50E-6 in a dielectric of permittivity 5.0 that fills the domain.
+param radius       = 50E-6
+param permittivity = 5.0
+
+material solid { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region dielectric = complement(sphere((0, 0, 0), radius)) material solid
+}
