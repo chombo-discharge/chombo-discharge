@@ -6,4 +6,4 @@
 	url = https://github.com/nlohmann/json
 [submodule "Submodules/EBGeometry"]
 	path = Submodules/EBGeometry
-	url = https://github.com/rmrsk/ebgeometry
+	url = https://github.com/EBGeometry/EBGeometry

@@ -124,7 +124,7 @@ Geometries from .ebg files
 --------------------------
 
 ``ComputationalGeometry`` reads its electrodes and dielectrics from a file written in the EBGeometry language.
-The language itself, with its shapes, operations, regions, materials and domains, is described in the `EBGeometry language guide <https://rmrsk.github.io/EBGeometry/Language.html>`_, and its grammar and error messages in the `EBGeometry language reference <https://rmrsk.github.io/EBGeometry/LanguageReference.html>`_.
+The language itself, with its shapes, operations, regions, materials and domains, is described in the `EBGeometry language guide <https://ebgeometry.github.io/EBGeometry/Language.html>`_, and its grammar and error messages in the `EBGeometry language reference <https://ebgeometry.github.io/EBGeometry/LanguageReference.html>`_.
 The language gives material and surface-group properties no meaning of their own.
 This section describes the ones ``chombo-discharge`` reads, and how it turns the file into electrodes and dielectrics.
 
@@ -146,7 +146,7 @@ Line by line:
   ``plate_top`` and ``slab_top`` are plain values, which can not be set from outside.
 * Each ``material`` gives its ``kind`` and the keys of that kind, see `Materials and their keys`_.
   ``metal`` is a live electrode, ``ground`` a grounded electrode and ``solid`` a dielectric with relative permittivity ``eps``.
-* ``box`` and ``capsule`` are built-in shapes, see the `EBGeometry shape list <https://rmrsk.github.io/EBGeometry/LanguageShapes.html>`_.
+* ``box`` and ``capsule`` are built-in shapes, see the `EBGeometry shape list <https://ebgeometry.github.io/EBGeometry/LanguageShapes.html>`_.
   ``.label("rod")`` names the rod's surface so that the refinement domain can select it.
 * ``object overlay`` holds the regions.
   Each region is a shape and a material, and lies on top of the ones written before it, see `Overlay order`_.

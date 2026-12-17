@@ -118,7 +118,7 @@ EBGeometry
 
 While functions like :math:`R - \left|\mathbf{x}\right|` are quick to compute, a polygon surface may consist of hundreds of thousands of primitives (e.g., triangles).
 Generating signed distance function from polygon tessellations is quite involved as it requires computing the signed distance to the closest feature, which can be a planar polygon (e.g., a triangle), edge, or a vertex. 
-``chombo-discharge`` supports such functions through the `EBGeometry <https://github.com/rmrsk/EBGeometry>`_ package.
+``chombo-discharge`` supports such functions through the `EBGeometry <https://github.com/EBGeometry/EBGeometry>`_ package.
 
 .. warning::
 
@@ -128,7 +128,7 @@ Searching through all features (faces, edge, vertices) is unacceptably slow, and
 The bounding volume hierarchy is top-down constructed, using a root bounding volume (typically a cube) that encloses all triangles.
 Using heuristics, the root bounding volume is then subdivided into two separate bounding volumes that contain roughly half of the primitives each.
 The process is then recursed downwards until specified recursion criteria are met.
-Additional details are provided in the `EBGeometry documentation <https://rmrsk.github.io/EBGeometry/>`_.
+Additional details are provided in the `EBGeometry documentation <https://ebgeometry.github.io/EBGeometry/>`_.
 
 .. figure:: /_static/figures/Armadillo.png
    :width: 50%
