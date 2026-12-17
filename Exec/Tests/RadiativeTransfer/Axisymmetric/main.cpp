@@ -22,7 +22,7 @@
 #include <CD_Location.H>
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_Units.H>
 #include <CD_RadiativeTransferStepper.H>
 
@@ -155,7 +155,7 @@ main(int argc, char* argv[])
   Real errors[2];
 
   for (int i = 0; i < 2; i++) {
-    auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+    auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
     auto tagger      = RefCountedPtr<CellTagger>(nullptr);
     auto timestepper = RefCountedPtr<RadiativeTransferStepper<EddingtonSP1>>(

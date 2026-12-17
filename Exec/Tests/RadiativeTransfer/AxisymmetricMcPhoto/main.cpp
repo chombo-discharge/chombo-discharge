@@ -21,7 +21,7 @@
 #include <CD_McPhoto.H>
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
-#include <CD_RegularGeometry.H>
+#include <CD_ComputationalGeometry.H>
 #include <CD_RadiativeTransferStepper.H>
 #include <CD_ParticleOps.H>
 #include <CD_SphereSdf.H>
@@ -74,7 +74,7 @@ main(int argc, char* argv[])
 
   check(v[0] == 0.0, "the source must be centred on the axis");
 
-  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new RegularGeometry());
+  auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<RadiativeTransferStepper<McPhoto>>(new RadiativeTransferStepper<McPhoto>());

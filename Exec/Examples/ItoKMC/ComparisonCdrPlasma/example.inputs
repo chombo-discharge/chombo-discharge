@@ -47,6 +47,15 @@ AmrMesh.mirror_max_jacobian     = 1.E4                 ## Mirror deposition: ref
 AmrMesh.mirror_min_denom        = 1.E-4                ## Mirror deposition: refuse (J = 1) below this. Must be under ~4E-3.
 
 # ====================================================================================================
+# ComputationalGeometry class options
+# ====================================================================================================
+ComputationalGeometry.file              = regular    ## The .ebg file, relative to the run directory, or 'regular' for no solids
+ComputationalGeometry.verbose           = false      ## Announce every member function in pout
+ComputationalGeometry.profile           = false      ## Report the levels and timings of the grid generation
+ComputationalGeometry.refine_angles     = -1         ## Split irregular boxes above this normal angle. Negative => Driver.refine_angles
+ComputationalGeometry.num_tag_boxes     = 0          ## Number of boxes restricting geometric tags. 0 => no restriction
+
+# ====================================================================================================
 # Driver class options
 # ====================================================================================================
 Driver.verbosity                    = 2                   ## Engine verbosity

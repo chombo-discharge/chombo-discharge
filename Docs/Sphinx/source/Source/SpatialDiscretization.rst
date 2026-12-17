@@ -385,12 +385,12 @@ Given two normal vectors :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the c
 where :math:`\theta_c` is a threshold angle for grid refinement, ``Driver.refine_angles``.
 
 The geometry itself is resolved by the same test: when it is generated, a box holding the surface is split into finer boxes where neighbouring normals turn by more than the angle.
-By default it uses ``Driver.refine_angles``, so the geometry is resolved where the Driver refines.
-It can be given its own angle with
+With a negative ``ComputationalGeometry.refine_angles`` it uses ``Driver.refine_angles``, so the geometry is resolved where the Driver refines.
+A positive value gives it its own angle:
 
 .. code-block:: text
 
-   ComputationalGeometry.refine_angles = 45  # Angle (degrees) the geometry splits boxes at. Negative, the default, uses Driver.refine_angles.
+   ComputationalGeometry.refine_angles = 45  # Angle (degrees) the geometry splits boxes at. Negative uses Driver.refine_angles.
 
 A larger angle than the Driver's makes the geometry cheaper to generate.
 Where the Driver then refines further than the geometry was resolved, the finer cells are cut from the coarser cells' polyhedra rather than from the implicit function.
@@ -402,7 +402,7 @@ Where, and how far, these geometric tags refine can be restricted with boxes in 
 
 .. code-block:: text
 
-   ComputationalGeometry.num_tag_boxes = 2               # Number of boxes. 0, the default, restricts nothing.
+   ComputationalGeometry.num_tag_boxes = 2               # Number of boxes. 0 restricts nothing.
    ComputationalGeometry.tag_box1_lo    = -1.0 -1.0 -1.0  # Low corner of the first box
    ComputationalGeometry.tag_box1_hi    =  1.0  1.0  1.0  # High corner of the first box
    ComputationalGeometry.tag_box1_depth = 2               # Geometric tags refine at most 2 levels inside it
@@ -415,7 +415,7 @@ A geometric tag on level :math:`l` is kept only if :math:`l` is less than the de
 Where boxes overlap, the largest depth among them applies.
 Outside every box the depth is zero, so geometric tags do not refine there at all; without any boxes they are not restricted.
 The tags are restricted before they are grown by ``Driver.grow_geo_tags``.
-A geometry can change the rule by overriding ``ComputationalGeometry::getMaxGeometricTagDepth``; ``EBGFile`` takes the smaller of the boxes' depth and its own limits, see :ref:`Chap:EBGFile`.
+The refinement domain of the ``.ebg`` file limits the depth further, and a cell takes the smaller of the two, see :ref:`Chap:EBGFile`.
 With polyhedral geometry generation the geometry is restricted too: a box that holds a surface only because ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` reaches it is split only where the depth lets the tags refine one of its cut cells.
 Every cut cell of the box counts, so a surface that shares a box with one the tags refine further can be resolved finer than its own depth, never coarser.
 Boxes split for the angle, for a cell edge the surface crosses twice, or for a cell that falls into more than one piece are still split to ``AmrMesh.max_eb_depth``.

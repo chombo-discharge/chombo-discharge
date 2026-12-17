@@ -16,6 +16,7 @@ def write_template(args):
 
     options_files = [args.discharge_home + "/Source/AmrMesh/CD_AmrMesh.options", \
                      args.discharge_home + "/Source/Driver/CD_Driver.options", \
+                     args.discharge_home + "/Source/Geometry/CD_ComputationalGeometry.options", \
                      args.discharge_home + "/Source/ConvectionDiffusionReaction/CD_" + args.cdr_solver + ".options",\
                      args.discharge_home + "/Source/Electrostatics/CD_" + args.field_solver + ".options",\
                      args.discharge_home + "/Source/ItoDiffusion/CD_" + args.ito_solver + ".options",\
