@@ -37,7 +37,8 @@ class CellTagger
 public:
   /**
    * @brief The tagger classes that a case can name, by name.
-   * @details The physics modules and custom applications add their classes before the run is set up.
+   * @details The library adds RefinementBoxTagger, which tags the primal realm. The physics modules and custom
+   * applications add their classes before the run is set up.
    * @return The registry.
    */
   static Registry<CellTagger, BuildContext&>&

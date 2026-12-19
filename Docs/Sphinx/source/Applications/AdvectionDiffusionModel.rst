@@ -119,6 +119,14 @@ For a more general way of specifying initial data, ``AdvectionDiffusionStepper``
    :dedent: 2
    :lines: 147-152
 
+In a case file, ``stepper.initial_data`` sets the initial data as a function setting of the position ``pos``, e.g.
+
+.. code-block:: json
+
+   {
+     "initial_data": {"kind": "expression", "expr": "exp(-dot(pos, pos) / 0.01)"}
+   }
+
 Velocity field
 --------------
 
@@ -152,6 +160,14 @@ For a more general way of setting a user-specified velocity, ``AdvectionDiffusio
    :dedent: 2
    :lines: 154-159
 
+In a case file, ``stepper.velocity`` sets the velocity, a vector, as a function setting of the position ``pos``, e.g.
+
+.. code-block:: json
+
+   {
+     "velocity": {"kind": "expression", "expr": "if(norm(pos) > 0, pos / norm(pos), 0 * pos)"}
+   }
+
 
 Diffusion coefficient
 ---------------------
@@ -177,6 +193,14 @@ For a more general way of setting the diffusion coefficient, ``AdvectionDiffusio
    :language: c++
    :dedent: 2
    :lines: 161-166
+
+In a case file, ``stepper.diffusion_coefficient`` sets the diffusion coefficient as a function setting of the position ``pos``, e.g.
+
+.. code-block:: json
+
+   {
+     "diffusion_coefficient": {"kind": "constant", "value": 1E-3}
+   }
 
 Boundary conditions
 -------------------

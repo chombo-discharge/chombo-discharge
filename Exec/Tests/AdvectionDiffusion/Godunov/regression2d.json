@@ -125,6 +125,9 @@
     "max_dt": 1e+99,
     "refine_curv": 0.25,
     "refine_magn": 0.01,
-    "buffer": 0
+    "buffer": 0,
+    "tagger": {
+      "type": "AdvectionDiffusionTagger"
+    }
   }
 }

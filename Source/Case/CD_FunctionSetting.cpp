@@ -70,7 +70,7 @@ FunctionSetting::FunctionSetting(const Json&                  a_setting,
                                  const std::string&           a_path,
                                  const OperatorTable&         a_table,
                                  const std::vector<Variable>& a_variables)
-  : m_value(0.0)
+  : m_shape(Expression::Shape::Scalar), m_value{0.0, 0.0, 0.0}
 {
   const std::vector<std::string> errors = check(a_setting, a_path, a_table, a_variables);
 
@@ -87,10 +87,20 @@ FunctionSetting::FunctionSetting(const Json&                  a_setting,
   m_kind = a_setting["kind"].get<std::string>();
 
   if (m_kind == "constant") {
-    m_value = a_setting["value"].get<Real>();
+    if (a_setting["value"].is_array()) {
+      m_shape = Expression::Shape::Vector;
+
+      for (int i = 0; i < 3; i++) {
+        m_value[i] = a_setting["value"][i].get<Real>();
+      }
+    }
+    else {
+      m_value[0] = a_setting["value"].get<Real>();
+    }
   }
   else if (m_kind == "expression") {
     m_expression = std::make_shared<const Expression>(a_setting["expr"].get<std::string>(), a_table, a_variables);
+    m_shape      = m_expression->shape();
   }
   else if (m_kind == "table") {
     m_expression = std::make_shared<const Expression>(abscissaOf(a_setting, a_variables), a_table, a_variables);
@@ -183,8 +193,15 @@ FunctionSetting::check(const Json&                  a_setting,
   };
 
   if (kind == "constant") {
-    if (!(a_setting.contains("value")) || !(a_setting["value"].is_number())) {
-      errors.emplace_back(a_path + ".value: expected a number");
+    const auto isVector = [&a_setting]() -> bool {
+      const Json& value = a_setting["value"];
+
+      return value.is_array() && value.size() == 3 && value[0].is_number() && value[1].is_number() &&
+             value[2].is_number();
+    };
+
+    if (!(a_setting.contains("value")) || !(a_setting["value"].is_number() || isVector())) {
+      errors.emplace_back(a_path + ".value: expected a number or a list of three numbers");
     }
   }
   else if (kind == "expression") {
@@ -263,11 +280,17 @@ FunctionSetting::schema(const std::string& a_description)
 {
   const Json pair = {{"type", "array"}, {"items", {{"type", "number"}}}, {"minItems", 2}, {"maxItems", 2}};
 
-  const Json constant = {{"title", "constant"},
-                         {"type", "object"},
-                         {"properties", {{"kind", {{"enum", {"constant"}}}}, {"value", {{"type", "number"}}}}},
-                         {"required", {"kind", "value"}},
-                         {"additionalProperties", false}};
+  const Json constant = {
+    {"title", "constant"},
+    {"type", "object"},
+    {"properties",
+     {{"kind", {{"enum", {"constant"}}}},
+      {"value",
+       {{"oneOf",
+         {{{"type", "number"}},
+          {{"type", "array"}, {"items", {{"type", "number"}}}, {"minItems", 3}, {"maxItems", 3}}}}}}}},
+    {"required", {"kind", "value"}},
+    {"additionalProperties", false}};
 
   const Json expression = {{"title", "expression"},
                            {"type", "object"},
@@ -304,17 +327,51 @@ FunctionSetting::schema(const std::string& a_description)
   return {{"description", a_description}, {"oneOf", {constant, expression, table}}};
 }
 
+Expression::Shape
+FunctionSetting::shape() const noexcept
+{
+  return m_shape;
+}
+
 Real
 FunctionSetting::operator()(const Real* a_inputs) const
 {
+  CH_assert(m_shape == Expression::Shape::Scalar);
+
   if (m_kind == "constant") {
-    return m_value;
+    return m_value[0];
   }
   else if (m_kind == "expression") {
     return m_expression->evaluate(a_inputs);
   }
 
   return m_table.interpolate<1>(m_expression->evaluate(a_inputs));
+}
+
+void
+FunctionSetting::operator()(const Real* a_inputs, Real* a_outputs) const
+{
+  if (m_shape == Expression::Shape::Scalar) {
+    a_outputs[0] = (*this)(a_inputs);
+  }
+  else if (m_kind == "constant") {
+    for (int i = 0; i < 3; i++) {
+      a_outputs[i] = m_value[i];
+    }
+  }
+  else {
+    Real* outputs[3] = {&a_outputs[0], &a_outputs[1], &a_outputs[2]};
+
+    thread_local std::vector<const Real*> inputs;
+
+    inputs.resize(static_cast<size_t>(m_expression->numInputs()));
+
+    for (size_t i = 0; i < inputs.size(); i++) {
+      inputs[i] = &a_inputs[i];
+    }
+
+    m_expression->evaluate(inputs.data(), outputs, 1);
+  }
 }
 
 #include <CD_NamespaceFooter.H>

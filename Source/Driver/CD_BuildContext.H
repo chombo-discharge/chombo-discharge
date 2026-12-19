@@ -91,6 +91,26 @@ public:
   voltage() const;
 
   /**
+   * @brief Get a scalar function of the position from a function setting of the case.
+   * @details The setting binds the position as the vector variable pos. Aborts if the case has no setting at the path,
+   * or if its value is not a scalar.
+   * @param[in] a_path Dotted path of the setting, e.g. stepper.initial_data.
+   * @return The function.
+   */
+  std::function<Real(const RealVect& a_position)>
+  scalarFunctionOfPosition(const std::string& a_path) const;
+
+  /**
+   * @brief Get a vector function of the position from a function setting of the case.
+   * @details The setting binds the position as the vector variable pos. Aborts if the case has no setting at the path,
+   * or if its value is not a vector.
+   * @param[in] a_path Dotted path of the setting, e.g. stepper.velocity.
+   * @return The function.
+   */
+  std::function<RealVect(const RealVect& a_position)>
+  vectorFunctionOfPosition(const std::string& a_path) const;
+
+  /**
    * @brief Get the AMR mesh.
    * @return The AMR mesh.
    */

@@ -10,6 +10,9 @@
  * @author Robert Marskar
  */
 
+// Std includes
+#include <array>
+
 // Chombo includes
 #include <CH_Timer.H>
 #include <MayDay.H>
@@ -118,6 +121,71 @@ BuildContext::voltage() const
 
   return [setting](const Real a_time) -> Real {
     return (*setting)(&a_time);
+  };
+}
+
+/**
+ * @brief Read a function setting of the position.
+ * @param[in] a_context Build context.
+ * @param[in] a_path    Dotted path of the setting.
+ * @param[in] a_shape   Shape of the value.
+ * @return The setting.
+ */
+static std::shared_ptr<const FunctionSetting>
+positionSetting(const BuildContext& a_context, const std::string& a_path, const OperatorTable::Shape a_shape)
+{
+  const std::vector<FunctionSetting::Variable> position = {{"pos", OperatorTable::Shape::Vector}};
+
+  auto setting = std::make_shared<const FunctionSetting>(a_context.block(a_path),
+                                                         a_path,
+                                                         a_context.operators(),
+                                                         position);
+
+  if (setting->shape() != a_shape) {
+    const std::string expected = (a_shape == OperatorTable::Shape::Scalar) ? "a scalar" : "a vector";
+
+    MayDay::Error(("BuildContext - " + a_path + " must be " + expected).c_str());
+  }
+
+  return setting;
+}
+
+/**
+ * @brief The inputs of a function setting of the position.
+ * @param[in] a_position Position.
+ * @return The three components of the position; the third is 0 in 2D.
+ */
+static std::array<Real, 3>
+positionInputs(const RealVect& a_position)
+{
+  return {a_position[0], a_position[1], (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
+}
+
+std::function<Real(const RealVect& a_position)>
+BuildContext::scalarFunctionOfPosition(const std::string& a_path) const
+{
+  CH_TIME("BuildContext::scalarFunctionOfPosition");
+
+  const auto setting = positionSetting(*this, a_path, OperatorTable::Shape::Scalar);
+
+  return [setting](const RealVect& a_position) -> Real {
+    return (*setting)(positionInputs(a_position).data());
+  };
+}
+
+std::function<RealVect(const RealVect& a_position)>
+BuildContext::vectorFunctionOfPosition(const std::string& a_path) const
+{
+  CH_TIME("BuildContext::vectorFunctionOfPosition");
+
+  const auto setting = positionSetting(*this, a_path, OperatorTable::Shape::Vector);
+
+  return [setting](const RealVect& a_position) -> RealVect {
+    std::array<Real, 3> value;
+
+    (*setting)(positionInputs(a_position).data(), value.data());
+
+    return RealVect(D_DECL(value[0], value[1], value[2]));
   };
 }
 
