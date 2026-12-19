@@ -1143,6 +1143,13 @@ public:
   solveRadiativeTransfer(const Real a_dt);
 
   /**
+   * @brief Get the plasma physics.
+   * @return The plasma physics.
+   */
+  const RefCountedPtr<CdrPlasmaPhysics>&
+  getPhysics() const noexcept;
+
+  /**
    * @brief Set the CDR layout.
    * @param[in] a_cdr CDR solvers.
    */

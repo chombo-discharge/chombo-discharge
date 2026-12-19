@@ -312,6 +312,10 @@ flatten(const Case::Json& a_case)
           // A physics block without a type holds options of the stepper itself.
           flattenBlock(text, block, typeOf(value, key), path, {});
         }
+        else if (role == "physics") {
+          // Inline chemistry is read by the physics class itself.
+          flattenBlock(text, block, typeOf(block, path), path, {"type", "chemistry"});
+        }
         else {
           flattenBlock(text, block, typeOf(block, path), path, {"type"});
         }

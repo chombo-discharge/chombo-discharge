@@ -3352,6 +3352,12 @@ CdrPlasmaStepper::getCdrMax(Real& a_cdrMax, std::string& a_solverName) const
   }
 }
 
+const RefCountedPtr<CdrPlasmaPhysics>&
+CdrPlasmaStepper::getPhysics() const noexcept
+{
+  return m_physics;
+}
+
 void
 CdrPlasmaStepper::setCdrSolvers(RefCountedPtr<CdrLayout<CdrSolver>>& a_cdr)
 {

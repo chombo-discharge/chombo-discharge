@@ -1,0 +1,534 @@
+{
+  "version": 1,
+  "dim": "2",
+  "voltage": {
+    "kind": "constant",
+    "value": 1.0
+  },
+  "driver": {
+    "verbosity": 2,
+    "geometry_generation": "chombo-discharge",
+    "geometry_scan_level": 0,
+    "ebis_memory_load_balance": false,
+    "output_dt": -1.0,
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 5,
+    "write_regrid_files": false,
+    "write_restart_files": false,
+    "initial_regrids": 3,
+    "do_init_load_balance": false,
+    "start_time": 0,
+    "stop_time": 0.05,
+    "max_steps": 10000,
+    "geometry_only": false,
+    "write_memory": false,
+    "write_loads": false,
+    "output_directory": "./",
+    "output_names": "sprite",
+    "max_plot_depth": -1,
+    "max_chk_depth": -1,
+    "num_plot_ghost": 1,
+    "plt_vars": ["none"],
+    "restart": 0,
+    "allow_coarsening": true,
+    "grow_geo_tags": 2,
+    "refine_angles": 15.0,
+    "refine_electrodes": 0,
+    "refine_dielectrics": 0
+  },
+  "mesh": {
+    "lo_corner": [-200000.0, 0.0, 0.0],
+    "hi_corner": [200000.0, 200000.0, 0.0],
+    "verbosity": -1,
+    "coarsest_domain": [128, 64, 0],
+    "max_eb_depth": 10,
+    "max_sim_depth": -1,
+    "fill_ratio": 1.0,
+    "buffer_size": 2,
+    "grid_algorithm": "tiled",
+    "box_sorting": "morton",
+    "min_block_size": 16,
+    "max_block_size": 16,
+    "max_ebis_box": 16,
+    "eb_min_block_size": 8,
+    "eb_max_block_size": 8,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "num_ghost": 2,
+    "lsf_ghost": 2,
+    "eb_ghost": 2,
+    "mg_interp_order": 2,
+    "mg_interp_radius": 2,
+    "mg_interp_weight": 2,
+    "centroid_interp": "minmod",
+    "eb_interp": "minmod",
+    "srd_order": 2,
+    "srd_target_volfrac": 0.5,
+    "mirror_band_radius": 2,
+    "mirror_cond_tol": 0.001,
+    "mirror_crease_tol": 0.1,
+    "mirror_max_jacobian": 10000.0,
+    "mirror_min_denom": 0.0001
+  },
+  "geometry": {
+    "file": "regular",
+    "verbose": false,
+    "profile": false,
+    "refine_angles": -1
+  },
+  "stepper": {
+    "type": "CdrPlasmaGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "verbosity": -1,
+      "jump_bc": "natural",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.lo": ["dirichlet", 0.0],
+      "bc.y.hi": ["dirichlet", 0.0],
+      "plt_vars": ["phi", "rho", "E"],
+      "kappa_source": true,
+      "use_regrid_slopes": true,
+      "solver": ["gmg", "gmres"],
+      "krylov_eps": 1e-10,
+      "krylov_max_iter": 50,
+      "krylov_restart": 30,
+      "krylov_vcycles": 1,
+      "krylov_retry_interval": 1,
+      "krylov_reprobe_iters": 0,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_bott_smooth": 0,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_exit_hang": 0.2,
+      "gmg_min_cells": 16,
+      "gmg_drop_order": 0,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_bottom_verbosity": -1,
+      "gmg_cycle": "vcycle",
+      "gmg_smoother": ["red_black"],
+      "gmg_relax_factor": 1.0,
+      "gmg_reflux_free": false
+    },
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.x.lo": "data",
+        "bc.x.hi": "data",
+        "bc.y.lo": "data",
+        "bc.y.hi": "data",
+        "bc.z.lo": "data",
+        "bc.z.hi": "data",
+        "slope_limiter": "minmod",
+        "use_ctu": true,
+        "eb_inflow_state": true,
+        "flux_correction": true,
+        "plt_vars": ["phi", "vel", "src", "dco", "ebflux"],
+        "plot_mode": "density",
+        "blend_conservation": true,
+        "which_redistribution": "volume",
+        "use_regrid_slopes": true,
+        "solver": ["gmg", "gmres"],
+        "krylov_eps": 1e-10,
+        "krylov_max_iter": 50,
+        "krylov_restart": 30,
+        "krylov_vcycles": 1,
+        "krylov_retry_interval": 1,
+        "krylov_reprobe_iters": 0,
+        "gmg_verbosity": -1,
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_min_iter": 5,
+        "gmg_max_iter": 32,
+        "gmg_exit_tol": 1e-10,
+        "gmg_exit_hang": 0.2,
+        "gmg_min_cells": 16,
+        "gmg_bottom_solver": ["bicgstab"],
+        "gmg_cycle": "vcycle",
+        "gmg_smoother": ["red_black"]
+      }
+    },
+    "rte": {
+      "type": "McPhoto",
+      "*": {
+        "verbosity": -1,
+        "instantaneous": true,
+        "max_photons_per_cell": 16,
+        "num_sampling_packets": 1,
+        "deposition_irreg": "native",
+        "transparent_eb": false,
+        "plt_vars": ["phi", "src", "phot"],
+        "intersection_alg": "bisection",
+        "bisect_step": 10000000000.0,
+        "photon_generation": "stochastic",
+        "source_type": "volume_rate",
+        "deposition_cf": "transition",
+        "deposition": "cic"
+      }
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "verbosity": -1,
+    "solver_verbosity": -1,
+    "min_dt": 0.0,
+    "max_dt": 2.5e-05,
+    "cfl": 0.8,
+    "use_regrid_slopes": true,
+    "filter_rho": 0,
+    "filter_compensate": false,
+    "field_coupling": "semi_implicit",
+    "advection": "muscl",
+    "diffusion": "explicit",
+    "diffusion_thresh": 1.2,
+    "diffusion_order": 2,
+    "relax_time": 1e+99,
+    "fast_poisson": 1,
+    "fast_rte": 1,
+    "source_comp": "interp",
+    "floor_cdr": true,
+    "debug": false,
+    "profile": true,
+    "tagger": {
+      "type": "CdrPlasmaStreamerTagger",
+      "buffer": 0,
+      "verbosity": -1,
+      "num_ref_boxes": 1,
+      "ref_box1_lo": [-100000.0, 70000.0],
+      "ref_box1_hi": [100000.0, 85000.0],
+      "ref_box1_lvl": 4,
+      "refine_curvature": 1e+99,
+      "coarsen_curvature": 1e+99,
+      "refine_alpha": 1.0,
+      "coarsen_alpha": 0.1,
+      "max_coarsen_lvl": 4
+    },
+    "physics": {
+      "type": "CdrPlasmaJSON",
+      "verbose": false,
+      "discrete_photons": false,
+      "skip_reactions": false,
+      "integrator": "explicit_trapezoidal",
+      "substeps": 1,
+      "chemistry_dt": 1e+99,
+      "chemistry": {
+        "gas": {
+          "neutral species": [
+            {
+              "name": " O2 ",
+              "molar fraction": 0.2
+            },
+            {
+              "name": "N2",
+              "molar fraction": 0.8
+            }
+          ],
+          "law": "table",
+          "file": "ENMSIS_Atmosphere.dat",
+          "molar mass": 27,
+          "height": 0,
+          "temperature": 2,
+          "pressure": 3,
+          "density": 1,
+          "min height": 0,
+          "max height": 250000,
+          "res height": 1000,
+          "plot": true
+        },
+        "plasma species": [
+          {
+            "name": "TC+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "initial data": {
+              "gauss4": [
+                {
+                  "radius": 10000.0,
+                  "amplitude": 7000000.0,
+                  "position": [0, 10000.0, 0]
+                }
+              ]
+            }
+          },
+          {
+            "name": "TC-",
+            "Z": -1,
+            "mobile": false,
+            "diffusive": false,
+            "initial data": {
+              "gauss4": [
+                {
+                  "radius": 10000.0,
+                  "amplitude": 7000000.0,
+                  "position": [0, 10000.0, 0]
+                }
+              ]
+            }
+          },
+          {
+            "name": "e",
+            "Z": -1,
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "lookup": "table E/N",
+              "file": "bolsig_air.dat",
+              "header": "E/N (Td)\tMobility *N (1/m/V/s)",
+              "E/N": 0,
+              "mu*N": 1,
+              "min E/N": 10,
+              "max E/N": 2000000.0,
+              "spacing": "exponential",
+              "points": 1000
+            },
+            "diffusion": {
+              "lookup": "table E/N",
+              "file": "bolsig_air.dat",
+              "header": "E/N (Td)\tDiffusion coefficient *N (1/m/s)",
+              "E/N": 0,
+              "D*N": 1,
+              "min E/N": 10,
+              "max E/N": 2000000.0,
+              "spacing": "exponential",
+              "points": 1000
+            },
+            "initial data": {
+              "uniform": 0.0,
+              "height profile": {
+                "file": "tanh.dat",
+                "height": 0,
+                "density": 1,
+                "min height": 0,
+                "max height": 400,
+                "res height": 0.01,
+                "scale height": 1000,
+                "scale density": 1.0
+              }
+            },
+            "temperature": {
+              "lookup": "table E/N",
+              "file": "bolsig_air.dat",
+              "header": "E/N (Td)\tMean energy (eV)",
+              "E/N": 0,
+              "eV": 1,
+              "min E/N": 10,
+              "max E/N": 2000000.0,
+              "spacing": "exponential",
+              "points": 1000
+            }
+          },
+          {
+            "name": "N2+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "initial data": {
+              "uniform": 0.0,
+              "height profile": {
+                "file": "tanh.dat",
+                "height": 0,
+                "density": 1,
+                "min height": 0,
+                "max height": 400,
+                "res height": 0.01,
+                "scale height": 1000,
+                "scale density": 0.8
+              }
+            }
+          },
+          {
+            "name": "O2+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "initial data": {
+              "uniform": 0.0,
+              "height profile": {
+                "file": "tanh.dat",
+                "height": 0,
+                "density": 1,
+                "min height": 0,
+                "max height": 400,
+                "res height": 0.01,
+                "scale height": 1000,
+                "scale density": 0.2
+              }
+            }
+          },
+          {
+            "name": "O2-",
+            "Z": -1,
+            "mobile": false,
+            "diffusive": false
+          },
+          {
+            "name": "O-",
+            "Z": -1,
+            "mobile": false,
+            "diffusive": false
+          },
+          {
+            "name": "1PN2",
+            "Z": 0,
+            "mobile": false,
+            "diffusive": false
+          }
+        ],
+        "photon species": [
+          {
+            "name": "Y",
+            "kappa": "stochastic A",
+            "neutral": "O2",
+            "f1": 2910000000000000.0,
+            "f2": 3060000000000000.0,
+            "chi min": 0.02625,
+            "chi max": 1.5
+          }
+        ],
+        "sigma": {
+          "initial density": 0.0
+        },
+        "alpha": {
+          "lookup": "table E/N",
+          "file": "bolsig_air.dat",
+          "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+          "E/N": 0,
+          "alpha/N": 1,
+          "min E/N": 1,
+          "max E/N": 2000000.0,
+          "spacing": "exponential",
+          "points": 1000,
+          "plot": true
+        },
+        "eta": {
+          "lookup": "table E/N",
+          "file": "bolsig_air.dat",
+          "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+          "E/N": 0,
+          "eta/N": 1,
+          "min E/N": 1,
+          "max E/N": 2000000.0,
+          "spacing": "exponential",
+          "points": 1000,
+          "plot": true
+        },
+        "plasma reactions": [
+          {
+            "reaction": "e + O2 -> e + e + O2+",
+            "lookup": "table E/N",
+            "description": "O2 ionization 12.06 eV",
+            "file": "bolsig_air.dat",
+            "header": "C42   O2    Ionization    12.06 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000000.0,
+            "spacing": "exponential",
+            "points": 1000,
+            "scale": 1.0,
+            "plot": true,
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "reaction": "e + N2 -> e + e + N2+",
+            "description": "N2 ionization 15.60 eV",
+            "lookup": "table E/N",
+            "file": "bolsig_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000000.0,
+            "spacing": "exponential",
+            "points": 1000,
+            "plot": true,
+            "scale": 1.0,
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "reaction": "e + O2 -> O-",
+            "description": "O2 dissociative attachment",
+            "lookup": "table E/N",
+            "file": "bolsig_air.dat",
+            "header": "C27   O2    Attachment",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000000.0,
+            "spacing": "exponential",
+            "points": 1000,
+            "plot": true,
+            "scale": 1.0
+          },
+          {
+            "reaction": "e + N2 -> e + N2 + Y",
+            "lookup": "table E/N",
+            "file": "bolsig_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000000.0,
+            "spacing": "exponential",
+            "points": 1000,
+            "quenching pressure": 4000,
+            "scale": 0.06,
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "reaction": "TC+ -> ",
+            "lookup": "constant",
+            "rate": 1000.0
+          },
+          {
+            "reaction": "e + N2 -> e + 1PN2",
+            "description": "1PN2 excitation 7.35eV",
+            "lookup": "table E/N",
+            "file": "bolsig_air.dat",
+            "header": "C14   N2    Excitation    7.35 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000000.0,
+            "spacing": "exponential",
+            "points": 1000,
+            "plot": true
+          }
+        ],
+        "photo reactions": [
+          {
+            "reaction": "Y -> e + O2+"
+          }
+        ],
+        "domain reactions": [
+          {
+            "reaction": "e -> extrap",
+            "side": ["x_lo", "x_hi", "y_lo", "y_hi"]
+          }
+        ]
+      }
+    }
+  }
+}
