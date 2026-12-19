@@ -234,10 +234,40 @@ flatten(const Case::Json& a_case)
       flattenBlock(text, value, "Random", key, {});
     }
     else if (key == "geometry") {
-      flattenBlock(text, value, "ComputationalGeometry", key, {"polyhedral"});
+      flattenBlock(text, value, "ComputationalGeometry", key, {"polyhedral", "scan", "params", "tag_boxes"});
 
       if (value.contains("polyhedral")) {
         flattenBlock(text, value["polyhedral"], "PolyhedralGeometryShop", "geometry.polyhedral", {});
+      }
+      if (value.contains("scan")) {
+        flattenBlock(text, value["scan"], "ScanShop", "geometry.scan", {});
+      }
+      if (value.contains("params")) {
+        flattenBlock(text, value["params"], "ComputationalGeometry.param", "geometry.params", {});
+      }
+      if (value.contains("tag_boxes")) {
+        const Case::Json& boxes = value["tag_boxes"];
+
+        if (!(boxes.is_array())) {
+          MayDay::Error("ParmParseBridge - geometry.tag_boxes must be a list");
+        }
+
+        write(text, "ComputationalGeometry.num_tag_boxes", Case::Json(boxes.size()), "geometry.tag_boxes");
+
+        for (std::size_t i = 0; i < boxes.size(); i++) {
+          const std::string path = "geometry.tag_boxes[" + std::to_string(i) + "]";
+
+          if (!(boxes[i].is_object())) {
+            MayDay::Error(("ParmParseBridge - " + path + " must be an object").c_str());
+          }
+
+          for (const auto& [boxKey, boxValue] : boxes[i].items()) {
+            write(text,
+                  "ComputationalGeometry.tag_box" + std::to_string(i + 1) + "_" + boxKey,
+                  boxValue,
+                  path + "." + boxKey);
+          }
+        }
       }
     }
     else if (key == "stepper") {

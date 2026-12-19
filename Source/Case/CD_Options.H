@@ -100,6 +100,36 @@ public:
   block(const std::string& a_key, const Options& a_table, const std::string& a_prefix);
 
   /**
+   * @brief Add a list of blocks, each of which the options of a_table describe.
+   * @details The list is empty by default. Its value is read with value<Json>(), and each element with a_table.
+   * @param[in] a_key         Key of the list.
+   * @param[in] a_table       Options of each block.
+   * @param[in] a_description Description of the list.
+   * @return The table.
+   */
+  Options&
+  list(const std::string& a_key, const Options& a_table, const std::string& a_description);
+
+  /**
+   * @brief Say how fromParmParse finds the list added last in ParmParse's table: a key holding the number of blocks,
+   * and the options of block n under the keys \<a_prefix\>\<n\>_\<option\>.
+   * @param[in] a_countKey Key holding the number of blocks.
+   * @param[in] a_prefix   Prefix of the keys of the blocks.
+   * @return The table.
+   */
+  Options&
+  numbered(const std::string& a_countKey, const std::string& a_prefix);
+
+  /**
+   * @brief Set the key under which fromParmParse finds the option added last, where it differs from the key in the
+   * case.
+   * @param[in] a_key Key in ParmParse's table, without the prefix.
+   * @return The table.
+   */
+  Options&
+  parmParseKey(const std::string& a_key);
+
+  /**
    * @brief Set the default value of the option added last. An option without a default is required.
    * @param[in] a_value Default value.
    * @return The table.
@@ -243,7 +273,8 @@ public:
 
   /**
    * @brief Build a block from the entries of ParmParse's table under a prefix, typed by the options.
-   * @details Used for runs started from an input file. Options that the table does not set are left out, a vector
+   * @details Used for runs started from an input file. Options that the table does not set, and empty lists of blocks,
+   * are left out, a vector
    * given with two components in 2D gets a third component of 0, and a list of strings given as the single token 0 (the
    * input files' way of saying none) is an empty list.
    * @param[in] a_prefix ParmParse prefix.
@@ -251,6 +282,15 @@ public:
    */
   Json
   fromParmParse(const std::string& a_prefix) const;
+
+  /**
+   * @brief Build a block from the entries of ParmParse's table under a prefix, with a prefix on every key.
+   * @param[in] a_prefix    ParmParse prefix.
+   * @param[in] a_keyPrefix Prefix of every key, e.g. tag_box1_.
+   * @return The block.
+   */
+  Json
+  fromParmParse(const std::string& a_prefix, const std::string& a_keyPrefix) const;
 
   /**
    * @brief The JSON schema of the block.
@@ -329,6 +369,21 @@ protected:
      * @brief ParmParse prefix of a nested block's options.
      */
     std::string prefix;
+
+    /**
+     * @brief Key of the option in ParmParse's table, or empty if it is the key in the case.
+     */
+    std::string parmParseKey;
+
+    /**
+     * @brief Whether the option is a list of blocks of the nested options.
+     */
+    bool list;
+
+    /**
+     * @brief Key holding the number of blocks of a list in ParmParse's table.
+     */
+    std::string countKey;
 
     /**
      * @brief Check a value's type and shape. Returns an empty string if the value is valid, and the error otherwise.

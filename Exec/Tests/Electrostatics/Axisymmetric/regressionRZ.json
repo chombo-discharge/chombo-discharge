@@ -71,11 +71,12 @@
     "verbose": false,
     "profile": false,
     "refine_angles": -1,
-    "num_tag_boxes": 0,
-    "param.r_inner": 1.0,
-    "param.r_dielectric": 2.0,
-    "param.r_outer": 3.0,
-    "param.eps": 10.0
+    "params": {
+      "r_inner": 1.0,
+      "r_dielectric": 2.0,
+      "r_outer": 3.0,
+      "eps": 10.0
+    }
   },
   "stepper": {
     "type": "FieldStepper",

@@ -17,6 +17,26 @@
       "verbosity": 2
     }
   },
+  "geometry": {
+    "file": "coaxial.ebg",
+    "params": {
+      "radius": 0.001,
+      "offsets": [1, 2.5, "three"]
+    },
+    "polyhedral": {
+      "max_refinement": 2
+    },
+    "scan": {
+      "box_sorting": "std"
+    },
+    "tag_boxes": [
+      {
+        "lo": [-1, -1, 0.0],
+        "hi": [1, 1, 0.0],
+        "depth": 2
+      }
+    ]
+  },
   "stepper": {
     "type": "ItoKMCGodunovStepper",
     "cfl": 0.8,

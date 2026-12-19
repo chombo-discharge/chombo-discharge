@@ -26,8 +26,11 @@
  * @details Each block of the case is the options of one class, and its keys are written with that class's ParmParse
  * prefix:
  * - driver, mesh, geometry and random are the Driver, AmrMesh, ComputationalGeometry and Random options, and
- *   geometry.polyhedral those of PolyhedralGeometryShop. mesh.realm and mesh.phase_realm are the Realm and PhaseRealm
- *   options.
+ *   geometry.polyhedral and geometry.scan those of PolyhedralGeometryShop and ScanShop. mesh.realm and
+ *   mesh.phase_realm are the Realm and PhaseRealm options. geometry.params are written as
+ *   ComputationalGeometry.param.\<name\>, and the blocks of the list geometry.tag_boxes as
+ *   ComputationalGeometry.tag_box\<n\>_\<key\>, n counting from 1, with their number in
+ * ComputationalGeometry.num_tag_boxes.
  * - stepper holds the stepper's options, with its class as type. Its blocks field, cdr, ito, rte, physics and tagger
  *   hold the options of the classes chosen for those roles, each with its class as type. The cdr, ito and rte blocks
  *   hold the options shared by every species in a "*" block. A field block of type FieldSolverMG holds the options of

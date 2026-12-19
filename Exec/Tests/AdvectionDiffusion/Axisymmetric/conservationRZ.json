@@ -71,9 +71,10 @@
     "verbose": false,
     "profile": false,
     "refine_angles": -1,
-    "num_tag_boxes": 0,
-    "param.radius": 0.25,
-    "param.center": 0.3
+    "params": {
+      "radius": 0.25,
+      "center": 0.3
+    }
   },
   "stepper": {
     "type": "AdvectionDiffusion",
