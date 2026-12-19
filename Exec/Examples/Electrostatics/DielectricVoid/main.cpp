@@ -194,10 +194,16 @@ protected:
 /**
  * @brief FieldStepper that compares the solution and its gradient with the exact solution.
  */
-template <class T>
-class DielectricVoidStepper : public FieldStepper<T>
+class DielectricVoidStepper : public FieldStepper
 {
 public:
+  /**
+   * @brief Constructor.
+   * @param[in] a_fieldSolver Name of the field solver class.
+   */
+  explicit DielectricVoidStepper(const std::string& a_fieldSolver) : FieldStepper(a_fieldSolver)
+  {}
+
   /**
    * @brief Compare the solution, its gradient and the centroid-interpolated gradient with the exact solution.
    * @details Reports, per phase, level and cell type, the errors of
@@ -533,10 +539,14 @@ public:
  * @param[in] a_maxRadius Largest distance from the void center of the cells in the diagnostics
  * @param[in] a_numWorst  Number of worst cells to list
  * @param[in] a_boxTagger Refine with RefinementBoxTagger in addition to the geometric refinement, or not
+ * @param[in] a_fieldSolver Name of the field solver class.
  */
-template <class T>
 void
-run(const ExactSolution& a_exact, const Real a_maxRadius, const int a_numWorst, const bool a_boxTagger)
+run(const ExactSolution& a_exact,
+    const Real           a_maxRadius,
+    const int            a_numWorst,
+    const bool           a_boxTagger,
+    const std::string&   a_fieldSolver)
 {
   std::string realm;
 
@@ -545,7 +555,7 @@ run(const ExactSolution& a_exact, const Real a_maxRadius, const int a_numWorst, 
   ppStepper.get("realm", realm);
 
   // The time stepper is owned by 'timestepper'; 'stepper' only refers to it, for the diagnostics.
-  DielectricVoidStepper<T>* stepper = new DielectricVoidStepper<T>();
+  DielectricVoidStepper* stepper = new DielectricVoidStepper(a_fieldSolver);
 
   auto timestepper = RefCountedPtr<TimeStepper>(stepper);
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
@@ -604,11 +614,11 @@ main(int argc, char* argv[])
     const Real maxRadius = maxRadiusFactor * radius;
 
     if (fieldSolver == "gmg") {
-      run<FieldSolverGMG>(exact, maxRadius, numWorst, boxTagger);
+      run(exact, maxRadius, numWorst, boxTagger, "FieldSolverGMG");
     }
 #ifdef CH_USE_PETSC
     else if (fieldSolver == "amg") {
-      run<FieldSolverAMG>(exact, maxRadius, numWorst, boxTagger);
+      run(exact, maxRadius, numWorst, boxTagger, "FieldSolverAMG");
     }
 #endif
     else {

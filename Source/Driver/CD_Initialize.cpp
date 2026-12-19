@@ -33,20 +33,14 @@
 #include <CD_DischargeIO.H>
 #include <CD_Driver.H>
 #include <CD_Random.H>
-#include <CD_FieldSolverGMG.H>
-#include <CD_FieldSolverMG.H>
-#include <CD_CdrCTU.H>
-#include <CD_CdrGodunov.H>
+#include <CD_FieldSolver.H>
+#include <CD_CdrSolver.H>
 #include <CD_ItoSolver.H>
-#include <CD_EddingtonSP1.H>
-#include <CD_McPhoto.H>
+#include <CD_RtSolver.H>
 #include <CD_SurfaceODESolver.H>
 #include <CD_MeshODESolver.H>
 #include <CD_TracerParticleSolver.H>
 #include <CD_TracerParticle.H>
-#ifdef CH_USE_PETSC
-#include <CD_FieldSolverAMG.H>
-#endif
 #include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
@@ -95,19 +89,27 @@ initialize(int argc, char* argv[])
 
       // Blocks whose class is chosen by their 'type' key, such as stepper.field, are described by the schema of each
       // class, and so are the blocks that one class always takes, such as stepper.surface.
-      std::vector<const Options*> typedTables = {&FieldSolverGMG::options(),
-                                                 &FieldSolverMG::options(),
-                                                 &CdrCTU::options(),
-                                                 &CdrGodunov::options(),
-                                                 &ItoSolver::options(),
-                                                 &EddingtonSP1::options(),
-                                                 &McPhoto::options(),
-                                                 &SurfaceODESolver<1>::options(),
-                                                 &MeshODESolver<1>::options(),
-                                                 &TracerParticleSolver<TracerParticle>::options()};
-#ifdef CH_USE_PETSC
-      typedTables.push_back(&FieldSolverAMG::options());
-#endif
+      std::vector<const Options*> typedTables;
+
+      for (const std::string& name : FieldSolver::registry().names()) {
+        typedTables.push_back(&FieldSolver::registry().options(name));
+      }
+
+      for (const std::string& name : CdrSolver::registry().names()) {
+        typedTables.push_back(&CdrSolver::registry().options(name));
+      }
+
+      for (const std::string& name : ItoSolver::registry().names()) {
+        typedTables.push_back(&ItoSolver::registry().options(name));
+      }
+
+      for (const std::string& name : RtSolver::registry().names()) {
+        typedTables.push_back(&RtSolver::registry().options(name));
+      }
+
+      typedTables.push_back(&SurfaceODESolver<1>::options());
+      typedTables.push_back(&MeshODESolver<1>::options());
+      typedTables.push_back(&TracerParticleSolver<TracerParticle>::options());
 
       for (const Options* table : typedTables) {
         Case::Json def = table->schema();

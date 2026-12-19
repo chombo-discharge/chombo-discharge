@@ -17,6 +17,7 @@
 #include <random>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_RtSolver.H>
 #include <CD_EBParticleMesh.H>
 #include <CD_ParticleContainer.H>
@@ -37,6 +38,13 @@
 class McPhoto : public RtSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<McPhoto>&
+  registry();
+
   /**
    * @brief Enum class for identifying various containers. Only used for interface reasons.
    */

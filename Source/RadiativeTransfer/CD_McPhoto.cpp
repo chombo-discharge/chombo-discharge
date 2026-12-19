@@ -2195,4 +2195,18 @@ McPhoto::computeLoads(Vector<long long>& a_loads, const DisjointBoxLayout& a_dbl
   }
 }
 
+const Registry<McPhoto>&
+McPhoto::registry()
+{
+  static const Registry<McPhoto> table = []() {
+    Registry<McPhoto> ret("Monte Carlo photon solver");
+
+    ret.add<McPhoto>();
+
+    return ret;
+  }();
+
+  return table;
+}
+
 #include <CD_NamespaceFooter.H>

@@ -5108,4 +5108,18 @@ ItoSolver::readCaseBlock()
   m_caseBlock = block;
 }
 
+const Registry<ItoSolver>&
+ItoSolver::registry()
+{
+  static const Registry<ItoSolver> table = []() {
+    Registry<ItoSolver> ret("Ito solver");
+
+    ret.add<ItoSolver>();
+
+    return ret;
+  }();
+
+  return table;
+}
+
 #include <CD_NamespaceFooter.H>

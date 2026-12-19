@@ -29,18 +29,18 @@ namespace RadiativeTransfer {
 /**
  * @brief TimeStepper for advancing a single radiative transfer species on an AMR mesh.
  * @details Supports both Monte Carlo photon transport and Eddington/Helmholtz continuum
- * approximations through the common RtSolver interface. The template parameter @p T is the
- * concrete RtSolver type. A source term modelled as a Gaussian blob is applied to the
+ * approximations through the common RtSolver interface. The constructor names the RtSolver
+ * class to use. A source term modelled as a Gaussian blob is applied to the
  * solver at initialization and after every regrid; the shape is set via the input script.
  */
-template <class T>
 class RadiativeTransferStepper : public TimeStepper
 {
 public:
   /**
    * @brief Constructor. Reads a couple of input options.
+   * @param[in] a_rtSolver Name of the radiative transfer solver class.
    */
-  RadiativeTransferStepper();
+  explicit RadiativeTransferStepper(const std::string& a_rtSolver);
 
   /**
    * @brief Destructor (does nothing)
@@ -222,6 +222,11 @@ protected:
   RefCountedPtr<RtSolver> m_solver;
 
   /**
+   * @brief Name of the radiative transfer solver class.
+   */
+  std::string m_rtSolverType;
+
+  /**
    * @brief Reference to species
    */
   RefCountedPtr<RtSpecies> m_species;
@@ -238,7 +243,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_RadiativeTransferStepperImplem.H>
 
 #endif

@@ -26,7 +26,7 @@ namespace Electrostatics {
 /**
  * @brief TimeStepper for solving the electrostatic Poisson equation, optionally with surface charge.
  * @details This module solves the electrostatic problem on a static or adaptively refined AMR hierarchy.
- * The template parameter @p T is the concrete FieldSolver type (e.g. FieldSolverMG).
+ * The constructor names the FieldSolver class to use (e.g. FieldSolverMG).
  *
  * The solver decomposes the potential into contributions from the applied voltage and from space/surface
  * charges. On live electrodes the voltage defaults to 1 V; use setRho() and setSigma() before calling
@@ -35,14 +35,14 @@ namespace Electrostatics {
  * Adaptive mesh refinement is supported when a CellTagger is attached via Driver — the stepper
  * re-solves the Poisson equation after every regrid in postRegrid().
  */
-template <class T>
 class FieldStepper : public TimeStepper
 {
 public:
   /**
    * @brief Constructor -- parses some input options
+   * @param[in] a_fieldSolver Name of the field solver class.
    */
-  FieldStepper();
+  explicit FieldStepper(const std::string& a_fieldSolver);
 
   /**
    * @brief Destructor (does nothing)
@@ -249,6 +249,11 @@ protected:
   RefCountedPtr<FieldSolver> m_fieldSolver;
 
   /**
+   * @brief Name of the field solver class.
+   */
+  std::string m_fieldSolverType;
+
+  /**
    * @brief Reference to the surface charge solver.
    */
   RefCountedPtr<SurfaceODESolver<1>> m_sigma;
@@ -284,7 +289,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_FieldStepperImplem.H>
 
 #endif

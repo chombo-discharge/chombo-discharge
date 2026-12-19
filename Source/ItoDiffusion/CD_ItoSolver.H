@@ -17,6 +17,7 @@
 #include <optional>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
@@ -43,6 +44,13 @@
 class ItoSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<ItoSolver>&
+  registry();
+
   /**
    * @brief Enum class for distinguishing various types of particle containers.
    * @details This exists because the ItoSolver can partition particles into various containers, which is very useful

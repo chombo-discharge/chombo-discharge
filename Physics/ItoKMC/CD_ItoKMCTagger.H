@@ -24,11 +24,9 @@ namespace ItoKMC {
 
 /**
  * @brief Abstract CellTagger for the Ito-KMC-Poisson physics module.
- * @details The template parameter @p S is the concrete ItoKMCStepper type. Subclasses implement
- * `computeTagFields()`, `refineCell()`, and `coarsenCell()` to define the refinement criterion.
- * Tag fields are computed on the Primal realm and live on the phase set by `setPhase()`.
+ * @details Subclasses implement `computeTagFields()`, `refineCell()`, and `coarsenCell()` to define the refinement
+ * criterion. Tag fields are computed on the Primal realm and live on the phase set by `setPhase()`.
  */
-template <typename S>
 class ItoKMCTagger : public CellTagger
 {
 public:
@@ -44,7 +42,7 @@ public:
    * @param[in] a_amr Reference to AmrMesh
    */
   ItoKMCTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-               const RefCountedPtr<S>&             a_timeStepper,
+               const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
                const RefCountedPtr<AmrMesh>&       a_amr) noexcept;
 
   /**
@@ -60,7 +58,7 @@ public:
    */
   virtual void
   define(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-         const RefCountedPtr<S>&             a_timeStepper,
+         const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
          const RefCountedPtr<AmrMesh>&       a_amr) noexcept;
 
   /**
@@ -145,7 +143,7 @@ protected:
   /**
    * @brief Time stepper
    */
-  RefCountedPtr<S> m_timeStepper;
+  RefCountedPtr<ItoKMCStepper> m_timeStepper;
 
   /**
    * @brief AmrMesh. Needed for allocating memory and things like that.
@@ -234,7 +232,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCTaggerImplem.H>
 
 #endif

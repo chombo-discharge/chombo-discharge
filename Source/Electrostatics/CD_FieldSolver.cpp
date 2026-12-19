@@ -19,6 +19,11 @@
 #include <EBAMRIO.H>
 
 // Our includes
+#ifdef CH_USE_PETSC
+#include <CD_FieldSolverAMG.H>
+#endif
+#include <CD_FieldSolverMG.H>
+#include <CD_FieldSolverGMG.H>
 #include <CD_FieldSolver.H>
 #include <CD_ParmParseBridge.H>
 #include <CD_MultifluidAlias.H>
@@ -2196,6 +2201,24 @@ FieldSolver::aliasState(const FieldSolver& a_owner)
   m_domainBcFunctions      = a_owner.m_domainBcFunctions;
   m_electrodeBcFunctions   = a_owner.m_electrodeBcFunctions;
   m_voltage                = a_owner.m_voltage;
+}
+
+const Registry<FieldSolver>&
+FieldSolver::registry()
+{
+  static const Registry<FieldSolver> table = []() {
+    Registry<FieldSolver> ret("field solver");
+
+    ret.add<FieldSolverGMG>();
+    ret.add<FieldSolverMG>();
+#ifdef CH_USE_PETSC
+    ret.add<FieldSolverAMG>();
+#endif
+
+    return ret;
+  }();
+
+  return table;
 }
 
 #include <CD_NamespaceFooter.H>

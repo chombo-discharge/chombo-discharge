@@ -34,18 +34,13 @@
 using namespace ChomboDischarge;
 using namespace Physics::ItoKMC;
 
-using I = ItoSolver;
-using C = CdrCTU;
-using R = McPhoto;
-using F = FieldSolverGMG;
-
 /**
  * @brief The Godunov stepper, which also writes the quantities the comparison reports, at a fixed interval.
  * @details Each line of the report holds the time (ns), the streamer length L = L_z - z_max (cm), where z_max is the
  * height of the largest field strength, the largest field strength E_max (kV/cm), the number of electrons N_e, and the
  * total charge Q (nC). These are the quantities of the paper's figures 5-7, 8-11 and 13-14.
  */
-class Bagheri2018Stepper : public ItoKMCGodunovStepper<I, C, R, F>
+class Bagheri2018Stepper : public ItoKMCGodunovStepper
 {
 public:
   /**
@@ -55,7 +50,10 @@ public:
    * @param[in] a_interval Time between two lines of the report.
    */
   Bagheri2018Stepper(RefCountedPtr<ItoKMCPhysics>& a_physics, const std::string& a_file, const Real a_interval)
-    : ItoKMCGodunovStepper<I, C, R, F>(a_physics), m_file(a_file), m_interval(a_interval), m_nextReport(0.0)
+    : ItoKMCGodunovStepper(a_physics, "ItoSolver", "CdrCTU", "McPhoto", "FieldSolverGMG"),
+      m_file(a_file),
+      m_interval(a_interval),
+      m_nextReport(0.0)
   {}
 
   /**
@@ -67,7 +65,7 @@ public:
   void
   synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) noexcept override
   {
-    ItoKMCGodunovStepper<I, C, R, F>::synchronizeSolverTimes(a_step, a_time, a_dt);
+    ItoKMCGodunovStepper::synchronizeSolverTimes(a_step, a_time, a_dt);
 
     // The Driver also sets the solver times during the setup, before the solvers hold any data.
     const MFAMRCellData& E = m_fieldSolver->getElectricField();
@@ -254,8 +252,8 @@ main(int argc, char* argv[])
   auto compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics  = RefCountedPtr<ItoKMCPhysics>(new ItoKMCJSON());
-  auto stepper  = RefCountedPtr<ItoKMCStepper<I, C, R, F>>(new Bagheri2018Stepper(physics, report, interval));
-  auto tagger   = RefCountedPtr<CellTagger>(new ItoKMCStreamerTagger<ItoKMCStepper<I, C, R, F>>(physics, stepper, amr));
+  auto stepper  = RefCountedPtr<ItoKMCStepper>(new Bagheri2018Stepper(physics, report, interval));
+  auto tagger   = RefCountedPtr<CellTagger>(new ItoKMCStreamerTagger(physics, stepper, amr));
 
   stepper->setVoltage([voltage](const Real /*a_time*/) -> Real {
     return voltage;

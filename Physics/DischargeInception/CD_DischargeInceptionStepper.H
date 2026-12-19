@@ -77,28 +77,29 @@ enum class TimeStepRestriction
  * time-dependent inception probability (transient mode) by tracing the paths of seed electrons
  * through the electric field and integrating the effective ionization coefficient along those paths.
  *
- * The class is templated on three solver types:
- * - @p P: SoA tracer payload type (default DischargeInceptionParticle). The container-owned weight
- * carries the inception integral K; the payload carries velocity + integrator state (snapshots,
- * grad(alpha), cached alphaEff/dt).
- * - @p F: Field solver type (default FieldSolverMG). Solves the Poisson equation for the electric
- * potential, decomposed into homogeneous (V=1 on live electrodes, no charges) and inhomogeneous
- * (V=0 on all electrodes, space/surface charges) contributions that are superimposed at run time.
- * - @p C: CDR solver type (default CdrCTU). Advances the negative ion density in transient mode.
+ * The class is templated on the SoA tracer payload type @p P (default DischargeInceptionParticle). The
+ * container-owned weight carries the inception integral K; the payload carries velocity + integrator state
+ * (snapshots, grad(alpha), cached alphaEff/dt). The constructor names the two other solvers:
+ * - The field solver solves the Poisson equation for the electric potential, decomposed into homogeneous
+ * (V=1 on live electrodes, no charges) and inhomogeneous (V=0 on all electrodes, space/surface charges)
+ * contributions that are superimposed at run time.
+ * - The CDR solver advances the negative ion density in transient mode.
  *
  * In stationary mode the class sweeps over a user-supplied voltage range, computes the inception
  * integral K for each seed position and voltage, and derives the inception voltage map and the
  * critical volume/area. In transient mode the voltage follows a user-supplied curve and the
  * inception probability is accumulated over time together with ion transport.
  */
-template <typename P = DischargeInceptionParticle, typename F = FieldSolverMG, typename C = CdrCTU>
+template <typename P = DischargeInceptionParticle>
 class DischargeInceptionStepper : public TimeStepper
 {
 public:
   /**
-   * @brief Default constructor
+   * @brief Constructor.
+   * @param[in] a_fieldSolver Name of the field solver class.
+   * @param[in] a_cdrSolver   Name of the CDR solver class of the ions.
    */
-  DischargeInceptionStepper();
+  DischargeInceptionStepper(const std::string& a_fieldSolver, const std::string& a_cdrSolver);
 
   /**
    * @brief Disallowed constructor
@@ -436,6 +437,16 @@ protected:
    * @brief Negative ion solver.
    */
   RefCountedPtr<CdrSolver> m_ionSolver;
+
+  /**
+   * @brief Name of the field solver class.
+   */
+  std::string m_fieldSolverType;
+
+  /**
+   * @brief Name of the CDR solver class of the ions.
+   */
+  std::string m_cdrSolverType;
 
   /**
    * @brief Electric potential

@@ -20,6 +20,7 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
@@ -39,6 +40,13 @@
 class CdrSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<CdrSolver>&
+  registry();
+
   /**
    * @brief Default constructor.
    * @note This sets the realm to primal and populates the domain flux functions (with zero-fluxes, i.e. wall BCs)
