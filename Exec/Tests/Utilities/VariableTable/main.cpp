@@ -49,10 +49,10 @@ main(int argc, char* argv[])
 
   VariableTable table;
 
-  table.add("phi", "V", Kind::Multiphase, Location::Cell::Center, {"Potential"}, true, plot("phi", 1));
-  table.add("rho", "C/m^3", Kind::Cell, Location::Cell::Center, {"Space charge"}, false, plot("rho", 1));
-  table.add("E", "V/m", Kind::Multiphase, Location::Cell::Center, {"x-E", "y-E", "z-E"}, true, plot("E", 3));
-  table.add("sigma", "C/m^2", Kind::Irregular, Location::Cell::Boundary, {"Sigma"}, true, plot("sigma", 1));
+  table.add("phi", "V", Kind::Multiphase, Location::Cell::Center, {}, true, plot("phi", 1));
+  table.add("rho", "C/m^3", Kind::Cell, Location::Cell::Center, {}, false, plot("rho", 1));
+  table.add("E", "V/m", Kind::Multiphase, Location::Cell::Center, {"x", "y", "z"}, true, plot("E", 3));
+  table.add("sigma", "C/m^2", Kind::Irregular, Location::Cell::Boundary, {}, true, plot("sigma", 1));
   table.add("hidden", "1", Kind::Cell, Location::Cell::Center, {}, false, VariableTable::Plot());
 
   expect(table.variables().size() == 5, "the table has five variables");
@@ -67,8 +67,16 @@ main(int argc, char* argv[])
   const Vector<std::string> names = table.plotNames();
 
   expect(names.size() == 5, "five plot names");
-  expect(names[0] == "Potential" && names[1] == "x-E" && names[3] == "z-E" && names[4] == "Sigma",
-         "the plot names are in the order the variables were added");
+  expect(names[0] == "phi" && names[1] == "E.x" && names[3] == "E.z" && names[4] == "sigma",
+         "a scalar is plotted by its name and a component by the name and its label, in the order of the table");
+
+  VariableTable prefixed;
+
+  prefixed.append(table, "stepper");
+
+  expect(prefixed.plotNames()[0] == "stepper.phi" && prefixed.plotNames()[1] == "stepper.E.x",
+         "appended variables are plotted by their prefixed names");
+  expect(static_cast<int>(VariableTable::vectorComponents().size()) == SpaceDim, "a vector has SpaceDim components");
 
   LevelData<EBCellFAB> output;
 
