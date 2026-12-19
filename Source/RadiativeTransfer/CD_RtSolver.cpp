@@ -298,7 +298,7 @@ RtSolver::variables() const
     "1/m^3",
     Kind::Cell,
     Location::Cell::Center,
-    {m_name + " phi"},
+    {},
     m_plotPhi,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, true, true);
@@ -308,7 +308,7 @@ RtSolver::variables() const
     "1/(m^3 s)",
     Kind::Cell,
     Location::Cell::Center,
-    {m_name + " source"},
+    {},
     m_plotSource,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);

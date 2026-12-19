@@ -184,7 +184,7 @@ DischargeInceptionTagger::variables() const
     "1",
     VariableTable::Kind::Cell,
     Location::Cell::Center,
-    {m_name + " alpha-criterion"},
+    {},
     m_plot,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->computeTracerField();

@@ -1716,16 +1716,6 @@ ItoSolver::variables() const
 
   using Kind = VariableTable::Kind;
 
-  const auto vectorNames = [this](const std::string& a_name) -> std::vector<std::string> {
-    std::vector<std::string> names = {"x-" + a_name + " " + m_name, "y-" + a_name + " " + m_name};
-
-    if (SpaceDim == 3) {
-      names.emplace_back("z-" + a_name + " " + m_name);
-    }
-
-    return names;
-  };
-
   // Writes mesh data, filling the ghost cells but not moving the data to the centroids.
   const auto mesh = [this](const EBAMRCellData& a_data) -> VariableTable::Plot {
     const EBAMRCellData* data = &a_data;
@@ -1770,16 +1760,10 @@ ItoSolver::variables() const
 
   VariableTable table;
 
-  table.add("phi", "1/m^3", Kind::Cell, Location::Cell::Center, {m_name + " phi"}, m_plotPhi, mesh(m_phi));
+  table.add("phi", "1/m^3", Kind::Cell, Location::Cell::Center, {}, m_plotPhi, mesh(m_phi));
 
   if (m_isDiffusive) {
-    table.add("dco",
-              "m^2/s",
-              Kind::Cell,
-              Location::Cell::Center,
-              {m_name + " diffusion_coefficient"},
-              m_plotDiffCo,
-              mesh(m_diffusionFunction));
+    table.add("dco", "m^2/s", Kind::Cell, Location::Cell::Center, {}, m_plotDiffCo, mesh(m_diffusionFunction));
   }
 
   // The gradient is computed from the current diffusion coefficient. The scratch data is zeroed because the plot data
@@ -1790,7 +1774,7 @@ ItoSolver::variables() const
       "m/s",
       Kind::Cell,
       Location::Cell::Center,
-      vectorNames("Diffusion gradient"),
+      VariableTable::vectorComponents(),
       m_plotDiffusionGradient,
       [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
         Scratch<EBAMRCellData> gradient = m_amr->fetchScratch<EBAMRCellData>(m_realm,
@@ -1811,51 +1795,39 @@ ItoSolver::variables() const
               "m/s",
               Kind::Cell,
               Location::Cell::Center,
-              vectorNames("Velocity field"),
+              VariableTable::vectorComponents(),
               m_plotVelocity,
               mesh(m_velocityFunction));
   }
 
-  table.add("part",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " particles"},
-            m_plotParticles,
-            weights(WhichContainer::Bulk));
-  table.add("eb_part",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " eb_particles"},
-            m_plotParticlesEB,
-            weights(WhichContainer::EB));
+  table.add("part", "1", Kind::Cell, Location::Cell::Center, {}, m_plotParticles, weights(WhichContainer::Bulk));
+  table.add("eb_part", "1", Kind::Cell, Location::Cell::Center, {}, m_plotParticlesEB, weights(WhichContainer::EB));
   table.add("dom_part",
             "1",
             Kind::Cell,
             Location::Cell::Center,
-            {m_name + " domain_particles"},
+            {},
             m_plotParticlesDomain,
             weights(WhichContainer::Domain));
   table.add("src_part",
             "1",
             Kind::Cell,
             Location::Cell::Center,
-            {m_name + " source_particles"},
+            {},
             m_plotParticlesSource,
             weights(WhichContainer::Source));
   table.add("covered_part",
             "1",
             Kind::Cell,
             Location::Cell::Center,
-            {m_name + " covered_particles"},
+            {},
             m_plotParticlesCovered,
             weights(WhichContainer::Covered));
   table.add("energy_density",
             "eV",
             Kind::Cell,
             Location::Cell::Center,
-            {m_name + " energy * phi"},
+            {},
             m_plotEnergyDensity,
             particles([this, energy](LevelData<EBCellFAB>& a_scratch, const int a_level) -> void {
               this->depositGatheredNGP(a_scratch, m_particleContainers.at(WhichContainer::Bulk), a_level, energy);
@@ -1867,7 +1839,7 @@ ItoSolver::variables() const
     "eV",
     Kind::Cell,
     Location::Cell::Center,
-    {m_name + " average_energy"},
+    {},
     m_plotAverageEnergy,
     particles([this, energy](LevelData<EBCellFAB>& a_scratch, const int a_level) -> void {
       Scratch<LevelData<EBCellFAB>> weight = m_amr->fetchLevelScratch(m_realm,

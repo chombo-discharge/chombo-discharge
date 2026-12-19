@@ -779,31 +779,23 @@ DischargeInceptionStepper<P>::variables() const
 
   VariableTable table;
 
-  // The solvers' variables are plotted if the solver is, with their plot names prefixed by the solver.
-  const auto appendSolver = [&table](const VariableTable& a_solverTable,
-                                     const std::string&   a_prefix,
-                                     const std::string&   a_plotPrefix,
-                                     const bool           a_plotted) -> void {
+  // The solvers' variables are plotted if the solver is.
+  const auto appendSolver =
+    [&table](const VariableTable& a_solverTable, const std::string& a_prefix, const bool a_plotted) -> void {
     for (const auto& variable : a_solverTable.variables()) {
-      std::vector<std::string> plotNames;
-
-      for (const auto& name : variable.plotNames) {
-        plotNames.emplace_back(a_plotPrefix + name);
-      }
-
       table.add(a_prefix + "." + variable.name,
                 variable.unit,
                 variable.kind,
                 variable.location,
-                plotNames,
+                variable.components,
                 variable.plotted && a_plotted,
                 variable.plot);
     }
   };
 
-  appendSolver(m_fieldSolver->variables(), "field", "Poisson/", m_plotPoisson);
-  appendSolver(m_tracerParticleSolver->variables(), "tracer", "Tracer/", m_plotTracer);
-  appendSolver(m_ionSolver->variables(), "cdr", "CDR/", m_plotNegativeIons);
+  appendSolver(m_fieldSolver->variables(), "field", m_plotPoisson);
+  appendSolver(m_tracerParticleSolver->variables(), "tracer", m_plotTracer);
+  appendSolver(m_ionSolver->variables(), "cdr", m_plotNegativeIons);
 
   // The stepper's own variables differ between the stationary and transient modes, and each mode writes them together.
   Vector<std::string> names;
@@ -836,13 +828,15 @@ DischargeInceptionStepper<P>::variables() const
   }
   }
 
-  table.add("inception",
-            "",
-            VariableTable::Kind::Cell,
-            Location::Cell::Center,
-            std::vector<std::string>(names.stdVector()),
-            names.size() > 0,
-            plot);
+  // The components are labelled by their names without the class prefix.
+  const std::string        prefix = "DischargeInceptionStepper/";
+  std::vector<std::string> components;
+
+  for (const auto& name : names.stdVector()) {
+    components.emplace_back(name.compare(0, prefix.size(), prefix) == 0 ? name.substr(prefix.size()) : name);
+  }
+
+  table.add("inception", "", VariableTable::Kind::Cell, Location::Cell::Center, components, names.size() > 0, plot);
 
   return table;
 }

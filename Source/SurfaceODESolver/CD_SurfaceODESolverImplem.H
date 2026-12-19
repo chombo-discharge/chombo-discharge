@@ -889,16 +889,12 @@ SurfaceODESolver<N>::variables() const
     pout() << m_name + "::variables" << endl;
   }
 
-  // A single component is named after the variable, several are numbered.
-  const auto names = [this](const std::string& a_name) -> std::vector<std::string> {
-    std::vector<std::string> ret;
+  // A single component is a scalar, several are numbered.
+  std::vector<std::string> components;
 
-    for (int i = 0; i < N; i++) {
-      ret.emplace_back(N > 1 ? m_name + " " + a_name + "-" + std::to_string(i) : m_name + " " + a_name);
-    }
-
-    return ret;
-  };
+  for (int i = 0; N > 1 && i < N; i++) {
+    components.emplace_back(std::to_string(i));
+  }
 
   // The data on the cut-cells is copied to cell data for plotting.
   const auto irregular = [this](const EBAMRIVData& a_data) -> VariableTable::Plot {
@@ -929,20 +925,10 @@ SurfaceODESolver<N>::variables() const
 
   VariableTable table;
 
-  table.add("phi",
-            "",
-            VariableTable::Kind::Irregular,
-            Location::Cell::Boundary,
-            names("phi"),
-            m_plotPhi,
-            irregular(m_phi));
-  table.add("rhs",
-            "",
-            VariableTable::Kind::Irregular,
-            Location::Cell::Boundary,
-            names("rhs"),
-            m_plotRHS,
-            irregular(m_rhs));
+  table
+    .add("phi", "", VariableTable::Kind::Irregular, Location::Cell::Boundary, components, m_plotPhi, irregular(m_phi));
+  table
+    .add("rhs", "", VariableTable::Kind::Irregular, Location::Cell::Boundary, components, m_plotRHS, irregular(m_rhs));
 
   return table;
 }

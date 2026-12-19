@@ -188,7 +188,7 @@ CdrSolver::variables() const
             "1/m^3",
             Kind::Cell,
             Location::Cell::Center,
-            {m_name + " phi"},
+            {},
             m_plotPhi,
             [this, plotNumbers](LevelData<EBCellFAB>& a_output,
                                 int&                  a_comp,
@@ -208,7 +208,7 @@ CdrSolver::variables() const
       "m^2/s",
       Kind::Cell,
       Location::Cell::Center,
-      {m_name + " diffusion_coefficient"},
+      {},
       m_plotDiffusionCoefficient,
       [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
         Scratch<EBAMRCellData> scratch = m_amr->fetchScratch<EBAMRCellData>(m_realm,
@@ -233,7 +233,7 @@ CdrSolver::variables() const
             "1/(m^3 s)",
             Kind::Cell,
             Location::Cell::Center,
-            {m_name + " source"},
+            {},
             m_plotSource,
             [this, plotNumbers](LevelData<EBCellFAB>& a_output,
                                 int&                  a_comp,
@@ -245,18 +245,12 @@ CdrSolver::variables() const
             });
 
   if (m_isMobile) {
-    std::vector<std::string> names = {"x-Velocity " + m_name, "y-Velocity " + m_name};
-
-    if (SpaceDim == 3) {
-      names.emplace_back("z-Velocity " + m_name);
-    }
-
     table.add(
       "vel",
       "m/s",
       Kind::Cell,
       Location::Cell::Center,
-      names,
+      VariableTable::vectorComponents(),
       m_plotVelocity,
       [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
         this->writeData(a_output, a_comp, m_cellVelocity, a_outputRealm, a_level, false, true);
@@ -270,7 +264,7 @@ CdrSolver::variables() const
       "1/(m^2 s)",
       Kind::Irregular,
       Location::Cell::Boundary,
-      {m_name + " eb_flux"},
+      {},
       m_plotEbFlux,
       [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
         Scratch<EBAMRCellData> scratch = m_amr->fetchScratch<EBAMRCellData>(m_realm,

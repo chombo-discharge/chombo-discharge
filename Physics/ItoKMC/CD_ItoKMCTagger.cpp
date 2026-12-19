@@ -104,7 +104,7 @@ ItoKMCTagger::variables() const
   std::vector<std::string> names;
 
   for (int i = 0; i < m_numTagFields; i++) {
-    names.emplace_back("Tag field-" + std::to_string(i));
+    names.emplace_back(std::to_string(i));
   }
 
   VariableTable table;

@@ -552,12 +552,6 @@ TracerParticleSolver<P>::variables() const
 
   using Kind = VariableTable::Kind;
 
-  std::vector<std::string> velocityNames = {"x-velocity " + m_name, "y-velocity " + m_name};
-
-  if (SpaceDim == 3) {
-    velocityNames.emplace_back("z-velocity " + m_name);
-  }
-
   VariableTable table;
 
   // The weights are deposited on every level for each level that is plotted.
@@ -566,7 +560,7 @@ TracerParticleSolver<P>::variables() const
     "1/m^3",
     Kind::Cell,
     Location::Cell::Center,
-    {m_name + " density"},
+    {},
     m_plotWeight,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       EBAMRCellData weight;
@@ -584,7 +578,7 @@ TracerParticleSolver<P>::variables() const
     "m/s",
     Kind::Cell,
     Location::Cell::Center,
-    velocityNames,
+    VariableTable::vectorComponents(),
     m_plotVelocity,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeData(a_output, a_comp, m_velocityField, a_outputRealm, a_level, true, true);

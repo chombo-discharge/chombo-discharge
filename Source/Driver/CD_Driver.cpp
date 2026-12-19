@@ -200,27 +200,25 @@ Driver::variables() const
     };
   };
 
-  // The ranks and loads have one component per realm.
-  std::vector<std::string> rankNames;
-  std::vector<std::string> loadNames;
+  // The ranks and loads have one component per realm, labelled by the realm.
+  std::vector<std::string> realmNames;
 
   for (const auto& realm : m_amr->getRealms()) {
-    rankNames.emplace_back(realm + "_rank");
-    loadNames.emplace_back(realm + "_load");
+    realmNames.emplace_back(realm);
   }
 
   VariableTable table;
 
-  table.add("tags", "1", Kind::Cell, Location::Cell::Center, {"cell_tags"}, m_plotTags, plot(&Driver::writeTags));
-  table.add("ranks", "1", Kind::Cell, Location::Cell::Center, rankNames, m_plotRanks, plot(&Driver::writeRanks));
+  table.add("tags", "1", Kind::Cell, Location::Cell::Center, {}, m_plotTags, plot(&Driver::writeTags));
+  table.add("ranks", "1", Kind::Cell, Location::Cell::Center, realmNames, m_plotRanks, plot(&Driver::writeRanks));
   table.add("levelset",
             "m",
             Kind::Cell,
             Location::Cell::Center,
-            {"levelset_gas", "levelset_solid"},
+            {"gas", "solid"},
             m_plotLevelset,
             plot(&Driver::writeLevelset));
-  table.add("loads", "1", Kind::Cell, Location::Cell::Center, loadNames, m_plotLoads, plot(&Driver::writeLoads));
+  table.add("loads", "1", Kind::Cell, Location::Cell::Center, realmNames, m_plotLoads, plot(&Driver::writeLoads));
 
   return table;
 }
@@ -3448,15 +3446,15 @@ Driver::writePlotFile(const std::string& a_filename)
     const int maxPlotLevel  = (m_maxPlotLevel < 0) ? finestLevel : std::min(m_maxPlotLevel, finestLevel);
     const int numPlotLevels = maxPlotLevel + 1;
 
-    // Get plot variable names.
-    Vector<std::string> plotVariableNames;
-    plotVariableNames.append(m_timeStepper->getPlotVariableNames());
-    if (!(m_cellTagger.isNull())) {
-      plotVariableNames.append(m_cellTagger->getPlotVariableNames());
-    }
-    plotVariableNames.append(this->getPlotVariableNames());
+    // The plot variables are named by their published names, in the order the time stepper, the cell tagger and the
+    // Driver write them.
+    Vector<std::string> plotVariableNames = this->publishedVariables().plotNames();
     if (!(m_derived.isNull())) {
       plotVariableNames.append(m_derived->plotNames());
+    }
+
+    if (static_cast<int>(plotVariableNames.size()) != numOutputComp) {
+      MayDay::Error("Driver::writePlotFile - the number of plot variable names differs from the number of components");
     }
 
     // Create the file and write the HDF5 header. The file stays open while the levels are written.

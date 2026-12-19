@@ -30,9 +30,10 @@
 /**
  * @brief The variables an object publishes, such as a solver's density and velocity, in the order they are plotted.
  * @details Each variable has a name, a unit, the kind of data it is stored as and where in the cell it is stored, and
- * the names of its components in plot files. A variable that is plotted writes its components to a plot level with
- * its plot function, which does what plotting the variable requires (filling ghost cells, moving data to centroids,
- * scaling by the cell volume).
+ * the labels of its components. In plot files, a scalar is named by its name and each component of any other variable
+ * by its name, a dot and the label of the component (stepper.field.E.x). A variable that is plotted writes its
+ * components to a plot level with its plot function, which does what plotting the variable requires (filling ghost
+ * cells, moving data to centroids, scaling by the cell volume).
  */
 class VariableTable
 {
@@ -80,9 +81,9 @@ public:
     Location::Cell location;
 
     /**
-     * @brief Names of the components in plot files.
+     * @brief Labels of the components: empty for a scalar, x, y and z for a vector.
      */
-    std::vector<std::string> plotNames;
+    std::vector<std::string> components;
 
     /**
      * @brief Whether the variable is plotted.
@@ -111,7 +112,7 @@ public:
    * @param[in] a_unit      Unit.
    * @param[in] a_kind      Kind of data.
    * @param[in] a_location  Where in the cell the variable is stored.
-   * @param[in] a_plotNames Names of the components in plot files.
+   * @param[in] a_components Labels of the components: empty for a scalar, vectorComponents() for a vector.
    * @param[in] a_plotted   Whether the variable is plotted.
    * @param[in] a_plot      Writes the variable to one level of a plot file.
    */
@@ -120,7 +121,7 @@ public:
       const std::string&              a_unit,
       const Kind                      a_kind,
       const Location::Cell            a_location,
-      const std::vector<std::string>& a_plotNames,
+      const std::vector<std::string>& a_components,
       const bool                      a_plotted,
       const Plot&                     a_plot);
 
@@ -150,6 +151,21 @@ public:
   variables() const noexcept;
 
   /**
+   * @brief Labels of the components of a vector: x, y and, in 3D, z.
+   * @return The labels.
+   */
+  static std::vector<std::string>
+  vectorComponents() noexcept;
+
+  /**
+   * @brief Number of components of a variable: one for a scalar.
+   * @param[in] a_variable The variable.
+   * @return The number of components.
+   */
+  static int
+  numberOfComponents(const Variable& a_variable) noexcept;
+
+  /**
    * @brief Number of plot components of the variables that are plotted.
    * @return The number of components.
    */
@@ -157,7 +173,8 @@ public:
   numberOfPlotComponents() const noexcept;
 
   /**
-   * @brief Names of the plot components of the variables that are plotted.
+   * @brief Names of the plot components of the variables that are plotted: the name of a scalar, and the name, a dot
+   * and the label of each component of any other variable.
    * @return The names, in plot order.
    */
   Vector<std::string>

@@ -38,10 +38,13 @@ parser.add_argument('-tolerance',  help="Tolerance for --compare, relative to th
 parser.add_argument('-cores',      help="Number of cores to use", type=int, default=2,        required=False)
 parser.add_argument('-exec_mpi',   help="MPI run command.",       type=str, default="mpirun", required=False)
 parser.add_argument('-suites',     help="Test suite (e.g. 'geometry' or 'field')", nargs='+', default="all")
+parser.add_argument('-names_report', help="With --compare, compare the data of files whose variable names differ but whose number of variables agrees, and append the pairs of benchmark and output names to this file. Used to check a renaming of the plot variables.", type=str, default=None, required=False)
 parser.add_argument('-tests',      help="Individual tests in test suite.", nargs='+', required=False)
 
-
 args = parser.parse_args()
+
+if args.names_report is not None:
+    args.names_report = os.path.abspath(args.names_report)
 
 # --------------
 # Base directory.
@@ -346,7 +349,14 @@ def compare_files(regFile, benFile, tolerance, relative, silent, exclude_process
     regNames = plot_names(regFile)
     benNames = plot_names(benFile)
 
-    if regNames is None or benNames is None or regNames != benNames:
+    renamed = args.names_report is not None and regNames is not None and benNames is not None and \
+              len(regNames) == len(benNames) and regNames != benNames
+
+    if renamed:
+        with open(args.names_report, "a") as report:
+            for benName, regName in zip(benNames, regNames):
+                report.write(os.getcwd() + "\t" + benFile + "\t" + benName + "\t" + regName + "\n")
+    elif regNames is None or benNames is None or regNames != benNames:
         print("\t The plotted variables differ")
         print("\t    output    = " + str(regNames))
         print("\t    benchmark = " + str(benNames))
