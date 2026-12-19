@@ -117,6 +117,163 @@ Expression::evaluate(const Real* a_inputs) const
   return result;
 }
 
+inline void
+Expression::execute(const Instruction& a_in, Real* a_registers, const Real* const* a_inputs, const int a_n) noexcept
+{
+  Real* r = a_registers;
+
+  Real*       d = r + static_cast<std::size_t>(a_in.destination) * a_n;
+  const Real* a = (a_in.code == Code::Input || a_in.code == Code::Value) ? nullptr
+                                                                         : r + static_cast<std::size_t>(a_in.a) * a_n;
+  const Real* b = (a_in.b >= 0) ? r + static_cast<std::size_t>(a_in.b) * a_n : nullptr;
+  const Real* c = (a_in.c >= 0) ? r + static_cast<std::size_t>(a_in.c) * a_n : nullptr;
+
+  switch (a_in.code) {
+  case Code::Value: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a_in.value;
+    }
+
+    break;
+  }
+  case Code::Input: {
+    const Real* x = a_inputs[a_in.a];
+
+    for (int i = 0; i < a_n; i++) {
+      d[i] = x[i];
+    }
+
+    break;
+  }
+  case Code::Copy: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a[i];
+    }
+
+    break;
+  }
+  case Code::Add: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a[i] + b[i];
+    }
+
+    break;
+  }
+  case Code::Sub: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a[i] - b[i];
+    }
+
+    break;
+  }
+  case Code::Mul: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a[i] * b[i];
+    }
+
+    break;
+  }
+  case Code::Div: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a[i] / b[i];
+    }
+
+    break;
+  }
+  case Code::Neg: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = -a[i];
+    }
+
+    break;
+  }
+  case Code::Not: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] == 0.0) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::Less: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] < b[i]) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::LessEqual: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] <= b[i]) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::Greater: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] > b[i]) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::GreaterEqual: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] >= b[i]) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::Equal: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] == b[i]) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::NotEqual: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] != b[i]) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::And: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] != 0.0 && b[i] != 0.0) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::Or: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] != 0.0 || b[i] != 0.0) ? 1.0 : 0.0;
+    }
+
+    break;
+  }
+  case Code::Select: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = (a[i] != 0.0) ? b[i] : c[i];
+    }
+
+    break;
+  }
+  case Code::Unary: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a_in.unary(a[i]);
+    }
+
+    break;
+  }
+  case Code::Binary: {
+    for (int i = 0; i < a_n; i++) {
+      d[i] = a_in.binary(a[i], b[i]);
+    }
+
+    break;
+  }
+  }
+}
+
 void
 Expression::evaluate(const Real* const* a_inputs, Real* const* a_outputs, const int a_n) const
 {
@@ -127,156 +284,7 @@ Expression::evaluate(const Real* const* a_inputs, Real* const* a_outputs, const 
   Real* r = registers.data();
 
   for (const auto& in : m_instructions) {
-    Real*       d = r + static_cast<std::size_t>(in.destination) * a_n;
-    const Real* a = (in.code == Code::Input || in.code == Code::Value) ? nullptr
-                                                                       : r + static_cast<std::size_t>(in.a) * a_n;
-    const Real* b = (in.b >= 0) ? r + static_cast<std::size_t>(in.b) * a_n : nullptr;
-    const Real* c = (in.c >= 0) ? r + static_cast<std::size_t>(in.c) * a_n : nullptr;
-
-    switch (in.code) {
-    case Code::Value: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = in.value;
-      }
-
-      break;
-    }
-    case Code::Input: {
-      const Real* x = a_inputs[in.a];
-
-      for (int i = 0; i < a_n; i++) {
-        d[i] = x[i];
-      }
-
-      break;
-    }
-    case Code::Copy: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = a[i];
-      }
-
-      break;
-    }
-    case Code::Add: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = a[i] + b[i];
-      }
-
-      break;
-    }
-    case Code::Sub: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = a[i] - b[i];
-      }
-
-      break;
-    }
-    case Code::Mul: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = a[i] * b[i];
-      }
-
-      break;
-    }
-    case Code::Div: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = a[i] / b[i];
-      }
-
-      break;
-    }
-    case Code::Neg: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = -a[i];
-      }
-
-      break;
-    }
-    case Code::Not: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] == 0.0) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::Less: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] < b[i]) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::LessEqual: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] <= b[i]) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::Greater: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] > b[i]) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::GreaterEqual: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] >= b[i]) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::Equal: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] == b[i]) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::NotEqual: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] != b[i]) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::And: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] != 0.0 && b[i] != 0.0) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::Or: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] != 0.0 || b[i] != 0.0) ? 1.0 : 0.0;
-      }
-
-      break;
-    }
-    case Code::Select: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = (a[i] != 0.0) ? b[i] : c[i];
-      }
-
-      break;
-    }
-    case Code::Unary: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = in.unary(a[i]);
-      }
-
-      break;
-    }
-    case Code::Binary: {
-      for (int i = 0; i < a_n; i++) {
-        d[i] = in.binary(a[i], b[i]);
-      }
-
-      break;
-    }
-    }
+    Expression::execute(in, r, a_inputs, a_n);
   }
 
   for (std::size_t comp = 0; comp < m_result.size(); comp++) {
@@ -319,7 +327,76 @@ Expression::compile(const OperatorTable& a_table)
     return e.what();
   }
 
+  this->fold(a_table);
+
   return "";
+}
+
+void
+Expression::fold(const OperatorTable& a_table) noexcept
+{
+  const auto pow = a_table.find("pow")->binary;
+
+  // Replace each instruction whose operands are all known values by the value it computes, evaluated once with the
+  // same arithmetic the evaluation uses.
+  std::vector<bool> known(m_numRegisters, false);
+  std::vector<Real> values(m_numRegisters, 0.0);
+
+  for (auto& in : m_instructions) {
+    if (in.code == Code::Input) {
+      continue;
+    }
+
+    const bool operandsKnown = (in.code == Code::Value) ||
+                               (known[in.a] && (in.b < 0 || known[in.b]) && (in.c < 0 || known[in.c]));
+
+    if (operandsKnown) {
+      Expression::execute(in, values.data(), nullptr, 1);
+
+      in = Instruction{Code::Value, in.destination, -1, -1, -1, values[in.destination], nullptr, nullptr};
+
+      known[in.destination] = true;
+    }
+    else if (in.code == Code::Binary && in.binary == pow && known[in.b] && values[in.b] == 2.0) {
+      // A square is a product, as C++ compilers also evaluate pow(x, 2).
+      in = Instruction{Code::Mul, in.destination, in.a, in.a, -1, 0.0, nullptr, nullptr};
+    }
+  }
+
+  // Remove the instructions whose results are not read.
+  std::vector<bool> read(m_numRegisters, false);
+
+  for (const int reg : m_result) {
+    read[reg] = true;
+  }
+
+  std::vector<bool> keep(m_instructions.size(), false);
+
+  for (int i = static_cast<int>(m_instructions.size()) - 1; i >= 0; i--) {
+    const Instruction& in = m_instructions[i];
+
+    if (read[in.destination]) {
+      keep[i] = true;
+
+      if (in.code != Code::Value && in.code != Code::Input) {
+        for (const int reg : {in.a, in.b, in.c}) {
+          if (reg >= 0) {
+            read[reg] = true;
+          }
+        }
+      }
+    }
+  }
+
+  std::vector<Instruction> kept;
+
+  for (std::size_t i = 0; i < m_instructions.size(); i++) {
+    if (keep[i]) {
+      kept.emplace_back(m_instructions[i]);
+    }
+  }
+
+  m_instructions = std::move(kept);
 }
 
 int

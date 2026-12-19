@@ -155,10 +155,20 @@ main(int argc, char* argv[])
               table,
               time,
               "app.f.columns: expected two column indices");
-  expectError(Json::parse(R"j({"kind": "table", "file": "plain.dat", "range": [0, "1"]})j"),
+  expectError(Json::parse(R"j({"kind": "table", "file": "plain.dat", "range": [0]})j"),
               table,
               time,
-              "app.f.range: expected two numbers");
+              "app.f.range: expected two numbers or expressions");
+  expectError(Json::parse(R"j({"kind": "table", "file": "plain.dat", "range": [0, "t"]})j"),
+              table,
+              time,
+              "app.f.range.1:");
+  expect(FunctionSetting::check(Json::parse(R"j({"kind": "table", "file": "plain.dat", "range": [0, "2 * 0.5"]})j"),
+                                "app.f",
+                                table,
+                                time)
+           .empty(),
+         "a table range may be a constant expression");
   expectError(Json::parse(R"j({"kind": "table", "file": "plain.dat", "spacing": "log"})j"),
               table,
               time,

@@ -268,6 +268,26 @@ protected:
   compile(const OperatorTable& a_table);
 
   /**
+   * @brief Replace the instructions whose operands are all values by the values they compute, squares by products,
+   * and remove the instructions whose results are not read.
+   * @details A folded value is computed by the same arithmetic as evaluate(), so the results do not change. A square
+   * pow(x, 2) becomes x * x, which is how C++ compilers evaluate it.
+   * @param[in] a_table Functions, constants and parameters.
+   */
+  void
+  fold(const OperatorTable& a_table) noexcept;
+
+  /**
+   * @brief Execute one instruction at a batch of points.
+   * @param[in]     a_in        Instruction.
+   * @param[in,out] a_registers Registers, a_n values each.
+   * @param[in]     a_inputs    Values of the inputs, one array of a_n values per input.
+   * @param[in]     a_n         Number of points.
+   */
+  static inline void
+  execute(const Instruction& a_in, Real* a_registers, const Real* const* a_inputs, const int a_n) noexcept;
+
+  /**
    * @brief Append an instruction and return its destination register.
    * @param[in] a_code  Instruction code.
    * @param[in] a_a     First operand.

@@ -207,8 +207,10 @@ Case::schema()
 
   properties["voltage"]    = FunctionSetting::schema("Applied voltage, as a function of the time t.");
   properties["parameters"] = {{"type", "object"},
-                              {"additionalProperties", {{"type", "number"}}},
-                              {"description", "Named values that expressions in the case can use."}};
+                              {"additionalProperties", {{"type", {"number", "string"}}}},
+                              {"description",
+                               "Named values that expressions in the case can use: numbers, or expressions of the "
+                               "constants and the parameters before them."}};
 
   Json schema = Json::object();
 

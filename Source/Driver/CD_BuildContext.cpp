@@ -19,6 +19,7 @@
 
 // Our includes
 #include <CD_BuildContext.H>
+#include <CD_Expression.H>
 #include <CD_FunctionSetting.H>
 #include <CD_TimeStepper.H>
 #include <CD_NamespaceHeader.H>
@@ -31,12 +32,34 @@ BuildContext::BuildContext(const Case::Json&                           a_case,
   CH_TIME("BuildContext::BuildContext");
 
   if (m_case.contains("parameters")) {
+    // A parameter is a number, or an expression of the constants and the parameters before it.
     for (const auto& [name, value] : m_case["parameters"].items()) {
-      if (!(value.is_number())) {
-        MayDay::Error(("BuildContext - parameters." + name + " must be a number").c_str());
+      Real number = 0.0;
+
+      if (value.is_number()) {
+        number = value.get<Real>();
+      }
+      else if (value.is_string()) {
+        const std::string text  = value.get<std::string>();
+        const std::string error = Expression::validate(text, m_operators, {});
+
+        if (!(error.empty())) {
+          MayDay::Error(("BuildContext - parameters." + name + ": " + error).c_str());
+        }
+
+        const Expression expression(text, m_operators, {});
+
+        if (expression.shape() != Expression::Shape::Scalar) {
+          MayDay::Error(("BuildContext - parameters." + name + " must be a scalar").c_str());
+        }
+
+        number = expression.evaluate(nullptr);
+      }
+      else {
+        MayDay::Error(("BuildContext - parameters." + name + " must be a number or an expression").c_str());
       }
 
-      m_operators.addParameter(name, value.get<Real>(), "Parameter of the case.");
+      m_operators.addParameter(name, number, "Parameter of the case.");
     }
   }
 }
