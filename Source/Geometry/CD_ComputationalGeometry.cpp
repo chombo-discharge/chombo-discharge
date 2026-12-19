@@ -173,7 +173,9 @@ ComputationalGeometry::options()
     table = Options("geometry", "The geometry")
               .add<std::string>("file", "The .ebg file, relative to the run directory, or 'regular' for no solids")
               .defaultValue(std::string("regular"))
-              .add<std::string>("domain", "Domain of the file that chombo-discharge reads")
+              .add<std::string>(
+                "domain",
+                "Domain of the file that chombo-discharge reads. Surface integrals use its surface groups")
               .optional()
               .add<Case::Json>("params", "Params of the file, by name, each written as in the file")
               .defaultValue(Case::Json::object())
@@ -375,9 +377,18 @@ ComputationalGeometry::readFile(const std::string& a_file)
       }
     }
 
-    // A domain named "refinement" limits how far geometric tags refine near each of its surface groups.
+    // A domain named "refinement" limits how far geometric tags refine near each of its surface groups. The surface
+    // groups of geometry.domain name the surfaces that surface integrals run over.
     for (uint32_t d = 0; d < model.getNumDomains(); d++) {
       const Language::ModelDomain& domain = model.domain(d);
+
+      if (!(m_domain.empty()) && domain.name() == m_domain) {
+        m_surfaceDomain.emplace(*m_ebgPool, tape, domain.setup());
+
+        for (uint32_t g = 0; g < domain.getNumSurfaceGroups(); g++) {
+          m_surfaceGroups.emplace_back(domain.surfaceGroupName(g));
+        }
+      }
 
       if (domain.name() != "refinement") {
         continue;
@@ -434,6 +445,32 @@ ComputationalGeometry::readFile(const std::string& a_file)
 
     MayDay::Error(message.c_str());
   }
+}
+
+const std::vector<std::string>&
+ComputationalGeometry::getSurfaceGroups() const noexcept
+{
+  return m_surfaceGroups;
+}
+
+int
+ComputationalGeometry::getSurfaceGroup(const RealVect& a_point) const
+{
+  if (!m_surfaceDomain) {
+    return -1;
+  }
+
+  const EBGeometryIF::Tape& tape = m_surfaceDomain->tape();
+
+#if CH_SPACEDIM == 2
+  const EBGeometry::Vec3T<Real> p(a_point[0], a_point[1], 0.0);
+#else
+  const EBGeometry::Vec3T<Real> p(a_point[0], a_point[1], a_point[2]);
+#endif
+
+  const uint32_t group = m_surfaceDomain->surfaceGroupOf(tape.closestSurface(p, tape.region(p)));
+
+  return (group == EBGeometry::SurfaceGroups::None) ? -1 : static_cast<int>(group);
 }
 
 int

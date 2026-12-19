@@ -59,6 +59,7 @@ Exec/Examples/ItoKMC/Bagheri2018/case3.dat
 
 pout.*
 parameters.[0-9]*.json
+integrals.[0-9]*.csv
 time.table*
 
 myApplications/*

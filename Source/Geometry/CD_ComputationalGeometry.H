@@ -134,6 +134,23 @@ public:
   getMaxGeometricTagDepth(const RealVect& a_cellCenter, const RealVect& a_dx) const;
 
   /**
+   * @brief The names of the surface groups of the domain that chombo-discharge reads (geometry.domain), in order.
+   * @return The names; empty if the case names no domain or the domain has no surface groups.
+   */
+  const std::vector<std::string>&
+  getSurfaceGroups() const noexcept;
+
+  /**
+   * @brief The surface group of geometry.domain that a point on a surface belongs to.
+   * @details The point is mapped to the surface closest to it within the region it is in, and that surface to its
+   * group.
+   * @param[in] a_point Point in physical space, e.g. the boundary centroid of a cut cell.
+   * @return The index of the group in getSurfaceGroups(), or -1 if the surface is in no group or there is no domain.
+   */
+  int
+  getSurfaceGroup(const RealVect& a_point) const;
+
+  /**
    * @brief Get dielectrics
    * @return Dielectrics (m_dielectrics)
    */
@@ -667,6 +684,17 @@ protected:
    * @brief The max_refine of each surface group of the refinement domain.
    */
   std::vector<int> m_maxRefine;
+
+  /**
+   * @brief The domain that chombo-discharge reads (geometry.domain), which maps a surface to its surface group. Empty
+   * when the case names no domain.
+   */
+  std::optional<EBGeometry::Domain<Real, EBGeometry::TapeFeature::Weld>> m_surfaceDomain;
+
+  /**
+   * @brief The names of the surface groups of geometry.domain, in order.
+   */
+  std::vector<std::string> m_surfaceGroups;
 
   /**
    * @brief Boxes in physical space, each with the depth that geometric tags may refine to inside it.

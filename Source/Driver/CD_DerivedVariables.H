@@ -35,9 +35,10 @@
  * @brief The derived variables of a case: named expressions of the published variables, evaluated on the mesh.
  * @details The derived block of a case maps each name to an expression. An expression may use the variables that the
  * classes publish, by their full names (stepper.field.E), the derived variables before it, the mesh variables (pos, x,
- * y, z, t, dx, dx_max, dx_min, level), and the constants and parameters of the case. Four operators take the name of a
- * published or derived variable rather than an expression: grad of a scalar and div of a vector, computed with
- * AmrMesh's cell-centred gradient, and max_all and min_all of a scalar, over the valid cells of every level.
+ * y, z, t, dx, dx_max, dx_min, level, and n, the unit normal of the cut cells out of the gas and zero in other cells),
+ * and the constants and parameters of the case. Four operators take the name of a published or derived variable rather
+ * than an expression: grad of a scalar and div of a vector, computed with AmrMesh's cell-centred gradient, and max_all
+ * and min_all of a scalar, over the valid cells of every level.
  *
  * A pass evaluates every derived variable on the valid cells of each level, a box at a time, sets covered cells to 0,
  * and averages the results from finer to coarser levels. The variables an expression reads are filled once per pass
@@ -75,6 +76,24 @@ public:
    */
   void
   check(const VariableTable& a_variables) const;
+
+  /**
+   * @brief Add an expression that is evaluated with the derived variables but not plotted.
+   * @details The expression may use what a derived variable may use, and is checked by check(). Its value is available
+   * through data() between evaluate() and clear().
+   * @param[in] a_name Name of the expression.
+   * @param[in] a_text The expression.
+   */
+  void
+  addHidden(const std::string& a_name, const std::string& a_text);
+
+  /**
+   * @brief Whether a derived variable or hidden expression is a scalar, as found by check().
+   * @param[in] a_name Name of the variable.
+   * @return True if check() found the variable to be a scalar.
+   */
+  bool
+  isScalar(const std::string& a_name) const;
 
   /**
    * @brief Whether the case defines derived variables.
@@ -158,6 +177,11 @@ protected:
    * @brief The derived variables, by name, with their expressions, in the order of the case.
    */
   std::vector<std::pair<std::string, std::string>> m_expressions;
+
+  /**
+   * @brief Whether each expression is plotted. Hidden expressions are not.
+   */
+  std::vector<bool> m_plotted;
 
   /**
    * @brief Shape of each derived variable, set by check().
