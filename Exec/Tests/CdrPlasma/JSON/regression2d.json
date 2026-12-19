@@ -1,6 +1,10 @@
 {
   "version": 1,
   "dim": "2",
+  "voltage": {
+    "kind": "constant",
+    "value": 20000.0
+  },
   "driver": {
     "verbosity": 2,
     "geometry_generation": "chombo-discharge",
@@ -218,11 +222,468 @@
     "physics": {
       "type": "CdrPlasmaJSON",
       "verbose": false,
-      "chemistry_file": "air_chemistry.json",
       "discrete_photons": false,
       "skip_reactions": false,
       "integrator": "explicit_midpoint",
-      "chemistry_dt": 1e+99
+      "chemistry_dt": 1e+99,
+      "chemistry": {
+        "gas": {
+          "law": "ideal",
+          "temperature": 300,
+          "pressure": 1,
+          "plot": true,
+          "neutral species": [
+            {
+              "name": " O2 ",
+              "molar fraction": 0.2
+            },
+            {
+              "name": "N2",
+              "molar fraction": 0.8
+            }
+          ]
+        },
+        "plasma species": [
+          {
+            "name": "e",
+            "Z": -1,
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "lookup": "table E/N",
+              "file": "transport_air.dat",
+              "header": "E/N (Td)\tMobility *N (1/m/V/s)",
+              "E/N": 0,
+              "mu*N": 1,
+              "min E/N": 1,
+              "max E/N": 2000,
+              "points": 500,
+              "spacing": "exponential"
+            },
+            "diffusion": {
+              "lookup": "table E/N",
+              "file": "transport_air.dat",
+              "header": "E/N (Td)\tDiffusion coefficient *N (1/m/s)",
+              "E/N": 0,
+              "D*N": 1,
+              "min E/N": 1,
+              "max E/N": 2000,
+              "points": 500,
+              "spacing": "exponential"
+            },
+            "initial data": {
+              "uniform": 10000000000.0,
+              "gauss2": [
+                {
+                  "radius": 0.0001,
+                  "amplitude": 0.0,
+                  "position": [0, 0.0075, 0]
+                }
+              ]
+            },
+            "temperature": {
+              "lookup": "table E/N",
+              "file": "transport_air.dat",
+              "header": "E/N (Td)\tMean energy (eV)",
+              "E/N": 0,
+              "eV": 1,
+              "min E/N": 1,
+              "max E/N": 2000,
+              "points": 500,
+              "spacing": "exponential"
+            }
+          },
+          {
+            "name": "N2+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            },
+            "initial data": {
+              "uniform": 8000000000.0,
+              "gauss2": [
+                {
+                  "radius": 0.0001,
+                  "amplitude": 0.0,
+                  "position": [0, 0.0075, 0]
+                }
+              ]
+            }
+          },
+          {
+            "name": "O2+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            },
+            "initial data": {
+              "uniform": 2000000000.0,
+              "gauss2": [
+                {
+                  "radius": 0.0001,
+                  "amplitude": 0.0,
+                  "position": [0, 0.0075, 0]
+                }
+              ]
+            }
+          },
+          {
+            "name": "O2-",
+            "Z": -1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            }
+          },
+          {
+            "name": "O-",
+            "Z": -1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            }
+          },
+          {
+            "name": "O3-",
+            "Z": -1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            }
+          },
+          {
+            "name": "N4+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            }
+          },
+          {
+            "name": "O4+",
+            "Z": 1,
+            "mobile": false,
+            "diffusive": false,
+            "mobility": {
+              "lookup": "constant",
+              "value": 0.0002
+            }
+          }
+        ],
+        "photon species": [
+          {
+            "name": "Bourdon1",
+            "kappa": "helmholtz",
+            "neutral": "O2",
+            "lambda": 0.0415
+          },
+          {
+            "name": "Bourdon2",
+            "kappa": "helmholtz",
+            "neutral": "O2",
+            "lambda": 0.1095
+          },
+          {
+            "name": "Bourdon3",
+            "kappa": "helmholtz",
+            "neutral": "O2",
+            "lambda": 0.6675
+          }
+        ],
+        "sigma": {
+          "initial density": 0.0
+        },
+        "alpha": {
+          "lookup": "table E/N",
+          "file": "transport_air.dat",
+          "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+          "E/N": 0,
+          "alpha/N": 1,
+          "min E/N": 1,
+          "max E/N": 2000,
+          "points": 500,
+          "spacing": "exponential",
+          "plot": true
+        },
+        "eta": {
+          "lookup": "table E/N",
+          "file": "transport_air.dat",
+          "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+          "E/N": 0,
+          "eta/N": 1,
+          "min E/N": 1,
+          "max E/N": 2000,
+          "points": 500,
+          "spacing": "exponential",
+          "plot": true
+        },
+        "plasma reactions": [
+          {
+            "description": "O2 ionization",
+            "reaction": "e + N2 -> e + e + N2+",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "description": "O2 ionization",
+            "reaction": "e + O2 -> e + e + O2+",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C42   O2    Ionization    12.06 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "description": "O2 three-body attachment",
+            "reaction": "e + O2 + O2 -> O2- + O2",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C26   O2    Attachment",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "scale": 1e-06
+          },
+          {
+            "description": "O2 dissociative attachment",
+            "reaction": "e + O2 -> O- + (O)",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C27   O2    Attachment",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "scale": 1.0
+          },
+          {
+            "description": "O2- detachment (1)",
+            "reaction": "O2- + N2 -> O2 + N2 + e",
+            "lookup": "constant",
+            "rate": 1.13e-25
+          },
+          {
+            "description": "O2- detachment (2)",
+            "reaction": "O2- + O2 -> O2 + O2 + e",
+            "lookup": "constant",
+            "rate": 2.2e-24
+          },
+          {
+            "description": "O- detachment (N2)",
+            "reaction": "O- + N2 -> e + (N2O)",
+            "lookup": "functionEN expA",
+            "c1": 1.16e-18,
+            "c2": 48.9,
+            "c3": 11,
+            "c4": 1.0,
+            "c5": 2,
+            "plot": true
+          },
+          {
+            "description": "O- conversion to O2-",
+            "reaction": "O- + O2 -> O2- + (O)",
+            "lookup": "functionEN expA",
+            "c1": 6.96e-17,
+            "c2": 198,
+            "c3": 5.6,
+            "c4": 1.0,
+            "c5": 2,
+            "plot": true
+          },
+          {
+            "description": "O- conversion to O3-",
+            "reaction": "O- + O2 + @ -> O3- + (@)",
+            "@": ["N2", "O2"],
+            "lookup": "functionEN expA",
+            "c1": 1.1e-42,
+            "c2": 65,
+            "c3": 0,
+            "c4": 1.0,
+            "c5": -2,
+            "plot": true
+          },
+          {
+            "description": "N2+ conversion to N4+",
+            "reaction": "N2+ + N2 + @ -> N4+ + (@)",
+            "@": ["N2", "O2"],
+            "lookup": "constant",
+            "rate": 5e-41,
+            "plot": true
+          },
+          {
+            "description": "N4+ conversion to O2+",
+            "reaction": "N4+ + O2 -> O2+ + N2 + N2",
+            "lookup": "constant",
+            "rate": 2.5e-16,
+            "plot": true
+          },
+          {
+            "description": "O2+ conversion to O4+",
+            "reaction": "O2+ + O2 + @ -> O4+ + (@)",
+            "@": ["O2", "N2"],
+            "lookup": "constant",
+            "rate": 2.4e-42,
+            "plot": true
+          },
+          {
+            "description": "electron-O4+ recombination",
+            "reaction": "e + O4+ -> O2 + O2",
+            "lookup": "functionT1T2 A",
+            "c1": 1.4e-12,
+            "c2": 0.5,
+            "T1": "O4+",
+            "T2": "e"
+          },
+          {
+            "description": "electron-N4+ recombination",
+            "reaction": "e + N4+ -> N2 + N2",
+            "lookup": "functionT1T2 A",
+            "c1": 2e-12,
+            "c2": 0.5,
+            "T1": "N4+",
+            "T2": "e"
+          },
+          {
+            "reaction": "e + N2 -> e + N2 + Bourdon1",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "quenching pressure": 4000,
+            "scale": 0.06,
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "reaction": "e + N2 -> e + N2 + Bourdon2",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "quenching pressure": 4000,
+            "scale": 0.06,
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          },
+          {
+            "reaction": "e + N2 -> e + N2 + Bourdon3",
+            "lookup": "table E/N",
+            "file": "transport_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N": 0,
+            "rate": 1,
+            "min E/N": 1,
+            "max E/N": 2000,
+            "points": 500,
+            "spacing": "exponential",
+            "quenching pressure": 4000,
+            "scale": 0.06,
+            "soloviev": {
+              "correction": true,
+              "species": "e"
+            }
+          }
+        ],
+        "photo reactions": [
+          {
+            "reaction": "Bourdon1 -> e + O2+",
+            "scale": 1.0,
+            "helmholtz": {
+              "A": 0.000112,
+              "lambda": 0.0415,
+              "species": "O2"
+            }
+          },
+          {
+            "reaction": "Bourdon2 -> e + O2+",
+            "scale": 1.0,
+            "helmholtz": {
+              "A": 0.00287,
+              "lambda": 0.1095,
+              "species": "O2"
+            }
+          },
+          {
+            "reaction": "Bourdon3 -> e + O2+",
+            "scale": 1.0,
+            "helmholtz": {
+              "A": 0.275,
+              "lambda": 0.6675,
+              "species": "O2"
+            }
+          }
+        ],
+        "electrode reactions": [
+          {
+            "reaction": "@ -> e",
+            "@": ["Bourdon1", "Bourdon2", "Bourdon3"],
+            "lookup": "constant",
+            "value": 0.001,
+            "scale": 1.0
+          }
+        ],
+        "dielectric reactions": [
+          {
+            "reaction": "@ -> e",
+            "@": ["Bourdon1", "Bourdon2", "Bourdon3"],
+            "lookup": "constant",
+            "value": 0.001,
+            "scale": 1.0
+          }
+        ]
+      }
     },
     "tagger": {
       "type": "CdrPlasmaStreamerTagger",
@@ -236,12 +697,6 @@
       "refine_alpha": 1.0,
       "coarsen_alpha": 0.2,
       "max_coarsen_lvl": 0
-    }
-  },
-  "app": {
-    "JSON": {
-      "voltage": 20000.0,
-      "basename": "pout"
     }
   }
 }

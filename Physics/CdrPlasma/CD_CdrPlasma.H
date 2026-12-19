@@ -13,6 +13,9 @@
 #ifndef CD_CDRPLASMA_H
 #define CD_CDRPLASMA_H
 
+// Our includes
+#include <CD_NamespaceHeader.H>
+
 namespace Physics {
 
 /**
@@ -23,8 +26,22 @@ namespace Physics {
  * abstract and concrete time steppers, cell taggers, plasma kinetics interfaces, and JSON-driven
  * plasma models.
  */
-namespace CdrPlasma {};
+namespace CdrPlasma {
 
+/**
+ * @brief Add the classes of the module to the registries.
+ * @details Registers the time steppers CdrPlasmaGodunovStepper and CdrPlasmaImExSdcStepper, the plasma physics
+ * CdrPlasmaJSON and the tagger CdrPlasmaStreamerTagger. A stepper builds its physics from stepper.physics, its
+ * field solver from stepper.field, its CDR solvers from stepper.cdr and its radiative transfer solvers from
+ * stepper.rte, and takes the case's voltage as a function of t. CdrPlasmaJSON reads its chemistry from
+ * stepper.physics.chemistry, which holds the content of a chemistry file, or from its chemistry file if the
+ * case gives none.
+ */
+void
+registerClasses();
+} // namespace CdrPlasma
 } // namespace Physics
+
+#include <CD_NamespaceFooter.H>
 
 #endif
