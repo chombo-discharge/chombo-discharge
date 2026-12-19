@@ -93,6 +93,7 @@ numberFmt(const Vector<long long>& a_numbers, char a_sep = ',') noexcept;
  * @param[in] a_dt               Time step
  * @param[in] a_time             Time
  * @param[in] a_probLo           Lower-left physical corner
+ * @param[in] a_useProbLo        Write the lower-left physical corner to the header
  * @param[in] a_numLevels        Number of AMR levels
  * @param[in] a_numGhost         Number of ghost cells included in the output.
  */
@@ -107,6 +108,7 @@ writeEBHDF5(const std::string&                   a_filename,
             Real                                 a_dt,
             Real                                 a_time,
             const RealVect&                      a_probLo,
+            bool                                 a_useProbLo,
             int                                  a_numLevels,
             int                                  a_numGhost) noexcept;
 #endif
@@ -117,12 +119,14 @@ writeEBHDF5(const std::string&                   a_filename,
  * @param[in,out] a_handleH5 Handle to HDF5 file
  * @param[in] a_numLevels Number of levels to write
  * @param[in] a_probLo Lower-left corner of problem domain
+ * @param[in] a_useProbLo Write the lower-left corner of the problem domain to the header
  * @param[in] a_variableNames Variable names
  */
 void
 writeEBHDF5Header(HDF5Handle&                a_handleH5,
                   int                        a_numLevels,
                   const RealVect&            a_probLo,
+                  bool                       a_useProbLo,
                   const Vector<std::string>& a_variableNames) noexcept;
 
 #endif

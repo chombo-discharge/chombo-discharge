@@ -14,7 +14,6 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <NeighborIterator.H>
 #include <BoxIterator.H>
 #include <IntVectSet.H>
@@ -25,6 +24,7 @@
 
 // Our includes
 #include <CD_Realm.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_BoxLoops.H>
 #include <CD_OpenMP.H>
 #include <CD_MemoryReport.H>
@@ -35,9 +35,9 @@ const std::string Realm::primal = "primal";
 
 Realm::Realm() : m_isDefined(false), m_verbosity(-1), m_maxBlockSize(-1), m_mgMinCellsBottom(-1)
 {
-  ParmParse pp("Realm");
+  const Case::Json block = ParmParseBridge::block("mesh.realm", Realm::options(), "Realm");
 
-  pp.query("verbosity", m_verbosity);
+  m_verbosity = Realm::options().value<int>(block, "verbosity");
 
   // Just empty points until define() is called
   m_realms.emplace(phase::gas, RefCountedPtr<PhaseRealm>(new PhaseRealm()));
@@ -45,6 +45,17 @@ Realm::Realm() : m_isDefined(false), m_verbosity(-1), m_maxBlockSize(-1), m_mgMi
 }
 
 Realm::~Realm() = default;
+
+const Options&
+Realm::options()
+{
+  static const Options table = Options("realm", "Grids and operators of a realm")
+                                 .add<int>("verbosity", "Verbosity of the realms")
+                                 .defaultValue(-1)
+                                 .advanced();
+
+  return table;
+}
 
 void
 Realm::define(const Vector<DisjointBoxLayout>&                           a_grids,

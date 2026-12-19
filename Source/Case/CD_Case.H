@@ -73,6 +73,14 @@ public:
   reread();
 
   /**
+   * @brief Add an override and apply it.
+   * @details The override is applied again after every read, as the command-line overrides are.
+   * @param[in] a_override Override as path=value.
+   */
+  void
+  addOverride(const std::string& a_override);
+
+  /**
    * @brief Get the case file name.
    * @return The file name.
    */

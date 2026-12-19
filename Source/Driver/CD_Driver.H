@@ -24,6 +24,7 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_Initialize.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -61,7 +62,24 @@ public:
   void
   setupAndRun();
 
+  /**
+   * @brief The options of the Driver, which form the driver block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
 protected:
+  /**
+   * @brief The driver block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief If true, plot files carry the lower-left corner of the domain in their header.
+   */
+  bool m_useProbLo;
+
   /**
    * @brief Index space
    */

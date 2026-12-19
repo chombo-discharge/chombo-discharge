@@ -15,6 +15,7 @@
 
 // Std includes
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -77,6 +78,28 @@ public:
   add(T C::*a_member, const std::string& a_key, const std::string& a_description);
 
   /**
+   * @brief Add an option that is not bound to a member. Its value is read with value().
+   * @details Used by classes that derive their state from options, and by classes without instances.
+   * @param[in] a_key         Key of the option.
+   * @param[in] a_description Description of the option.
+   * @return The table.
+   */
+  template <class T>
+  Options&
+  add(const std::string& a_key, const std::string& a_description);
+
+  /**
+   * @brief Add a nested block, which the options of another class describe and that class reads.
+   * @details The block is optional. It is checked against a_table when this table checks its block.
+   * @param[in] a_key    Key of the block.
+   * @param[in] a_table  Options of the block.
+   * @param[in] a_prefix ParmParse prefix of the block's options, used by fromParmParse.
+   * @return The table.
+   */
+  Options&
+  block(const std::string& a_key, const Options& a_table, const std::string& a_prefix);
+
+  /**
    * @brief Set the default value of the option added last. An option without a default is required.
    * @param[in] a_value Default value.
    * @return The table.
@@ -108,6 +131,14 @@ public:
    */
   Options&
   choices(const std::vector<std::string>& a_choices);
+
+  /**
+   * @brief Mark the option added last as optional without a default: a block may leave it out, and the class checks
+   * whether the block sets it.
+   * @return The table.
+   */
+  Options&
+  optional();
 
   /**
    * @brief Mark the option added last as one that may be changed while running.
@@ -175,6 +206,45 @@ public:
   readRuntime(C& a_object, const Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
+   * @brief Check a block and stop the run with the messages if it is not valid.
+   * @param[in] a_block Block of the case.
+   * @param[in] a_path  Path of the block in the case, for the messages.
+   */
+  void
+  validate(const Json& a_block, const std::string& a_path) const;
+
+  /**
+   * @brief The value of an option in a checked block, or its default if the block does not set it.
+   * @details Stops the run if the table does not declare the option, or if the option is optional and not set.
+   * @param[in] a_block Block of the case, checked with validate() or check().
+   * @param[in] a_key   Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  value(const Json& a_block, const std::string& a_key) const;
+
+  /**
+   * @brief Report the options that may not be changed while running and whose value differs between two blocks.
+   * @param[in] a_block    Block of the case as re-read.
+   * @param[in] a_previous Block of the case as read before.
+   * @param[in] a_path     Path of the block in the case, for the messages.
+   */
+  void
+  reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const;
+
+  /**
+   * @brief Build a block from the entries of ParmParse's table under a prefix, typed by the options.
+   * @details Used for runs started from an input file. Options that the table does not set are left out, a vector
+   * given with two components in 2D gets a third component of 0, and a list of strings given as the single token 0 (the
+   * input files' way of saying none) is an empty list.
+   * @param[in] a_prefix ParmParse prefix.
+   * @return The block.
+   */
+  Json
+  fromParmParse(const std::string& a_prefix) const;
+
+  /**
    * @brief The JSON schema of the block.
    * @return The schema.
    */
@@ -238,6 +308,21 @@ protected:
     bool advanced;
 
     /**
+     * @brief Whether the option is optional without a default.
+     */
+    bool optional;
+
+    /**
+     * @brief Options of a nested block, or nullptr if the option is not a nested block.
+     */
+    std::shared_ptr<const Options> nested;
+
+    /**
+     * @brief ParmParse prefix of a nested block's options.
+     */
+    std::string prefix;
+
+    /**
      * @brief Check a value's type and shape. Returns an empty string if the value is valid, and the error otherwise.
      */
     std::function<std::string(const Json&)> checkType;
@@ -262,6 +347,24 @@ protected:
    * @brief The options, in the order they were added.
    */
   std::vector<Option> m_options;
+
+  /**
+   * @brief Find an option.
+   * @details Stops the run if the table does not declare the option.
+   * @param[in] a_key Key of the option.
+   * @return The option.
+   */
+  const Option&
+  find(const std::string& a_key) const;
+
+  /**
+   * @brief Add an option without its type, checks and assignment.
+   * @param[in] a_key         Key of the option.
+   * @param[in] a_description Description of the option.
+   * @return The option.
+   */
+  Option&
+  addOption(const std::string& a_key, const std::string& a_description);
 
   /**
    * @brief Get the option added last.

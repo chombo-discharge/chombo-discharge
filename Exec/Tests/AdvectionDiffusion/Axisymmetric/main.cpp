@@ -113,7 +113,12 @@ conservation()
 
   // The total mass after a number of steps, starting from the same initial state every time.
   const auto massAfter = [&](const int a_steps) -> Real {
-    ParmParse().addEntries("Driver.max_steps = " + std::to_string(a_steps));
+    if (dischargeCase != nullptr) {
+      dischargeCase->addOverride("driver.max_steps=" + std::to_string(a_steps));
+    }
+    else {
+      ParmParse().addEntries("Driver.max_steps = " + std::to_string(a_steps));
+    }
 
     auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());

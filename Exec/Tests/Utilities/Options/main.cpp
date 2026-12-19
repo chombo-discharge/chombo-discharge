@@ -90,6 +90,34 @@ public:
 };
 
 /**
+ * @brief Options that are not bound to members, with an optional option and a nested block.
+ * @return The table.
+ */
+const Options&
+unboundOptions()
+{
+  static const Options nested = Options("inner", "A nested block")
+                                  .add<int>("verbosity", "An int")
+                                  .defaultValue(-1)
+                                  .add<RealVect>("lo", "A RealVect")
+                                  .defaultValue(RealVect::Zero);
+
+  static const Options table = Options("outer", "Unbound options")
+                                 .add<Real>("length", "A Real")
+                                 .defaultValue(2.0)
+                                 .runtime()
+                                 .add<int>("depth", "An optional int")
+                                 .optional()
+                                 .add<std::string>("name", "A string")
+                                 .defaultValue(std::string("none"))
+                                 .add<std::vector<int>>("sizes", "A list of ints")
+                                 .defaultValue(std::vector<int>{})
+                                 .block("inner", nested, "Inner");
+
+  return table;
+}
+
+/**
  * @brief Stop the test if a condition does not hold.
  * @param[in] a_condition Condition.
  * @param[in] a_what      What the condition checks.
@@ -170,6 +198,39 @@ main(int argc, char* argv[])
   expect(schema["properties"]["method"]["x-ebg-level"] == "advanced", "method is advanced");
   expect(schema["properties"]["ratios"]["items"]["minimum"] == 2, "ratios has a minimum per element");
   expect(schema["properties"]["origin"]["default"] == Json::parse("[0.0, 0.0, 0.0]"), "origin has three components");
+
+  // Unbound options are read with value(), optional options may be left out and nested blocks are checked.
+  const Options& unbound = unboundOptions();
+
+  const Json outer = Json::parse(R"({"depth": 3, "inner": {"verbosity": 2}})");
+
+  unbound.validate(outer, "outer");
+
+  expect(unbound.value<Real>(outer, "length") == 2.0, "length defaults to 2");
+  expect(unbound.value<int>(outer, "depth") == 3, "depth is read");
+  expect(unbound.check(Json::object(), "outer").empty(), "depth and inner may be left out");
+  expect(unbound.check(Json::parse(R"({"inner": {"colour": 1}})"), "outer").size() == 1, "inner is checked");
+  expect(unbound.check(Json::parse(R"({"inner": {"colour": 1}})"), "outer")[0].find("outer.inner.colour") == 0,
+         "errors in inner have the full path");
+
+  const Json outerSchema = unbound.schema();
+
+  expect(!(outerSchema.contains("required")), "no option of outer is required");
+  expect(outerSchema["properties"]["inner"]["properties"]["verbosity"]["default"] == -1, "inner has a schema");
+
+  // A block built from ParmParse is typed by the options and pads vectors to three components.
+  const Json parsed = unbound.fromParmParse("Outer");
+
+  pout() << "Options test: block from ParmParse = " << parsed.dump() << endl;
+
+  expect(parsed["length"] == 4.5, "length is read from ParmParse");
+  expect(parsed["name"] == "two words", "a string of several words is joined");
+  expect(parsed["sizes"] == Json::parse("[1, 2, 3]"), "sizes is read from ParmParse");
+  expect(!(parsed.contains("depth")), "depth is not set in ParmParse");
+  expect(parsed["inner"]["verbosity"] == 5, "the nested block is read from its prefix");
+  expect(parsed["inner"]["lo"].size() == 3, "lo has three components");
+  expect(parsed["inner"]["lo"][0] == 1.0 && parsed["inner"]["lo"][1] == 2.0, "lo is read from ParmParse");
+  expect(unbound.check(parsed, "outer").empty(), "the block from ParmParse is valid");
 
   pout() << "Options test passed" << endl;
 
