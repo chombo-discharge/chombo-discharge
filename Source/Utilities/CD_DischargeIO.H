@@ -196,6 +196,27 @@ std::vector<int>
 readH5Table(HDF5Handle& a_handle, const std::string& a_name, const int a_columns);
 
 /**
+ * @brief Write a text, identical on every rank, to a dataset of characters in the handle's current group.
+ * @details The first rank writes it, the others take part in creating it. An empty text writes nothing, and readH5Text
+ * reads it back as empty. Collective.
+ * @param[in,out] a_handle File.
+ * @param[in]     a_name   Name of the dataset.
+ * @param[in]     a_text   The text.
+ */
+void
+writeH5Text(HDF5Handle& a_handle, const std::string& a_name, const std::string& a_text);
+
+/**
+ * @brief Read a text that writeH5Text wrote, on every rank.
+ * @details Collective.
+ * @param[in,out] a_handle File, at the group the text was written to.
+ * @param[in]     a_name   Name of the dataset.
+ * @return The text; empty if the file has no such dataset.
+ */
+std::string
+readH5Text(HDF5Handle& a_handle, const std::string& a_name);
+
+/**
  * @brief Debugging function for quickly writing EBAMRCellData to HDF5
  * @param[in] a_data Cell-centered EB+AMR data
  * @param[in] a_file File name

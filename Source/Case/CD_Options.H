@@ -299,6 +299,17 @@ public:
   reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
+   * @brief A block with the default of every option it does not set.
+   * @details Nested blocks, also those the block does not set, and the blocks of lists are resolved with their own
+   * options. Options without a default that the block does not set are left out, and keys that the table does not
+   * declare are kept.
+   * @param[in] a_block Block of the case, checked with validate() or check().
+   * @return The resolved block.
+   */
+  Json
+  resolve(const Json& a_block) const;
+
+  /**
    * @brief The JSON schema of the block.
    * @return The schema.
    */

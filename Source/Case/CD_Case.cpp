@@ -281,6 +281,46 @@ Case::block(const std::string& a_path, const Options& a_options, const std::stri
   return ret;
 }
 
+Case::Json
+Case::parameters() const
+{
+  Json ret = m_json;
+
+  for (const auto& [path, options] : m_resolvedBlocks) {
+    // The JSON pointer of the dotted path.
+    std::string pointer;
+    std::string key;
+
+    std::istringstream stream(path);
+
+    while (std::getline(stream, key, '.')) {
+      std::string escaped;
+
+      for (const char c : key) {
+        escaped += (c == '~') ? std::string("~0") : (c == '/') ? std::string("~1") : std::string(1, c);
+      }
+
+      pointer += "/" + escaped;
+    }
+
+    const Json::json_pointer at(pointer);
+
+    Json node = ret.contains(at) ? ret[at] : Json::object();
+
+    // The options of a block of species are under "*".
+    if (node.is_object() && node.contains("*")) {
+      node["*"] = options->resolve(node["*"]);
+    }
+    else {
+      node = options->resolve(node);
+    }
+
+    ret[at] = node;
+  }
+
+  return ret;
+}
+
 void
 Case::checkUnread() const
 {

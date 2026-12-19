@@ -641,6 +641,9 @@ for test in config.sections():
                         options += driver + "plot_interval="       + str(nplot)
                         options += driver + "checkpoint_interval=" + str(nplot)
                         options += driver + "max_steps="           + str(nsteps)
+                        # Outputs of earlier test runs in the test directory are deleted, not moved aside, when a run
+                        # supersedes them.
+                        options += driver + "superseded=delete"
                         options += driver + "restart="             + str(restart_step)
                         return options
 

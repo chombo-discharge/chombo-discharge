@@ -418,6 +418,30 @@ Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const 
 }
 
 Options::Json
+Options::resolve(const Json& a_block) const
+{
+  Json ret = a_block.is_object() ? a_block : Json::object();
+
+  for (const auto& option : m_options) {
+    const bool isSet = ret.contains(option.key);
+
+    if (option.list && isSet && ret[option.key].is_array()) {
+      for (auto& element : ret[option.key]) {
+        element = option.nested->resolve(element);
+      }
+    }
+    else if (option.nested != nullptr && !(option.list) && !(option.optional)) {
+      ret[option.key] = option.nested->resolve(isSet ? ret[option.key] : Json::object());
+    }
+    else if (!isSet && !(option.defaultValue.is_null())) {
+      ret[option.key] = option.defaultValue;
+    }
+  }
+
+  return ret;
+}
+
+Options::Json
 Options::schema() const
 {
   Json properties = Json::object();
