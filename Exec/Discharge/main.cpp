@@ -17,6 +17,7 @@
 #include <CD_BrownianWalker.H>
 #include <CD_Electrostatics.H>
 #include <CD_RadiativeTransfer.H>
+#include <CD_TracerParticlePhysics.H>
 
 using namespace ChomboDischarge;
 
@@ -27,6 +28,7 @@ main(int argc, char* argv[])
   Physics::BrownianWalker::registerClasses();
   Physics::Electrostatics::registerClasses();
   Physics::RadiativeTransfer::registerClasses();
+  Physics::TracerParticle::registerClasses();
 
   ChomboDischarge::initialize(argc, argv);
 
