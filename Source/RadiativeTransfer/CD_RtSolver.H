@@ -25,13 +25,14 @@
 #include <CD_Location.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
  * @brief Abstract RTE solver class for doing various kinds of radiative transfer equations. This class
  * is a pure class and it is basically just an interface.
  */
-class RtSolver
+class RtSolver : public Solver
 {
 public:
   /**
@@ -56,7 +57,7 @@ public:
    * @return m_name
    */
   virtual std::string
-  getName();
+  getName() const;
 
   /**
    * @brief Get the realm where the solver lives.
@@ -463,37 +464,6 @@ protected:
   std::string m_name = "RtSolver";
 
   /**
-   * @brief Class name -- needed because inherited classes will be named different.
-   */
-  std::string m_className = "RtSolver";
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable = nullptr;
-
-  /**
-   * @brief The block of the solver (stepper.rte), as last read.
-   */
-  Case::Json m_caseBlock;
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
-
-  /**
    * @brief Cached state used for regridding
    */
   EBAMRCellData m_cachePhi;
@@ -591,15 +561,6 @@ protected:
             const bool            a_interpToCentroids,
             const bool            a_interpGhost) const noexcept;
 };
-
-template <class T>
-T
-RtSolver::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
-}
 
 #include <CD_NamespaceFooter.H>
 

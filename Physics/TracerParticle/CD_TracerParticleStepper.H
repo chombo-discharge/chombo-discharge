@@ -99,6 +99,13 @@ public:
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Allocate storage for solvers and time stepper.
    */
   void
@@ -131,13 +138,6 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Register operators.
-   * @details Only need the solver's operators.
-   */
-  void
-  registerOperators() override;
-
-  /**
    * @brief Parse options
    */
   void
@@ -148,33 +148,6 @@ public:
    */
   void
   parseRuntimeOptions() override;
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-
-  /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
 
   /**
    * @brief Compute a time step to be used by Driver.
@@ -192,15 +165,6 @@ public:
   advance(const Real a_dt) override;
 
   /**
-   * @brief Synchronize solver times and time steps.
-   * @param[in] a_step Current time step number.
-   * @param[in] a_time Current simulation time in seconds.
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
    * @brief Print a step report.
    * @details This is called by Driver after time step. The routine can be used to display use information about the
    * simulation progress. Not used by this class.
@@ -208,14 +172,6 @@ public:
   virtual void
   printStepReport() override
   {}
-
-  /**
-   * @brief Perform pre-regrid operations.
-   * @param[in] a_lmin           The coarsest level that changes
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  virtual void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
 
   /**
    * @brief Time stepper regrid method.

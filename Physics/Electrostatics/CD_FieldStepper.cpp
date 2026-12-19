@@ -121,16 +121,21 @@ FieldStepper::setupSolvers()
   m_sigma->setVerbosity(m_verbosity);
 }
 
-void
-FieldStepper::registerOperators()
+std::vector<std::pair<std::string, Solver*>>
+FieldStepper::solvers() const
 {
-  CH_TIME("FieldStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper::registerOperators" << endl;
+  CH_TIME("FieldStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_fieldSolver.isNull())) {
+    ret.emplace_back("field", &(*m_fieldSolver));
+  }
+  if (!(m_sigma.isNull())) {
+    ret.emplace_back("surface", &(*m_sigma));
   }
 
-  m_fieldSolver->registerOperators();
-  m_sigma->registerOperators();
+  return ret;
 }
 
 void
@@ -142,18 +147,6 @@ FieldStepper::registerRealms()
   }
 
   m_amr->registerRealm(m_realm);
-}
-
-void
-FieldStepper::allocate()
-{
-  CH_TIME("FieldStepper::allocate");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper::allocate" << endl;
-  }
-
-  m_fieldSolver->allocate();
-  m_sigma->allocate();
 }
 
 MFAMRCellData&
@@ -287,22 +280,6 @@ FieldStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 }
 #endif
 
-VariableTable
-FieldStepper::variables() const
-{
-  CH_TIME("FieldStepper::variables");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper::variables" << endl;
-  }
-
-  VariableTable table;
-
-  table.append(m_fieldSolver->variables(), "field");
-  table.append(m_sigma->variables(), "surface");
-
-  return table;
-}
-
 void
 FieldStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
 {
@@ -316,18 +293,6 @@ FieldStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const 
   m_dt       = a_dt;
 
   m_fieldSolver->setTime(a_step, a_time, a_dt);
-}
-
-void
-FieldStepper::preRegrid(const int a_lbase, const int a_oldFinestLevel)
-{
-  CH_TIME("FieldStepper::preRegrid");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper::preRegrid" << endl;
-  }
-
-  m_fieldSolver->preRegrid(a_lbase, a_oldFinestLevel);
-  m_sigma->preRegrid(a_lbase, a_oldFinestLevel);
 }
 
 void

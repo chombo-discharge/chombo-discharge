@@ -50,7 +50,7 @@ For a more general way of specifying the space charge, ``FieldStepper`` has a pu
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
-   :lines: 220-226
+   :lines: 200-206
    :dedent: 2
 
 Setting the surface charge
@@ -61,7 +61,7 @@ For a more general way of specifying the surface charge, ``FieldStepper`` has a 
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
-   :lines: 228-233
+   :lines: 208-213
    :dedent: 2
 
 .. _Chap:FieldStepperConfiguration: 

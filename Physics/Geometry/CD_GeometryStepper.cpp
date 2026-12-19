@@ -59,12 +59,6 @@ GeometryStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lv
 {}
 #endif
 
-VariableTable
-GeometryStepper::variables() const
-{
-  return VariableTable();
-}
-
 Real
 GeometryStepper::computeDt()
 {

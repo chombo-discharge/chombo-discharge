@@ -56,6 +56,13 @@ public:
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Set initial data -- this sets the space and surface charges
    */
   void
@@ -66,12 +73,6 @@ public:
    */
   void
   postInitialize() override;
-
-  /**
-   * @brief Allocation method -- allocates memory and internal data for solvers
-   */
-  void
-  allocate() override;
 
   /**
    * @brief Get the electrostatic potential.
@@ -107,13 +108,6 @@ public:
   void
   postCheckpointSetup() override
   {}
-
-  /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
 
   /**
    * @brief Compute time step
@@ -154,20 +148,6 @@ public:
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators for this simulation module
-   */
-  void
-  registerOperators() override;
-
-  /**
-   * @brief Perform pre-regrid operations.
-   * @param[in] a_lbase        The coarsest level that changes.
-   * @param[in] a_finestLevel  The finest level before the regrid.
-   */
-  void
-  preRegrid(const int a_lbase, const int a_finestLevel) override;
 
   /**
    * @brief Load balancing query for a specified realm. If this returns true for a_realm, load balancing routines will

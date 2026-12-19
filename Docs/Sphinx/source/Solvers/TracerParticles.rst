@@ -74,7 +74,7 @@ To initialize the solver, one can use the full constructor
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 61-66
+   :lines: 62-67
    :dedent: 2
 
 Getting the particles
@@ -84,7 +84,7 @@ To obtain the solver particles, simply call
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 299-311
+   :lines: 321-333
    :dedent: 2
 
 This returns the ``ParticleContainer<P>`` holding the particles. 
@@ -96,7 +96,7 @@ To set the velocity field on the mesh, use
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 151-156
+   :lines: 173-178
    :dedent: 2
 
 This will associate the input velocity ``a_velocityField`` with :math:`\mathbf{v}`.
@@ -108,7 +108,7 @@ To compute :math:`\mathbf{V} = \mathbf{v}\left(\mathbf{X}\right)` for all partic
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 204-208
+   :lines: 226-230
    :dedent: 2
 
 This will interpolate the velocities to the particle positions using the user-defined interpolation method (see :ref:`Chap:TracerInputOptions`).
@@ -117,7 +117,7 @@ If desirable, one can also interpolate a scalar field defined on the mesh onto t
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 197-202
+   :lines: 219-224
    :dedent: 2
 
 The interpolation function is set by the user, see :ref:`Chap:TracerInputOptions`.
@@ -130,7 +130,7 @@ To deposit the particles, call
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
    :language: c++
-   :lines: 190-195
+   :lines: 212-217
    :dedent: 2
 
 This will deposit the particle weights onto the input data holder.

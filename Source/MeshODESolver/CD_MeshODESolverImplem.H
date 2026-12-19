@@ -26,10 +26,12 @@
 
 template <size_t N>
 MeshODESolver<N>::MeshODESolver()
-  : m_verbosity(-1), m_name("MeshODESolver"), m_className("MeshODESolver"), m_realm(Realm::Primal), m_phase(phase::gas)
+  : m_verbosity(-1), m_name("MeshODESolver"), m_realm(Realm::Primal), m_phase(phase::gas)
 {
   CH_TIME("MeshODESolver::MeshODESolver()");
 
+  m_className    = "MeshODESolver";
+  m_casePath     = "stepper.ode";
   m_optionsTable = &MeshODESolver<N>::options();
 
   this->parseOptions();
@@ -493,7 +495,7 @@ MeshODESolver<N>::setName(const std::string& a_name) noexcept
 
 template <size_t N>
 void
-MeshODESolver<N>::registerOperators() const noexcept
+MeshODESolver<N>::registerOperators() noexcept
 {
   CH_TIME("MeshODESolver::registerOperators()");
   if (m_verbosity > 5) {
@@ -747,7 +749,6 @@ MeshODESolver<N>::writeData(LevelData<EBCellFAB>& a_output,
   a_comp += numComp;
 }
 
-#ifdef CH_USE_HDF5
 template <size_t N>
 void
 MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const noexcept
@@ -760,9 +761,7 @@ MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a
   a_checkpoint.writeVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
   a_checkpoint.writeVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
-#endif
 
-#ifdef CH_USE_HDF5
 template <size_t N>
 void
 MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) noexcept
@@ -774,34 +773,6 @@ MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_
 
   a_checkpoint.readVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
   a_checkpoint.readVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
-}
-#endif
-
-template <size_t N>
-void
-MeshODESolver<N>::readCaseBlock()
-{
-  CH_TIME("MeshODESolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.ode", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.ode");
-  }
-
-  m_caseBlock = block;
-}
-
-template <size_t N>
-template <class T>
-T
-MeshODESolver<N>::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
 }
 
 #include <CD_NamespaceFooter.H>

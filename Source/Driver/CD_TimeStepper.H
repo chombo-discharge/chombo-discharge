@@ -13,6 +13,11 @@
 #ifndef CD_TIMESTEPPER_H
 #define CD_TIMESTEPPER_H
 
+// Std includes
+#include <string>
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <CH_HDF5.H>
 
@@ -22,6 +27,7 @@
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -87,10 +93,21 @@ public:
   setupSolvers() = 0;
 
   /**
+   * @brief The solvers of the time stepper, each with the instance name its variables are published under.
+   * @details The defaults of allocate(), registerOperators(), writeCheckpointData(), readCheckpointData(),
+   * variables(), synchronizeSolverTimes() and preRegrid() act on these solvers, in this order. The list is only
+   * complete after setupSolvers(). The default is no solvers.
+   * @return The instance names and the solvers.
+   */
+  virtual std::vector<std::pair<std::string, Solver*>>
+  solvers() const;
+
+  /**
    * @brief Allocate data for the time stepper and solvers.
+   * @details The default allocates the data of each solver.
    */
   virtual void
-  allocate() = 0;
+  allocate();
 
   /**
    * @brief Fill solvers with initial data
@@ -118,9 +135,10 @@ public:
 
   /**
    * @brief Register operators to be used for the simulation
+   * @details The default registers the operators of each solver.
    */
   virtual void
-  registerOperators() = 0;
+  registerOperators();
 
   /**
    * @brief Parse runtime options
@@ -152,32 +170,35 @@ public:
   /**
    * @brief Declare the data that is written to a level of a checkpoint file.
    * @details Implement this routine for checkpointing data for restarts. This will typically call the solvers'
-   * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards.
+   * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards. The default declares
+   * the data of each solver.
    * @param[in,out] a_checkpoint Data of the level.
    * @param[in]     a_lvl        Grid level.
    */
   virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const = 0;
+  writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Declare the data that is read from a level of a checkpoint file.
    * @details Implement this routine for reading data for restarts. This will typically call the solvers'
-   * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards.
+   * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards. The
+   * default declares the data of each solver.
    * @param[in,out] a_checkpoint Data of the level.
    * @param[in]     a_lvl        Grid level.
    */
   virtual void
-  readCheckpointData(CheckpointData& a_checkpoint, int a_lvl) = 0;
+  readCheckpointData(CheckpointData& a_checkpoint, int a_lvl);
 #endif
 
   /**
    * @brief The variables this time stepper publishes, its solvers' included, in plot order.
+   * @details The default publishes the variables of each solver under its instance name.
    * @return The variables.
    */
   virtual VariableTable
-  variables() const = 0;
+  variables() const;
 
   /**
    * @brief Get the number of plot variables for this time stepper.
@@ -258,9 +279,10 @@ public:
    * @param[in] a_step Time step
    * @param[in] a_time Time (in seconds)
    * @param[in] a_dt   Time step that was used.
+   * @details The default sets the time of the time stepper and of each solver.
    */
   virtual void
-  synchronizeSolverTimes(int a_step, Real a_time, Real a_dt) = 0;
+  synchronizeSolverTimes(int a_step, Real a_time, Real a_dt);
 
   /**
    * @brief Print a step report.
@@ -276,9 +298,10 @@ public:
    * include deallocating memory in case the regrid operation takes a lot of memory.
    * @param[in] a_lmin           The coarsest level that changes
    * @param[in] a_oldFinestLevel The finest level before the regrid.
+   * @details The default prepares each solver for the regrid.
    */
   virtual void
-  preRegrid(int a_lmin, int a_oldFinestLevel) = 0;
+  preRegrid(int a_lmin, int a_oldFinestLevel);
 
   /**
    * @brief Time stepper regrid method.

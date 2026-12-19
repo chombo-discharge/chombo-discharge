@@ -528,6 +528,55 @@ ItoKMCStepper::setupSolvers() noexcept
   m_physics->defineMaterials(electrodeMaterials, dielectricMaterials);
 }
 
+std::vector<std::pair<std::string, Solver*>>
+ItoKMCStepper::solvers() const
+{
+  CH_TIME("ItoKMCStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  // The order is the order in which the solvers write their checkpoint data.
+  if (!(m_ito.isNull())) {
+    for (auto solverIt = m_ito->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("ito." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  if (!(m_cdr.isNull())) {
+    for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("cdr." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  if (!(m_rte.isNull())) {
+    for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("rte." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  if (!(m_fieldSolver.isNull())) {
+    ret.emplace_back("field", &(*m_fieldSolver));
+  }
+
+  if (!(m_sigmaSolver.isNull())) {
+    ret.emplace_back("surface", &(*m_sigmaSolver));
+  }
+
+  const Vector<RefCountedPtr<CdrSpecies>>& surfaceSpecies = m_physics->getSurfaceSpecies();
+
+  for (int i = 0; i < m_surfaceSolvers.size(); i++) {
+    ret.emplace_back("surface_species." + surfaceSpecies[i]->getName(), &(*m_surfaceSolvers[i]));
+  }
+
+  if (!(m_cdrSolid.isNull())) {
+    for (auto solverIt = m_cdrSolid->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("cdr_solid." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  return ret;
+}
+
 void
 ItoKMCStepper::setupIto() noexcept
 {
@@ -1699,40 +1748,6 @@ ItoKMCStepper::readCheckpointHeader(HDF5HeaderData& a_header) noexcept
   const auto solidIt = a_header.m_int.find("num_solid_species");
 
   m_checkpointSolidSpecies = (solidIt != a_header.m_int.end()) ? solidIt->second : 0;
-}
-#endif
-
-#ifdef CH_USE_HDF5
-void
-ItoKMCStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept
-{
-  CH_TIME("ItoKMCStepper::writeCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::writeCheckpointData" << endl;
-  }
-
-  for (ItoIterator<ItoSolver> solverIt = m_ito->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writeCheckpointLevel(a_checkpoint, a_lvl);
-  }
-
-  for (CdrIterator<CdrSolver> solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writeCheckpointLevel(a_checkpoint, a_lvl);
-  }
-
-  for (RtIterator<McPhoto> solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writeCheckpointLevel(a_checkpoint, a_lvl);
-  }
-
-  m_fieldSolver->writeCheckpointLevel(a_checkpoint, a_lvl);
-  m_sigmaSolver->writeCheckpointLevel(a_checkpoint, a_lvl);
-
-  for (int i = 0; i < m_surfaceSolvers.size(); i++) {
-    m_surfaceSolvers[i]->writeCheckpointLevel(a_checkpoint, a_lvl);
-  }
-
-  for (auto solverIt = m_cdrSolid->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writeCheckpointLevel(a_checkpoint, a_lvl);
-  }
 }
 #endif
 

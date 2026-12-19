@@ -163,6 +163,20 @@ AdvectionDiffusionStepper::setupSolvers()
   }
 }
 
+std::vector<std::pair<std::string, Solver*>>
+AdvectionDiffusionStepper::solvers() const
+{
+  CH_TIME("AdvectionDiffusionStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("cdr", &(*m_solver));
+  }
+
+  return ret;
+}
+
 void
 AdvectionDiffusionStepper::registerRealms()
 {
@@ -172,29 +186,6 @@ AdvectionDiffusionStepper::registerRealms()
   }
 
   m_amr->registerRealm(m_realm);
-}
-
-void
-AdvectionDiffusionStepper::registerOperators()
-{
-  CH_TIME("AdvectionDiffusionStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::registerOperators" << endl;
-  }
-
-  // Let the solver do this -- it knows what it needs.
-  m_solver->registerOperators();
-}
-
-void
-AdvectionDiffusionStepper::allocate()
-{
-  CH_TIME("AdvectionDiffusionStepper::allocate");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::allocate" << endl;
-  }
-
-  m_solver->allocate();
 }
 
 void
@@ -219,32 +210,6 @@ AdvectionDiffusionStepper::initialData()
   }
 }
 
-#ifdef CH_USE_HDF5
-void
-AdvectionDiffusionStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("AdvectionDiffusionStepper::writeCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::writeCheckpointData" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-void
-AdvectionDiffusionStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("AdvectionDiffusionStepper::readCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::readCheckpointData" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
 void
 AdvectionDiffusionStepper::postCheckpointSetup()
 {
@@ -262,21 +227,6 @@ AdvectionDiffusionStepper::postCheckpointSetup()
   if (m_solver->isMobile()) {
     m_solver->setVelocity(m_velocity);
   }
-}
-
-VariableTable
-AdvectionDiffusionStepper::variables() const
-{
-  CH_TIME("AdvectionDiffusionStepper::variables");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::variables" << endl;
-  }
-
-  VariableTable table;
-
-  table.append(m_solver->variables(), "cdr");
-
-  return table;
 }
 
 Real
@@ -428,32 +378,6 @@ AdvectionDiffusionStepper::advance(const Real a_dt)
   }
 
   return a_dt;
-}
-
-void
-AdvectionDiffusionStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("AdvectionDiffusionStepper::synchronizeSolverTimes");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::synchronizeSolverTimes" << endl;
-  }
-
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
-
-  m_solver->setTime(a_step, a_time, a_dt);
-}
-
-void
-AdvectionDiffusionStepper::preRegrid(const int a_lbase, const int a_oldFinestLevel)
-{
-  CH_TIME("AdvectionDiffusionStepper::preRegrid");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::preRegrid" << endl;
-  }
-
-  m_solver->preRegrid(a_lbase, a_oldFinestLevel);
 }
 
 void

@@ -210,7 +210,7 @@ The relevant user API for setting the above variables are listed below.
 
 .. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
    :language: c++
-   :lines: 292-389
+   :lines: 283-380
    :dedent: 2
 
 .. tip::

@@ -21,6 +21,7 @@
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -28,7 +29,7 @@
  * @details The template parameter is the number of variables in y and f.
  */
 template <size_t N = 1>
-class MeshODESolver
+class MeshODESolver : public Solver
 {
 public:
   /**
@@ -219,7 +220,7 @@ public:
    * conservative coarsening.
    */
   virtual void
-  registerOperators() const noexcept;
+  registerOperators() noexcept;
 
   /**
    * @brief Set the realm for this solver.
@@ -299,20 +300,16 @@ public:
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]   a_level Grid level
    */
-#ifdef CH_USE_HDF5
   virtual void
   writeCheckpointLevel(CheckpointData& a_checkpoint, int a_level) const noexcept;
-#endif
 
   /**
    * @brief Read checkpoint data from HDF5 file.
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in] a_level Grid level
    */
-#ifdef CH_USE_HDF5
   virtual void
   readCheckpointLevel(CheckpointData& a_checkpoint, int a_level) noexcept;
-#endif
 
 protected:
   /**
@@ -359,38 +356,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name.
-   * @details This will be different for different implementations of CdrSolver
-   */
-  std::string m_className;
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable = nullptr;
-
-  /**
-   * @brief The block of the solver (stepper.ode), as last read.
-   */
-  Case::Json m_caseBlock;
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
 
   /**
    * @brief Realm where solver is registered

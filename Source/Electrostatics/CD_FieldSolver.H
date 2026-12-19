@@ -30,6 +30,7 @@
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
 #include <CD_Options.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -37,7 +38,7 @@
  * @details This class contains an interface to a solve routine, data holders, and interface to boundary conditions.
  * Solver routines are supposed to be implemented by derived classes.
  */
-class FieldSolver
+class FieldSolver : public Solver
 {
 public:
   /**
@@ -517,6 +518,13 @@ public:
   getRealm() const;
 
   /**
+   * @brief Get the solver name.
+   * @return Returns the class name.
+   */
+  std::string
+  getName() const;
+
+  /**
    * @brief Get potential on both phases.
    * @return Potential
    */
@@ -615,21 +623,6 @@ protected:
    * @brief Realm where this solver is registered.
    */
   std::string m_realm;
-
-  /**
-   * @brief Class name (i.e., "FieldSolver" for the base class)
-   */
-  std::string m_className;
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable;
-
-  /**
-   * @brief The block of the solver (stepper.field), as last read.
-   */
-  Case::Json m_caseBlock;
 
   /**
    * @brief Multifluid index space.
@@ -791,22 +784,6 @@ protected:
    */
   static Options
   baseOptions(const std::string& a_name, const std::vector<std::string>& a_plotVars);
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
 
   /**
    * @brief Parse solver class verbosity

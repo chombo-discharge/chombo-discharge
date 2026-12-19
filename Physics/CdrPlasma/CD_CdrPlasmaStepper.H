@@ -69,10 +69,11 @@ public:
   setupSolvers() override;
 
   /**
-   * @brief Allocate data for the time stepper and solvers.
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
    */
-  virtual void
-  allocate() override;
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill all solvers with initial data
@@ -97,12 +98,6 @@ public:
    */
   virtual void
   registerRealms() override;
-
-  /**
-   * @brief Register operators to be used for the simulation
-   */
-  virtual void
-  registerOperators() override;
 
   /**
    * @brief Parse runtime options. Subclasses must implement this.
@@ -158,15 +153,6 @@ public:
    */
   virtual Real
   advance(const Real a_dt) override = 0;
-
-  /**
-   * @brief Synchronize solver times
-   * @param[in] a_step Time step
-   * @param[in] a_time Time (in seconds)
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report.

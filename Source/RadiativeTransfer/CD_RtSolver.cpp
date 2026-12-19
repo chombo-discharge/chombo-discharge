@@ -27,6 +27,9 @@ constexpr int RtSolver::m_nComp;
 RtSolver::RtSolver()
 {
   CH_TIME("RtSolver::RtSolver");
+
+  m_className = "RtSolver";
+  m_casePath  = "stepper.rte";
 }
 
 RtSolver::~RtSolver()
@@ -35,7 +38,7 @@ RtSolver::~RtSolver()
 }
 
 std::string
-RtSolver::getName()
+RtSolver::getName() const
 {
   return m_name;
 }
@@ -501,22 +504,6 @@ RtSolver::computeLoads(Vector<long long>& a_loads, const DisjointBoxLayout& a_db
 
     a_loads[din.intCode()] = static_cast<long long>(a_dbl[din].numPts());
   }
-}
-
-void
-RtSolver::readCaseBlock()
-{
-  CH_TIME("RtSolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.rte", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.rte");
-  }
-
-  m_caseBlock = block;
 }
 
 const Registry<RtSolver>&

@@ -29,6 +29,7 @@
 #include <CD_EBRedistribution.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -37,7 +38,7 @@
  * @details On domain edges/faces, the user can select between various ways of setting the domain boundary conditions
  * (e.g. wall, data-based, function-based, outflow).
  */
-class CdrSolver
+class CdrSolver : public Solver
 {
 public:
   /**
@@ -806,38 +807,6 @@ protected:
   std::string m_name;
 
   /**
-   * @brief Class name.
-   * @details This will be different for different implementations of CdrSolver
-   */
-  std::string m_className;
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable = nullptr;
-
-  /**
-   * @brief The block of the solver (stepper.cdr), as last read.
-   */
-  Case::Json m_caseBlock;
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
-
-  /**
    * @brief Realm where this solver is registered
    */
   std::string m_realm;
@@ -1247,15 +1216,6 @@ protected:
             const bool            a_interpToCentroids,
             const bool            a_interpGhost) const noexcept;
 };
-
-template <class T>
-T
-CdrSolver::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
-}
 
 #include <CD_NamespaceFooter.H>
 

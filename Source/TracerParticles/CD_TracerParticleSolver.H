@@ -20,6 +20,7 @@
 #include <CD_ParticleContainer.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -38,7 +39,7 @@
  * 2) It must have a ParticleTraits<P> specialization listing its columns (including v_x/v_y/v_z).
  */
 template <typename P>
-class TracerParticleSolver
+class TracerParticleSolver : public Solver
 {
 public:
   /**
@@ -94,7 +95,7 @@ public:
    * @brief Register operators needed for AMR core functionality.
    */
   virtual void
-  registerOperators() const;
+  registerOperators();
 
   /**
    * @brief Set AmrMesh.
@@ -116,6 +117,27 @@ public:
    */
   virtual void
   setName(const std::string& a_name) noexcept;
+
+  /**
+   * @brief Get the solver name.
+   * @return Returns m_name
+   */
+  std::string
+  getName() const noexcept override;
+
+  /**
+   * @brief Get the solver realm.
+   * @return Returns m_realm
+   */
+  std::string
+  getRealm() const noexcept override;
+
+  /**
+   * @brief Set the verbosity.
+   * @param[in] a_verbosity Verbosity.
+   */
+  void
+  setVerbosity(const int a_verbosity) noexcept override;
 
   /**
    * @brief Turn on/off volume scaling.
@@ -373,37 +395,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name
-   */
-  std::string m_className;
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable = nullptr;
-
-  /**
-   * @brief The block of the solver (stepper.tracer), as last read.
-   */
-  Case::Json m_caseBlock;
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
 
   /**
    * @brief Phase where this solver lives
