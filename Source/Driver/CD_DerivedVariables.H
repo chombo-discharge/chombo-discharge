@@ -81,7 +81,7 @@ public:
    * @brief Add an expression that is evaluated with the derived variables but not plotted.
    * @details The expression may use what a derived variable may use, and is checked by check(). Its value is available
    * through data() between evaluate() and clear().
-   * @param[in] a_name Name of the expression.
+   * @param[in] a_name Name of the expression: its path in the case, which messages about it use.
    * @param[in] a_text The expression.
    */
   void
