@@ -109,13 +109,6 @@ public:
 #endif
 
   /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
-
-  /**
    * @brief Compute a time step.
    * @return Always returns 0.
    */

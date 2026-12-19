@@ -79,12 +79,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Allocate internal storage in the solver.
-   */
-  void
-  allocate() override;
-
-  /**
    * @brief Post-initialization hook. No operations are performed.
    */
   void
@@ -127,26 +121,6 @@ public:
                    const int                        a_lmin,
                    const int                        a_finestLevel) override;
 
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write solver particle data to an HDF5 checkpoint file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    AMR level to write.
-   */
-  void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read solver particle data from an HDF5 checkpoint file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    AMR level to read.
-   */
-  void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-
   /**
    * @brief Post-checkpoint setup. Remaps particles, makes superparticles, and restores
    * advection and diffusion fields after a restart.
@@ -155,27 +129,11 @@ public:
   postCheckpointSetup() override;
 
   /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
-
-  /**
    * @brief Compute the next time step as m_cfl * ItoSolver::computeDt().
    * @return Time step size in seconds.
    */
   Real
   computeDt() override;
-
-  /**
-   * @brief Update internal time/step counters and forward them to the solver.
-   * @param[in] a_step Current time step number.
-   * @param[in] a_time Current simulation time in seconds.
-   * @param[in] a_dt   Time step that was used.
-   */
-  void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report showing the local and global particle counts.
@@ -197,12 +155,6 @@ public:
    */
   void
   plotParticles() const noexcept;
-
-  /**
-   * @brief Register the operators required by the solver.
-   */
-  void
-  registerOperators() override;
 
   /**
    * @brief Register the realm(s) used in the simulation.
@@ -236,6 +188,13 @@ public:
    */
   void
   setupSolvers() override;
+
+  /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Advance the particle system by one Euler-Maruyama step.

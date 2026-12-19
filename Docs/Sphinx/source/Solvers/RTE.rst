@@ -53,7 +53,7 @@ This variable can be set through the following functions:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSolver.H
    :language: c++
-   :lines: 283-302
+   :lines: 284-303
    :dedent: 2
 
 The usage of :math:`\eta` varies between the different solvers.

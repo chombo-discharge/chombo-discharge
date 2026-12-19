@@ -135,6 +135,13 @@ public:
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Allocate storage for solvers and time stepper.
    */
   void
@@ -165,13 +172,6 @@ public:
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators.
-   * @details Only need the solver's operators.
-   */
-  void
-  registerOperators() override;
 
   /**
    * @brief Parse options
@@ -249,15 +249,6 @@ public:
    */
   virtual void
   advanceIons(const Real a_dt) noexcept;
-
-  /**
-   * @brief Synchronize solver times and time steps
-   * @param[in] a_step Time step
-   * @param[in] a_time Time (in seconds)
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report. Used in transient simulations.

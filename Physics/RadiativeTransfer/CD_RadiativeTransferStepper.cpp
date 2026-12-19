@@ -69,6 +69,20 @@ RadiativeTransferStepper::setupSolvers()
   m_solver->setRealm(m_realm);
 }
 
+std::vector<std::pair<std::string, Solver*>>
+RadiativeTransferStepper::solvers() const
+{
+  CH_TIME("RadiativeTransferStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("rte", &(*m_solver));
+  }
+
+  return ret;
+}
+
 void
 RadiativeTransferStepper::parseRuntimeOptions()
 {
@@ -83,17 +97,6 @@ RadiativeTransferStepper::parseRuntimeOptions()
   pp.get("dt", m_dt);
 
   m_solver->parseRuntimeOptions();
-}
-
-void
-RadiativeTransferStepper::allocate()
-{
-  CH_TIME("RadiativeTransferStepper::allocate");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::allocate" << endl;
-  }
-
-  m_solver->allocate();
 }
 
 void
@@ -132,32 +135,6 @@ RadiativeTransferStepper::forceDt(const Real a_dt)
   m_forceDt = a_dt;
 }
 
-#ifdef CH_USE_HDF5
-void
-RadiativeTransferStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("RadiativeTransferStepper::writeCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::writeCheckpointData" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-void
-RadiativeTransferStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("RadiativeTransferStepper::readCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::readCheckpointData" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
 void
 RadiativeTransferStepper::postCheckpointSetup()
 {
@@ -167,21 +144,6 @@ RadiativeTransferStepper::postCheckpointSetup()
   }
 
   this->setGaussianSource();
-}
-
-VariableTable
-RadiativeTransferStepper::variables() const
-{
-  CH_TIME("RadiativeTransferStepper::variables");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::variables" << endl;
-  }
-
-  VariableTable table;
-
-  table.append(m_solver->variables(), "rte");
-
-  return table;
 }
 
 Real
@@ -248,28 +210,6 @@ RadiativeTransferStepper::registerRealms()
   }
 
   m_amr->registerRealm(m_realm);
-}
-
-void
-RadiativeTransferStepper::registerOperators()
-{
-  CH_TIME("RadiativeTransferStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::registerOperators" << endl;
-  }
-
-  m_solver->registerOperators();
-}
-
-void
-RadiativeTransferStepper::preRegrid(const int a_base, const int a_oldFinestLevel)
-{
-  CH_TIME("RadiativeTransferStepper::preRegrid");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::preRegrid" << endl;
-  }
-
-  m_solver->preRegrid(a_base, a_oldFinestLevel);
 }
 
 void

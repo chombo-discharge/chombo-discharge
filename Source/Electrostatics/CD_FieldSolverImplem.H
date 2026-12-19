@@ -63,15 +63,6 @@ FieldSolver::getDielectricPermittivity(const RealVect& a_pos) const
   return relPerm;
 }
 
-template <class T>
-T
-FieldSolver::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
-}
-
 #include <CD_NamespaceFooter.H>
 
 #endif

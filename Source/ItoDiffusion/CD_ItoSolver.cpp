@@ -48,7 +48,6 @@ ItoSolver::ItoSolver()
     m_realm(Realm::primal),
     m_phase(phase::gas),
     m_name("ItoSolver"),
-    m_className("ItoSolver"),
     m_verbosity(-1),
     m_deposition(DepositionType::CIC),
     m_coarseFineDeposition(CoarseFineDeposition::Transition),
@@ -56,6 +55,8 @@ ItoSolver::ItoSolver()
 {
   CH_TIME("ItoSolver::ItoSolver");
 
+  m_className    = "ItoSolver";
+  m_casePath     = "stepper.ito";
   m_optionsTable = &ItoSolver::options();
 
   // Default is to not merge particles
@@ -705,7 +706,7 @@ ItoSolver::setAmr(const RefCountedPtr<AmrMesh>& a_amr)
 }
 
 void
-ItoSolver::registerOperators() const
+ItoSolver::registerOperators()
 {
   CH_TIME("ItoSolver::registerOperators");
   if (m_verbosity > 5) {
@@ -5090,22 +5091,6 @@ ItoSolver::clear(ParticleContainer<ItoParticle>& a_particles) const
   }
 
   a_particles.clearParticles();
-}
-
-void
-ItoSolver::readCaseBlock()
-{
-  CH_TIME("ItoSolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.ito", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.ito");
-  }
-
-  m_caseBlock = block;
 }
 
 const Registry<ItoSolver>&

@@ -58,15 +58,18 @@ MeshODEStepper<N>::setupSolvers()
 }
 
 template <size_t N>
-void
-MeshODEStepper<N>::allocate()
+inline std::vector<std::pair<std::string, Solver*>>
+MeshODEStepper<N>::solvers() const
 {
-  CH_TIME("MeshODEStepper::allocate()");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::allocate()" << endl;
+  CH_TIME("MeshODEStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("ode", &(*m_solver));
   }
 
-  m_solver->allocate();
+  return ret;
 }
 
 template <size_t N>
@@ -114,18 +117,6 @@ MeshODEStepper<N>::registerRealms()
   }
 
   m_amr->registerRealm(Realm::Primal);
-}
-
-template <size_t N>
-void
-MeshODEStepper<N>::registerOperators()
-{
-  CH_TIME("MeshODEStepper::registerOperators()");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::registerOperators()" << endl;
-  }
-
-  m_solver->registerOperators();
 }
 
 template <size_t N>
@@ -196,50 +187,6 @@ MeshODEStepper<N>::parseProblem()
   };
 }
 
-#ifdef CH_USE_HDF5
-template <size_t N>
-void
-MeshODEStepper<N>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("MeshODEStepper::writeCheckpointData(CheckpointData, int)");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::writeCheckpointData(CheckpointData, int)" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-template <size_t N>
-void
-MeshODEStepper<N>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("MeshODEStepper::readCheckpointData(CheckpointData, int)");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::readCheckpointData(CheckpointData, int)" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-template <size_t N>
-VariableTable
-MeshODEStepper<N>::variables() const
-{
-  CH_TIME("MeshODEStepper::variables");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::variables" << endl;
-  }
-
-  VariableTable table;
-
-  table.append(m_solver->variables(), "ode");
-
-  return table;
-}
-
 template <size_t N>
 Real
 MeshODEStepper<N>::computeDt()
@@ -304,18 +251,6 @@ MeshODEStepper<N>::synchronizeSolverTimes(const int a_step, const Real a_time, c
   m_time     = a_time;
 
   m_solver->setTime(a_step, a_time, a_dt);
-}
-
-template <size_t N>
-void
-MeshODEStepper<N>::preRegrid(const int a_lmin, const int a_oldFinestLevel)
-{
-  CH_TIME("MeshODEStepper::preRegrid(int, int)");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::preRegrid(int, int)" << endl;
-  }
-
-  m_solver->preRegrid(a_lmin, a_oldFinestLevel);
 }
 
 template <size_t N>

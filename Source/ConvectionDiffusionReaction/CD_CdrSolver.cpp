@@ -30,8 +30,11 @@
 constexpr int CdrSolver::m_comp;
 constexpr int CdrSolver::m_nComp;
 
-CdrSolver::CdrSolver() : m_name("CdrSolver"), m_className("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
+CdrSolver::CdrSolver() : m_name("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
 {
+  m_className = "CdrSolver";
+  m_casePath  = "stepper.cdr";
+
   // Default options.
   m_whichRedistribution = Redistribution::VolumeWeighted;
   m_blendConservation   = true;
@@ -2970,22 +2973,6 @@ CdrSolver::parseRegridSlopes()
   }
 
   m_regridSlopes = this->option<bool>("use_regrid_slopes");
-}
-
-void
-CdrSolver::readCaseBlock()
-{
-  CH_TIME("CdrSolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.cdr", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.cdr");
-  }
-
-  m_caseBlock = block;
 }
 
 const Registry<CdrSolver>&

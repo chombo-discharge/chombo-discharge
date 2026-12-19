@@ -76,21 +76,6 @@ CdrPlasmaStepper::postRegrid()
   }
 }
 
-void
-CdrPlasmaStepper::registerOperators()
-{
-  CH_TIME("CdrPlasmaStepper::registerOperators()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::registerOperators()" << endl;
-  }
-
-  // Solvers know what they need so they can just register the operators themselves.
-  m_cdr->registerOperators();
-  m_fieldSolver->registerOperators();
-  m_rte->registerOperators();
-  m_sigma->registerOperators();
-}
-
 CdrPlasmaStepper::~CdrPlasmaStepper()
 {
   CH_TIME("CdrPlasmaStepper::~CdrPlasmaStepper()");
@@ -3421,6 +3406,35 @@ CdrPlasmaStepper::setupSolvers()
   this->allocateInternals();
 }
 
+std::vector<std::pair<std::string, Solver*>>
+CdrPlasmaStepper::solvers() const
+{
+  CH_TIME("CdrPlasmaStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_fieldSolver.isNull())) {
+    ret.emplace_back("field", &(*m_fieldSolver));
+  }
+  if (!(m_sigma.isNull())) {
+    ret.emplace_back("surface", &(*m_sigma));
+  }
+
+  if (!(m_cdr.isNull())) {
+    for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("cdr." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  if (!(m_rte.isNull())) {
+    for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("rte." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  return ret;
+}
+
 void
 CdrPlasmaStepper::initialData()
 {
@@ -3920,20 +3934,6 @@ CdrPlasmaStepper::parseSourceComputation()
 }
 
 void
-CdrPlasmaStepper::allocate()
-{
-  CH_TIME("CdrPlasmaStepper::allocate()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::allocate()" << endl;
-  }
-
-  m_cdr->allocate();
-  m_fieldSolver->allocate();
-  m_rte->allocate();
-  m_sigma->allocate();
-}
-
-void
 CdrPlasmaStepper::setSolverVerbosity()
 {
   CH_TIME("CdrPlasmaStepper::setSolverVerbosity()");
@@ -4043,24 +4043,6 @@ CdrPlasmaStepper::solveRadiativeTransfer(const Real a_dt)
 
     solver->advance(a_dt, phi, source);
   }
-}
-
-void
-CdrPlasmaStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("CdrPlasmaStepper::synchronizeSolverTimes(int, Real, Real)");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::synchronizeSolverTimes(int, Real, Real)" << endl;
-  }
-
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
-
-  m_cdr->setTime(a_step, a_time, a_dt);
-  m_fieldSolver->setTime(a_step, a_time, a_dt);
-  m_rte->setTime(a_step, a_time, a_dt);
-  m_sigma->setTime(a_step, a_time, a_dt);
 }
 
 Real
@@ -4532,18 +4514,7 @@ CdrPlasmaStepper::variables() const
     pout() << "CdrPlasmaStepper::variables()" << endl;
   }
 
-  VariableTable table;
-
-  table.append(m_fieldSolver->variables(), "field");
-  table.append(m_sigma->variables(), "surface");
-
-  for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    table.append(solverIt()->variables(), "cdr." + solverIt()->getName());
-  }
-
-  for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    table.append(solverIt()->variables(), "rte." + solverIt()->getName());
-  }
+  VariableTable table = TimeStepper::variables();
 
   std::vector<std::string> currentNames = {"x-J", "y-J"};
 

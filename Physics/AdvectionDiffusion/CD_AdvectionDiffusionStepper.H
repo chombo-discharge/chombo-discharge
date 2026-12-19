@@ -58,37 +58,11 @@ public:
   initialData() override;
 
   /**
-   * @brief Allocate internal storage in the solver.
-   */
-  void
-  allocate() override;
-
-  /**
    * @brief Post-initialization hook. No operations are performed.
    */
   void
   postInitialize() override
   {}
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write the solver state to an HDF5 checkpoint file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    AMR level to write.
-   */
-  void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read the solver state from an HDF5 checkpoint file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    AMR level to read.
-   */
-  void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
 
   /**
    * @brief Post-checkpoint setup. Re-applies velocity, diffusion coefficient, source, and EB flux
@@ -96,13 +70,6 @@ public:
    */
   void
   postCheckpointSetup() override;
-
-  /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
 
   /**
    * @brief Compute the next time step.
@@ -113,15 +80,6 @@ public:
    */
   Real
   computeDt() override;
-
-  /**
-   * @brief Update internal time/step counters and forward them to the solver.
-   * @param[in] a_step Current time step number.
-   * @param[in] a_time Current simulation time in seconds.
-   * @param[in] a_dt   Time step that was used.
-   */
-  void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report. No output is produced.
@@ -143,24 +101,17 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Register the operators required by the solver.
-   */
-  void
-  registerOperators() override;
-
-  /**
-   * @brief Pre-regrid hook. Notifies the solver to store data before the mesh changes.
-   * @param[in] a_lbase          Coarsest level that will change.
-   * @param[in] a_oldFinestLevel Finest level before the regrid.
-   */
-  void
-  preRegrid(const int a_lbase, const int a_oldFinestLevel) override;
-
-  /**
    * @brief Instantiate the species and configure the solver with realm, phase, and AMR data.
    */
   void
   setupSolvers() override;
+
+  /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Advance the solution by one time step using the selected integrator.

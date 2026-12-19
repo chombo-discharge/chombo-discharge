@@ -21,6 +21,7 @@
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -28,7 +29,7 @@
  * @details This is a basic solver that acts as an ODE solver on cut-cells.
  */
 template <int N = 1>
-class SurfaceODESolver
+class SurfaceODESolver : public Solver
 {
 public:
   static_assert(N > 0, "SurfaceODESolver<N> must have N > 0");
@@ -112,6 +113,13 @@ public:
    */
   virtual void
   setName(const std::string& a_name) noexcept;
+
+  /**
+   * @brief Get the solver name.
+   * @return Returns m_name
+   */
+  std::string
+  getName() const noexcept override;
 
   /**
    * @brief Get the realm where the solver is registered.
@@ -415,37 +423,6 @@ protected:
    * @brief Realm where this solver is registered.
    */
   std::string m_realm;
-
-  /**
-   * @brief Class name
-   */
-  std::string m_className;
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable = nullptr;
-
-  /**
-   * @brief The block of the solver (stepper.surface), as last read.
-   */
-  Case::Json m_caseBlock;
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
 
   /**
    * @brief Solver name

@@ -174,6 +174,27 @@ DischargeInceptionStepper<P>::setupSolvers()
 }
 
 template <typename P>
+inline std::vector<std::pair<std::string, Solver*>>
+DischargeInceptionStepper<P>::solvers() const
+{
+  CH_TIME("DischargeInceptionStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_fieldSolver.isNull())) {
+    ret.emplace_back("field", &(*m_fieldSolver));
+  }
+  if (!(m_tracerParticleSolver.isNull())) {
+    ret.emplace_back("tracer", &(*m_tracerParticleSolver));
+  }
+  if (!(m_ionSolver.isNull())) {
+    ret.emplace_back("cdr", &(*m_ionSolver));
+  }
+
+  return ret;
+}
+
+template <typename P>
 void
 DischargeInceptionStepper<P>::allocate()
 {
@@ -358,20 +379,6 @@ DischargeInceptionStepper<P>::registerRealms()
   }
 
   m_amr->registerRealm(m_realm);
-}
-
-template <typename P>
-void
-DischargeInceptionStepper<P>::registerOperators()
-{
-  CH_TIME("DischargeInceptionStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::registerOperators" << endl;
-  }
-
-  m_fieldSolver->registerOperators();
-  m_tracerParticleSolver->registerOperators();
-  m_ionSolver->registerOperators();
 }
 
 template <typename P>
@@ -1664,24 +1671,6 @@ DischargeInceptionStepper<P>::advanceIons(const Real a_dt) noexcept
 
   m_amr->average(phi, m_realm, m_phase, Average::Conservative);
   m_amr->interpGhost(phi, m_realm, m_phase);
-}
-
-template <typename P>
-void
-DischargeInceptionStepper<P>::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("DischargeInceptionStepper::synchronizeSolverTimes");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::synchronizeSolverTimes" << endl;
-  }
-
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
-
-  m_fieldSolver->setTime(a_step, a_time, a_dt);
-  m_tracerParticleSolver->setTime(a_step, a_time, a_dt);
-  m_ionSolver->setTime(a_step, a_time, a_dt);
 }
 
 template <typename P>

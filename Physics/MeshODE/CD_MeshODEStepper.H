@@ -88,10 +88,11 @@ public:
   setupSolvers() override;
 
   /**
-   * @brief Allocate storage for solvers and time stepper.
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
    */
-  void
-  allocate() override;
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill problem with initial data.
@@ -118,13 +119,6 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Register operators.
-   * @details Only need the solver's operators.
-   */
-  void
-  registerOperators() override;
-
-  /**
    * @brief Parse options
    */
   void
@@ -135,32 +129,6 @@ public:
    */
   void
   parseRuntimeOptions() override;
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-  /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
 
   /**
    * @brief Compute a time step.
@@ -194,14 +162,6 @@ public:
   virtual void
   printStepReport() override
   {}
-
-  /**
-   * @brief Perform pre-regrid operations.
-   * @param[in] a_lmin           The coarsest level that changes
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  virtual void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
 
   /**
    * @brief Time stepper regrid method.

@@ -39,8 +39,6 @@ constexpr int FieldSolver::m_nComp;
 
 FieldSolver::FieldSolver()
   : m_realm(Realm::Primal),
-    m_className("FieldSolver"),
-    m_optionsTable(nullptr),
     m_isVoltageSet(false),
     m_regridSlopes(true),
     m_fillElectrodePotential(false),
@@ -50,6 +48,9 @@ FieldSolver::FieldSolver()
     m_time(0.0)
 {
   CH_TIME("FieldSolver::FieldSolver()");
+
+  m_className = "FieldSolver";
+  m_casePath  = "stepper.field";
 
   // Default settings.
 
@@ -99,22 +100,6 @@ FieldSolver::baseOptions(const std::string& a_name, const std::vector<std::strin
     .advanced();
 
   return table;
-}
-
-void
-FieldSolver::readCaseBlock()
-{
-  CH_TIME("FieldSolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.field", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.field");
-  }
-
-  m_caseBlock = block;
 }
 
 void
@@ -701,6 +686,12 @@ FieldSolver::getRealm() const
   }
 
   return m_realm;
+}
+
+std::string
+FieldSolver::getName() const
+{
+  return m_className;
 }
 
 void

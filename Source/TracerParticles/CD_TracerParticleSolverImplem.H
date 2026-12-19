@@ -31,6 +31,7 @@ inline TracerParticleSolver<P>::TracerParticleSolver()
   m_verbosity            = -1;
   m_name                 = "TracerParticleSolver";
   m_className            = "TracerParticleSolver";
+  m_casePath             = "stepper.tracer";
   m_optionsTable         = &TracerParticleSolver<P>::options();
   m_realm                = Realm::primal;
   m_phase                = phase::gas;
@@ -205,7 +206,7 @@ TracerParticleSolver<P>::parseVerbosity()
 
 template <typename P>
 inline void
-TracerParticleSolver<P>::registerOperators() const
+TracerParticleSolver<P>::registerOperators()
 {
   CH_TIME("TracerParticleSolver::registerOperators()");
   if (m_verbosity > 5) {
@@ -246,6 +247,27 @@ TracerParticleSolver<P>::setName(const std::string& a_name) noexcept
   }
 
   m_name = a_name;
+}
+
+template <typename P>
+inline std::string
+TracerParticleSolver<P>::getName() const noexcept
+{
+  return m_name;
+}
+
+template <typename P>
+inline std::string
+TracerParticleSolver<P>::getRealm() const noexcept
+{
+  return m_realm;
+}
+
+template <typename P>
+inline void
+TracerParticleSolver<P>::setVerbosity(const int a_verbosity) noexcept
+{
+  m_verbosity = a_verbosity;
 }
 
 template <typename P>
@@ -783,33 +805,6 @@ TracerParticleSolver<P>::getInterpolationType() const
   }
 
   return m_interpolation;
-}
-
-template <typename P>
-void
-TracerParticleSolver<P>::readCaseBlock()
-{
-  CH_TIME("TracerParticleSolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.tracer", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.tracer");
-  }
-
-  m_caseBlock = block;
-}
-
-template <typename P>
-template <class T>
-T
-TracerParticleSolver<P>::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
 }
 
 #include <CD_NamespaceFooter.H>

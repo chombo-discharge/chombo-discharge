@@ -186,5 +186,95 @@ TimeStepper::writePlotData(LevelData<EBCellFAB>& a_output,
   this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
+std::vector<std::pair<std::string, Solver*>>
+TimeStepper::solvers() const
+{
+  CH_TIME("TimeStepper::solvers");
+
+  return std::vector<std::pair<std::string, Solver*>>();
+}
+
+void
+TimeStepper::allocate()
+{
+  CH_TIME("TimeStepper::allocate");
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->allocate();
+  }
+}
+
+void
+TimeStepper::registerOperators()
+{
+  CH_TIME("TimeStepper::registerOperators");
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->registerOperators();
+  }
+}
+
+#ifdef CH_USE_HDF5
+void
+TimeStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
+{
+  CH_TIME("TimeStepper::writeCheckpointData");
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->writeCheckpointLevel(a_checkpoint, a_lvl);
+  }
+}
+#endif
+
+#ifdef CH_USE_HDF5
+void
+TimeStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
+{
+  CH_TIME("TimeStepper::readCheckpointData");
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->readCheckpointLevel(a_checkpoint, a_lvl);
+  }
+}
+#endif
+
+VariableTable
+TimeStepper::variables() const
+{
+  CH_TIME("TimeStepper::variables");
+
+  VariableTable table;
+
+  for (const auto& solver : this->solvers()) {
+    table.append(solver.second->variables(), solver.first);
+  }
+
+  return table;
+}
+
+void
+TimeStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
+{
+  CH_TIME("TimeStepper::synchronizeSolverTimes");
+
+  m_timeStep = a_step;
+  m_time     = a_time;
+  m_dt       = a_dt;
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->setTime(a_step, a_time, a_dt);
+  }
+}
+
+void
+TimeStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel)
+{
+  CH_TIME("TimeStepper::preRegrid");
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->preRegrid(a_lmin, a_oldFinestLevel);
+  }
+}
+
 #include <CD_NamespaceFooter.H>
 #include <utility>

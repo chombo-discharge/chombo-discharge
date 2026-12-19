@@ -54,16 +54,17 @@ public:
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Fill simulation with initial data
    */
   void
   initialData() override;
-
-  /**
-   * @brief Allocate necessary memory for solvers.
-   */
-  void
-  allocate() override;
 
   /**
    * @brief Post-initialization functionality -- sets the source term.
@@ -71,38 +72,11 @@ public:
   void
   postInitialize() override;
 
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-
   /**
    * @brief Perform post-checkpoint setup routines (sets the source in the solver)
    */
   void
   postCheckpointSetup() override;
-
-  /**
-   * @brief The variables this stepper publishes, its solvers' included, in plot order.
-   * @return The variables.
-   */
-  virtual VariableTable
-  variables() const override;
 
   /**
    * @brief Compute a time step to be used by Driver.
@@ -146,20 +120,6 @@ public:
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators -- calls the solver registration routine.
-   */
-  void
-  registerOperators() override;
-
-  /**
-   * @brief Perform pre-regrid operations — calls the solver function.
-   * @param[in] a_lmin           The coarsest level that changes.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
 
   /**
    * @brief Regrid function. Calls the solver function.

@@ -29,6 +29,7 @@ SurfaceODESolver<N>::SurfaceODESolver()
   CH_TIME("SurfaceODESolver::SurfaceODESolver");
 
   m_className    = "SurfaceODESolver";
+  m_casePath     = "stepper.surface";
   m_optionsTable = &SurfaceODESolver<N>::options();
 
   m_verbosity = -1;
@@ -209,6 +210,13 @@ SurfaceODESolver<N>::setName(const std::string& a_name) noexcept
   }
 
   m_name = a_name;
+}
+
+template <int N>
+std::string
+SurfaceODESolver<N>::getName() const noexcept
+{
+  return m_name;
 }
 
 template <int N>
@@ -937,33 +945,6 @@ SurfaceODESolver<N>::variables() const
             irregular(m_rhs));
 
   return table;
-}
-
-template <int N>
-void
-SurfaceODESolver<N>::readCaseBlock()
-{
-  CH_TIME("SurfaceODESolver::readCaseBlock()");
-
-  CH_assert(m_optionsTable != nullptr);
-
-  const Case::Json block = ParmParseBridge::block("stepper.surface", *m_optionsTable, m_className);
-
-  if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.surface");
-  }
-
-  m_caseBlock = block;
-}
-
-template <int N>
-template <class T>
-T
-SurfaceODESolver<N>::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
 }
 
 #include <CD_NamespaceFooter.H>

@@ -32,6 +32,7 @@
 #include <CD_IrregularDeposition.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -41,7 +42,7 @@
  * coefficient by D(fluid) = sqrt(2*D(Ito)).
  * @note To use this class, the user must add a species and set the realm and phase where the solver will live.
  */
-class ItoSolver
+class ItoSolver : public Solver
 {
 public:
   /**
@@ -660,7 +661,7 @@ public:
    * @details This will register the required operators for running this class.
    */
   virtual void
-  registerOperators() const;
+  registerOperators();
 
   /**
    * @brief Set computational geometry
@@ -1444,38 +1445,6 @@ protected:
   std::string m_name;
 
   /**
-   * @brief Class name
-   * @details ItoSolver for parent class -- derived classes might be named something else.
-   */
-  std::string m_className;
-
-  /**
-   * @brief The options the solver reads its block with.
-   */
-  const Options* m_optionsTable = nullptr;
-
-  /**
-   * @brief The block of the solver (stepper.ito), as last read.
-   */
-  Case::Json m_caseBlock;
-
-  /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
-   */
-  void
-  readCaseBlock();
-
-  /**
-   * @brief Get an option from the block of the solver.
-   * @param[in] a_key Key of the option.
-   * @return The value.
-   */
-  template <class T>
-  T
-  option(const std::string& a_key) const;
-
-  /**
    * @brief Truncation value for normal distribution.
    * @details This is used when drawing numbers from the Gaussian distribution, replacing all values above
    * m_normalDistributionTruncation by m_normalDistributionTruncation.
@@ -2091,15 +2060,6 @@ protected:
             bool                  a_interpToCentroids,
             bool                  a_interpGhost) const noexcept;
 };
-
-template <class T>
-T
-ItoSolver::option(const std::string& a_key) const
-{
-  CH_assert(m_optionsTable != nullptr);
-
-  return m_optionsTable->value<T>(m_caseBlock, a_key);
-}
 
 #include <CD_NamespaceFooter.H>
 

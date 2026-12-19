@@ -114,6 +114,13 @@ public:
   setupSolvers() noexcept override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Fill solvers with initial data
    */
   virtual void
@@ -149,16 +156,6 @@ public:
    */
   virtual void
   readCheckpointHeader(HDF5HeaderData& a_header) noexcept override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level.
-   */
-  virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept override;
 #endif
 
 #ifdef CH_USE_HDF5
