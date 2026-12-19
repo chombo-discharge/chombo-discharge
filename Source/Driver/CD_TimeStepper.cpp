@@ -186,6 +186,14 @@ TimeStepper::writePlotData(LevelData<EBCellFAB>& a_output,
   this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
+Registry<TimeStepper, BuildContext&>&
+TimeStepper::registry()
+{
+  static Registry<TimeStepper, BuildContext&> registry("time stepper");
+
+  return registry;
+}
+
 std::vector<std::pair<std::string, Solver*>>
 TimeStepper::solvers() const
 {

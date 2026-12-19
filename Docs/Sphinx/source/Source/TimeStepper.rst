@@ -104,7 +104,7 @@ The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, lets each solve
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``registerOperators`` routine.
    :language: c++
-   :lines: 207-215
+   :lines: 215-223
 
 allocate
 --------
@@ -117,7 +117,7 @@ The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``allocate`` routine.
    :language: c++
-   :lines: 197-205
+   :lines: 205-213
 
 In the above snippet, ``TimeStepper`` only calls the solver allocation functions (solvers generally know how to allocate their own internal data).
 For more complex problems this routine will probably allocate additional data that only lives within ``TimeStepper`` (and not the solvers). 
@@ -174,7 +174,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 195-201
+   :lines: 205-211
    :dedent: 2
 
 Each variable has a name, a unit, the kind of data it is stored as, where in the cell it is stored, the names of its components in plot files, whether it is plotted, and a function that writes it to one level of a plot file.
@@ -186,7 +186,7 @@ The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, publishes the v
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``variables`` routine.
    :language: c++
-   :lines: 241-253
+   :lines: 249-261
 
 .. tip::
 
@@ -204,7 +204,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 170-179
+   :lines: 180-189
    :dedent: 2
 
 Usually, the solvers know themselves what data to put in the checkpoint files and these routines are then pretty simple.
@@ -214,7 +214,7 @@ The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``writeCheckpointData`` routine.
    :language: c++
-   :lines: 217-227
+   :lines: 225-235
 
 When implementing the function, it is important to add any data that is required when restarting the simulation.
 It is also beneficial to *not* add data that is not required since this will just lead to larger files.
@@ -234,7 +234,7 @@ The data is read on a level-by-level basis, with a function signature
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 183-192
+   :lines: 193-202
    :dedent: 2
 
 Solvers will normally already know what data to read into their data members.
@@ -244,7 +244,7 @@ The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``readCheckpointData`` routine.
    :language: c++
-   :lines: 229-239
+   :lines: 237-247
 
 Advance routines
 ================
@@ -280,7 +280,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 268-275
+   :lines: 278-285
    :dedent: 2
 
 As mentioned in the documentation for this method, the function takes a trial time step ``a_dt`` which is the physical time step.
@@ -312,7 +312,7 @@ The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``synchronizeSolverTimes`` routine.
    :language: c++
-   :lines: 255-267
+   :lines: 263-275
 
 printStepReport
 ---------------
@@ -335,7 +335,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 331-338
+   :lines: 341-348
    :dedent: 2
 
 Regrid routines
@@ -356,7 +356,7 @@ Solvers usually know how to do this, and in some cases this function can be dece
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
    :caption: Default implementation of the ``preRegrid`` routine.
    :language: c++
-   :lines: 269-277
+   :lines: 277-285
 
 Other implementations of ``TimeStepper`` may have substantially more complicated ``preRegrid`` routines.
 
@@ -406,7 +406,7 @@ The function signature for this function is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 340-347
+   :lines: 350-357
    :dedent: 2
 
 This function must return true if the input :ref:`Chap:Realm` (``a_realm``) should be load balanced.
@@ -418,7 +418,7 @@ If ``loadBalanceThisRealm`` returns true, the following function is responsible 
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 349-369
+   :lines: 359-379
    :dedent: 2
 
 This is called if ``loadBalanceThisRealm`` evaluates to true, and in this case the ``TimeStepper`` should compute a new set of rank ownership for the input grid boxes.

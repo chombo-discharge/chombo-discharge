@@ -214,7 +214,7 @@ flatten(const Case::Json& a_case)
   s_keys.clear();
 
   for (const auto& [key, value] : a_case.items()) {
-    if (key == "$schema" || key == "version" || key == "dim") {
+    if (key == "$schema" || key == "version" || key == "dim" || key == "voltage" || key == "parameters") {
       continue;
     }
     else if (key == "driver") {
