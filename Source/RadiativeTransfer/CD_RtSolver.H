@@ -22,6 +22,7 @@
 #include <CD_RtSpecies.H>
 #include <CD_Location.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -302,6 +303,13 @@ public:
    */
   virtual Vector<std::string>
   getPlotVariableNames() const;
+
+  /**
+   * @brief The variables this solver publishes: the isotropic photon density and the source term.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Write output data to a_output
