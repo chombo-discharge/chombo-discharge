@@ -14,6 +14,8 @@
 #include <CH_Timer.H>
 
 // Our includes
+#include <CD_McPhoto.H>
+#include <CD_EddingtonSP1.H>
 #include <CD_ParmParseBridge.H>
 #include <CD_RtSolver.H>
 #include <CD_DataOps.H>
@@ -515,6 +517,21 @@ RtSolver::readCaseBlock()
   }
 
   m_caseBlock = block;
+}
+
+const Registry<RtSolver>&
+RtSolver::registry()
+{
+  static const Registry<RtSolver> table = []() {
+    Registry<RtSolver> ret("radiative transfer solver");
+
+    ret.add<EddingtonSP1>();
+    ret.add<McPhoto>();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 #include <CD_NamespaceFooter.H>

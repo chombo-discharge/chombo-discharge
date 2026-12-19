@@ -17,6 +17,7 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_Location.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_AmrMesh.H>
@@ -39,6 +40,13 @@
 class FieldSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<FieldSolver>&
+  registry();
+
   /**
    * @brief Constructor
    */

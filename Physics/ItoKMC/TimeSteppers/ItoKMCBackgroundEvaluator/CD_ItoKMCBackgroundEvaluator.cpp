@@ -5,13 +5,10 @@
  */
 
 /**
- * @file   CD_ItoKMCBackgroundEvaluatorImplem.H
+ * @file   CD_ItoKMCBackgroundEvaluator.cpp
  * @brief  Implementation of CD_ItoKMCBackgroundEvaluator.H
  * @author Robert Marskar
  */
-
-#ifndef CD_ITOKMCBACKGROUNDEVALUATORIMPLEM_H
-#define CD_ITOKMCBACKGROUNDEVALUATORIMPLEM_H
 
 // Our includes
 #include <CD_ItoKMCBackgroundEvaluator.H>
@@ -20,9 +17,12 @@
 
 using namespace Physics::ItoKMC;
 
-template <typename I, typename C, typename R, typename F>
-ItoKMCBackgroundEvaluator<I, C, R, F>::ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics>& a_physics) noexcept
-  : ItoKMCGodunovStepper<I, C, R, F>(a_physics, false)
+ItoKMCBackgroundEvaluator::ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                                                     const std::string&            a_itoSolver,
+                                                     const std::string&            a_cdrSolver,
+                                                     const std::string&            a_rteSolver,
+                                                     const std::string&            a_fieldSolver) noexcept
+  : ItoKMCGodunovStepper(a_physics, a_itoSolver, a_cdrSolver, a_rteSolver, a_fieldSolver, false)
 {
   CH_TIME("ItoKMCBackgroundEvaluator::ItoKMCBackgroundEvaluator");
 
@@ -48,58 +48,54 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::ItoKMCBackgroundEvaluator(RefCountedPtr<I
   pp.query("max_initial_time_step", m_maxInitialTimeStep);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCBackgroundEvaluator<I, C, R, F>::postInitialize() noexcept
+ItoKMCBackgroundEvaluator::postInitialize() noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::postInitialize");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCBackgroundEvaluator::postInitialize" << endl;
   }
 
-  ItoKMCGodunovStepper<I, C, R, F>::postInitialize();
+  ItoKMCGodunovStepper::postInitialize();
 
   this->computeBackgroundField();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCBackgroundEvaluator<I, C, R, F>::postRegrid() noexcept
+ItoKMCBackgroundEvaluator::postRegrid() noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::postRegrid");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCBackgroundEvaluator::postRegrid" << endl;
   }
 
-  ItoKMCGodunovStepper<I, C, R, F>::postRegrid();
+  ItoKMCGodunovStepper::postRegrid();
 
   this->computeBackgroundField();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCBackgroundEvaluator<I, C, R, F>::postCheckpointSetup() noexcept
+ItoKMCBackgroundEvaluator::postCheckpointSetup() noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::postCheckpointSetup");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCBackgroundEvaluator::postCheckpointSetup" << endl;
   }
 
-  ItoKMCGodunovStepper<I, C, R, F>::postCheckpointSetup();
+  ItoKMCGodunovStepper::postCheckpointSetup();
 
   this->computeBackgroundField();
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCBackgroundEvaluator<I, C, R, F>::advance(const Real a_dt)
+ItoKMCBackgroundEvaluator::advance(const Real a_dt)
 {
   CH_TIME("ItoKMCBackgroundEvaluator::advance");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCBackgroundEvaluator::advance" << endl;
   }
 
-  const Real actualDt = ItoKMCGodunovStepper<I, C, R, F>::advance(a_dt);
+  const Real actualDt = ItoKMCGodunovStepper::advance(a_dt);
 
   const std::pair<Real, Real> fieldChange      = this->evaluateSpaceChargeEffects();
   const Real                  electrodeQ       = this->integrateElectrodeSurfaceCharge();
@@ -131,16 +127,15 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::advance(const Real a_dt)
   return actualDt;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCBackgroundEvaluator<I, C, R, F>::computeDt()
+ItoKMCBackgroundEvaluator::computeDt()
 {
   CH_TIME("ItoKMCBackgroundEvaluator::computeDt");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCBackgroundEvaluator::computeDt" << endl;
   }
 
-  Real newDt = ItoKMCGodunovStepper<I, C, R, F>::computeDt();
+  Real newDt = ItoKMCGodunovStepper::computeDt();
 
   if (this->m_timeStep == 0 && m_maxInitialTimeStep > 0.0 && newDt > m_maxInitialTimeStep)
     newDt = m_maxInitialTimeStep;
@@ -148,9 +143,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::computeDt()
   return newDt;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCBackgroundEvaluator<I, C, R, F>::printStepReport() noexcept
+ItoKMCBackgroundEvaluator::printStepReport() noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::printStepReport");
   if (this->m_verbosity > 5) {
@@ -159,7 +153,7 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::printStepReport() noexcept
 
   std::ios::fmtflags oldFlags = pout().flags();
 
-  ItoKMCGodunovStepper<I, C, R, F>::printStepReport();
+  ItoKMCGodunovStepper::printStepReport();
 
   // Append the step report.
   const std::string whitespace = "                                   ";
@@ -174,9 +168,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::printStepReport() noexcept
   pout().flags(oldFlags);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCBackgroundEvaluator<I, C, R, F>::computeBackgroundField() noexcept
+ItoKMCBackgroundEvaluator::computeBackgroundField() noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::computeBackgroundField");
   if (this->m_verbosity > 5) {
@@ -223,9 +216,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::computeBackgroundField() noexcept
   (this->m_fieldSolver)->computeElectricField(m_backgroundField, phi);
 }
 
-template <typename I, typename C, typename R, typename F>
 std::pair<Real, Real>
-ItoKMCBackgroundEvaluator<I, C, R, F>::evaluateSpaceChargeEffects() noexcept
+ItoKMCBackgroundEvaluator::evaluateSpaceChargeEffects() noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::evaluateSpaceChargeEffects");
   if (this->m_verbosity > 5) {
@@ -355,9 +347,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::evaluateSpaceChargeEffects() noexcept
   return std::make_pair(relChange, maxChange);
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCBackgroundEvaluator<I, C, R, F>::integrateElectrodeSurfaceCharge() const noexcept
+ItoKMCBackgroundEvaluator::integrateElectrodeSurfaceCharge() const noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::integrateElectrodeSurfaceCharge");
   if (this->m_verbosity > 5) {
@@ -419,9 +410,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateElectrodeSurfaceCharge() const n
   return eps * ParallelOps::sum(Enorm);
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOhmicCharge() const noexcept
+ItoKMCBackgroundEvaluator::integrateOhmicCharge() const noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::integrateOhmicCharge");
   if (this->m_verbosity > 5) {
@@ -431,9 +421,8 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOhmicCharge() const noexcept
   return 0.0;
 }
 
-template <typename I, typename C, typename R, typename F>
 std::pair<Real, Real>
-ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOpticalExcitations() const noexcept
+ItoKMCBackgroundEvaluator::integrateOpticalExcitations() const noexcept
 {
   CH_TIME("ItoKMCBackgroundEvaluator::integrateOpticalExcitations");
   if (this->m_verbosity > 5) {
@@ -505,5 +494,3 @@ ItoKMCBackgroundEvaluator<I, C, R, F>::integrateOpticalExcitations() const noexc
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif

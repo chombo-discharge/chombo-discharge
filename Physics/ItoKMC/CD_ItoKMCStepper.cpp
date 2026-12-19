@@ -5,13 +5,10 @@
  */
 
 /**
- * @file   CD_ItoKMCStepperImplem.H
+ * @file   CD_ItoKMCStepper.cpp
  * @brief  Implementation of CD_ItoKMCStepper.H
  * @author Robert Marskar
  */
-
-#ifndef CD_ITOKMCSTEPPERIMPLEM_H
-#define CD_ITOKMCSTEPPERIMPLEM_H
 
 // Std includes
 #include <limits>
@@ -46,7 +43,7 @@ namespace {
 
 // Cell-sort a_leaf and extract each cell into a_cells[Box::index(iv)] (one ParticleSoA<P> per cell).
 template <typename P, typename Traits>
-inline void
+void
 binLeafToCells(std::vector<ParticleSoA<P, Traits>>& a_cells,
                ParticleSoA<P, Traits>&              a_leaf,
                const Box&                           a_box,
@@ -66,7 +63,7 @@ binLeafToCells(std::vector<ParticleSoA<P, Traits>>& a_cells,
 // The cells are written back in Fortran cell order, so the rebuilt leaf is cell-sorted by construction
 // and adopts the CSR mapping rather than letting the next sortByCell() rediscover it.
 template <typename P, typename Traits>
-inline void
+void
 rebuildLeafFromCells(ParticleSoA<P, Traits>&                    a_leaf,
                      const std::vector<ParticleSoA<P, Traits>>& a_cells,
                      const Box&                                 a_box,
@@ -96,8 +93,7 @@ rebuildLeafFromCells(ParticleSoA<P, Traits>&                    a_leaf,
 
 } // namespace
 
-template <typename I, typename C, typename R, typename F>
-ItoKMCStepper<I, C, R, F>::ItoKMCStepper() noexcept
+ItoKMCStepper::ItoKMCStepper() noexcept
 {
   CH_TIME("ItoKMCStepper::ItoKMCStepper");
 
@@ -133,27 +129,33 @@ ItoKMCStepper<I, C, R, F>::ItoKMCStepper() noexcept
   m_checkpointSolidSpecies           = 0;
 }
 
-template <typename I, typename C, typename R, typename F>
-ItoKMCStepper<I, C, R, F>::ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics) noexcept : ItoKMCStepper<I, C, R, F>()
+ItoKMCStepper::ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                             const std::string&            a_itoSolver,
+                             const std::string&            a_cdrSolver,
+                             const std::string&            a_rteSolver,
+                             const std::string&            a_fieldSolver) noexcept
+  : ItoKMCStepper()
 {
   CH_TIME("ItoKMCStepper::ItoKMCStepper(RefCountrPtr<ItoKMCPhysics>)");
 
-  m_physics = a_physics;
+  m_physics         = a_physics;
+  m_itoSolverType   = a_itoSolver;
+  m_cdrSolverType   = a_cdrSolver;
+  m_rteSolverType   = a_rteSolver;
+  m_fieldSolverType = a_fieldSolver;
 
   if (m_physics->getNumPlasmaSpecies() == 0) {
     MayDay::Abort("ItoKMCStepper::ItoKMCStepper -- numPlasmaSpecies = 0, there's no problem to solve here!");
   }
 }
 
-template <typename I, typename C, typename R, typename F>
-ItoKMCStepper<I, C, R, F>::~ItoKMCStepper() noexcept
+ItoKMCStepper::~ItoKMCStepper() noexcept
 {
   CH_TIME("ItoKMCStepper::~ItoKMCStepper");
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseOptions() noexcept
+ItoKMCStepper::parseOptions() noexcept
 {
   CH_TIME("ItoKMCStepper::parseOptions");
   if (m_verbosity > 5) {
@@ -172,9 +174,8 @@ ItoKMCStepper<I, C, R, F>::parseOptions() noexcept
   this->parseParametersEB();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseRuntimeOptions() noexcept
+ItoKMCStepper::parseRuntimeOptions() noexcept
 {
   CH_TIME("ItoKMCStepper::parseRuntimeOptions");
   if (m_verbosity > 5) {
@@ -209,9 +210,8 @@ ItoKMCStepper<I, C, R, F>::parseRuntimeOptions() noexcept
   m_physics->parseRuntimeOptions();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseVerbosity() noexcept
+ItoKMCStepper::parseVerbosity() noexcept
 {
   CH_TIME("ItoKMCStepper::parseVerbosity");
   if (m_verbosity > 5) {
@@ -224,9 +224,8 @@ ItoKMCStepper<I, C, R, F>::parseVerbosity() noexcept
   pp.get("profile", m_profile);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseExitOnFailure() noexcept
+ItoKMCStepper::parseExitOnFailure() noexcept
 {
   CH_TIME("ItoKMCStepper::parseExitOnFailure");
   if (m_verbosity > 5) {
@@ -238,9 +237,8 @@ ItoKMCStepper<I, C, R, F>::parseExitOnFailure() noexcept
   pp.get("abort_on_failure", m_abortOnFailure);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseRedistributeCDR() noexcept
+ItoKMCStepper::parseRedistributeCDR() noexcept
 {
   CH_TIME("ItoKMCStepper::parseRedistributeCDR");
   if (m_verbosity > 5) {
@@ -252,9 +250,8 @@ ItoKMCStepper<I, C, R, F>::parseRedistributeCDR() noexcept
   pp.get("redistribute_cdr", m_redistributeCDR);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseCdrProducts() noexcept
+ItoKMCStepper::parseCdrProducts() noexcept
 {
   CH_TIME("ItoKMCStepper::parseCdrProducts");
   if (m_verbosity > 5) {
@@ -280,9 +277,8 @@ ItoKMCStepper<I, C, R, F>::parseCdrProducts() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parsePlotVariables() noexcept
+ItoKMCStepper::parsePlotVariables() noexcept
 {
   CH_TIME("ItoKMCStepper::parsePlotVariables");
   if (m_verbosity > 5) {
@@ -316,9 +312,8 @@ ItoKMCStepper<I, C, R, F>::parsePlotVariables() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseSuperParticles() noexcept
+ItoKMCStepper::parseSuperParticles() noexcept
 {
   CH_TIME("ItoKMCStepper::parseSuperParticles");
   if (m_verbosity > 5) {
@@ -333,9 +328,8 @@ ItoKMCStepper<I, C, R, F>::parseSuperParticles() noexcept
   pp.get("merge_interval", m_mergeInterval);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseDualGrid() noexcept
+ItoKMCStepper::parseDualGrid() noexcept
 {
   CH_TIME("ItoKMCStepper::parseDualGrid");
   if (m_verbosity > 5) {
@@ -356,9 +350,8 @@ ItoKMCStepper<I, C, R, F>::parseDualGrid() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseLoadBalance() noexcept
+ItoKMCStepper::parseLoadBalance() noexcept
 {
   CH_TIME("ItoKMCStepper::parseLoadBalance");
   if (m_verbosity > 5) {
@@ -409,9 +402,8 @@ ItoKMCStepper<I, C, R, F>::parseLoadBalance() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseTimeStepRestrictions() noexcept
+ItoKMCStepper::parseTimeStepRestrictions() noexcept
 {
   CH_TIME("ItoKMCStepper::parseTimeStepRestrictions");
   if (m_verbosity > 5) {
@@ -487,9 +479,8 @@ ItoKMCStepper<I, C, R, F>::parseTimeStepRestrictions() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::parseParametersEB() noexcept
+ItoKMCStepper::parseParametersEB() noexcept
 {
   CH_TIME("ItoKMCStepper::parseTimeStepRestrictions");
   if (m_verbosity > 5) {
@@ -503,9 +494,8 @@ ItoKMCStepper<I, C, R, F>::parseParametersEB() noexcept
   pp.get("eb_tolerance", m_toleranceEB);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupSolvers() noexcept
+ItoKMCStepper::setupSolvers() noexcept
 {
   CH_TIME("ItoKMCStepper::setupSolver");
   if (m_verbosity > 5) {
@@ -538,17 +528,15 @@ ItoKMCStepper<I, C, R, F>::setupSolvers() noexcept
   m_physics->defineMaterials(electrodeMaterials, dielectricMaterials);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupIto() noexcept
+ItoKMCStepper::setupIto() noexcept
 {
   CH_TIME("ItoKMCStepper::setupIto");
   if (m_verbosity > 5) {
     pout() << m_name + "::setupIto" << endl;
   }
 
-  ItoFactory<ItoSolver, I> factory;
-  m_ito = factory.newLayout(m_physics->getItoSpecies());
+  m_ito = ItoLayout<ItoSolver>::make(m_physics->getItoSpecies(), m_itoSolverType);
 
   m_ito->parseOptions();
   m_ito->setAmr(m_amr);
@@ -557,17 +545,15 @@ ItoKMCStepper<I, C, R, F>::setupIto() noexcept
   m_ito->setRealm(m_particleRealm);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupCdr() noexcept
+ItoKMCStepper::setupCdr() noexcept
 {
   CH_TIME("ItoKMCStepper::setupCdr");
   if (m_verbosity > 5) {
     pout() << m_name + "::setupCdr" << endl;
   }
 
-  CdrFactory<CdrSolver, C> factory;
-  m_cdr = factory.newLayout(m_physics->getCdrSpecies());
+  m_cdr = CdrLayout<CdrSolver>::make(m_physics->getCdrSpecies(), m_cdrSolverType);
 
   m_cdr->parseOptions();
   m_cdr->setAmr(m_amr);
@@ -576,17 +562,15 @@ ItoKMCStepper<I, C, R, F>::setupCdr() noexcept
   m_cdr->setRealm(m_fluidRealm);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupRadiativeTransfer() noexcept
+ItoKMCStepper::setupRadiativeTransfer() noexcept
 {
   CH_TIME("ItoKMCStepper::setupRadiativeTransfer");
   if (m_verbosity > 5) {
     pout() << m_name + "::setupRadiativeTransfer" << endl;
   }
 
-  RtFactory<McPhoto, R> factory;
-  m_rte = factory.newLayout(m_physics->getRtSpecies());
+  m_rte = RtLayout<McPhoto>::make(m_physics->getRtSpecies(), m_rteSolverType);
 
   m_rte->parseOptions();
   m_rte->setPhase(m_plasmaPhase);
@@ -596,16 +580,15 @@ ItoKMCStepper<I, C, R, F>::setupRadiativeTransfer() noexcept
   m_rte->sanityCheck();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupPoisson() noexcept
+ItoKMCStepper::setupPoisson() noexcept
 {
   CH_TIME("ItoKMCStepper::setupPoisson");
   if (m_verbosity > 5) {
     pout() << m_name + "::setupPoisson" << endl;
   }
 
-  m_fieldSolver = RefCountedPtr<FieldSolver>(new F());
+  m_fieldSolver = FieldSolver::registry().make(m_fieldSolverType);
   m_fieldSolver->parseOptions();
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
@@ -613,9 +596,8 @@ ItoKMCStepper<I, C, R, F>::setupPoisson() noexcept
   m_fieldSolver->setRealm(m_fluidRealm);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupSigma() noexcept
+ItoKMCStepper::setupSigma() noexcept
 {
   CH_TIME("ItoKMCStepper::setupSigma");
   if (m_verbosity > 5) {
@@ -630,9 +612,8 @@ ItoKMCStepper<I, C, R, F>::setupSigma() noexcept
   m_sigmaSolver->setTime(0, 0.0, 0.0);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupSurfaceSpecies() noexcept
+ItoKMCStepper::setupSurfaceSpecies() noexcept
 {
   CH_TIME("ItoKMCStepper::setupSurfaceSpecies");
   if (m_verbosity > 5) {
@@ -653,9 +634,8 @@ ItoKMCStepper<I, C, R, F>::setupSurfaceSpecies() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::allocate() noexcept
+ItoKMCStepper::allocate() noexcept
 {
   CH_TIME("ItoKMCStepper::allocate");
   if (m_verbosity > 5) {
@@ -677,9 +657,8 @@ ItoKMCStepper<I, C, R, F>::allocate() noexcept
   this->allocateInternals();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::allocateInternals() noexcept
+ItoKMCStepper::allocateInternals() noexcept
 {
   CH_TIME("ItoKMCStepper::allocateInternals");
   if (m_verbosity > 5) {
@@ -732,9 +711,8 @@ ItoKMCStepper<I, C, R, F>::allocateInternals() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::postInitialize() noexcept
+ItoKMCStepper::postInitialize() noexcept
 {
   CH_TIME("ItoKMCStepper::postInitialize");
   if (m_verbosity > 5) {
@@ -742,9 +720,8 @@ ItoKMCStepper<I, C, R, F>::postInitialize() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::initialData() noexcept
+ItoKMCStepper::initialData() noexcept
 {
   CH_TIME("ItoKMCStepper::initialData");
   if (m_verbosity > 5) {
@@ -781,9 +758,8 @@ ItoKMCStepper<I, C, R, F>::initialData() noexcept
   this->fillNeutralDensity();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::initialSigma() noexcept
+ItoKMCStepper::initialSigma() noexcept
 {
   CH_TIME("ItoKMCStepper::initialSigma");
   if (m_verbosity > 5) {
@@ -830,9 +806,8 @@ ItoKMCStepper<I, C, R, F>::initialSigma() noexcept
   m_sigmaSolver->resetElectrodes(sigma, 0.0);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::initialSurfaceSpecies() noexcept
+ItoKMCStepper::initialSurfaceSpecies() noexcept
 {
   CH_TIME("ItoKMCStepper::initialSurfaceSpecies");
   if (m_verbosity > 5) {
@@ -889,9 +864,8 @@ ItoKMCStepper<I, C, R, F>::initialSurfaceSpecies() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setupSolidCdr() noexcept
+ItoKMCStepper::setupSolidCdr() noexcept
 {
   CH_TIME("ItoKMCStepper::setupSolidCdr");
   if (m_verbosity > 5) {
@@ -916,8 +890,7 @@ ItoKMCStepper<I, C, R, F>::setupSolidCdr() noexcept
     }
   }
 
-  CdrFactory<CdrSolver, C> factory;
-  m_cdrSolid = factory.newLayout(solidSpecies);
+  m_cdrSolid = CdrLayout<CdrSolver>::make(solidSpecies, m_cdrSolverType);
 
   m_cdrSolid->parseOptions();
   m_cdrSolid->setAmr(m_amr);
@@ -928,9 +901,8 @@ ItoKMCStepper<I, C, R, F>::setupSolidCdr() noexcept
   this->setSolidDomainBcs();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setSolidDomainBcs() noexcept
+ItoKMCStepper::setSolidDomainBcs() noexcept
 {
   CH_TIME("ItoKMCStepper::setSolidDomainBcs");
   if (m_verbosity > 5) {
@@ -950,9 +922,8 @@ ItoKMCStepper<I, C, R, F>::setSolidDomainBcs() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeSolidTransportCoefficients() noexcept
+ItoKMCStepper::computeSolidTransportCoefficients() noexcept
 {
   CH_TIME("ItoKMCStepper::computeSolidTransportCoefficients");
   if (m_verbosity > 5) {
@@ -1131,9 +1102,8 @@ ItoKMCStepper<I, C, R, F>::computeSolidTransportCoefficients() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::advanceSolidSpecies(const Real a_dt) noexcept
+ItoKMCStepper::advanceSolidSpecies(const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::advanceSolidSpecies");
   if (m_verbosity > 5) {
@@ -1232,9 +1202,8 @@ ItoKMCStepper<I, C, R, F>::advanceSolidSpecies(const Real a_dt) noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
+ItoKMCStepper::exchangeSurfaceSolid(const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::exchangeSurfaceSolid");
   if (m_verbosity > 5) {
@@ -1440,9 +1409,8 @@ ItoKMCStepper<I, C, R, F>::exchangeSurfaceSolid(const Real a_dt) noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeSolidRelaxationTime() noexcept
+ItoKMCStepper::computeSolidRelaxationTime() noexcept
 {
   CH_TIME("ItoKMCStepper::computeSolidRelaxationTime");
   if (m_verbosity > 5) {
@@ -1535,9 +1503,8 @@ ItoKMCStepper<I, C, R, F>::computeSolidRelaxationTime() noexcept
   return minRelaxationTime;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeQsolid(const int a_species) const noexcept
+ItoKMCStepper::computeQsolid(const int a_species) const noexcept
 {
   CH_TIME("ItoKMCStepper::computeQsolid()");
   if (m_verbosity > 5) {
@@ -1554,12 +1521,11 @@ ItoKMCStepper<I, C, R, F>::computeQsolid(const int a_species) const noexcept
   return Z * Units::Qe * solver->computeMass(solver->getPhi(), kappaScale);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::writeSolidPlotData(LevelData<EBCellFAB>& a_output,
-                                              int&                  a_icomp,
-                                              const std::string&    a_outputRealm,
-                                              const int             a_level) const noexcept
+ItoKMCStepper::writeSolidPlotData(LevelData<EBCellFAB>& a_output,
+                                  int&                  a_icomp,
+                                  const std::string&    a_outputRealm,
+                                  const int             a_level) const noexcept
 {
   CH_TIME("ItoKMCStepper::writeSolidPlotData");
   if (m_verbosity > 5) {
@@ -1617,9 +1583,8 @@ ItoKMCStepper<I, C, R, F>::writeSolidPlotData(LevelData<EBCellFAB>& a_output,
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::postCheckpointSetup() noexcept
+ItoKMCStepper::postCheckpointSetup() noexcept
 {
   CH_TIME("ItoKMCStepper::postCheckpointSetup");
   if (m_verbosity > 5) {
@@ -1640,9 +1605,8 @@ ItoKMCStepper<I, C, R, F>::postCheckpointSetup() noexcept
   this->fillNeutralDensity();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::postCheckpointPoisson() noexcept
+ItoKMCStepper::postCheckpointPoisson() noexcept
 {
   CH_TIME("ItoKMCStepper::postCheckpointPoisson");
   if (m_verbosity > 5) {
@@ -1680,9 +1644,8 @@ ItoKMCStepper<I, C, R, F>::postCheckpointPoisson() noexcept
 }
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::writeCheckpointHeader(HDF5HeaderData& a_header) const noexcept
+ItoKMCStepper::writeCheckpointHeader(HDF5HeaderData& a_header) const noexcept
 {
   CH_TIME("ItoKMCStepper::writeCheckpointHeader");
   if (m_verbosity > 5) {
@@ -1706,9 +1669,8 @@ ItoKMCStepper<I, C, R, F>::writeCheckpointHeader(HDF5HeaderData& a_header) const
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::readCheckpointHeader(HDF5HeaderData& a_header) noexcept
+ItoKMCStepper::readCheckpointHeader(HDF5HeaderData& a_header) noexcept
 {
   CH_TIME("ItoKMCStepper::readCheckpointHeader");
   if (m_verbosity > 5) {
@@ -1741,9 +1703,8 @@ ItoKMCStepper<I, C, R, F>::readCheckpointHeader(HDF5HeaderData& a_header) noexce
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept
+ItoKMCStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept
 {
   CH_TIME("ItoKMCStepper::writeCheckpointData");
   if (m_verbosity > 5) {
@@ -1776,9 +1737,8 @@ ItoKMCStepper<I, C, R, F>::writeCheckpointData(CheckpointData& a_checkpoint, con
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) noexcept
+ItoKMCStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) noexcept
 {
   CH_TIME("ItoKMCStepper::readCheckpointData");
   if (m_verbosity > 5) {
@@ -1837,9 +1797,8 @@ ItoKMCStepper<I, C, R, F>::readCheckpointData(CheckpointData& a_checkpoint, cons
 }
 #endif
 
-template <typename I, typename C, typename R, typename F>
 VariableTable
-ItoKMCStepper<I, C, R, F>::variables() const
+ItoKMCStepper::variables() const
 {
   CH_TIME("ItoKMCStepper::variables");
   if (m_verbosity > 5) {
@@ -1945,15 +1904,14 @@ ItoKMCStepper<I, C, R, F>::variables() const
   return table;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::writeData(LevelData<EBCellFAB>& a_output,
-                                     int&                  a_comp,
-                                     const EBAMRCellData&  a_data,
-                                     const std::string     a_outputRealm,
-                                     const int             a_level,
-                                     const bool            a_interpToCentroids,
-                                     const bool            a_interpGhost) const noexcept
+ItoKMCStepper::writeData(LevelData<EBCellFAB>& a_output,
+                         int&                  a_comp,
+                         const EBAMRCellData&  a_data,
+                         const std::string     a_outputRealm,
+                         const int             a_level,
+                         const bool            a_interpToCentroids,
+                         const bool            a_interpGhost) const noexcept
 
 {
   CH_TIMERS("ItoKMCStepper::writeData");
@@ -2015,12 +1973,11 @@ ItoKMCStepper<I, C, R, F>::writeData(LevelData<EBCellFAB>& a_output,
   a_comp += numComp;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::writeNumberOfParticlesPerPatch(LevelData<EBCellFAB>& a_output,
-                                                          int&                  a_icomp,
-                                                          const std::string     a_outputRealm,
-                                                          const int             a_level) const noexcept
+ItoKMCStepper::writeNumberOfParticlesPerPatch(LevelData<EBCellFAB>& a_output,
+                                              int&                  a_icomp,
+                                              const std::string     a_outputRealm,
+                                              const int             a_level) const noexcept
 {
   CH_TIME("ItoKMCStepper::writeNumberOfParticlesPerPatch");
   if (m_verbosity > 5) {
@@ -2065,9 +2022,8 @@ ItoKMCStepper<I, C, R, F>::writeNumberOfParticlesPerPatch(LevelData<EBCellFAB>& 
   a_icomp += 1;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) noexcept
+ItoKMCStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::synchronizeSolverTimes");
   if (m_verbosity > 5) {
@@ -2090,9 +2046,8 @@ ItoKMCStepper<I, C, R, F>::synchronizeSolverTimes(const int a_step, const Real a
   m_cdrSolid->setTime(a_step, a_time, a_dt);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::printStepReport() noexcept
+ItoKMCStepper::printStepReport() noexcept
 {
   CH_TIME("ItoKMCStepper::printStepReport");
   if (m_verbosity > 5) {
@@ -2241,12 +2196,11 @@ ItoKMCStepper<I, C, R, F>::printStepReport() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::getMaxMinRelativeItoDensity(Real&        a_maxDensity,
-                                                       Real&        a_minDensity,
-                                                       std::string& a_maxSolver,
-                                                       std::string& a_minSolver) const noexcept
+ItoKMCStepper::getMaxMinRelativeItoDensity(Real&        a_maxDensity,
+                                           Real&        a_minDensity,
+                                           std::string& a_maxSolver,
+                                           std::string& a_minSolver) const noexcept
 {
   CH_TIME("ItoKMCStepper::getMaxMinDensity(Realx2, std::string2x)");
   if (m_verbosity > 5) {
@@ -2293,12 +2247,11 @@ ItoKMCStepper<I, C, R, F>::getMaxMinRelativeItoDensity(Real&        a_maxDensity
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::getMaxMinRelativeCDRDensity(Real&        a_maxDensity,
-                                                       Real&        a_minDensity,
-                                                       std::string& a_maxSolver,
-                                                       std::string& a_minSolver) const noexcept
+ItoKMCStepper::getMaxMinRelativeCDRDensity(Real&        a_maxDensity,
+                                           Real&        a_minDensity,
+                                           std::string& a_maxSolver,
+                                           std::string& a_minSolver) const noexcept
 {
   CH_TIME("ItoKMCStepper::getMaxMinRelativeCDRDensity(Realx2, std::string2x)");
   if (m_verbosity > 5) {
@@ -2344,14 +2297,13 @@ ItoKMCStepper<I, C, R, F>::getMaxMinRelativeCDRDensity(Real&        a_maxDensity
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::getParticleStatistics(Real& a_avgParticles,
-                                                 Real& a_sigma,
-                                                 Real& a_minParticles,
-                                                 Real& a_maxParticles,
-                                                 int&  a_minRank,
-                                                 int&  a_maxRank)
+ItoKMCStepper::getParticleStatistics(Real& a_avgParticles,
+                                     Real& a_sigma,
+                                     Real& a_minParticles,
+                                     Real& a_maxParticles,
+                                     int&  a_minRank,
+                                     int&  a_maxRank)
 {
   CH_TIME("ItoKMCStepper::getParticleStatistics");
   if (m_verbosity > 5) {
@@ -2376,9 +2328,8 @@ ItoKMCStepper<I, C, R, F>::getParticleStatistics(Real& a_avgParticles,
   a_maxRank = maxParticles.second;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeDt()
+ItoKMCStepper::computeDt()
 {
   CH_TIME("ItoKMCStepper::computeDt");
   if (m_verbosity > 5) {
@@ -2498,9 +2449,8 @@ ItoKMCStepper<I, C, R, F>::computeDt()
   return dt;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::registerRealms() noexcept
+ItoKMCStepper::registerRealms() noexcept
 {
   CH_TIME("ItoKMCStepper::registerRealms");
   if (m_verbosity > 5) {
@@ -2512,9 +2462,8 @@ ItoKMCStepper<I, C, R, F>::registerRealms() noexcept
   m_amr->registerRealm(m_particleRealm);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::registerOperators() noexcept
+ItoKMCStepper::registerOperators() noexcept
 {
   CH_TIME("ItoKMCStepper::registerOperators");
   if (m_verbosity > 5) {
@@ -2540,9 +2489,8 @@ ItoKMCStepper<I, C, R, F>::registerOperators() noexcept
   m_amr->registerParticleDeposition(m_particleRealm, DepositionType::CIC, CoarseFineDeposition::Halo);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::prePlot() noexcept
+ItoKMCStepper::prePlot() noexcept
 {
   CH_TIME("ItoKMCStepper::prePlot");
   if (m_verbosity > 5) {
@@ -2571,9 +2519,8 @@ ItoKMCStepper<I, C, R, F>::prePlot() noexcept
   m_ito->depositParticles();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::postPlot() noexcept
+ItoKMCStepper::postPlot() noexcept
 {
   CH_TIME("ItoKMCStepper::postPlot");
   if (m_verbosity > 5) {
@@ -2585,9 +2532,8 @@ ItoKMCStepper<I, C, R, F>::postPlot() noexcept
   m_currentDensity.clear();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::preRegrid(const int a_lmin, const int a_oldFinestLevel) noexcept
+ItoKMCStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel) noexcept
 {
   CH_TIME("ItoKMCStepper::preRegrid");
   if (m_verbosity > 5) {
@@ -2655,9 +2601,8 @@ ItoKMCStepper<I, C, R, F>::preRegrid(const int a_lmin, const int a_oldFinestLeve
   m_cdrSolid->preRegrid(a_lmin, a_oldFinestLevel);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) noexcept
+ItoKMCStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) noexcept
 {
   CH_TIME("ItoKMCStepper::regrid");
   if (m_verbosity > 5) {
@@ -2703,9 +2648,8 @@ ItoKMCStepper<I, C, R, F>::regrid(const int a_lmin, const int a_oldFinestLevel, 
   this->fillNeutralDensity();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::postRegrid() noexcept
+ItoKMCStepper::postRegrid() noexcept
 {
   CH_TIME("ItoKMCStepper::postRegrid");
 
@@ -2716,9 +2660,8 @@ ItoKMCStepper<I, C, R, F>::postRegrid() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept
+ItoKMCStepper::setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept
 {
   CH_TIME("ItoKMCStepper::setVoltage");
   if (m_verbosity > 5) {
@@ -2728,9 +2671,8 @@ ItoKMCStepper<I, C, R, F>::setVoltage(const std::function<Real(const Real a_time
   m_voltage = a_voltage;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::fillNeutralDensity() noexcept
+ItoKMCStepper::fillNeutralDensity() noexcept
 {
   CH_TIME("ItoKMCStepper::fillNeutralDensity");
   if (m_verbosity > 5) {
@@ -2785,9 +2727,8 @@ ItoKMCStepper<I, C, R, F>::fillNeutralDensity() noexcept
   m_amr->interpGhostPwl(m_neutralDensity, m_fluidRealm, m_plasmaPhase);
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeMaxReducedElectricField(const phase::which_phase a_phase) const noexcept
+ItoKMCStepper::computeMaxReducedElectricField(const phase::which_phase a_phase) const noexcept
 {
   CH_TIME("ItoKMCStepper::computeMaxReducedElectricField");
   if (m_verbosity > 5) {
@@ -2830,10 +2771,8 @@ ItoKMCStepper<I, C, R, F>::computeMaxReducedElectricField(const phase::which_pha
   return max * 1E21;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeElectricField(EBAMRCellData&           a_electricField,
-                                                const phase::which_phase a_phase) const noexcept
+ItoKMCStepper::computeElectricField(EBAMRCellData& a_electricField, const phase::which_phase a_phase) const noexcept
 {
   CH_TIME("ItoKMCStepper::computeElectricField(EBAMRCellData, phase)");
   if (m_verbosity > 5) {
@@ -2845,9 +2784,8 @@ ItoKMCStepper<I, C, R, F>::computeElectricField(EBAMRCellData&           a_elect
   m_fieldSolver->computeElectricField(a_electricField, a_phase, m_fieldSolver->getPotential());
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::getTime() const noexcept
+ItoKMCStepper::getTime() const noexcept
 {
   CH_TIME("ItoKMCStepper::getTime");
   if (m_verbosity > 5) {
@@ -2857,9 +2795,8 @@ ItoKMCStepper<I, C, R, F>::getTime() const noexcept
   return m_time;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeSpaceChargeDensity() noexcept
+ItoKMCStepper::computeSpaceChargeDensity() noexcept
 {
   CH_TIME("ItoKMCStepper::computeSpaceChargeDensity()");
   if (m_verbosity > 5) {
@@ -2869,11 +2806,10 @@ ItoKMCStepper<I, C, R, F>::computeSpaceChargeDensity() noexcept
   this->computeSpaceChargeDensity(m_fieldSolver->getRho(), m_ito->getDensities(), m_cdr->getPhis());
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeSpaceChargeDensity(MFAMRCellData&                a_rho,
-                                                     const Vector<EBAMRCellData*>& a_itoDensities,
-                                                     const Vector<EBAMRCellData*>& a_cdrDensities) noexcept
+ItoKMCStepper::computeSpaceChargeDensity(MFAMRCellData&                a_rho,
+                                         const Vector<EBAMRCellData*>& a_itoDensities,
+                                         const Vector<EBAMRCellData*>& a_cdrDensities) noexcept
 {
   CH_TIME("ItoKMCStepper::computeSpaceChargeDensity(rho, densities)");
   if (m_verbosity > 5) {
@@ -2957,9 +2893,8 @@ ItoKMCStepper<I, C, R, F>::computeSpaceChargeDensity(MFAMRCellData&             
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeConductivityCell(EBAMRCellData& a_conductivity) noexcept
+ItoKMCStepper::computeConductivityCell(EBAMRCellData& a_conductivity) noexcept
 {
   CH_TIME("ItoKMCStepper::computeConductivityCell(EBAMRCellData)");
   if (m_verbosity > 5) {
@@ -2969,10 +2904,9 @@ ItoKMCStepper<I, C, R, F>::computeConductivityCell(EBAMRCellData& a_conductivity
   this->computeConductivityCell(a_conductivity, m_ito->getParticles(ItoSolver::WhichContainer::Bulk));
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeConductivityCell(EBAMRCellData&                                 a_conductivity,
-                                                   const Vector<ParticleContainer<ItoParticle>*>& a_particles) noexcept
+ItoKMCStepper::computeConductivityCell(EBAMRCellData&                                 a_conductivity,
+                                       const Vector<ParticleContainer<ItoParticle>*>& a_particles) noexcept
 {
   CH_TIME("ItoKMCStepper::computeConductivityCell(EBAMRCellData, Particles)");
   if (m_verbosity > 5) {
@@ -3037,13 +2971,12 @@ ItoKMCStepper<I, C, R, F>::computeConductivityCell(EBAMRCellData&               
   m_amr->interpToCentroids(a_conductivity, m_fluidRealm, m_plasmaPhase);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDensityGradients(std::vector<Scratch<EBAMRCellData>>& a_storage,
-                                                   Vector<const EBAMRCellData*>&        a_densitiesIto,
-                                                   Vector<const EBAMRCellData*>&        a_densityGradientsIto,
-                                                   Vector<const EBAMRCellData*>&        a_densityGradientsCDR,
-                                                   const bool                           a_computeGradients) noexcept
+ItoKMCStepper::computeDensityGradients(std::vector<Scratch<EBAMRCellData>>& a_storage,
+                                       Vector<const EBAMRCellData*>&        a_densitiesIto,
+                                       Vector<const EBAMRCellData*>&        a_densityGradientsIto,
+                                       Vector<const EBAMRCellData*>&        a_densityGradientsCDR,
+                                       const bool                           a_computeGradients) noexcept
 {
   CH_TIME("ItoKMCStepper::computeDensityGradients");
   if (m_verbosity > 5) {
@@ -3138,9 +3071,8 @@ ItoKMCStepper<I, C, R, F>::computeDensityGradients(std::vector<Scratch<EBAMRCell
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeCurrentDensity(EBAMRCellData& a_J) noexcept
+ItoKMCStepper::computeCurrentDensity(EBAMRCellData& a_J) noexcept
 {
   CH_TIME("ItoKMCStepper::computeCurrentDensity(EBAMRCellData)");
   if (m_verbosity > 5) {
@@ -3159,9 +3091,8 @@ ItoKMCStepper<I, C, R, F>::computeCurrentDensity(EBAMRCellData& a_J) noexcept
   DataOps::multiplyScalar(a_J, conductivity);
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeRelaxationTime() noexcept
+ItoKMCStepper::computeRelaxationTime() noexcept
 {
   CH_TIME("ItoKMCStepper::computeRelaxationTime()");
   if (m_verbosity > 5) {
@@ -3202,9 +3133,8 @@ ItoKMCStepper<I, C, R, F>::computeRelaxationTime() noexcept
   return min;
 }
 
-template <typename I, typename C, typename R, typename F>
 bool
-ItoKMCStepper<I, C, R, F>::solvePoisson() noexcept
+ItoKMCStepper::solvePoisson() noexcept
 {
   CH_TIME("ItoKMCStepper::solvePoisson()");
   if (m_verbosity > 5) {
@@ -3241,9 +3171,8 @@ ItoKMCStepper<I, C, R, F>::solvePoisson() noexcept
   return converged;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::intersectParticles(
+ItoKMCStepper::intersectParticles(
   const SpeciesSubset                                               a_speciesSubset,
   const bool                                                        a_delete,
   const std::function<void(ParticleSoA<ItoParticle>&, std::size_t)> a_nonDeletionModifier) noexcept
@@ -3261,9 +3190,8 @@ ItoKMCStepper<I, C, R, F>::intersectParticles(
                            a_nonDeletionModifier);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::intersectParticles(
+ItoKMCStepper::intersectParticles(
   const SpeciesSubset                                               a_speciesSubset,
   const ItoSolver::WhichContainer                                   a_containerBulk,
   const ItoSolver::WhichContainer                                   a_containerEB,
@@ -3426,11 +3354,10 @@ ItoKMCStepper<I, C, R, F>::intersectParticles(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::removeCoveredParticles(const SpeciesSubset    a_speciesSubset,
-                                                  const EBRepresentation a_representation,
-                                                  const Real             a_tolerance) noexcept
+ItoKMCStepper::removeCoveredParticles(const SpeciesSubset    a_speciesSubset,
+                                      const EBRepresentation a_representation,
+                                      const Real             a_tolerance) noexcept
 {
   CH_TIME("ItoKMCStepper::removeCoveredParticles(SpeciesSubset, EBRepresentation, Real)");
   if (m_verbosity > 5) {
@@ -3440,12 +3367,11 @@ ItoKMCStepper<I, C, R, F>::removeCoveredParticles(const SpeciesSubset    a_speci
   this->removeCoveredParticles(a_speciesSubset, ItoSolver::WhichContainer::Bulk, a_representation, a_tolerance);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::removeCoveredParticles(const SpeciesSubset             a_which,
-                                                  const ItoSolver::WhichContainer a_container,
-                                                  const EBRepresentation          a_representation,
-                                                  const Real                      a_tolerance) noexcept
+ItoKMCStepper::removeCoveredParticles(const SpeciesSubset             a_which,
+                                      const ItoSolver::WhichContainer a_container,
+                                      const EBRepresentation          a_representation,
+                                      const Real                      a_tolerance) noexcept
 {
   CH_TIME("ItoKMCStepper::removeCoveredParticles(SpeciesSubset, container, EBRepresentation, tolerance)");
   if (m_verbosity > 5) {
@@ -3545,11 +3471,10 @@ ItoKMCStepper<I, C, R, F>::removeCoveredParticles(const SpeciesSubset           
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::transferCoveredParticles(const SpeciesSubset    a_speciesSubset,
-                                                    const EBRepresentation a_representation,
-                                                    const Real             a_tolerance) noexcept
+ItoKMCStepper::transferCoveredParticles(const SpeciesSubset    a_speciesSubset,
+                                        const EBRepresentation a_representation,
+                                        const Real             a_tolerance) noexcept
 {
   CH_TIME("ItoKMCStepper::transferCoveredParticles(SpeciesSubset, EBRepresentation, Real)");
   if (m_verbosity > 5) {
@@ -3563,13 +3488,12 @@ ItoKMCStepper<I, C, R, F>::transferCoveredParticles(const SpeciesSubset    a_spe
                                  a_tolerance);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::transferCoveredParticles(const SpeciesSubset             a_speciesSubset,
-                                                    const ItoSolver::WhichContainer a_containerFrom,
-                                                    const ItoSolver::WhichContainer a_containerTo,
-                                                    const EBRepresentation          a_representation,
-                                                    const Real                      a_tolerance) noexcept
+ItoKMCStepper::transferCoveredParticles(const SpeciesSubset             a_speciesSubset,
+                                        const ItoSolver::WhichContainer a_containerFrom,
+                                        const ItoSolver::WhichContainer a_containerTo,
+                                        const EBRepresentation          a_representation,
+                                        const Real                      a_tolerance) noexcept
 {
   CH_TIME("ItoKMCStepper::transferCoveredParticles(SpeciesSubset, Containerx2, EBRepresentation, Real)");
   if (m_verbosity > 5) {
@@ -3669,9 +3593,8 @@ ItoKMCStepper<I, C, R, F>::transferCoveredParticles(const SpeciesSubset         
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::remapParticles(const SpeciesSubset a_speciesSubset) noexcept
+ItoKMCStepper::remapParticles(const SpeciesSubset a_speciesSubset) noexcept
 {
   CH_TIME("ItoKMCStepper::remapParticles(SpeciesSubset)");
   if (m_verbosity > 5) {
@@ -3681,10 +3604,8 @@ ItoKMCStepper<I, C, R, F>::remapParticles(const SpeciesSubset a_speciesSubset) n
   this->remapParticles(a_speciesSubset, ItoSolver::WhichContainer::Bulk);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::remapParticles(const SpeciesSubset             a_speciesSubset,
-                                          const ItoSolver::WhichContainer a_container) noexcept
+ItoKMCStepper::remapParticles(const SpeciesSubset a_speciesSubset, const ItoSolver::WhichContainer a_container) noexcept
 {
   CH_TIME("ItoKMCStepper::remapParticles(SpeciesSubset, WhichContainer)");
   if (m_verbosity > 5) {
@@ -3784,9 +3705,8 @@ ItoKMCStepper<I, C, R, F>::remapParticles(const SpeciesSubset             a_spec
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::depositParticles(const SpeciesSubset a_speciesSubset) noexcept
+ItoKMCStepper::depositParticles(const SpeciesSubset a_speciesSubset) noexcept
 {
   CH_TIME("ItoKMCStepper::depositParticles(SpeciesSubset)");
   if (m_verbosity > 5) {
@@ -3796,10 +3716,9 @@ ItoKMCStepper<I, C, R, F>::depositParticles(const SpeciesSubset a_speciesSubset)
   this->depositParticles(a_speciesSubset, ItoSolver::WhichContainer::Bulk);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::depositParticles(const SpeciesSubset             a_speciesSubset,
-                                            const ItoSolver::WhichContainer a_container) noexcept
+ItoKMCStepper::depositParticles(const SpeciesSubset             a_speciesSubset,
+                                const ItoSolver::WhichContainer a_container) noexcept
 {
   CH_TIME("ItoKMCStepper::depositParticles(SpeciesSubset)");
   if (m_verbosity > 5) {
@@ -3899,9 +3818,8 @@ ItoKMCStepper<I, C, R, F>::depositParticles(const SpeciesSubset             a_sp
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setItoVelocityFunctions() noexcept
+ItoKMCStepper::setItoVelocityFunctions() noexcept
 {
   CH_TIME("ItoKMCStepper::setItoVelocityFunctions");
   if (m_verbosity > 5) {
@@ -3930,9 +3848,8 @@ ItoKMCStepper<I, C, R, F>::setItoVelocityFunctions() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::setCdrVelocityFunctions() noexcept
+ItoKMCStepper::setCdrVelocityFunctions() noexcept
 {
   CH_TIME("ItoKMCStepper::setCdrVelocityFunctions");
   if (m_verbosity > 5) {
@@ -3964,9 +3881,8 @@ ItoKMCStepper<I, C, R, F>::setCdrVelocityFunctions() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::multiplyCdrVelocitiesByMobilities() noexcept
+ItoKMCStepper::multiplyCdrVelocitiesByMobilities() noexcept
 {
   CH_TIME("ItoKMCStepper::multiplyCdrVelocitiesByMobilities()");
   if (m_verbosity > 5) {
@@ -3990,9 +3906,8 @@ ItoKMCStepper<I, C, R, F>::multiplyCdrVelocitiesByMobilities() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDriftVelocities() noexcept
+ItoKMCStepper::computeDriftVelocities() noexcept
 {
   CH_TIME("ItoKMCStepper::computeDriftVelocities()");
   if (m_verbosity > 5) {
@@ -4015,9 +3930,8 @@ ItoKMCStepper<I, C, R, F>::computeDriftVelocities() noexcept
   this->multiplyCdrVelocitiesByMobilities();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeMobilities() noexcept
+ItoKMCStepper::computeMobilities() noexcept
 {
   CH_TIME("ItoKMCStepper::computeMobilities()");
   if (m_verbosity > 5) {
@@ -4029,12 +3943,11 @@ ItoKMCStepper<I, C, R, F>::computeMobilities() noexcept
   this->computeMobilities(itoMobilities, m_cdrMobilities, m_electricFieldFluid, m_time);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<EBAMRCellData*>& a_itoMobilities,
-                                             Vector<EBAMRCellData>&  a_cdrMobilities,
-                                             const EBAMRCellData&    a_electricField,
-                                             const Real              a_time) noexcept
+ItoKMCStepper::computeMobilities(Vector<EBAMRCellData*>& a_itoMobilities,
+                                 Vector<EBAMRCellData>&  a_cdrMobilities,
+                                 const EBAMRCellData&    a_electricField,
+                                 const Real              a_time) noexcept
 {
   CH_TIME("ItoKMCStepper::computeMobilities(mobilities, E, time)");
   if (m_verbosity > 5) {
@@ -4098,13 +4011,12 @@ ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<EBAMRCellData*>& a_itoMobili
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<LevelData<EBCellFAB>*>& a_itoMobilities,
-                                             Vector<LevelData<EBCellFAB>*>& a_cdrMobilities,
-                                             const LevelData<EBCellFAB>&    a_electricField,
-                                             const int                      a_level,
-                                             const Real                     a_time) noexcept
+ItoKMCStepper::computeMobilities(Vector<LevelData<EBCellFAB>*>& a_itoMobilities,
+                                 Vector<LevelData<EBCellFAB>*>& a_cdrMobilities,
+                                 const LevelData<EBCellFAB>&    a_electricField,
+                                 const int                      a_level,
+                                 const Real                     a_time) noexcept
 {
   CH_TIME("ItoKMCStepper::computeMobilities(mobilities, E, level, time)");
   if (m_verbosity > 5) {
@@ -4138,15 +4050,14 @@ ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<LevelData<EBCellFAB>*>& a_it
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<EBCellFAB*>& a_itoMobilities,
-                                             Vector<EBCellFAB*>& a_cdrMobilities,
-                                             const EBCellFAB&    a_electricField,
-                                             const int           a_level,
-                                             const DataIndex     a_din,
-                                             const Box           a_box,
-                                             const Real          a_time) noexcept
+ItoKMCStepper::computeMobilities(Vector<EBCellFAB*>& a_itoMobilities,
+                                 Vector<EBCellFAB*>& a_cdrMobilities,
+                                 const EBCellFAB&    a_electricField,
+                                 const int           a_level,
+                                 const DataIndex     a_din,
+                                 const Box           a_box,
+                                 const Real          a_time) noexcept
 {
   CH_TIME("ItoKMCStepper::computeMobilities(meshMobilities, E, level, dit, box, time)");
   if (m_verbosity > 5) {
@@ -4252,9 +4163,8 @@ ItoKMCStepper<I, C, R, F>::computeMobilities(Vector<EBCellFAB*>& a_itoMobilities
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients() noexcept
+ItoKMCStepper::computeDiffusionCoefficients() noexcept
 {
   CH_TIME("ItoKMCStepper::computeDiffusionCoefficients()");
   if (m_verbosity > 5) {
@@ -4288,12 +4198,11 @@ ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients() noexcept
   this->averageDiffusionCoefficientsCellToFace(cdrDiffusionCoefficients);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<EBAMRCellData*>& a_itoDiffusionCoefficients,
-                                                        Vector<EBAMRCellData*>& a_cdrDiffusionCoefficients,
-                                                        const EBAMRCellData&    a_electricField,
-                                                        const Real              a_time) noexcept
+ItoKMCStepper::computeDiffusionCoefficients(Vector<EBAMRCellData*>& a_itoDiffusionCoefficients,
+                                            Vector<EBAMRCellData*>& a_cdrDiffusionCoefficients,
+                                            const EBAMRCellData&    a_electricField,
+                                            const Real              a_time) noexcept
 {
   CH_TIME("ItoKMCStepper::computeDiffusionCoefficients(Vector<EBAMRCellData*>, EBAMRCellData, Real)");
   if (m_verbosity > 5) {
@@ -4370,13 +4279,12 @@ ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<EBAMRCellData*>& 
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<LevelData<EBCellFAB>*>& a_itoDiffusionCoefficients,
-                                                        Vector<LevelData<EBCellFAB>*>& a_cdrDiffusionCoefficients,
-                                                        const LevelData<EBCellFAB>&    a_electricField,
-                                                        const int                      a_level,
-                                                        const Real                     a_time) noexcept
+ItoKMCStepper::computeDiffusionCoefficients(Vector<LevelData<EBCellFAB>*>& a_itoDiffusionCoefficients,
+                                            Vector<LevelData<EBCellFAB>*>& a_cdrDiffusionCoefficients,
+                                            const LevelData<EBCellFAB>&    a_electricField,
+                                            const int                      a_level,
+                                            const Real                     a_time) noexcept
 {
   CH_TIME("ItoKMCStepper::computeDiffusionCoefficients(Vector<LD<EBCellFAB>*>, LD<EBCellFAB>, int, Real)");
   if (m_verbosity > 5) {
@@ -4433,15 +4341,14 @@ ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<LevelData<EBCellF
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<EBCellFAB*>& a_itoDiffusionCoefficients,
-                                                        Vector<EBCellFAB*>& a_cdrDiffusionCoefficients,
-                                                        const EBCellFAB&    a_electricField,
-                                                        const int           a_level,
-                                                        const DataIndex     a_din,
-                                                        const Box           a_box,
-                                                        const Real          a_time) noexcept
+ItoKMCStepper::computeDiffusionCoefficients(Vector<EBCellFAB*>& a_itoDiffusionCoefficients,
+                                            Vector<EBCellFAB*>& a_cdrDiffusionCoefficients,
+                                            const EBCellFAB&    a_electricField,
+                                            const int           a_level,
+                                            const DataIndex     a_din,
+                                            const Box           a_box,
+                                            const Real          a_time) noexcept
 {
   CH_TIME("ItoKMCStepper::computeDiffusionCoefficients(Patch)");
   if (m_verbosity > 5) {
@@ -4569,9 +4476,8 @@ ItoKMCStepper<I, C, R, F>::computeDiffusionCoefficients(Vector<EBCellFAB*>& a_it
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::averageDiffusionCoefficientsCellToFace(
+ItoKMCStepper::averageDiffusionCoefficientsCellToFace(
   const Vector<EBAMRCellData*>& a_cellCenteredDiffusionCoefficients) noexcept
 {
   CH_TIME("ItoKMCStepper::averageDiffusionCoefficientsCellToFace");
@@ -4617,9 +4523,8 @@ ItoKMCStepper<I, C, R, F>::averageDiffusionCoefficientsCellToFace(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::getPhysicalParticlesPerCell(EBAMRCellData& a_ppc) const noexcept
+ItoKMCStepper::getPhysicalParticlesPerCell(EBAMRCellData& a_ppc) const noexcept
 {
   CH_TIME("ItoKMCStepper::getPhysicalParticlesPerCell(EBAMRCellData)");
   if (m_verbosity > 5) {
@@ -4639,9 +4544,8 @@ ItoKMCStepper<I, C, R, F>::getPhysicalParticlesPerCell(EBAMRCellData& a_ppc) con
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBAMRCellData& a_ppc) noexcept
+ItoKMCStepper::computeReactiveItoParticlesPerCell(EBAMRCellData& a_ppc) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveItoParticlesPerCell(EBAMRCellData)");
   if (m_verbosity > 5) {
@@ -4657,9 +4561,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBAMRCellData& a_p
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(LevelData<EBCellFAB>& a_ppc, const int a_level) noexcept
+ItoKMCStepper::computeReactiveItoParticlesPerCell(LevelData<EBCellFAB>& a_ppc, const int a_level) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveItoParticlesPerCell(LD<EBCellFAB>, int)");
   if (m_verbosity > 5) {
@@ -4687,13 +4590,12 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(LevelData<EBCellFA
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBCellFAB&      a_ppc,
-                                                              const int       a_level,
-                                                              const DataIndex a_din,
-                                                              const Box       a_box,
-                                                              const EBISBox&  a_ebisbox) noexcept
+ItoKMCStepper::computeReactiveItoParticlesPerCell(EBCellFAB&      a_ppc,
+                                                  const int       a_level,
+                                                  const DataIndex a_din,
+                                                  const Box       a_box,
+                                                  const EBISBox&  a_ebisbox) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveItoParticlesPerCell(EBCellFAB, int, DataIndex, Box, EBISBox)");
   if (m_verbosity > 5) {
@@ -4763,9 +4665,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveItoParticlesPerCell(EBCellFAB&      a_
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBAMRCellData& a_ppc) noexcept
+ItoKMCStepper::computeReactiveCdrParticlesPerCell(EBAMRCellData& a_ppc) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveCdrParticlesPerCell(EBAMRCellData)");
   if (m_verbosity > 5) {
@@ -4781,9 +4682,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBAMRCellData& a_p
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(LevelData<EBCellFAB>& a_ppc, const int a_level) noexcept
+ItoKMCStepper::computeReactiveCdrParticlesPerCell(LevelData<EBCellFAB>& a_ppc, const int a_level) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveCdrParticlesPerCell(LD<EBCellFAB>, int)");
   if (m_verbosity > 5) {
@@ -4813,13 +4713,12 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(LevelData<EBCellFA
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_ppc,
-                                                              const int       a_level,
-                                                              const DataIndex a_din,
-                                                              const Box       a_box,
-                                                              const EBISBox&  a_ebisbox) noexcept
+ItoKMCStepper::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_ppc,
+                                                  const int       a_level,
+                                                  const DataIndex a_din,
+                                                  const Box       a_box,
+                                                  const EBISBox&  a_ebisbox) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveCdrParticlesPerCell(EBCellFAB, int, DataIndex, Box, EBISBox)");
   if (m_verbosity > 5) {
@@ -4870,9 +4769,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveCdrParticlesPerCell(EBCellFAB&      a_
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(EBAMRCellData& a_meanEnergies) noexcept
+ItoKMCStepper::computeReactiveMeanEnergiesPerCell(EBAMRCellData& a_meanEnergies) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveMaeanEnergiesPerCell(EBAMRCellData)");
   if (m_verbosity > 5) {
@@ -4888,10 +4786,8 @@ ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(EBAMRCellData& a_m
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(LevelData<EBCellFAB>& a_meanEnergies,
-                                                              const int             a_level) noexcept
+ItoKMCStepper::computeReactiveMeanEnergiesPerCell(LevelData<EBCellFAB>& a_meanEnergies, const int a_level) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveMeanEnergiesPerCell(LD<EBCellFAB>, int)");
   if (m_verbosity > 5) {
@@ -4919,13 +4815,12 @@ ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(LevelData<EBCellFA
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(EBCellFAB&      a_meanEnergies,
-                                                              const int       a_level,
-                                                              const DataIndex a_din,
-                                                              const Box       a_box,
-                                                              const EBISBox&  a_ebisbox) noexcept
+ItoKMCStepper::computeReactiveMeanEnergiesPerCell(EBCellFAB&      a_meanEnergies,
+                                                  const int       a_level,
+                                                  const DataIndex a_din,
+                                                  const Box       a_box,
+                                                  const EBISBox&  a_ebisbox) noexcept
 {
   CH_TIME("ItoKMCStepper::computeReactiveMeanEnergiesPerCell(EBCellFABint, DataIndex, Box, EBISBox)");
   if (m_verbosity > 5) {
@@ -5011,14 +4906,13 @@ ItoKMCStepper<I, C, R, F>::computeReactiveMeanEnergiesPerCell(EBCellFAB&      a_
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(EBAMRCellData&                      a_physicsDt,
-                                                  const EBAMRCellData&                a_electricField,
-                                                  const Vector<const EBAMRCellData*>& a_densitiesIto,
-                                                  const Vector<const EBAMRCellData*>& a_densityGradientsIto,
-                                                  const Vector<const EBAMRCellData*>& a_densityGradientsCDR,
-                                                  const Real                          a_dt) noexcept
+ItoKMCStepper::advanceReactionNetwork(EBAMRCellData&                      a_physicsDt,
+                                      const EBAMRCellData&                a_electricField,
+                                      const Vector<const EBAMRCellData*>& a_densitiesIto,
+                                      const Vector<const EBAMRCellData*>& a_densityGradientsIto,
+                                      const Vector<const EBAMRCellData*>& a_densityGradientsCDR,
+                                      const Real                          a_dt) noexcept
 {
   CH_TIMERS("ItoKMCStepper::advanceReactionNetwork");
   CH_TIMER("ItoKMCStepper::advanceReactionNetwork::compute_ppc", t1);
@@ -5192,9 +5086,8 @@ ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(EBAMRCellData&                
   CH_STOP(t5);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::depositCdrProducts(EBAMRCellData& a_cdrChange) noexcept
+ItoKMCStepper::depositCdrProducts(EBAMRCellData& a_cdrChange) noexcept
 {
   CH_TIME("ItoKMCStepper::depositCdrProducts");
   if (m_verbosity > 5) {
@@ -5284,17 +5177,16 @@ ItoKMCStepper<I, C, R, F>::depositCdrProducts(EBAMRCellData& a_cdrChange) noexce
   }
 }
 
-template <typename I, typename C, typename R, typename F>
-inline void
-ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(LevelData<EBCellFAB>&               a_particlesPerCell,
-                                                  LevelData<EBCellFAB>&               a_newPhotonsPerCell,
-                                                  LevelData<EBCellFAB>&               a_physicsDt,
-                                                  const LevelData<EBCellFAB>&         a_electricField,
-                                                  const Vector<const EBAMRCellData*>& a_densitiesIto,
-                                                  const Vector<const EBAMRCellData*>& a_densityGradientsIto,
-                                                  const Vector<const EBAMRCellData*>& a_densityGradientsCDR,
-                                                  const int                           a_level,
-                                                  const Real                          a_dt) const noexcept
+void
+ItoKMCStepper::advanceReactionNetwork(LevelData<EBCellFAB>&               a_particlesPerCell,
+                                      LevelData<EBCellFAB>&               a_newPhotonsPerCell,
+                                      LevelData<EBCellFAB>&               a_physicsDt,
+                                      const LevelData<EBCellFAB>&         a_electricField,
+                                      const Vector<const EBAMRCellData*>& a_densitiesIto,
+                                      const Vector<const EBAMRCellData*>& a_densityGradientsIto,
+                                      const Vector<const EBAMRCellData*>& a_densityGradientsCDR,
+                                      const int                           a_level,
+                                      const Real                          a_dt) const noexcept
 {
   CH_TIME("ItoKMCStepper::advanceReactionNetwork(LD<EBCellFAB>x3, int, Real)");
   if (m_verbosity > 5) {
@@ -5339,20 +5231,19 @@ ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(LevelData<EBCellFAB>&         
   }
 }
 
-template <typename I, typename C, typename R, typename F>
-inline void
-ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(EBCellFAB&                          a_particlesPerCell,
-                                                  EBCellFAB&                          a_newPhotonsPerCell,
-                                                  EBCellFAB&                          a_physicsDt,
-                                                  const EBCellFAB&                    a_electricField,
-                                                  const Vector<const EBAMRCellData*>& a_densitiesIto,
-                                                  const Vector<const EBAMRCellData*>& a_densityGradientsIto,
-                                                  const Vector<const EBAMRCellData*>& a_densityGradientsCDR,
-                                                  const int                           a_level,
-                                                  const DataIndex                     a_din,
-                                                  const Box                           a_box,
-                                                  const RealVect&                     a_dx,
-                                                  const Real                          a_dt) const noexcept
+void
+ItoKMCStepper::advanceReactionNetwork(EBCellFAB&                          a_particlesPerCell,
+                                      EBCellFAB&                          a_newPhotonsPerCell,
+                                      EBCellFAB&                          a_physicsDt,
+                                      const EBCellFAB&                    a_electricField,
+                                      const Vector<const EBAMRCellData*>& a_densitiesIto,
+                                      const Vector<const EBAMRCellData*>& a_densityGradientsIto,
+                                      const Vector<const EBAMRCellData*>& a_densityGradientsCDR,
+                                      const int                           a_level,
+                                      const DataIndex                     a_din,
+                                      const Box                           a_box,
+                                      const RealVect&                     a_dx,
+                                      const Real                          a_dt) const noexcept
 {
   CH_TIME("ItoKMCStepper::advanceReactionNetwork(EBCellFABx3, int, DataIndex, Box, Realx2)");
   if (m_verbosity > 5) {
@@ -5538,13 +5429,12 @@ ItoKMCStepper<I, C, R, F>::advanceReactionNetwork(EBCellFAB&                    
   BoxLoops::loop(vofit, irregularKernel);
 }
 
-template <typename I, typename C, typename R, typename F>
-inline void
-ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBAMRCellData& a_newParticlesPerCell,
-                                              const EBAMRCellData& a_oldParticlesPerCell,
-                                              const EBAMRCellData& a_newPhotonsPerCell,
-                                              const EBAMRCellData& a_cdrProduction,
-                                              const EBAMRCellData& a_electricField) const noexcept
+void
+ItoKMCStepper::reconcileParticles(const EBAMRCellData& a_newParticlesPerCell,
+                                  const EBAMRCellData& a_oldParticlesPerCell,
+                                  const EBAMRCellData& a_newPhotonsPerCell,
+                                  const EBAMRCellData& a_cdrProduction,
+                                  const EBAMRCellData& a_electricField) const noexcept
 {
   CH_TIME("ItoKMCStepper::reconcileParticles(EBAMRCellDatax4)");
   if (m_verbosity > 5) {
@@ -5567,14 +5457,13 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBAMRCellData& a_newParticle
   }
 }
 
-template <typename I, typename C, typename R, typename F>
-inline void
-ItoKMCStepper<I, C, R, F>::reconcileParticles(const LevelData<EBCellFAB>& a_newParticlesPerCell,
-                                              const LevelData<EBCellFAB>& a_oldParticlesPerCell,
-                                              const LevelData<EBCellFAB>& a_newPhotonsPerCell,
-                                              const LevelData<EBCellFAB>& a_cdrProduction,
-                                              const LevelData<EBCellFAB>& a_electricField,
-                                              const int                   a_level) const noexcept
+void
+ItoKMCStepper::reconcileParticles(const LevelData<EBCellFAB>& a_newParticlesPerCell,
+                                  const LevelData<EBCellFAB>& a_oldParticlesPerCell,
+                                  const LevelData<EBCellFAB>& a_newPhotonsPerCell,
+                                  const LevelData<EBCellFAB>& a_cdrProduction,
+                                  const LevelData<EBCellFAB>& a_electricField,
+                                  const int                   a_level) const noexcept
 {
   CH_TIME("ItoKMCStepper::reconcileParticles(LevelData<EBCellFAB>x4, int)");
   if (m_verbosity > 5) {
@@ -5610,17 +5499,16 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const LevelData<EBCellFAB>& a_newP
   }
 }
 
-template <typename I, typename C, typename R, typename F>
-inline void
-ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBCellFAB& a_newParticlesPerCell,
-                                              const EBCellFAB& a_oldParticlesPerCell,
-                                              const EBCellFAB& a_newPhotonsPerCell,
-                                              const EBCellFAB& a_cdrProduction,
-                                              const EBCellFAB& a_electricField,
-                                              const int        a_level,
-                                              const DataIndex  a_din,
-                                              const Box        a_box,
-                                              const RealVect&  a_dx) const noexcept
+void
+ItoKMCStepper::reconcileParticles(const EBCellFAB& a_newParticlesPerCell,
+                                  const EBCellFAB& a_oldParticlesPerCell,
+                                  const EBCellFAB& a_newPhotonsPerCell,
+                                  const EBCellFAB& a_cdrProduction,
+                                  const EBCellFAB& a_electricField,
+                                  const int        a_level,
+                                  const DataIndex  a_din,
+                                  const Box        a_box,
+                                  const RealVect&  a_dx) const noexcept
 {
   CH_TIMERS("ItoKMCStepper::reconcileParticles(patch)");
   CH_TIMER("ItoKMCStepper::reconcileParticles(patch)::collect_ptr", t1);
@@ -5941,9 +5829,8 @@ ItoKMCStepper<I, C, R, F>::reconcileParticles(const EBCellFAB& a_newParticlesPer
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::reconcilePhotoionization() noexcept
+ItoKMCStepper::reconcilePhotoionization() noexcept
 {
   CH_TIME("ItoKMCStepper::reconcilePhotoionization()");
   if (m_verbosity > 5) {
@@ -5999,9 +5886,8 @@ ItoKMCStepper<I, C, R, F>::reconcilePhotoionization() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBAMRCellData& a_cdrChange, const Real a_dt) noexcept
+ItoKMCStepper::reconcileCdrDensities(const EBAMRCellData& a_cdrChange, const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::reconcileCdrDensities(EBAMRCellData, Real)");
   if (m_verbosity > 5) {
@@ -6079,11 +5965,10 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBAMRCellData& a_cdrChang
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const LevelData<EBCellFAB>& a_cdrChange,
-                                                 const int                   a_level,
-                                                 const Real                  a_dt) noexcept
+ItoKMCStepper::reconcileCdrDensities(const LevelData<EBCellFAB>& a_cdrChange,
+                                     const int                   a_level,
+                                     const Real                  a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::reconcileCdrDensities(LD<EBCellFAB>, int, Real)");
   if (m_verbosity > 5) {
@@ -6108,14 +5993,13 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const LevelData<EBCellFAB>& a_c
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
-                                                 const int        a_level,
-                                                 const DataIndex  a_din,
-                                                 const Box        a_box,
-                                                 const RealVect&  a_dx,
-                                                 const Real       a_dt) noexcept
+ItoKMCStepper::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
+                                     const int        a_level,
+                                     const DataIndex  a_din,
+                                     const Box        a_box,
+                                     const RealVect&  a_dx,
+                                     const Real       a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::reconcileCdrDensities(EBCellFAB, int, DataIndex, Box, Realx2)");
   if (m_verbosity > 5) {
@@ -6164,9 +6048,8 @@ ItoKMCStepper<I, C, R, F>::reconcileCdrDensities(const EBCellFAB& a_cdrChange,
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::coarsenCDRSolvers(const bool a_interpGhosts) noexcept
+ItoKMCStepper::coarsenCDRSolvers(const bool a_interpGhosts) noexcept
 {
   CH_TIME("ItoKMCStepper::coarsenCDRSolvers");
   if (m_verbosity > 5) {
@@ -6194,9 +6077,8 @@ ItoKMCStepper<I, C, R, F>::coarsenCDRSolvers(const bool a_interpGhosts) noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 bool
-ItoKMCStepper<I, C, R, F>::needSecondaryEmissionEB() const noexcept
+ItoKMCStepper::needSecondaryEmissionEB() const noexcept
 {
   CH_TIME("ItoKMCStepper::needSecondaryEmissionEB");
   if (m_verbosity > 5) {
@@ -6230,10 +6112,9 @@ ItoKMCStepper<I, C, R, F>::needSecondaryEmissionEB() const noexcept
   return ParallelOps::sum(numPrimaries) > 0LL;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::fetchSecondaryEmissionFluxesEB(std::vector<Scratch<EBAMRIVData>>& a_storage,
-                                                          Vector<EBAMRIVData*>&              a_cdrFluxes) const noexcept
+ItoKMCStepper::fetchSecondaryEmissionFluxesEB(std::vector<Scratch<EBAMRIVData>>& a_storage,
+                                              Vector<EBAMRIVData*>&              a_cdrFluxes) const noexcept
 {
   CH_TIME("ItoKMCStepper::fetchSecondaryEmissionFluxesEB");
   if (m_verbosity > 5) {
@@ -6255,9 +6136,8 @@ ItoKMCStepper<I, C, R, F>::fetchSecondaryEmissionFluxesEB(std::vector<Scratch<EB
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(Vector<EBAMRIVData*>& a_cdrFluxes, const Real a_dt) noexcept
+ItoKMCStepper::fillSecondaryEmissionEB(Vector<EBAMRIVData*>& a_cdrFluxes, const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::fillSecondaryEmissionEB(Real)");
   if (m_verbosity > 5) {
@@ -6335,18 +6215,16 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(Vector<EBAMRIVData*>& a_cdrFl
                                 a_dt);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(
-  Vector<RefCountedPtr<ParticleContainer<ItoParticle>>>& a_secondaryParticles,
-  Vector<EBAMRIVData*>&                                  a_cdrFluxes,
-  Vector<RefCountedPtr<ParticleContainer<Photon>>>&      a_secondaryPhotons,
-  EBAMRIVData&                                           a_surfaceSpecies,
-  Vector<ParticleContainer<ItoParticle>*>&               a_primaryParticles,
-  Vector<EBAMRIVData>&                                   a_cdrFluxesExtrap,
-  Vector<ParticleContainer<Photon>*>&                    a_primaryPhotons,
-  const EBAMRCellData&                                   a_electricField,
-  const Real                                             a_dt) noexcept
+ItoKMCStepper::fillSecondaryEmissionEB(Vector<RefCountedPtr<ParticleContainer<ItoParticle>>>& a_secondaryParticles,
+                                       Vector<EBAMRIVData*>&                                  a_cdrFluxes,
+                                       Vector<RefCountedPtr<ParticleContainer<Photon>>>&      a_secondaryPhotons,
+                                       EBAMRIVData&                                           a_surfaceSpecies,
+                                       Vector<ParticleContainer<ItoParticle>*>&               a_primaryParticles,
+                                       Vector<EBAMRIVData>&                                   a_cdrFluxesExtrap,
+                                       Vector<ParticleContainer<Photon>*>&                    a_primaryPhotons,
+                                       const EBAMRCellData&                                   a_electricField,
+                                       const Real                                             a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::fillSecondaryEmissionEB(full)");
   if (m_verbosity > 5) {
@@ -6616,9 +6494,8 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionEB(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::resolveSecondaryEmissionEB(const Vector<EBAMRIVData*>& a_cdrFluxes, const Real a_dt) noexcept
+ItoKMCStepper::resolveSecondaryEmissionEB(const Vector<EBAMRIVData*>& a_cdrFluxes, const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::resolveSecondaryEmissionEB(short)");
   if (m_verbosity > 5) {
@@ -6680,13 +6557,12 @@ ItoKMCStepper<I, C, R, F>::resolveSecondaryEmissionEB(const Vector<EBAMRIVData*>
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::resolveSecondaryEmissionEB(Vector<ParticleContainer<ItoParticle>*>& a_secondaryParticles,
-                                                      Vector<ParticleContainer<ItoParticle>*>& a_primaryParticles,
-                                                      Vector<EBAMRIVData*>&                    a_cdrFluxes,
-                                                      EBAMRIVData&                             a_surfaceChargeDensity,
-                                                      const Real                               a_dt) noexcept
+ItoKMCStepper::resolveSecondaryEmissionEB(Vector<ParticleContainer<ItoParticle>*>& a_secondaryParticles,
+                                          Vector<ParticleContainer<ItoParticle>*>& a_primaryParticles,
+                                          Vector<EBAMRIVData*>&                    a_cdrFluxes,
+                                          EBAMRIVData&                             a_surfaceChargeDensity,
+                                          const Real                               a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::resolveSecondaryEmissionEB(full)");
   if (m_verbosity > 5) {
@@ -6806,9 +6682,8 @@ ItoKMCStepper<I, C, R, F>::resolveSecondaryEmissionEB(Vector<ParticleContainer<I
   m_amr->conservativeAverage(a_surfaceChargeDensity, m_fluidRealm, m_plasmaPhase);
 }
 
-template <typename I, typename C, typename R, typename F>
 bool
-ItoKMCStepper<I, C, R, F>::needSecondaryEmissionDomain() const noexcept
+ItoKMCStepper::needSecondaryEmissionDomain() const noexcept
 {
   CH_TIME("ItoKMCStepper::needSecondaryEmissionDomain");
   if (m_verbosity > 5) {
@@ -6834,9 +6709,8 @@ ItoKMCStepper<I, C, R, F>::needSecondaryEmissionDomain() const noexcept
   return ParallelOps::sum(numPrimaries) > 0LL;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionDomain(const Real a_dt) noexcept
+ItoKMCStepper::fillSecondaryEmissionDomain(const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::fillSecondaryEmissionDomain(Real)");
   if (m_verbosity > 5) {
@@ -6865,15 +6739,13 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionDomain(const Real a_dt) noexcept
                                     a_dt);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionDomain(
-  Vector<RefCountedPtr<ParticleContainer<ItoParticle>>>& a_secondaryParticles,
-  Vector<RefCountedPtr<ParticleContainer<Photon>>>&      a_secondaryPhotons,
-  Vector<ParticleContainer<ItoParticle>*>&               a_primaryParticles,
-  Vector<ParticleContainer<Photon>*>&                    a_primaryPhotons,
-  const EBAMRCellData&                                   a_electricField,
-  const Real                                             a_dt) noexcept
+ItoKMCStepper::fillSecondaryEmissionDomain(Vector<RefCountedPtr<ParticleContainer<ItoParticle>>>& a_secondaryParticles,
+                                           Vector<RefCountedPtr<ParticleContainer<Photon>>>&      a_secondaryPhotons,
+                                           Vector<ParticleContainer<ItoParticle>*>&               a_primaryParticles,
+                                           Vector<ParticleContainer<Photon>*>&                    a_primaryPhotons,
+                                           const EBAMRCellData&                                   a_electricField,
+                                           const Real                                             a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::fillSecondaryEmissionDomain(full)");
   if (m_verbosity > 5) {
@@ -7111,9 +6983,8 @@ ItoKMCStepper<I, C, R, F>::fillSecondaryEmissionDomain(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::resolveSecondaryEmissionDomain() noexcept
+ItoKMCStepper::resolveSecondaryEmissionDomain() noexcept
 {
   CH_TIME("ItoKMCStepper::resolveSecondaryEmissionDomain");
   if (m_verbosity > 5) {
@@ -7133,9 +7004,8 @@ ItoKMCStepper<I, C, R, F>::resolveSecondaryEmissionDomain() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computePhysicsDt(EBAMRCellData& a_physicsDt) noexcept
+ItoKMCStepper::computePhysicsDt(EBAMRCellData& a_physicsDt) noexcept
 {
   CH_TIME("ItoKMCStepper::computePhysicsDt()");
   if (m_verbosity > 5) {
@@ -7150,9 +7020,8 @@ ItoKMCStepper<I, C, R, F>::computePhysicsDt(EBAMRCellData& a_physicsDt) noexcept
   m_physicsDt = minDt;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computeDummyPhysicsDt() noexcept
+ItoKMCStepper::computeDummyPhysicsDt() noexcept
 {
   CH_TIME("ItoKMCStepper::computeDummyPhysicsDt()");
   if (m_verbosity > 5) {
@@ -7248,9 +7117,8 @@ ItoKMCStepper<I, C, R, F>::computeDummyPhysicsDt() noexcept
   this->computePhysicsDt(physicsDt);
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeTotalCharge() const noexcept
+ItoKMCStepper::computeTotalCharge() const noexcept
 {
   CH_TIME("ItoKMCStepper::computeTotalCharge()");
   if (m_verbosity > 5) {
@@ -7272,9 +7140,8 @@ ItoKMCStepper<I, C, R, F>::computeTotalCharge() const noexcept
   return totalCharge;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeQplus() const noexcept
+ItoKMCStepper::computeQplus() const noexcept
 {
   CH_TIME("ItoKMCStepper::computeQplus()");
   if (m_verbosity > 5) {
@@ -7316,9 +7183,8 @@ ItoKMCStepper<I, C, R, F>::computeQplus() const noexcept
   return totalCharge * Units::Qe;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeQminu() const noexcept
+ItoKMCStepper::computeQminu() const noexcept
 {
   CH_TIME("ItoKMCStepper::computeQminu()");
   if (m_verbosity > 5) {
@@ -7360,9 +7226,8 @@ ItoKMCStepper<I, C, R, F>::computeQminu() const noexcept
   return totalCharge * Units::Qe;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeQsurf() const noexcept
+ItoKMCStepper::computeQsurf() const noexcept
 {
   CH_TIME("ItoKMCStepper::computeQsurf()");
   if (m_verbosity > 5) {
@@ -7372,9 +7237,8 @@ ItoKMCStepper<I, C, R, F>::computeQsurf() const noexcept
   return m_sigmaSolver->computeMass();
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCStepper<I, C, R, F>::computeQsurfSpecies(const int a_species) const noexcept
+ItoKMCStepper::computeQsurfSpecies(const int a_species) const noexcept
 {
   CH_TIME("ItoKMCStepper::computeQsurfSpecies()");
   if (m_verbosity > 5) {
@@ -7388,9 +7252,8 @@ ItoKMCStepper<I, C, R, F>::computeQsurfSpecies(const int a_species) const noexce
   return Z * Units::Qe * m_surfaceSolvers[a_species]->computeMass();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::advancePhotons(const Real a_dt) noexcept
+ItoKMCStepper::advancePhotons(const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCStepper::advancePhotons(Real)");
   if (m_verbosity > 5) {
@@ -7439,9 +7302,8 @@ ItoKMCStepper<I, C, R, F>::advancePhotons(const Real a_dt) noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::sortPhotonsByCell(const McPhoto::WhichContainer a_which) noexcept
+ItoKMCStepper::sortPhotonsByCell(const McPhoto::WhichContainer a_which) noexcept
 {
   CH_TIME("ItoKMCStepper::sortPhotonsByCell(McPhoto::WhichContainer)");
   if (m_verbosity > 5) {
@@ -7453,9 +7315,8 @@ ItoKMCStepper<I, C, R, F>::sortPhotonsByCell(const McPhoto::WhichContainer a_whi
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::sortPhotonsByPatch(const McPhoto::WhichContainer a_which) noexcept
+ItoKMCStepper::sortPhotonsByPatch(const McPhoto::WhichContainer a_which) noexcept
 {
   CH_TIME("ItoKMCStepper::sortPhotonsByPatch(McPhoto::WhichContainer)");
   if (m_verbosity > 5) {
@@ -7467,9 +7328,8 @@ ItoKMCStepper<I, C, R, F>::sortPhotonsByPatch(const McPhoto::WhichContainer a_wh
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 Vector<RefCountedPtr<ItoSolver>>
-ItoKMCStepper<I, C, R, F>::getLoadBalanceSolvers() const noexcept
+ItoKMCStepper::getLoadBalanceSolvers() const noexcept
 {
   CH_TIME("ItoKMCStepper::getLoadBalanceSolvers()");
   if (m_verbosity > 5) {
@@ -7502,9 +7362,8 @@ ItoKMCStepper<I, C, R, F>::getLoadBalanceSolvers() const noexcept
   return lbSolvers;
 }
 
-template <typename I, typename C, typename R, typename F>
 bool
-ItoKMCStepper<I, C, R, F>::loadBalanceThisRealm(const std::string& a_realm) const
+ItoKMCStepper::loadBalanceThisRealm(const std::string& a_realm) const
 {
   CH_TIME("TimeStepper::loadBalanceThisRealm");
   if (m_verbosity > 5) {
@@ -7523,14 +7382,13 @@ ItoKMCStepper<I, C, R, F>::loadBalanceThisRealm(const std::string& a_realm) cons
   return ret;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::loadBalanceBoxes(Vector<Vector<int>>&             a_procs,
-                                            Vector<Vector<Box>>&             a_boxes,
-                                            const std::string&               a_realm,
-                                            const Vector<DisjointBoxLayout>& a_grids,
-                                            const int                        a_lmin,
-                                            const int                        a_finestLevel)
+ItoKMCStepper::loadBalanceBoxes(Vector<Vector<int>>&             a_procs,
+                                Vector<Vector<Box>>&             a_boxes,
+                                const std::string&               a_realm,
+                                const Vector<DisjointBoxLayout>& a_grids,
+                                const int                        a_lmin,
+                                const int                        a_finestLevel)
 {
   CH_TIME("ItoKMCStepper::loadBalanceBoxes");
   if (m_verbosity > 5) {
@@ -7545,14 +7403,13 @@ ItoKMCStepper<I, C, R, F>::loadBalanceBoxes(Vector<Vector<int>>&             a_p
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::loadBalanceParticleRealm(Vector<Vector<int>>&             a_procs,
-                                                    Vector<Vector<Box>>&             a_boxes,
-                                                    const std::string                a_realm,
-                                                    const Vector<DisjointBoxLayout>& a_grids,
-                                                    const int                        a_lmin,
-                                                    const int                        a_finestLevel) noexcept
+ItoKMCStepper::loadBalanceParticleRealm(Vector<Vector<int>>&             a_procs,
+                                        Vector<Vector<Box>>&             a_boxes,
+                                        const std::string                a_realm,
+                                        const Vector<DisjointBoxLayout>& a_grids,
+                                        const int                        a_lmin,
+                                        const int                        a_finestLevel) noexcept
 {
   CH_TIME("ItoKMCStepper::loadBalanceParticleRealm(...)");
   if (m_verbosity > 5) {
@@ -7712,14 +7569,13 @@ ItoKMCStepper<I, C, R, F>::loadBalanceParticleRealm(Vector<Vector<int>>&        
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::loadBalanceFluidRealm(Vector<Vector<int>>&             a_procs,
-                                                 Vector<Vector<Box>>&             a_boxes,
-                                                 const std::string                a_realm,
-                                                 const Vector<DisjointBoxLayout>& a_grids,
-                                                 const int                        a_lmin,
-                                                 const int                        a_finestLevel) noexcept
+ItoKMCStepper::loadBalanceFluidRealm(Vector<Vector<int>>&             a_procs,
+                                     Vector<Vector<Box>>&             a_boxes,
+                                     const std::string                a_realm,
+                                     const Vector<DisjointBoxLayout>& a_grids,
+                                     const int                        a_lmin,
+                                     const int                        a_finestLevel) noexcept
 {
   CH_TIME("ItoKMCStepper::loadBalanceFluidRealm(...)");
   if (m_verbosity > 5) {
@@ -7763,9 +7619,8 @@ ItoKMCStepper<I, C, R, F>::loadBalanceFluidRealm(Vector<Vector<int>>&           
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 Vector<long int>
-ItoKMCStepper<I, C, R, F>::getCheckpointLoads(const std::string& a_realm, const int a_level) const
+ItoKMCStepper::getCheckpointLoads(const std::string& a_realm, const int a_level) const
 {
   CH_TIME("ItoKMCStepper::getCheckpointLoads(...)");
   if (m_verbosity > 5) {
@@ -7812,9 +7667,8 @@ ItoKMCStepper<I, C, R, F>::getCheckpointLoads(const std::string& a_realm, const 
   return loads;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCStepper<I, C, R, F>::computePhysicsPlotVariables(EBAMRCellData& a_physicsPlotVars) noexcept
+ItoKMCStepper::computePhysicsPlotVariables(EBAMRCellData& a_physicsPlotVars) noexcept
 {
   CH_TIME("ItoKMCStepper::computePhysicsPlotVariables");
   if (m_verbosity > 5) {
@@ -7984,5 +7838,3 @@ ItoKMCStepper<I, C, R, F>::computePhysicsPlotVariables(EBAMRCellData& a_physicsP
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif

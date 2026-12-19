@@ -26,8 +26,7 @@ namespace ItoKMC {
  * the actual tagging criterion themselves. However, this class at the very least exposes the per-cell
  * refinement/coarsening in terms of the electric field only.
  */
-template <typename S>
-class ItoKMCFieldTagger : public ItoKMCTagger<S>
+class ItoKMCFieldTagger : public ItoKMCTagger
 {
 public:
   /**
@@ -158,7 +157,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCFieldTaggerImplem.H>
 
 #endif

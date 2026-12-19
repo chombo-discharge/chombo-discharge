@@ -497,6 +497,27 @@ CdrLayout<T>::getDomainFlux()
   return domainFlux;
 }
 
+template <class T>
+RefCountedPtr<CdrLayout<T>>
+CdrLayout<T>::make(const Vector<RefCountedPtr<CdrSpecies>>& a_species, const std::string& a_type)
+{
+  CH_TIME("CdrLayout<T>::make");
+
+  auto layout = RefCountedPtr<CdrLayout<T>>(new CdrLayout<T>(a_species));
+
+  for (int i = 0; i < a_species.size(); i++) {
+    RefCountedPtr<T> solver = T::registry().make(a_type);
+
+    solver->setSpecies(a_species[i]);
+    solver->setPhase(phase::gas);
+    solver->setVerbosity(-1);
+
+    layout->addSolver(solver);
+  }
+
+  return layout;
+}
+
 template <class T, class S>
 CdrFactory<T, S>::CdrFactory()
 {

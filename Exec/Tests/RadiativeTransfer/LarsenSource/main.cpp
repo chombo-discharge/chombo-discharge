@@ -40,9 +40,8 @@ main(int argc, char* argv[])
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
-  auto timestepper = RefCountedPtr<RadiativeTransferStepper<EddingtonSP1>>(
-    new RadiativeTransferStepper<EddingtonSP1>());
-  auto engine = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
+  auto timestepper = RefCountedPtr<RadiativeTransferStepper>(new RadiativeTransferStepper("EddingtonSP1"));
+  auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
   engine->setupAndRun();
 

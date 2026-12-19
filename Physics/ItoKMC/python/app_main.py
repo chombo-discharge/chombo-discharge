@@ -30,11 +30,6 @@ def write_template(args):
     mainf.write("using namespace ChomboDischarge;\n")
     mainf.write("using namespace Physics::ItoKMC;\n")
     mainf.write("\n")    
-    mainf.write("using I = " + args.ito_solver + ";\n")
-    mainf.write("using C = " + args.cdr_solver + ";\n")
-    mainf.write("using R = " + args.rte_solver + ";\n")
-    mainf.write("using F = " + args.field_solver + ";\n")
-    mainf.write("\n")        
     mainf.write("int main(int argc, char* argv[]){\n")
     mainf.write("  ChomboDischarge::initialize(argc, argv);\n")
     mainf.write("\n")    
@@ -49,9 +44,9 @@ def write_template(args):
     mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
     mainf.write("  auto physics     = RefCountedPtr<ItoKMCPhysics> (new " + args.physics + "());\n")
-    mainf.write("  auto timestepper = RefCountedPtr<ItoKMCStepper<I, C, R, F>> (new " + args.time_stepper + "<I, C, R, F>(physics));\n")
+    mainf.write("  auto timestepper = RefCountedPtr<ItoKMCStepper> (new " + args.time_stepper + "(physics, \"" + args.ito_solver + "\", \"" + args.cdr_solver + "\", \"" + args.rte_solver + "\", \"" + args.field_solver + "\"));\n")
     if args.cell_tagger != "none":
-        mainf.write("  auto tagger      = RefCountedPtr<CellTagger> (new " + args.cell_tagger + "<ItoKMCStepper<I, C, R, F>>(physics, timestepper, amr));\n")
+        mainf.write("  auto tagger      = RefCountedPtr<CellTagger> (new " + args.cell_tagger + "(physics, timestepper, amr));\n")
     else:
         mainf.write("  auto tagger      = RefCountedPtr<CellTagger> (nullptr);\n")
     mainf.write("  auto driver      = RefCountedPtr<Driver> (new Driver(compgeom, timestepper, amr, tagger));\n")

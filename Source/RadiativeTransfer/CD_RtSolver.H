@@ -17,6 +17,7 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_Options.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_AmrMesh.H>
@@ -33,6 +34,13 @@
 class RtSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<RtSolver>&
+  registry();
+
   /**
    * @brief Constructor
    */

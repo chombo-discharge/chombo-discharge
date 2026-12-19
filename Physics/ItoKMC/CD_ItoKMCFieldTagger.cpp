@@ -5,13 +5,10 @@
  */
 
 /**
- * @file   CD_ItoKMCFieldTaggerImplem.H
+ * @file   CD_ItoKMCFieldTagger.cpp
  * @brief  Implementation of CD_ItoKMCFieldTagger.H
  * @author Robert Marskar
  */
-
-#ifndef CD_ITOKMCFIELDTAGGERIMPLEM_H
-#define CD_ITOKMCFIELDTAGGERIMPLEM_H
 
 // Our includes
 #include <CD_ItoKMCFieldTagger.H>
@@ -21,8 +18,7 @@
 
 using namespace Physics::ItoKMC;
 
-template <typename S>
-ItoKMCFieldTagger<S>::ItoKMCFieldTagger() noexcept
+ItoKMCFieldTagger::ItoKMCFieldTagger() noexcept
 {
   CH_TIME("ItoKMCFieldTagger::ItoKMCFieldTagger");
   if (this->m_verbosity > 5) {
@@ -32,13 +28,11 @@ ItoKMCFieldTagger<S>::ItoKMCFieldTagger() noexcept
   this->m_name = "ItoKMCFieldTagger";
 }
 
-template <typename S>
-ItoKMCFieldTagger<S>::~ItoKMCFieldTagger() noexcept
+ItoKMCFieldTagger::~ItoKMCFieldTagger() noexcept
 {}
 
-template <typename S>
 void
-ItoKMCFieldTagger<S>::allocateStorage() const noexcept
+ItoKMCFieldTagger::allocateStorage() const noexcept
 {
   CH_TIME("ItoKMCFieldTagger::allocateStorage");
   if (this->m_verbosity > 5) {
@@ -52,9 +46,8 @@ ItoKMCFieldTagger<S>::allocateStorage() const noexcept
   (this->m_amr)->allocate(m_gradE, this->m_realm, this->m_phase, SpaceDim);
 }
 
-template <typename S>
 void
-ItoKMCFieldTagger<S>::deallocateStorage() const noexcept
+ItoKMCFieldTagger::deallocateStorage() const noexcept
 {
   CH_TIME("ItoKMCFieldTagger::deallocateStorage");
   if (this->m_verbosity > 5) {
@@ -66,9 +59,8 @@ ItoKMCFieldTagger<S>::deallocateStorage() const noexcept
   this->m_amr->deallocate(m_gradE);
 }
 
-template <typename S>
 void
-ItoKMCFieldTagger<S>::computeElectricField(EBAMRCellData& a_E, EBAMRCellData& a_gradE) const noexcept
+ItoKMCFieldTagger::computeElectricField(EBAMRCellData& a_E, EBAMRCellData& a_gradE) const noexcept
 {
   CH_TIME("ItoKMCFieldTagger::computeElectricField");
   if (this->m_verbosity > 5) {
@@ -94,9 +86,8 @@ ItoKMCFieldTagger<S>::computeElectricField(EBAMRCellData& a_E, EBAMRCellData& a_
   this->m_amr->interpToCentroids(a_gradE, this->m_realm, this->m_phase);
 }
 
-template <typename S>
 void
-ItoKMCFieldTagger<S>::computeTagFields() const noexcept
+ItoKMCFieldTagger::computeTagFields() const noexcept
 {
   CH_TIME("ItoKMCFieldTagger::computeTagFields");
   if (this->m_verbosity > 5) {
@@ -205,5 +196,3 @@ ItoKMCFieldTagger<S>::computeTagFields() const noexcept
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif

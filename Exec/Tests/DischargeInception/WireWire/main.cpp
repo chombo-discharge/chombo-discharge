@@ -9,8 +9,6 @@ using namespace ChomboDischarge;
 using namespace Physics::DischargeInception;
 
 using P = DischargeInceptionParticle;
-using F = FieldSolverGMG;
-using C = CdrCTU;
 
 int
 main(int argc, char* argv[])
@@ -86,7 +84,7 @@ main(int argc, char* argv[])
   // clang-format off
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
-  auto timestepper = RefCountedPtr<DischargeInceptionStepper<P, F, C>>(new DischargeInceptionStepper<P, F, C>());
+  auto timestepper = RefCountedPtr<DischargeInceptionStepper<P>>(new DischargeInceptionStepper<P>("FieldSolverGMG", "CdrCTU"));
   auto celltagger  = RefCountedPtr<DischargeInceptionTagger>(new DischargeInceptionTagger(amr, timestepper->getElectricField(), alphaEff));
   auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, celltagger));
   // clang-format on  

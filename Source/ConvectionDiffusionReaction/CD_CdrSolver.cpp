@@ -15,6 +15,8 @@
 #include <EBArith.H>
 
 // Our includes
+#include <CD_CdrGodunov.H>
+#include <CD_CdrCTU.H>
 #include <CD_ParmParseBridge.H>
 #include <CD_CdrSolver.H>
 #include <CD_DataOps.H>
@@ -2984,6 +2986,21 @@ CdrSolver::readCaseBlock()
   }
 
   m_caseBlock = block;
+}
+
+const Registry<CdrSolver>&
+CdrSolver::registry()
+{
+  static const Registry<CdrSolver> table = []() {
+    Registry<CdrSolver> ret("CDR solver");
+
+    ret.add<CdrCTU>();
+    ret.add<CdrGodunov>();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 #include <CD_NamespaceFooter.H>

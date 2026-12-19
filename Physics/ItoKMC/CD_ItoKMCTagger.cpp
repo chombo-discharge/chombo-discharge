@@ -5,13 +5,10 @@
  */
 
 /**
- * @file   CD_ItoKMCTaggerImplem.H
+ * @file   CD_ItoKMCTagger.cpp
  * @brief  Implementation of CD_ItoKMCTagger.H
  * @author Robert Marskar
  */
-
-#ifndef CD_ITOKMCTAGGERIMPLEM_H
-#define CD_ITOKMCTAGGERIMPLEM_H
 
 // Chombo includes
 #include <ParmParse.H>
@@ -23,8 +20,7 @@
 
 using namespace Physics::ItoKMC;
 
-template <typename S>
-ItoKMCTagger<S>::ItoKMCTagger()
+ItoKMCTagger::ItoKMCTagger()
 {
   CH_TIME("ItoKMCTagger::ItoKMCTagger");
   m_verbosity = -1;
@@ -39,24 +35,21 @@ ItoKMCTagger<S>::ItoKMCTagger()
   m_plotData  = false;
 }
 
-template <typename S>
-ItoKMCTagger<S>::ItoKMCTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-                              const RefCountedPtr<S>&             a_timeStepper,
-                              const RefCountedPtr<AmrMesh>&       a_amr) noexcept
-  : ItoKMCTagger<S>()
+ItoKMCTagger::ItoKMCTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
+                           const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
+                           const RefCountedPtr<AmrMesh>&       a_amr) noexcept
+  : ItoKMCTagger()
 {
   this->define(a_physics, a_timeStepper, a_amr);
 }
 
-template <typename S>
-ItoKMCTagger<S>::~ItoKMCTagger() noexcept
+ItoKMCTagger::~ItoKMCTagger() noexcept
 {}
 
-template <typename S>
 void
-ItoKMCTagger<S>::define(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-                        const RefCountedPtr<S>&             a_timeStepper,
-                        const RefCountedPtr<AmrMesh>&       a_amr) noexcept
+ItoKMCTagger::define(const RefCountedPtr<ItoKMCPhysics>& a_physics,
+                     const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
+                     const RefCountedPtr<AmrMesh>&       a_amr) noexcept
 
 {
   CH_TIME("ItoKMCTagger::define");
@@ -70,9 +63,8 @@ ItoKMCTagger<S>::define(const RefCountedPtr<ItoKMCPhysics>& a_physics,
   m_isDefined   = true;
 }
 
-template <typename S>
 void
-ItoKMCTagger<S>::regrid() noexcept
+ItoKMCTagger::regrid() noexcept
 {
   CH_TIME("ItoKMCTagger::regrid");
   if (m_verbosity > 5) {
@@ -93,9 +85,8 @@ ItoKMCTagger<S>::regrid() noexcept
   }
 }
 
-template <typename S>
 void
-ItoKMCTagger<S>::setPhase(const phase::which_phase a_phase) noexcept
+ItoKMCTagger::setPhase(const phase::which_phase a_phase) noexcept
 {
   CH_TIME("ItoKMCTagger::setPhase");
   if (m_verbosity > 5) {
@@ -105,9 +96,8 @@ ItoKMCTagger<S>::setPhase(const phase::which_phase a_phase) noexcept
   m_phase = a_phase;
 }
 
-template <typename S>
 VariableTable
-ItoKMCTagger<S>::variables() const
+ItoKMCTagger::variables() const
 {
   CH_TIME("ItoKMCTagger::variables");
   if (m_verbosity > 5) {
@@ -153,9 +143,8 @@ ItoKMCTagger<S>::variables() const
   return table;
 }
 
-template <typename S>
 Vector<EBAMRCellData>&
-ItoKMCTagger<S>::getTagFields() noexcept
+ItoKMCTagger::getTagFields() noexcept
 {
   CH_TIME("ItoKMCTagger::getTagFields");
   if (m_verbosity > 5) {
@@ -167,9 +156,8 @@ ItoKMCTagger<S>::getTagFields() noexcept
   return m_tagFields;
 }
 
-template <typename S>
 bool
-ItoKMCTagger<S>::tagCells(EBAMRTags& a_tags) noexcept
+ItoKMCTagger::tagCells(EBAMRTags& a_tags) noexcept
 {
   CH_TIME("ItoKMCTagger::tagCells");
   if (m_verbosity > 5) {
@@ -251,19 +239,18 @@ ItoKMCTagger<S>::tagCells(EBAMRTags& a_tags) noexcept
   return (ParallelOps::max(gotNewTags) > 0);
 }
 
-template <typename S>
 void
-ItoKMCTagger<S>::tagCellsBox(DenseIntVectSet&          a_refinedCells,
-                             DenseIntVectSet&          a_coarsenedCells,
-                             const Vector<EBCellFAB*>& a_tagFields,
-                             const Vector<EBCellFAB*>& a_gradTagFields,
-                             const int                 a_lvl,
-                             const DataIndex           a_dit,
-                             const Box                 a_box,
-                             const EBISBox&            a_ebisbox,
-                             const Real                a_time,
-                             const RealVect&           a_dx,
-                             const RealVect            a_probLo) const noexcept
+ItoKMCTagger::tagCellsBox(DenseIntVectSet&          a_refinedCells,
+                          DenseIntVectSet&          a_coarsenedCells,
+                          const Vector<EBCellFAB*>& a_tagFields,
+                          const Vector<EBCellFAB*>& a_gradTagFields,
+                          const int                 a_lvl,
+                          const DataIndex           a_dit,
+                          const Box                 a_box,
+                          const EBISBox&            a_ebisbox,
+                          const Real                a_time,
+                          const RealVect&           a_dx,
+                          const RealVect            a_probLo) const noexcept
 {
   CH_TIME("ItoKMCTagger::refineCellsBox");
   if (m_verbosity > 5) {
@@ -339,5 +326,3 @@ ItoKMCTagger<S>::tagCellsBox(DenseIntVectSet&          a_refinedCells,
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif

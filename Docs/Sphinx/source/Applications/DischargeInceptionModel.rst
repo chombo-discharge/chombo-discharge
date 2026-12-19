@@ -63,14 +63,10 @@ The discharge inception model is implemented in :file:`$DISCHARGE_HOME/Physics/D
 
 .. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
    :language: c++
-   :lines: 74-95
+   :lines: 74-94
 	   
-The template parameters indicate which types of solvers to use within the compound algorithm.
-The template parameters indicate the following: 
-
-* ``typename P`` is the tracer particle solver (see :ref:`Chap:TracerParticleSolver`) for reconstructing the inception integral.
-* ``typename F`` is the field solver (see :ref:`Chap:FieldSolver`) that is used when computing the electric field.
-* ``typename C`` is the convection diffusion reaction solver (see :ref:`Chap:CdrSolver`) to use when resolving negative ion transport.
+The template parameter ``P`` is the tracer particle type (see :ref:`Chap:TracerParticleSolver`) used for reconstructing the inception integral.
+The constructor takes the names of the field solver (see :ref:`Chap:FieldSolver`) used when computing the electric field, and of the convection-diffusion-reaction solver (see :ref:`Chap:CdrSolver`) used when resolving negative ion transport, e.g. ``"FieldSolverGMG"`` and ``"CdrCTU"``.
 
 .. _Chap:StationaryMode:
 
@@ -214,7 +210,7 @@ The relevant user API for setting the above variables are listed below.
 
 .. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
    :language: c++
-   :lines: 291-388
+   :lines: 292-389
    :dedent: 2
 
 .. tip::

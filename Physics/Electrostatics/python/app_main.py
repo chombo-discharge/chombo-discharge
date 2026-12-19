@@ -24,7 +24,7 @@ def write_template(args):
     mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
     mainf.write("  auto tagger      = RefCountedPtr<CellTagger> (nullptr);\n")
-    mainf.write("  auto timestepper = RefCountedPtr<FieldStepper<" + args.field_solver + ">>(new FieldStepper<" + args.field_solver + ">());\n")
+    mainf.write("  auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper(\"" + args.field_solver + "\"));\n")
     mainf.write("  auto driver      = RefCountedPtr<Driver> (new Driver(compgeom, timestepper, amr, tagger));\n")
     mainf.write("\n")    
     mainf.write("  driver->setupAndRun();\n");
