@@ -17,6 +17,7 @@
 #include <array>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
@@ -85,6 +86,13 @@ public:
    */
   virtual void
   parseOptions() noexcept;
+
+  /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse run-time configurable class options.
@@ -357,6 +365,32 @@ protected:
    * @details This will be different for different implementations of CdrSolver
    */
   std::string m_className;
+
+  /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable = nullptr;
+
+  /**
+   * @brief The block of the solver (stepper.ode), as last read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Realm where solver is registered

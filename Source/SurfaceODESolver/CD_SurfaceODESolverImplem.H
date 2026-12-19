@@ -15,9 +15,9 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_SurfaceODESolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_Measure.H>
@@ -28,7 +28,8 @@ SurfaceODESolver<N>::SurfaceODESolver()
 {
   CH_TIME("SurfaceODESolver::SurfaceODESolver");
 
-  m_className = "SurfaceODESolver";
+  m_className    = "SurfaceODESolver";
+  m_optionsTable = &SurfaceODESolver<N>::options();
 
   m_verbosity = -1;
 
@@ -60,6 +61,25 @@ SurfaceODESolver<N>::~SurfaceODESolver()
 }
 
 template <int N>
+const Options&
+SurfaceODESolver<N>::options()
+{
+  static const Options table = Options("SurfaceODESolver", "The solver of an ODE on the EB surface")
+                                 .add<int>("verbosity", "Verbosity of the solver")
+                                 .defaultValue(-1)
+                                 .runtime()
+                                 .add<std::string>("regrid", "Regrid method")
+                                 .defaultValue(std::string("conservative"))
+                                 .choices({"conservative", "arithmetic"})
+                                 .runtime()
+                                 .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rhs")
+                                 .defaultValue(std::vector<std::string>{"phi"})
+                                 .runtime();
+
+  return table;
+}
+
+template <int N>
 void
 SurfaceODESolver<N>::parseOptions() noexcept
 {
@@ -68,6 +88,7 @@ SurfaceODESolver<N>::parseOptions() noexcept
     pout() << m_name + "::parseOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseRegrid();
   this->parsePlotVariables();
@@ -82,6 +103,7 @@ SurfaceODESolver<N>::parseRuntimeOptions() noexcept
     pout() << m_name + "::parseRuntimeOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseRegrid();
   this->parsePlotVariables();
@@ -96,9 +118,7 @@ SurfaceODESolver<N>::parseVerbosity() noexcept
     pout() << m_name + "::parseVerbosity" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 template <int N>
@@ -110,10 +130,7 @@ SurfaceODESolver<N>::parseRegrid() noexcept
     pout() << m_name + "::parseRegrid" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  std::string str;
-  pp.get("regrid", str);
+  const std::string str = this->option<std::string>("regrid");
 
   if (str == "conservative") {
     m_conservativeRegrid = true;
@@ -139,13 +156,11 @@ SurfaceODESolver<N>::parsePlotVariables() noexcept
   m_plotPhi = false;
   m_plotRHS = false;
 
-  ParmParse pp(m_className.c_str());
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
 
-  const int num = pp.countval("plt_vars");
+  const int num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     for (int i = 0; i < num; i++) {
       if (str[i] == "phi") {
@@ -922,6 +937,33 @@ SurfaceODESolver<N>::variables() const
             irregular(m_rhs));
 
   return table;
+}
+
+template <int N>
+void
+SurfaceODESolver<N>::readCaseBlock()
+{
+  CH_TIME("SurfaceODESolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.surface", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.surface");
+  }
+
+  m_caseBlock = block;
+}
+
+template <int N>
+template <class T>
+T
+SurfaceODESolver<N>::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
 }
 
 #include <CD_NamespaceFooter.H>

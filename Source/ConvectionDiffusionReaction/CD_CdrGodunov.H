@@ -50,6 +50,13 @@ public:
   parseOptions() override;
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse runtime options
    */
   virtual void

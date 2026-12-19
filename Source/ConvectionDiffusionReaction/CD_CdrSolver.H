@@ -20,6 +20,7 @@
 #include <functional>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_CdrSpecies.H>
@@ -80,6 +81,14 @@ public:
    */
   virtual void
   parseOptions() = 0;
+
+  /**
+   * @brief The options every CDR solver has, to which a solver adds its own.
+   * @param[in] a_name Name of the table, the class name.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name);
 
   /**
    * @brief Parse runtime options
@@ -795,6 +804,32 @@ protected:
   std::string m_className;
 
   /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable = nullptr;
+
+  /**
+   * @brief The block of the solver (stepper.cdr), as last read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
+
+  /**
    * @brief Realm where this solver is registered
    */
   std::string m_realm;
@@ -1204,6 +1239,15 @@ protected:
             const bool            a_interpToCentroids,
             const bool            a_interpGhost) const noexcept;
 };
+
+template <class T>
+T
+CdrSolver::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

@@ -61,7 +61,8 @@ define(const Case& a_case);
 /**
  * @brief Get the block of options of a class that reads its options from the case.
  * @details If the run reads a case that has a block at a_path, this is that block. A block with a type is the block
- * of a role, whose type must be a_prefix, and the type is removed. Otherwise the block is built from ParmParse's table
+ * of a role, whose type must be a_prefix, and the type is removed. The block of a role that holds species has its
+ * options under "*", which is the block returned. Otherwise the block is built from ParmParse's table
  * under a_prefix, typed by the options: from the input file, or from the case flattened into the table, where a block
  * given elsewhere in the case (e.g. in app) is found. The block is checked against the options, and the keys under
  * a_prefix are not reported as unread.

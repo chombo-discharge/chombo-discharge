@@ -159,9 +159,9 @@
         "gmg_exit_tol": 1e-10,
         "gmg_exit_hang": 0.2,
         "gmg_min_cells": 16,
-        "gmg_bottom_solver": "bicgstab",
+        "gmg_bottom_solver": ["bicgstab"],
         "gmg_cycle": "vcycle",
-        "gmg_smoother": "red_black"
+        "gmg_smoother": ["red_black"]
       }
     },
     "verbosity": -1,

@@ -53,7 +53,7 @@ This variable can be set through the following functions:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSolver.H
    :language: c++
-   :lines: 266-285
+   :lines: 275-294
    :dedent: 2
 
 The usage of :math:`\eta` varies between the different solvers.
@@ -164,7 +164,7 @@ To specify that function, ``EddingtonSP1`` has a member function
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.H
    :language: c++
-   :lines: 119-130
+   :lines: 126-137
 
 Here, the ``a_function`` argument is simply an alias:
 
@@ -246,7 +246,7 @@ Various functions are in place for obtaining these particles:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
    :language: c++
-   :lines: 385-418
+   :lines: 392-425
    :dedent: 2
 
 Photon particle
@@ -274,7 +274,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 413-418
+      :lines: 420-425
       :dedent: 2
 
    The source photons can then be filled and added to the other photons.
@@ -283,7 +283,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 385-390
+      :lines: 392-397
       :dedent: 2
 
    Photons can then be added directly.

@@ -50,8 +50,8 @@
     "cdr": {
       "type": "CdrCTU",
       "*": {
-        "limit_slopes": true,
-        "bc.x.lo": ["data", 0.0]
+        "slope_limiter": "mc",
+        "bc.x.lo": "data"
       }
     },
     "tagger": {

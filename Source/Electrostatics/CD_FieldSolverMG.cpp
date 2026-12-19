@@ -69,7 +69,7 @@ FieldSolverMG::options()
       .runtime()
       .advanced();
 
-    FieldSolverGMG::addKrylovOptions(ret, "gmg_", {"bicgstab"}, 10);
+    EllipticSolverChain::addOptions(ret, "gmg_", {"bicgstab"}, 10);
     FieldSolverGMG::addMultigridOptions(ret);
 
     ret.setDefault<int>("gmg_pre_smooth", 4)

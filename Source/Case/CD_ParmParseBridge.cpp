@@ -379,6 +379,11 @@ block(const std::string& a_path, const Options& a_options, const std::string& a_
       ret.erase("type");
     }
 
+    // The options of a block of species are under "*", and apply to every species.
+    if (ret.is_object() && ret.contains("*")) {
+      ret = ret["*"];
+    }
+
     s_case->recordBlock(a_path, a_options);
   }
   else {

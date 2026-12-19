@@ -47,7 +47,7 @@ FieldSolverGMG::options()
   static const Options table = []() {
     Options ret = FieldSolver::baseOptions("FieldSolverGMG", {"phi", "rho", "E", "Esol"});
 
-    FieldSolverGMG::addKrylovOptions(ret, "", {"bicgstab", "gmres"}, 1);
+    EllipticSolverChain::addOptions(ret, "", {"bicgstab", "gmres"}, 1);
     FieldSolverGMG::addMultigridOptions(ret);
     FieldSolverGMG::addStencilOptions(ret);
 
@@ -138,40 +138,6 @@ FieldSolverGMG::addStencilOptions(Options& a_table)
     .add<int>("gmg_jump_weight", "Least squares weight of the stencils on dielectric interfaces")
     .defaultValue(2)
     .runtime();
-}
-
-void
-FieldSolverGMG::addKrylovOptions(Options&                        a_table,
-                                 const std::string&              a_keyPrefix,
-                                 const std::vector<std::string>& a_solvers,
-                                 const int                       a_retryInterval)
-{
-  const std::string krylovKey = a_keyPrefix + "krylov_";
-
-  a_table.add<std::vector<std::string>>(a_keyPrefix + "solver", "Solvers tried in order: gmg, gmres, bicgstab")
-    .defaultValue(a_solvers)
-    .runtime()
-    .add<Real>(krylovKey + "eps", "Relative residual tolerance of the Krylov solvers")
-    .defaultValue(1.E-10)
-    .runtime()
-    .add<int>(krylovKey + "max_iter", "Maximum number of Krylov iterations")
-    .defaultValue(50)
-    .runtime()
-    .add<int>(krylovKey + "restart", "Restart length of GMRES")
-    .defaultValue(30)
-    .runtime()
-    .add<int>(krylovKey + "vcycles", "Number of V-cycles per application of the preconditioner")
-    .defaultValue(1)
-    .runtime()
-    .add<int>(krylovKey + "retry_interval", "Try multigrid again every this many solves after it failed")
-    .defaultValue(a_retryInterval)
-    .runtime()
-    .advanced()
-    .add<int>(krylovKey + "reprobe_iters",
-              "Try multigrid again when a Krylov solve converges in at most this many iterations (0 is off)")
-    .defaultValue(0)
-    .runtime()
-    .advanced();
 }
 
 void

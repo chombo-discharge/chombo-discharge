@@ -120,7 +120,6 @@
     "cdr": {
       "type": "CdrGodunov",
       "*": {
-        "seed": -1,
         "bc.x.lo": "wall",
         "bc.x.hi": "wall",
         "bc.y.lo": "wall",
@@ -150,9 +149,9 @@
         "gmg_exit_tol": 1e-10,
         "gmg_exit_hang": 0.2,
         "gmg_min_cells": 16,
-        "gmg_bottom_solver": "bicgstab",
+        "gmg_bottom_solver": ["bicgstab"],
         "gmg_cycle": "vcycle",
-        "gmg_smoother": "red_black"
+        "gmg_smoother": ["red_black"]
       }
     },
     "rte": {
@@ -191,13 +190,13 @@
         "gmg_cycle": "vcycle",
         "gmg_ebbc_weight": 2,
         "gmg_ebbc_order": 2,
-        "gmg_smoother": "red_black"
+        "gmg_smoother": ["red_black"]
       }
     },
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": "phi"
+      "plt_vars": ["phi"]
     },
     "verbosity": -1,
     "solver_verbosity": -1,

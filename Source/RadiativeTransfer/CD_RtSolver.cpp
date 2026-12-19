@@ -12,9 +12,9 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_RtSolver.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
@@ -458,6 +458,16 @@ RtSolver::getSpecies()
   return m_rtSpecies;
 }
 
+Options
+RtSolver::baseOptions(const std::string& a_name)
+{
+  Options table = Options(a_name, "The radiative transfer solver of each species");
+
+  table.add<int>("verbosity", "Verbosity of the solver").defaultValue(-1).runtime();
+
+  return table;
+}
+
 void
 RtSolver::parseVerbosity() noexcept
 {
@@ -466,9 +476,7 @@ RtSolver::parseVerbosity() noexcept
     pout() << m_name + "::parseVerbosity" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 void
@@ -491,6 +499,22 @@ RtSolver::computeLoads(Vector<long long>& a_loads, const DisjointBoxLayout& a_db
 
     a_loads[din.intCode()] = static_cast<long long>(a_dbl[din].numPts());
   }
+}
+
+void
+RtSolver::readCaseBlock()
+{
+  CH_TIME("RtSolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.rte", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.rte");
+  }
+
+  m_caseBlock = block;
 }
 
 #include <CD_NamespaceFooter.H>

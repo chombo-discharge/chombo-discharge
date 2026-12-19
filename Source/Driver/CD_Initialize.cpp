@@ -35,6 +35,15 @@
 #include <CD_Random.H>
 #include <CD_FieldSolverGMG.H>
 #include <CD_FieldSolverMG.H>
+#include <CD_CdrCTU.H>
+#include <CD_CdrGodunov.H>
+#include <CD_ItoSolver.H>
+#include <CD_EddingtonSP1.H>
+#include <CD_McPhoto.H>
+#include <CD_SurfaceODESolver.H>
+#include <CD_MeshODESolver.H>
+#include <CD_TracerParticleSolver.H>
+#include <CD_TracerParticle.H>
 #ifdef CH_USE_PETSC
 #include <CD_FieldSolverAMG.H>
 #endif
@@ -85,8 +94,17 @@ initialize(int argc, char* argv[])
       schema["properties"]["geometry"] = ComputationalGeometry::options().schema();
 
       // Blocks whose class is chosen by their 'type' key, such as stepper.field, are described by the schema of each
-      // class.
-      std::vector<const Options*> typedTables = {&FieldSolverGMG::options(), &FieldSolverMG::options()};
+      // class, and so are the blocks that one class always takes, such as stepper.surface.
+      std::vector<const Options*> typedTables = {&FieldSolverGMG::options(),
+                                                 &FieldSolverMG::options(),
+                                                 &CdrCTU::options(),
+                                                 &CdrGodunov::options(),
+                                                 &ItoSolver::options(),
+                                                 &EddingtonSP1::options(),
+                                                 &McPhoto::options(),
+                                                 &SurfaceODESolver<1>::options(),
+                                                 &MeshODESolver<1>::options(),
+                                                 &TracerParticleSolver<TracerParticle>::options()};
 #ifdef CH_USE_PETSC
       typedTables.push_back(&FieldSolverAMG::options());
 #endif
