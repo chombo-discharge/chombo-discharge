@@ -70,8 +70,7 @@
     "file": "roddielectric2d.ebg",
     "verbose": false,
     "profile": false,
-    "refine_angles": -1,
-    "num_tag_boxes": 0
+    "refine_angles": -1
   },
   "stepper": {
     "type": "BrownianWalker",

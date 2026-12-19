@@ -18,6 +18,20 @@ AmrMesh.ref_rat       = 2 2 4
 Realm.verbosity       = 2
 
 # ====================================================================================================
+# ComputationalGeometry class options
+# ====================================================================================================
+ComputationalGeometry.file                = coaxial.ebg
+ComputationalGeometry.param.radius        = 1E-3
+ComputationalGeometry.param.offsets       = 1 2.5 three
+ComputationalGeometry.num_tag_boxes       = 1
+ComputationalGeometry.tag_box1_lo         = -1 -1
+ComputationalGeometry.tag_box1_hi         = 1 1
+ComputationalGeometry.tag_box1_depth      = 2
+ComputationalGeometry.tag_box2_depth      = 3              ## Not counted by num_tag_boxes
+PolyhedralGeometryShop.max_refinement     = 2
+ScanShop.box_sorting                      = std
+
+# ====================================================================================================
 # Stepper, solver and application options
 # ====================================================================================================
 ItoKMCGodunovStepper.max_dt     = 0.1

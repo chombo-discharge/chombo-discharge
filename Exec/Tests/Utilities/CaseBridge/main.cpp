@@ -30,7 +30,8 @@ using namespace ChomboDischarge;
 
 /**
  * @brief The classes that read their options from the case: the path of their block, their options and their
- * ParmParse prefix. The keys under the prefixes of Realm and PhaseRealm belong to the mesh block.
+ * ParmParse prefix. The keys under the prefixes of Realm and PhaseRealm belong to the mesh block, and those of
+ * PolyhedralGeometryShop and ScanShop to the geometry block.
  * @return The blocks.
  */
 std::vector<std::tuple<std::string, const Options*, std::string>>
@@ -38,7 +39,8 @@ portedBlocks()
 {
   return {{"driver", &Driver::options(), "Driver"},
           {"mesh", &AmrMesh::options(), "AmrMesh"},
-          {"random", &Random::options(), "Random"}};
+          {"random", &Random::options(), "Random"},
+          {"geometry", &ComputationalGeometry::options(), "ComputationalGeometry"}};
 }
 
 /**
@@ -60,7 +62,14 @@ tableEntries()
   for (const auto& name : names) {
     bool ported = false;
 
-    for (const auto& prefix : {"Driver.", "AmrMesh.", "Random.", "Realm.", "PhaseRealm."}) {
+    for (const auto& prefix : {"Driver.",
+                               "AmrMesh.",
+                               "Random.",
+                               "Realm.",
+                               "PhaseRealm.",
+                               "ComputationalGeometry.",
+                               "PolyhedralGeometryShop.",
+                               "ScanShop."}) {
       ported = ported || name.rfind(prefix, 0) == 0;
     }
 

@@ -102,6 +102,11 @@ unboundOptions()
                                   .add<RealVect>("lo", "A RealVect")
                                   .defaultValue(RealVect::Zero);
 
+  static const Options box = Options("box", "A block of a list")
+                               .add<int>("depth", "An int")
+                               .add<std::vector<Real>>("lo", "A list of Reals")
+                               .defaultValue(std::vector<Real>{});
+
   static const Options table = Options("outer", "Unbound options")
                                  .add<Real>("length", "A Real")
                                  .defaultValue(2.0)
@@ -112,7 +117,11 @@ unboundOptions()
                                  .defaultValue(std::string("none"))
                                  .add<std::vector<int>>("sizes", "A list of ints")
                                  .defaultValue(std::vector<int>{})
-                                 .block("inner", nested, "Inner");
+                                 .block("inner", nested, "Inner")
+                                 .list("boxes", box, "A list of blocks")
+                                 .numbered("num_boxes", "box")
+                                 .add<Options::Json>("params", "A map")
+                                 .defaultValue(Options::Json::object());
 
   return table;
 }
@@ -231,6 +240,15 @@ main(int argc, char* argv[])
   expect(parsed["inner"]["lo"].size() == 3, "lo has three components");
   expect(parsed["inner"]["lo"][0] == 1.0 && parsed["inner"]["lo"][1] == 2.0, "lo is read from ParmParse");
   expect(unbound.check(parsed, "outer").empty(), "the block from ParmParse is valid");
+
+  // Numbered keys become a list of blocks, of which the first num_boxes count, and a map holds every key under it.
+  expect(parsed["boxes"].size() == 2, "two boxes are read");
+  expect(parsed["boxes"][1]["depth"] == 7 && parsed["boxes"][1]["lo"] == Json::parse("[0.5]"), "box 2 is read");
+  expect(parsed["params"]["radius"] == 0.25 && parsed["params"]["name"] == "wire", "the map is read");
+  expect(parsed["params"]["sizes"] == Json::parse("[1, 2]"), "a map value of several tokens is a list");
+  expect(unbound.check(Json::parse(R"({"boxes": [{"lo": [1.0]}]})"), "outer")[0] == "outer.boxes[0].depth: required",
+         "the blocks of a list are checked");
+  expect(unbound.check(Json::parse(R"({"params": {"a": {"b": 1}}})"), "outer").size() == 1, "map values are scalars");
 
   pout() << "Options test passed" << endl;
 

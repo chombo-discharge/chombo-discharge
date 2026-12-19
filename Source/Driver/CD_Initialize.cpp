@@ -73,9 +73,10 @@ initialize(int argc, char* argv[])
     if (procID() == 0) {
       Case::Json schema = Case::schema();
 
-      schema["properties"]["driver"] = Driver::options().schema();
-      schema["properties"]["mesh"]   = AmrMesh::options().schema();
-      schema["properties"]["random"] = Random::options().schema();
+      schema["properties"]["driver"]   = Driver::options().schema();
+      schema["properties"]["mesh"]     = AmrMesh::options().schema();
+      schema["properties"]["random"]   = Random::options().schema();
+      schema["properties"]["geometry"] = ComputationalGeometry::options().schema();
 
       std::cout << schema.dump(2) << std::endl;
     }

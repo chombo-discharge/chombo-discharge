@@ -11,8 +11,9 @@ with the key rest as it stands. The layout is the one ParmParseBridge flattens b
 case gives the same table as the input file:
 
 - Driver, AmrMesh, ComputationalGeometry and Random go to driver, mesh, geometry and random, PolyhedralGeometryShop
-  to geometry.polyhedral, and Realm and PhaseRealm to mesh.realm and mesh.phase_realm. discharge_io.use_old_checkpoint
-  and DischargeIO.use_prob_lo go to driver.
+  and ScanShop to geometry.polyhedral and geometry.scan, and Realm and PhaseRealm to mesh.realm and mesh.phase_realm.
+  ComputationalGeometry.param.<name> goes to geometry.params, and the numbered tag_box<n>_<key> to the list
+  geometry.tag_boxes. discharge_io.use_old_checkpoint and DischargeIO.use_prob_lo go to driver.
 - A stepper class goes to stepper, with the class as type. Field solvers, CDR, Ito and RTE solvers, physics models and
   taggers go to the blocks field, cdr, ito, rte, physics and tagger of stepper. CDR, Ito and RTE options are shared by
   every species, in a "*" block. With both FieldSolverGMG and FieldSolverAMG options, or FieldSolverMG options, the
@@ -43,6 +44,7 @@ FIXED = {
     "ComputationalGeometry":  ["geometry"],
     "PolyhedralGeometryShop": ["geometry", "polyhedral"],
     "Random":                 ["random"],
+    "ScanShop":               ["geometry", "scan"],
     "Realm":                  ["mesh", "realm"],
     "PhaseRealm":             ["mesh", "phase_realm"],
 }
@@ -170,6 +172,9 @@ def convert(file_name, dim):
     if steppers:
         case["stepper"] = {"type": steppers[0]}
 
+    num_tag_boxes = 0
+    tag_boxes     = {}
+
     for prefix, key, tokens in entries:
         values = [value_of(t) for t in tokens]
         value  = values[0] if len(values) == 1 else values
@@ -203,7 +208,24 @@ def convert(file_name, dim):
                 block_at(case, ["stepper", role])["type"] = prefix
                 path = ["stepper", role]
 
+        if path == ["geometry"] and key.startswith("param."):
+            block_at(case, ["geometry", "params"])[key[len("param."):]] = value
+            continue
+
+        if path == ["geometry"] and key == "num_tag_boxes":
+            num_tag_boxes = value
+            continue
+
+        if path == ["geometry"] and re.match(r"^tag_box[0-9]+_", key):
+            tag_boxes.setdefault(int(re.match(r"^tag_box([0-9]+)_", key).group(1)), {})[key.split("_", 2)[2]] = value
+            continue
+
         block_at(case, path)[key] = value
+
+    # The boxes geometry.tag_boxes are numbered keys in an input file, of which the first num_tag_boxes count.
+    boxes = [tag_boxes.get(n, {}) for n in range(1, num_tag_boxes + 1)]
+    if boxes:
+        block_at(case, ["geometry"])["tag_boxes"] = boxes
 
     for block in ["driver", "mesh", "geometry", "random"]:
         if not case[block]:
@@ -225,9 +247,13 @@ def conform(block, schema, path, file_name):
         option = properties[key]
         value  = block[key]
 
-        if option.get("type") == "object":
+        if option.get("type") == "object" and "properties" in option:
             if isinstance(value, dict):
                 conform(value, option, path + "." + key, file_name)
+        elif option.get("type") == "array" and "properties" in option.get("items", {}):
+            for i, element in enumerate(value if isinstance(value, list) else []):
+                if isinstance(element, dict):
+                    conform(element, option["items"], path + "." + key + "[" + str(i) + "]", file_name)
         elif option.get("type") == "array":
             items = option.get("items", {}).get("type")
 
@@ -243,7 +269,7 @@ def conform(block, schema, path, file_name):
 
 
 def dumps(value, indent=0):
-    """ JSON text of a case, with arrays of scalars on one line. """
+    """ JSON text of a case, with lists of scalars on one line and lists of blocks one block per line. """
     pad = "  " * indent
 
     if isinstance(value, dict):
@@ -251,6 +277,10 @@ def dumps(value, indent=0):
             return "{}"
         items = [pad + "  " + json.dumps(k) + ": " + dumps(v, indent + 1) for k, v in value.items()]
         return "{\n" + ",\n".join(items) + "\n" + pad + "}"
+
+    if isinstance(value, list) and any(isinstance(v, dict) for v in value):
+        items = [pad + "  " + dumps(v, indent + 1) for v in value]
+        return "[\n" + ",\n".join(items) + "\n" + pad + "]"
 
     if isinstance(value, list):
         return "[" + ", ".join(dumps(v, indent + 1) for v in value) + "]"

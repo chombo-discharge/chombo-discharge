@@ -1,9 +1,17 @@
 # ====================================================================================================
 # Options class options
 # ====================================================================================================
-Options.verbose     = false
-Outer.length        = 4.5
-Outer.name          = two words
-Outer.sizes         = 1 2 3
-Inner.verbosity     = 5
-Inner.lo            = 1.0 2.0
+Options.verbose         = false
+Outer.length            = 4.5
+Outer.name              = two words
+Outer.sizes             = 1 2 3
+Inner.verbosity         = 5
+Inner.lo                = 1.0 2.0
+Outer.num_boxes         = 2
+Outer.box1_depth        = 3
+Outer.box2_depth        = 7
+Outer.box2_lo           = 0.5
+Outer.box3_depth        = 9
+Outer.params.radius     = 0.25
+Outer.params.name       = wire
+Outer.params.sizes      = 1 2

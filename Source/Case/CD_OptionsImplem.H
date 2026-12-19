@@ -88,6 +88,20 @@ schema(const IntVect*)
 }
 
 /**
+ * @brief Schema of a map option: an object whose values are scalars or lists of scalars, under names the class reads.
+ * @return The schema.
+ */
+inline Options::Json
+schema(const Options::Json*)
+{
+  const Options::Json scalar = {{"type", Options::Json::array({"number", "string", "boolean"})}};
+
+  return {
+    {"type", "object"},
+    {"additionalProperties", {{"anyOf", Options::Json::array({scalar, {{"type", "array"}, {"items", scalar}}})}}}};
+}
+
+/**
  * @brief Schema of a list option.
  * @return The schema.
  */
@@ -213,6 +227,37 @@ check(const Options::Json& a_value, const std::vector<T>*)
 
     if (!(error.empty())) {
       return "element " + std::to_string(i) + ": " + error;
+    }
+  }
+
+  return "";
+}
+
+/**
+ * @brief Check that a value is a map whose values are scalars or lists of scalars.
+ * @param[in] a_value Value.
+ * @return An empty string if it is, and the error otherwise.
+ */
+inline std::string
+check(const Options::Json& a_value, const Options::Json*)
+{
+  if (!(a_value.is_object())) {
+    return "expected an object";
+  }
+
+  for (const auto& [key, value] : a_value.items()) {
+    bool valid = value.is_primitive() && !(value.is_null());
+
+    if (value.is_array()) {
+      valid = true;
+
+      for (const auto& element : value) {
+        valid = valid && element.is_primitive() && !(element.is_null());
+      }
+    }
+
+    if (!valid) {
+      return key + ": expected a number, a string, a boolean or a list of them";
     }
   }
 
