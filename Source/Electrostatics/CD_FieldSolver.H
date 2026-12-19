@@ -27,6 +27,7 @@
 #include <CD_LookupTable.H>
 #include <CD_TriangleCollection.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -472,6 +473,14 @@ public:
   getPlotVariableNames() const;
 
   /**
+   * @brief The variables this solver publishes: the potential, space charge, surface charge, permittivity, and the
+   * electric field on each phase.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Get computational loads for a level
    * @return Loads for each box on a grid level.
    * @note The return vector should have the same order as the boxes in a_dbl. E.g. ret[0] must be the load for
@@ -564,6 +573,15 @@ public:
   invalidateSolver() = 0;
 
 protected:
+  /**
+   * @brief The variables this solver publishes.
+   * @param[in] a_forceNoInterp If true, plotting writes the potential and the field where they are stored instead of
+   * on the centroids.
+   * @return The variables.
+   */
+  VariableTable
+  makeVariables(const bool a_forceNoInterp) const;
+
   /**
    * @brief Component number where data is stored
    */
