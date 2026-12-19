@@ -65,6 +65,12 @@ Case::Json
 applicationBlock();
 
 /**
+ * @brief Number of the run segment of this launch in the output directory, or a negative number if initialize() could
+ * not find the output directory.
+ */
+extern int dischargeRunSegment;
+
+/**
  * @brief chombo-discharge main initialization function.
  * @details This initializes MPI and possibly also PETSc,  and reads the case.
  * @param[in] argc The usual number of arguments on the command line.

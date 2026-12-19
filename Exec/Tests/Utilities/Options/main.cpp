@@ -258,6 +258,22 @@ main(int argc, char* argv[])
          "function settings are a list of objects");
   expect(unbound.check(Json::parse(R"({"source": [1]})"), "outer").size() == 1, "function settings are objects");
 
+  // A resolved block holds the default of every option it does not set, in nested blocks and the blocks of lists too.
+  const Json resolved = unbound.resolve(Json::parse(R"({"depth": 3,
+                                                        "inner": {"verbosity": 2},
+                                                        "boxes": [{"depth": 1}],
+                                                        "solver": {"type": "Solver"}})"));
+
+  expect(resolved["length"] == 2.0 && resolved["name"] == "none", "resolve adds the defaults");
+  expect(resolved["depth"] == 3, "resolve keeps what the block sets");
+  expect(resolved["inner"]["verbosity"] == 2 && resolved["inner"]["lo"] == Json::parse("[0.0, 0.0, 0.0]"),
+         "resolve adds the defaults of a nested block");
+  expect(resolved["boxes"][0]["lo"] == Json::array(), "resolve adds the defaults of the blocks of a list");
+  expect(unbound.resolve(Json::object())["inner"]["verbosity"] == -1, "resolve adds a nested block that is not set");
+  expect(resolved["solver"] == Json::parse(R"({"type": "Solver"})"), "resolve keeps an object as it is");
+  expect(!(resolved.contains("source")), "resolve leaves out an unset option without a default");
+  expect(unbound.check(resolved, "outer").empty(), "a resolved block is valid");
+
   pout() << "Options test passed" << endl;
 
   ChomboDischarge::finalize();

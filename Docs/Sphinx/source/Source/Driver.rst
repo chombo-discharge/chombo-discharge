@@ -13,7 +13,7 @@ The primary purpose of the ``Driver`` class is to
 The constructor for this class is
 
 .. literalinclude:: ../../../../Source/Driver/CD_Driver.H
-   :lines: 42-52
+   :lines: 48-58
    :language: c++
    :dedent: 2
 
@@ -167,6 +167,6 @@ Below, we include the current template options file for the ``Driver`` class.
    :end-at: return table;
    :caption: Template input options for the ``Driver`` class.
 
-We point out that the ``output_directory`` directory variable is *only* for the HDF5 plot files, whereas other files like ``pout.*`` are put in the directory in which the executable was run.
+The ``output_directory`` holds the plot and checkpoint files, the run log and the ``pout.*`` files of every run segment (see :ref:`Chap:RunSegments`). Particle plot files are written to :file:`particles/` in the directory in which the executable was run.
 
 From the user perspective, the most commonly adjusted parameters concern the I/O operations (plot and checkpoint intervals), and geometric refinement parameters.

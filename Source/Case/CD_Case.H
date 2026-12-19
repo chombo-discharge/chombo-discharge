@@ -151,6 +151,16 @@ public:
   markTreeRead(const std::string& a_path) const;
 
   /**
+   * @brief The case with the default of every option that it does not set, in each block that a class read with
+   * block().
+   * @details Blocks that a class read with block() but that the case does not hold are added with their defaults.
+   * Blocks that are not read with block(), such as an inline chemistry, are as in the case.
+   * @return The resolved case.
+   */
+  Json
+  parameters() const;
+
+  /**
    * @brief Stop the run if the case has blocks that no class read.
    * @details Every top-level block other than version, dim, parameters and app, and every block of a role (a block with
    * a type), must have been read with block() or recorded with markRead(), itself or through a block that holds it. The
@@ -225,11 +235,6 @@ protected:
   Json m_json;
 
   /**
-   * @brief The blocks that classes have read, with the options they were read with.
-   */
-  mutable std::vector<std::pair<std::string, const Options*>> m_resolvedBlocks;
-
-  /**
    * @brief Paths of the blocks that classes have read with block().
    */
   mutable std::vector<std::string> m_readPaths;
@@ -238,6 +243,12 @@ protected:
    * @brief Paths of the blocks recorded with markTreeRead(), whose blocks checkUnread() does not visit.
    */
   mutable std::vector<std::string> m_readTrees;
+
+  /**
+   * @brief The blocks that classes have read with block(), with the options they were read with, for parameters()
+   * and for checking a re-read case.
+   */
+  mutable std::vector<std::pair<std::string, const Options*>> m_resolvedBlocks;
 
   /**
    * @brief The case the run reads, or nullptr.
