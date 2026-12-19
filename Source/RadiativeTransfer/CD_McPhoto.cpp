@@ -17,7 +17,6 @@
 #include <chrono>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <ParticleIO.H>
 
 // Our includes
@@ -36,8 +35,9 @@ McPhoto::McPhoto() : m_dirtySampling(false)
 {
   CH_TIME("McPhoto::McPhoto");
 
-  m_name      = "McPhoto";
-  m_className = "McPhoto";
+  m_name         = "McPhoto";
+  m_className    = "McPhoto";
+  m_optionsTable = &McPhoto::options();
 
   m_stationary = false;
 }
@@ -156,6 +156,64 @@ McPhoto::isInstantaneous()
   return m_instantaneous;
 }
 
+const Options&
+McPhoto::options()
+{
+  static const Options table = []() {
+    Options ret = RtSolver::baseOptions("McPhoto");
+
+    ret.add<bool>("instantaneous", "Photons are absorbed in the step they are emitted")
+      .defaultValue(true)
+      .runtime()
+      .add<int>("max_photons_per_cell", "Maximum number of photons generated in a cell (at most 0 is physical photons)")
+      .defaultValue(32)
+      .runtime()
+      .add<int>("num_sampling_packets", "Number of packets that max_photons_per_cell is sampled in (instantaneous)")
+      .defaultValue(1)
+      .runtime()
+      .advanced()
+      .add<std::string>("deposition_irreg", "Cut-cell deposition: native, ngp, redistribute, redistribute_blended")
+      .defaultValue(std::string("native"))
+      .runtime()
+      .add<bool>("transparent_eb", "Photons pass through the EB (instantaneous)")
+      .defaultValue(false)
+      .runtime()
+      .add<std::vector<std::string>>("plt_vars",
+                                     "Plot variables: phi, src, phot, eb_phot, dom_phot, bulk_phot, src_phot")
+      .defaultValue(std::vector<std::string>{"phi", "src", "phot"})
+      .runtime()
+      .add<std::string>("intersection_alg", "Algorithm for intersections with the EB")
+      .defaultValue(std::string("bisection"))
+      .choices({"raycast", "bisection"})
+      .runtime()
+      .add<Real>("bisect_step", "Step of the bisection, relative to the cell size")
+      .defaultValue(1.E-4)
+      .runtime()
+      .advanced()
+      .add<std::string>("photon_generation", "Number of photons generated from the source")
+      .defaultValue(std::string("deterministic"))
+      .choices({"deterministic", "stochastic"})
+      .runtime()
+      .add<std::string>("source_type", "Meaning of the source: number, volume, volume_rate or rate")
+      .defaultValue(std::string("number"))
+      .runtime()
+      .add<std::string>("deposition", "Deposition: ngp or cic")
+      .defaultValue(std::string("cic"))
+      .runtime()
+      .add<std::string>("deposition_cf", "Deposition on refinement boundaries: interp, halo, halo_ngp, transition")
+      .defaultValue(std::string("transition"))
+      .runtime()
+      .add<bool>("dirty_sampling", "Sample photons from cell centers rather than in the cell")
+      .defaultValue(false)
+      .runtime()
+      .advanced();
+
+    return ret;
+  }();
+
+  return table;
+}
+
 void
 McPhoto::parseOptions()
 {
@@ -164,6 +222,7 @@ McPhoto::parseOptions()
     pout() << m_name + "::parseOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseTransparentBoundaries();
   this->parsePseudoPhotons();
@@ -185,6 +244,7 @@ McPhoto::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseTransparentBoundaries();
   this->parsePseudoPhotons();
@@ -206,9 +266,7 @@ McPhoto::parseTransparentBoundaries()
     pout() << m_name + "::parseTransparentBoundaries" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("transparent_eb", m_transparentEB);
+  m_transparentEB = this->option<bool>("transparent_eb");
 }
 
 void
@@ -219,11 +277,9 @@ McPhoto::parseDirtySampling()
     pout() << m_name + "::parseDirtySampling" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   m_dirtySampling = false;
 
-  pp.query("dirty_sampling", m_dirtySampling);
+  m_dirtySampling = this->option<bool>("dirty_sampling");
 }
 
 void
@@ -234,10 +290,8 @@ McPhoto::parseDivergenceComputation()
     pout() << m_name + "::parseDivergenceComputation" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string irrStr;
-  pp.get("deposition_irreg", irrStr);
+  irrStr                = this->option<std::string>("deposition_irreg");
   m_irregularDeposition = irregularDepositionFromString(irrStr);
 
   if (m_irregularDeposition == IrregularDeposition::Mirror) {
@@ -253,9 +307,7 @@ McPhoto::parseInstantaneous()
     pout() << m_name + "::parseInstantaneous" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("instantaneous", m_instantaneous);
+  m_instantaneous = this->option<bool>("instantaneous");
 }
 
 void
@@ -266,12 +318,10 @@ McPhoto::parsePseudoPhotons()
     pout() << m_name + "::parsePseudoPhotons" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   int maxPhotons;
 
-  pp.get("num_sampling_packets", m_numSamplingPackets);
-  pp.get("max_photons_per_cell", maxPhotons);
+  m_numSamplingPackets = this->option<int>("num_sampling_packets");
+  maxPhotons           = this->option<int>("max_photons_per_cell");
 
   if (maxPhotons <= 0) {
     m_maxPhotonsGeneratedPerCell = std::numeric_limits<size_t>::max();
@@ -293,10 +343,8 @@ McPhoto::parsePhotoGeneration()
     pout() << m_name + "::parsePhotoGeneration" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("photon_generation", str);
+  str = this->option<std::string>("photon_generation");
 
   if (str == "deterministic") {
     m_photoGenerationMethod = PhotonGeneration::Deterministic;
@@ -317,10 +365,8 @@ McPhoto::parseSourceType()
     pout() << m_name + "::parseSourceType" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("source_type", str);
+  str = this->option<std::string>("source_type");
 
   if (str == "number") {
     m_sourceType = SourceType::Number;
@@ -347,12 +393,10 @@ McPhoto::parseIntersectionEB()
     pout() << m_name + "::parseIntersectionEB" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
 
-  pp.get("intersection_alg", str);
-  pp.get("bisect_step", m_bisectStep);
+  str          = this->option<std::string>("intersection_alg");
+  m_bisectStep = this->option<Real>("bisect_step");
 
   if (str == "raycast") {
     m_intersectionEB = IntersectionEB::Raycast;
@@ -373,10 +417,8 @@ McPhoto::parseDeposition()
     pout() << m_name + "::parseDeposition" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("deposition", str);
+  str = this->option<std::string>("deposition");
 
   m_depositNumber = false;
   if (str == "num") {
@@ -393,7 +435,7 @@ McPhoto::parseDeposition()
     MayDay::Error("McPhoto::parseDeposition - unsupported deposition method requested");
   }
 
-  pp.get("deposition_cf", str);
+  str = this->option<std::string>("deposition_cf");
   if (str == "interp") {
     m_coarseFineDeposition = CoarseFineDeposition::Interp;
   }
@@ -427,10 +469,9 @@ McPhoto::parsePlotVariables()
   m_plotDomainPhotons = false;
   m_plotSourcePhotons = false;
 
-  ParmParse           pp(m_className.c_str());
-  const int           num = pp.countval("plt_vars");
-  Vector<std::string> str(num);
-  pp.getarr("plt_vars", str, 0, num);
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   for (int i = 0; i < num; i++) {
     if (str[i] == "phi") {

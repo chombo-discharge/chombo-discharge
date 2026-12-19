@@ -26,6 +26,7 @@
 #include <CD_ParmParseBridge.H>
 #include <CD_Random.H>
 #include <CD_FieldSolverMG.H>
+#include <CD_CdrCTU.H>
 
 using namespace ChomboDischarge;
 
@@ -42,7 +43,8 @@ portedBlocks()
           {"mesh", &AmrMesh::options(), "AmrMesh"},
           {"random", &Random::options(), "Random"},
           {"geometry", &ComputationalGeometry::options(), "ComputationalGeometry"},
-          {"stepper.field", &FieldSolverMG::options(), "FieldSolverMG"}};
+          {"stepper.field", &FieldSolverMG::options(), "FieldSolverMG"},
+          {"stepper.cdr", &CdrCTU::options(), "CdrCTU"}};
 }
 
 /**
@@ -164,6 +166,11 @@ main(int argc, char* argv[])
       Case::Json fromCase = theCase.json().contains(ptr) ? theCase.json()[ptr] : Case::Json::object();
 
       fromCase.erase("type");
+
+      // The options of a role of species apply to every species, and are under "*".
+      if (fromCase.contains("*")) {
+        fromCase = Case::Json(fromCase["*"]);
+      }
 
       // The order of the keys differs between the input file and the case, so the blocks are compared without it.
       if (nlohmann::json::parse(fromInputs.dump()) != nlohmann::json::parse(fromCase.dump())) {

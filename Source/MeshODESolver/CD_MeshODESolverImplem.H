@@ -15,9 +15,9 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_MeshODESolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_BoxLoops.H>
@@ -29,6 +29,8 @@ MeshODESolver<N>::MeshODESolver()
   : m_verbosity(-1), m_name("MeshODESolver"), m_className("MeshODESolver"), m_realm(Realm::Primal), m_phase(phase::gas)
 {
   CH_TIME("MeshODESolver::MeshODESolver()");
+
+  m_optionsTable = &MeshODESolver<N>::options();
 
   this->parseOptions();
 }
@@ -60,15 +62,33 @@ MeshODESolver<N>::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh) noexcept
 }
 
 template <size_t N>
+const Options&
+MeshODESolver<N>::options()
+{
+  static const Options table = Options("MeshODESolver", "The solver of ODEs in each cell")
+                                 .add<int>("verbosity", "Verbosity of the solver")
+                                 .defaultValue(-1)
+                                 .runtime()
+                                 .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rhs")
+                                 .defaultValue(std::vector<std::string>{"phi", "rhs"})
+                                 .runtime()
+                                 .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+                                 .defaultValue(false)
+                                 .runtime();
+
+  return table;
+}
+
+template <size_t N>
 void
 MeshODESolver<N>::parseOptions() noexcept
 {
   CH_TIME("MeshODESolver::parseOptions");
 
-  ParmParse pp(m_className.c_str());
+  this->readCaseBlock();
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_verbosity    = this->option<int>("verbosity");
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 
   this->parsePlotVariables();
 
@@ -86,10 +106,10 @@ MeshODESolver<N>::parseRuntimeOptions() noexcept
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
+  this->readCaseBlock();
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_verbosity    = this->option<int>("verbosity");
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 
   this->parsePlotVariables();
 }
@@ -106,12 +126,11 @@ MeshODESolver<N>::parsePlotVariables() noexcept
   m_plotPhi = false;
   m_plotRHS = false;
 
-  ParmParse pp(m_className.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     for (int i = 0; i < num; i++) {
       if (str[i] == "phi") {
@@ -757,6 +776,33 @@ MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_
   a_checkpoint.readVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
 #endif
+
+template <size_t N>
+void
+MeshODESolver<N>::readCaseBlock()
+{
+  CH_TIME("MeshODESolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.ode", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.ode");
+  }
+
+  m_caseBlock = block;
+}
+
+template <size_t N>
+template <class T>
+T
+MeshODESolver<N>::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

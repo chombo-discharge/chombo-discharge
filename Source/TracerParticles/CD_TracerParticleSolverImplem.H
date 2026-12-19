@@ -14,9 +14,9 @@
 #define CD_TRACERPARTICLESOLVERIMPLEM_H
 
 // Chombo includes
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_TracerParticleSolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_ParallelOps.H>
@@ -31,6 +31,7 @@ inline TracerParticleSolver<P>::TracerParticleSolver()
   m_verbosity            = -1;
   m_name                 = "TracerParticleSolver";
   m_className            = "TracerParticleSolver";
+  m_optionsTable         = &TracerParticleSolver<P>::options();
   m_realm                = Realm::primal;
   m_phase                = phase::gas;
   m_plotVelocity         = true;
@@ -59,6 +60,40 @@ inline TracerParticleSolver<P>::~TracerParticleSolver()
 }
 
 template <typename P>
+inline const Options&
+TracerParticleSolver<P>::options()
+{
+  static const Options table = Options("TracerParticleSolver", "The tracer particle solver")
+                                 .add<int>("verbosity", "Verbosity of the solver")
+                                 .defaultValue(-1)
+                                 .runtime()
+                                 .add<std::string>("deposition", "Deposition")
+                                 .defaultValue(std::string("cic"))
+                                 .choices({"ngp", "cic"})
+                                 .runtime()
+                                 .add<std::string>("interpolation", "Interpolation")
+                                 .defaultValue(std::string("cic"))
+                                 .choices({"ngp", "cic"})
+                                 .runtime()
+                                 .add<std::string>(
+                                   "deposition_cf",
+                                   "Deposition on refinement boundaries: interp, halo, halo_ngp, transition")
+                                 .defaultValue(std::string("transition"))
+                                 .runtime()
+                                 .add<bool>("plot_weight", "Plot the particle weight")
+                                 .defaultValue(true)
+                                 .runtime()
+                                 .add<bool>("plot_velocity", "Plot the particle velocity")
+                                 .defaultValue(true)
+                                 .runtime()
+                                 .add<bool>("volume_scale", "Depositions give density times volume")
+                                 .defaultValue(false)
+                                 .runtime();
+
+  return table;
+}
+
+template <typename P>
 inline void
 TracerParticleSolver<P>::parseOptions()
 {
@@ -67,6 +102,7 @@ TracerParticleSolver<P>::parseOptions()
     pout() << m_name + "::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseDeposition();
   this->parsePlotVariables();
   this->parseVerbosity();
@@ -81,6 +117,7 @@ TracerParticleSolver<P>::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseDeposition();
   this->parsePlotVariables();
   this->parseVerbosity();
@@ -95,12 +132,10 @@ TracerParticleSolver<P>::parseDeposition()
     pout() << m_name + "::parseDeposition()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
 
   // Deposition for particle-mesh operations
-  pp.get("deposition", str);
+  str = this->option<std::string>("deposition");
   if (str == "ngp") {
     m_deposition = DepositionType::NGP;
   }
@@ -111,7 +146,7 @@ TracerParticleSolver<P>::parseDeposition()
     MayDay::Error("TracerParticleSolver::parseDeposition - unknown deposition method requested.");
   }
 
-  pp.get("deposition_cf", str);
+  str = this->option<std::string>("deposition_cf");
   if (str == "interp") {
     m_coarseFineDeposition = CoarseFineDeposition::Interp;
   }
@@ -129,7 +164,7 @@ TracerParticleSolver<P>::parseDeposition()
   }
 
   // Interpolation type particle-mesh operations
-  pp.get("interpolation", str);
+  str = this->option<std::string>("interpolation");
   if (str == "ngp") {
     m_interpolation = DepositionType::NGP;
   }
@@ -140,7 +175,7 @@ TracerParticleSolver<P>::parseDeposition()
     MayDay::Error("TracerParticleSolver::parseDeposition - unknown interpolation method requested.");
   }
 
-  pp.get("volume_scale", m_volumeScale);
+  m_volumeScale = this->option<bool>("volume_scale");
 }
 
 template <typename P>
@@ -152,10 +187,8 @@ TracerParticleSolver<P>::parsePlotVariables()
     pout() << m_name + "::parsePlotVariables()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("plot_weight", m_plotWeight);
-  pp.get("plot_velocity", m_plotVelocity);
+  m_plotWeight   = this->option<bool>("plot_weight");
+  m_plotVelocity = this->option<bool>("plot_velocity");
 }
 
 template <typename P>
@@ -167,9 +200,7 @@ TracerParticleSolver<P>::parseVerbosity()
     pout() << m_name + "::parseVerbosity()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 template <typename P>
@@ -752,6 +783,33 @@ TracerParticleSolver<P>::getInterpolationType() const
   }
 
   return m_interpolation;
+}
+
+template <typename P>
+void
+TracerParticleSolver<P>::readCaseBlock()
+{
+  CH_TIME("TracerParticleSolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.tracer", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.tracer");
+  }
+
+  m_caseBlock = block;
+}
+
+template <typename P>
+template <class T>
+T
+TracerParticleSolver<P>::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
 }
 
 #include <CD_NamespaceFooter.H>

@@ -299,17 +299,30 @@ def main():
             if isinstance(block, dict) and "properties" in described:
                 conform(block, described, key, args.inputs)
 
-        # Roles whose class the schema describes, by type.
-        for path in [["stepper", "field"]]:
-            block = case
+        # Roles whose class the schema describes: by the type of the role, or by the class that always takes it. The
+        # options of the roles of species are in their "*" block.
+        roles = [(["stepper", "field"], None, False),
+                 (["stepper", "cdr"], None, True),
+                 (["stepper", "ito"], None, True),
+                 (["stepper", "rte"], None, True),
+                 (["stepper", "surface"], "SurfaceODESolver", False),
+                 (["stepper", "tracer"], "TracerParticleSolver", False),
+                 (["stepper", "ode"], "MeshODESolver", False)]
+
+        for path, fixed, species in roles:
+            role = case
             for key in path:
-                block = block.get(key, {}) if isinstance(block, dict) else {}
+                role = role.get(key, {}) if isinstance(role, dict) else {}
 
-            described = schema.get("$defs", {}).get(block.get("type", ""), {})
+            if not isinstance(role, dict) or not role:
+                continue
 
-            if "properties" in described:
+            described = schema.get("$defs", {}).get(fixed if fixed else role.get("type", ""), {})
+            block     = role.get("*", {}) if species else role
+
+            if "properties" in described and isinstance(block, dict):
                 typed = {k: v for k, v in block.items() if k != "type"}
-                conform(typed, described, ".".join(path), args.inputs)
+                conform(typed, described, ".".join(path + (["*"] if species else [])), args.inputs)
                 for k in list(block.keys()):
                     if k != "type":
                         del block[k]

@@ -76,20 +76,41 @@ Case::reread()
   // Every block a class has read must still be valid for it; otherwise a later read of the block would stop the run.
   std::vector<std::string> errors;
 
-  for (const auto& [path, options] : m_resolvedBlocks) {
-    const Json* node = &json;
+  const auto blockAt = [](const Json& a_case, const std::string& a_path) -> Json {
+    const Json* node = &a_case;
 
     std::size_t start = 0;
 
-    while (node != nullptr && start <= path.size()) {
-      const std::size_t end = std::min(path.find('.', start), path.size());
-      const std::string key = path.substr(start, end - start);
+    while (node != nullptr && start <= a_path.size()) {
+      const std::size_t end = std::min(a_path.find('.', start), a_path.size());
+      const std::string key = a_path.substr(start, end - start);
 
       node  = (node->is_object() && node->contains(key)) ? &((*node)[key]) : nullptr;
       start = end + 1;
     }
 
-    const std::vector<std::string> blockErrors = options->check(node != nullptr ? *node : Json::object(), path);
+    return (node != nullptr) ? *node : Json::object();
+  };
+
+  for (const auto& [path, options] : m_resolvedBlocks) {
+    Json       block    = blockAt(json, path);
+    const Json previous = blockAt(m_json, path);
+
+    // A role names the class that takes it, which cannot change while running; block() reads the block without it.
+    if (block.is_object() && block.contains("type")) {
+      if (!(previous.is_object() && previous.contains("type") && previous["type"] == block["type"])) {
+        errors.emplace_back(path + ".type: cannot change while running");
+      }
+
+      block.erase("type");
+    }
+
+    // The options of a block of species are under "*", as block() reads them.
+    if (block.is_object() && block.contains("*")) {
+      block = Json(block["*"]);
+    }
+
+    const std::vector<std::string> blockErrors = options->check(block, path);
 
     errors.insert(errors.end(), blockErrors.begin(), blockErrors.end());
   }

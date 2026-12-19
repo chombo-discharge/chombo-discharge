@@ -14,6 +14,7 @@
 #define CD_TRACERPARTICLESOLVER_H
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_ParticleContainer.H>
@@ -213,6 +214,13 @@ public:
   parseOptions();
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse solver run-time options.
    */
   virtual void
@@ -370,6 +378,32 @@ protected:
    * @brief Class name
    */
   std::string m_className;
+
+  /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable = nullptr;
+
+  /**
+   * @brief The block of the solver (stepper.tracer), as last read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Phase where this solver lives

@@ -78,7 +78,7 @@
       "type": "ItoSolver",
       "*": {
         "verbosity": -1,
-        "particles_per_cell": 32,
+        "particles_per_cell": [32],
         "merge_method": "reinitialize",
         "regrid_superparticles": "solver",
         "kd_partition": "weight",

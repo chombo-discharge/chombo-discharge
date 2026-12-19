@@ -11,11 +11,11 @@
  */
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBAMRIO.H>
 #include <EBArith.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_CdrSolver.H>
 #include <CD_DataOps.H>
 #include <CD_BoxLoops.H>
@@ -2768,6 +2768,43 @@ CdrSolver::makeBcString(const int a_dir, const Side::LoHiSide a_side) const
   return ret;
 }
 
+Options
+CdrSolver::baseOptions(const std::string& a_name)
+{
+  Options table = Options(a_name, "The convection-diffusion-reaction solver of each species");
+
+  for (const std::string dir : {"x", "y", "z"}) {
+    for (const std::string side : {"lo", "hi"}) {
+      table.add<std::string>("bc." + dir + "." + side, "Condition on the " + side + " side in " + dir)
+        .defaultValue(std::string("wall"))
+        .choices({"data", "function", "wall", "outflow", "solver"})
+        .runtime();
+    }
+  }
+
+  table.add<std::vector<std::string>>("plt_vars", "Plot variables: phi, vel, dco, src, ebflux")
+    .defaultValue(std::vector<std::string>{"phi", "vel", "src", "dco", "ebflux"})
+    .runtime()
+    .add<std::string>("plot_mode", "Plot densities or particle numbers")
+    .defaultValue(std::string("density"))
+    .choices({"density", "numbers"})
+    .runtime()
+    .add<bool>("blend_conservation", "Blend the conservative divergence with the nonconservative one")
+    .defaultValue(true)
+    .runtime()
+    .advanced()
+    .add<std::string>("which_redistribution",
+                      "Redistribution: volume, state or none. The run cannot switch to or from state")
+    .defaultValue(std::string("state"))
+    .choices({"volume", "state", "none"})
+    .runtime()
+    .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+    .defaultValue(true)
+    .runtime();
+
+  return table;
+}
+
 void
 CdrSolver::parseDomainBc()
 {
@@ -2775,8 +2812,6 @@ CdrSolver::parseDomainBc()
   if (m_verbosity > 5) {
     pout() << m_name + "::parseDomainBc()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
 
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
@@ -2786,7 +2821,7 @@ CdrSolver::parseDomainBc()
       const std::string             bcString   = this->makeBcString(dir, side);
 
       std::string str;
-      pp.get(bcString.c_str(), str);
+      str = this->option<std::string>(bcString);
 
       // Set domain bc from input script evaluations.
       if (str == "data") {
@@ -2820,8 +2855,6 @@ CdrSolver::parseDivergenceComputation()
     pout() << m_name + "::parseDivergenceComputation()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   // The settings before parsing, for runtime changes.
   const Redistribution previousRedistribution = m_whichRedistribution;
   const bool           previousBlend          = m_blendConservation;
@@ -2829,7 +2862,7 @@ CdrSolver::parseDivergenceComputation()
   std::string str;
 
   // Get redistribution type.
-  pp.get("which_redistribution", str);
+  str = this->option<std::string>("which_redistribution");
   if (str == "volume") {
     m_whichRedistribution = Redistribution::VolumeWeighted;
   }
@@ -2848,7 +2881,7 @@ CdrSolver::parseDivergenceComputation()
   }
 
   // Blend conservation or not.
-  pp.get("blend_conservation", m_blendConservation);
+  m_blendConservation = this->option<bool>("blend_conservation");
 
   // A change at runtime rebuilds the stabilization. State redistribution needs an operator that is registered at setup,
   // so it cannot be switched on or off at runtime.
@@ -2877,13 +2910,11 @@ CdrSolver::parsePlotVariables()
   m_plotSource               = false;
   m_plotEbFlux               = false;
 
-  // Parse plot variables from command line
-  ParmParse pp(m_className.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     // Set plot variables
     for (int i = 0; i < num; i++) {
@@ -2916,12 +2947,10 @@ CdrSolver::parsePlotMode()
 
   // Parses plot mode.
 
-  ParmParse pp(m_className.c_str());
-
   m_plotNumbers = false;
 
   std::string str;
-  pp.get("plot_mode", str);
+  str = this->option<std::string>("plot_mode");
   if (str == "density") {
     m_plotNumbers = false;
   }
@@ -2938,9 +2967,23 @@ CdrSolver::parseRegridSlopes()
     pout() << m_name + "::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
+}
 
-  pp.get("use_regrid_slopes", m_regridSlopes);
+void
+CdrSolver::readCaseBlock()
+{
+  CH_TIME("CdrSolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.cdr", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.cdr");
+  }
+
+  m_caseBlock = block;
 }
 
 #include <CD_NamespaceFooter.H>

@@ -117,7 +117,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": "phi"
+      "plt_vars": ["phi"]
     },
     "verbosity": -1,
     "realm": "primal",

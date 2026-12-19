@@ -120,7 +120,7 @@
       "type": "ItoSolver",
       "*": {
         "verbosity": -1,
-        "particles_per_cell": 16,
+        "particles_per_cell": [16],
         "merge_method": "reinitialize",
         "regrid_superparticles": "none",
         "kd_partition": "weight",
@@ -182,9 +182,9 @@
         "gmg_exit_tol": 1e-10,
         "gmg_exit_hang": 0.2,
         "gmg_min_cells": 16,
-        "gmg_bottom_solver": "bicgstab",
+        "gmg_bottom_solver": ["bicgstab"],
         "gmg_cycle": "vcycle",
-        "gmg_smoother": "red_black"
+        "gmg_smoother": ["red_black"]
       }
     },
     "rte": {
@@ -197,10 +197,8 @@
         "deposition_irreg": "native",
         "transparent_eb": false,
         "plt_vars": ["phi", "src_phot"],
-        "plot_deposition": "cic",
         "intersection_alg": "raycast",
         "bisect_step": 0.0001,
-        "seed": 0,
         "photon_generation": "deterministic",
         "source_type": "number",
         "deposition": "cic",
@@ -210,7 +208,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": "phi"
+      "plt_vars": ["phi"]
     },
     "checkpoint_particles": true,
     "verbosity": -1,
