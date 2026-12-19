@@ -43,6 +43,20 @@ VariableTable::add(const std::string&              a_name,
   m_variables.emplace_back(Variable{a_name, a_unit, a_kind, a_location, a_plotNames, a_plotted, a_plot});
 }
 
+void
+VariableTable::append(const VariableTable& a_table, const std::string& a_prefix)
+{
+  for (const auto& variable : a_table.m_variables) {
+    this->add(a_prefix + "." + variable.name,
+              variable.unit,
+              variable.kind,
+              variable.location,
+              variable.plotNames,
+              variable.plotted,
+              variable.plot);
+  }
+}
+
 const VariableTable::Variable*
 VariableTable::find(const std::string& a_name) const noexcept
 {

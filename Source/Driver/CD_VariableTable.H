@@ -125,6 +125,16 @@ public:
       const Plot&                     a_plot);
 
   /**
+   * @brief Add the variables of another table, in their order, with their names prefixed by a_prefix and a dot.
+   * @details Used by an object that publishes the variables of the objects it holds, such as a stepper publishing the
+   * variables of its solvers. Stops the run if a prefixed name is already in the table.
+   * @param[in] a_table  The other table.
+   * @param[in] a_prefix Prefix of the names.
+   */
+  void
+  append(const VariableTable& a_table, const std::string& a_prefix);
+
+  /**
    * @brief Find a variable.
    * @param[in] a_name Name.
    * @return The variable, or nullptr if the table has no variable of this name.
