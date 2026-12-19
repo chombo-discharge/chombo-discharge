@@ -100,6 +100,12 @@ BrownianWalkerStepper::~BrownianWalkerStepper()
   CH_TIME("BrownianWalkerStepper::~BrownianWalkerStepper");
 }
 
+const RefCountedPtr<ItoSolver>&
+BrownianWalkerStepper::getSolver() const noexcept
+{
+  return m_solver;
+}
+
 void
 BrownianWalkerStepper::parseRuntimeOptions()
 {

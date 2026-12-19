@@ -73,6 +73,13 @@ public:
   virtual ~BrownianWalkerStepper();
 
   /**
+   * @brief Get the Ito solver.
+   * @return The Ito solver.
+   */
+  const RefCountedPtr<ItoSolver>&
+  getSolver() const noexcept;
+
+  /**
    * @brief Fill the solver with initial particles, make superparticles, and set flow fields.
    */
   void

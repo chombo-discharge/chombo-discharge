@@ -14,8 +14,10 @@ dependencies:
 
 # Make the physics headers and libraries visible.
 XTRACPPFLAGS += $(ADVDIFF_INCLUDE)
+XTRACPPFLAGS += $(BROWNIAN_INCLUDE)
 XTRACPPFLAGS += $(ELECTROSTATICS_INCLUDE)
 XTRACPPFLAGS += $(RADTRANSFER_INCLUDE)
 XTRALIBFLAGS += $(addprefix -l, $(ADVDIFF_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(BROWNIAN_LIB))$(config)
 XTRALIBFLAGS += $(addprefix -l, $(ELECTROSTATICS_LIB))$(config)
 XTRALIBFLAGS += $(addprefix -l, $(RADTRANSFER_LIB))$(config)
