@@ -613,12 +613,16 @@ for test in config.sections():
                         runCommand = "./" + executable + " " + inputFile
 
                     def driver_options(output_names, restart_step):
-                        """ The Driver options that tests.py sets on the command line. """
-                        options  = " Driver.output_names="        + str(output_names)
-                        options += " Driver.plot_interval="       + str(nplot)
-                        options += " Driver.checkpoint_interval=" + str(nplot)
-                        options += " Driver.max_steps="           + str(nsteps)
-                        options += " Driver.restart="             + str(restart_step)
+                        """
+                        The Driver options that tests.py sets on the command line: as ParmParse keys for an input file,
+                        and as paths into the case for a case file.
+                        """
+                        driver   = " driver." if inputFile.endswith(".json") else " Driver."
+                        options  = driver + "output_names="        + str(output_names)
+                        options += driver + "plot_interval="       + str(nplot)
+                        options += driver + "checkpoint_interval=" + str(nplot)
+                        options += driver + "max_steps="           + str(nsteps)
+                        options += driver + "restart="             + str(restart_step)
                         return options
 
                     def execute(command):

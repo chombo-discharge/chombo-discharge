@@ -1,0 +1,267 @@
+/*
+ * SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * @file   CD_Case.cpp
+ * @brief  Implementation of CD_Case.H
+ * @author Robert Marskar
+ */
+
+// Std includes
+#include <fstream>
+#include <sstream>
+
+// Chombo includes
+#include <MayDay.H>
+#include <SPMD.H>
+#include <SPACE.H>
+#include <parstream.H>
+
+// Our includes
+#include <CD_Case.H>
+#include <CD_NamespaceHeader.H>
+
+Case::Case(const std::string& a_file, const std::vector<std::string>& a_overrides)
+  : m_file(a_file), m_overrides(a_overrides)
+{
+  std::string contents;
+  std::string error;
+
+  if (!(this->readContents(contents))) {
+    MayDay::Error(("Case::Case - could not read the case file '" + m_file + "'").c_str());
+  }
+
+  if (!(this->parse(contents, m_json, error))) {
+    MayDay::Error(("Case::Case - " + m_file + ": " + error).c_str());
+  }
+
+  m_contents = contents;
+}
+
+Case::~Case() noexcept
+{}
+
+bool
+Case::reread()
+{
+  std::string contents;
+  std::string error;
+  Json        json;
+
+  if (!(this->readContents(contents))) {
+    pout() << "Case::reread - could not read the case file '" << m_file << "', keeping the previous settings"
+           << std::endl;
+
+    return false;
+  }
+
+  if (contents == m_contents) {
+    return false;
+  }
+
+  if (!(this->parse(contents, json, error))) {
+    pout() << "Case::reread - " << m_file << ": " << error << ", keeping the previous settings" << std::endl;
+
+    return false;
+  }
+
+  m_contents = contents;
+  m_json     = json;
+
+  return true;
+}
+
+const std::string&
+Case::file() const noexcept
+{
+  return m_file;
+}
+
+const Case::Json&
+Case::json() const noexcept
+{
+  return m_json;
+}
+
+std::string
+Case::buildDimension() noexcept
+{
+#ifdef CD_RZ
+  return "RZ";
+#else
+  return std::to_string(SpaceDim);
+#endif
+}
+
+Case::Json
+Case::schema()
+{
+  Json properties = Json::object();
+
+  properties["$schema"] = {{"type", "string"}, {"description", "The schema of the case."}};
+  properties["version"] = {{"type", "integer"},
+                           {"enum", {Case::version}},
+                           {"description", "Format version of the case."}};
+  properties["dim"]     = {{"type", "string"},
+                           {"enum", {Case::buildDimension()}},
+                           {"description", "Dimension the case is written for: 2, 3, or RZ for axisymmetric."}};
+
+  const std::vector<std::pair<std::string, std::string>> roles = {
+    {"driver", "Time stepping, output and regrids."},
+    {"mesh", "The AMR mesh."},
+    {"geometry", "The geometry."},
+    {"random", "Random numbers."},
+    {"stepper", "The time stepper, with its solvers, physics and tagger."},
+    {"app", "Options that the application reads itself."}};
+
+  for (const auto& [role, description] : roles) {
+    properties[role] = {{"type", "object"}, {"description", description}};
+  }
+
+  Json schema = Json::object();
+
+  schema["$schema"]              = "https://json-schema.org/draft/2020-12/schema";
+  schema["title"]                = "chombo-discharge case";
+  schema["type"]                 = "object";
+  schema["properties"]           = properties;
+  schema["required"]             = {"version", "dim"};
+  schema["additionalProperties"] = false;
+
+  return schema;
+}
+
+void
+Case::setPath(Json& a_json, const std::string& a_path, const std::string& a_value)
+{
+  Json* node = &a_json;
+
+  std::stringstream path(a_path);
+  std::string       key;
+  std::string       last;
+
+  while (std::getline(path, key, '.')) {
+    if (key.empty()) {
+      MayDay::Error(("Case::setPath - empty key in '" + a_path + "'").c_str());
+    }
+
+    if (!last.empty()) {
+      if (!(node->contains(last))) {
+        (*node)[last] = Json::object();
+      }
+      else if (!((*node)[last].is_object())) {
+        MayDay::Error(
+          ("Case::setPath - '" + a_path + "' passes through '" + last + "', which is not an object").c_str());
+      }
+
+      node = &((*node)[last]);
+    }
+
+    last = key;
+  }
+
+  if (last.empty()) {
+    MayDay::Error(("Case::setPath - empty path in '" + a_path + "=" + a_value + "'").c_str());
+  }
+
+  const Json value = Json::parse(a_value, nullptr, false);
+
+  (*node)[last] = value.is_discarded() ? Json(a_value) : value;
+}
+
+bool
+Case::readContents(std::string& a_contents) const
+{
+  int good = 0;
+
+  if (procID() == 0) {
+    std::ifstream file(m_file, std::ios::binary);
+
+    if (file.good()) {
+      std::ostringstream contents;
+
+      contents << file.rdbuf();
+
+      a_contents = contents.str();
+      good       = 1;
+    }
+  }
+
+#ifdef CH_MPI
+  MPI_Bcast(&good, 1, MPI_INT, 0, Chombo_MPI::comm);
+
+  if (good == 1) {
+    unsigned long long length = a_contents.size();
+
+    MPI_Bcast(&length, 1, MPI_UNSIGNED_LONG_LONG, 0, Chombo_MPI::comm);
+
+    a_contents.resize(length);
+
+    MPI_Bcast(a_contents.data(), static_cast<int>(length), MPI_CHAR, 0, Chombo_MPI::comm);
+  }
+#endif
+
+  return good == 1;
+}
+
+bool
+Case::parse(const std::string& a_contents, Json& a_json, std::string& a_error) const
+{
+  try {
+    a_json = Json::parse(a_contents);
+  } catch (const Json::parse_error& e) {
+    a_error = e.what();
+
+    return false;
+  }
+
+  if (!(a_json.is_object())) {
+    a_error = "the case must be a JSON object";
+
+    return false;
+  }
+
+  for (const auto& override : m_overrides) {
+    const std::size_t equals = override.find('=');
+
+    if (equals == std::string::npos) {
+      a_error = "the command-line override '" + override + "' is not of the form path=value";
+
+      return false;
+    }
+
+    Case::setPath(a_json, override.substr(0, equals), override.substr(equals + 1));
+  }
+
+  if (!(a_json.contains("version")) || !(a_json["version"].is_number_integer())) {
+    a_error = "the case must state its format version, \"version\": " + std::to_string(Case::version);
+
+    return false;
+  }
+
+  if (a_json["version"].get<int>() != Case::version) {
+    a_error = "the case is written for format version " + a_json["version"].dump() + ", but this build reads version " +
+              std::to_string(Case::version);
+
+    return false;
+  }
+
+  if (!(a_json.contains("dim")) || !(a_json["dim"].is_string())) {
+    a_error = "the case must state its dimension, \"dim\": \"2\", \"3\" or \"RZ\"";
+
+    return false;
+  }
+
+  if (a_json["dim"].get<std::string>() != Case::buildDimension()) {
+    a_error = "the case is written for dim " + a_json["dim"].dump() + ", but this is a build for dim \"" +
+              Case::buildDimension() + "\"";
+
+    return false;
+  }
+
+  return true;
+}
+
+#include <CD_NamespaceFooter.H>

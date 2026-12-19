@@ -1,0 +1,154 @@
+/*
+ * SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * @file   CD_Case.H
+ * @brief  Declaration of the case file reader.
+ * @author Robert Marskar
+ */
+
+#ifndef CD_CASE_H
+#define CD_CASE_H
+
+// Std includes
+#include <string>
+#include <vector>
+
+// Third-party includes
+#include <nlohmann/json.hpp>
+
+// Our includes
+#include <CD_NamespaceHeader.H>
+
+/**
+ * @brief A case file: one JSON document holding every setting of a simulation.
+ * @details Rank 0 reads the file and broadcasts its contents, so that every rank parses the same bytes. Objects keep
+ * the order of their keys in the file. Command-line overrides are dotted paths into the document (driver.max_steps=10);
+ * a value is read as JSON, and as a string if it is not valid JSON. The overrides are applied after every read, so that
+ * they also hold after the file is re-read during a run.
+ *
+ * Every case states the format version and the dimension it is written for, and is refused by a build of another
+ * dimension.
+ */
+class Case
+{
+public:
+  /**
+   * @brief The JSON type of a case. Objects keep the order of their keys in the file.
+   */
+  using Json = nlohmann::ordered_json;
+
+  /**
+   * @brief The format version this build reads.
+   */
+  static constexpr int version = 1;
+
+  /**
+   * @brief Disallowed constructor.
+   */
+  Case() = delete;
+
+  /**
+   * @brief Read a case file and apply command-line overrides.
+   * @param[in] a_file      Case file.
+   * @param[in] a_overrides Command-line overrides as path=value.
+   */
+  Case(const std::string& a_file, const std::vector<std::string>& a_overrides);
+
+  /**
+   * @brief Destructor.
+   */
+  virtual ~Case() noexcept;
+
+  /**
+   * @brief Read the file again if its contents changed.
+   * @details The overrides are applied again. A file that cannot be read or parsed is reported, and the previous
+   * contents are kept.
+   * @return True if the contents changed and were read.
+   */
+  bool
+  reread();
+
+  /**
+   * @brief Get the case file name.
+   * @return The file name.
+   */
+  const std::string&
+  file() const noexcept;
+
+  /**
+   * @brief Get the case as JSON.
+   * @return The case, with the overrides applied.
+   */
+  const Json&
+  json() const noexcept;
+
+  /**
+   * @brief The dimension of this build, as written in the dim key: "2", "3" or "RZ".
+   * @return The dimension.
+   */
+  static std::string
+  buildDimension() noexcept;
+
+  /**
+   * @brief The JSON schema of a case for this build.
+   * @return The schema.
+   */
+  static Json
+  schema();
+
+  /**
+   * @brief Set the value at a dotted path, creating objects on the way.
+   * @param[in,out] a_json  Document.
+   * @param[in]     a_path  Dotted path, e.g. driver.max_steps.
+   * @param[in]     a_value Value, read as JSON, or as a string if it is not valid JSON.
+   */
+  static void
+  setPath(Json& a_json, const std::string& a_path, const std::string& a_value);
+
+protected:
+  /**
+   * @brief Case file name.
+   */
+  std::string m_file;
+
+  /**
+   * @brief Command-line overrides as path=value.
+   */
+  std::vector<std::string> m_overrides;
+
+  /**
+   * @brief The file contents the case was last parsed from.
+   */
+  std::string m_contents;
+
+  /**
+   * @brief The case, with the overrides applied.
+   */
+  Json m_json;
+
+  /**
+   * @brief Read the file on rank 0 and broadcast its contents.
+   * @param[out] a_contents File contents.
+   * @return True if the file could be read.
+   */
+  bool
+  readContents(std::string& a_contents) const;
+
+  /**
+   * @brief Parse contents, apply the overrides and check the version and dimension.
+   * @param[in]  a_contents File contents.
+   * @param[out] a_json     The case.
+   * @param[out] a_error    Why the contents were refused.
+   * @return True if the contents form a valid case.
+   */
+  bool
+  parse(const std::string& a_contents, Json& a_json, std::string& a_error) const;
+};
+
+#include <CD_NamespaceFooter.H>
+
+#endif
