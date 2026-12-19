@@ -136,10 +136,10 @@ def file_dim(dim):
         return '2'
     return dim
 
-def compile_test(silent, build_procs, dim, mpi, omp, hdf, petsc, debug, opt, particle_precision, clean, main):
-    """ Set up and run a compilation of the target test. """
+def compile_test(silent, build_procs, dim, mpi, omp, hdf, petsc, debug, opt, particle_precision, clean, main, directory):
+    """ Set up and run a compilation of the target test, in the directory that holds its executable. """
 
-    makeCommand = "make "
+    makeCommand = "make --directory=" + directory + " "
     if silent:
         makeCommand += "-s "
     makeCommand += "-j" + str(build_procs) + " "
@@ -490,6 +490,24 @@ for test in config.sections():
         else:
             output     = str(config[str(test)]['output'])
 
+        # A test runs the executable compiled in its own directory, or the shared executable that runs cases with the
+        # classes of every module (binary = shared).
+        shared_binary = config.has_option(str(test), 'binary') and str(config[str(test)]['binary']) == 'shared'
+
+        # A test that compares with the benchmark of an earlier test in the same directory writes no benchmark of its
+        # own.
+        owner = next((other for other in config.sections()[:config.sections().index(str(test))]
+                      if str(config[other]['directory']) == directory and
+                      str(config[other]['benchmark']) == str(config[str(test)]['benchmark'])), None)
+        if args.benchmark and owner is not None:
+            print("\nSkipping regression test '" + str(test) + "': it compares with the benchmark of " + owner + ".")
+            continue
+
+        if shared_binary:
+            exec_dir = os.path.join(os.environ.get("DISCHARGE_HOME"), "Exec", "Discharge")
+        else:
+            exec_dir = "."
+
         start = time.time()
 
         # --------------------------------------------------
@@ -525,7 +543,8 @@ for test in config.sections():
                                         opt=args.opt,
                                         particle_precision=args.particle_precision,
                                         clean=args.clean,
-                                        main = str(config[str(test)]['exec']))
+                                        main = str(config[str(test)]['exec']),
+                                        directory = exec_dir)
             if compile_code != 0:
                 print("\t Compilation of test '" + str(test) + "' failed. Aborting this regression test.")
                 run_suite = False
@@ -542,7 +561,7 @@ for test in config.sections():
                 # Find the executable file with .ex extension
                 # Filter by dimensionality to allow multiple .ex files with different dims
                 # --------------------------------------------------
-                exec_files = glob.glob("*.ex")
+                exec_files = [os.path.basename(f) for f in glob.glob(os.path.join(exec_dir, "*.ex"))]
 
                 # Filter executables by dimensionality. An axisymmetric executable is a 2D build whose
                 # configuration string carries an .RZ token.
@@ -566,7 +585,7 @@ for test in config.sections():
                     run_suite = False
                     ret_code = 1
                 else:
-                    executable = matching_exec[0]
+                    executable = os.path.join(exec_dir, matching_exec[0])
 
                     print("\t Executable is    = " + executable)
                     print("\t Output files are = " + str(output) + ".stepXXXXXXX." + file_dim(dim) + "d.hdf5")
@@ -576,8 +595,8 @@ for test in config.sections():
                 # --------------------------------------------------
                 if run_suite:
                     # Detect if executable has OpenMP support by checking filename
-                    has_openmp = "OPENMP" in executable or "OPENMPCC" in executable
-                    has_mpi = "MPI" in executable
+                    has_openmp = "OPENMP" in os.path.basename(executable) or "OPENMPCC" in os.path.basename(executable)
+                    has_mpi = "MPI" in os.path.basename(executable)
 
                     # Determine MPI ranks and OpenMP threads
                     if has_mpi:
@@ -597,11 +616,11 @@ for test in config.sections():
                             os.environ['OMP_SCHEDULE'] = "dynamic"
                             os.environ['OMP_PROC_BIND'] = "true"
 
-                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " ./" + executable + " " + os.path.abspath(inputFile)
+                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " " + executable + " " + os.path.abspath(inputFile)
                         else:
                             # MPI only case
                             num_mpi_ranks = args.cores
-                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " ./" + executable + " " + os.path.abspath(inputFile)
+                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " " + executable + " " + os.path.abspath(inputFile)
                     else:
                         # No MPI case
                         if has_openmp:
@@ -610,7 +629,7 @@ for test in config.sections():
                             os.environ['OMP_SCHEDULE'] = "dynamic"
                             os.environ['OMP_PROC_BIND'] = "true"
 
-                        runCommand = "./" + executable + " " + inputFile
+                        runCommand = executable + " " + inputFile
 
                     def driver_options(output_names, restart_step):
                         """

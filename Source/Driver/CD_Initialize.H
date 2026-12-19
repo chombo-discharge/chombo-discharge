@@ -30,6 +30,7 @@
 
 // Our includes
 #include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -46,6 +47,13 @@ extern Case* dischargeCase;
  * @brief Global chombo-discharge input file name
  */
 extern std::string dischargeInputFile;
+
+/**
+ * @brief Options of the app block of a case, or nullptr.
+ * @details An application that reads options of its own sets this before initialize(), so that the schema describes
+ * the app block and runCase() checks it.
+ */
+extern const Options* dischargeApplicationOptions;
 
 /**
  * @brief chombo-discharge main initialization function.

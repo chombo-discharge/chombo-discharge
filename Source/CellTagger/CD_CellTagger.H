@@ -19,6 +19,8 @@
 #include <CD_AmrMesh.H>
 #include <CD_EBAMRTags.H>
 #include <CD_VariableTable.H>
+#include <CD_Registry.H>
+#include <CD_BuildContext.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -33,6 +35,14 @@
 class CellTagger
 {
 public:
+  /**
+   * @brief The tagger classes that a case can name, by name.
+   * @details The physics modules and custom applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<CellTagger, BuildContext&>&
+  registry();
+
   /**
    * @brief Weak constructor (does nothing)
    */

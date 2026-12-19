@@ -41,12 +41,16 @@
 #include <CD_MeshODESolver.H>
 #include <CD_TracerParticleSolver.H>
 #include <CD_TracerParticle.H>
+#include <CD_TimeStepper.H>
+#include <CD_CellTagger.H>
 #include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
 std::string dischargeInputFile;
-ParmParse*  dischargeParser;
-Case*       dischargeCase = nullptr;
+
+const Options* dischargeApplicationOptions = nullptr;
+ParmParse*     dischargeParser;
+Case*          dischargeCase = nullptr;
 
 #if defined(CH_USE_PETSC)
 PetscErrorCode
@@ -87,6 +91,10 @@ initialize(int argc, char* argv[])
       schema["properties"]["random"]   = Random::options().schema();
       schema["properties"]["geometry"] = ComputationalGeometry::options().schema();
 
+      if (dischargeApplicationOptions != nullptr) {
+        schema["properties"]["app"] = dischargeApplicationOptions->schema();
+      }
+
       // Blocks whose class is chosen by their 'type' key, such as stepper.field, are described by the schema of each
       // class, and so are the blocks that one class always takes, such as stepper.surface.
       std::vector<const Options*> typedTables;
@@ -105,6 +113,18 @@ initialize(int argc, char* argv[])
 
       for (const std::string& name : RtSolver::registry().names()) {
         typedTables.push_back(&RtSolver::registry().options(name));
+      }
+
+      for (const std::string& name : TimeStepper::registry().names()) {
+        if (TimeStepper::registry().hasOptions(name)) {
+          typedTables.push_back(&TimeStepper::registry().options(name));
+        }
+      }
+
+      for (const std::string& name : CellTagger::registry().names()) {
+        if (CellTagger::registry().hasOptions(name)) {
+          typedTables.push_back(&CellTagger::registry().options(name));
+        }
       }
 
       typedTables.push_back(&SurfaceODESolver<1>::options());

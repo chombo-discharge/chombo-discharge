@@ -23,6 +23,7 @@
 
 // Our includes
 #include <CD_Case.H>
+#include <CD_FunctionSetting.H>
 #include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
@@ -203,6 +204,11 @@ Case::schema()
   for (const auto& [role, description] : roles) {
     properties[role] = {{"type", "object"}, {"description", description}};
   }
+
+  properties["voltage"]    = FunctionSetting::schema("Applied voltage, as a function of the time t.");
+  properties["parameters"] = {{"type", "object"},
+                              {"additionalProperties", {{"type", "number"}}},
+                              {"description", "Named values that expressions in the case can use."}};
 
   Json schema = Json::object();
 

@@ -56,6 +56,18 @@ public:
   add();
 
   /**
+   * @brief Add a class that is built by a factory.
+   * @details For classes whose constructors do not take the build context, such as a time stepper that is built from
+   * the names of its solvers.
+   * @param[in] a_name    Name of the class.
+   * @param[in] a_options Options of the class. Null for a class that does not declare its options.
+   * @param[in] a_factory Builds the class from the build context.
+   * @return This registry.
+   */
+  Registry<Base, Args...>&
+  add(const std::string& a_name, const Options* a_options, const std::function<Base*(Args...)>& a_factory);
+
+  /**
    * @brief Build the class with a name.
    * @details Unknown names abort the run, listing the names that the registry holds.
    * @param[in] a_name Name of the class.
@@ -74,7 +86,16 @@ public:
   contains(const std::string& a_name) const noexcept;
 
   /**
+   * @brief Check if a class declares its options.
+   * @param[in] a_name Name of the class.
+   * @return True if it does.
+   */
+  bool
+  hasOptions(const std::string& a_name) const;
+
+  /**
    * @brief Get the options of a class.
+   * @details Aborts if the class does not declare its options.
    * @param[in] a_name Name of the class.
    * @return The options.
    */

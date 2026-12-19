@@ -20,6 +20,14 @@
 #include <CD_CellTagger.H>
 #include <CD_NamespaceHeader.H>
 
+Registry<CellTagger, BuildContext&>&
+CellTagger::registry()
+{
+  static Registry<CellTagger, BuildContext&> registry("tagger");
+
+  return registry;
+}
+
 CellTagger::CellTagger() : m_name("CellTagger"), m_verbosity(-1), m_buffer(0)
 {
   CH_TIME("CellTagger::CellTagger()");

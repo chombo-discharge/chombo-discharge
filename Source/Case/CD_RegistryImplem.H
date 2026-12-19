@@ -28,13 +28,22 @@ Registry<Base, Args...>::add()
 {
   const Options& options = T::options();
 
-  if (this->contains(options.name())) {
-    MayDay::Error(("Registry - " + m_role + " already holds " + options.name()).c_str());
-  }
-
-  m_classes.emplace_back(options.name(), &options, [](Args... a_args) -> Base* {
+  return this->add(options.name(), &options, [](Args... a_args) -> Base* {
     return static_cast<Base*>(new T(a_args...));
   });
+}
+
+template <class Base, class... Args>
+Registry<Base, Args...>&
+Registry<Base, Args...>::add(const std::string&                   a_name,
+                             const Options*                       a_options,
+                             const std::function<Base*(Args...)>& a_factory)
+{
+  if (this->contains(a_name)) {
+    MayDay::Error(("Registry - " + m_role + " already holds " + a_name).c_str());
+  }
+
+  m_classes.emplace_back(a_name, a_options, a_factory);
 
   return *this;
 }
@@ -60,10 +69,23 @@ Registry<Base, Args...>::contains(const std::string& a_name) const noexcept
 }
 
 template <class Base, class... Args>
+bool
+Registry<Base, Args...>::hasOptions(const std::string& a_name) const
+{
+  return std::get<1>(m_classes[this->find(a_name)]) != nullptr;
+}
+
+template <class Base, class... Args>
 const Options&
 Registry<Base, Args...>::options(const std::string& a_name) const
 {
-  return *std::get<1>(m_classes[this->find(a_name)]);
+  const Options* options = std::get<1>(m_classes[this->find(a_name)]);
+
+  if (options == nullptr) {
+    MayDay::Error(("Registry - " + m_role + " " + a_name + " does not declare its options").c_str());
+  }
+
+  return *options;
 }
 
 template <class Base, class... Args>

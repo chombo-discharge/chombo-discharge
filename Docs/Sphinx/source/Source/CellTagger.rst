@@ -32,7 +32,7 @@ A part of the current C++ header file for ``CellTagger`` is included below, wher
    :language: c++
    :dedent: 2
    :caption: Header file for ``CellTagger``.
-   :lines: 52-65,74-85
+   :lines: 62-75,84-95
    :emphasize-lines: 6-7,13-14,25-26
 
 Implementing a new ``CellTagger``
@@ -71,7 +71,7 @@ The function below must then be overridden:
 
 .. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
    :language: c++
-   :lines: 93-99
+   :lines: 103-109
    :dedent: 2
 
 It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.

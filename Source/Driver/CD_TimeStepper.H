@@ -28,6 +28,8 @@
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
 #include <CD_Solver.H>
+#include <CD_Registry.H>
+#include <CD_BuildContext.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -39,6 +41,14 @@
 class TimeStepper
 {
 public:
+  /**
+   * @brief The time stepper classes that a case can name, by name.
+   * @details The physics modules and custom applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<TimeStepper, BuildContext&>&
+  registry();
+
   /**
    * @brief Default constructor (does nothing)
    */
