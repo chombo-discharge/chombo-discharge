@@ -211,6 +211,13 @@ public:
   variables() const;
 
   /**
+   * @brief Get the time of the time stepper, as last set by synchronizeSolverTimes().
+   * @return The time.
+   */
+  Real
+  getTime() const noexcept;
+
+  /**
    * @brief Get the number of plot variables for this time stepper.
    * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
    * @return The number of plot components of the variables that are plotted.

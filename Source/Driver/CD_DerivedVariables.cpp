@@ -216,7 +216,7 @@ DerivedVariables::check(const VariableTable& a_variables) const
 
   for (int i = 0; i < static_cast<int>(m_expressions.size()); i++) {
     const std::string& name = m_expressions[i].first;
-    const std::string  path = "derived." + name;
+    const std::string  path = m_plotted[i] ? "derived." + name : name;
 
     if (a_variables.find(name) != nullptr) {
       MayDay::Error(("DerivedVariables - " + path + ": the name is taken by a published variable").c_str());
@@ -744,7 +744,11 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
       }
     }
 
-    a_amr->conservativeAverage(result, a_realm, phase::gas);
+    // Plotted variables are averaged onto the coarser cells that finer levels cover. Hidden expressions keep the value
+    // of each level.
+    if (m_plotted[i]) {
+      a_amr->conservativeAverage(result, a_realm, phase::gas);
+    }
 
     m_data.emplace_back(name, result);
   }

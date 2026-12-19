@@ -15,7 +15,7 @@
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
 
-TimeStepper::TimeStepper() : m_keepGoing(true)
+TimeStepper::TimeStepper() : m_time(0.0), m_keepGoing(true)
 {}
 
 TimeStepper::~TimeStepper() = default;
@@ -282,6 +282,12 @@ TimeStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel)
   for (const auto& solver : this->solvers()) {
     solver.second->preRegrid(a_lmin, a_oldFinestLevel);
   }
+}
+
+Real
+TimeStepper::getTime() const noexcept
+{
+  return m_time;
 }
 
 #include <CD_NamespaceFooter.H>

@@ -16,6 +16,7 @@
 // Our includes
 #include <CD_CellTagger.H>
 #include <CD_RefinementBoxTagger.H>
+#include <CD_ExpressionTagger.H>
 #include <CD_Realm.H>
 #include <CD_NamespaceHeader.H>
 
@@ -28,6 +29,10 @@ CellTagger::registry()
 
     taggers.add("RefinementBoxTagger", &RefinementBoxTagger::options(), [](BuildContext& a_context) -> CellTagger* {
       return new RefinementBoxTagger(a_context.amr(), Realm::Primal);
+    });
+
+    taggers.add("ExpressionTagger", &ExpressionTagger::options(), [](BuildContext& a_context) -> CellTagger* {
+      return new ExpressionTagger(a_context.amr(), a_context.stepper());
     });
 
     return taggers;
