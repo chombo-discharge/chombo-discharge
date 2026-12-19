@@ -2675,6 +2675,12 @@ ItoKMCStepper::postRegrid() noexcept
   }
 }
 
+const RefCountedPtr<ItoKMCPhysics>&
+ItoKMCStepper::getPhysics() const noexcept
+{
+  return m_physics;
+}
+
 void
 ItoKMCStepper::setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept
 {

@@ -296,6 +296,13 @@ public:
                    const int                        a_finestLevel) override;
 
   /**
+   * @brief Get the plasma physics.
+   * @return The plasma physics.
+   */
+  const RefCountedPtr<ItoKMCPhysics>&
+  getPhysics() const noexcept;
+
+  /**
    * @brief Set voltage used for the simulation
    * @param[in] a_voltage Voltage
    * @note This should be done BEFORE calling setupSolvers.
