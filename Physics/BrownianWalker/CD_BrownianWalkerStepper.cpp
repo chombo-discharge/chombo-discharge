@@ -311,45 +311,19 @@ BrownianWalkerStepper::postCheckpointSetup()
   m_solver->interpolateVelocities();
 }
 
-int
-BrownianWalkerStepper::getNumberOfPlotVariables() const
+VariableTable
+BrownianWalkerStepper::variables() const
 {
-  CH_TIME("BrownianWalkerStepper::getNumberOfPlotVariables");
+  CH_TIME("BrownianWalkerStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::getNumberOfPlotVariables" << endl;
+    pout() << "BrownianWalkerStepper::variables" << endl;
   }
 
-  const int numPlotVars = m_solver->getNumberOfPlotVariables();
+  VariableTable table;
 
-  return numPlotVars;
-}
+  table.append(m_solver->variables(), "ito");
 
-Vector<std::string>
-BrownianWalkerStepper::getPlotVariableNames() const
-{
-  CH_TIME("BrownianWalkerStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::getPlotVariableNames" << endl;
-  }
-
-  return m_solver->getPlotVariableNames();
-}
-
-void
-BrownianWalkerStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                                     int&                  a_icomp,
-                                     const std::string&    a_outputRealm,
-                                     const int             a_level) const
-{
-  CH_TIME("BrownianWalkerStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+  return table;
 }
 
 Real

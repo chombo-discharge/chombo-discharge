@@ -149,22 +149,7 @@ Driver::getNumberOfPlotVariables() const
     pout() << "Driver::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotTags) {
-    numPlotVars += 1;
-  }
-  if (m_plotRanks) {
-    numPlotVars += static_cast<int>(m_amr->getRealms().size());
-  }
-  if (m_plotLevelset) {
-    numPlotVars = numPlotVars + 2;
-  }
-  if (m_plotLoads) {
-    numPlotVars += static_cast<int>(m_amr->getRealms().size());
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -175,39 +160,54 @@ Driver::getPlotVariableNames() const
     pout() << "Driver::getPlotVariableNames()" << endl;
   }
 
-  // TLDR: Need to write string identifiers for the internal variables that Driver
-  //       will write to plot files. These are the cell tags, MPI ranks (for showing patch ownership)
-  //       and level-sets. If we use multiple realms, MPI ownshiper of a grid patch will differ among
-  //       the ranks.
+  return this->variables().plotNames();
+}
 
-  Vector<std::string> plotVarNames(0);
-
-  if (m_plotTags) {
-    plotVarNames.push_back("cell_tags");
-  }
-  if (m_plotRanks) {
-    const std::string base = "_rank";
-
-    for (const auto& str : m_amr->getRealms()) {
-      const std::string id = str + base;
-      plotVarNames.push_back(id);
-    }
-  }
-  if (m_plotLevelset) {
-    plotVarNames.push_back("levelset_gas");
-    plotVarNames.push_back("levelset_solid");
-  }
-  if (m_plotLoads) {
-    const std::string base = "_load";
-
-    for (const auto& str : m_amr->getRealms()) {
-      const std::string id = str + base;
-
-      plotVarNames.push_back(id);
-    }
+VariableTable
+Driver::variables() const
+{
+  CH_TIME("Driver::variables()");
+  if (m_verbosity > 5) {
+    pout() << "Driver::variables()" << endl;
   }
 
-  return plotVarNames;
+  using Kind = VariableTable::Kind;
+
+  // Driver's writers take no realm because they always write to Driver's realm.
+  using Writer = void (Driver::*)(LevelData<EBCellFAB>&, int&, const int) const noexcept;
+
+  const auto plot = [this](const Writer a_writer) -> VariableTable::Plot {
+    return [this, a_writer](LevelData<EBCellFAB>& a_output,
+                            int&                  a_comp,
+                            const std::string& /*a_outputRealm*/,
+                            const int a_level) -> void {
+      (this->*a_writer)(a_output, a_comp, a_level);
+    };
+  };
+
+  // The ranks and loads have one component per realm.
+  std::vector<std::string> rankNames;
+  std::vector<std::string> loadNames;
+
+  for (const auto& realm : m_amr->getRealms()) {
+    rankNames.emplace_back(realm + "_rank");
+    loadNames.emplace_back(realm + "_load");
+  }
+
+  VariableTable table;
+
+  table.add("tags", "1", Kind::Cell, Location::Cell::Center, {"cell_tags"}, m_plotTags, plot(&Driver::writeTags));
+  table.add("ranks", "1", Kind::Cell, Location::Cell::Center, rankNames, m_plotRanks, plot(&Driver::writeRanks));
+  table.add("levelset",
+            "m",
+            Kind::Cell,
+            Location::Cell::Center,
+            {"levelset_gas", "levelset_solid"},
+            m_plotLevelset,
+            plot(&Driver::writeLevelset));
+  table.add("loads", "1", Kind::Cell, Location::Cell::Center, loadNames, m_plotLoads, plot(&Driver::writeLoads));
+
+  return table;
 }
 
 void
@@ -2716,18 +2716,7 @@ Driver::writePlotData(LevelData<EBCellFAB>& a_output, int& a_comp, const int a_l
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  if (m_plotTags) {
-    this->writeTags(a_output, a_comp, a_level);
-  }
-  if (m_plotRanks) {
-    this->writeRanks(a_output, a_comp, a_level);
-  }
-  if (m_plotLevelset) {
-    this->writeLevelset(a_output, a_comp, a_level);
-  }
-  if (m_plotLoads) {
-    this->writeLoads(a_output, a_comp, a_level);
-  }
+  this->variables().writePlotData(a_output, a_comp, m_realm, a_level);
 }
 
 void

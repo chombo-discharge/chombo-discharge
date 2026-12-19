@@ -243,45 +243,19 @@ TracerParticleStepper<P>::readCheckpointData(CheckpointData& a_checkpoint, const
 #endif
 
 template <typename P>
-inline int
-TracerParticleStepper<P>::getNumberOfPlotVariables() const
+inline VariableTable
+TracerParticleStepper<P>::variables() const
 {
-  CH_TIME("TracerParticleStepper::getNumberOfPlotVariables()");
+  CH_TIME("TracerParticleStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::getNumberOfPlotVariables()" << endl;
+    pout() << "TracerParticleStepper::variables" << endl;
   }
 
-  return m_solver->getNumberOfPlotVariables();
-}
+  VariableTable table;
 
-template <typename P>
-inline Vector<std::string>
-TracerParticleStepper<P>::getPlotVariableNames() const
-{
-  CH_TIME("TracerParticleStepper::getPlotVariableNames()");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::getPlotVariableNames()" << endl;
-  }
+  table.append(m_solver->variables(), "tracer");
 
-  return m_solver->getPlotVariableNames();
-}
-
-template <typename P>
-inline void
-TracerParticleStepper<P>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                        int&                  a_icomp,
-                                        const std::string&    a_outputRealm,
-                                        const int             a_level) const
-{
-  CH_TIME("TracerParticleStepper::writePlotData(EBAMRCellData, Vector<std::string>, int)");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::writePlotData(EBAMRCellData, Vector<std::string>, int)" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+  return table;
 }
 
 template <typename P>

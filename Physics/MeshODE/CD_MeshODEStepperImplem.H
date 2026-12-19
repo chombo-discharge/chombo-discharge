@@ -225,42 +225,19 @@ MeshODEStepper<N>::readCheckpointData(CheckpointData& a_checkpoint, const int a_
 #endif
 
 template <size_t N>
-int
-MeshODEStepper<N>::getNumberOfPlotVariables() const
+VariableTable
+MeshODEStepper<N>::variables() const
 {
-  CH_TIME("MeshODEStepper::getNumberOfPlotVariables()");
+  CH_TIME("MeshODEStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::getNumberOfPlotVariables()" << endl;
+    pout() << "MeshODEStepper::variables" << endl;
   }
 
-  return m_solver->getNumberOfPlotVariables();
-}
+  VariableTable table;
 
-template <size_t N>
-Vector<std::string>
-MeshODEStepper<N>::getPlotVariableNames() const
-{
-  CH_TIME("MeshODEStepper::getPlotVariableNames()");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::getPlotVariableNames()" << endl;
-  }
+  table.append(m_solver->variables(), "ode");
 
-  return m_solver->getPlotVariableNames();
-}
-
-template <size_t N>
-void
-MeshODEStepper<N>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                 int&                  a_icomp,
-                                 const std::string&    a_outputRealm,
-                                 const int             a_level) const
-{
-  CH_TIME("MeshODEStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::writePlotData" << endl;
-  }
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+  return table;
 }
 
 template <size_t N>

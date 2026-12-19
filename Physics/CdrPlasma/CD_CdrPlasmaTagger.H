@@ -113,31 +113,11 @@ public:
   tagCells(EBAMRTags& a_tags) override final;
 
   /**
-   * @brief Return the number of plot variables (one per tracer field).
-   * @return Number of tracer fields (m_numTracers).
+   * @brief The variables this tagger publishes: its tracer fields.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override final;
-
-  /**
-   * @brief Return the names of the tracer field plot variables.
-   * @return Vector of names of the form "Tracer field-i".
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override final;
-
-  /**
-   * @brief Write tracer field data into the output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component index; incremented on return.
-   * @param[in]    a_outputRealm Realm that owns a_output.
-   * @param[in]    a_level       AMR level to write.
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override final;
+  virtual VariableTable
+  variables() const override;
 
 protected:
   /**

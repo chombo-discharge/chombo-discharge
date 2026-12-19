@@ -181,42 +181,19 @@ RadiativeTransferStepper<T>::postCheckpointSetup()
 }
 
 template <typename T>
-int
-RadiativeTransferStepper<T>::getNumberOfPlotVariables() const
+VariableTable
+RadiativeTransferStepper<T>::variables() const
 {
-  CH_TIME("RadiativeTransferStepper::getNumberOfPlotVariables");
+  CH_TIME("RadiativeTransferStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::getNumberOfPlotVariables" << endl;
+    pout() << "RadiativeTransferStepper::variables" << endl;
   }
 
-  return m_solver->getNumberOfPlotVariables();
-}
+  VariableTable table;
 
-template <typename T>
-Vector<std::string>
-RadiativeTransferStepper<T>::getPlotVariableNames() const
-{
-  CH_TIME("RadiativeTransferStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::getPlotVariableNames" << endl;
-  }
+  table.append(m_solver->variables(), "rte");
 
-  return m_solver->getPlotVariableNames();
-}
-
-template <typename T>
-void
-RadiativeTransferStepper<T>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                           int&                  a_icomp,
-                                           const std::string&    a_outputRealm,
-                                           const int             a_level) const
-{
-  CH_TIME("RadiativeTransferStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::writePlotData" << endl;
-  }
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+  return table;
 }
 
 template <typename T>

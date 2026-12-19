@@ -765,6 +765,13 @@ protected:
   coarsenTags(EBAMRTags& a_cellTags) const noexcept;
 
   /**
+   * @brief The variables Driver publishes: the cell tags, the ranks and loads of each realm, and the level-sets.
+   * @return The variables.
+   */
+  VariableTable
+  variables() const;
+
+  /**
    * @brief Get number of plot variables
    * @return Returns the number of internal plot variables that Driver will write to file.
    */

@@ -2770,7 +2770,7 @@ ItoKMCGodunovStepper<I, C, R, F>::prePlot() noexcept
 
   // Deposit the photons that were absorbed on the mesh during the last advance. This used to run at the top
   // of every advance(); it belongs here because McPhoto's mesh density has exactly two readers, both of them
-  // output paths (McPhoto::writePlotData and McPhoto::writeCheckpointLevel), and a full deposit is a halo
+  // output paths (McPhoto's plot variables and McPhoto::writeCheckpointLevel), and a full deposit is a halo
   // exchange plus a hybrid-divergence redistribution per photon species. The checkpoint writer has no
   // pre-write hook, so a checkpoint written on a non-plot step now records the density from the last plot
   // rather than from the last step -- nothing reads that field back on restart, where the photons are

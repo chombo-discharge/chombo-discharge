@@ -84,20 +84,11 @@ public:
   tagCells(EBAMRTags& a_tags) override final;
 
   /**
-   * @brief Get number of plot variables that will be written to file (by Driver).
-   * @return Returns number of plot variables that Driver will write to plot files.
+   * @brief The variables this tagger publishes: the alpha criterion it tags on.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Write plot data.
-   * @param[in,out] a_output            Output data holder
-   * @param[in,out] a_plotVariableNames Plot variable names
-   * @param[in,out] a_icomp             Starting variable in a_output where we begin appending data.
-   */
-  virtual void
-  writePlotData(EBAMRCellData& a_output, Vector<std::string>& a_plotVariableNames, int& a_icomp) const;
+  virtual VariableTable
+  variables() const override;
 
 protected:
   /**

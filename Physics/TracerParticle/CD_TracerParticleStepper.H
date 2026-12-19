@@ -170,31 +170,11 @@ public:
 #endif
 
   /**
-   * @brief Get number of plot variables for this physics module.
-   * @return Number of plot variables contributed by the TracerParticleSolver.
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings.
-   */
-  Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component in a_output; incremented on exit.
-   * @param[in]    a_realm       Realm where a_output lives.
-   * @param[in]    a_level       Grid level.
-   */
-  void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_realm,
-                const int             a_level) const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Compute a time step to be used by Driver.
