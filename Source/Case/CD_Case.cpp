@@ -510,6 +510,12 @@ Case::schema()
                                "Named values that expressions in the case can use: numbers, or expressions of the "
                                "constants and the parameters before them."}};
 
+  properties["derived"] = {{"type", "object"},
+                           {"additionalProperties", {{"type", "string"}}},
+                           {"description",
+                            "Variables defined by expressions of the published variables, the mesh variables and the "
+                            "constants and parameters, in order. They are written to the plot files."}};
+
   Json schema = Json::object();
 
   schema["$schema"]              = "https://json-schema.org/draft/2020-12/schema";
