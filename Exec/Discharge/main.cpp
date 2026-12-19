@@ -15,6 +15,7 @@
 #include <CD_RunCase.H>
 #include <CD_AdvectionDiffusion.H>
 #include <CD_BrownianWalker.H>
+#include <CD_DischargeInception.H>
 #include <CD_Electrostatics.H>
 #include <CD_Geometry.H>
 #include <CD_MeshODE.H>
@@ -28,6 +29,7 @@ main(int argc, char* argv[])
 {
   Physics::AdvectionDiffusion::registerClasses();
   Physics::BrownianWalker::registerClasses();
+  Physics::DischargeInception::registerClasses();
   Physics::Electrostatics::registerClasses();
   Physics::Geometry::registerClasses();
   Physics::MeshODE::registerClasses();

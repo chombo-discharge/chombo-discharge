@@ -59,6 +59,12 @@ opPow(Real a, Real b)
 }
 
 Real
+opAtan2(Real a, Real b)
+{
+  return std::atan2(a, b);
+}
+
+Real
 opSin(Real a)
 {
   return std::sin(a);
@@ -121,6 +127,7 @@ OperatorTable::OperatorTable()
   function1("tanh", opTanh, "Hyperbolic tangent.");
   function1("step", opStep, "Unit step: 1 for arguments of at least 0, and 0 otherwise.");
   function2("pow", opPow, "pow(a, b) is a raised to the power b, also written a ^ b.");
+  function2("atan2", opAtan2, "atan2(y, x) is the angle in radians of the point (x, y) from the x axis.");
   function2("min", opMin, "The smaller of two values.");
   function2("max", opMax, "The larger of two values.");
 

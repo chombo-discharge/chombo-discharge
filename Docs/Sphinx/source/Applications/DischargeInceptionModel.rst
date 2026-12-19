@@ -218,6 +218,39 @@ The relevant user API for setting the above variables are listed below.
    It is relatively simple to use tabulated data input for setting the input (e.g., the transport coefficients).
    See :ref:`Chap:LookupTable`.
 
+In a case file, these functions are function settings in ``stepper.physics``.
+``alpha``, ``eta``, ``background_rate``, ``detachment_rate``, ``field_emission`` and ``secondary_emission`` are functions of the electric field magnitude ``E`` and the position ``pos``.
+``ion_mobility`` and ``ion_diffusion`` are functions of ``E``, and ``ion_density``, ``rho`` and ``sigma`` are functions of ``pos``.
+A setting that is left out is zero.
+The voltage curve is the case's ``voltage``, a function of the time ``t``, and is one if the case has none.
+The tagger uses the effective ionization coefficient ``alpha - eta``.
+For example, with tabulated Townsend coefficients scaled by the neutral density:
+
+.. code-block:: json
+
+   {
+     "parameters": {
+       "pressure": 1.0,
+       "temperature": 300.0,
+       "N": "pressure * atm / (kB * temperature)"
+     },
+     "stepper": {
+       "type": "DischargeInceptionStepper",
+       "physics": {
+         "alpha": {"kind": "table", "file": "bolsig_air.dat", "of": "E",
+                   "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+                   "scale": ["N * 1E-21", "N"], "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+                   "spacing": "exponential", "points": 500},
+         "eta": {"kind": "table", "file": "bolsig_air.dat", "of": "E",
+                 "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+                 "scale": ["N * 1E-21", "N"], "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+                 "spacing": "exponential", "points": 500},
+         "secondary_emission": {"kind": "constant", "value": 1E-3}
+       },
+       "tagger": {"type": "DischargeInceptionTagger"}
+     }
+   }
+
 Algorithms
 ==========
 
@@ -472,7 +505,7 @@ The user can also include the following data in the HDF5 output files, by settin
 
 .. important::
 
-   The interface for setting the transport data (e.g., ionization coefficients) occurs via the C++ interface.              
+   The transport data (e.g., ionization coefficients) are set through the C++ interface or the function settings of a case, see :ref:`Chap:DischargeInceptionInputData`.
 
 .. _Chap:DischargeInceptionSetup:
 

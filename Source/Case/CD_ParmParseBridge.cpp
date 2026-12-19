@@ -308,6 +308,10 @@ flatten(const Case::Json& a_case)
         else if (role == "ode") {
           flattenBlock(text, block, "MeshODESolver", path, {});
         }
+        else if (role == "physics" && block.is_object() && !(block.contains("type"))) {
+          // A physics block without a type holds options of the stepper itself.
+          flattenBlock(text, block, typeOf(value, key), path, {});
+        }
         else {
           flattenBlock(text, block, typeOf(block, path), path, {"type"});
         }

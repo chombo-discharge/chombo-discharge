@@ -1,6 +1,12 @@
 {
   "version": 1,
   "dim": "2",
+  "parameters": {
+    "pressure": 1.0,
+    "temperature": 300.0,
+    "gamma_ions": 0.001,
+    "N": "pressure * atm / (kB * temperature)"
+  },
   "driver": {
     "verbosity": 2,
     "geometry_generation": "chombo-discharge",
@@ -191,6 +197,32 @@
     "max_dt": 1e+99,
     "voltage_eps": 0.02,
     "max_dt_growth": 0.05,
+    "physics": {
+      "alpha": {
+        "kind": "table",
+        "file": "bolsig_air.dat",
+        "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+        "of": "E",
+        "scale": ["N * 1E-21", "N"],
+        "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+        "spacing": "exponential",
+        "points": 500
+      },
+      "eta": {
+        "kind": "table",
+        "file": "bolsig_air.dat",
+        "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+        "of": "E",
+        "scale": ["N * 1E-21", "N"],
+        "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+        "spacing": "exponential",
+        "points": 500
+      },
+      "secondary_emission": {
+        "kind": "expression",
+        "expr": "gamma_ions"
+      }
+    },
     "tagger": {
       "type": "DischargeInceptionTagger",
       "verbosity": -1,
@@ -199,10 +231,5 @@
       "ref_alpha": 1.0,
       "plot": false
     }
-  },
-  "app": {
-    "gamma_ions": 0.001,
-    "pressure": 1.0,
-    "temperature": 300
   }
 }

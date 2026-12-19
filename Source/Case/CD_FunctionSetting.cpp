@@ -47,6 +47,52 @@ keysOf(const std::string& a_kind)
 }
 
 /**
+ * @brief Get a number of a table: a number, or an expression of the constants and parameters.
+ * @param[in] a_value Number or expression.
+ * @param[in] a_table Functions, constants and parameters.
+ * @return The number.
+ */
+static Real
+tableNumber(const Case::Json& a_value, const OperatorTable& a_table)
+{
+  if (a_value.is_number()) {
+    return a_value.get<Real>();
+  }
+
+  return Expression(a_value.get<std::string>(), a_table, {}).evaluate(nullptr);
+}
+
+/**
+ * @brief Check a number of a table: a number, or a scalar expression of the constants and parameters.
+ * @param[in] a_value Number or expression.
+ * @param[in] a_table Functions, constants and parameters.
+ * @return An empty string if the number is valid, and the error otherwise.
+ */
+static std::string
+checkTableNumber(const Case::Json& a_value, const OperatorTable& a_table)
+{
+  if (a_value.is_number()) {
+    return "";
+  }
+
+  if (!(a_value.is_string())) {
+    return "expected a number or an expression";
+  }
+
+  const std::string error = Expression::validate(a_value.get<std::string>(), a_table, {});
+
+  if (!(error.empty())) {
+    return error;
+  }
+
+  if (Expression(a_value.get<std::string>(), a_table, {}).shape() != Expression::Shape::Scalar) {
+    return "expected a scalar";
+  }
+
+  return "";
+}
+
+/**
  * @brief The abscissa expression of a table: its of key, or the single scalar variable.
  * @param[in] a_setting   The setting.
  * @param[in] a_variables Variables the caller binds.
@@ -133,12 +179,12 @@ FunctionSetting::FunctionSetting(const Json&                  a_setting,
     }
 
     if (a_setting.contains("scale")) {
-      m_table.scale<0>(a_setting["scale"][0].get<Real>());
-      m_table.scale<1>(a_setting["scale"][1].get<Real>());
+      m_table.scale<0>(tableNumber(a_setting["scale"][0], a_table));
+      m_table.scale<1>(tableNumber(a_setting["scale"][1], a_table));
     }
 
     if (a_setting.contains("range")) {
-      m_table.truncate(a_setting["range"][0].get<Real>(), a_setting["range"][1].get<Real>(), 0);
+      m_table.truncate(tableNumber(a_setting["range"][0], a_table), tableNumber(a_setting["range"][1], a_table), 0);
     }
 
     if (m_table.getRawData().size() < 2) {
@@ -191,11 +237,6 @@ FunctionSetting::check(const Json&                  a_setting,
       errors.emplace_back(a_path + "." + key + ": not a key of a " + kind + " function");
     }
   }
-
-  const auto isPair = [&a_setting](const std::string& key) -> bool {
-    return a_setting[key].is_array() && a_setting[key].size() == 2 && a_setting[key][0].is_number() &&
-           a_setting[key][1].is_number();
-  };
 
   if (kind == "constant") {
     const auto isVector = [&a_setting]() -> bool {
@@ -253,8 +294,19 @@ FunctionSetting::check(const Json&                  a_setting,
     }
 
     for (const std::string key : {"scale", "range"}) {
-      if (a_setting.contains(key) && !isPair(key)) {
-        errors.emplace_back(a_path + "." + key + ": expected two numbers");
+      if (a_setting.contains(key)) {
+        if (!(a_setting[key].is_array() && a_setting[key].size() == 2)) {
+          errors.emplace_back(a_path + "." + key + ": expected two numbers or expressions");
+        }
+        else {
+          for (int i = 0; i < 2; i++) {
+            const std::string error = checkTableNumber(a_setting[key][i], a_table);
+
+            if (!(error.empty())) {
+              errors.emplace_back(a_path + "." + key + "." + std::to_string(i) + ": " + error);
+            }
+          }
+        }
       }
     }
 
@@ -283,7 +335,7 @@ FunctionSetting::check(const Json&                  a_setting,
 FunctionSetting::Json
 FunctionSetting::schema(const std::string& a_description)
 {
-  const Json pair = {{"type", "array"}, {"items", {{"type", "number"}}}, {"minItems", 2}, {"maxItems", 2}};
+  const Json pair = {{"type", "array"}, {"items", {{"type", {"number", "string"}}}}, {"minItems", 2}, {"maxItems", 2}};
 
   const Json constant = {
     {"title", "constant"},
@@ -315,13 +367,16 @@ FunctionSetting::schema(const std::string& a_description)
                                 {"default", {0, 1}},
                                 {"description", "Columns of the abscissa and the value."}};
   tableProperties["scale"]   = pair;
-  tableProperties["scale"]["description"] = "Factors the two columns are multiplied by.";
+  tableProperties
+    ["scale"]
+    ["description"] = "Factors the two columns are multiplied by: numbers, or expressions of the constants and parameters.";
   tableProperties["header"] = {{"type", "string"}, {"description", "The data start after the line equal to this."}};
   tableProperties["range"]  = pair;
-  tableProperties["range"]["description"] = "Rows whose abscissa is outside this range are dropped.";
-  tableProperties["spacing"]              = {{"enum", {"uniform", "exponential"}}, {"default", "uniform"}};
-  tableProperties["points"]               = {{"type", "integer"}, {"minimum", 2}, {"default", 1000}};
-  tableProperties["dump"] = {{"type", "string"}, {"description", "File the resampled table is written to."}};
+  tableProperties["range"]["description"] =
+    "Rows whose scaled abscissa is outside this range are dropped: numbers, or expressions of the constants and parameters.";
+  tableProperties["spacing"] = {{"enum", {"uniform", "exponential"}}, {"default", "uniform"}};
+  tableProperties["points"]  = {{"type", "integer"}, {"minimum", 2}, {"default", 1000}};
+  tableProperties["dump"]    = {{"type", "string"}, {"description", "File the resampled table is written to."}};
 
   const Json table = {{"title", "table"},
                       {"type", "object"},

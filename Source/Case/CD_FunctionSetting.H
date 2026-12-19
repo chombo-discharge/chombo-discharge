@@ -42,7 +42,8 @@
  * An expression may use the caller's variables, the case's parameters and the constants of expressions. A table is
  * read from two columns of a file, starting after a line equal to header if one is given. Each column is multiplied by
  * its scale, the rows outside range in the first column are dropped, and the table is resampled at points points with
- * uniform or exponential spacing. It is interpolated linearly at the value of the expression of, which may be left out
+ * uniform or exponential spacing. The numbers of scale and range may be expressions of the constants and parameters,
+ * such as "N * 1E-21". It is interpolated linearly at the value of the expression of, which may be left out
  * if the caller binds a single scalar variable. Values outside the table take the value at its nearest end.
  *
  * The value is a scalar or a vector of three components: a constant is a vector if its value is a list of three
