@@ -43,6 +43,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_OpenMP.H>
 #include <CD_Measure.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
 namespace {
@@ -1037,6 +1038,11 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     }
   }
 
+  // Keys of a case that nothing read are reported at the end of the run, after every lazily read key has been read.
+  if (dischargeCase != nullptr) {
+    ParmParseBridge::reportUnread();
+  }
+
   if (m_verbosity > 0) {
     pout() << "==================================" << endl;
     pout() << "Driver::run -- ending run  " << endl;
@@ -1080,6 +1086,16 @@ Driver::rebuildParmParse()
   CH_TIME("Driver::rebuildParmParse()");
   if (m_verbosity > 5) {
     pout() << "Driver::rebuildParmParse()" << endl;
+  }
+
+  // A case is re-read by Case, which broadcasts it from rank 0 and keeps the previous settings if the file cannot be
+  // read or parsed. The table is rebuilt only if the case changed.
+  if (dischargeCase != nullptr) {
+    if (dischargeCase->reread()) {
+      ParmParseBridge::define(*dischargeCase);
+    }
+
+    return;
   }
 
   // Rank 0 reads the input file and compares it with the contents the table was last built from, and all ranks
