@@ -135,6 +135,33 @@ Options::list(const std::string& a_key, const Options& a_table, const std::strin
 }
 
 Options&
+Options::tokens(const std::string& a_key, const std::string& a_description)
+{
+  Option& option = this->addOption(a_key, a_description);
+
+  option.type = {{"type", "array"}, {"items", {{"type", Json::array({"number", "string", "boolean"})}}}};
+
+  option.checkType = [](const Json& a_value) -> std::string {
+    if (!(a_value.is_array())) {
+      return "expected a list";
+    }
+
+    for (const auto& element : a_value) {
+      if (!(element.is_primitive()) || element.is_null()) {
+        return "expected a list of numbers, strings and booleans";
+      }
+    }
+
+    return "";
+  };
+
+  option.assign = [](void*, const Json&) -> void {
+  };
+
+  return *this;
+}
+
+Options&
 Options::numbered(const std::string& a_countKey, const std::string& a_prefix)
 {
   Option& option = this->last("numbered");
@@ -517,10 +544,26 @@ Options::fromParmParse(const std::string& a_prefix, const std::string& a_keyPref
       continue;
     }
 
-    const int         count = pp.countval(key.c_str());
-    const bool        array = option.type["type"] == "array";
-    const std::string type  = array ? option.type["items"]["type"].get<std::string>()
-                                    : option.type["type"].get<std::string>();
+    const int  count = pp.countval(key.c_str());
+    const bool array = option.type["type"] == "array";
+
+    // A list of scalars of any type: each token is typed as it reads.
+    if (array && option.type["items"]["type"].is_array()) {
+      Json values = Json::array();
+
+      for (int i = 0; i < count; i++) {
+        std::string value;
+        pp.get(key.c_str(), value, i);
+        values.push_back(tokenValue(value));
+      }
+
+      block[option.key] = values;
+
+      continue;
+    }
+
+    const std::string type = array ? option.type["items"]["type"].get<std::string>()
+                                   : option.type["type"].get<std::string>();
 
     Json values = Json::array();
 

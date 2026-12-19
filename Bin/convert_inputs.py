@@ -16,8 +16,7 @@ case gives the same table as the input file:
   geometry.tag_boxes. discharge_io.use_old_checkpoint and DischargeIO.use_prob_lo go to driver.
 - A stepper class goes to stepper, with the class as type. Field solvers, CDR, Ito and RTE solvers, physics models and
   taggers go to the blocks field, cdr, ito, rte, physics and tagger of stepper. CDR, Ito and RTE options are shared by
-  every species, in a "*" block. With both FieldSolverGMG and FieldSolverAMG options, or FieldSolverMG options, the
-  field solver is FieldSolverMG, and the stage options go to its gmg and amg blocks.
+  every species, in a "*" block.
 - SurfaceODESolver, TracerParticleSolver and MeshODESolver go to surface, tracer and ode of stepper.
 - Every other prefix is read by the application itself and goes to app.<Prefix>, and keys without a prefix go to app.
 - With options of several steppers, or of several classes for one role, the first in the file takes the role, and the
@@ -146,13 +145,9 @@ def convert(file_name, dim):
     steppers = [p for p in prefixes if p in STEPPERS]
     others   = steppers[1:]
 
-    fields = [p for p in prefixes if p in FIELD_SOLVERS]
-    if "FieldSolverMG" in fields or ("FieldSolverGMG" in fields and "FieldSolverAMG" in fields):
-        field_type = "FieldSolverMG"
-    elif fields:
-        field_type = fields[0]
-    else:
-        field_type = None
+    fields     = [p for p in prefixes if p in FIELD_SOLVERS]
+    field_type = fields[0] if fields else None
+    others    += fields[1:]
 
     for role, classes in ROLES.items():
         others += [p for p in prefixes if p in classes][1:]
@@ -190,10 +185,6 @@ def convert(file_name, dim):
         elif prefix in FIELD_SOLVERS:
             path = ["stepper", "field"]
             block_at(case, path)["type"] = field_type
-            if field_type == "FieldSolverMG" and prefix == "FieldSolverGMG":
-                path = path + ["gmg"]
-            elif field_type == "FieldSolverMG" and prefix == "FieldSolverAMG":
-                path = path + ["amg"]
         elif prefix in SOLVERS:
             path = ["stepper", SOLVERS[prefix]]
         else:
@@ -307,6 +298,22 @@ def main():
 
             if isinstance(block, dict) and "properties" in described:
                 conform(block, described, key, args.inputs)
+
+        # Roles whose class the schema describes, by type.
+        for path in [["stepper", "field"]]:
+            block = case
+            for key in path:
+                block = block.get(key, {}) if isinstance(block, dict) else {}
+
+            described = schema.get("$defs", {}).get(block.get("type", ""), {})
+
+            if "properties" in described:
+                typed = {k: v for k, v in block.items() if k != "type"}
+                conform(typed, described, ".".join(path), args.inputs)
+                for k in list(block.keys()):
+                    if k != "type":
+                        del block[k]
+                block.update(typed)
 
     text = dumps(case) + "\n"
 

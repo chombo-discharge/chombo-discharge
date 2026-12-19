@@ -16,6 +16,8 @@
 // Std includes
 #include <cstdint>
 #include <limits>
+#include <sstream>
+#include <type_traits>
 
 // Chombo includes
 #include <MayDay.H>
@@ -426,6 +428,29 @@ Options::add(const std::string& a_key, const std::string& a_description)
 
 template <class T>
 Options&
+Options::setDefault(const std::string& a_key, const T& a_value)
+{
+  for (auto& option : m_options) {
+    if (option.key == a_key) {
+      option.defaultValue = OptionTypes::toJson(a_value);
+
+      const std::string error = option.checkType(option.defaultValue);
+
+      if (!(error.empty())) {
+        MayDay::Error(("Options::setDefault - " + m_name + "." + a_key + ": " + error).c_str());
+      }
+
+      return *this;
+    }
+  }
+
+  MayDay::Error(("Options::setDefault - " + a_key + " is not an option of " + m_name).c_str());
+
+  return *this;
+}
+
+template <class T>
+Options&
 Options::defaultValue(const T& a_value)
 {
   Option& option = this->last("defaultValue");
@@ -455,6 +480,59 @@ Options::read(C& a_object, const Json& a_block, const std::string& a_path) const
     const Json& value = a_block.contains(option.key) ? a_block[option.key] : option.defaultValue;
 
     option.assign(static_cast<void*>(&a_object), value);
+  }
+}
+
+template <class T>
+T
+Options::token(const Json& a_tokens, const std::size_t a_index, const std::string& a_what)
+{
+  if (!(a_tokens.is_array()) || a_index >= a_tokens.size()) {
+    MayDay::Error(("Options::token - " + a_what + " has no element " + std::to_string(a_index)).c_str());
+  }
+
+  const Json& element = a_tokens[a_index];
+
+  std::string text;
+
+  if (element.is_string()) {
+    text = element.get<std::string>();
+  }
+  else if (element.is_boolean()) {
+    text = element.get<bool>() ? "true" : "false";
+  }
+  else {
+    text = element.dump();
+  }
+
+  if constexpr (std::is_same_v<T, std::string>) {
+    return text;
+  }
+  else if constexpr (std::is_same_v<T, bool>) {
+    if (text != "true" && text != "false") {
+      MayDay::Error(
+        ("Options::token - element " + std::to_string(a_index) + " of " + a_what + " is not true or false").c_str());
+    }
+
+    return text == "true";
+  }
+  else {
+    if (element.is_number()) {
+      return element.get<T>();
+    }
+
+    std::istringstream stream(text);
+
+    T ret{};
+
+    stream >> ret;
+
+    if (stream.fail() || !(stream.eof())) {
+      MayDay::Error(
+        ("Options::token - element " + std::to_string(a_index) + " of " + a_what + " is not a number").c_str());
+    }
+
+    return ret;
   }
 }
 

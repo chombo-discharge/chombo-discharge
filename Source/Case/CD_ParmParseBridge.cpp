@@ -297,16 +297,6 @@ flatten(const Case::Json& a_case)
         else if (role == "ode") {
           flattenBlock(text, block, "MeshODESolver", path, {});
         }
-        else if (role == "field" && typeOf(block, path) == "FieldSolverMG") {
-          flattenBlock(text, block, "FieldSolverMG", path, {"type", "gmg", "amg"});
-
-          if (block.contains("gmg")) {
-            flattenBlock(text, block["gmg"], "FieldSolverGMG", path + ".gmg", {});
-          }
-          if (block.contains("amg")) {
-            flattenBlock(text, block["amg"], "FieldSolverAMG", path + ".amg", {});
-          }
-        }
         else {
           flattenBlock(text, block, typeOf(block, path), path, {"type"});
         }
@@ -357,10 +347,10 @@ block(const std::string& a_path, const Options& a_options, const std::string& a_
     s_portedPrefixes.emplace_back(a_prefix, &a_options);
   }
 
-  Case::Json ret = Case::Json::object();
+  const Case::Json* node = nullptr;
 
   if (s_case != nullptr) {
-    const Case::Json* node = &(s_case->json());
+    node = &(s_case->json());
 
     std::size_t start = 0;
 
@@ -371,14 +361,29 @@ block(const std::string& a_path, const Options& a_options, const std::string& a_
       node  = (node->is_object() && node->contains(key)) ? &((*node)[key]) : nullptr;
       start = end + 1;
     }
+  }
 
-    if (node != nullptr) {
-      ret = *node;
+  Case::Json ret = Case::Json::object();
+
+  if (node != nullptr) {
+    ret = *node;
+
+    // A role names the class that takes it, which must be this one.
+    if (ret.is_object() && ret.contains("type")) {
+      if (ret["type"] != a_prefix) {
+        MayDay::Error(("ParmParseBridge - " + a_path + ".type is " + ret["type"].dump() + ", but this build uses " +
+                       a_prefix + " there")
+                        .c_str());
+      }
+
+      ret.erase("type");
     }
 
     s_case->recordBlock(a_path, a_options);
   }
   else {
+    // An input file, or a case without the block: the block is built from the table, which holds a block that the
+    // case gives elsewhere, e.g. in app.
     ret = a_options.fromParmParse(a_prefix);
   }
 

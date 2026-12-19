@@ -96,7 +96,6 @@
       "plt_vars": ["phi", "rho", "E", "Esol"],
       "use_regrid_slopes": true,
       "kappa_source": true,
-      "filter_rho": 0,
       "solver": ["gmg", "gmres"],
       "krylov_eps": 1e-10,
       "krylov_max_iter": 50,
@@ -123,7 +122,7 @@
       "gmg_bottom_solver": ["simple", 40],
       "gmg_bottom_verbosity": -1,
       "gmg_cycle": "vcycle",
-      "gmg_smoother": "red_black",
+      "gmg_smoother": ["red_black"],
       "gmg_relax_factor": 1.0
     },
     "cdr": {
