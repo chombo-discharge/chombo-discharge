@@ -35,7 +35,10 @@
 #include <CD_KMCDualState.H>
 #include <CD_KMCDualStateReaction.H>
 #include <CD_KMCSolver.H>
+#include <CD_Registry.H>
 #include <CD_NamespaceHeader.H>
+
+class BuildContext;
 
 namespace Physics {
 namespace ItoKMC {
@@ -89,6 +92,14 @@ enum SpeciesType
 class ItoKMCPhysics
 {
 public:
+  /**
+   * @brief The plasma physics classes that a case can name, by name.
+   * @details The physics module and custom applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<ItoKMCPhysics, BuildContext&>&
+  registry();
+
   /**
    * @brief Constructor. Does nothing.
    */

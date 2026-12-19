@@ -554,6 +554,32 @@ These specifications follow a pre-defined JSON format which is discussed in deta
 
    While JSON files do not formally support comments, the JSON submodule used by ``chombo-discharge`` allows them.
 
+In a case file, the chemistry is given inline as ``stepper.physics.chemistry``, which holds what the chemistry file (``ItoKMCJSON.chemistry_file``) would hold.
+The stepper builds its physics from ``stepper.physics``, takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``, and takes the case's ``voltage`` as a function of the time ``t``:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 35E3},
+     "stepper": {
+       "type": "ItoKMCGodunovStepper",
+       "ito": {"type": "ItoSolver"},
+       "cdr": {"type": "CdrCTU"},
+       "rte": {"type": "McPhoto"},
+       "field": {"type": "FieldSolverGMG"},
+       "physics": {
+         "type": "ItoKMCJSON",
+         "unknown_keys": "abort",
+         "chemistry": {
+           "gas": {"law": {"id": "my_ideal_gas", "my_ideal_gas": {"type": "ideal", "temperature": 300, "pressure": 1E5}}},
+           "plasma species": [],
+           "plasma reactions": []
+         }
+       },
+       "tagger": {"type": "ItoKMCStreamerTagger"}
+     }
+   }
+
 Unknown keys
 ------------
 

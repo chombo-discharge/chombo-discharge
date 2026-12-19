@@ -19,6 +19,7 @@
 #include <CD_DischargeInception.H>
 #include <CD_Electrostatics.H>
 #include <CD_Geometry.H>
+#include <CD_ItoKMC.H>
 #include <CD_MeshODE.H>
 #include <CD_RadiativeTransfer.H>
 #include <CD_TracerParticlePhysics.H>
@@ -34,6 +35,7 @@ main(int argc, char* argv[])
   Physics::DischargeInception::registerClasses();
   Physics::Electrostatics::registerClasses();
   Physics::Geometry::registerClasses();
+  Physics::ItoKMC::registerClasses();
   Physics::MeshODE::registerClasses();
   Physics::RadiativeTransfer::registerClasses();
   Physics::TracerParticle::registerClasses();
