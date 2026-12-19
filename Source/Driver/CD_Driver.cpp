@@ -49,6 +49,7 @@
 #include <CD_OpenMP.H>
 #include <CD_Measure.H>
 #include <CD_Case.H>
+#include <CD_BuildContext.H>
 #include <CD_NamespaceHeader.H>
 
 namespace {
@@ -1114,6 +1115,11 @@ Driver::setupAndRun()
     dischargeCase->checkUnread();
   }
 
+  // The expressions of the derived variables can be checked once every class publishes its variables.
+  if (!(m_derived.isNull())) {
+    m_derived->check(this->publishedVariables());
+  }
+
   this->writeParameters();
 
   // Run the simulation.
@@ -1420,6 +1426,32 @@ Driver::parseOptions()
   this->parseGeometryGeneration();
   this->parseGeometryRefinement();
   this->parseIrregTagGrowth();
+
+  // Derived variables, which are evaluated for each plot file.
+  if (Case::active().has("derived")) {
+    Case::active().markRead("derived");
+
+    m_derived = RefCountedPtr<DerivedVariables>(
+      new DerivedVariables(Case::active().value("derived"), BuildContext::makeOperators(Case::active().json())));
+  }
+}
+
+VariableTable
+Driver::publishedVariables() const
+{
+  CH_TIME("Driver::publishedVariables()");
+
+  VariableTable table;
+
+  table.append(m_timeStepper->variables(), "stepper");
+
+  if (!(m_cellTagger.isNull())) {
+    table.append(m_cellTagger->variables(), "tagger");
+  }
+
+  table.append(this->variables(), "driver");
+
+  return table;
 }
 
 void
@@ -3180,12 +3212,22 @@ Driver::writePlotFile(const std::string& a_filename)
   }
   timer.stopEvent("Pre-plot");
 
+  // Derived variables are evaluated once the time stepper has its plot-time data.
+  if (!(m_derived.isNull())) {
+    timer.startEvent("Derived variables");
+    m_derived->evaluate(this->publishedVariables(), m_amr, m_realm, m_time);
+    timer.stopEvent("Derived variables");
+  }
+
   // Get total number of components for output
   int numOutputComp = m_timeStepper->getNumberOfPlotVariables();
   if (!m_cellTagger.isNull()) {
     numOutputComp += m_cellTagger->getNumberOfPlotVariables();
   }
   numOutputComp += this->getNumberOfPlotVariables();
+  if (!(m_derived.isNull())) {
+    numOutputComp += m_derived->numberOfPlotComponents();
+  }
 
   if (numOutputComp > 0) {
     // Users get to restrict the maximum plot depth.
@@ -3200,6 +3242,9 @@ Driver::writePlotFile(const std::string& a_filename)
       plotVariableNames.append(m_cellTagger->getPlotVariableNames());
     }
     plotVariableNames.append(this->getPlotVariableNames());
+    if (!(m_derived.isNull())) {
+      plotVariableNames.append(m_derived->plotNames());
+    }
 
     // Create the file and write the HDF5 header. The file stays open while the levels are written.
 #ifdef CH_USE_HDF5
@@ -3230,6 +3275,9 @@ Driver::writePlotFile(const std::string& a_filename)
         m_cellTagger->writePlotData(outputData, comp, m_realm, lvl);
       }
       this->writePlotData(outputData, comp, lvl);
+      if (!(m_derived.isNull())) {
+        m_derived->writePlotData(outputData, comp, lvl);
+      }
       timer.stopEvent("Assemble data");
 
       // Do the HDF5 write.
@@ -3269,6 +3317,10 @@ Driver::writePlotFile(const std::string& a_filename)
     const std::string msg2 = "' since there is nothing to write";
 
     pout() << msg1 << a_filename.c_str() << msg2 << endl;
+  }
+
+  if (!(m_derived.isNull())) {
+    m_derived->clear();
   }
 
   // TimeStepper does post-plot operations.

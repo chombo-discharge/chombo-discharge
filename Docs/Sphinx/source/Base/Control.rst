@@ -401,6 +401,39 @@ The differences are also written to :file:`pout.0`.
 When the case file changes while running, the differences in the table are recorded in a ``parameters_changed`` record.
 Values given on the command line take precedence over the case file, so changing them in the file changes nothing.
 
+.. _Chap:DerivedVariables:
+
+Derived variables
+^^^^^^^^^^^^^^^^^
+
+The ``derived`` block of a case defines variables by expressions, which are written to every plot file under their names:
+
+.. code-block:: json
+
+   "derived": {
+     "grad_phi": "grad(stepper.cdr.phi)",
+     "relative_gradient": "norm(grad_phi) * dx_max / max_all(stepper.cdr.phi)",
+     "radius": "norm(pos)"
+   }
+
+An expression may use
+
+* the variables that the time stepper, its solvers, the cell tagger and the ``Driver`` publish, under ``stepper``, ``tagger`` and ``driver`` (``stepper.cdr.phi``, ``stepper.field.E``), with the values they plot;
+* the derived variables before it;
+* the mesh variables ``pos`` (the cell centre), ``x``, ``y``, ``z``, ``t``, ``dx`` (a vector), ``dx_max``, ``dx_min`` and ``level``;
+* the functions, constants and ``parameters`` of the case.
+
+Four operators take the name of a published or derived variable, not an expression:
+
+* ``grad(phi)``, the gradient of a scalar, computed with the cell-centred gradient of ``AmrMesh`` after the ghost cells of ``phi`` are filled;
+* ``div(v)``, the divergence of a vector, as the sum of the gradients of its components, with the term :math:`v_r/r` in axisymmetric coordinates;
+* ``max_all(phi)`` and ``min_all(phi)``, the largest and smallest value of a scalar over the valid cells of every level that are not covered.
+
+Derived variables are evaluated at cell centres on the gas phase, for each plot file, on the valid cells of every level.
+Covered cells are 0, and the values are averaged from finer to coarser levels, weighted by volume fraction.
+Each variable an expression reads is filled once per plot file; nothing is kept from one plot file to the next.
+In a cell with several volumes, the volumes are not evaluated separately.
+
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

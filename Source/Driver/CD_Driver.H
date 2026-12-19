@@ -31,6 +31,7 @@
 #include <CD_CheckpointData.H>
 #include <CD_Options.H>
 #include <CD_RunLog.H>
+#include <CD_DerivedVariables.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -218,6 +219,11 @@ protected:
    * @brief Log of the run segments in the output directory.
    */
   RefCountedPtr<RunLog> m_runLog;
+
+  /**
+   * @brief The derived variables of the case, or nullptr if it has none.
+   */
+  RefCountedPtr<DerivedVariables> m_derived;
 
   /**
    * @brief The parameter table of the run, see Case::parameters(), as last recorded in the run log.
@@ -911,6 +917,14 @@ protected:
    */
   int
   getFinestTagLevel(const EBAMRTags& a_cellTags) const;
+
+  /**
+   * @brief The variables that the time stepper, the cell tagger and the Driver publish, under stepper, tagger and
+   * driver.
+   * @return The variables.
+   */
+  VariableTable
+  publishedVariables() const;
 
   /**
    * @brief Read the case again, if its file changed.

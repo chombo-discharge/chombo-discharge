@@ -31,9 +31,19 @@ BuildContext::BuildContext(const Case::Json&                           a_case,
 {
   CH_TIME("BuildContext::BuildContext");
 
-  if (m_case.contains("parameters")) {
+  m_operators = BuildContext::makeOperators(m_case);
+}
+
+OperatorTable
+BuildContext::makeOperators(const Case::Json& a_case)
+{
+  CH_TIME("BuildContext::makeOperators");
+
+  OperatorTable operators;
+
+  if (a_case.contains("parameters")) {
     // A parameter is a number, or an expression of the constants and the parameters before it.
-    for (const auto& [name, value] : m_case["parameters"].items()) {
+    for (const auto& [name, value] : a_case["parameters"].items()) {
       Real number = 0.0;
 
       if (value.is_number()) {
@@ -41,13 +51,13 @@ BuildContext::BuildContext(const Case::Json&                           a_case,
       }
       else if (value.is_string()) {
         const std::string text  = value.get<std::string>();
-        const std::string error = Expression::validate(text, m_operators, {});
+        const std::string error = Expression::validate(text, operators, {});
 
         if (!(error.empty())) {
           MayDay::Error(("BuildContext - parameters." + name + ": " + error).c_str());
         }
 
-        const Expression expression(text, m_operators, {});
+        const Expression expression(text, operators, {});
 
         if (expression.shape() != Expression::Shape::Scalar) {
           MayDay::Error(("BuildContext - parameters." + name + " must be a scalar").c_str());
@@ -59,9 +69,11 @@ BuildContext::BuildContext(const Case::Json&                           a_case,
         MayDay::Error(("BuildContext - parameters." + name + " must be a number or an expression").c_str());
       }
 
-      m_operators.addParameter(name, number, "Parameter of the case.");
+      operators.addParameter(name, number, "Parameter of the case.");
     }
   }
+
+  return operators;
 }
 
 const Case::Json&

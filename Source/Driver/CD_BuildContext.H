@@ -149,6 +149,16 @@ public:
   operators() const noexcept;
 
   /**
+   * @brief The functions and constants of expressions, with the parameters of a case.
+   * @details A parameter is a number, or an expression of the constants and the parameters before it. Stops the run if
+   * a parameter is neither.
+   * @param[in] a_case The case.
+   * @return The table.
+   */
+  static OperatorTable
+  makeOperators(const Case::Json& a_case);
+
+  /**
    * @brief Set the time stepper, once it is built.
    * @param[in] a_stepper The time stepper.
    */
