@@ -13,6 +13,7 @@
 // Our includes
 #include <CD_Initialize.H>
 #include <CD_RunCase.H>
+#include <CD_AdvectionDiffusion.H>
 #include <CD_Electrostatics.H>
 
 using namespace ChomboDischarge;
@@ -20,6 +21,7 @@ using namespace ChomboDischarge;
 int
 main(int argc, char* argv[])
 {
+  Physics::AdvectionDiffusion::registerClasses();
   Physics::Electrostatics::registerClasses();
 
   ChomboDischarge::initialize(argc, argv);

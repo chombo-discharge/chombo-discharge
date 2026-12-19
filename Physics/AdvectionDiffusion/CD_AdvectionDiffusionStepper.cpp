@@ -446,4 +446,12 @@ AdvectionDiffusionStepper::setDiffusionCoefficient(
   m_diffCo = a_diffusion;
 }
 
+const RefCountedPtr<CdrSolver>&
+AdvectionDiffusionStepper::getSolver() const noexcept
+{
+  CH_TIME("AdvectionDiffusionStepper::getSolver");
+
+  return m_solver;
+}
+
 #include <CD_NamespaceFooter.H>

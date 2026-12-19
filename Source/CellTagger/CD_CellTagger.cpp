@@ -18,12 +18,23 @@
 
 // Our includes
 #include <CD_CellTagger.H>
+#include <CD_RefinementBoxTagger.H>
+#include <CD_Realm.H>
 #include <CD_NamespaceHeader.H>
 
 Registry<CellTagger, BuildContext&>&
 CellTagger::registry()
 {
-  static Registry<CellTagger, BuildContext&> registry("tagger");
+  // The library's taggers are added when the registry is first used.
+  static Registry<CellTagger, BuildContext&> registry = []() -> Registry<CellTagger, BuildContext&> {
+    Registry<CellTagger, BuildContext&> taggers("tagger");
+
+    taggers.add("RefinementBoxTagger", nullptr, [](BuildContext& a_context) -> CellTagger* {
+      return new RefinementBoxTagger(a_context.amr(), Realm::Primal);
+    });
+
+    return taggers;
+  }();
 
   return registry;
 }

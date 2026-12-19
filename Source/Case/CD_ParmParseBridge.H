@@ -39,7 +39,8 @@
  *   has no prefix.
  *
  * Inside a block, a key is written as it stands, so a key may contain dots (bc.x.lo). A value is a scalar or an array
- * of scalars, and an empty array writes no key. Reals are written in the shortest form that reads back to the same
+ * of scalars, and an empty array writes no key. A function setting, an object with a kind, is read from the case by
+ * the class that uses it and writes no key. Reals are written in the shortest form that reads back to the same
  * value.
  */
 namespace ParmParseBridge {

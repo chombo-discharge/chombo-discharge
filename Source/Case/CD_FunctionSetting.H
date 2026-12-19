@@ -14,6 +14,7 @@
 #define CD_FUNCTIONSETTING_H
 
 // Std includes
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
@@ -33,6 +34,7 @@
  * @details The setting is an object, and its kind selects the function:
  *
  *     {"kind": "constant", "value": 0.01}
+ *     {"kind": "constant", "value": [1.0, 0.0, 0.0]}
  *     {"kind": "expression", "expr": "U0 * (1 - exp(-t / tau))"}
  *     {"kind": "table", "file": "data.dat", "of": "t", "columns": [0, 1], "scale": [1, 1], "header": "...",
  *      "range": [0, 1E-6], "spacing": "uniform", "points": 1000}
@@ -42,6 +44,9 @@
  * its scale, the rows outside range in the first column are dropped, and the table is resampled at points points with
  * uniform or exponential spacing. It is interpolated linearly at the value of the expression of, which may be left out
  * if the caller binds a single scalar variable. Values outside the table take the value at its nearest end.
+ *
+ * The value is a scalar or a vector of three components: a constant is a vector if its value is a list of three
+ * numbers, and an expression has the shape of its result. A table is a scalar.
  */
 class FunctionSetting
 {
@@ -101,12 +106,28 @@ public:
   schema(const std::string& a_description);
 
   /**
-   * @brief Evaluate the function at one point.
+   * @brief Get the shape of the value.
+   * @return The shape.
+   */
+  Expression::Shape
+  shape() const noexcept;
+
+  /**
+   * @brief Evaluate a scalar function at one point.
+   * @details Aborts if the value is a vector.
    * @param[in] a_inputs Values of the variables, as Expression::evaluate takes them.
    * @return The value.
    */
   Real
   operator()(const Real* a_inputs) const;
+
+  /**
+   * @brief Evaluate a function at one point.
+   * @param[in]  a_inputs  Values of the variables, as Expression::evaluate takes them.
+   * @param[out] a_outputs The value: one component for a scalar and three for a vector.
+   */
+  void
+  operator()(const Real* a_inputs, Real* a_outputs) const;
 
 protected:
   /**
@@ -115,9 +136,14 @@ protected:
   std::string m_kind;
 
   /**
-   * @brief Value of a constant.
+   * @brief Shape of the value.
    */
-  Real m_value;
+  Expression::Shape m_shape;
+
+  /**
+   * @brief Value of a constant: one component for a scalar and three for a vector.
+   */
+  std::array<Real, 3> m_value;
 
   /**
    * @brief The expression of an expression, or the abscissa of a table.

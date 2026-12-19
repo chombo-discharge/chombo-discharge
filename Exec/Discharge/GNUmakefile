@@ -11,8 +11,9 @@ $(ebaseobject): dependencies
 # Build dependencies if they do not exist.
 dependencies:
 	$(MAKE) --directory=$(DISCHARGE_HOME) discharge-lib
-	$(MAKE) --directory=$(DISCHARGE_HOME) electrostatics
 
 # Make the physics headers and libraries visible.
+XTRACPPFLAGS += $(ADVDIFF_INCLUDE)
 XTRACPPFLAGS += $(ELECTROSTATICS_INCLUDE)
+XTRALIBFLAGS += $(addprefix -l, $(ADVDIFF_LIB))$(config)
 XTRALIBFLAGS += $(addprefix -l, $(ELECTROSTATICS_LIB))$(config)

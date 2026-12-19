@@ -165,6 +165,13 @@ public:
   void
   setDiffusionCoefficient(const std::function<Real(const RealVect& a_position)>& a_diffusion) noexcept;
 
+  /**
+   * @brief Get the CDR solver.
+   * @return The CDR solver.
+   */
+  const RefCountedPtr<CdrSolver>&
+  getSolver() const noexcept;
+
 protected:
   /**
    * @brief Supported time integration methods.

@@ -136,7 +136,8 @@ flattenBlock(std::string&                    a_text,
       skip = skip || (key == s);
     }
 
-    if (skip) {
+    // A function setting is read from the case by the class that uses it.
+    if (skip || (value.is_object() && value.contains("kind"))) {
       continue;
     }
 
