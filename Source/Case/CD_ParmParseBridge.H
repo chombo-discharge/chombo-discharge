@@ -33,9 +33,8 @@
  * ComputationalGeometry.num_tag_boxes.
  * - stepper holds the stepper's options, with its class as type. Its blocks field, cdr, ito, rte, physics and tagger
  *   hold the options of the classes chosen for those roles, each with its class as type. The cdr, ito and rte blocks
- *   hold the options shared by every species in a "*" block. A field block of type FieldSolverMG holds the options of
- *   its stages in gmg and amg blocks. The blocks surface, tracer and ode hold the SurfaceODESolver,
- *   TracerParticleSolver and MeshODESolver options.
+ *   hold the options shared by every species in a "*" block. The blocks surface, tracer and ode hold the
+ *   SurfaceODESolver, TracerParticleSolver and MeshODESolver options.
  * - app holds options that applications read themselves: each block's key is its prefix, and a key that is not a block
  *   has no prefix.
  *
@@ -61,9 +60,11 @@ define(const Case& a_case);
 
 /**
  * @brief Get the block of options of a class that reads its options from the case.
- * @details If the run reads a case, this is the block at a_path, or an empty block if the case has none. Otherwise it
- * is built from ParmParse's table under a_prefix, typed by the options. The block is checked against the options, and
- * the keys under a_prefix are not reported as unread.
+ * @details If the run reads a case that has a block at a_path, this is that block. A block with a type is the block
+ * of a role, whose type must be a_prefix, and the type is removed. Otherwise the block is built from ParmParse's table
+ * under a_prefix, typed by the options: from the input file, or from the case flattened into the table, where a block
+ * given elsewhere in the case (e.g. in app) is found. The block is checked against the options, and the keys under
+ * a_prefix are not reported as unread.
  * @param[in] a_path    Dotted path of the block in the case, e.g. mesh.realm.
  * @param[in] a_options Options of the class.
  * @param[in] a_prefix  ParmParse prefix of the class.

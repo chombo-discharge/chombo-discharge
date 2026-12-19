@@ -28,6 +28,7 @@
 #include <CD_TriangleCollection.H>
 #include <CD_CheckpointData.H>
 #include <CD_VariableTable.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -613,6 +614,16 @@ protected:
   std::string m_className;
 
   /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable;
+
+  /**
+   * @brief The block of the solver (stepper.field), as last read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
    * @brief Multifluid index space.
    */
   RefCountedPtr<MultiFluidIndexSpace> m_multifluidIndexSpace;
@@ -763,6 +774,31 @@ protected:
    * @brief Voltage function.
    */
   std::function<Real(const Real a_time)> m_voltage;
+
+  /**
+   * @brief The options every field solver has, to which a solver adds its own.
+   * @param[in] a_name     Name of the table, the class name.
+   * @param[in] a_plotVars Default plot variables.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::vector<std::string>& a_plotVars);
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Parse solver class verbosity

@@ -48,6 +48,13 @@ public:
   FieldSolverGMG();
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Disallowed copy constructor.
    * @param[in] a_other Other solver
    */
@@ -435,6 +442,33 @@ protected:
    * @brief Outer-Krylov driver (V-cycle-preconditioned BiCGStab/GMRES with persistent work vectors)
    */
   EllipticSolverChain::KrylovSolver<MFCellFAB> m_krylov;
+
+  /**
+   * @brief Add the multigrid cycle options to a table.
+   * @param[in,out] a_table The table.
+   */
+  static void
+  addMultigridOptions(Options& a_table);
+
+  /**
+   * @brief Add the EB stencil options to a table.
+   * @param[in,out] a_table The table.
+   */
+  static void
+  addStencilOptions(Options& a_table);
+
+  /**
+   * @brief Add the solver chain and the Krylov options to a table.
+   * @param[in,out] a_table         The table.
+   * @param[in]     a_keyPrefix     Prefix of the keys.
+   * @param[in]     a_solvers       Default solver chain.
+   * @param[in]     a_retryInterval Default retry interval of multigrid after it failed.
+   */
+  static void
+  addKrylovOptions(Options&                        a_table,
+                   const std::string&              a_keyPrefix,
+                   const std::vector<std::string>& a_solvers,
+                   const int                       a_retryInterval);
 
   /**
    * @brief Parse the multigrid cycle settings: smoothing, iterations, tolerances, smoother, bottom solver and cycle

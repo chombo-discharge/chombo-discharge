@@ -25,13 +25,14 @@
 #include <CD_Case.H>
 #include <CD_ParmParseBridge.H>
 #include <CD_Random.H>
+#include <CD_FieldSolverMG.H>
 
 using namespace ChomboDischarge;
 
 /**
  * @brief The classes that read their options from the case: the path of their block, their options and their
  * ParmParse prefix. The keys under the prefixes of Realm and PhaseRealm belong to the mesh block, and those of
- * PolyhedralGeometryShop and ScanShop to the geometry block.
+ * PolyhedralGeometryShop and ScanShop to the geometry block. A block with a type names the class that reads it.
  * @return The blocks.
  */
 std::vector<std::tuple<std::string, const Options*, std::string>>
@@ -40,7 +41,8 @@ portedBlocks()
   return {{"driver", &Driver::options(), "Driver"},
           {"mesh", &AmrMesh::options(), "AmrMesh"},
           {"random", &Random::options(), "Random"},
-          {"geometry", &ComputationalGeometry::options(), "ComputationalGeometry"}};
+          {"geometry", &ComputationalGeometry::options(), "ComputationalGeometry"},
+          {"stepper.field", &FieldSolverMG::options(), "FieldSolverMG"}};
 }
 
 /**
@@ -153,7 +155,15 @@ main(int argc, char* argv[])
     // block of the case.
     for (const auto& [path, options, prefix] : portedBlocks()) {
       const Case::Json fromInputs = options->fromParmParse(prefix);
-      const Case::Json fromCase   = theCase.json().contains(path) ? theCase.json()[path] : Case::Json::object();
+      std::string      pointer    = "/" + path;
+
+      std::replace(pointer.begin(), pointer.end(), '.', '/');
+
+      const Case::Json::json_pointer ptr(pointer);
+
+      Case::Json fromCase = theCase.json().contains(ptr) ? theCase.json()[ptr] : Case::Json::object();
+
+      fromCase.erase("type");
 
       // The order of the keys differs between the input file and the case, so the blocks are compared without it.
       if (nlohmann::json::parse(fromInputs.dump()) != nlohmann::json::parse(fromCase.dump())) {

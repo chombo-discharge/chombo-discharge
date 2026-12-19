@@ -15,7 +15,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_FieldSolverMG.H>
@@ -37,7 +36,8 @@ FieldSolverMG::FieldSolverMG()
 {
   CH_TIME("FieldSolverMG::FieldSolverMG()");
 
-  m_className = "FieldSolverMG";
+  m_className    = "FieldSolverMG";
+  m_optionsTable = &FieldSolverMG::options();
 
   m_gmg = RefCountedPtr<FieldSolverGMG>(new FieldSolverGMG());
 }
@@ -45,6 +45,79 @@ FieldSolverMG::FieldSolverMG()
 FieldSolverMG::~FieldSolverMG()
 {
   CH_TIME("FieldSolverMG::~FieldSolverMG()");
+}
+
+const Options&
+FieldSolverMG::options()
+{
+  static const Options table = []() {
+    Options ret = FieldSolver::baseOptions("FieldSolverMG", {"phi", "rho", "E"});
+
+    ret.add<int>("bc_order", "Order of the EB stencils on electrodes and dielectric interfaces")
+      .defaultValue(2)
+      .minimum(1)
+      .runtime()
+      .add<int>("bc_weight", "Least squares weight of the EB stencils")
+      .defaultValue(2)
+      .minimum(0)
+      .runtime()
+      .add<bool>("amg_fallback", "Use algebraic multigrid when the geometric multigrid solvers fail")
+      .defaultValue(true)
+      .runtime()
+      .add<int>("amg_retry_interval", "Try geometric multigrid again every this many solves after it failed")
+      .defaultValue(10)
+      .runtime()
+      .advanced();
+
+    FieldSolverGMG::addKrylovOptions(ret, "gmg_", {"bicgstab"}, 10);
+    FieldSolverGMG::addMultigridOptions(ret);
+
+    ret.setDefault<int>("gmg_pre_smooth", 4)
+      .setDefault<int>("gmg_post_smooth", 4)
+      .setDefault<int>("gmg_precond_smooth", 4)
+      .setDefault<int>("gmg_min_cells", 16);
+
+    FieldSolverMG::addAlgebraicMultigridOptions(ret);
+
+    return ret;
+  }();
+
+  return table;
+}
+
+void
+FieldSolverMG::addAlgebraicMultigridOptions(Options& a_table)
+{
+  a_table.add<std::string>("ksp_type", "PETSc Krylov solver, e.g. gmres, fgmres, bicgstab, cg")
+    .defaultValue(std::string("gmres"))
+    .add<int>("ksp_gmres_restart", "Restart length of GMRES and FGMRES")
+    .defaultValue(30)
+    .add<std::string>("pc_type", "PETSc preconditioner, e.g. gamg, hypre")
+    .defaultValue(std::string("gamg"))
+    .add<std::string>("amg_smoother_ksp", "PETSc Krylov type of the smoother on each level, e.g. chebyshev, richardson")
+    .defaultValue(std::string("chebyshev"))
+    .advanced()
+    .add<std::string>("amg_smoother_pc", "PETSc preconditioner type of the smoother on each level, e.g. sor, jacobi")
+    .defaultValue(std::string("sor"))
+    .advanced()
+    .add<int>("amg_smoother_its", "Number of smoothing steps on each level")
+    .defaultValue(2)
+    .advanced()
+    .add<Real>("gamg_threshold", "Threshold below which GAMG drops weak connections (negative keeps all)")
+    .defaultValue(0.02)
+    .advanced()
+    .add<int>("gamg_aggressive_coarsening", "Number of levels that GAMG coarsens aggressively")
+    .defaultValue(1)
+    .advanced()
+    .add<Real>("ksp_rtol", "Relative residual tolerance, in the norm of the Krylov solver")
+    .defaultValue(1.E-10)
+    .add<Real>("ksp_atol", "Absolute residual tolerance")
+    .defaultValue(1.E-50)
+    .advanced()
+    .add<int>("ksp_max_iter", "Maximum number of Krylov iterations")
+    .defaultValue(200)
+    .add<int>("petsc_verbosity", "PETSc verbosity: residual per iteration (1), true residual (2), solver view (3)")
+    .defaultValue(-1);
 }
 
 void
@@ -55,6 +128,7 @@ FieldSolverMG::parseOptions()
     pout() << "FieldSolverMG::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseDomainBc();
   this->parsePlotVariables();
@@ -75,6 +149,7 @@ FieldSolverMG::parseRuntimeOptions()
     pout() << "FieldSolverMG::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parsePlotVariables();
   this->parseRegridSlopes();
@@ -90,10 +165,8 @@ FieldSolverMG::parseSolverSettings()
     pout() << "FieldSolverMG::parseSolverSettings()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("bc_order", m_bcOrder);
-  pp.get("bc_weight", m_bcWeight);
+  m_bcOrder  = this->option<int>("bc_order");
+  m_bcWeight = this->option<int>("bc_weight");
 
   if (m_bcOrder < 1 || m_bcWeight < 0) {
     MayDay::Abort("FieldSolverMG::parseSolverSettings -- 'bc_order' must be at least 1 and 'bc_weight' non-negative");
@@ -101,8 +174,10 @@ FieldSolverMG::parseSolverSettings()
 
   // The geometric multigrid solver reads its settings under this class's name. Its stencil settings come from
   // bc_order/bc_weight.
-  m_gmg->m_className = m_className;
-  m_gmg->m_verbosity = m_verbosity;
+  m_gmg->m_className    = m_className;
+  m_gmg->m_verbosity    = m_verbosity;
+  m_gmg->m_optionsTable = m_optionsTable;
+  m_gmg->m_caseBlock    = m_caseBlock;
 
   m_gmg->parseMultigridSettings();
   m_gmg->parseKrylovSettings("gmg_");
@@ -113,11 +188,8 @@ FieldSolverMG::parseSolverSettings()
   m_gmg->m_multigridJumpOrder  = m_bcOrder;
   m_gmg->m_multigridJumpWeight = m_bcWeight;
 
-  bool amgFallback      = false;
-  int  amgRetryInterval = 1;
-
-  pp.get("amg_fallback", amgFallback);
-  pp.get("amg_retry_interval", amgRetryInterval);
+  const bool amgFallback      = this->option<bool>("amg_fallback");
+  const int  amgRetryInterval = this->option<int>("amg_retry_interval");
 
 #ifdef CH_USE_PETSC
   m_amgFallback      = amgFallback;
@@ -130,8 +202,10 @@ FieldSolverMG::parseSolverSettings()
 
     // The algebraic multigrid solver also reads its settings under this class's name, and uses the same EB stencils
     // as geometric multigrid.
-    m_amg->m_className = m_className;
-    m_amg->m_verbosity = m_verbosity;
+    m_amg->m_className    = m_className;
+    m_amg->m_verbosity    = m_verbosity;
+    m_amg->m_optionsTable = m_optionsTable;
+    m_amg->m_caseBlock    = m_caseBlock;
 
     m_amg->parseSolverSettings();
 

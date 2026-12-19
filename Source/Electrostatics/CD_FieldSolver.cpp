@@ -15,12 +15,12 @@
 
 // Chombo includes
 #include <EBArith.H>
-#include <ParmParse.H>
 #include <MFAMRIO.H>
 #include <EBAMRIO.H>
 
 // Our includes
 #include <CD_FieldSolver.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_MultifluidAlias.H>
 #include <CD_DataOps.H>
 #include <CD_DischargeIO.H>
@@ -35,6 +35,7 @@ constexpr int FieldSolver::m_nComp;
 FieldSolver::FieldSolver()
   : m_realm(Realm::Primal),
     m_className("FieldSolver"),
+    m_optionsTable(nullptr),
     m_isVoltageSet(false),
     m_regridSlopes(true),
     m_fillElectrodePotential(false),
@@ -52,6 +53,63 @@ FieldSolver::FieldSolver()
 }
 
 FieldSolver::~FieldSolver() = default;
+
+Options
+FieldSolver::baseOptions(const std::string& a_name, const std::vector<std::string>& a_plotVars)
+{
+  Options table = Options(a_name, "The field solver");
+
+  table.add<int>("verbosity", "Verbosity of the solver")
+    .defaultValue(-1)
+    .runtime()
+    .add<std::string>("jump_bc", "Condition on the interface between the gas and the dielectrics")
+    .defaultValue(std::string("natural"))
+    .choices({"natural", "saturation_charge"});
+
+  for (const std::string dir : {"x", "y", "z"}) {
+    for (const std::string side : {"lo", "hi"}) {
+      table
+        .tokens("bc." + dir + "." + side,
+                "Condition on the " + side + " side in " + dir +
+                  ": dirichlet <value>, neumann <value>, dirichlet_custom, neumann_custom, "
+                  "file <dirichlet|neumann> <file> <points or identifier> <scale>, or "
+                  "file_radial <dirichlet|neumann> <file> <points> <scale>")
+        .defaultValue(Case::Json::array({"dirichlet", 0.0}));
+    }
+  }
+
+  table.add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rho, E, perm, sigma, Esol")
+    .defaultValue(a_plotVars)
+    .runtime()
+    .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+    .defaultValue(true)
+    .runtime()
+    .add<bool>("fill_electrode_potential", "Fill the potential inside electrodes")
+    .defaultValue(false)
+    .advanced()
+    .add<bool>("kappa_source", "The space charge density is volume weighted")
+    .defaultValue(true)
+    .runtime()
+    .advanced();
+
+  return table;
+}
+
+void
+FieldSolver::readCaseBlock()
+{
+  CH_TIME("FieldSolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.field", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.field");
+  }
+
+  m_caseBlock = block;
+}
 
 void
 FieldSolver::setDataLocation(const Location::Cell a_dataLocation)
@@ -152,17 +210,15 @@ FieldSolver::allocate()
   // On the axis the potential is symmetric. No flux crosses an r-face at r = 0 whatever the condition says, but the
   // ghost cells there feed the gradients, so the condition must say the same: a homogeneous Neumann condition.
   if (m_amr->getProbLo()[0] == 0.0) {
-    ParmParse pp(m_className.c_str());
-
     const std::string bcString = this->makeBcString(0, Side::Lo);
+    const Case::Json  tokens   = this->option<Case::Json>(bcString);
 
-    std::string type;
-    Real        value = 1.0;
+    Real value = 1.0;
 
-    pp.get(bcString.c_str(), type, 0);
+    const std::string type = Options::token<std::string>(tokens, 0, bcString);
 
-    if (type == "neumann" && pp.countval(bcString.c_str()) == 2) {
-      pp.get(bcString.c_str(), value, 1);
+    if (type == "neumann" && tokens.size() == 2) {
+      value = Options::token<Real>(tokens, 1, bcString);
     }
 
     if (!(type == "neumann" && value == 0.0)) {
@@ -649,9 +705,7 @@ FieldSolver::parseVerbosity()
     pout() << "FieldSolver::parseVerbosity()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 void
@@ -669,13 +723,10 @@ FieldSolver::parsePlotVariables()
   m_plotSigma              = false;
   m_plotElectricFieldSolid = false;
 
-  ParmParse pp(m_className.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const int                      num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
-
     for (int i = 0; i < num; i++) {
       if (str[i] == "phi") {
         m_plotPotential = true;
@@ -720,9 +771,7 @@ FieldSolver::parseRegridSlopes()
     pout() << "FieldSolver::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 }
 
 void
@@ -733,11 +782,7 @@ FieldSolver::parseFillElectrodePotential()
     pout() << "FieldSolver::parseFillElectrodePotential()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  m_fillElectrodePotential = false;
-
-  pp.query("fill_electrode_potential", m_fillElectrodePotential);
+  m_fillElectrodePotential = this->option<bool>("fill_electrode_potential");
 }
 
 std::string
@@ -884,17 +929,15 @@ FieldSolver::parseDomainBc()
   //       The same approach is used for Neumann boundary conditions.
   // clang-format on
 
-  ParmParse pp(m_className.c_str());
-
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
 
       const ElectrostaticDomainBc::DomainSide domainSide = std::make_pair(dir, sit());
       const std::string                       bcString   = this->makeBcString(dir, sit());
-      const int                               num        = pp.countval(bcString.c_str());
+      const Case::Json                        tokens     = this->option<Case::Json>(bcString);
+      const int                               num        = static_cast<int>(tokens.size());
 
-      std::string str;
-      pp.get(bcString.c_str(), str, 0);
+      const std::string str = Options::token<std::string>(tokens, 0, bcString);
 
       ElectrostaticDomainBc::BcType      bcType;
       ElectrostaticDomainBc::BcFunction& bcFunc = m_domainBcFunctions.at(domainSide); // = F(x,t) in the comments below
@@ -913,15 +956,15 @@ FieldSolver::parseDomainBc()
 
         Real val;
 
-        pp.get(bcString.c_str(), bcTypeStr, 1);
-        pp.get(bcString.c_str(), filename, 2);
-        pp.get(bcString.c_str(), val, 4);
+        bcTypeStr = Options::token<decltype(bcTypeStr)>(tokens, 1, bcString);
+        filename  = Options::token<decltype(filename)>(tokens, 2, bcString);
+        val       = Options::token<decltype(val)>(tokens, 4, bcString);
 
         bcType = this->parseBcString(bcTypeStr);
 
 #if CH_SPACEDIM == 2
         int numPoints;
-        pp.get(bcString.c_str(), numPoints, 3);
+        numPoints = Options::token<decltype(numPoints)>(tokens, 3, bcString);
 
         auto table = std::make_shared<LookupTable1D<Real, 1>>(DataParser::simpleFileReadASCII(filename));
         table->prepareTable(0, static_cast<size_t>(numPoints), LookupTable::Spacing::Uniform);
@@ -952,7 +995,7 @@ FieldSolver::parseDomainBc()
 
 #elif CH_SPACEDIM == 3
         std::string identifier;
-        pp.get(bcString.c_str(), identifier, 3);
+        identifier = Options::token<decltype(identifier)>(tokens, 3, bcString);
 
         auto triColl = std::make_shared<TriangleCollection>(filename, identifier);
 
@@ -996,10 +1039,10 @@ FieldSolver::parseDomainBc()
         int         numPoints;
         Real        val;
 
-        pp.get(bcString.c_str(), bcTypeStr, 1);
-        pp.get(bcString.c_str(), filename, 2);
-        pp.get(bcString.c_str(), numPoints, 3);
-        pp.get(bcString.c_str(), val, 4);
+        bcTypeStr = Options::token<decltype(bcTypeStr)>(tokens, 1, bcString);
+        filename  = Options::token<decltype(filename)>(tokens, 2, bcString);
+        numPoints = Options::token<decltype(numPoints)>(tokens, 3, bcString);
+        val       = Options::token<decltype(val)>(tokens, 4, bcString);
 
         bcType = this->parseBcString(bcTypeStr);
 
@@ -1060,7 +1103,7 @@ FieldSolver::parseDomainBc()
 
         Real val;
 
-        pp.get(bcString.c_str(), val, 1);
+        val = Options::token<decltype(val)>(tokens, 1, bcString);
 
         bcType = this->parseBcString(str);
 

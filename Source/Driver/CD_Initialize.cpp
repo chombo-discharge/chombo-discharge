@@ -21,6 +21,7 @@
 #include <omp.h>
 #endif
 #include <unistd.h>
+#include <vector>
 
 // Chombo includes
 #include <parstream.H>
@@ -32,6 +33,11 @@
 #include <CD_DischargeIO.H>
 #include <CD_Driver.H>
 #include <CD_Random.H>
+#include <CD_FieldSolverGMG.H>
+#include <CD_FieldSolverMG.H>
+#ifdef CH_USE_PETSC
+#include <CD_FieldSolverAMG.H>
+#endif
 #include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
@@ -77,6 +83,21 @@ initialize(int argc, char* argv[])
       schema["properties"]["mesh"]     = AmrMesh::options().schema();
       schema["properties"]["random"]   = Random::options().schema();
       schema["properties"]["geometry"] = ComputationalGeometry::options().schema();
+
+      // Blocks whose class is chosen by their 'type' key, such as stepper.field, are described by the schema of each
+      // class.
+      std::vector<const Options*> typedTables = {&FieldSolverGMG::options(), &FieldSolverMG::options()};
+#ifdef CH_USE_PETSC
+      typedTables.push_back(&FieldSolverAMG::options());
+#endif
+
+      for (const Options* table : typedTables) {
+        Case::Json def = table->schema();
+
+        def["properties"]["type"] = {{"const", table->name()}, {"description", "The class of the block."}};
+
+        schema["$defs"][table->name()] = def;
+      }
 
       std::cout << schema.dump(2) << std::endl;
     }

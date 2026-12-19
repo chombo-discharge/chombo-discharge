@@ -89,6 +89,29 @@ public:
   add(const std::string& a_key, const std::string& a_description);
 
   /**
+   * @brief Add an option that is a list of scalars of any type, whose number and meaning the class decides, e.g.
+   * ["dirichlet", 0.0]. Its value is read with value<Json>(), and its elements with token().
+   * @param[in] a_key         Key of the option.
+   * @param[in] a_description Description of the option.
+   * @return The table.
+   */
+  Options&
+  tokens(const std::string& a_key, const std::string& a_description);
+
+  /**
+   * @brief Read an element of a list of scalars added with tokens().
+   * @details A string is read as T, as ParmParse reads a token, and a number or a boolean is converted to T. Stops the
+   * run if the list is too short or the element cannot be read as T.
+   * @param[in] a_tokens List of scalars.
+   * @param[in] a_index  Index of the element.
+   * @param[in] a_what   What the list is, for the messages.
+   * @return The element.
+   */
+  template <class T>
+  static T
+  token(const Json& a_tokens, const std::size_t a_index, const std::string& a_what);
+
+  /**
    * @brief Add a nested block, which the options of another class describe and that class reads.
    * @details The block is optional. It is checked against a_table when this table checks its block.
    * @param[in] a_key    Key of the block.
@@ -128,6 +151,17 @@ public:
    */
   Options&
   parmParseKey(const std::string& a_key);
+
+  /**
+   * @brief Change the default value of an option added before, for tables that add a group of options shared with
+   * other tables.
+   * @param[in] a_key   Key of the option.
+   * @param[in] a_value Default value.
+   * @return The table.
+   */
+  template <class T>
+  Options&
+  setDefault(const std::string& a_key, const T& a_value);
 
   /**
    * @brief Set the default value of the option added last. An option without a default is required.

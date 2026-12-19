@@ -44,12 +44,8 @@
     "min_dt": 1e-12,
     "field": {
       "type": "FieldSolverMG",
-      "gmg": {
-        "gmg_exit_tol": 1e-10
-      },
-      "amg": {
-        "amg_rtol": 1e-06
-      }
+      "gmg_exit_tol": 1e-10,
+      "ksp_rtol": 1e-06
     },
     "cdr": {
       "type": "CdrCTU",
