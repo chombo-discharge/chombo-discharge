@@ -76,6 +76,13 @@ public:
   static const Options&
   options();
 
+  /**
+   * @brief Options of an integral: one entry of the integrals block of a case.
+   * @return The options.
+   */
+  static const Options&
+  integralOptions();
+
 protected:
   /**
    * @brief The driver block as last read, for checking changes when it is re-read.
@@ -224,6 +231,22 @@ protected:
    * @brief The derived variables of the case, or nullptr if it has none.
    */
   RefCountedPtr<DerivedVariables> m_derived;
+
+  /**
+   * @brief Names of the integrals of the case, in the order of the case.
+   */
+  std::vector<std::string> m_integralNames;
+
+  /**
+   * @brief Whether each integral is over the embedded boundary rather than the gas volume.
+   */
+  std::vector<bool> m_integralOverSurface;
+
+  /**
+   * @brief Surface group of geometry.domain that each surface integral is restricted to, or empty for the whole
+   * embedded boundary.
+   */
+  std::vector<std::string> m_integralGroups;
 
   /**
    * @brief The parameter table of the run, see Case::parameters(), as last recorded in the run log.
@@ -925,6 +948,31 @@ protected:
    */
   VariableTable
   publishedVariables() const;
+
+  /**
+   * @brief Read the integrals block of the case, and add each integrand to the derived variables as a hidden
+   * expression.
+   */
+  void
+  parseIntegrals();
+
+  /**
+   * @brief Check the integrals once the derived variables are checked.
+   * @details Stops the run if an integrand is not a scalar, or if a surface group is not a surface group of
+   * geometry.domain.
+   */
+  void
+  checkIntegrals() const;
+
+  /**
+   * @brief Integrate the integrands of the last evaluation of the derived variables, and append a row to
+   * integrals.\<segment\>.csv in the output directory.
+   * @details A volume integral sums value * volume fraction * cell volume over the valid cells that are not covered. A
+   * surface integral sums value * boundary area over the valid cut cells, restricted to the cut cells whose boundary
+   * centroid lies closest to the surface group when one is given.
+   */
+  void
+  writeIntegrals() const;
 
   /**
    * @brief Read the case again, if its file changed.

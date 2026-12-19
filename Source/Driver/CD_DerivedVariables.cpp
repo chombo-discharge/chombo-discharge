@@ -31,7 +31,7 @@
 const std::vector<std::string> DerivedVariables::s_nameOperators = {"grad", "div", "max_all", "min_all"};
 
 const std::vector<std::string> DerivedVariables::s_meshVariables =
-  {"pos", "x", "y", "z", "t", "dx", "dx_max", "dx_min", "level"};
+  {"pos", "x", "y", "z", "t", "dx", "dx_max", "dx_min", "level", "n"};
 
 DerivedVariables::DerivedVariables(const Case::Json& a_block, const OperatorTable& a_operators)
   : m_operators(a_operators)
@@ -64,7 +64,28 @@ DerivedVariables::DerivedVariables(const Case::Json& a_block, const OperatorTabl
     }
 
     m_expressions.emplace_back(name, value.get<std::string>());
+    m_plotted.emplace_back(true);
   }
+}
+
+void
+DerivedVariables::addHidden(const std::string& a_name, const std::string& a_text)
+{
+  m_expressions.emplace_back(a_name, a_text);
+  m_plotted.emplace_back(false);
+  m_shapes.clear();
+}
+
+bool
+DerivedVariables::isScalar(const std::string& a_name) const
+{
+  for (int i = 0; i < static_cast<int>(m_expressions.size()); i++) {
+    if (m_expressions[i].first == a_name) {
+      return i < static_cast<int>(m_shapes.size()) && m_shapes[i] == Shape::Scalar;
+    }
+  }
+
+  return false;
 }
 
 DerivedVariables::~DerivedVariables() noexcept
@@ -116,6 +137,7 @@ DerivedVariables::variablesBefore(const VariableTable& a_variables, const int a_
   variables.emplace_back("dx_max", Shape::Scalar);
   variables.emplace_back("dx_min", Shape::Scalar);
   variables.emplace_back("level", Shape::Scalar);
+  variables.emplace_back("n", Shape::Vector);
 
   for (int i = 0; i < a_derived; i++) {
     variables.emplace_back(m_expressions[i].first, m_shapes[i]);
@@ -270,8 +292,10 @@ DerivedVariables::numberOfPlotComponents() const noexcept
 {
   int numComp = 0;
 
-  for (const auto& shape : m_shapes) {
-    numComp += (shape == Shape::Vector) ? SpaceDim : 1;
+  for (int i = 0; i < static_cast<int>(m_shapes.size()); i++) {
+    if (m_plotted[i]) {
+      numComp += (m_shapes[i] == Shape::Vector) ? SpaceDim : 1;
+    }
   }
 
   return numComp;
@@ -284,6 +308,10 @@ DerivedVariables::plotNames() const noexcept
 
   for (int i = 0; i < static_cast<int>(m_shapes.size()); i++) {
     const std::string& name = m_expressions[i].first;
+
+    if (!(m_plotted[i])) {
+      continue;
+    }
 
     if (m_shapes[i] == Shape::Vector) {
       names.push_back("x-" + name);
@@ -567,6 +595,10 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
 
     const Expression expression(text, m_operators, used);
 
+    const bool usesNormal = std::find_if(used.begin(), used.end(), [](const Expression::Variable& a_variable) {
+                              return a_variable.first == "n";
+                            }) != used.end();
+
     // Fill the inputs before taking their addresses, since filling adds to the data of the pass.
     for (const auto& variable : used) {
       const bool isMeshVariable = std::find(s_meshVariables.begin(), s_meshVariables.end(), variable.first) !=
@@ -615,6 +647,27 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
           }
         }
 
+        // The normal of the cut cells, out of the gas, and zero elsewhere. A cell with several volumes takes the
+        // normal of its first.
+        std::vector<std::vector<Real>> normal(3, std::vector<Real>(n, 0.0));
+
+        if (usesNormal) {
+          const EBISBox& ebisbox = (*result[lvl])[din].getEBISBox();
+          const Box      valid   = a_amr->getGrids(a_realm)[lvl][din];
+
+          cell = 0;
+
+          for (BoxIterator bit(box); bit.ok(); ++bit, ++cell) {
+            if (valid.contains(bit()) && ebisbox.isIrregular(bit())) {
+              const RealVect normalVector = ebisbox.normal(VolIndex(bit(), 0));
+
+              for (int dir = 0; dir < SpaceDim; dir++) {
+                normal[dir][cell] = -normalVector[dir];
+              }
+            }
+          }
+        }
+
         const Real dxMax = dx[dx.maxDir(false)];
         const Real dxMin = dx[dx.minDir(false)];
 
@@ -654,6 +707,9 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
           }
           else if (variable == "level") {
             pointers.emplace_back(constant(Real(lvl)));
+          }
+          else if (variable == "n") {
+            pointers.insert(pointers.end(), {normal[0].data(), normal[1].data(), normal[2].data()});
           }
           else {
             const FArrayBox& input = (*(*inputs[j])[lvl])[din].getFArrayBox();
@@ -699,7 +755,13 @@ DerivedVariables::writePlotData(LevelData<EBCellFAB>& a_output, int& a_comp, con
 {
   CH_TIME("DerivedVariables::writePlotData");
 
-  for (const auto& [name, expression] : m_expressions) {
+  for (int i = 0; i < static_cast<int>(m_expressions.size()); i++) {
+    const std::string& name = m_expressions[i].first;
+
+    if (!(m_plotted[i])) {
+      continue;
+    }
+
     const EBAMRCellData* derived = this->data(name);
 
     if (derived == nullptr) {

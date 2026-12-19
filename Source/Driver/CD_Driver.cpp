@@ -1118,6 +1118,8 @@ Driver::setupAndRun()
   // The expressions of the derived variables can be checked once every class publishes its variables.
   if (!(m_derived.isNull())) {
     m_derived->check(this->publishedVariables());
+
+    this->checkIntegrals();
   }
 
   this->writeParameters();
@@ -1433,6 +1435,214 @@ Driver::parseOptions()
 
     m_derived = RefCountedPtr<DerivedVariables>(
       new DerivedVariables(Case::active().value("derived"), BuildContext::makeOperators(Case::active().json())));
+  }
+
+  this->parseIntegrals();
+}
+
+const Options&
+Driver::integralOptions()
+{
+  static const Options table = Options("integral", "An integral over the gas volume or the embedded boundary")
+                                 .add<std::string>("integrand", "Scalar expression to integrate")
+                                 .add<std::string>("over", "Domain of integration")
+                                 .choices({"volume", "surface"})
+                                 .add<std::string>("surface_group",
+                                                   "Surface group of geometry.domain that a surface integral is "
+                                                   "restricted to. Without it, the whole embedded boundary")
+                                 .optional()
+                                 .add<std::string>("phase", "Phase to integrate over")
+                                 .defaultValue(std::string("gas"))
+                                 .choices({"gas"});
+
+  return table;
+}
+
+void
+Driver::parseIntegrals()
+{
+  CH_TIME("Driver::parseIntegrals");
+
+  m_integralNames.clear();
+  m_integralOverSurface.clear();
+  m_integralGroups.clear();
+
+  if (!(Case::active().has("integrals"))) {
+    return;
+  }
+
+  Case::active().markRead("integrals");
+
+  const Case::Json& integrals = Case::active().value("integrals");
+
+  if (!(integrals.is_object())) {
+    MayDay::Error("Driver::parseIntegrals - integrals must be an object of named integrals");
+  }
+
+  if (m_derived.isNull()) {
+    m_derived = RefCountedPtr<DerivedVariables>(
+      new DerivedVariables(Case::Json::object(), BuildContext::makeOperators(Case::active().json())));
+  }
+
+  for (const auto& [name, value] : integrals.items()) {
+    const Case::Json block = Case::active().block("integrals." + name, Driver::integralOptions(), "integral");
+
+    const std::string over = Driver::integralOptions().value<std::string>(block, "over");
+
+    if (block.contains("surface_group") && over != "surface") {
+      MayDay::Error(("Driver::parseIntegrals - integrals." + name + ": surface_group needs over = surface").c_str());
+    }
+
+    m_integralNames.emplace_back(name);
+    m_integralOverSurface.emplace_back(over == "surface");
+    m_integralGroups.emplace_back(block.contains("surface_group") ? block.at("surface_group").get<std::string>()
+                                                                  : std::string());
+
+    m_derived->addHidden("integrals." + name, Driver::integralOptions().value<std::string>(block, "integrand"));
+  }
+}
+
+void
+Driver::checkIntegrals() const
+{
+  CH_TIME("Driver::checkIntegrals");
+
+  for (int i = 0; i < static_cast<int>(m_integralNames.size()); i++) {
+    const std::string& name = m_integralNames[i];
+
+    if (!(m_derived->isScalar("integrals." + name))) {
+      MayDay::Error(("Driver::checkIntegrals - the integrand of integrals." + name + " is not a scalar").c_str());
+    }
+
+    if (!(m_integralGroups[i].empty())) {
+      const std::vector<std::string>& groups = m_computationalGeometry->getSurfaceGroups();
+
+      if (std::find(groups.begin(), groups.end(), m_integralGroups[i]) == groups.end()) {
+        MayDay::Error(("Driver::checkIntegrals - integrals." + name + ": '" + m_integralGroups[i] +
+                       "' is not a surface group of geometry.domain")
+                        .c_str());
+      }
+    }
+  }
+}
+
+void
+Driver::writeIntegrals() const
+{
+  CH_TIME("Driver::writeIntegrals");
+
+  if (m_integralNames.empty()) {
+    return;
+  }
+
+  const RealVect probLo = m_amr->getProbLo();
+  const AMRMask& mask   = m_amr->getValidCells(m_realm);
+
+  std::vector<Real> integrals;
+
+  for (int i = 0; i < static_cast<int>(m_integralNames.size()); i++) {
+    const EBAMRCellData& integrand = *(m_derived->data("integrals." + m_integralNames[i]));
+
+    const bool surface = m_integralOverSurface[i];
+
+    const std::vector<std::string>& groups = m_computationalGeometry->getSurfaceGroups();
+
+    const int group = m_integralGroups[i].empty()
+                        ? -1
+                        : static_cast<int>(std::find(groups.begin(), groups.end(), m_integralGroups[i]) -
+                                           groups.begin());
+
+    Real integral = 0.0;
+
+    for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
+      const DisjointBoxLayout& dbl  = m_amr->getGrids(m_realm)[lvl];
+      const DataIterator&      dit  = dbl.dataIterator();
+      const int                nbox = dit.size();
+      const RealVect           dx   = m_amr->getDx()[lvl];
+
+      // Partial sums per box, added in box order so that the result does not depend on the threads.
+      std::vector<Real> partial(nbox, 0.0);
+
+#pragma omp parallel for schedule(runtime)
+      for (int mybox = 0; mybox < nbox; mybox++) {
+        const DataIndex& din = dit[mybox];
+
+        const EBCellFAB&     values  = (*integrand[lvl])[din];
+        const EBISBox&       ebisbox = values.getEBISBox();
+        const BaseFab<bool>& isValid = (*mask[lvl])[din];
+
+        Real sum = 0.0;
+
+        for (BoxIterator bit(dbl[din]); bit.ok(); ++bit) {
+          const IntVect iv = bit();
+
+          if (!isValid(iv) || ebisbox.isCovered(iv) || (surface && !(ebisbox.isIrregular(iv)))) {
+            continue;
+          }
+
+          const Vector<VolIndex> vofs = ebisbox.getVoFs(iv);
+
+          for (int ivof = 0; ivof < vofs.size(); ivof++) {
+            const VolIndex& vof = vofs[ivof];
+
+            if (surface) {
+              if (group >= 0) {
+                const RealVect point = probLo + (RealVect(iv) + 0.5 * RealVect::Unit + ebisbox.bndryCentroid(vof)) * dx;
+
+                if (m_computationalGeometry->getSurfaceGroup(point) != group) {
+                  continue;
+                }
+              }
+
+              sum += values(vof, 0) * Measure::ebArea(ebisbox.bndryArea(vof), iv, dx, probLo);
+            }
+            else {
+              sum += values(vof, 0) * ebisbox.volFrac(vof) * Measure::cellVolume(iv, dx, probLo);
+            }
+          }
+        }
+
+        partial[mybox] = sum;
+      }
+
+      for (const Real sum : partial) {
+        integral += sum;
+      }
+    }
+
+    integrals.emplace_back(ParallelOps::sum(integral));
+  }
+
+  if (procID() == 0) {
+    const std::string file  = m_outputDirectory + "/integrals." + std::to_string(m_runLog->getSegment()) + ".csv";
+    const bool        fresh = !(std::filesystem::exists(file));
+
+    std::ofstream stream(file, std::ios::app);
+
+    if (!(stream.good())) {
+      MayDay::Warning(("Driver::writeIntegrals - could not write '" + file + "'").c_str());
+    }
+    else {
+      stream.precision(17);
+
+      if (fresh) {
+        stream << "step,time";
+
+        for (const auto& name : m_integralNames) {
+          stream << "," << name;
+        }
+
+        stream << "\n";
+      }
+
+      stream << m_timeStep << "," << m_time;
+
+      for (const Real integral : integrals) {
+        stream << "," << integral;
+      }
+
+      stream << "\n";
+    }
   }
 }
 
@@ -3320,6 +3530,8 @@ Driver::writePlotFile(const std::string& a_filename)
   }
 
   if (!(m_derived.isNull())) {
+    this->writeIntegrals();
+
     m_derived->clear();
   }
 

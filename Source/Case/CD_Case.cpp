@@ -516,6 +516,12 @@ Case::schema()
                             "Variables defined by expressions of the published variables, the mesh variables and the "
                             "constants and parameters, in order. They are written to the plot files."}};
 
+  properties["integrals"] = {{"type", "object"},
+                             {"additionalProperties", {{"type", "object"}}},
+                             {"description",
+                              "Integrals over the gas volume or the embedded boundary of scalar expressions, written "
+                              "to integrals.<segment>.csv for each plot file."}};
+
   Json schema = Json::object();
 
   schema["$schema"]              = "https://json-schema.org/draft/2020-12/schema";

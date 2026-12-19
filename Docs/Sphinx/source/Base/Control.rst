@@ -420,7 +420,7 @@ An expression may use
 
 * the variables that the time stepper, its solvers, the cell tagger and the ``Driver`` publish, under ``stepper``, ``tagger`` and ``driver`` (``stepper.cdr.phi``, ``stepper.field.E``), with the values they plot;
 * the derived variables before it;
-* the mesh variables ``pos`` (the cell centre), ``x``, ``y``, ``z``, ``t``, ``dx`` (a vector), ``dx_max``, ``dx_min`` and ``level``;
+* the mesh variables ``pos`` (the cell centre), ``x``, ``y``, ``z``, ``t``, ``dx`` (a vector), ``dx_max``, ``dx_min``, ``level`` and ``n``, the unit normal of the embedded boundary out of the gas in cut cells and 0 in other cells;
 * the functions, constants and ``parameters`` of the case.
 
 Four operators take the name of a published or derived variable, not an expression:
@@ -433,6 +433,37 @@ Derived variables are evaluated at cell centres on the gas phase, for each plot 
 Covered cells are 0, and the values are averaged from finer to coarser levels, weighted by volume fraction.
 Each variable an expression reads is filled once per plot file; nothing is kept from one plot file to the next.
 In a cell with several volumes, the volumes are not evaluated separately.
+
+.. _Chap:Integrals:
+
+Integrals
+^^^^^^^^^
+
+The ``integrals`` block of a case names integrals of scalar expressions over the gas volume or over the embedded boundary:
+
+.. code-block:: json
+
+   "integrals": {
+     "mass":      { "integrand": "stepper.cdr.phi", "over": "volume" },
+     "area_left": { "integrand": "1", "over": "surface", "surface_group": "left" },
+     "flux_left": { "integrand": "dot(n, stepper.field.E)", "over": "surface", "surface_group": "left" }
+   }
+
+An integrand may use whatever a derived variable may use, including the derived variables.
+For each plot file, the integrals are computed after the derived variables, and :file:`integrals.<segment>.csv` in the output directory gets a row with the time step, the time and the integrals, in the order of the case.
+
+* A volume integral sums the value times the volume fraction and the cell volume over the valid cells of every level that are not covered.
+* A surface integral sums the value times the area of the embedded boundary over the valid cut cells of every level.
+  With ``surface_group``, it is restricted to the cut cells whose boundary centroid lies closest to that surface group of the domain that ``geometry.domain`` names in the ``.ebg`` file:
+
+  .. code-block:: text
+
+     domain surfaces {
+       group left  = label("left")
+       group right = remaining()
+     }
+
+Volumes and areas are those of the coordinate system, so in axisymmetric coordinates they include the factor :math:`2\pi r`.
 
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
