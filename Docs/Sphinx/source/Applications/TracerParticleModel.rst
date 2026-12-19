@@ -41,8 +41,10 @@ Solver configuration
 The ``TracerParticleStepper`` class comes with user-configurable input options that can be adjusted at runtime.
 These configuration options are given below.
 
-.. literalinclude:: ../../../../Physics/TracerParticle/CD_TracerParticleStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/TracerParticle/CD_TracerParticleStepperImplem.H
+   :language: c++
+   :start-at: TracerParticleStepper<P>::options()
+   :end-at: return table;
 
 Setting up a new problem
 ------------------------

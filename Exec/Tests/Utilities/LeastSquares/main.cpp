@@ -19,9 +19,9 @@
 
 // Chombo includes
 #include <BoxIterator.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_Initialize.H>
 #include <CD_Driver.H>
 #include <CD_LeastSquares.H>
 #include <CD_MultiIndex.H>
@@ -157,16 +157,30 @@ check(const bool a_condition, const std::string& a_message)
   }
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the LeastSquares test").add<Real>("tolerance", "");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp;
+  const Case::Json app = applicationBlock();
 
   Real tolerance;
 
-  pp.get("tolerance", tolerance);
+  tolerance = applicationOptions().value<Real>(app, "tolerance");
 
   std::mt19937 generator(1234);
 

@@ -26,7 +26,7 @@
 #include <CD_AmrMesh.H>
 #include <CD_MultifluidAlias.H>
 #include <CD_LoadBalancing.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_Timer.H>
 #include <CD_Loads.H>
 #include <CD_DomainFluxIFFABFactory.H>
@@ -1066,8 +1066,8 @@ AmrMesh::options()
               .add<Real>("mirror_min_denom", "Mirror deposition: the Jacobian is 1 below this")
               .defaultValue(1.E-4)
               .advanced()
-              .block("realm", Realm::options(), "Realm")
-              .block("phase_realm", PhaseRealm::options(), "PhaseRealm");
+              .block("realm", Realm::options())
+              .block("phase_realm", PhaseRealm::options());
 
   return table;
 }
@@ -1077,7 +1077,7 @@ AmrMesh::parseOptions()
 {
   CH_TIME("AmrMesh::parseOptions()");
 
-  m_caseBlock = ParmParseBridge::block("mesh", AmrMesh::options(), "AmrMesh");
+  m_caseBlock = Case::active().block("mesh", AmrMesh::options(), "AmrMesh");
 
   this->parseVerbosity();
 
@@ -1118,7 +1118,7 @@ AmrMesh::parseRuntimeOptions()
     pout() << "AmrMesh::parseRuntimeOptions()" << endl;
   }
 
-  const Case::Json block = ParmParseBridge::block("mesh", AmrMesh::options(), "AmrMesh");
+  const Case::Json block = Case::active().block("mesh", AmrMesh::options(), "AmrMesh");
 
   AmrMesh::options().reportStaticChanges(block, m_caseBlock, "mesh");
 

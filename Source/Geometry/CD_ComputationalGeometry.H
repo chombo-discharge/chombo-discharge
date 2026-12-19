@@ -87,9 +87,8 @@ public:
 
   /**
    * @brief Constructor. Reads the class options and, unless geometry.file is 'regular', the file.
-   * @details Each param of the file can be set in geometry.params, written as in the file (in an input file with
-   * ComputationalGeometry.param.\<name\>, which ParmParse reads first, so that it may not hold double quotes, an '='
-   * or a leading '-name'). A name the file does not define stops the run, and so does any param with 'regular'.
+   * @details Each param of the file can be set in geometry.params, written as in the file. A name the file does not
+   * define stops the run, and so does any param with 'regular'.
    */
   ComputationalGeometry();
 

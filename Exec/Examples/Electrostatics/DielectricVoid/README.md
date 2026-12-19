@@ -19,9 +19,18 @@ The errors are written to `pout.0`, per phase, level and cell type (regular or c
 largest error D. Neglecting the images of the dipole in the domain sides gives the exact solution an error of the order
 of (radius/domain size)^2 in 2D and (radius/domain size)^3 in 3D, which bounds how small the measured errors can become.
 
-The field solver is selected with `DielectricVoid.field_solver`: `gmg` (`FieldSolverGMG`) or `amg` (`FieldSolverAMG`,
-which needs `USE_PETSC=TRUE`). With `DielectricVoid.box_tagger = true` and `Driver.initial_regrids = 1`, the box of
-`RefinementBoxTagger` is refined as well, e.g. to put the whole void on the finest level.
+The field solver is the class of `stepper.field`: `FieldSolverGMG`, or `FieldSolverAMG` with its options, which needs
+`USE_PETSC=TRUE`. To refine a box as well, e.g. to put the whole void on the finest level, add a `RefinementBoxTagger`
+block to the stepper and set `driver.initial_regrids = 1`:
+
+```json
+"tagger": {
+  "type": "RefinementBoxTagger",
+  "verbosity": -1,
+  "buffer": 0,
+  "ref_boxes": [{"lo": [-7.5e-05, -7.5e-05, 0.0], "hi": [7.5e-05, 7.5e-05, 0.0], "level": 6}]
+}
+```
 
 To compile, type
 
@@ -31,6 +40,6 @@ To compile, type
 
 or leave out `USE_PETSC=TRUE` to build without `FieldSolverAMG`. To run it, type
 
-```mpirun -np <num_proc> main2d.*.ex example2d.inputs```
+```mpirun -np <num_proc> main2d.*.ex example2d.json```
 
-```mpirun -np <num_proc> main3d.*.ex example3d.inputs```
+```mpirun -np <num_proc> main3d.*.ex example3d.json```

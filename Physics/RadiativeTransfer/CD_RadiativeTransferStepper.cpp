@@ -15,27 +15,49 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 #include <PolyGeom.H>
 
 // Our includes
 #include <CD_RadiativeTransferStepper.H>
+#include <CD_Case.H>
 #include <CD_RadiativeTransferSpecies.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::RadiativeTransfer;
 
+const Options&
+RadiativeTransferStepper::options()
+{
+  static const Options table = Options("RadiativeTransferStepper", "Solves the radiative transfer equation")
+                                 .add<int>("verbosity", "Verbosity")
+                                 .runtime()
+                                 .add<std::string>("realm", "Realm of the solver")
+                                 .add<Real>("dt", "Time step")
+                                 .unit("s")
+                                 .minimum(0.0)
+                                 .runtime()
+                                 .add<Real>("kappa", "Absorption coefficient")
+                                 .unit("1/m")
+                                 .add<Real>("blob_amplitude", "Amplitude of the Gaussian source")
+                                 .add<Real>("blob_radius", "Radius of the Gaussian source")
+                                 .unit("m")
+                                 .add<RealVect>("blob_center", "Center of the Gaussian source")
+                                 .unit("m")
+                                 .object("rte", "The radiative transfer solver");
+
+  return table;
+}
+
 RadiativeTransferStepper::RadiativeTransferStepper(const std::string& a_rtSolver) : m_rtSolverType(a_rtSolver)
 {
   CH_TIME("RadiativeTransferStepper::RadiativeTransferStepper");
 
-  // Get shit for setting the source term
-  ParmParse    pp("RadiativeTransferStepper");
-  Vector<Real> v;
+  const Options&   options = RadiativeTransferStepper::options();
+  const Case::Json block   = Case::active().block("stepper", options, "RadiativeTransferStepper");
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("realm", m_realm);
-  pp.get("dt", m_dt);
+  m_verbosity = options.value<int>(block, "verbosity");
+  m_realm     = options.value<std::string>(block, "realm");
+  m_dt        = options.value<Real>(block, "dt");
 
   m_forceDt = -1.0;
 }
@@ -56,7 +78,10 @@ RadiativeTransferStepper::setupSolvers()
     pout() << "RadiativeTransferStepper::setupSolvers" << endl;
   }
 
-  m_species = RefCountedPtr<RtSpecies>(new RadiativeTransferSpecies());
+  const Options&   options = RadiativeTransferStepper::options();
+  const Case::Json block   = Case::active().block("stepper", options, "RadiativeTransferStepper");
+
+  m_species = RefCountedPtr<RtSpecies>(new RadiativeTransferSpecies(options.value<Real>(block, "kappa")));
 
   // Solver setup
   m_solver = RtSolver::registry().make(m_rtSolverType);
@@ -91,10 +116,11 @@ RadiativeTransferStepper::parseRuntimeOptions()
     pout() << "RadiativeTransferStepper::parseRuntimeOptions" << endl;
   }
 
-  ParmParse pp("RadiativeTransferStepper");
+  const Options&   options = RadiativeTransferStepper::options();
+  const Case::Json block   = Case::active().block("stepper", options, "RadiativeTransferStepper");
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("dt", m_dt);
+  m_verbosity = options.value<int>(block, "verbosity");
+  m_dt        = options.value<Real>(block, "dt");
 
   m_solver->parseRuntimeOptions();
 }
@@ -253,17 +279,11 @@ RadiativeTransferStepper::setGaussianSource()
     pout() << "RadiativeTransferStepper::setGaussianSource" << endl;
   }
 
-  ParmParse pp("RadiativeTransferStepper");
-
-  Vector<Real> v(SpaceDim);
-  RealVect     blobCenter;
-  Real         blobAmp;
-  Real         blobRad;
-
-  pp.get("blob_amplitude", blobAmp);
-  pp.get("blob_radius", blobRad);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  blobCenter = RealVect(D_DECL(v[0], v[1], v[2]));
+  const Options&   options    = RadiativeTransferStepper::options();
+  const Case::Json block      = Case::active().block("stepper", options, "RadiativeTransferStepper");
+  const Real       blobAmp    = options.value<Real>(block, "blob_amplitude");
+  const Real       blobRad    = options.value<Real>(block, "blob_radius");
+  const RealVect   blobCenter = options.value<RealVect>(block, "blob_center");
 
   auto sourceFunction = [blobAmp, blobRad, blobCenter](const RealVect a_position) -> Real {
     const RealVect dist  = a_position - blobCenter;

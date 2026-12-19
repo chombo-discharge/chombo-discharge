@@ -131,12 +131,10 @@
     "box_sorting": "morton",
     "init_rho": 0.0,
     "init_sigma": 0.0,
-    "rho_center": [-0.5, -0.5],
+    "rho_center": [-0.5, -0.5, 0.0],
     "rho_radius": 0.25
   },
   "app": {
-    "Axisymmetric": {
-      "min_order": 1.8
-    }
+    "min_order": 1.8
   }
 }

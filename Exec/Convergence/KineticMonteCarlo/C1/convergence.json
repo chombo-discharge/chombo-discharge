@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "dim": "2",
+  "random": {
+    "seed": 0
+  },
+  "app": {
+    "stop_time": 20.0,
+    "nsteps": [40, 80, 160, 320, 640, 1280, 2560, 5120],
+    "nruns": 2000,
+    "ionization_rate": 2.0,
+    "attachment_rate": 1.0,
+    "initial_particles": 20000000,
+    "algorithm": "explicit_euler",
+    "num_crit": 10,
+    "eps": 2.0,
+    "num_ssa": 10,
+    "ssa_lim": 5.0,
+    "max_iter": 15,
+    "exit_tol": 1e-06
+  }
+}

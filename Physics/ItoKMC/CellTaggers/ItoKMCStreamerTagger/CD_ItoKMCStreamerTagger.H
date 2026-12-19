@@ -56,6 +56,13 @@ public:
   parseOptions() noexcept override;
 
   /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse runtime-configurable class options.
    */
   virtual void

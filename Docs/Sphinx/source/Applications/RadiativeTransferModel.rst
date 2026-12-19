@@ -40,8 +40,10 @@ Solver configuration
 The ``RadiativeTransferStepper`` class comes with user-configurable input options that can be adjusted at runtime.
 These configuration options are given below.
 
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.cpp
+   :language: c++
+   :start-at: RadiativeTransferStepper::options()
+   :end-at: return table;
 
 Setting up a new problem
 ------------------------

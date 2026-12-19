@@ -18,6 +18,8 @@
 #include <CD_ItoSolver.H>
 #include <CD_ItoLayout.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -41,25 +43,26 @@ class BrownianWalkerStepper : public TimeStepper
 {
 public:
   /**
-   * @brief Default constructor. Parses all options from the BrownianWalker ParmParse block.
+   * @brief Default constructor. Reads the options from the stepper block of the case.
    */
   BrownianWalkerStepper();
 
   /**
-   * @brief Constructor which sets the input-script prefix this stepper reads its options under.
-   * @details Every option of a derived stepper -- the ones it inherits and the ones it adds -- then
-   * lives under one prefix that matches the derived class, rather than the user having to know which of
-   * two prefixes a given option belongs to. Defaults to 'BrownianWalker' for this class.
-   * @param[in] a_className Input-script prefix.
+   * @brief Constructor which sets the type and the options of the stepper block.
+   * @details A derived stepper passes its own type and a table that adds its options to baseOptions(), so that
+   * every option it reads lives in one block.
+   * @param[in] a_className Type of the stepper block.
+   * @param[in] a_options   Options of the stepper block. Must outlive the stepper.
    */
-  BrownianWalkerStepper(const std::string& a_className);
+  BrownianWalkerStepper(const std::string& a_className, const Options& a_options);
 
   /**
    * @brief Full constructor for a derived stepper.
    * @param[in] a_solver    Ito solver to advance.
-   * @param[in] a_className Input-script prefix.
+   * @param[in] a_className Type of the stepper block.
+   * @param[in] a_options   Options of the stepper block. Must outlive the stepper.
    */
-  BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver, const std::string& a_className);
+  BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver, const std::string& a_className, const Options& a_options);
 
   /**
    * @brief Full constructor. Delegates to the default constructor and stores the provided solver.
@@ -71,6 +74,22 @@ public:
    * @brief Destructor.
    */
   virtual ~BrownianWalkerStepper();
+
+  /**
+   * @brief The options that this stepper reads, to which a derived stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Get the Ito solver.
@@ -170,7 +189,7 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Parse runtime options from ParmParse. Re-reads verbosity, ppc, CFL, and load balancing flag.
+   * @brief Re-read the runtime options from the case: verbosity, CFL, and the load balancing flag.
    */
   void
   parseRuntimeOptions() override;
@@ -289,11 +308,22 @@ protected:
   Real m_omega;
 
   /**
-   * @brief Input-script prefix this stepper reads its options under.
-   * @details 'BrownianWalker' for this class; a derived stepper passes its own name so that every
-   * option it reads lives under one prefix.
+   * @brief Type of the stepper block.
+   * @details 'BrownianWalker' for this class; a derived stepper passes its own name.
    */
   std::string m_className;
+
+  /**
+   * @brief Options of the stepper block.
+   */
+  const Options* m_options;
+
+  /**
+   * @brief Read the stepper block of the case.
+   * @return The validated block.
+   */
+  Case::Json
+  caseBlock() const;
 
   /**
    * @brief If true, the advective field is spatially constant rather than rotational.

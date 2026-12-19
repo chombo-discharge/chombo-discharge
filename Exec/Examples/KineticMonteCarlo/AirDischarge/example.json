@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "dim": "2",
+  "random": {
+    "seed": -1
+  },
+  "stepper": {
+    "physics": {
+      "type": "ItoKMCJSON",
+      "verbose": false,
+      "debug": true,
+      "chemistry_file": "chemistry.json",
+      "unknown_keys": "abort",
+      "max_new_particles": 16,
+      "max_new_photons": 256,
+      "crit_num": 5,
+      "prop_eps": 500.0,
+      "SSA_num": 5,
+      "SSA_lim": 2.0,
+      "max_iter": 5,
+      "exit_tolerance": 1e-06,
+      "algorithm": "prc"
+    }
+  },
+  "app": {
+    "num_initial_electrons": 100,
+    "E": 10000000.0,
+    "dt": 1e-11,
+    "stop_time": 1e-10
+  }
+}

@@ -65,11 +65,7 @@ Currently, the time step can be restricted through several means:
 
 In addition, the user can specify the maximum permitted growth or reduction in the time step.
 
-These limits are given by the following input variables:
-
-.. literalinclude:: ../../../../Physics/ItoKMC/TimeSteppers/ItoKMCGodunovStepper/CD_ItoKMCGodunovStepper.options
-   :language: text
-   :lines: 20-32
+These limits are given by the time step options of ``ItoKMCGodunovStepper``: ``physics_dt_factor``, the ``min_``/``max_particle_*_cfl`` pairs, ``fluid_advection_diffusion_cfl``, ``relax_dt_factor``, ``min_dt``, ``max_dt``, ``max_growth_dt`` and ``max_shrink_dt``.
 
 Particle placement
 ------------------
@@ -555,7 +551,9 @@ These specifications follow a pre-defined JSON format which is discussed in deta
    While JSON files do not formally support comments, the JSON submodule used by ``chombo-discharge`` allows them.
 
 In a case file, the chemistry is given inline as ``stepper.physics.chemistry``, which holds what the chemistry file (``ItoKMCJSON.chemistry_file``) would hold.
-The stepper builds its physics from ``stepper.physics``, takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``, and takes the case's ``voltage`` as a function of the time ``t``:
+The stepper builds its physics from ``stepper.physics``, takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``, and takes the case's ``voltage`` as a function of the time ``t``.
+The solver blocks are required only for the species the chemistry has: ``stepper.ito`` for Ito species, ``stepper.cdr`` for CDR or solid species, and ``stepper.rte`` for photon species.
+A solver block without species is never read, and the run stops on it like on any other unread block:
 
 .. code-block:: json
 

@@ -137,7 +137,7 @@
       "gmg_cycle": "vcycle",
       "gmg_smoother": ["red_black"],
       "gmg_relax_factor": 1.0,
-      "gmg_reflux_free": false
+      "gmg_coarse_fine_fluxes": "reflux"
     },
     "cdr": {
       "type": "CdrCTU",

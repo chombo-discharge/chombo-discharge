@@ -16,6 +16,7 @@
 // Our includes
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -45,6 +46,13 @@ public:
    * @brief Destructor.
    */
   virtual ~GeometryStepper();
+
+  /**
+   * @brief The options of the stepper, which has none.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Set up solvers (no-op).

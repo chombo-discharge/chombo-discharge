@@ -17,7 +17,6 @@
 #include <type_traits>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <CH_Timer.H>
 
 // Our includes

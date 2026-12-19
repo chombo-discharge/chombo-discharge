@@ -428,10 +428,11 @@ ____________________
 Some of these switches are intended for parsing boundary conditions, whereas others are settings for operating multigrid or for I/O.
 The current list of configuration options are indicated below
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverGMG.options
-   :language: text
-   :emphasize-lines: 4,12-14,16-36
-   :caption: Input options for the ``FieldSolverGMG`` class. Runtime adjustable options are highlighted.	      
+.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverGMG.cpp
+   :language: c++
+   :start-at: FieldSolverGMG::options()
+   :end-at: return table;
+   :caption: Input options for the ``FieldSolverGMG`` class.	      
 
 Note that *all* options pertaining to IO or multigrid are run-time configurable (see :ref:`Chap:RuntimeConfig`).
 
@@ -529,8 +530,10 @@ The matrix is still not symmetric: the coarse-fine interpolation stencils and th
 Solver configuration
 ____________________
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverAMG.options
-   :language: text
+.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverAMG.cpp
+   :language: c++
+   :start-at: FieldSolverAMG::options()
+   :end-at: return table;
    :caption: Input options for the ``FieldSolverAMG`` class.
 
 The domain boundary conditions (``bc.coord.side``), ``jump_bc``, ``kappa_source`` and ``plt_vars`` are as for ``FieldSolverGMG``.
@@ -617,8 +620,10 @@ Geometric and algebraic multigrid assemble the operator differently, so a solve 
 Solver configuration
 ____________________
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverMG.options
-   :language: text
+.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverMG.cpp
+   :language: c++
+   :start-at: FieldSolverMG::options()
+   :end-at: return table;
    :caption: Input options for the ``FieldSolverMG`` class.
 
 The domain boundary conditions (``bc.coord.side``), ``jump_bc``, ``kappa_source``, ``plt_vars`` and ``use_regrid_slopes`` are as for ``FieldSolverGMG``.

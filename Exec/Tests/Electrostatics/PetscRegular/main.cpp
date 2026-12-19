@@ -16,7 +16,7 @@
 #include <functional>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -94,7 +94,7 @@ exactGradient(const RealVect& a_pos, const int a_dir)
  * @param[in] a_amr      AMR mesh
  * @param[in] a_compgeom Computational geometry
  * @param[in] a_realm    Realm
- * @param[in] a_className Class name of the solver, which prefixes its options
+ * @param[in] a_casePath Dotted path of the block of the case that the solver reads
  * @return The solver.
  */
 template <class T>
@@ -102,10 +102,11 @@ static RefCountedPtr<FieldSolver>
 makeSolver(const RefCountedPtr<AmrMesh>&               a_amr,
            const RefCountedPtr<ComputationalGeometry>& a_compgeom,
            const std::string&                          a_realm,
-           const std::string&                          a_className)
+           const std::string&                          a_casePath)
 {
   auto solver = RefCountedPtr<FieldSolver>(new T());
 
+  solver->setCasePath(a_casePath);
   solver->parseOptions();
   solver->setAmr(a_amr);
   solver->setComputationalGeometry(a_compgeom);
@@ -118,15 +119,13 @@ makeSolver(const RefCountedPtr<AmrMesh>&               a_amr,
 
   // The domain sides are 'dirichlet_custom' or 'neumann_custom' in the input file. Give both the exact solution:
   // the value for Dirichlet, and the inward normal derivative for Neumann.
-  ParmParse pp(a_className.c_str());
 
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
       const Side::LoHiSide side = sit();
       const std::string    key  = std::string("bc.") + "xyz"[dir] + "." + (side == Side::Lo ? "lo" : "hi");
 
-      std::string bcType;
-      pp.get(key.c_str(), bcType);
+      const std::string bcType = dischargeCase->value(a_casePath + "." + key).get<std::string>();
 
       if (bcType == "dirichlet_custom") {
         solver->setDomainSideBcFunction(dir, side, [](const RealVect a_pos, const Real a_time) -> Real {
@@ -201,9 +200,26 @@ maxDifference(const AmrMesh&       a_amr,
   return ParallelOps::max(maxDiff);
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the PetscRegular test")
+                                 .add<Real>("max_error_constant", "Fail if the max error exceeds this times dx^2")
+                                 .add<Real>("max_difference", "Fail if AMG and GMG differ by more than this (max norm)")
+                                 .object("amg", "The FieldSolverAMG compared with the FieldSolverGMG of the stepper");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
 #ifdef CH_USE_PETSC
@@ -214,24 +230,18 @@ main(int argc, char* argv[])
     auto        amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
     std::string realm;
 
-    ParmParse ppStepper("FieldStepper");
-    ppStepper.get("realm", realm);
+    realm = dischargeCase->value("stepper.realm").get<std::string>();
 
     auto tagger      = RefCountedPtr<CellTagger>(new RefinementBoxTagger(amr, realm));
     auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
     auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
     engine->setupAndRun();
+    const Real maxErrorConstant     = applicationOptions().value<Real>(applicationBlock(), "max_error_constant");
+    const Real maxAllowedDifference = applicationOptions().value<Real>(applicationBlock(), "max_difference");
 
-    Real maxErrorConstant;
-    Real maxAllowedDifference;
-
-    ParmParse pp("PetscRegular");
-    pp.get("max_error_constant", maxErrorConstant);
-    pp.get("max_difference", maxAllowedDifference);
-
-    RefCountedPtr<FieldSolver> amg = makeSolver<FieldSolverAMG>(amr, compgeom, realm, "FieldSolverAMG");
-    RefCountedPtr<FieldSolver> gmg = makeSolver<FieldSolverGMG>(amr, compgeom, realm, "FieldSolverGMG");
+    RefCountedPtr<FieldSolver> amg = makeSolver<FieldSolverAMG>(amr, compgeom, realm, "app.amg");
+    RefCountedPtr<FieldSolver> gmg = makeSolver<FieldSolverGMG>(amr, compgeom, realm, "stepper.field");
 
     // There are no embedded boundaries, so the surface charge is zero.
     EBAMRIVData sigma;

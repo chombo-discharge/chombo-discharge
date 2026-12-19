@@ -10,7 +10,7 @@ The main class implements :ref:`Chap:TimeStepper`:
 
 .. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.H
    :language: c++
-   :lines: 35-45
+   :lines: 36-46
 
 The option ``components`` sets the number of variables :math:`N` that are stored on the mesh.
 
@@ -70,8 +70,10 @@ Solver configuration
 
 The ``MeshODEStepper`` class comes with configurable input options that can be adjusted at runtime, which are listed below
 
-.. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.options
-   :language: text   
+.. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.cpp
+   :language: c++
+   :start-at: MeshODEStepper::options()
+   :end-at: return table;
 
 
 	      

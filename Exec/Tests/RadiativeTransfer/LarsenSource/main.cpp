@@ -20,7 +20,7 @@
 #include <algorithm>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -32,9 +32,25 @@
 using namespace ChomboDischarge;
 using namespace Physics::RadiativeTransfer;
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the LarsenSource test")
+                                 .add<Real>("max_asymmetry",
+                                            "Largest relative difference between the two halves of the domain");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
@@ -45,15 +61,8 @@ main(int argc, char* argv[])
 
   engine->setupAndRun();
 
-  Real maxAsymmetry;
-
-  ParmParse pp("LarsenSource");
-  pp.get("max_asymmetry", maxAsymmetry);
-
-  std::string realm;
-
-  ParmParse ppStepper("RadiativeTransferStepper");
-  ppStepper.get("realm", realm);
+  const Real        maxAsymmetry = applicationOptions().value<Real>(applicationBlock(), "max_asymmetry");
+  const std::string realm        = dischargeCase->value("stepper.realm").get<std::string>();
 
   const EBAMRCellData& phi    = timestepper->getPhi();
   const RealVect       probLo = amr->getProbLo();

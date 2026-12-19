@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_AdvectionDiffusionTagger.H>
@@ -41,15 +40,26 @@ AdvectionDiffusionTagger::regrid()
   CH_TIME("AdvectionDiffusionTagger::regrid");
 }
 
+const Options&
+AdvectionDiffusionTagger::options()
+{
+  static const Options table = CellTagger::baseOptions("AdvectionDiffusionTagger",
+                                                       "Refines where the density or its curvature is large")
+                                 .add<Real>("refine_curv", "Refine where |grad(phi)| dx / phi exceeds this")
+                                 .add<Real>("refine_magn", "Refine where phi exceeds this");
+
+  return table;
+}
+
 void
 AdvectionDiffusionTagger::parseOptions()
 {
   CH_TIME("AdvectionDiffusionTagger::parseOptions");
 
-  ParmParse pp(m_name.c_str());
+  this->readCaseBlock(AdvectionDiffusionTagger::options(), "AdvectionDiffusionTagger");
 
-  pp.get("refine_curv", m_refCurv);
-  pp.get("refine_magn", m_refMagn);
+  m_refCurv = this->option<Real>("refine_curv");
+  m_refMagn = this->option<Real>("refine_magn");
 
   this->parseBuffer(); // Derived from CellTagger -- sets buffer region for cell refinement.
 }

@@ -146,6 +146,27 @@ TracerParticleStepper<P>::parseRuntimeOptions()
 }
 
 template <typename P>
+inline const Options&
+TracerParticleStepper<P>::options()
+{
+  static const Options table = Options("TracerParticleStepper", "Advects tracer particles")
+                                 .add<int>("verbosity", "Verbosity")
+                                 .add<Real>("cfl", "CFL number of the time step")
+                                 .minimum(0.0)
+                                 .add<std::string>("integration", "Time integrator")
+                                 .choices({"euler", "rk2", "rk4"})
+                                 .add<int>("velocity_field", "Velocity field: 0 is diagonal, 1 is rotational")
+                                 .minimum(0)
+                                 .maximum(1)
+                                 .add<Real>("initial_particles", "Number of initial particles")
+                                 .minimum(0.0)
+                                 .object("tracer", "The tracer particle solver")
+                                 .optional();
+
+  return table;
+}
+
+template <typename P>
 inline void
 TracerParticleStepper<P>::parseIntegrator()
 {
@@ -154,13 +175,13 @@ TracerParticleStepper<P>::parseIntegrator()
     pout() << "TracerParticleStepper::parseIntegrator()" << endl;
   }
 
-  ParmParse pp("TracerParticleStepper");
+  const Options&    options = TracerParticleStepper<P>::options();
+  const Case::Json  block   = Case::active().block("stepper", options, "TracerParticleStepper");
+  const std::string str     = options.value<std::string>(block, "integration");
 
-  std::string str;
+  m_verbosity = options.value<int>(block, "verbosity");
+  m_cfl       = options.value<Real>(block, "cfl");
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("cfl", m_cfl);
-  pp.get("integration", str);
   if (str == "euler") {
     m_algorithm = IntegrationAlgorithm::Euler;
   }
@@ -184,10 +205,9 @@ TracerParticleStepper<P>::parseVelocityField()
     pout() << "TracerParticleStepper::parseVelocityField()" << endl;
   }
 
-  ParmParse pp("TracerParticleStepper");
-
-  int v;
-  pp.get("velocity_field", v);
+  const int v = TracerParticleStepper<P>::options().value<int>(
+    Case::active().block("stepper", TracerParticleStepper<P>::options(), "TracerParticleStepper"),
+    "velocity_field");
 
   if (v == 0) {
     m_velocityField = VelocityField::Diagonal;
@@ -209,10 +229,9 @@ TracerParticleStepper<P>::parseInitialConditions()
     pout() << "TracerParticleStepper::parseInitialConditions()" << endl;
   }
 
-  ParmParse pp("TracerParticleStepper");
-
-  Real numParticles;
-  pp.get("initial_particles", numParticles);
+  const Real numParticles = TracerParticleStepper<P>::options().value<Real>(
+    Case::active().block("stepper", TracerParticleStepper<P>::options(), "TracerParticleStepper"),
+    "initial_particles");
 
   m_numInitialParticles = size_t(std::max(0.0, numParticles));
 }

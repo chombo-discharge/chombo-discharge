@@ -208,7 +208,10 @@ ____________________
 
 ``CdrPlasmaGodunovStepper`` contains several options that can be configured when running the solver, which are listed below:
 
-.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.options
+.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.cpp
+   :language: c++
+   :start-at: CdrPlasmaGodunovStepper::options()
+   :end-at: return table;
 
 .. _Chap:SISDC:
 
@@ -470,7 +473,8 @@ Specifying input file
 ``CdrPlasmaJSON`` will read a JSON file specified by the input variable ``CdrPlasmaJSON.chemistry_file``.
 
 In a case file, the chemistry is given inline instead, as ``stepper.physics.chemistry``, which holds what the chemistry file would hold, as described in the sections below.
-The stepper builds its physics from ``stepper.physics``, its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``, and takes the case's ``voltage`` as a function of the time ``t``:
+The stepper builds its physics from ``stepper.physics``, its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``, and takes the case's ``voltage`` as a function of the time ``t``.
+``stepper.rte`` is required only when the plasma model has photon species; without them the block is never read, and the run stops on it like on any other unread block:
 
 .. code-block:: json
 

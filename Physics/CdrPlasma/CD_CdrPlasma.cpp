@@ -40,8 +40,16 @@ setupStepper(CdrPlasmaStepper& a_stepper, BuildContext& a_context)
   RefCountedPtr<FieldSolver>          field = FieldSolver::registry().make(a_context.type("stepper.field"));
   RefCountedPtr<CdrLayout<CdrSolver>> cdr   = CdrLayout<CdrSolver>::make(physics->getCdrSpecies(),
                                                                        a_context.type("stepper.cdr"));
-  RefCountedPtr<RtLayout<RtSolver>>   rte   = RtLayout<RtSolver>::make(physics->getRtSpecies(),
-                                                                   a_context.type("stepper.rte"));
+
+  // The radiative transfer block is required only when the physics has photon species, and is unread otherwise.
+  const bool hasPhotons = physics->getRtSpecies().size() > 0;
+
+  if (hasPhotons && !(a_context.has("stepper.rte"))) {
+    MayDay::Error("CdrPlasma - the plasma model has photon species but the case has no stepper.rte block");
+  }
+
+  const std::string                 rteType = hasPhotons ? a_context.type("stepper.rte") : std::string();
+  RefCountedPtr<RtLayout<RtSolver>> rte     = RtLayout<RtSolver>::make(physics->getRtSpecies(), rteType);
 
   a_stepper.setFieldSolver(field);
   a_stepper.setCdrSolvers(cdr);
@@ -55,47 +63,60 @@ setupStepper(CdrPlasmaStepper& a_stepper, BuildContext& a_context)
 void
 Physics::CdrPlasma::registerClasses()
 {
-  CdrPlasmaPhysics::registry().add("CdrPlasmaJSON", nullptr, [](BuildContext& a_context) -> CdrPlasmaPhysics* {
-    const std::string path = "stepper.physics.chemistry";
+  CdrPlasmaPhysics::registry().add("CdrPlasmaJSON",
+                                   &CdrPlasmaJSON::options(),
+                                   [](BuildContext& a_context) -> CdrPlasmaPhysics* {
+                                     const std::string path = "stepper.physics.chemistry";
 
-    if (a_context.has(path)) {
-      return new CdrPlasmaJSON(json::parse(a_context.value(path).dump()));
-    }
+                                     if (a_context.has(path)) {
+                                       Case::active().markTreeRead(path);
 
-    return new CdrPlasmaJSON();
-  });
+                                       return new CdrPlasmaJSON(json::parse(a_context.value(path).dump()));
+                                     }
 
-  TimeStepper::registry().add("CdrPlasmaGodunovStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    RefCountedPtr<CdrPlasmaPhysics> physics = CdrPlasmaPhysics::registry().make(a_context.type("stepper.physics"),
-                                                                                a_context);
+                                     return new CdrPlasmaJSON();
+                                   });
 
-    auto* stepper = new CdrPlasmaGodunovStepper(physics);
+  TimeStepper::registry().add("CdrPlasmaGodunovStepper",
+                              &CdrPlasmaGodunovStepper::options(),
+                              [](BuildContext& a_context) -> TimeStepper* {
+                                RefCountedPtr<CdrPlasmaPhysics> physics = CdrPlasmaPhysics::registry().make(
+                                  a_context.type("stepper.physics"),
+                                  a_context);
 
-    setupStepper(*stepper, a_context);
+                                auto* stepper = new CdrPlasmaGodunovStepper(physics);
 
-    return stepper;
-  });
+                                setupStepper(*stepper, a_context);
 
-  TimeStepper::registry().add("CdrPlasmaImExSdcStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    RefCountedPtr<CdrPlasmaPhysics> physics = CdrPlasmaPhysics::registry().make(a_context.type("stepper.physics"),
-                                                                                a_context);
+                                return stepper;
+                              });
 
-    auto* stepper = new CdrPlasmaImExSdcStepper(physics);
+  TimeStepper::registry().add("CdrPlasmaImExSdcStepper",
+                              &CdrPlasmaImExSdcStepper::options(),
+                              [](BuildContext& a_context) -> TimeStepper* {
+                                RefCountedPtr<CdrPlasmaPhysics> physics = CdrPlasmaPhysics::registry().make(
+                                  a_context.type("stepper.physics"),
+                                  a_context);
 
-    setupStepper(*stepper, a_context);
+                                auto* stepper = new CdrPlasmaImExSdcStepper(physics);
 
-    return stepper;
-  });
+                                setupStepper(*stepper, a_context);
 
-  CellTagger::registry().add("CdrPlasmaStreamerTagger", nullptr, [](BuildContext& a_context) -> CellTagger* {
-    const RefCountedPtr<CdrPlasmaStepper> stepper(a_context.stepper());
+                                return stepper;
+                              });
 
-    if (stepper.isNull()) {
-      MayDay::Error("CdrPlasmaStreamerTagger - the time stepper must be a CdrPlasma stepper");
-    }
+  CellTagger::registry().add(
+    "CdrPlasmaStreamerTagger",
+    &CdrPlasmaStreamerTagger::options(),
+    [](BuildContext& a_context) -> CellTagger* {
+      const RefCountedPtr<CdrPlasmaStepper> stepper(a_context.stepper());
 
-    return new CdrPlasmaStreamerTagger(stepper->getPhysics(), stepper, a_context.amr(), a_context.geometry());
-  });
+      if (stepper.isNull()) {
+        MayDay::Error("CdrPlasmaStreamerTagger - the time stepper must be a CdrPlasma stepper");
+      }
+
+      return new CdrPlasmaStreamerTagger(stepper->getPhysics(), stepper, a_context.amr(), a_context.geometry());
+    });
 }
 
 #include <CD_NamespaceFooter.H>

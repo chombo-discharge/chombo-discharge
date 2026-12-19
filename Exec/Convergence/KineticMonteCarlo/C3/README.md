@@ -24,7 +24,7 @@ equations itself, so the reference always matches the chemistry that was run.
 
 # Running the example
 
-```mpirun -np <num_proc> main2d.*ex convergence.inputs```
+```mpirun -np <num_proc> main2d.*ex convergence.json```
 
 Every rank prints the same table of means over all realizations on all ranks to its `pout.*` file,
 one row per step handed to `advanceKMC`, with the columns

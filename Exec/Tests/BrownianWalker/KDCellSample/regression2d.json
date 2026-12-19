@@ -110,10 +110,8 @@
     "realm": "primal",
     "diffusion": true,
     "advection": true,
-    "blob_amplitude": 1.0,
     "blob_radius": 0.15,
-    "blob_center": [0, 0.25],
-    "seed": 0,
+    "blob_center": [0, 0.25, 0.0],
     "num_particles": 100000,
     "cfl": 1.0,
     "load_balance": true,
@@ -125,11 +123,10 @@
     "omega": 1.0,
     "velocity_field": "rotational",
     "constant_velocity": [1, 1, 0],
-    "refine_curv": 0.1,
-    "refine_magn": 0.01,
-    "buffer": 0,
     "tagger": {
-      "type": "BrownianWalkerTagger"
+      "type": "BrownianWalkerTagger",
+      "refine_magn": 0.01,
+      "buffer": 0
     }
   }
 }

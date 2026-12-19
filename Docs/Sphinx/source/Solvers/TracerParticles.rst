@@ -145,6 +145,9 @@ Input options
 
 Available input options for the tracer particle solver are given in the listing below.
 
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.options
+.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolverImplem.H
+   :language: c++
+   :start-at: TracerParticleSolver<P>::options()
+   :end-at: return table;
    :caption: List of configuration options for ``TracerParticleSolver<P>``.
 	     All options are run-time configurable.

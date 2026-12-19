@@ -13,9 +13,6 @@
 // Std includes
 #include <string>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_CellTagger.H>
 #include <CD_RefinementBoxTagger.H>
@@ -29,7 +26,7 @@ CellTagger::registry()
   static Registry<CellTagger, BuildContext&> registry = []() -> Registry<CellTagger, BuildContext&> {
     Registry<CellTagger, BuildContext&> taggers("tagger");
 
-    taggers.add("RefinementBoxTagger", nullptr, [](BuildContext& a_context) -> CellTagger* {
+    taggers.add("RefinementBoxTagger", &RefinementBoxTagger::options(), [](BuildContext& a_context) -> CellTagger* {
       return new RefinementBoxTagger(a_context.amr(), Realm::Primal);
     });
 
@@ -136,6 +133,58 @@ CellTagger::parseRuntimeOptions()
   }
 }
 
+const Options&
+CellTagger::tagBoxOptions()
+{
+  static const Options table = Options("tag_box", "A box outside which the tagger tags no cells")
+                                 .add<RealVect>("lo", "Lower corner of the box")
+                                 .unit("m")
+                                 .add<RealVect>("hi", "Upper corner of the box")
+                                 .unit("m");
+
+  return table;
+}
+
+const Options&
+CellTagger::refBoxOptions()
+{
+  static const Options table = Options("ref_box", "A box refined to a level")
+                                 .add<RealVect>("lo", "Lower corner of the box")
+                                 .unit("m")
+                                 .add<RealVect>("hi", "Upper corner of the box")
+                                 .unit("m")
+                                 .add<int>("level", "Level that the box is refined to")
+                                 .minimum(0);
+
+  return table;
+}
+
+Options
+CellTagger::baseOptions(const std::string& a_name, const std::string& a_description)
+{
+  return Options(a_name, a_description)
+    .add<int>("verbosity", "Verbosity")
+    .defaultValue(-1)
+    .runtime()
+    .add<int>("buffer", "Grow tagged cells by this number of cells")
+    .defaultValue(0)
+    .minimum(0)
+    .runtime()
+    .list("tag_boxes",
+          CellTagger::tagBoxOptions(),
+          "Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere")
+    .list("ref_boxes", CellTagger::refBoxOptions(), "Boxes refined to a level");
+}
+
+void
+CellTagger::readCaseBlock(const Options& a_options, const std::string& a_type)
+{
+  CH_TIME("CellTagger::readCaseBlock()");
+
+  m_optionsTable = &a_options;
+  m_caseBlock    = Case::active().block("stepper.tagger", a_options, a_type);
+}
+
 void
 CellTagger::parseTagBoxes()
 {
@@ -144,46 +193,16 @@ CellTagger::parseTagBoxes()
     pout() << m_name + "::parseTagBoxes()" << endl;
   }
 
-  // TLDR: This code parses strings from the command line in the form
-  //
-  //    m_name.num_boxes = 0
-  //
-  // If num_boxes > 0 we process lines
-  //
-  //    m_name.tag_box1_lo = 0 0 0
-  //    m_name.tag_box1_hi = 1 1 1
-  //    m_name.tag_box2_lo = 0 0 0
-  //    m_name.tag_box2_hi = 1 1
-  //
-  // We then populate m_tagBoxes with RealBox (an axis-aligned box with physical coordinates). These
-  // boxes can be used in tagCells(...) to prune regions in space where tagging is unnecessary. Users
-  // are free to leave num_boxes=0 if they don't want to that.
-
-  ParmParse pp(m_name.c_str());
-
-  int numBoxes = 0;
-  pp.query("num_tag_boxes", numBoxes);
+  // The boxes restrict where tagCells(...) may tag. Without boxes, it tags everywhere.
+  const Case::Json boxes = this->option<Case::Json>("tag_boxes");
 
   m_tagBoxes.resize(0);
 
-  if (numBoxes > 0) {
-    m_tagBoxes.resize(numBoxes);
+  for (const auto& box : boxes) {
+    const RealVect lo = CellTagger::tagBoxOptions().value<RealVect>(box, "lo");
+    const RealVect hi = CellTagger::tagBoxOptions().value<RealVect>(box, "hi");
 
-    for (int ibox = 0; ibox < numBoxes; ibox++) {
-      const std::string str1 = "tag_box" + std::to_string(1 + ibox) + "_lo";
-      const std::string str2 = "tag_box" + std::to_string(1 + ibox) + "_hi";
-
-      Vector<Real> cornerLo(SpaceDim);
-      Vector<Real> cornerHi(SpaceDim);
-
-      pp.getarr(str1.c_str(), cornerLo, 0, SpaceDim);
-      pp.getarr(str2.c_str(), cornerHi, 0, SpaceDim);
-
-      const RealVect c1 = RealVect(D_DECL(cornerLo[0], cornerLo[1], cornerLo[2]));
-      const RealVect c2 = RealVect(D_DECL(cornerHi[0], cornerHi[1], cornerHi[2]));
-
-      m_tagBoxes[ibox] = RealBox(c1, c2);
-    }
+    m_tagBoxes.push_back(RealBox(lo, hi));
   }
 }
 
@@ -195,55 +214,20 @@ CellTagger::parseRefinementBoxes()
     pout() << m_name + "::parseRefinementBoxes()" << endl;
   }
 
-  // TLDR: This code parses strings from the command line in the form
-  //
-  //    m_name.num_boxes = 0
-  //
-  // If num_boxes > 0 we process lines
-  //
-  //    m_name.ref_box1_lo  = 0 0 0
-  //    m_name.ref_box1_hi  = 1 1 1
-  //    m_name.ref_box1_lvl = 1
-  //    m_name.ref_box2_lo  = 0 0 0
-  //    m_name.ref_box2_hi  = 1 1 1
-  //    m_name.ref_box2_lvl = 3
-  //
-  // and so on.
-  //
-  // We then populate m_tagBoxes with RealBox (an axis-aligned box with physical coordinates). These
-  // boxes can be used in tagCells(...) to prune regions in space where tagging is unnecessary. Users
-  // are free to leave num_boxes=0 if they don't want to that.
+  // Each box is refined to its level. A box of level 0 refines nothing.
+  const Case::Json boxes = this->option<Case::Json>("ref_boxes");
 
-  int numBoxes = 0;
   m_refBoxes.resize(0);
 
-  // Get from input script.
-  ParmParse pp(m_name.c_str());
-  pp.query("num_ref_boxes", numBoxes);
+  for (const auto& box : boxes) {
+    const Options& table = CellTagger::refBoxOptions();
 
-  // Construct the refinement boxes.
-  if (numBoxes > 0) {
-    m_refBoxes.resize(numBoxes);
+    const RealVect lo    = table.value<RealVect>(box, "lo");
+    const RealVect hi    = table.value<RealVect>(box, "hi");
+    const int      level = table.value<int>(box, "level");
 
-    for (int ibox = 0; ibox < numBoxes; ibox++) {
-      const std::string str1 = "ref_box" + std::to_string(1 + ibox) + "_lo";
-      const std::string str2 = "ref_box" + std::to_string(1 + ibox) + "_hi";
-      const std::string str3 = "ref_box" + std::to_string(1 + ibox) + "_lvl";
-
-      int          refLevel = 0;
-      Vector<Real> cornerLo(SpaceDim);
-      Vector<Real> cornerHi(SpaceDim);
-
-      pp.getarr(str1.c_str(), cornerLo, 0, SpaceDim);
-      pp.getarr(str2.c_str(), cornerHi, 0, SpaceDim);
-      pp.get(str3.c_str(), refLevel);
-
-      const RealVect c1 = RealVect(D_DECL(cornerLo[0], cornerLo[1], cornerLo[2]));
-      const RealVect c2 = RealVect(D_DECL(cornerHi[0], cornerHi[1], cornerHi[2]));
-
-      if (refLevel > 0) {
-        m_refBoxes[ibox] = std::pair<RealBox, int>(RealBox(c1, c2), refLevel);
-      }
+    if (level > 0) {
+      m_refBoxes.emplace_back(RealBox(lo, hi), level);
     }
   }
 }
@@ -256,12 +240,7 @@ CellTagger::parseBuffer()
     pout() << m_name + "::parseBuffer()" << endl;
   }
 
-  // Just parse the refinement buffer. This
-  ParmParse pp(m_name.c_str());
-
-  pp.get("buffer", m_buffer);
-
-  m_buffer = std::max(0, m_buffer);
+  m_buffer = this->option<int>("buffer");
 }
 
 void
@@ -269,9 +248,7 @@ CellTagger::parseVerbosity()
 {
   CH_TIME("CellTagger::parseVerbosity()");
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 
   if (m_verbosity > 5) {
     pout() << m_name + "::parseVerbosity()" << endl;

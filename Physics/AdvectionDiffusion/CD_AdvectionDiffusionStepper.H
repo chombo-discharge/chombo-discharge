@@ -18,6 +18,7 @@
 #include <CD_CdrSolver.H>
 #include <CD_AdvectionDiffusionSpecies.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -27,7 +28,7 @@ namespace AdvectionDiffusion {
  * @brief TimeStepper implementation for advancing a single advection-diffusion equation.
  * @details This class drives a single CdrSolver through a sequence of time steps. The velocity
  * field, diffusion coefficient, and initial data are specified as functors and can be set either
- * through ParmParse input or programmatically via the setter methods. Two explicit integrators
+ * through the case or programmatically via the setter methods. Two explicit integrators
  * are supported: a second-order Heun (explicit trapezoidal) method and an IMEX method that
  * treats advection explicitly and diffusion implicitly via Crank-Nicholson.
  */
@@ -35,7 +36,7 @@ class AdvectionDiffusionStepper : public TimeStepper
 {
 public:
   /**
-   * @brief Default constructor. Parses all options from ParmParse and sets default velocity,
+   * @brief Default constructor. Reads the options from the stepper block of the case and sets default velocity,
    * diffusion coefficient, and initial data functors.
    */
   AdvectionDiffusionStepper();
@@ -50,6 +51,13 @@ public:
    * @brief Destructor.
    */
   virtual ~AdvectionDiffusionStepper();
+
+  /**
+   * @brief The options of the time stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Fill the solver with initial data and set velocity, diffusion coefficient, and source term.
@@ -89,7 +97,7 @@ public:
   {}
 
   /**
-   * @brief Parse runtime options from ParmParse. Re-reads verbosity, CFL bounds, and integrator.
+   * @brief Re-read runtime options from the case. Re-reads verbosity, CFL bounds, and integrator.
    */
   void
   parseRuntimeOptions() override;
@@ -258,7 +266,7 @@ protected:
   Integrator m_integrator;
 
   /**
-   * @brief Parse the integration method from ParmParse input.
+   * @brief Read the integration method from the case.
    */
   void
   parseIntegrator();

@@ -27,6 +27,8 @@
 #include <CD_SurfaceODESolver.H>
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -61,6 +63,15 @@ public:
    * @brief Destructor
    */
   ~CdrPlasmaStepper();
+
+  /**
+   * @brief The options that every CDR plasma stepper reads, to which a stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
 
   /**
    * @brief Instantiate solvers
@@ -1252,9 +1263,32 @@ protected:
   std::string m_realm;
 
   /**
-   * @brief Time stepper class name
+   * @brief Time stepper class name, which is the type of the stepper block.
    */
   std::string m_className;
+
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  virtual const Options&
+  stepperOptions() const = 0;
+
+  /**
+   * @brief Read the stepper block of the case.
+   * @return The validated block.
+   */
+  Case::Json
+  caseBlock() const;
+
+  /**
+   * @brief Get an option from the stepper block.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Plasma phase
@@ -1468,6 +1502,13 @@ protected:
 };
 } // namespace CdrPlasma
 } // namespace Physics
+
+template <class T>
+T
+Physics::CdrPlasma::CdrPlasmaStepper::option(const std::string& a_key) const
+{
+  return this->stepperOptions().value<T>(this->caseBlock(), a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

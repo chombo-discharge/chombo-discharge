@@ -461,11 +461,12 @@ All parameters below use a solver-class prefix (e.g. ``FieldSolverGMG``, ``Eddin
   Sets the multigrid smoother: ``jacobi``, ``red_black``, ``multi_color``, ``chebyshev <order> <eig_ratio>`` (see :ref:`Chap:ChebyshevSmoother`), or ``ras`` (see :ref:`Chap:SchwarzSmoother`).
 * ``<Solver>.gmg_relax_factor``.
   Sets the overall relaxation damping factor applied to each smoother update.
-* ``<Solver>.gmg_reflux_free``.
-  If ``true``, use the reflux-free AMR operator.
-  Rather than computing coarse- and fine-level fluxes separately and then applying a reflux correction, this variant fills the coarse-level coarse-fine interface fluxes by conservatively averaging the fine-level fluxes, which are themselves computed from the composite (CF-interpolated) solution.
+* ``<Solver>.gmg_coarse_fine_fluxes``.
+  How the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` or ``coarsen``.
+  With ``reflux``, the coarse- and fine-level fluxes are computed separately and a reflux correction is applied.
+  With ``coarsen``, the coarse-level fluxes on refinement boundaries are filled by conservatively averaging the fine-level fluxes, which are themselves computed from the composite (CF-interpolated) solution.
   The two formulations are mathematically equivalent; neither is more accurate than the other.
-  Default is ``false``.
+  Default is ``reflux``.
 * ``<Solver>.solver``.
   Selects the top-level solver: ``gmg`` (stand-alone multigrid), ``gmres``, or ``bicgstab``. The latter two use the multigrid cycle as a preconditioner. A space-separated list is a fallback chain tried in order, e.g. ``gmg gmres`` (see :ref:`Chap:KrylovMultigrid`). This key and the ``krylov_*`` keys below are mandatory.
 * ``<Solver>.krylov_eps``.

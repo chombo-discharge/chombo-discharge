@@ -16,9 +16,6 @@
 #include <iomanip>
 #include <limits>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_ParticleMergeStepper.H>
 #include <CD_ParallelOps.H>
@@ -492,19 +489,31 @@ reportLevel(const Stats&    a_pre,
 
 } // namespace
 ParticleMergeStepper::ParticleMergeStepper(RefCountedPtr<ItoSolver>& a_solver)
-  : Physics::BrownianWalker::BrownianWalkerStepper(a_solver, "ParticleMergeStepper")
+  : Physics::BrownianWalker::BrownianWalkerStepper(a_solver, "ParticleMergeStepper", ParticleMergeStepper::options())
 {
   CH_TIME("ParticleMergeStepper::ParticleMergeStepper");
 
-  // Every option this stepper reads -- the ones inherited from BrownianWalkerStepper and the two added
-  // here -- lives under one prefix that matches the class, rather than splitting across two.
-  ParmParse pp(m_className.c_str());
+  const Case::Json block = this->caseBlock();
 
-  pp.get("new_particles_per_cell", m_newParticlesPerCell);
-  pp.get("print_stats", m_printStats);
+  m_newParticlesPerCell = m_options->value<int>(block, "new_particles_per_cell");
+  m_printStats          = m_options->value<bool>(block, "print_stats");
 }
 
 ParticleMergeStepper::~ParticleMergeStepper() = default;
+
+const Options&
+ParticleMergeStepper::options()
+{
+  static const Options table = Physics::BrownianWalker::BrownianWalkerStepper::baseOptions(
+                                 "ParticleMergeStepper",
+                                 "Seeds, advances and merges a uniform particle population")
+                                 .add<int>("new_particles_per_cell", "Particles seeded per cell before every advance")
+                                 .minimum(1)
+                                 .add<bool>("print_stats", "Print the per-level merge statistics to pout on every step")
+                                 .defaultValue(false);
+
+  return table;
+}
 
 void
 ParticleMergeStepper::seedParticles() noexcept

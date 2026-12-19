@@ -123,11 +123,11 @@
     "cfl": 0.2,
     "min_dt": 0.0,
     "max_dt": 1e+99,
-    "refine_curv": 0.1,
-    "refine_magn": 0.01,
-    "buffer": 0,
     "tagger": {
-      "type": "AdvectionDiffusionTagger"
+      "type": "AdvectionDiffusionTagger",
+      "refine_curv": 0.1,
+      "refine_magn": 0.01,
+      "buffer": 0
     }
   }
 }

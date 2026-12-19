@@ -45,7 +45,7 @@
 
 // Our includes
 #include <CD_ComputationalGeometry.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_NewIntersectionIF.H>
 #include <CD_ParallelOps.H>
 #include <CD_TiledMeshRefine.H>
@@ -81,7 +81,7 @@ ComputationalGeometry::ComputationalGeometry()
   CH_TIME("ComputationalGeometry::ComputationalGeometry()");
 
   const Options&   options = ComputationalGeometry::options();
-  const Case::Json block   = ParmParseBridge::block("geometry", options, "ComputationalGeometry");
+  const Case::Json block   = Case::active().block("geometry", options, "ComputationalGeometry");
 
   m_verbose = options.value<bool>(block, "verbose");
   if (block.contains("refine_saddles")) {
@@ -177,7 +177,6 @@ ComputationalGeometry::options()
               .optional()
               .add<Case::Json>("params", "Params of the file, by name, each written as in the file")
               .defaultValue(Case::Json::object())
-              .parmParseKey("param")
               .add<bool>("verbose", "Announce every member function in pout")
               .defaultValue(false)
               .advanced()
@@ -194,9 +193,8 @@ ComputationalGeometry::options()
               .list("tag_boxes",
                     ComputationalGeometry::tagBoxOptions(),
                     "Boxes restricting where geometric tags refine")
-              .numbered("num_tag_boxes", "tag_box")
-              .block("polyhedral", PolyhedralGeometryShop::options(), "PolyhedralGeometryShop")
-              .block("scan", ScanShop::options(), "ScanShop");
+              .block("polyhedral", PolyhedralGeometryShop::options())
+              .block("scan", ScanShop::options());
 
   return table;
 }

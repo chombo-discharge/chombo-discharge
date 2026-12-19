@@ -117,13 +117,18 @@
       "type": "RefinementBoxTagger",
       "verbosity": -1,
       "buffer": 0,
-      "num_ref_boxes": 2,
-      "ref_box1_lo": [0, -2, -2],
-      "ref_box1_hi": [2, 2, 2],
-      "ref_box1_lvl": 1,
-      "ref_box2_lo": [0, 0, -2],
-      "ref_box2_hi": [2, 2, 2],
-      "ref_box2_lvl": 2
+      "ref_boxes": [
+        {
+          "lo": [0, -2, -2],
+          "hi": [2, 2, 2],
+          "level": 1
+        },
+        {
+          "lo": [0, 0, -2],
+          "hi": [2, 2, 2],
+          "level": 2
+        }
+      ]
     },
     "verbosity": -1,
     "diffusion": false,
@@ -138,9 +143,6 @@
     "cfl": 0.9,
     "min_dt": 0.0,
     "max_dt": 1e+99,
-    "refine_curv": 0.25,
-    "refine_magn": 0.01,
-    "buffer": 0,
     "initial_data": {
       "kind": "constant",
       "value": 1.0

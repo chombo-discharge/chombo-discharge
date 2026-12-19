@@ -103,11 +103,7 @@ By default, the initial data for this problem is given by a super-Gaussian blob
    \phi\left(\mathbf{x},t=0\right) = \phi_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^4}{2R^4}\right),
 
 where :math:`\phi_0` is an amplitude, :math:`\mathbf{x}_0` is the blob center and :math:`R` is the blob radius.
-These are set by the input options
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 11-13
+These are set by the input options ``stepper.blob_amplitude``, ``stepper.blob_radius`` and ``stepper.blob_center``.
 
 Custom value
 ____________
@@ -117,7 +113,7 @@ For a more general way of specifying initial data, ``AdvectionDiffusionStepper``
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 147-152
+   :lines: 155-160
 
 In a case file, ``stepper.initial_data`` sets the initial data as a function setting of the position ``pos``, e.g.
 
@@ -144,11 +140,7 @@ The default velocity field for this class is
 where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{x}{y}`.
 I.e. the flow field is a circulation around the Cartesian grid origin.
 
-To adjust the velocity field through :math:`\omega`, simply set the following option:
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 14
+To adjust the velocity field through :math:`\omega`, set ``stepper.omega``.
 
 Custom value
 ____________
@@ -158,7 +150,7 @@ For a more general way of setting a user-specified velocity, ``AdvectionDiffusio
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 154-159
+   :lines: 162-167
 
 In a case file, ``stepper.velocity`` sets the velocity, a vector, as a function setting of the position ``pos``, e.g.
 
@@ -176,13 +168,7 @@ Default behavior
 ________________
 
 The default diffusion coefficient for this problem is set to a constant.
-To adjust it, set
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 15
-
-to a chosen value.
+To adjust it, set ``stepper.diffco``.
 
 Custom value
 ____________
@@ -192,7 +178,7 @@ For a more general way of setting the diffusion coefficient, ``AdvectionDiffusio
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 161-166
+   :lines: 169-174
 
 In a case file, ``stepper.diffusion_coefficient`` sets the diffusion coefficient as a function setting of the position ``pos``, e.g.
 
@@ -218,11 +204,7 @@ The cell refinement is based on two criteria:
 #. The local curvature :math:`\left|\nabla\phi\right|\Delta x/\phi`.
 
 We refine if the curvature is above some threshold :math:`\epsilon_1` *and* the amplitude is above some threshold :math:`\epsilon_2`.
-These can be adjusted through
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 23-27
+These can be adjusted through ``refine_curv``, ``refine_magn`` and ``buffer`` in ``stepper.tagger``.
 
 By default, every cell that fails to meet the above two criteria is coarsened.
 
@@ -249,8 +231,10 @@ Solver configuration
 The ``AdvectionDiffusionStepper`` and ``AdvectionDiffusionTagger`` classes come with user-configurable input options that can be adjusted at runtime.
 The configuration options for ``AdvectionDiffusionStepper`` are given below:
 
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
+   :language: c++
+   :start-at: AdvectionDiffusionStepper::options()
+   :end-at: return table;
 
 Example programs
 ----------------

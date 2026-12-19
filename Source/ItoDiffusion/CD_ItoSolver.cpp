@@ -23,7 +23,7 @@
 #include <EBISLayout.H>
 
 // Our includes
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_ItoSolver.H>
 #include <CD_Random.H>
 #include <CD_DataOps.H>

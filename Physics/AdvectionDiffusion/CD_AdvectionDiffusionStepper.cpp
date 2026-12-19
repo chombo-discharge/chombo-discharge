@@ -11,11 +11,9 @@
  * @date   March 2020
  */
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_AdvectionDiffusionStepper.H>
+#include <CD_Case.H>
 #include <CD_AdvectionDiffusionSpecies.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
@@ -32,31 +30,23 @@ AdvectionDiffusionStepper::AdvectionDiffusionStepper()
 {
   CH_TIME("AdvectionDiffusionStepper::AdvectionDiffusionStepper");
 
-  ParmParse pp("AdvectionDiffusion");
+  const Options&   options = AdvectionDiffusionStepper::options();
+  const Case::Json block   = Case::active().block("stepper", options, "AdvectionDiffusion");
 
-  pp.query("debug", m_debug);
-  pp.get("verbosity", m_verbosity);
-  pp.get("cfl", m_cfl);
-  pp.get("min_dt", m_minDt);
-  pp.get("max_dt", m_maxDt);
-  pp.get("advection", m_mobile);
-  pp.get("diffusion", m_diffusive);
+  m_debug     = options.value<bool>(block, "debug");
+  m_verbosity = options.value<int>(block, "verbosity");
+  m_cfl       = options.value<Real>(block, "cfl");
+  m_minDt     = options.value<Real>(block, "min_dt");
+  m_maxDt     = options.value<Real>(block, "max_dt");
+  m_mobile    = options.value<bool>(block, "advection");
+  m_diffusive = options.value<bool>(block, "diffusion");
 
   // Parse the default velocity and diffusion coefficients
-  Real         diffCo        = 0.0;
-  Real         omega         = 0.0;
-  Real         blobAmplitude = 0.0;
-  Real         blobRadius    = 0.0;
-  RealVect     blobCenter    = RealVect::Zero;
-  Vector<Real> v             = Vector<Real>(SpaceDim, 0.0);
-
-  pp.get("diffco", diffCo);
-  pp.get("omega", omega);
-  pp.get("blob_amplitude", blobAmplitude);
-  pp.get("blob_radius", blobRadius);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-
-  blobCenter = RealVect(D_DECL(v[0], v[1], v[2]));
+  const Real     diffCo        = options.value<Real>(block, "diffco");
+  const Real     omega         = options.value<Real>(block, "omega");
+  const Real     blobAmplitude = options.value<Real>(block, "blob_amplitude");
+  const Real     blobRadius    = options.value<Real>(block, "blob_radius");
+  const RealVect blobCenter    = options.value<RealVect>(block, "blob_center");
 
   // Set the default velocity and diffusion fields.
   m_velocity = [omega](const RealVect& pos) -> RealVect {
@@ -76,6 +66,56 @@ AdvectionDiffusionStepper::AdvectionDiffusionStepper()
   };
 
   this->parseIntegrator();
+}
+
+const Options&
+AdvectionDiffusionStepper::options()
+{
+  static const Options table = Options("AdvectionDiffusion", "Advances one advection-diffusion equation")
+                                 .add<bool>("debug", "Print debugging information")
+                                 .defaultValue(false)
+                                 .advanced()
+                                 .add<int>("verbosity", "Verbosity")
+                                 .runtime()
+                                 .add<Real>("cfl", "CFL number of the time step")
+                                 .minimum(0.0)
+                                 .runtime()
+                                 .add<Real>("min_dt", "Smallest time step")
+                                 .unit("s")
+                                 .minimum(0.0)
+                                 .runtime()
+                                 .add<Real>("max_dt", "Largest time step")
+                                 .unit("s")
+                                 .minimum(0.0)
+                                 .runtime()
+                                 .add<bool>("advection", "Advect the density")
+                                 .add<bool>("diffusion", "Diffuse the density")
+                                 .add<std::string>("integrator", "Time integrator")
+                                 .choices({"heun", "imex"})
+                                 .runtime()
+                                 .add<Real>("diffco",
+                                            "Diffusion coefficient, unless the case gives diffusion_coefficient")
+                                 .unit("m^2/s")
+                                 .add<Real>("omega",
+                                            "Angular velocity of the rotating flow, unless the case gives velocity")
+                                 .unit("1/s")
+                                 .add<Real>("blob_amplitude",
+                                            "Amplitude of the initial blob, unless the case gives initial_data")
+                                 .add<Real>("blob_radius", "Radius of the initial blob")
+                                 .unit("m")
+                                 .add<RealVect>("blob_center", "Center of the initial blob")
+                                 .unit("m")
+                                 .object("cdr", "The CDR solver")
+                                 .object("tagger", "The cell tagger")
+                                 .optional()
+                                 .functions("initial_data", "Initial density, as a function of position")
+                                 .optional()
+                                 .functions("velocity", "Velocity, as a function of position")
+                                 .optional()
+                                 .functions("diffusion_coefficient", "Diffusion coefficient, as a function of position")
+                                 .optional();
+
+  return table;
 }
 
 AdvectionDiffusionStepper::AdvectionDiffusionStepper(RefCountedPtr<CdrSolver>& a_solver) : AdvectionDiffusionStepper()
@@ -98,12 +138,13 @@ AdvectionDiffusionStepper::parseRuntimeOptions()
     pout() << "AdvectionDiffusionStepper::parseRuntimeOptions" << endl;
   }
 
-  ParmParse pp("AdvectionDiffusion");
+  const Options&   options = AdvectionDiffusionStepper::options();
+  const Case::Json block   = Case::active().block("stepper", options, "AdvectionDiffusion");
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("min_dt", m_minDt);
-  pp.get("max_dt", m_maxDt);
-  pp.get("cfl", m_cfl);
+  m_verbosity = options.value<int>(block, "verbosity");
+  m_minDt     = options.value<Real>(block, "min_dt");
+  m_maxDt     = options.value<Real>(block, "max_dt");
+  m_cfl       = options.value<Real>(block, "cfl");
 
   this->parseIntegrator();
 
@@ -118,11 +159,9 @@ AdvectionDiffusionStepper::parseIntegrator()
     pout() << "AdvectionDiffusionStepper::parseIntegrator" << endl;
   }
 
-  ParmParse pp("AdvectionDiffusion");
-
-  std::string str;
-
-  pp.get("integrator", str);
+  const Options&    options = AdvectionDiffusionStepper::options();
+  const Case::Json  block   = Case::active().block("stepper", options, "AdvectionDiffusion");
+  const std::string str     = options.value<std::string>(block, "integrator");
 
   if (str == "heun") {
     m_integrator = Integrator::Heun;

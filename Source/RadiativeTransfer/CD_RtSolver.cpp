@@ -16,7 +16,7 @@
 // Our includes
 #include <CD_McPhoto.H>
 #include <CD_EddingtonSP1.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_RtSolver.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>

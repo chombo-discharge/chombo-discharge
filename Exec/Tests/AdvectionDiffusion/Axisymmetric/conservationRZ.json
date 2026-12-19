@@ -124,24 +124,19 @@
     "debug": false,
     "blob_amplitude": 1.0,
     "blob_radius": 0.05,
-    "blob_center": [0, 0],
+    "blob_center": [0, 0, 0],
     "omega": 1.0,
     "diffco": 0.01,
     "cfl": 0.5,
     "min_dt": 0.0,
-    "max_dt": 1e+99,
-    "refine_curv": 0.25,
-    "refine_magn": 0.01,
-    "buffer": 0
+    "max_dt": 1e+99
   },
   "app": {
-    "Axisymmetric": {
-      "mode": "conservation",
-      "omega": 1.0,
-      "blob_radius": 0.15,
-      "blob_center": [0.2, -0.3],
-      "steps": 20,
-      "tolerance": 1e-12
-    }
+    "mode": "conservation",
+    "omega": 1.0,
+    "blob_radius": 0.15,
+    "blob_center": [0.2, -0.3],
+    "steps": 20,
+    "tolerance": 1e-12
   }
 }

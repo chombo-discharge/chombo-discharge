@@ -27,58 +27,80 @@ using namespace Physics::ItoKMC;
 void
 Physics::ItoKMC::registerClasses()
 {
-  ItoKMCPhysics::registry().add("ItoKMCJSON", nullptr, [](BuildContext& a_context) -> ItoKMCPhysics* {
+  ItoKMCPhysics::registry().add("ItoKMCJSON", &ItoKMCJSON::options(), [](BuildContext& a_context) -> ItoKMCPhysics* {
     const std::string path = "stepper.physics.chemistry";
 
     if (a_context.has(path)) {
+      Case::active().markTreeRead(path);
+
       return new ItoKMCJSON(nlohmann::json::parse(a_context.value(path).dump()));
     }
 
     return new ItoKMCJSON();
   });
 
-  TimeStepper::registry().add("ItoKMCGodunovStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    RefCountedPtr<ItoKMCPhysics> physics = ItoKMCPhysics::registry().make(a_context.type("stepper.physics"), a_context);
+  TimeStepper::registry().add("ItoKMCGodunovStepper",
+                              &ItoKMCGodunovStepper::options(),
+                              [](BuildContext& a_context) -> TimeStepper* {
+                                RefCountedPtr<ItoKMCPhysics> physics = ItoKMCPhysics::registry().make(
+                                  a_context.type("stepper.physics"),
+                                  a_context);
 
-    auto* stepper = new ItoKMCGodunovStepper(physics,
-                                             a_context.type("stepper.ito"),
-                                             a_context.type("stepper.cdr"),
-                                             a_context.type("stepper.rte"),
-                                             a_context.type("stepper.field"),
-                                             true);
+                                // A solver block may be absent when the plasma model has no species for it.
+                                const auto solverType = [&a_context](const std::string& a_path) -> std::string {
+                                  return a_context.has(a_path) ? a_context.type(a_path) : std::string();
+                                };
 
-    if (a_context.has("voltage")) {
-      stepper->setVoltage(a_context.voltage());
-    }
+                                auto* stepper = new ItoKMCGodunovStepper(physics,
+                                                                         solverType("stepper.ito"),
+                                                                         solverType("stepper.cdr"),
+                                                                         solverType("stepper.rte"),
+                                                                         a_context.type("stepper.field"),
+                                                                         true);
 
-    return stepper;
-  });
+                                if (a_context.has("voltage")) {
+                                  stepper->setVoltage(a_context.voltage());
+                                }
 
-  TimeStepper::registry().add("ItoKMCBackgroundEvaluator", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    RefCountedPtr<ItoKMCPhysics> physics = ItoKMCPhysics::registry().make(a_context.type("stepper.physics"), a_context);
+                                return stepper;
+                              });
 
-    auto* stepper = new ItoKMCBackgroundEvaluator(physics,
-                                                  a_context.type("stepper.ito"),
-                                                  a_context.type("stepper.cdr"),
-                                                  a_context.type("stepper.rte"),
-                                                  a_context.type("stepper.field"));
+  TimeStepper::registry().add("ItoKMCBackgroundEvaluator",
+                              &ItoKMCBackgroundEvaluator::options(),
+                              [](BuildContext& a_context) -> TimeStepper* {
+                                RefCountedPtr<ItoKMCPhysics> physics = ItoKMCPhysics::registry().make(
+                                  a_context.type("stepper.physics"),
+                                  a_context);
 
-    if (a_context.has("voltage")) {
-      stepper->setVoltage(a_context.voltage());
-    }
+                                // A solver block may be absent when the plasma model has no species for it.
+                                const auto solverType = [&a_context](const std::string& a_path) -> std::string {
+                                  return a_context.has(a_path) ? a_context.type(a_path) : std::string();
+                                };
 
-    return stepper;
-  });
+                                auto* stepper = new ItoKMCBackgroundEvaluator(physics,
+                                                                              solverType("stepper.ito"),
+                                                                              solverType("stepper.cdr"),
+                                                                              solverType("stepper.rte"),
+                                                                              a_context.type("stepper.field"));
 
-  CellTagger::registry().add("ItoKMCStreamerTagger", nullptr, [](BuildContext& a_context) -> CellTagger* {
-    const RefCountedPtr<ItoKMCStepper> stepper(a_context.stepper());
+                                if (a_context.has("voltage")) {
+                                  stepper->setVoltage(a_context.voltage());
+                                }
 
-    if (stepper.isNull()) {
-      MayDay::Error("ItoKMCStreamerTagger - the time stepper must be an ItoKMC stepper");
-    }
+                                return stepper;
+                              });
 
-    return new ItoKMCStreamerTagger(stepper->getPhysics(), stepper, a_context.amr());
-  });
+  CellTagger::registry().add("ItoKMCStreamerTagger",
+                             &ItoKMCStreamerTagger::options(),
+                             [](BuildContext& a_context) -> CellTagger* {
+                               const RefCountedPtr<ItoKMCStepper> stepper(a_context.stepper());
+
+                               if (stepper.isNull()) {
+                                 MayDay::Error("ItoKMCStreamerTagger - the time stepper must be an ItoKMC stepper");
+                               }
+
+                               return new ItoKMCStreamerTagger(stepper->getPhysics(), stepper, a_context.amr());
+                             });
 }
 
 #include <CD_NamespaceFooter.H>

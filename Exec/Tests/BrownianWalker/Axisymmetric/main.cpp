@@ -14,7 +14,7 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -55,24 +55,31 @@ check(const bool a_condition, const std::string& a_what)
  * must deposit the uniform density in every cell, and must interpolate the linear field E = (r, z) exactly, with the
  * radial component odd across the axis.
  */
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Axisymmetric test")
+                                 .add<Real>("tolerance", "Statistical tolerance of the particle moments");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("BrownianWalker");
-
-  Real         sigma;
-  Real         diffco;
-  Real         stopTime;
-  Real         tolerance;
-  Vector<Real> v(SpaceDim);
-
-  pp.get("blob_radius", sigma);
-  pp.get("diffco", diffco);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  ParmParse("Driver").get("stop_time", stopTime);
-  ParmParse("Axisymmetric").get("tolerance", tolerance);
+  const Real              sigma     = dischargeCase->value("stepper.blob_radius").get<Real>();
+  const Real              diffco    = dischargeCase->value("stepper.diffco").get<Real>();
+  const std::vector<Real> v         = dischargeCase->value("stepper.blob_center").get<std::vector<Real>>();
+  const Real              stopTime  = dischargeCase->value("driver.stop_time").get<Real>();
+  const Real              tolerance = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
   check(v[0] == 0.0, "the blob must be centred on the axis");
 

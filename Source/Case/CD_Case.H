@@ -106,6 +106,81 @@ public:
   json() const noexcept;
 
   /**
+   * @brief Whether the case has a value at a dotted path.
+   * @param[in] a_path Dotted path, e.g. geometry.params.radius.
+   * @return True if every key on the path exists.
+   */
+  bool
+  has(const std::string& a_path) const noexcept;
+
+  /**
+   * @brief Get the value at a dotted path. Stops the run if the case has no value there.
+   * @param[in] a_path Dotted path, e.g. geometry.params.radius.
+   * @return The value.
+   */
+  const Json&
+  value(const std::string& a_path) const;
+
+  /**
+   * @brief Get the block of options of a class, checked against the options of the class.
+   * @details A block with a type is the block of a role, whose type must be a_type, and the type is removed. The block
+   * of a role that holds species has its options under "*", which is the block returned. A case without the block gives
+   * an empty block, so that every option takes its default. The run stops if the block is not valid. The path is
+   * recorded as read, see reportUnread().
+   * @param[in] a_path    Dotted path of the block, e.g. stepper.field.
+   * @param[in] a_options Options of the class.
+   * @param[in] a_type    Class that reads the block, which a role must name as its type.
+   * @return The block.
+   */
+  Json
+  block(const std::string& a_path, const Options& a_options, const std::string& a_type) const;
+
+  /**
+   * @brief Record that a block was read by a reader that does not use block(), such as a function setting.
+   * @param[in] a_path Dotted path of the block.
+   */
+  void
+  markRead(const std::string& a_path) const;
+
+  /**
+   * @brief Record that a block was read together with every block it holds, by a reader that checks the whole block
+   * itself, such as an inline chemistry.
+   * @param[in] a_path Dotted path of the block.
+   */
+  void
+  markTreeRead(const std::string& a_path) const;
+
+  /**
+   * @brief Stop the run if the case has blocks that no class read.
+   * @details Every top-level block other than version, dim, parameters and app, and every block of a role (a block with
+   * a type), must have been read with block() or recorded with markRead(), itself or through a block that holds it. The
+   * blocks held by a block recorded with markTreeRead() are not checked.
+   */
+  void
+  checkUnread() const;
+
+  /**
+   * @brief Set the case the run reads, which classes read their options from.
+   * @param[in] a_case The case, or nullptr.
+   */
+  static void
+  setActive(const Case* a_case) noexcept;
+
+  /**
+   * @brief Get the case the run reads. Stops the run if there is none.
+   * @return The case.
+   */
+  static const Case&
+  active();
+
+  /**
+   * @brief Whether the run reads a case.
+   * @return True if a case was set with setActive().
+   */
+  static bool
+  hasActive() noexcept;
+
+  /**
    * @brief The dimension of this build, as written in the dim key: "2", "3" or "RZ".
    * @return The dimension.
    */
@@ -153,6 +228,29 @@ protected:
    * @brief The blocks that classes have read, with the options they were read with.
    */
   mutable std::vector<std::pair<std::string, const Options*>> m_resolvedBlocks;
+
+  /**
+   * @brief Paths of the blocks that classes have read with block().
+   */
+  mutable std::vector<std::string> m_readPaths;
+
+  /**
+   * @brief Paths of the blocks recorded with markTreeRead(), whose blocks checkUnread() does not visit.
+   */
+  mutable std::vector<std::string> m_readTrees;
+
+  /**
+   * @brief The case the run reads, or nullptr.
+   */
+  static const Case* s_active;
+
+  /**
+   * @brief Whether a block was read with block() at exactly a path.
+   * @param[in] a_path Dotted path.
+   * @return True if the block at a_path was read.
+   */
+  bool
+  isReadExactly(const std::string& a_path) const noexcept;
 
   /**
    * @brief Read the file on rank 0, compare it with earlier contents, and broadcast it if it differs.

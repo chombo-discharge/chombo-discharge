@@ -215,7 +215,7 @@
     "relax_time": 1e+99,
     "fast_poisson": 1,
     "fast_rte": 1,
-    "source_comp": "interp",
+    "source_comp": ["interp"],
     "floor_cdr": true,
     "debug": false,
     "profile": false,
@@ -688,9 +688,6 @@
     "tagger": {
       "type": "CdrPlasmaStreamerTagger",
       "verbosity": -1,
-      "num_tag_boxes": 0,
-      "tag_box1_lo": [0.0, 0.0, 0.0],
-      "tag_box1_hi": [0.0, 0.0, 0.0],
       "buffer": 0,
       "refine_curvature": 100.0,
       "coarsen_curvature": 100.0,

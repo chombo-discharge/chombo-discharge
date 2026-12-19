@@ -119,7 +119,7 @@
       "gmg_cycle": "vcycle",
       "gmg_smoother": ["red_black"],
       "gmg_relax_factor": 1.0,
-      "gmg_reflux_free": false
+      "gmg_coarse_fine_fluxes": "reflux"
     },
     "ito": {
       "type": "ItoSolver",
@@ -223,11 +223,11 @@
     "redistribute_cdr": true,
     "cdr_products": "particle",
     "profile": true,
-    "plt_vars": "none",
+    "plt_vars": ["none"],
     "dual_grid": false,
     "load_balance_fluid": false,
     "load_balance_particles": false,
-    "load_indices": -1,
+    "load_indices": [-1],
     "load_per_cell": 1.0,
     "box_sorting": "morton",
     "merge_interval": 1,
@@ -634,10 +634,6 @@
     "tagger": {
       "type": "ItoKMCStreamerTagger",
       "verbosity": -1,
-      "plot": false,
-      "num_tag_boxes": 0,
-      "tag_box1_lo": [0.0, 0.0, 0.0],
-      "tag_box1_hi": [0.0, 0.0, 0.0],
       "buffer": 0,
       "refine_curvature": 1e+99,
       "coarsen_curvature": 1e+99,

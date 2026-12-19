@@ -38,9 +38,11 @@ Class options
 Various class options are available for adjusting the behavior of the ``AmrMesh`` class.
 Below, we include the current template options file for the ``AmrMesh`` class.
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.options
-   :emphasize-lines: 9-15,21-26
-   :caption: Template input options for the ``AmrMesh`` class. Runtime adjustable options are highlighted.   
+.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.cpp
+   :language: c++
+   :start-at: AmrMesh::options()
+   :end-at: return table;
+   :caption: Template input options for the ``AmrMesh`` class.   
 
 For users, modifying the behavior of ``AmrMesh`` is comparatively easy.
 We have listed the most commonly adjusted grid parameters above, which include the specification of the physical domain, the maximum number of AMR levels that are permitted, as well as how grids are generated.

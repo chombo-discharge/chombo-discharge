@@ -10,8 +10,8 @@ A positive streamer starts from a Gaussian seed of positive ions next to the upp
 The electrons are Ito particles, with the paper's analytic transport coefficients for dry air, and the ions M+ and M- are immobile CDR species.
 The setup is the same as in Exec/Examples/CdrPlasma/Bagheri2018.
 
-* Input script: case3.inputs
-* Plasma chemistry: case3.json
+* Input script: case3.json
+* Plasma chemistry: chemistry3.json
 * Transport table: bagheri2018_coefficients.dat
 * make_chemistry.py writes the transport table and the chemistry file.
 
@@ -38,7 +38,7 @@ To compile:
 
 To run with MPI:
 
-```mpirun -np <num_proc> main2d.*.RZ.ex case3.inputs```
+```mpirun -np <num_proc> main2d.*.RZ.ex case3.json```
 
 # Output
 

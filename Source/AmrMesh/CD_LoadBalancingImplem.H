@@ -24,7 +24,6 @@
 // Chombo includes
 #include <LoadBalance.H>
 #include <BoxLayout.H>
-#include <ParmParse.H>
 #include <CH_Timer.H>
 
 // Our includes

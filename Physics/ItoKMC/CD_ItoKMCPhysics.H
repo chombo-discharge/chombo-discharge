@@ -36,6 +36,8 @@
 #include <CD_KMCDualStateReaction.H>
 #include <CD_KMCSolver.H>
 #include <CD_Registry.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 class BuildContext;
@@ -109,6 +111,15 @@ public:
    * @brief Destructor. Does nothing.
    */
   inline virtual ~ItoKMCPhysics() noexcept;
+
+  /**
+   * @brief The options that every ItoKMC plasma model reads, to which a model adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
 
   /**
    * @brief Define the KMC solver and state
@@ -773,6 +784,22 @@ protected:
    * @brief Class name. Used for options parsing
    */
   std::string m_className;
+
+  /**
+   * @brief The options of the physics block.
+   * @return The options.
+   */
+  virtual const Options&
+  physicsOptions() const = 0;
+
+  /**
+   * @brief Get an option from the physics block of the case.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Turn on/off debugging

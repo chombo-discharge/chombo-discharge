@@ -79,7 +79,7 @@ public:
   computeTracers() const = 0;
 
   /**
-   * @brief Parse class options from ParmParse. Must be implemented by subclasses.
+   * @brief Read the class options from the case. Must be implemented by subclasses.
    */
   virtual void
   parseOptions() override = 0;

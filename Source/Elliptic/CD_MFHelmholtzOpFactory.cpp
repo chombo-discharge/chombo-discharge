@@ -14,7 +14,6 @@
 #include <sstream>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <BaseIVFactory.H>
 #include <CH_Timer.H>
 
@@ -453,15 +452,6 @@ MFHelmholtzOpFactory::MGnewOp(const ProblemDomain& a_fineDomain, int a_depth, bo
   CH_TIME("EBHelmholtzOpFactory::MGnewOp(ProblemDomain, int, bool)");
 
   MFHelmholtzOp* mgOp = nullptr;
-
-  // First, check if multigrid should be turned off completely.
-  ParmParse pp;
-  bool      turnOffMG = false;
-  pp.query("turn_off_multigrid", turnOffMG);
-  if (turnOffMG) {
-    pout() << "turning off multigrid for MFHelmholtzOpFactory because 'turn_off_multigrid' = true" << endl;
-    return mgOp;
-  }
 
   const int amrLevel = this->findAmrLevel(
     a_fineDomain); // Run-time abort if a_fineDomain is not found in anhy amr level.

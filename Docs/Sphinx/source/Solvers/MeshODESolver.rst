@@ -144,7 +144,10 @@ Input options
 
 Several input options are available for configuring the run-time configuration of ``MeshODESolver``, which are listed below
 
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.options
+.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.cpp
+   :language: c++
+   :start-at: MeshODESolver::options()
+   :end-at: return table;
    :caption: Input options for the ``MeshODESolver`` class.
 	     All options are run-time configurable.   
 

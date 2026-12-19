@@ -16,7 +16,6 @@
 #include <vector>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <CH_Timer.H>
 #include <EBLevelDataOps.H>
 

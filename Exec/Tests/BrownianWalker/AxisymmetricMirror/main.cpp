@@ -14,7 +14,7 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -50,18 +50,29 @@ check(const bool a_condition, const std::string& a_what)
  * away from the electrode as a check of the sampling. The rod surface is a straight line in (r, z), so there the
  * reflection in (r, z) is exact and the factor r'/r in the Jacobian is all that makes the cut cells right.
  */
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AxisymmetricMirror test")
+                                 .add<int>("num_particles", "Number of particles")
+                                 .add<Real>("tolerance", "Statistical tolerance");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("AxisymmetricMirror");
-
-  int  numParticles;
-  Real tolerance;
-
-  pp.get("num_particles", numParticles);
-  pp.get("tolerance", tolerance);
+  const int  numParticles = applicationOptions().value<int>(applicationBlock(), "num_particles");
+  const Real tolerance    = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
   // The electrode on the axis, a sphere or a rod, comes from ComputationalGeometry.file.
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());

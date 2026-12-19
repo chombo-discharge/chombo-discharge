@@ -16,9 +16,6 @@
 // Std includes
 #include <algorithm>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_ItoKMCPhysics.H>
 #include <CD_ParticleManagement.H>
@@ -261,15 +258,47 @@ ItoKMCPhysics::parseRuntimeOptions() noexcept
   this->parseAlgorithm();
 }
 
+inline Options
+ItoKMCPhysics::baseOptions(const std::string& a_name, const std::string& a_description)
+{
+  return Options(a_name, a_description)
+    .add<int>("max_new_particles", "Largest number of new computational particles per cell and species")
+    .minimum(1)
+    .add<int>("max_new_photons", "Largest number of new computational photons per cell and species")
+    .add<bool>("debug", "Check the reactions for errors")
+    .add<std::string>("algorithm", "Kinetic Monte Carlo algorithm")
+    .choices({"ssa",
+              "explicit_euler",
+              "midpoint",
+              "prc",
+              "implicit_euler",
+              "hybrid_explicit_euler",
+              "hybrid_midpoint",
+              "hybrid_prc",
+              "hybrid_implicit_euler"})
+    .add<int>("crit_num", "Reactions that fire fewer times than this are critical")
+    .add<int>("SSA_num", "Number of SSA steps when the critical reactions are stiff")
+    .add<Real>("prop_eps", "Largest relative change of the propensities in a step")
+    .add<Real>("SSA_lim", "Switch to SSA when the time step is below this times the SSA time step")
+    .add<int>("max_iter", "Largest number of Newton iterations of the implicit algorithms")
+    .add<Real>("exit_tolerance", "Exit tolerance of the Newton iterations");
+}
+
+template <class T>
+inline T
+ItoKMCPhysics::option(const std::string& a_key) const
+{
+  return this->physicsOptions().value<T>(Case::active().block("stepper.physics", this->physicsOptions(), m_className),
+                                         a_key);
+}
+
 inline void
 ItoKMCPhysics::parsePPC() noexcept
 {
   CH_TIME("ItoKMCPhysics::parsePPC");
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("max_new_particles", m_maxNewParticles);
-  pp.get("max_new_photons", m_maxNewPhotons);
+  m_maxNewParticles = this->option<int>("max_new_particles");
+  m_maxNewPhotons   = this->option<int>("max_new_photons");
 
   if (m_maxNewParticles < 1) {
     MayDay::Abort(("ItoKMCPhysics::parsePPC - '" + m_className + ".max_new_particles' must be >= 1").c_str());
@@ -281,9 +310,7 @@ ItoKMCPhysics::parseDebug() noexcept
 {
   CH_TIME("ItoKMCPhysics::parseDebug");
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("debug", m_debug);
+  m_debug = this->option<bool>("debug");
 }
 
 inline void
@@ -291,17 +318,15 @@ ItoKMCPhysics::parseAlgorithm() noexcept
 {
   CH_TIME("ItoKMCPhysics::parseAlgorithm");
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
 
-  pp.get("algorithm", str);
-  pp.get("crit_num", m_Ncrit);
-  pp.get("SSA_num", m_NSSA);
-  pp.get("prop_eps", m_eps);
-  pp.get("SSA_lim", m_SSAlim);
-  pp.get("max_iter", m_maxIter);
-  pp.get("exit_tolerance", m_exitTol);
+  str       = this->option<std::string>("algorithm");
+  m_Ncrit   = this->option<int>("crit_num");
+  m_NSSA    = this->option<int>("SSA_num");
+  m_eps     = this->option<Real>("prop_eps");
+  m_SSAlim  = this->option<Real>("SSA_lim");
+  m_maxIter = this->option<int>("max_iter");
+  m_exitTol = this->option<Real>("exit_tolerance");
 
   if (str == "ssa") {
     m_algorithm = Algorithm::SSA;

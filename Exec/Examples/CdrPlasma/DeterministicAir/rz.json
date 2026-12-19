@@ -117,7 +117,7 @@
       "gmg_cycle": "vcycle",
       "gmg_smoother": ["red_black"],
       "gmg_relax_factor": 1.0,
-      "gmg_reflux_free": false
+      "gmg_coarse_fine_fluxes": "reflux"
     },
     "cdr": {
       "type": "CdrCTU",
@@ -218,7 +218,7 @@
     "relax_time": 100.0,
     "fast_poisson": 1,
     "fast_rte": 1,
-    "source_comp": "interp",
+    "source_comp": ["interp"],
     "floor_cdr": true,
     "debug": false,
     "profile": false,
@@ -715,9 +715,6 @@
     "tagger": {
       "type": "CdrPlasmaStreamerTagger",
       "verbosity": -1,
-      "num_tag_boxes": 0,
-      "tag_box1_lo": [0.0, 0.0, 0.0],
-      "tag_box1_hi": [0.0, 0.0, 0.0],
       "buffer": 4,
       "refine_curvature": 1e+99,
       "coarsen_curvature": 1e+99,

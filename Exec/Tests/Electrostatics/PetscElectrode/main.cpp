@@ -15,7 +15,7 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -36,16 +36,19 @@ using namespace Physics::Electrostatics;
  * @param[in] a_amr      AMR mesh
  * @param[in] a_compgeom Computational geometry
  * @param[in] a_realm    Realm
+ * @param[in] a_casePath Dotted path of the block of the case that the solver reads
  * @return The solver.
  */
 template <class T>
 static RefCountedPtr<FieldSolver>
 makeSolver(const RefCountedPtr<AmrMesh>&               a_amr,
            const RefCountedPtr<ComputationalGeometry>& a_compgeom,
-           const std::string&                          a_realm)
+           const std::string&                          a_realm,
+           const std::string&                          a_casePath)
 {
   auto solver = RefCountedPtr<FieldSolver>(new T());
 
+  solver->setCasePath(a_casePath);
   solver->parseOptions();
   solver->setAmr(a_amr);
   solver->setComputationalGeometry(a_compgeom);
@@ -106,9 +109,26 @@ maxDifference(const AmrMesh&       a_amr,
   return ParallelOps::max(maxDiff);
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the PetscElectrode test")
+                                 .add<Real>("max_difference", "Fail if AMG and GMG differ by more than this (max norm)")
+                                 .add<bool>("write_plot_files", "Write the plot files of both solvers")
+                                 .object("amg", "The FieldSolverAMG compared with the FieldSolverGMG of the stepper");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
 #ifdef CH_USE_PETSC
@@ -119,24 +139,18 @@ main(int argc, char* argv[])
     auto        amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
     std::string realm;
 
-    ParmParse ppStepper("FieldStepper");
-    ppStepper.get("realm", realm);
+    realm = dischargeCase->value("stepper.realm").get<std::string>();
 
     auto tagger      = RefCountedPtr<CellTagger>(nullptr);
     auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
     auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
     engine->setupAndRun();
+    const Real maxAllowedDifference = applicationOptions().value<Real>(applicationBlock(), "max_difference");
+    const bool writePlotFiles       = applicationOptions().value<bool>(applicationBlock(), "write_plot_files");
 
-    Real maxAllowedDifference;
-    bool writePlotFiles;
-
-    ParmParse pp("PetscElectrode");
-    pp.get("max_difference", maxAllowedDifference);
-    pp.get("write_plot_files", writePlotFiles);
-
-    RefCountedPtr<FieldSolver> amg = makeSolver<FieldSolverAMG>(amr, compgeom, realm);
-    RefCountedPtr<FieldSolver> gmg = makeSolver<FieldSolverGMG>(amr, compgeom, realm);
+    RefCountedPtr<FieldSolver> amg = makeSolver<FieldSolverAMG>(amr, compgeom, realm, "app.amg");
+    RefCountedPtr<FieldSolver> gmg = makeSolver<FieldSolverGMG>(amr, compgeom, realm, "stepper.field");
 
     // There is no dielectric, so the surface charge is zero.
     EBAMRIVData sigma;

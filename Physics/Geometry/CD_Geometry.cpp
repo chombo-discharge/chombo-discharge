@@ -20,9 +20,11 @@ using namespace Physics::Geometry;
 void
 Physics::Geometry::registerClasses()
 {
-  TimeStepper::registry().add("GeometryStepper", nullptr, [](BuildContext& /*a_context*/) -> TimeStepper* {
-    return new GeometryStepper();
-  });
+  TimeStepper::registry().add("GeometryStepper",
+                              &GeometryStepper::options(),
+                              [](BuildContext& /*a_context*/) -> TimeStepper* {
+                                return new GeometryStepper();
+                              });
 }
 
 #include <CD_NamespaceFooter.H>

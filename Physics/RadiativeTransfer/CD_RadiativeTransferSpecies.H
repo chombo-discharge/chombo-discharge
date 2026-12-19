@@ -22,15 +22,16 @@ namespace RadiativeTransfer {
 
 /**
  * @brief Implementation of RtSpecies for usage in RadiativeTransfer module.
- * @details This reads a constant kappa from the input file which it uses as Beer's length.
+ * @details This uses a constant absorption coefficient.
  */
 class RadiativeTransferSpecies : public RtSpecies
 {
 public:
   /**
-   * @brief Constructor (reads from input script)
+   * @brief Constructor.
+   * @param[in] a_kappa Constant absorption coefficient.
    */
-  RadiativeTransferSpecies();
+  RadiativeTransferSpecies(const Real a_kappa);
 
   /**
    * @brief Destructor (does nothing)

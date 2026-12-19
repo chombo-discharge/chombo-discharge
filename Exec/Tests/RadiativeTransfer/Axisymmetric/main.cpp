@@ -14,7 +14,7 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -125,32 +125,37 @@ computeError(const AmrMesh&       a_amr,
   return ParallelOps::sum(error) / ParallelOps::sum(norm);
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Axisymmetric test")
+                                 .add<Real>("min_order", "Smallest order of convergence of the error");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("RadiativeTransferStepper");
-
-  Real         kappa;
-  Real         amp;
-  Real         sigma;
-  Real         minOrder;
-  Vector<Real> v(SpaceDim);
-
-  pp.get("kappa", kappa);
-  pp.get("blob_amplitude", amp);
-  pp.get("blob_radius", sigma);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  ParmParse("Axisymmetric").get("min_order", minOrder);
+  const Real              kappa    = dischargeCase->value("stepper.kappa").get<Real>();
+  const Real              amp      = dischargeCase->value("stepper.blob_amplitude").get<Real>();
+  const Real              sigma    = dischargeCase->value("stepper.blob_radius").get<Real>();
+  const std::vector<Real> v        = dischargeCase->value("stepper.blob_center").get<std::vector<Real>>();
+  const Real              minOrder = applicationOptions().value<Real>(applicationBlock(), "min_order");
 
   check(v[0] == 0.0, "the source must be centred on the axis");
 
-  Vector<int> cells(SpaceDim);
+  const Case::Json& cells = dischargeCase->value("mesh.coarsest_domain");
 
-  ParmParse("AmrMesh").getarr("coarsest_domain", cells, 0, SpaceDim);
-
-  const IntVect coarseCells(D_DECL(cells[0], cells[1], cells[2]));
+  const IntVect coarseCells(D_DECL(cells[0].get<int>(), cells[1].get<int>(), cells[2].get<int>()));
 
   Real errors[2];
 

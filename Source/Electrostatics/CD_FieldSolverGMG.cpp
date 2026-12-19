@@ -11,8 +11,6 @@
  * @todo   Once the new operator is in, check the computeLoads routine.
  */
 
-// Chombo includes
-
 // Our includes
 #include <CD_FieldSolverGMG.H>
 #include <CD_DataOps.H>
@@ -117,8 +115,10 @@ FieldSolverGMG::addMultigridOptions(Options& a_table)
     .add<int>("gmg_bottom_verbosity", "Verbosity of the bottom solver")
     .defaultValue(-1)
     .runtime()
-    .add<bool>("gmg_reflux_free", "Use the reflux-free operator on refinement boundaries")
-    .defaultValue(false)
+    .add<std::string>("gmg_coarse_fine_fluxes",
+                      "Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes")
+    .defaultValue(std::string("reflux"))
+    .choices({"reflux", "coarsen"})
     .runtime()
     .advanced();
 }
@@ -214,7 +214,7 @@ FieldSolverGMG::parseMultigridSettings()
   m_multigridDropOrder             = this->option<bool>("gmg_reduce_order");
   m_multigridRelaxFactor           = this->option<Real>("gmg_relax_factor");
   m_multigridBottomSolverVerbosity = this->option<int>("gmg_bottom_verbosity");
-  m_multigridRefluxFree            = this->option<bool>("gmg_reflux_free");
+  m_multigridRefluxFree            = (this->option<std::string>("gmg_coarse_fine_fluxes") == "coarsen");
 
   // Fetch the desired bottom solver from the input script. We look for things like FieldSolverGMG.gmg_bottom_solver =
   // bicgstab or '= simple <number>' where <number> is the number of relaxation for the smoothing solver.

@@ -382,6 +382,90 @@ DischargeInceptionStepper<P>::registerRealms()
 }
 
 template <typename P>
+const Options&
+DischargeInceptionStepper<P>::options()
+{
+  static const Options
+    table = Options("DischargeInceptionStepper",
+                    "Computes inception voltages, or evolves the inception integrals in time")
+              .add<int>("verbosity", "Verbosity")
+              .runtime()
+              .add<bool>("profile", "Profile the stepper")
+              .runtime()
+              .add<bool>("debug", "Print debugging information")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<std::string>("mode", "Stationary computes inception voltages, transient evolves in time")
+              .choices({"stationary", "transient"})
+              .add<Real>("rel_step_dU", "Relative voltage step in the stationary mode")
+              .add<Real>("step_dK", "Step in the inception integral when finding the inception voltage")
+              .add<Real>("limit_max_K", "Largest inception integral considered")
+              .add<Real>("K_inception", "Inception integral at inception")
+              .add<bool>("eval_townsend", "Evaluate the Townsend criterion")
+              .add<std::string>("output_file", "File the inception report is written to")
+              .add<bool>("full_integration", "Integrate the full field line rather than stopping at K_inception")
+              .runtime()
+              .add<std::string>("inception_alg", "Integration algorithm for the inception integral")
+              .choices({"euler", "trapz"})
+              .runtime()
+              .add<Real>("min_phys_dx", "Smallest physical step")
+              .unit("m")
+              .runtime()
+              .add<Real>("max_phys_dx", "Largest physical step")
+              .unit("m")
+              .runtime()
+              .add<Real>("min_grid_dx", "Smallest step, relative to the grid resolution")
+              .runtime()
+              .add<Real>("max_grid_dx", "Largest step, relative to the grid resolution")
+              .runtime()
+              .add<Real>("alpha_dx", "Step relative to the inverse ionization coefficient")
+              .runtime()
+              .add<Real>("grad_alpha_dx", "Step relative to the length scale of the ionization coefficient")
+              .runtime()
+              .add<Real>("townsend_grid_dx", "Step of the Townsend tracking, relative to the grid resolution")
+              .runtime()
+              .add<std::string>("transport_alg", "Ion transport algorithm")
+              .choices({"euler", "heun", "imex"})
+              .runtime()
+              .add<bool>("ion_transport", "Transport the negative ions")
+              .runtime()
+              .add<Real>("cfl", "CFL number of the time step")
+              .runtime()
+              .add<Real>("first_dt", "First time step")
+              .unit("s")
+              .runtime()
+              .add<Real>("min_dt", "Smallest time step")
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("max_dt", "Largest time step")
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("max_dt_growth", "Largest relative growth of the time step")
+              .runtime()
+              .add<Real>("voltage_eps", "Relative voltage change that triggers a field solve")
+              .runtime()
+              .add<std::vector<std::string>>(
+                "plt_vars",
+                "Plot variables: field, poisson, tracer, ions, K, Uinc, bg_rate, detachment, "
+                "emission, alpha, eta, T")
+              .defaultValue(std::vector<std::string>{})
+              .runtime()
+              .object("field", "The field solver")
+              .object("cdr", "The ion solver")
+              .object("tracer", "The tracer particle solver")
+              .optional()
+              .object("physics", "Transport data and voltage curve, as function settings")
+              .optional()
+              .object("tagger", "The cell tagger")
+              .optional();
+
+  return table;
+}
+
+template <typename P>
 void
 DischargeInceptionStepper<P>::parseOptions()
 {
@@ -420,10 +504,11 @@ DischargeInceptionStepper<P>::parseVerbosity() noexcept
     pout() << "DischargeInceptionStepper::parseVerbosity" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
-  pp.get("verbosity", m_verbosity);
-  pp.get("profile", m_profile);
-  pp.query("debug", m_debug);
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
+  m_verbosity              = options.value<int>(block, "verbosity");
+  m_profile                = options.value<bool>(block, "profile");
+  m_debug                  = options.value<bool>(block, "debug");
 }
 
 template <typename P>
@@ -435,11 +520,12 @@ DischargeInceptionStepper<P>::parseMode() noexcept
     pout() << "DischargeInceptionStepper::parseMode" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   std::string str;
 
-  pp.get("mode", str);
+  str = options.value<std::string>(block, "mode");
   if (str == "stationary") {
     m_mode = Mode::Stationary;
   }
@@ -460,13 +546,14 @@ DischargeInceptionStepper<P>::parseVoltages() noexcept
     pout() << "DischargeInceptionStepper::parseVoltages" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
-  pp.get("rel_step_dU", m_relativeDeltaU);
-  pp.get("step_dK", m_deltaK);
-  pp.get("limit_max_K", m_maxKLimit);
-  pp.get("K_inception", m_inceptionK);
-  pp.get("eval_townsend", m_evaluateTownsend);
+  m_relativeDeltaU   = options.value<Real>(block, "rel_step_dU");
+  m_deltaK           = options.value<Real>(block, "step_dK");
+  m_maxKLimit        = options.value<Real>(block, "limit_max_K");
+  m_inceptionK       = options.value<Real>(block, "K_inception");
+  m_evaluateTownsend = options.value<bool>(block, "eval_townsend");
 
   m_relativeDeltaU = 1.0 + m_relativeDeltaU;
 }
@@ -480,9 +567,10 @@ DischargeInceptionStepper<P>::parseOutput() noexcept
     pout() << "DischargeInceptionStepper::parseOutput" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
-  pp.get("output_file", m_outputFile);
+  m_outputFile = options.value<std::string>(block, "output_file");
 }
 
 template <typename P>
@@ -494,13 +582,14 @@ DischargeInceptionStepper<P>::parseInceptionAlgorithm() noexcept
     pout() << "DischargeInceptionStepper::parseInceptionAlgorithm" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   std::string str;
 
   // Get the inception algorithm
-  pp.get("full_integration", m_fullIntegration);
-  pp.get("inception_alg", str);
+  m_fullIntegration = options.value<bool>(block, "full_integration");
+  str               = options.value<std::string>(block, "inception_alg");
   if (str == "euler") {
     m_inceptionAlgorithm = IntegrationAlgorithm::Euler;
   }
@@ -511,13 +600,13 @@ DischargeInceptionStepper<P>::parseInceptionAlgorithm() noexcept
     MayDay::Error("Expected 'euler' or 'trapz' for 'DischargeInceptionStepper.inception_alg'");
   }
 
-  pp.get("min_phys_dx", m_minPhysDx);
-  pp.get("max_phys_dx", m_maxPhysDx);
-  pp.get("min_grid_dx", m_minGridDx);
-  pp.get("max_grid_dx", m_maxGridDx);
-  pp.get("alpha_dx", m_alphaDx);
-  pp.get("grad_alpha_dx", m_gradAlphaDx);
-  pp.get("townsend_grid_dx", m_townsendGridDx);
+  m_minPhysDx      = options.value<Real>(block, "min_phys_dx");
+  m_maxPhysDx      = options.value<Real>(block, "max_phys_dx");
+  m_minGridDx      = options.value<Real>(block, "min_grid_dx");
+  m_maxGridDx      = options.value<Real>(block, "max_grid_dx");
+  m_alphaDx        = options.value<Real>(block, "alpha_dx");
+  m_gradAlphaDx    = options.value<Real>(block, "grad_alpha_dx");
+  m_townsendGridDx = options.value<Real>(block, "townsend_grid_dx");
 
   if (m_minPhysDx <= 0.0) {
     MayDay::Abort("DischargeInceptionStepper.min_phys_dx must be > 0.0");
@@ -551,18 +640,19 @@ DischargeInceptionStepper<P>::parseTransportAlgorithm() noexcept
     pout() << "DischargeInceptionStepper::parseTransportAlgorithm" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   std::string str;
 
-  pp.get("transport_alg", str);
-  pp.get("ion_transport", m_ionTransport);
-  pp.get("cfl", m_cfl);
-  pp.get("first_dt", m_firstDt);
-  pp.get("min_dt", m_minDt);
-  pp.get("max_dt", m_maxDt);
-  pp.get("max_dt_growth", m_maxDtGrowth);
-  pp.get("voltage_eps", m_epsVoltage);
+  str            = options.value<std::string>(block, "transport_alg");
+  m_ionTransport = options.value<bool>(block, "ion_transport");
+  m_cfl          = options.value<Real>(block, "cfl");
+  m_firstDt      = options.value<Real>(block, "first_dt");
+  m_minDt        = options.value<Real>(block, "min_dt");
+  m_maxDt        = options.value<Real>(block, "max_dt");
+  m_maxDtGrowth  = options.value<Real>(block, "max_dt_growth");
+  m_epsVoltage   = options.value<Real>(block, "voltage_eps");
 
   CH_assert(m_minDt >= 0.0);
   CH_assert(m_maxDt >= 0.0);
@@ -604,14 +694,13 @@ DischargeInceptionStepper<P>::parsePlotVariables() noexcept
   m_plotEta                  = false;
   m_plotTownsend             = false;
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   // Get plot variables.
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> plotVars = options.value<std::vector<std::string>>(block, "plt_vars");
+  const int                      num      = static_cast<int>(plotVars.size());
   if (num > 0) {
-    Vector<std::string> plotVars(num);
-    pp.getarr("plt_vars", plotVars, 0, num);
-
     for (int i = 0; i < num; i++) {
       if (plotVars[i] == "field") {
         m_plotField = true;

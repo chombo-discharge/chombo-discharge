@@ -18,7 +18,6 @@
 // Chombo includes
 #include <CH_Timer.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #include <BoxIterator.H>
 #include <EBArith.H>
 
@@ -39,9 +38,6 @@ PetscHelmholtzOp::PetscHelmholtzOp() noexcept
   m_matrix    = nullptr;
   m_alpha     = 0.0;
   m_beta      = 0.0;
-
-  ParmParse pp("PetscHelmholtzOp");
-  pp.query("verbose", m_verbose);
 }
 
 PetscHelmholtzOp::~PetscHelmholtzOp() noexcept

@@ -24,7 +24,7 @@ The three test cases differ in the background ionization and in photoionization:
   case 2: n_e = n_i = 1e9 m^-3,  no photoionization
   case 3: n_e = n_i = 1e9 m^-3,  photoionization with the three-term Helmholtz fit of Bourdon et al.
 
-Run this script in this directory to rewrite bagheri2018_coefficients.dat and case1.json, case2.json, case3.json.
+Run this script in this directory to rewrite bagheri2018_coefficients.dat and chemistry1.json, chemistry2.json, chemistry3.json.
 """
 
 import json
@@ -137,6 +137,6 @@ def chemistry(background, photoionization):
 
 
 for case, background, photo in [(1, 1.0e13, False), (2, 1.0e9, False), (3, 1.0e9, True)]:
-    with open("case%d.json" % case, "w") as f:
+    with open("chemistry%d.json" % case, "w") as f:
         json.dump(chemistry(background, photo), f, indent=2)
         f.write("\n")

@@ -1,6 +1,7 @@
 #include <CD_Driver.H>
 #include <CD_KMCSolver.H>
 #include <CD_KMCSingleStateReaction.H>
+#include <CD_Initialize.H>
 
 // TLDR: This program solves for the Schlogl model reactions
 //
@@ -29,9 +30,32 @@ using KMCState      = KMCSingleState<FPR>;
 using KMCReaction   = KMCSingleStateReaction<KMCState, FPR>;
 using KMCSolverType = KMCSolver<KMCReaction, KMCState, FPR>;
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Schlogl example")
+                                 .add<int>("nsteps", "Number of time steps")
+                                 .add<std::string>("algorithm", "Integration algorithm")
+                                 .add<int>("num_crit",
+                                           "Firings from a negative population that make a reaction critical")
+                                 .add<int>("num_ssa", "Number of SSA steps when tau-leaping is inefficient")
+                                 .add<Real>("eps", "Largest relative change of the propensities in a step")
+                                 .add<Real>("ssa_lim", "When to switch from tau-leaping to SSA")
+                                 .add<int>("max_iter", "Maximum number of iterations of implicit algorithms")
+                                 .add<Real>("exit_tol", "Exit tolerance of implicit algorithms");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   // Seed the RNG
@@ -60,7 +84,7 @@ main(int argc, char* argv[])
   reactionList.emplace_back(c4R);
 
   // Read input variables
-  ParmParse pp;
+  const Case::Json app = applicationBlock();
 
   Real SSAlim   = 0.1;
   Real eps      = 0.3;
@@ -72,14 +96,14 @@ main(int argc, char* argv[])
 
   std::string alg;
 
-  pp.get("nsteps", numSteps);
-  pp.get("algorithm", alg);
-  pp.get("num_crit", numCrit);
-  pp.get("num_ssa", numSSA);
-  pp.get("eps", eps);
-  pp.get("ssa_lim", SSAlim);
-  pp.get("max_iter", maxIter);
-  pp.get("exit_tol", exitTol);
+  numSteps = applicationOptions().value<int>(app, "nsteps");
+  alg      = applicationOptions().value<std::string>(app, "algorithm");
+  numCrit  = applicationOptions().value<int>(app, "num_crit");
+  numSSA   = applicationOptions().value<int>(app, "num_ssa");
+  eps      = applicationOptions().value<Real>(app, "eps");
+  SSAlim   = applicationOptions().value<Real>(app, "ssa_lim");
+  maxIter  = applicationOptions().value<int>(app, "max_iter");
+  exitTol  = applicationOptions().value<Real>(app, "exit_tol");
 
   // Define the Kinetic Monte Carlo solver and run it until the stop time.
   KMCSolverType kmcSolver(reactionList);

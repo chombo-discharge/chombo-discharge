@@ -34,12 +34,12 @@
 #include <CD_NamespaceHeader.H>
 
 /**
- * @brief Global chombo-discharge ParmParse input parameter object. This must have global lifetime.
+ * @brief Empty ParmParse table, for the Chombo classes that query ParmParse for settings of their own.
  */
 extern ParmParse* dischargeParser;
 
 /**
- * @brief The case the run reads, or nullptr if it reads an input file.
+ * @brief The case the run reads, or nullptr before initialize().
  */
 extern Case* dischargeCase;
 
@@ -51,13 +51,22 @@ extern std::string dischargeInputFile;
 /**
  * @brief Options of the app block of a case, or nullptr.
  * @details An application that reads options of its own sets this before initialize(), so that the schema describes
- * the app block and runCase() checks it.
+ * the app block and initialize() checks it.
  */
 extern const Options* dischargeApplicationOptions;
 
 /**
+ * @brief The app block of the case the run reads.
+ * @details Applications read their options from it with the table they set as dischargeApplicationOptions. A case
+ * without an app block gives an empty block, so that every option takes its default.
+ * @return The app block.
+ */
+Case::Json
+applicationBlock();
+
+/**
  * @brief chombo-discharge main initialization function.
- * @details This initializes MPI and possibly also PETSc, and builds the ParmParse table used for fetching argument.
+ * @details This initializes MPI and possibly also PETSc,  and reads the case.
  * @param[in] argc The usual number of arguments on the command line.
  * @param[in] argv[] Usual arguments.
  * @return Exit code (0 on success).

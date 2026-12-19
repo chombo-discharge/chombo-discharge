@@ -33,12 +33,6 @@ runCase()
     MayDay::Error("runCase - this program runs a case: pass a .json file");
   }
 
-  if (dischargeApplicationOptions != nullptr) {
-    const Case::Json& json = dischargeCase->json();
-
-    dischargeApplicationOptions->validate(json.contains("app") ? json["app"] : Case::Json::object(), "app");
-  }
-
   // Seed the random number generator before any class is built, since some draw random numbers when constructed.
   Random::seed();
 

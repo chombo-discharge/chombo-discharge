@@ -14,9 +14,6 @@
 #include <filesystem>
 #include <optional>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_ItoKMCGodunovStepper.H>
 #include <CD_Timer.H>
@@ -164,6 +161,66 @@ ItoKMCGodunovStepper::barrier() const noexcept
   }
 }
 
+Options
+ItoKMCGodunovStepper::godunovOptions(const std::string& a_name, const std::string& a_description)
+{
+  return ItoKMCStepper::baseOptions(a_name, a_description)
+    .add<bool>("extend_conductivity", "Extend the conductivity into cut cells")
+    .runtime()
+    .add<std::string>("algorithm", "Time integrator")
+    .choices({"euler_maruyama"})
+    .runtime()
+    .add<Real>("abort_max_field", "Abort when the field exceeds this")
+    .unit("V/m")
+    .runtime()
+    .add<int>("rho_filter_num", "Number of filter passes over the space charge")
+    .runtime()
+    .add<int>("rho_filter_max_stride", "Largest stride of the space charge filter")
+    .runtime()
+    .add<Real>("rho_filter_alpha", "Weight of the space charge filter")
+    .runtime()
+    .add<int>("cond_filter_num", "Number of filter passes over the conductivity")
+    .runtime()
+    .add<int>("cond_filter_max_stride", "Largest stride of the conductivity filter")
+    .runtime()
+    .add<Real>("cond_filter_alpha", "Weight of the conductivity filter")
+    .runtime()
+    .add<bool>("checkpoint_particles", "Write the particles to checkpoint files")
+    .defaultValue(false)
+    .runtime()
+    .add<std::string>("secondary_emission", "Emit secondary particles before or after the reactions")
+    .choices({"before_reactions", "after_reactions"})
+    .runtime()
+    .add<std::string>("diffusive_deposit", "Deposition of particles that diffuse into the boundary")
+    .choices({"inside", "cancel", "reflect_rho", "reflect_ito"})
+    .runtime()
+    .add<bool>("rho_dagger_hop", "Use the particle hop when computing the predicted space charge")
+    .runtime()
+    .add<Real>("reactive_E_centering", "Centering of the field used by the reactions, between 0 and 1")
+    .minimum(0.0)
+    .maximum(1.0)
+    .runtime()
+    .add<bool>("plot_particles", "Write the particles at every plot")
+    .defaultValue(false)
+    .runtime();
+}
+
+const Options&
+ItoKMCGodunovStepper::options()
+{
+  static const Options table = ItoKMCGodunovStepper::godunovOptions(
+    "ItoKMCGodunovStepper",
+    "Advances the ItoKMC equations with a Godunov splitting");
+
+  return table;
+}
+
+const Options&
+ItoKMCGodunovStepper::stepperOptions() const
+{
+  return ItoKMCGodunovStepper::options();
+}
+
 void
 ItoKMCGodunovStepper::parseOptions() noexcept
 {
@@ -209,13 +266,11 @@ ItoKMCGodunovStepper::parseAlgorithm() noexcept
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::parseAlgorithm" << endl;
   }
-
-  ParmParse   pp(this->m_name.c_str());
   std::string str;
 
-  pp.get("extend_conductivity", m_extendConductivityEB);
-  pp.get("algorithm", str);
-  pp.get("abort_max_field", m_maxFieldAbort);
+  m_extendConductivityEB = this->option<bool>("extend_conductivity");
+  str                    = this->option<std::string>("algorithm");
+  m_maxFieldAbort        = this->option<Real>("abort_max_field");
 
   // Get algorithm
   if (str == "euler_maruyama") {
@@ -233,8 +288,6 @@ ItoKMCGodunovStepper::parseFiltering() noexcept
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::parseFiltering" << endl;
   }
-
-  ParmParse   pp(this->m_name.c_str());
   std::string str;
 
   m_rhoFilterNum       = -1;
@@ -245,13 +298,13 @@ ItoKMCGodunovStepper::parseFiltering() noexcept
   m_condFilterMaxStride = 1;
   m_condFilterAlpha     = 0.5;
 
-  pp.get("rho_filter_num", m_rhoFilterNum);
-  pp.get("rho_filter_max_stride", m_rhoFilterMaxStride);
-  pp.get("rho_filter_alpha", m_rhoFilterAlpha);
+  m_rhoFilterNum       = this->option<int>("rho_filter_num");
+  m_rhoFilterMaxStride = this->option<int>("rho_filter_max_stride");
+  m_rhoFilterAlpha     = this->option<Real>("rho_filter_alpha");
 
-  pp.get("cond_filter_num", m_condFilterNum);
-  pp.get("cond_filter_max_stride", m_condFilterMaxStride);
-  pp.get("cond_filter_alpha", m_condFilterAlpha);
+  m_condFilterNum       = this->option<int>("cond_filter_num");
+  m_condFilterMaxStride = this->option<int>("cond_filter_max_stride");
+  m_condFilterAlpha     = this->option<Real>("cond_filter_alpha");
 
   if (m_rhoFilterAlpha <= 0.0 || m_rhoFilterAlpha >= 1.0) {
     MayDay::Abort("ItoKMCGodunovStepper::parseFiltering -- cannot have alpha <= 0 or alpha >= 1 for rho_filter");
@@ -269,9 +322,7 @@ ItoKMCGodunovStepper::parseCheckpointParticles() noexcept
     pout() << this->m_name + "::parseCheckpointParticles" << endl;
   }
 
-  ParmParse pp(this->m_name.c_str());
-
-  pp.query("checkpoint_particles", m_writeCheckpointParticles);
+  m_writeCheckpointParticles = this->option<bool>("checkpoint_particles");
 }
 
 void
@@ -282,11 +333,9 @@ ItoKMCGodunovStepper::parseSecondaryEmissionSpecification() noexcept
     pout() << this->m_name + "::parseSecondaryEmissionSpecification" << endl;
   }
 
-  ParmParse pp(this->m_name.c_str());
-
   std::string str;
 
-  pp.query("secondary_emission", str);
+  str = this->option<std::string>("secondary_emission");
 
   if (str == "before_reactions") {
     m_emitSecondaryParticlesBeforeReactions = true;
@@ -410,11 +459,9 @@ ItoKMCGodunovStepper::parseDiffusiveDeposit() noexcept
     pout() << this->m_name + "::parseDiffusiveDeposit" << endl;
   }
 
-  ParmParse pp(this->m_name.c_str());
-
   std::string str;
 
-  pp.get("diffusive_deposit", str);
+  str = this->option<std::string>("diffusive_deposit");
 
   if (str == "inside") {
     m_diffusiveDeposit = DiffusiveDeposit::Inside;
@@ -445,9 +492,7 @@ ItoKMCGodunovStepper::parseRhoDaggerHop() noexcept
     pout() << this->m_name + "::parseRhoDaggerHop" << endl;
   }
 
-  ParmParse pp(this->m_name.c_str());
-
-  pp.get("rho_dagger_hop", m_rhoDaggerHop);
+  m_rhoDaggerHop = this->option<bool>("rho_dagger_hop");
 }
 
 void
@@ -458,9 +503,7 @@ ItoKMCGodunovStepper::parseReactiveFieldCentering() noexcept
     pout() << this->m_name + "::parseReactiveFieldCentering" << endl;
   }
 
-  ParmParse pp(this->m_name.c_str());
-
-  pp.get("reactive_E_centering", m_reactiveFieldCentering);
+  m_reactiveFieldCentering = this->option<Real>("reactive_E_centering");
 
   // Anything outside [0,1] extrapolates past the two fields that were actually solved for, which has no
   // physical justification.
@@ -2757,11 +2800,7 @@ ItoKMCGodunovStepper::plotParticles() const noexcept
     pout() << this->m_name + "::plotParticles" << endl;
   }
 
-  bool plotParticles = false;
-
-  ParmParse pp(this->m_name.c_str());
-
-  pp.query("plot_particles", plotParticles);
+  const bool plotParticles = this->option<bool>("plot_particles");
 
   if (plotParticles) {
 

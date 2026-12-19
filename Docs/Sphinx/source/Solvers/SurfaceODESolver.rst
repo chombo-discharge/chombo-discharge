@@ -138,7 +138,10 @@ Input options
 
 Several input options are available for configuring the run-time configuration of ``SurfaceODESolver``, which are listed below
 
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.options
+.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolverImplem.H
+   :language: c++
+   :start-at: SurfaceODESolver<N>::options()
+   :end-at: return table;
    :caption: Input options for the ``SurfaceODESolver<N>`` class.
 	     All options are run-time configurable.   
 

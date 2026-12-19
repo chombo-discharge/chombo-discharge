@@ -485,8 +485,10 @@ _____________
 When running the ``CdrCTU`` solver the user can adjust the advective algorithm by turning on/off slope limiters and the transverse term through the class options:
 Several options are available for adjusting the behavior of the discretization, as given below:
 
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrCTU.options
-   :language: text
+.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrCTU.cpp
+   :language: c++
+   :start-at: CdrCTU::options()
+   :end-at: return table;
 
 We do not discuss all options here, but note the following:
 
@@ -494,7 +496,7 @@ We do not discuss all options here, but note the following:
 * ``CdrCTU.use_ctu``, which must be *true* or *false*.
   If setting this to false, transverse terms are turned off the ``CdrCTU`` will use the donor-cell scheme and time step restriction.
 * All options that begin with ``gmg_`` indicate control over how the geometric multigrid algorithm operates, e.g., number of smoothings on each level or the bottom solver type.
-  In particular, ``gmg_reflux_free`` (default ``false``) selects the reflux-free AMR operator, which fills coarse-level coarse-fine interface fluxes by conservatively averaging the fine-level fluxes computed from the composite solution, rather than applying a separate reflux correction step.
+  In particular, ``gmg_coarse_fine_fluxes`` (default ``reflux``) selects how the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` applies a separate reflux correction step, while ``coarsen`` fills them by conservatively averaging the fine-level fluxes computed from the composite solution.
   The two formulations are mathematically equivalent.
 * ``CdrCTU.plt_vars`` indicate which variables are added to plot files.
 * ``CdrCTU.which_redistribution`` selects the cut-cell stabilization, see :ref:`Chap:ExplicitDivergence`.

@@ -252,8 +252,8 @@ protected:
 
 /**
  * @brief Map a solver-type string to the corresponding enum.
- * @details Pure string-to-enum conversion; the host solver is responsible for reading the input database (the
- *          Krylov module deliberately does not call ParmParse). Aborts on an unrecognised string.
+ * @details Pure string-to-enum conversion; the host solver is responsible for reading its options. Aborts on an
+ *          unrecognised string.
  * @param[in] a_str One of 'gmg', 'gmres', or 'bicgstab'.
  * @return The corresponding SolverType.
  */

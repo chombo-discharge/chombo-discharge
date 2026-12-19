@@ -41,11 +41,35 @@ ItoKMCBackgroundEvaluator::ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics
   this->parseOptions();
 
   // Parse BackgroundEvaluator-specific options
-  ParmParse pp(this->m_name.c_str());
-  pp.query("max_field_exit_crit", m_maxFieldExitCrit);
-  pp.query("rel_field_exit_crit", m_relFieldExitCrit);
-  pp.query("optical_solver", m_opticalSolver);
-  pp.query("max_initial_time_step", m_maxInitialTimeStep);
+  m_maxFieldExitCrit   = this->option<Real>("max_field_exit_crit");
+  m_relFieldExitCrit   = this->option<Real>("rel_field_exit_crit");
+  m_opticalSolver      = this->option<std::string>("optical_solver");
+  m_maxInitialTimeStep = this->option<Real>("max_initial_time_step");
+}
+
+const Options&
+ItoKMCBackgroundEvaluator::options()
+{
+  static const Options
+    table = ItoKMCGodunovStepper::godunovOptions("ItoKMCBackgroundEvaluator",
+                                                 "Evolves the background ionization until the field settles")
+              .add<Real>("max_field_exit_crit", "Stop when the largest change of the field is below this")
+              .defaultValue(std::numeric_limits<Real>::max())
+              .add<Real>("rel_field_exit_crit", "Stop when the largest relative change of the field is below this")
+              .defaultValue(std::numeric_limits<Real>::max())
+              .add<std::string>("optical_solver", "Radiative transfer solver whose photons are counted")
+              .defaultValue(std::string("2PN2"))
+              .add<Real>("max_initial_time_step", "Largest first time step")
+              .unit("s")
+              .defaultValue(0.0);
+
+  return table;
+}
+
+const Options&
+ItoKMCBackgroundEvaluator::stepperOptions() const
+{
+  return ItoKMCBackgroundEvaluator::options();
 }
 
 void

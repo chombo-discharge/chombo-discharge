@@ -15,10 +15,10 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_MeshODEStepper.H>
+#include <CD_Case.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
 
@@ -143,6 +143,34 @@ MeshODEStepper::parseRuntimeOptions()
   this->parseVerbosity();
 }
 
+const Options&
+MeshODEStepper::options()
+{
+  static const Options table = Options("MeshODEStepper", "Integrates an ordinary differential equation in every cell")
+                                 .add<Real>("init_phi", "Initial value, unless the case gives initial_data")
+                                 .add<Real>("frequency", "Frequency of the source term, unless the case gives rhs")
+                                 .unit("1/s")
+                                 .add<Real>("dt", "Time step")
+                                 .unit("s")
+                                 .minimum(0.0)
+                                 .add<int>("components", "Number of components")
+                                 .defaultValue(1)
+                                 .minimum(1)
+                                 .add<std::string>("integration", "Time integrator")
+                                 .choices({"euler", "rk2", "rk4"})
+                                 .runtime()
+                                 .add<int>("verbosity", "Verbosity")
+                                 .runtime()
+                                 .object("ode", "The ODE solver")
+                                 .optional()
+                                 .functions("initial_data", "Initial values, as functions of position")
+                                 .optional()
+                                 .functions("rhs", "Right-hand side, as functions of time and the components")
+                                 .optional();
+
+  return table;
+}
+
 void
 MeshODEStepper::parseProblem()
 {
@@ -151,19 +179,13 @@ MeshODEStepper::parseProblem()
     pout() << "MeshODEStepper::parseProblem()" << endl;
   }
 
-  ParmParse pp("MeshODEStepper");
+  const Options&   options   = MeshODEStepper::options();
+  const Case::Json block     = Case::active().block("stepper", options, "MeshODEStepper");
+  const Real       initPhi   = options.value<Real>(block, "init_phi");
+  const Real       frequency = options.value<Real>(block, "frequency");
 
-  Real initPhi   = 0.0;
-  Real frequency = 0.0;
-
-  pp.get("init_phi", initPhi);
-  pp.get("frequency", frequency);
-  pp.get("dt", m_dt);
-  pp.query("components", m_numComponents);
-
-  if (m_numComponents < 1) {
-    MayDay::Error("MeshODEStepper::parseProblem -- 'components' must be at least 1");
-  }
+  m_dt            = options.value<Real>(block, "dt");
+  m_numComponents = options.value<int>(block, "components");
 
   m_initialData = [initPhi, n = m_numComponents](const RealVect& a_pos, Real* a_y) -> void {
     for (int i = 0; i < n; i++) {
@@ -294,11 +316,10 @@ MeshODEStepper::parseIntegrator()
     pout() << "MeshODEStepper::parseIntegrator()" << endl;
   }
 
-  ParmParse pp("MeshODEStepper");
+  const std::string str = MeshODEStepper::options().value<std::string>(
+    Case::active().block("stepper", MeshODEStepper::options(), "MeshODEStepper"),
+    "integration");
 
-  std::string str;
-
-  pp.get("integration", str);
   if (str == "euler") {
     m_algorithm = IntegrationAlgorithm::Euler;
   }
@@ -321,9 +342,9 @@ MeshODEStepper::parseVerbosity()
     pout() << "MeshODEStepper::parseVerbosity()" << endl;
   }
 
-  ParmParse pp("MeshODEStepper");
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = MeshODEStepper::options().value<int>(
+    Case::active().block("stepper", MeshODEStepper::options(), "MeshODEStepper"),
+    "verbosity");
 }
 
 void

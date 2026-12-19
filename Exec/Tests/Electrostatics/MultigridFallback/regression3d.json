@@ -115,7 +115,7 @@
       "gmg_reduce_order": true,
       "gmg_bottom_solver": ["simple", 16],
       "gmg_bottom_verbosity": -1,
-      "gmg_reflux_free": false,
+      "gmg_coarse_fine_fluxes": "reflux",
       "ksp_type": "gmres",
       "ksp_gmres_restart": 30,
       "pc_type": "gamg",

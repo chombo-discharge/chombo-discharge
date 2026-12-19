@@ -588,7 +588,10 @@ Input options
 
 Several input options are available for configuring the run-time configuration of ``ItoSolver``, which are listed in :numref:`ItoInputOptions`.
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.options
+.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.cpp
+   :language: c++
+   :start-at: ItoSolver::options()
+   :end-at: return table;
    :name: ItoInputOptions
    :caption: Input options for the ``ItoSolver`` class.
 	     Most are run-time configurable; ``seed`` and ``diffusion_grad_drift`` are read once at setup.

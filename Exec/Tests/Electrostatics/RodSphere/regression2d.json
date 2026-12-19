@@ -125,7 +125,7 @@
     "box_sorting": "morton",
     "init_rho": 1e-10,
     "init_sigma": 1e-10,
-    "rho_center": [-0.5, -0.5],
+    "rho_center": [-0.5, -0.5, 0.0],
     "rho_radius": 0.25
   }
 }

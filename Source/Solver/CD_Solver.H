@@ -91,6 +91,22 @@ public:
   setTime(const int a_step, const Real a_time, const Real a_dt) = 0;
 
   /**
+   * @brief Set the dotted path of the block of the case that the solver reads its options from.
+   * @details Each kind of solver has a default path, e.g. stepper.field. An application that builds more than one
+   * solver of a kind gives each of the others a block of its own, e.g. in app. Call this before parseOptions().
+   * @param[in] a_casePath Dotted path of the block.
+   */
+  void
+  setCasePath(const std::string& a_casePath) noexcept;
+
+  /**
+   * @brief Get the dotted path of the block of the case that the solver reads its options from.
+   * @return The path.
+   */
+  const std::string&
+  getCasePath() const noexcept;
+
+  /**
    * @brief Read the options of the solver.
    */
   virtual void

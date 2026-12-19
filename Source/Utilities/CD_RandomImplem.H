@@ -25,7 +25,7 @@
 
 // Our includes
 #include <CD_Random.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_Location.H>
 #include <CD_Units.H>
 #include <CD_NamespaceHeader.H>
@@ -44,7 +44,7 @@ inline void
 Random::seed()
 {
   if (!s_seeded) {
-    const Case::Json block = ParmParseBridge::block("random", Random::options(), "Random");
+    const Case::Json block = Case::active().block("random", Random::options(), "Random");
 
     const int seed = Random::options().value<int>(block, "seed");
 
