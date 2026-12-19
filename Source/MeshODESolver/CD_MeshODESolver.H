@@ -19,6 +19,7 @@
 // Our includes
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -264,6 +265,13 @@ public:
    */
   virtual Vector<std::string>
   getPlotVariableNames() const noexcept;
+
+  /**
+   * @brief The variables this solver publishes: the solution and the right-hand side, with N components each.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Write plot data to output holder.

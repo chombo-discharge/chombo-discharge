@@ -1604,43 +1604,7 @@ ItoSolver::getNumberOfPlotVariables() const
     pout() << m_name + "::getNumberOfPlotVariables" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotPhi) {
-    numPlotVars += 1;
-  }
-  if (m_plotDiffCo && m_isDiffusive) {
-    numPlotVars += 1;
-  }
-  if (m_plotDiffusionGradient && m_isDiffusive && m_diffusionGradientDrift) {
-    numPlotVars += SpaceDim;
-  }
-  if (m_plotVelocity && m_isMobile) {
-    numPlotVars += SpaceDim;
-  }
-  if (m_plotParticles) {
-    numPlotVars += 1;
-  }
-  if (m_plotParticlesEB) {
-    numPlotVars += 1;
-  }
-  if (m_plotParticlesDomain) {
-    numPlotVars += 1;
-  }
-  if (m_plotParticlesSource) {
-    numPlotVars += 1;
-  }
-  if (m_plotParticlesCovered) {
-    numPlotVars += 1;
-  }
-  if (m_plotEnergyDensity) {
-    numPlotVars += 1;
-  }
-  if (m_plotAverageEnergy) {
-    numPlotVars += 1;
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -1651,51 +1615,186 @@ ItoSolver::getPlotVariableNames() const
     pout() << m_name + "::getPlotVariableNames" << endl;
   }
 
-  Vector<std::string> names(0);
+  return this->variables().plotNames();
+}
 
-  if (m_plotPhi) {
-    names.push_back(m_name + " phi");
-  }
-  if (m_plotDiffCo && m_isDiffusive) {
-    names.push_back(m_name + " diffusion_coefficient");
-  }
-  if (m_plotDiffusionGradient && m_isDiffusive && m_diffusionGradientDrift) {
-    names.push_back("x-Diffusion gradient " + m_name);
-    names.push_back("y-Diffusion gradient " + m_name);
-    if (SpaceDim == 3) {
-      names.push_back("z-Diffusion gradient " + m_name);
-    }
-  }
-  if (m_plotVelocity && m_isMobile) {
-    names.push_back("x-Velocity field " + m_name);
-    names.push_back("y-Velocity field " + m_name);
-    if (SpaceDim == 3) {
-      names.push_back("z-Velocity field " + m_name);
-    }
-  }
-  if (m_plotParticles) {
-    names.push_back(m_name + " particles");
-  }
-  if (m_plotParticlesEB) {
-    names.push_back(m_name + " eb_particles");
-  }
-  if (m_plotParticlesDomain) {
-    names.push_back(m_name + " domain_particles");
-  }
-  if (m_plotParticlesSource) {
-    names.push_back(m_name + " source_particles");
-  }
-  if (m_plotParticlesCovered) {
-    names.push_back(m_name + " covered_particles");
-  }
-  if (m_plotEnergyDensity) {
-    names.push_back(m_name + " energy * phi");
-  }
-  if (m_plotAverageEnergy) {
-    names.push_back(m_name + " average_energy");
+VariableTable
+ItoSolver::variables() const
+{
+  CH_TIME("ItoSolver::variables");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables" << endl;
   }
 
-  return names;
+  using Kind = VariableTable::Kind;
+
+  const auto vectorNames = [this](const std::string& a_name) -> std::vector<std::string> {
+    std::vector<std::string> names = {"x-" + a_name + " " + m_name, "y-" + a_name + " " + m_name};
+
+    if (SpaceDim == 3) {
+      names.emplace_back("z-" + a_name + " " + m_name);
+    }
+
+    return names;
+  };
+
+  // Writes mesh data, filling the ghost cells but not moving the data to the centroids.
+  const auto mesh = [this](const EBAMRCellData& a_data) -> VariableTable::Plot {
+    const EBAMRCellData* data = &a_data;
+
+    return
+      [this,
+       data](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        this->writeData(a_output, a_comp, *data, a_outputRealm, a_level, false, true);
+      };
+  };
+
+  // Writes a quantity of the particles that a_deposit deposits with NGP on a level.
+  const auto particles =
+    [this](const std::function<void(LevelData<EBCellFAB>&, const int)>& a_deposit) -> VariableTable::Plot {
+    return [this, a_deposit](LevelData<EBCellFAB>& a_output,
+                             int&                  a_comp,
+                             const std::string&    a_outputRealm,
+                             const int             a_level) -> void {
+      Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
+                                                                       m_phase,
+                                                                       a_level,
+                                                                       1,
+                                                                       m_amr->getNumberOfGhostCells());
+
+      a_deposit(*scratch, a_level);
+
+      m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
+
+      a_comp++;
+    };
+  };
+
+  const auto weights = [this, particles](const WhichContainer a_container) -> VariableTable::Plot {
+    return particles([this, a_container](LevelData<EBCellFAB>& a_scratch, const int a_level) -> void {
+      this->depositWeightNGP(a_scratch, m_particleContainers.at(a_container), a_level);
+    });
+  };
+
+  const auto energy = [](const ParticleSoA<ItoParticle>& a_leaf, const std::size_t a_i) -> Real {
+    return a_leaf.weight(a_i) * a_leaf.template get<&ItoParticle::energy>(a_i);
+  };
+
+  VariableTable table;
+
+  table.add("phi", "1/m^3", Kind::Cell, Location::Cell::Center, {m_name + " phi"}, m_plotPhi, mesh(m_phi));
+
+  if (m_isDiffusive) {
+    table.add("dco",
+              "m^2/s",
+              Kind::Cell,
+              Location::Cell::Center,
+              {m_name + " diffusion_coefficient"},
+              m_plotDiffCo,
+              mesh(m_diffusionFunction));
+  }
+
+  // The gradient is computed from the current diffusion coefficient. The scratch data is zeroed because the plot data
+  // includes ghost cells, and the gradient does not write the corner ghost cells outside the domain.
+  if (m_isDiffusive && m_diffusionGradientDrift) {
+    table.add(
+      "grad_dco",
+      "m/s",
+      Kind::Cell,
+      Location::Cell::Center,
+      vectorNames("Diffusion gradient"),
+      m_plotDiffusionGradient,
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        Scratch<EBAMRCellData> gradient = m_amr->fetchScratch<EBAMRCellData>(m_realm,
+                                                                             m_phase,
+                                                                             SpaceDim,
+                                                                             m_amr->getNumberOfGhostCells());
+
+        DataOps::setValue(gradient, 0.0);
+
+        this->computeDiffusionGradient(gradient);
+
+        this->writeData(a_output, a_comp, gradient, a_outputRealm, a_level, false, true);
+      });
+  }
+
+  if (m_isMobile) {
+    table.add("vel",
+              "m/s",
+              Kind::Cell,
+              Location::Cell::Center,
+              vectorNames("Velocity field"),
+              m_plotVelocity,
+              mesh(m_velocityFunction));
+  }
+
+  table.add("part",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " particles"},
+            m_plotParticles,
+            weights(WhichContainer::Bulk));
+  table.add("eb_part",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " eb_particles"},
+            m_plotParticlesEB,
+            weights(WhichContainer::EB));
+  table.add("dom_part",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " domain_particles"},
+            m_plotParticlesDomain,
+            weights(WhichContainer::Domain));
+  table.add("src_part",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " source_particles"},
+            m_plotParticlesSource,
+            weights(WhichContainer::Source));
+  table.add("covered_part",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " covered_particles"},
+            m_plotParticlesCovered,
+            weights(WhichContainer::Covered));
+  table.add("energy_density",
+            "eV",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " energy * phi"},
+            m_plotEnergyDensity,
+            particles([this, energy](LevelData<EBCellFAB>& a_scratch, const int a_level) -> void {
+              this->depositGatheredNGP(a_scratch, m_particleContainers.at(WhichContainer::Bulk), a_level, energy);
+            }));
+
+  // The average energy is the deposited energy divided by the deposited weight, or zero where there is no weight.
+  table.add(
+    "average_energy",
+    "eV",
+    Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " average_energy"},
+    m_plotAverageEnergy,
+    particles([this, energy](LevelData<EBCellFAB>& a_scratch, const int a_level) -> void {
+      Scratch<LevelData<EBCellFAB>> weight = m_amr->fetchLevelScratch(m_realm,
+                                                                      m_phase,
+                                                                      a_level,
+                                                                      1,
+                                                                      m_amr->getNumberOfGhostCells());
+
+      this->depositWeightNGP(weight, m_particleContainers.at(WhichContainer::Bulk), a_level);
+      this->depositGatheredNGP(a_scratch, m_particleContainers.at(WhichContainer::Bulk), a_level, energy);
+
+      DataOps::divideFallback(a_scratch, weight, 0.0, *m_amr->getMultiCutVofIterator(m_realm, m_phase)[a_level]);
+    }));
+
+  return table;
 }
 
 void
@@ -1704,9 +1803,7 @@ ItoSolver::writePlotData(LevelData<EBCellFAB>& a_output,
                          const std::string&    a_outputRealm,
                          const int             a_level) const noexcept
 {
-  CH_TIMERS("ItoSolver::writePlotData");
-  CH_TIMER("ItoSolver::writePlotData::mesh_data", t1);
-  CH_TIMER("ItoSolver::writePlotData::particle_data", t2);
+  CH_TIME("ItoSolver::writePlotData");
   if (m_verbosity > 5) {
     pout() << m_name + "::writePlotData" << endl;
   }
@@ -1715,125 +1812,7 @@ ItoSolver::writePlotData(LevelData<EBCellFAB>& a_output,
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
-                                                                   m_phase,
-                                                                   a_level,
-                                                                   1,
-                                                                   m_amr->getNumberOfGhostCells());
-
-  // Write phi
-  CH_START(t1);
-  if (m_plotPhi) {
-    const Interval srcInterval(m_comp, m_comp);
-    const Interval dstInterval(a_comp, a_comp);
-
-    this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, false, true);
-  }
-
-  // Plot diffusion coefficient
-  if (m_plotDiffCo && m_isDiffusive) {
-    const Interval srcInterval(m_comp, m_comp);
-    const Interval dstInterval(a_comp, a_comp);
-
-    this->writeData(a_output, a_comp, m_diffusionFunction, a_outputRealm, a_level, false, true);
-  }
-
-  // Plot the diffusion gradient, computed from the current diffusion field.
-  if (m_plotDiffusionGradient && m_isDiffusive && m_diffusionGradientDrift) {
-    Scratch<EBAMRCellData> diffusionGradient = m_amr->fetchScratch<EBAMRCellData>(m_realm,
-                                                                                  m_phase,
-                                                                                  SpaceDim,
-                                                                                  m_amr->getNumberOfGhostCells());
-
-    // The plot includes ghost cells, and the corner ghost cells outside the domain are not written by the gradient.
-    DataOps::setValue(diffusionGradient, 0.0);
-
-    this->computeDiffusionGradient(diffusionGradient);
-
-    this->writeData(a_output, a_comp, diffusionGradient, a_outputRealm, a_level, false, true);
-  }
-
-  // Write velocities
-  if (m_plotVelocity && m_isMobile) {
-    const Interval srcInterval(m_comp, SpaceDim - 1);
-    const Interval dstInterval(a_comp, a_comp + SpaceDim - 1);
-
-    this->writeData(a_output, a_comp, m_velocityFunction, a_outputRealm, a_level, false, true);
-  }
-  CH_STOP(t1);
-
-  CH_START(t2);
-  if (m_plotParticles) {
-    this->depositWeightNGP(scratch, m_particleContainers.at(WhichContainer::Bulk), a_level);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  if (m_plotParticlesEB) {
-    this->depositWeightNGP(scratch, m_particleContainers.at(WhichContainer::EB), a_level);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  if (m_plotParticlesDomain) {
-    this->depositWeightNGP(scratch, m_particleContainers.at(WhichContainer::Domain), a_level);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  if (m_plotParticlesSource) {
-    this->depositWeightNGP(scratch, m_particleContainers.at(WhichContainer::Source), a_level);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  if (m_plotParticlesCovered) {
-    this->depositWeightNGP(scratch, m_particleContainers.at(WhichContainer::Covered), a_level);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  if (m_plotEnergyDensity) {
-    this->depositGatheredNGP(scratch,
-                             m_particleContainers.at(WhichContainer::Bulk),
-                             a_level,
-                             [](const ParticleSoA<ItoParticle>& a_leaf, const std::size_t a_i) -> Real {
-                               return a_leaf.weight(a_i) * a_leaf.template get<&ItoParticle::energy>(a_i);
-                             });
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  if (m_plotAverageEnergy) {
-    Scratch<LevelData<EBCellFAB>> weight = m_amr->fetchLevelScratch(m_realm,
-                                                                    m_phase,
-                                                                    a_level,
-                                                                    1,
-                                                                    m_amr->getNumberOfGhostCells());
-
-    this->depositWeightNGP(weight, m_particleContainers.at(WhichContainer::Bulk), a_level);
-
-    this->depositGatheredNGP(scratch,
-                             m_particleContainers.at(WhichContainer::Bulk),
-                             a_level,
-                             [](const ParticleSoA<ItoParticle>& a_leaf, const std::size_t a_i) -> Real {
-                               return a_leaf.weight(a_i) * a_leaf.template get<&ItoParticle::energy>(a_i);
-                             });
-
-    // Set scratch = totalEnergy/totalWeight
-    DataOps::divideFallback(scratch, weight, 0.0, *m_amr->getMultiCutVofIterator(m_realm, m_phase)[a_level]);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, Interval(a_comp, a_comp), Interval(0, 0));
-
-    a_comp++;
-  }
-  CH_STOP(t2);
+  this->variables().writePlotData(a_output, a_comp, a_outputRealm, a_level);
 }
 
 void

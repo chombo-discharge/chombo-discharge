@@ -18,6 +18,7 @@
 #include <CD_ComputationalGeometry.H>
 #include <CD_ParticleContainer.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -238,6 +239,13 @@ public:
    */
   virtual Vector<std::string>
   getPlotVariableNames() const;
+
+  /**
+   * @brief The variables this solver publishes: the particle weights deposited on the mesh, and the velocity field.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Write plot data.

@@ -474,16 +474,7 @@ TracerParticleSolver<P>::getNumberOfPlotVariables() const
     pout() << m_name + "::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotWeight) {
-    numPlotVars += 1;
-  }
-  if (m_plotVelocity) {
-    numPlotVars += SpaceDim;
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 template <typename P>
@@ -495,24 +486,59 @@ TracerParticleSolver<P>::getPlotVariableNames() const
     pout() << m_name + "::getPlotVariableNames()" << endl;
   }
 
-  Vector<std::string> plotVarNames(0);
+  return this->variables().plotNames();
+}
 
-  if (m_plotWeight) {
-    plotVarNames.push_back(m_name + " density");
+template <typename P>
+inline VariableTable
+TracerParticleSolver<P>::variables() const
+{
+  CH_TIME("TracerParticleSolver::variables()");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables()" << endl;
   }
-  if (m_plotVelocity) {
-    plotVarNames.push_back("x-velocity " + m_name);
-  }
-  if (m_plotVelocity) {
-    plotVarNames.push_back("y-velocity " + m_name);
-  }
-#if CH_SPACEDIM == 3
-  if (m_plotVelocity) {
-    plotVarNames.push_back("z-velocity " + m_name);
-  }
-#endif
 
-  return plotVarNames;
+  using Kind = VariableTable::Kind;
+
+  std::vector<std::string> velocityNames = {"x-velocity " + m_name, "y-velocity " + m_name};
+
+  if (SpaceDim == 3) {
+    velocityNames.emplace_back("z-velocity " + m_name);
+  }
+
+  VariableTable table;
+
+  // The weights are deposited on every level for each level that is plotted.
+  table.add(
+    "weight",
+    "1/m^3",
+    Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " density"},
+    m_plotWeight,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      EBAMRCellData weight;
+
+      m_amr->allocate(weight, m_realm, m_phase, 1);
+
+      this->deposit(weight);
+
+      this->writeData(a_output, a_comp, weight, a_outputRealm, a_level, false, true);
+    });
+
+  // Plotting moves the velocity to the centroids.
+  table.add(
+    "velocity",
+    "m/s",
+    Kind::Cell,
+    Location::Cell::Center,
+    velocityNames,
+    m_plotVelocity,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_velocityField, a_outputRealm, a_level, true, true);
+    });
+
+  return table;
 }
 
 template <typename P>
@@ -527,20 +553,7 @@ TracerParticleSolver<P>::writePlotData(LevelData<EBCellFAB>& a_output,
     pout() << m_name + "::writePlotData" << endl;
   }
 
-  // Write the particle scalars.
-  if (m_plotWeight) {
-    EBAMRCellData weight;
-    m_amr->allocate(weight, m_realm, m_phase, 1);
-
-    this->deposit(weight);
-
-    this->writeData(a_output, a_comp, weight, a_outputRealm, a_level, false, true);
-  }
-
-  // Write the velocity field to the output data holder.
-  if (m_plotVelocity) {
-    this->writeData(a_output, a_comp, m_velocityField, a_outputRealm, a_level, true, true);
-  }
+  this->variables().writePlotData(a_output, a_comp, a_outputRealm, a_level);
 }
 
 template <typename P>
