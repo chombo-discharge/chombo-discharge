@@ -128,7 +128,7 @@ initialize(int argc, char* argv[])
       }
 
       typedTables.push_back(&SurfaceODESolver<1>::options());
-      typedTables.push_back(&MeshODESolver<1>::options());
+      typedTables.push_back(&MeshODESolver::options());
       typedTables.push_back(&TracerParticleSolver<TracerParticle>::options());
 
       for (const Options* table : typedTables) {

@@ -69,26 +69,33 @@ BuildContext::has(const std::string& a_path) const noexcept
   return true;
 }
 
-bool
-BuildContext::hasBlock(const std::string& a_path) const noexcept
+const Case::Json&
+BuildContext::value(const std::string& a_path) const
 {
-  const Case::Json* block = &m_case;
+  CH_TIME("BuildContext::value");
+
+  if (!(this->has(a_path))) {
+    MayDay::Error(("BuildContext - the case has no value " + a_path).c_str());
+  }
+
+  const Case::Json* value = &m_case;
 
   std::size_t begin = 0;
 
   while (begin <= a_path.size()) {
     const std::size_t end = std::min(a_path.find('.', begin), a_path.size());
-    const std::string key = a_path.substr(begin, end - begin);
 
-    if (!(block->is_object()) || !(block->contains(key))) {
-      return false;
-    }
-
-    block = &((*block)[key]);
+    value = &((*value)[a_path.substr(begin, end - begin)]);
     begin = end + 1;
   }
 
-  return block->is_object();
+  return *value;
+}
+
+bool
+BuildContext::hasBlock(const std::string& a_path) const noexcept
+{
+  return this->has(a_path) && this->value(a_path).is_object();
 }
 
 const Case::Json&
@@ -100,18 +107,7 @@ BuildContext::block(const std::string& a_path) const
     MayDay::Error(("BuildContext - the case has no block " + a_path).c_str());
   }
 
-  const Case::Json* block = &m_case;
-
-  std::size_t begin = 0;
-
-  while (begin <= a_path.size()) {
-    const std::size_t end = std::min(a_path.find('.', begin), a_path.size());
-
-    block = &((*block)[a_path.substr(begin, end - begin)]);
-    begin = end + 1;
-  }
-
-  return *block;
+  return this->value(a_path);
 }
 
 std::string

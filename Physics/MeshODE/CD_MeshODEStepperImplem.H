@@ -5,35 +5,38 @@
  */
 
 /**
- * @file   CD_MeshODEStepperImplem.H
+ * @file   CD_MeshODEStepper.cpp
  * @brief  Implementation of CD_MeshODEStepper.H
  * @author Robert Marskar
  */
 
-#ifndef CD_MESHODESTEPPERIMPLEM_H
-#define CD_MESHODESTEPPERIMPLEM_H
+// Std includes
+#include <cmath>
+
+// Chombo includes
+#include <CH_Timer.H>
+#include <ParmParse.H>
 
 // Our includes
-#include <CD_TimeStepper.H>
-#include <CD_MeshODESolver.H>
+#include <CD_MeshODEStepper.H>
+#include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::MeshODE;
 
-template <size_t N>
-MeshODEStepper<N>::MeshODEStepper()
+MeshODEStepper::MeshODEStepper()
 {
   CH_TIME("MeshODEStepper::MeshODEStepper");
 
-  m_verbosity = 10;
-  m_realm     = Realm::Primal;
-  m_phase     = phase::gas;
+  m_verbosity     = 10;
+  m_realm         = Realm::Primal;
+  m_phase         = phase::gas;
+  m_numComponents = 1;
 
   this->parseOptions();
 }
 
-template <size_t N>
-MeshODEStepper<N>::~MeshODEStepper()
+MeshODEStepper::~MeshODEStepper()
 {
   CH_TIME("MeshODEStepper::~MeshODEStepper");
   if (m_verbosity > 5) {
@@ -41,25 +44,23 @@ MeshODEStepper<N>::~MeshODEStepper()
   }
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::setupSolvers()
+MeshODEStepper::setupSolvers()
 {
   CH_TIME("MeshODEStepper::setupSolvers");
   if (m_verbosity > 5) {
     pout() << "MeshODEStepper::setupSolvers" << endl;
   }
 
-  m_solver = RefCountedPtr<MeshODESolver<N>>(new MeshODESolver<N>(m_amr));
+  m_solver = RefCountedPtr<MeshODESolver>(new MeshODESolver(m_amr, m_numComponents));
 
   m_solver->setPhase(m_phase);
   m_solver->setRealm(m_realm);
   m_solver->parseOptions();
 }
 
-template <size_t N>
 inline std::vector<std::pair<std::string, Solver*>>
-MeshODEStepper<N>::solvers() const
+MeshODEStepper::solvers() const
 {
   CH_TIME("MeshODEStepper::solvers");
 
@@ -72,9 +73,8 @@ MeshODEStepper<N>::solvers() const
   return ret;
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::initialData()
+MeshODEStepper::initialData()
 {
   CH_TIME("MeshODEStepper::initialData()");
   if (m_verbosity > 5) {
@@ -85,9 +85,8 @@ MeshODEStepper<N>::initialData()
   m_solver->computeRHS(m_rhsFunction);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::postInitialize()
+MeshODEStepper::postInitialize()
 {
   CH_TIME("MeshODEStepper::postInitialize()");
   if (m_verbosity > 5) {
@@ -95,9 +94,8 @@ MeshODEStepper<N>::postInitialize()
   }
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::postCheckpointSetup()
+MeshODEStepper::postCheckpointSetup()
 {
   CH_TIME("MeshODEStepper::postCheckpointSetup()");
   if (m_verbosity > 5) {
@@ -107,9 +105,8 @@ MeshODEStepper<N>::postCheckpointSetup()
   m_solver->computeRHS(m_rhsFunction);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::registerRealms()
+MeshODEStepper::registerRealms()
 {
   CH_TIME("MeshODEStepper::registerRealms()");
   if (m_verbosity > 5) {
@@ -119,9 +116,8 @@ MeshODEStepper<N>::registerRealms()
   m_amr->registerRealm(Realm::Primal);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::parseOptions()
+MeshODEStepper::parseOptions()
 {
   CH_TIME("MeshODEStepper::parseOptions()");
   if (m_verbosity > 5) {
@@ -133,9 +129,8 @@ MeshODEStepper<N>::parseOptions()
   this->parseProblem();
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::parseRuntimeOptions()
+MeshODEStepper::parseRuntimeOptions()
 {
   CH_TIME("MeshODEStepper::parseRuntimeOptions()");
   if (m_verbosity > 5) {
@@ -148,9 +143,8 @@ MeshODEStepper<N>::parseRuntimeOptions()
   this->parseVerbosity();
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::parseProblem()
+MeshODEStepper::parseProblem()
 {
   CH_TIME("MeshODEStepper::parseProblem()");
   if (m_verbosity > 5) {
@@ -165,31 +159,49 @@ MeshODEStepper<N>::parseProblem()
   pp.get("init_phi", initPhi);
   pp.get("frequency", frequency);
   pp.get("dt", m_dt);
+  pp.query("components", m_numComponents);
 
-  m_initialData = [initPhi](const RealVect& a_pos) -> std::array<Real, N> {
-    std::array<Real, N> Y;
+  if (m_numComponents < 1) {
+    MayDay::Error("MeshODEStepper::parseProblem -- 'components' must be at least 1");
+  }
 
-    for (auto& y : Y) {
-      y = initPhi;
+  m_initialData = [initPhi, n = m_numComponents](const RealVect& a_pos, Real* a_y) -> void {
+    for (int i = 0; i < n; i++) {
+      a_y[i] = initPhi;
     }
-
-    return Y;
   };
 
-  m_rhsFunction = [frequency](const std::array<Real, N> Y, const Real t) -> std::array<Real, N> {
-    std::array<Real, N> rhs;
-
-    for (auto& r : rhs) {
-      r = cos(2 * M_PI * frequency * t);
+  m_rhsFunction = [frequency, n = m_numComponents](const Real* a_y, const Real t, Real* a_f) -> void {
+    for (int i = 0; i < n; i++) {
+      a_f[i] = cos(2 * M_PI * frequency * t);
     }
-
-    return rhs;
   };
 }
 
-template <size_t N>
+int
+MeshODEStepper::getNumberOfComponents() const noexcept
+{
+  return m_numComponents;
+}
+
+void
+MeshODEStepper::setRightHandSide(const MeshODESolver::RHSFunction& a_rhs) noexcept
+{
+  CH_TIME("MeshODEStepper::setRightHandSide");
+
+  m_rhsFunction = a_rhs;
+}
+
+void
+MeshODEStepper::setInitialData(const MeshODESolver::PhiFunction& a_initialData) noexcept
+{
+  CH_TIME("MeshODEStepper::setInitialData");
+
+  m_initialData = a_initialData;
+}
+
 Real
-MeshODEStepper<N>::computeDt()
+MeshODEStepper::computeDt()
 {
   CH_TIME("MeshODEStepper::computeDt()");
   if (m_verbosity > 5) {
@@ -199,9 +211,8 @@ MeshODEStepper<N>::computeDt()
   return m_dt;
 }
 
-template <size_t N>
 Real
-MeshODEStepper<N>::advance(const Real a_dt)
+MeshODEStepper::advance(const Real a_dt)
 {
   CH_TIME("MeshODEStepper::advance(Real)");
   if (m_verbosity > 5) {
@@ -238,9 +249,8 @@ MeshODEStepper<N>::advance(const Real a_dt)
   return a_dt;
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
+MeshODEStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
 {
   CH_TIME("MeshODEStepper::synchronizeSolverTimes(int, Real, Real)");
   if (m_verbosity > 5) {
@@ -253,9 +263,8 @@ MeshODEStepper<N>::synchronizeSolverTimes(const int a_step, const Real a_time, c
   m_solver->setTime(a_step, a_time, a_dt);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
+MeshODEStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
 {
   CH_TIME("MeshODEStepper::regrid(int, int, int)");
   if (m_verbosity > 5) {
@@ -265,9 +274,8 @@ MeshODEStepper<N>::regrid(const int a_lmin, const int a_oldFinestLevel, const in
   m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::postRegrid()
+MeshODEStepper::postRegrid()
 {
   CH_TIME("MeshODEStepper::postRegrid()");
   if (m_verbosity > 5) {
@@ -278,9 +286,8 @@ MeshODEStepper<N>::postRegrid()
   m_solver->computeRHS(m_rhsFunction);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::parseIntegrator()
+MeshODEStepper::parseIntegrator()
 {
   CH_TIME("MeshODEStepper::parseIntegrator()");
   if (m_verbosity > 5) {
@@ -306,9 +313,8 @@ MeshODEStepper<N>::parseIntegrator()
   }
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::parseVerbosity()
+MeshODEStepper::parseVerbosity()
 {
   CH_TIME("MeshODEStepper::parseVerbosity()");
   if (m_verbosity > 5) {
@@ -320,9 +326,8 @@ MeshODEStepper<N>::parseVerbosity()
   pp.get("verbosity", m_verbosity);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::advanceEuler(const Real a_dt)
+MeshODEStepper::advanceEuler(const Real a_dt)
 {
   CH_TIME("MeshODEStepper::advanceEuler()");
   if (m_verbosity > 5) {
@@ -338,9 +343,8 @@ MeshODEStepper<N>::advanceEuler(const Real a_dt)
   DataOps::incr(phi, rhs, a_dt);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::advanceRK2(const Real a_dt)
+MeshODEStepper::advanceRK2(const Real a_dt)
 {
   CH_TIME("MeshODEStepper::advanceRK2()");
   if (m_verbosity > 5) {
@@ -349,8 +353,14 @@ MeshODEStepper<N>::advanceRK2(const Real a_dt)
 
   EBAMRCellData& phi = m_solver->getPhi();
 
-  Scratch<EBAMRCellData> k1 = m_amr->fetchScratch<EBAMRCellData>(m_realm, m_phase, N, m_amr->getNumberOfGhostCells());
-  Scratch<EBAMRCellData> k2 = m_amr->fetchScratch<EBAMRCellData>(m_realm, m_phase, N, m_amr->getNumberOfGhostCells());
+  Scratch<EBAMRCellData> k1 = m_amr->fetchScratch<EBAMRCellData>(m_realm,
+                                                                 m_phase,
+                                                                 m_numComponents,
+                                                                 m_amr->getNumberOfGhostCells());
+  Scratch<EBAMRCellData> k2 = m_amr->fetchScratch<EBAMRCellData>(m_realm,
+                                                                 m_phase,
+                                                                 m_numComponents,
+                                                                 m_amr->getNumberOfGhostCells());
 
   // The right-hand side is computed in the valid cells only, but the stages are added over the ghost cells too.
   DataOps::setValue(k1, 0.0);
@@ -367,9 +377,8 @@ MeshODEStepper<N>::advanceRK2(const Real a_dt)
   DataOps::incr(phi, k1, -0.5 * a_dt);
 }
 
-template <size_t N>
 void
-MeshODEStepper<N>::advanceRK4(const Real a_dt)
+MeshODEStepper::advanceRK4(const Real a_dt)
 {
   CH_TIME("MeshODEStepper::advanceRK4()");
   if (m_verbosity > 5) {
@@ -380,5 +389,3 @@ MeshODEStepper<N>::advanceRK4(const Real a_dt)
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif
