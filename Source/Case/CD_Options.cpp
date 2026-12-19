@@ -10,6 +10,9 @@
  * @author Robert Marskar
  */
 
+// Chombo includes
+#include <ParmParse.H>
+
 // Our includes
 #include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
@@ -29,6 +32,81 @@ Options::last(const std::string& a_modifier)
   }
 
   return m_options.back();
+}
+
+Options::Option&
+Options::addOption(const std::string& a_key, const std::string& a_description)
+{
+  for (const auto& option : m_options) {
+    if (option.key == a_key) {
+      MayDay::Error(("Options::add - " + m_name + "." + a_key + " is added twice").c_str());
+    }
+  }
+
+  Option option;
+
+  option.key          = a_key;
+  option.description  = a_description;
+  option.type         = Json::object();
+  option.defaultValue = Json();
+  option.minimum      = Json();
+  option.maximum      = Json();
+  option.runtime      = false;
+  option.advanced     = false;
+  option.optional     = false;
+  option.nested       = nullptr;
+  option.prefix       = "";
+
+  m_options.emplace_back(option);
+
+  return m_options.back();
+}
+
+const Options::Option&
+Options::find(const std::string& a_key) const
+{
+  for (const auto& option : m_options) {
+    if (option.key == a_key) {
+      return option;
+    }
+  }
+
+  MayDay::Error(("Options::find - " + a_key + " is not an option of " + m_name).c_str());
+
+  return m_options.front();
+}
+
+Options&
+Options::block(const std::string& a_key, const Options& a_table, const std::string& a_prefix)
+{
+  Option& option = this->addOption(a_key, a_table.m_description);
+
+  option.type   = Json::object({{"type", "object"}});
+  option.nested = std::make_shared<const Options>(a_table);
+  option.prefix = a_prefix;
+
+  option.checkType = [](const Json& a_value) -> std::string {
+    return a_value.is_object() ? "" : "expected an object";
+  };
+
+  option.assign = [](void*, const Json&) -> void {
+  };
+
+  return *this;
+}
+
+Options&
+Options::optional()
+{
+  Option& option = this->last("optional");
+
+  if (!(option.defaultValue.is_null())) {
+    MayDay::Error(("Options::optional - " + m_name + "." + option.key + " has a default").c_str());
+  }
+
+  option.optional = true;
+
+  return *this;
 }
 
 Options&
@@ -159,7 +237,7 @@ Options::check(const Json& a_block, const std::string& a_path) const
     const std::string path = a_path + "." + option.key;
 
     if (!(a_block.contains(option.key))) {
-      if (option.defaultValue.is_null()) {
+      if (option.defaultValue.is_null() && !(option.optional) && option.nested == nullptr) {
         errors.emplace_back(path + ": required");
       }
 
@@ -167,6 +245,14 @@ Options::check(const Json& a_block, const std::string& a_path) const
     }
 
     const Json& value = a_block[option.key];
+
+    if (option.nested != nullptr) {
+      const std::vector<std::string> nestedErrors = option.nested->check(value, path);
+
+      errors.insert(errors.end(), nestedErrors.begin(), nestedErrors.end());
+
+      continue;
+    }
 
     std::string error = option.checkType(value);
 
@@ -186,6 +272,133 @@ Options::check(const Json& a_block, const std::string& a_path) const
   return errors;
 }
 
+void
+Options::validate(const Json& a_block, const std::string& a_path) const
+{
+  const std::vector<std::string> errors = this->check(a_block, a_path);
+
+  if (!(errors.empty())) {
+    std::string message = "Options::validate - the case is not valid:";
+
+    for (const auto& error : errors) {
+      message += "\n    " + error;
+    }
+
+    MayDay::Error(message.c_str());
+  }
+}
+
+void
+Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const
+{
+  for (const auto& option : m_options) {
+    const std::string path = a_path + "." + option.key;
+
+    if (option.nested != nullptr) {
+      const Json empty = Json::object();
+
+      option.nested->reportStaticChanges(a_block.contains(option.key) ? a_block[option.key] : empty,
+                                         a_previous.contains(option.key) ? a_previous[option.key] : empty,
+                                         path);
+    }
+    else if (!(option.runtime)) {
+      const Json& value    = a_block.contains(option.key) ? a_block[option.key] : option.defaultValue;
+      const Json& previous = a_previous.contains(option.key) ? a_previous[option.key] : option.defaultValue;
+
+      if (value != previous) {
+        pout() << "Options - " << path << " cannot be changed while running; the change has no effect" << std::endl;
+      }
+    }
+  }
+}
+
+Options::Json
+Options::fromParmParse(const std::string& a_prefix) const
+{
+  Json block = Json::object();
+
+  const ParmParse pp(a_prefix.c_str());
+
+  for (const auto& option : m_options) {
+    if (option.nested != nullptr) {
+      const Json nested = option.nested->fromParmParse(option.prefix);
+
+      if (!(nested.empty())) {
+        block[option.key] = nested;
+      }
+
+      continue;
+    }
+
+    if (!(pp.contains(option.key.c_str()))) {
+      continue;
+    }
+
+    const int         count = pp.countval(option.key.c_str());
+    const bool        array = option.type["type"] == "array";
+    const std::string type  = array ? option.type["items"]["type"].get<std::string>()
+                                    : option.type["type"].get<std::string>();
+
+    Json values = Json::array();
+
+    for (int i = 0; i < count; i++) {
+      if (type == "boolean") {
+        bool value;
+        pp.get(option.key.c_str(), value, i);
+        values.push_back(value);
+      }
+      else if (type == "integer") {
+        int value;
+        pp.get(option.key.c_str(), value, i);
+        values.push_back(value);
+      }
+      else if (type == "number") {
+        Real value;
+        pp.get(option.key.c_str(), value, i);
+        values.push_back(value);
+      }
+      else {
+        std::string value;
+        pp.get(option.key.c_str(), value, i);
+        values.push_back(value);
+      }
+    }
+
+    if (!array) {
+      if (type == "string" && count > 1) {
+        std::string joined;
+
+        for (const auto& value : values) {
+          joined += (joined.empty() ? "" : " ") + value.get<std::string>();
+        }
+
+        block[option.key] = joined;
+      }
+      else if (count > 0) {
+        block[option.key] = values[0];
+      }
+    }
+    else {
+      if (type == "string" && values.size() == 1 && values[0] == "0") {
+        values = Json::array();
+      }
+
+      if (option.type.contains("maxItems") && option.type["maxItems"] == 3 && values.size() == 2) {
+        if (type == "number") {
+          values.push_back(0.0);
+        }
+        else {
+          values.push_back(0);
+        }
+      }
+
+      block[option.key] = values;
+    }
+  }
+
+  return block;
+}
+
 Options::Json
 Options::schema() const
 {
@@ -193,6 +406,12 @@ Options::schema() const
   Json required   = Json::array();
 
   for (const auto& option : m_options) {
+    if (option.nested != nullptr) {
+      properties[option.key] = option.nested->schema();
+
+      continue;
+    }
+
     Json property = option.type;
 
     std::string description = option.description;
@@ -207,7 +426,7 @@ Options::schema() const
     if (!(option.defaultValue.is_null())) {
       property["default"] = option.defaultValue;
     }
-    else {
+    else if (!(option.optional)) {
       required.push_back(option.key);
     }
 

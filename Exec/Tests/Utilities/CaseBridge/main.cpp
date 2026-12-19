@@ -6,7 +6,8 @@
 
 /**
  * @file   main.cpp
- * @brief  Checks that a case flattens into the same ParmParse table as the input file it was converted from.
+ * @brief  Checks that a case flattens into the same ParmParse table as the input file it was converted from, and that
+ *         the blocks of the classes that read the case equal those built from the input file.
  * @author Robert Marskar
  */
 
@@ -15,6 +16,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -22,8 +24,22 @@
 #include <CD_Driver.H>
 #include <CD_Case.H>
 #include <CD_ParmParseBridge.H>
+#include <CD_Random.H>
 
 using namespace ChomboDischarge;
+
+/**
+ * @brief The classes that read their options from the case: the path of their block, their options and their
+ * ParmParse prefix. The keys under the prefixes of Realm and PhaseRealm belong to the mesh block.
+ * @return The blocks.
+ */
+std::vector<std::tuple<std::string, const Options*, std::string>>
+portedBlocks()
+{
+  return {{"driver", &Driver::options(), "Driver"},
+          {"mesh", &AmrMesh::options(), "AmrMesh"},
+          {"random", &Random::options(), "Random"}};
+}
 
 /**
  * @brief The entries of ParmParse's table, each name with the tokens of its last definition, sorted by name.
@@ -42,6 +58,16 @@ tableEntries()
   std::vector<std::pair<std::string, std::vector<std::string>>> entries;
 
   for (const auto& name : names) {
+    bool ported = false;
+
+    for (const auto& prefix : {"Driver.", "AmrMesh.", "Random.", "Realm.", "PhaseRealm."}) {
+      ported = ported || name.rfind(prefix, 0) == 0;
+    }
+
+    if (ported) {
+      continue;
+    }
+
     std::vector<std::string> tokens;
 
     pp.getarr(name.c_str(), tokens, 0, pp.countval(name.c_str()));
@@ -112,11 +138,24 @@ main(int argc, char* argv[])
 
     const Case theCase(caseFile, std::vector<std::string>());
 
+    std::vector<std::string> differences;
+
+    // The classes that read their options from the case get a block built from the input file, which must equal the
+    // block of the case.
+    for (const auto& [path, options, prefix] : portedBlocks()) {
+      const Case::Json fromInputs = options->fromParmParse(prefix);
+      const Case::Json fromCase   = theCase.json().contains(path) ? theCase.json()[path] : Case::Json::object();
+
+      // The order of the keys differs between the input file and the case, so the blocks are compared without it.
+      if (nlohmann::json::parse(fromInputs.dump()) != nlohmann::json::parse(fromCase.dump())) {
+        differences.emplace_back(path + " differs: " + fromInputs.dump() + " from the input file, " + fromCase.dump() +
+                                 " in the case");
+      }
+    }
+
     pp.redefineFromText(ParmParseBridge::flatten(theCase.json()));
 
     const auto flattened = tableEntries();
-
-    std::vector<std::string> differences;
 
     for (const auto& [name, tokens] : expected) {
       const auto it = std::find_if(flattened.begin(), flattened.end(), [&name = name](const auto& e) {

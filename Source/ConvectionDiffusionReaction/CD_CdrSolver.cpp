@@ -1828,6 +1828,7 @@ CdrSolver::writePlotFile()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           false,
                            m_amr->getFinestLevel() + 1,
                            numPlotGhost);
 #endif

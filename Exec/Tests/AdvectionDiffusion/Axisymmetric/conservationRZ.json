@@ -25,7 +25,7 @@
     "max_plot_depth": -1,
     "max_chk_depth": -1,
     "num_plot_ghost": 1,
-    "plt_vars": 0,
+    "plt_vars": [],
     "restart": 0,
     "allow_coarsening": false,
     "grow_geo_tags": 0,
@@ -34,10 +34,10 @@
     "refine_dielectrics": 0
   },
   "mesh": {
-    "lo_corner": [0, -1],
-    "hi_corner": [1, 1],
+    "lo_corner": [0, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
     "verbosity": -1,
-    "coarsest_domain": [32, 64],
+    "coarsest_domain": [32, 64, 0],
     "max_eb_depth": 1,
     "max_sim_depth": 1,
     "fill_ratio": 1.0,
@@ -64,8 +64,7 @@
     "mirror_cond_tol": 0.001,
     "mirror_crease_tol": 0.1,
     "mirror_max_jacobian": 10000.0,
-    "mirror_min_denom": 0.0001,
-    "load_balance": "volume"
+    "mirror_min_denom": 0.0001
   },
   "geometry": {
     "file": "sphere.ebg",

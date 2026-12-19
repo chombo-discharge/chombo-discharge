@@ -185,7 +185,7 @@ writeCheckpointData
 This data is used when restarting simulations from a checkpoint file. 
 Note that checkpoint data is written on a level-by-level basis.
 The data is declared in a ``CheckpointData`` object, under a name per variable, with ``writeVariable`` for mesh data and ``writeParticles`` for particles.
-``Driver`` then writes all declared data in the format selected by ``discharge_io.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
+``Driver`` then writes all declared data in the format selected by ``Driver.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
 The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H

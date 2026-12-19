@@ -10,8 +10,9 @@ Each key Prefix.rest of the input file is placed in the block of the case that h
 with the key rest as it stands. The layout is the one ParmParseBridge flattens back into ParmParse's table, so that the
 case gives the same table as the input file:
 
-- Driver, AmrMesh, ComputationalGeometry and Random go to driver, mesh, geometry and random, and PolyhedralGeometryShop
-  to geometry.polyhedral.
+- Driver, AmrMesh, ComputationalGeometry and Random go to driver, mesh, geometry and random, PolyhedralGeometryShop
+  to geometry.polyhedral, and Realm and PhaseRealm to mesh.realm and mesh.phase_realm. discharge_io.use_old_checkpoint
+  and DischargeIO.use_prob_lo go to driver.
 - A stepper class goes to stepper, with the class as type. Field solvers, CDR, Ito and RTE solvers, physics models and
   taggers go to the blocks field, cdr, ito, rte, physics and tagger of stepper. CDR, Ito and RTE options are shared by
   every species, in a "*" block. With both FieldSolverGMG and FieldSolverAMG options, or FieldSolverMG options, the
@@ -24,6 +25,11 @@ case gives the same table as the input file:
 
 A value of one token is a scalar, and a value of several tokens an array. A token is an integer, a real, true or false,
 or else a string. A key defined more than once keeps its last value, which is the one ParmParse reads, at the place of its first definition.
+
+With --schema, the blocks that the schema of a build describes are made to fit it: keys the schema does not declare
+are dropped, a scalar given for a list becomes a list of one, a list of strings given as the single token 0 (the input
+files' way of saying none) becomes an empty list, and a vector of two components gets a third component of 0. Write
+the schema with 'main.ex schema'.
 """
 
 import argparse
@@ -37,6 +43,13 @@ FIXED = {
     "ComputationalGeometry":  ["geometry"],
     "PolyhedralGeometryShop": ["geometry", "polyhedral"],
     "Random":                 ["random"],
+    "Realm":                  ["mesh", "realm"],
+    "PhaseRealm":             ["mesh", "phase_realm"],
+}
+
+RENAMED = {
+    "discharge_io.use_old_checkpoint": ("Driver", "use_old_checkpoint"),
+    "DischargeIO.use_prob_lo":         ("Driver", "use_prob_lo"),
 }
 
 STEPPERS = ["AdvectionDiffusion", "BrownianWalker", "CdrPlasmaGodunovStepper", "CdrPlasmaImExSdcStepper",
@@ -99,7 +112,10 @@ def read_inputs(file_name):
             if not tokens:
                 sys.exit(file_name + ":" + str(number) + ": the key '" + name + "' has no value")
 
-            prefix, key = name.split(".", 1) if "." in name else ("", name)
+            if name in RENAMED:
+                prefix, key = RENAMED[name]
+            else:
+                prefix, key = name.split(".", 1) if "." in name else ("", name)
 
             entries[name] = (prefix, key, tokens)
 
@@ -196,6 +212,36 @@ def convert(file_name, dim):
     return case
 
 
+def conform(block, schema, path, file_name):
+    """ Make a block fit the schema of a build. """
+    properties = schema.get("properties", {})
+
+    for key in list(block.keys()):
+        if key not in properties:
+            sys.stderr.write(file_name + ": " + path + "." + key + " is not an option and is dropped\n")
+            del block[key]
+            continue
+
+        option = properties[key]
+        value  = block[key]
+
+        if option.get("type") == "object":
+            if isinstance(value, dict):
+                conform(value, option, path + "." + key, file_name)
+        elif option.get("type") == "array":
+            items = option.get("items", {}).get("type")
+
+            if not isinstance(value, list):
+                value = [value]
+
+            if items == "string":
+                value = [] if value == [0] or value == ["0"] else [str(v) for v in value]
+            elif option.get("maxItems") == 3 and len(value) == 2:
+                value = value + [0.0 if items == "number" else 0]
+
+            block[key] = value
+
+
 def dumps(value, indent=0):
     """ JSON text of a case, with arrays of scalars on one line. """
     pad = "  " * indent
@@ -217,9 +263,22 @@ def main():
     parser.add_argument("inputs",       help="Input file.")
     parser.add_argument("-dim",         help="Dimension the input file is for.", required=True, choices=["2", "3", "RZ"])
     parser.add_argument("-o", "--output", help="Case file to write. Default: standard output.", default=None)
+    parser.add_argument("--schema",     help="Schema of the build the case is for.", default=None)
     args = parser.parse_args()
 
-    text = dumps(convert(args.inputs, args.dim)) + "\n"
+    case = convert(args.inputs, args.dim)
+
+    if args.schema is not None:
+        with open(args.schema) as f:
+            schema = json.load(f)
+
+        for key, block in case.items():
+            described = schema["properties"].get(key, {})
+
+            if isinstance(block, dict) and "properties" in described:
+                conform(block, described, key, args.inputs)
+
+    text = dumps(case) + "\n"
 
     if args.output is None:
         sys.stdout.write(text)

@@ -5,21 +5,23 @@
     "max_steps": 20,
     "stop_time": 1e-09,
     "plot_interval": 5,
-    "max_dt": 0.1,
-    "min_dt": 1e-12,
-    "cfl": 0.5,
+    "plt_vars": [],
     "output_names": "sample",
     "write_restart_files": false
   },
   "mesh": {
-    "lo_corner": [-1, -1],
-    "hi_corner": [1, 1],
+    "lo_corner": [-1, -1, 0],
+    "hi_corner": [1, 1, 0],
     "ref_rat": [2, 2, 4],
-    "ebcf": true
+    "realm": {
+      "verbosity": 2
+    }
   },
   "stepper": {
     "type": "ItoKMCGodunovStepper",
     "cfl": 0.8,
+    "max_dt": 0.1,
+    "min_dt": 1e-12,
     "field": {
       "type": "FieldSolverMG",
       "gmg": {

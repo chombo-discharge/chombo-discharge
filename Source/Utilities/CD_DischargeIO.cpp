@@ -18,7 +18,6 @@
 #include <EBAMRIO.H>
 #include <EBCellFactory.H>
 #include <PolyGeom.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_DischargeIO.H>
@@ -76,6 +75,7 @@ void
 DischargeIO::writeEBHDF5Header(HDF5Handle&                a_handleH5,
                                const int                  a_numLevels,
                                const RealVect&            a_probLo,
+                               const bool                 a_useProbLo,
                                const Vector<std::string>& a_variableNames) noexcept
 {
   CH_TIME("DischargeIO::writeEBHDF5Header");
@@ -134,15 +134,11 @@ DischargeIO::writeEBHDF5Header(HDF5Handle&                a_handleH5,
   // Write the header to file.
   HDF5HeaderData header;
 
-  bool      useProbLo = false;
-  ParmParse pp("DischargeIO");
-  pp.query("use_prob_lo", useProbLo);
-
   header.m_string["filetype"]    = "VanillaAMRFileType";
   header.m_string["git_hash"]    = gitHash();
   header.m_int["num_levels"]     = a_numLevels;
   header.m_int["num_components"] = numCompTotal;
-  if (useProbLo) {
+  if (a_useProbLo) {
     header.m_realvect["prob_lo"] = a_probLo;
   }
 
@@ -428,6 +424,7 @@ DischargeIO::writeEBHDF5(const std::string&                   a_filename,
                          const Real                           a_dt,
                          const Real                           a_time,
                          const RealVect&                      a_probLo,
+                         const bool                           a_useProbLo,
                          const int                            a_numLevels,
                          const int                            a_numGhost) noexcept
 {
@@ -447,7 +444,7 @@ DischargeIO::writeEBHDF5(const std::string&                   a_filename,
   HDF5Handle handle(a_filename, HDF5Handle::CREATE);
 
   // write header data
-  DischargeIO::writeEBHDF5Header(handle, a_numLevels, a_probLo, a_variableNames);
+  DischargeIO::writeEBHDF5Header(handle, a_numLevels, a_probLo, a_useProbLo, a_variableNames);
 
   // Write levfle-by-level
   for (int lvl = 0; lvl < a_numLevels; lvl++) {

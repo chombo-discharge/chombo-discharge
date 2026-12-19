@@ -346,22 +346,9 @@ template <class C, class T>
 Options&
 Options::add(T C::*a_member, const std::string& a_key, const std::string& a_description)
 {
-  for (const auto& option : m_options) {
-    if (option.key == a_key) {
-      MayDay::Error(("Options::add - " + m_name + " declares the option '" + a_key + "' twice").c_str());
-    }
-  }
+  Option& option = this->addOption(a_key, a_description);
 
-  Option option;
-
-  option.key          = a_key;
-  option.description  = a_description;
-  option.type         = OptionTypes::schema(static_cast<const T*>(nullptr));
-  option.defaultValue = Json();
-  option.minimum      = Json();
-  option.maximum      = Json();
-  option.runtime      = false;
-  option.advanced     = false;
+  option.type = OptionTypes::schema(static_cast<const T*>(nullptr));
 
   option.checkType = [](const Json& a_value) -> std::string {
     return OptionTypes::check(a_value, static_cast<const T*>(nullptr));
@@ -371,7 +358,23 @@ Options::add(T C::*a_member, const std::string& a_key, const std::string& a_desc
     OptionTypes::convert(a_value, static_cast<C*>(a_object)->*a_member);
   };
 
-  m_options.emplace_back(option);
+  return *this;
+}
+
+template <class T>
+Options&
+Options::add(const std::string& a_key, const std::string& a_description)
+{
+  Option& option = this->addOption(a_key, a_description);
+
+  option.type = OptionTypes::schema(static_cast<const T*>(nullptr));
+
+  option.checkType = [](const Json& a_value) -> std::string {
+    return OptionTypes::check(a_value, static_cast<const T*>(nullptr));
+  };
+
+  option.assign = [](void*, const Json&) -> void {
+  };
 
   return *this;
 }
@@ -397,23 +400,38 @@ template <class C>
 void
 Options::read(C& a_object, const Json& a_block, const std::string& a_path) const
 {
-  const std::vector<std::string> errors = this->check(a_block, a_path);
-
-  if (!(errors.empty())) {
-    std::string message = "Options::read - the case is not valid:";
-
-    for (const auto& error : errors) {
-      message += "\n    " + error;
-    }
-
-    MayDay::Error(message.c_str());
-  }
+  this->validate(a_block, a_path);
 
   for (const auto& option : m_options) {
+    if (option.nested != nullptr || (option.optional && !(a_block.contains(option.key)))) {
+      continue;
+    }
+
     const Json& value = a_block.contains(option.key) ? a_block[option.key] : option.defaultValue;
 
     option.assign(static_cast<void*>(&a_object), value);
   }
+}
+
+template <class T>
+T
+Options::value(const Json& a_block, const std::string& a_key) const
+{
+  const Option& option = this->find(a_key);
+
+  T ret{};
+
+  if (a_block.contains(a_key)) {
+    OptionTypes::convert(a_block[a_key], ret);
+  }
+  else if (!(option.defaultValue.is_null())) {
+    OptionTypes::convert(option.defaultValue, ret);
+  }
+  else {
+    MayDay::Error(("Options::value - " + m_name + "." + a_key + " is not set").c_str());
+  }
+
+  return ret;
 }
 
 template <class C>
@@ -433,17 +451,14 @@ Options::readRuntime(C& a_object, const Json& a_block, const Json& a_previous, c
   }
 
   for (const auto& option : m_options) {
-    const Json& value    = a_block.contains(option.key) ? a_block[option.key] : option.defaultValue;
-    const Json& previous = a_previous.contains(option.key) ? a_previous[option.key] : option.defaultValue;
+    if (option.runtime && option.nested == nullptr && !(option.optional && !(a_block.contains(option.key)))) {
+      const Json& value = a_block.contains(option.key) ? a_block[option.key] : option.defaultValue;
 
-    if (option.runtime) {
       option.assign(static_cast<void*>(&a_object), value);
     }
-    else if (value != previous) {
-      pout() << "Options::readRuntime - " << a_path << "." << option.key
-             << " cannot be changed while running; the change has no effect" << std::endl;
-    }
   }
+
+  this->reportStaticChanges(a_block, a_previous, a_path);
 }
 
 #include <CD_NamespaceFooter.H>

@@ -11,6 +11,7 @@
  */
 
 // Std includes
+#include <algorithm>
 #include <charconv>
 #include <utility>
 #include <vector>
@@ -31,6 +32,16 @@ namespace ParmParseBridge {
  * @brief The flattened keys and the case paths they came from, in the order they were written.
  */
 static std::vector<std::pair<std::string, std::string>> s_keys;
+
+/**
+ * @brief The case the table was last built from, or nullptr if the run reads an input file.
+ */
+static const Case* s_case = nullptr;
+
+/**
+ * @brief ParmParse prefixes of the classes that read their options from the case.
+ */
+static std::vector<std::string> s_portedPrefixes;
 
 /**
  * @brief Format a scalar as a ParmParse token.
@@ -81,11 +92,11 @@ write(std::string& a_text, const std::string& a_key, const Case::Json& a_value, 
 {
   std::string line = a_key + " =";
 
-  if (a_value.is_array()) {
-    if (a_value.empty()) {
-      MayDay::Error(("ParmParseBridge - " + a_path + ": empty array").c_str());
-    }
+  if (a_value.is_array() && a_value.empty()) {
+    return;
+  }
 
+  if (a_value.is_array()) {
     for (std::size_t i = 0; i < a_value.size(); i++) {
       line += " " + token(a_value[i], a_path + "[" + std::to_string(i) + "]");
     }
@@ -210,7 +221,14 @@ flatten(const Case::Json& a_case)
       flattenBlock(text, value, "Driver", key, {});
     }
     else if (key == "mesh") {
-      flattenBlock(text, value, "AmrMesh", key, {});
+      flattenBlock(text, value, "AmrMesh", key, {"realm", "phase_realm"});
+
+      if (value.contains("realm")) {
+        flattenBlock(text, value["realm"], "Realm", "mesh.realm", {});
+      }
+      if (value.contains("phase_realm")) {
+        flattenBlock(text, value["phase_realm"], "PhaseRealm", "mesh.phase_realm", {});
+      }
     }
     else if (key == "random") {
       flattenBlock(text, value, "Random", key, {});
@@ -294,12 +312,67 @@ define(const Case& a_case)
   ParmParse pp;
 
   pp.redefineFromText(flatten(a_case.json()));
+
+  s_case = &a_case;
+}
+
+Case::Json
+block(const std::string& a_path, const Options& a_options, const std::string& a_prefix)
+{
+  bool known = false;
+
+  for (const auto& prefix : s_portedPrefixes) {
+    known = known || (prefix == a_prefix);
+  }
+
+  if (!known) {
+    s_portedPrefixes.emplace_back(a_prefix);
+  }
+
+  Case::Json ret = Case::Json::object();
+
+  if (s_case != nullptr) {
+    const Case::Json* node = &(s_case->json());
+
+    std::size_t start = 0;
+
+    while (node != nullptr && start <= a_path.size()) {
+      const std::size_t end = std::min(a_path.find('.', start), a_path.size());
+      const std::string key = a_path.substr(start, end - start);
+
+      node  = (node->is_object() && node->contains(key)) ? &((*node)[key]) : nullptr;
+      start = end + 1;
+    }
+
+    if (node != nullptr) {
+      ret = *node;
+    }
+  }
+  else {
+    ret = a_options.fromParmParse(a_prefix);
+  }
+
+  a_options.validate(ret, a_path);
+
+  return ret;
 }
 
 void
 reportUnread()
 {
-  const std::vector<std::string> unread = ParmParse::unqueriedNames();
+  std::vector<std::string> unread;
+
+  for (const auto& name : ParmParse::unqueriedNames()) {
+    bool ported = false;
+
+    for (const auto& prefix : s_portedPrefixes) {
+      ported = ported || (name.rfind(prefix + ".", 0) == 0);
+    }
+
+    if (!ported) {
+      unread.emplace_back(name);
+    }
+  }
 
   if (procID() != 0 || unread.empty()) {
     return;

@@ -30,6 +30,8 @@
 // Our includes
 #include <CD_Initialize.H>
 #include <CD_DischargeIO.H>
+#include <CD_Driver.H>
+#include <CD_Random.H>
 #include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
@@ -69,7 +71,13 @@ initialize(int argc, char* argv[])
   // 'schema' writes the schema of a case for this build to standard output, and ends the run.
   if (argc >= 2 && std::string(argv[1]) == "schema") {
     if (procID() == 0) {
-      std::cout << Case::schema().dump(2) << std::endl;
+      Case::Json schema = Case::schema();
+
+      schema["properties"]["driver"] = Driver::options().schema();
+      schema["properties"]["mesh"]   = AmrMesh::options().schema();
+      schema["properties"]["random"] = Random::options().schema();
+
+      std::cout << schema.dump(2) << std::endl;
     }
 
 #if defined(CH_USE_PETSC)

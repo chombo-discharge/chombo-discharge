@@ -18,6 +18,7 @@
 
 // Our includes
 #include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -25,7 +26,8 @@
  * @details Each block of the case is the options of one class, and its keys are written with that class's ParmParse
  * prefix:
  * - driver, mesh, geometry and random are the Driver, AmrMesh, ComputationalGeometry and Random options, and
- *   geometry.polyhedral those of PolyhedralGeometryShop.
+ *   geometry.polyhedral those of PolyhedralGeometryShop. mesh.realm and mesh.phase_realm are the Realm and PhaseRealm
+ *   options.
  * - stepper holds the stepper's options, with its class as type. Its blocks field, cdr, ito, rte, physics and tagger
  *   hold the options of the classes chosen for those roles, each with its class as type. The cdr, ito and rte blocks
  *   hold the options shared by every species in a "*" block. A field block of type FieldSolverMG holds the options of
@@ -35,7 +37,8 @@
  *   has no prefix.
  *
  * Inside a block, a key is written as it stands, so a key may contain dots (bc.x.lo). A value is a scalar or an array
- * of scalars. Reals are written in the shortest form that reads back to the same value.
+ * of scalars, and an empty array writes no key. Reals are written in the shortest form that reads back to the same
+ * value.
  */
 namespace ParmParseBridge {
 /**
@@ -52,6 +55,19 @@ flatten(const Case::Json& a_case);
  */
 void
 define(const Case& a_case);
+
+/**
+ * @brief Get the block of options of a class that reads its options from the case.
+ * @details If the run reads a case, this is the block at a_path, or an empty block if the case has none. Otherwise it
+ * is built from ParmParse's table under a_prefix, typed by the options. The block is checked against the options, and
+ * the keys under a_prefix are not reported as unread.
+ * @param[in] a_path    Dotted path of the block in the case, e.g. mesh.realm.
+ * @param[in] a_options Options of the class.
+ * @param[in] a_prefix  ParmParse prefix of the class.
+ * @return The block.
+ */
+Case::Json
+block(const std::string& a_path, const Options& a_options, const std::string& a_prefix);
 
 /**
  * @brief Report the keys of the case that no class has read.

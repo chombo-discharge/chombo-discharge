@@ -77,6 +77,20 @@ Case::reread()
   return true;
 }
 
+void
+Case::addOverride(const std::string& a_override)
+{
+  const std::size_t equals = a_override.find('=');
+
+  if (equals == std::string::npos) {
+    MayDay::Error(("Case::addOverride - '" + a_override + "' is not of the form path=value").c_str());
+  }
+
+  m_overrides.emplace_back(a_override);
+
+  Case::setPath(m_json, a_override.substr(0, equals), a_override.substr(equals + 1));
+}
+
 const std::string&
 Case::file() const noexcept
 {
