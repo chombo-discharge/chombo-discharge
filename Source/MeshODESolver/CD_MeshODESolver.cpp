@@ -624,15 +624,12 @@ MeshODESolver::variables() const
 
   using Kind = VariableTable::Kind;
 
-  const auto names = [this](const std::string& a_name) -> std::vector<std::string> {
-    std::vector<std::string> ret;
+  // A single component is a scalar, several are numbered.
+  std::vector<std::string> components;
 
-    for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
-      ret.emplace_back(m_name + " " + a_name + "-" + std::to_string(i));
-    }
-
-    return ret;
-  };
+  for (int i = 0; m_numComponents > 1 && i < m_numComponents; i++) {
+    components.emplace_back(std::to_string(i));
+  }
 
   const auto mesh = [this](const EBAMRCellData& a_data) -> VariableTable::Plot {
     const EBAMRCellData* data = &a_data;
@@ -646,8 +643,8 @@ MeshODESolver::variables() const
 
   VariableTable table;
 
-  table.add("phi", "", Kind::Cell, Location::Cell::Center, names("phi"), m_plotPhi, mesh(m_phi));
-  table.add("rhs", "", Kind::Cell, Location::Cell::Center, names("source"), m_plotRHS, mesh(m_rhs));
+  table.add("phi", "", Kind::Cell, Location::Cell::Center, components, m_plotPhi, mesh(m_phi));
+  table.add("rhs", "", Kind::Cell, Location::Cell::Center, components, m_plotRHS, mesh(m_rhs));
 
   return table;
 }

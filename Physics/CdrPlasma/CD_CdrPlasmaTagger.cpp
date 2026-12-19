@@ -143,7 +143,7 @@ CdrPlasmaTagger::variables() const
       "",
       VariableTable::Kind::Cell,
       Location::Cell::Center,
-      {"Tracer field-" + std::to_string(i)},
+      {},
       true,
       [this, tracer](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level)
         -> void {

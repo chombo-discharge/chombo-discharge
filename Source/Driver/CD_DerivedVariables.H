@@ -110,7 +110,8 @@ public:
   numberOfPlotComponents() const noexcept;
 
   /**
-   * @brief Plot names of the derived variables: the name of a scalar, and x-, y- and z- before the name of a vector.
+   * @brief Plot names of the derived variables: the name of a scalar, and the name followed by .x, .y and .z for a
+   * vector.
    * @return The names.
    */
   Vector<std::string>

@@ -843,7 +843,7 @@ McPhoto::variables() const
     "1/m^3",
     Kind::Cell,
     Location::Cell::Center,
-    {m_name + " phi"},
+    {},
     m_plotPhi,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, false, true);
@@ -853,7 +853,7 @@ McPhoto::variables() const
     "1/(m^3 s)",
     Kind::Cell,
     Location::Cell::Center,
-    {m_name + " source"},
+    {},
     m_plotSource,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
@@ -889,41 +889,11 @@ McPhoto::variables() const
     };
   };
 
-  table.add("phot",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " active_photons"},
-            m_plotPhotons,
-            photons(m_photons));
-  table.add("bulk_phot",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " bulk_photons"},
-            m_plotBulkPhotons,
-            photons(m_bulkPhotons));
-  table.add("eb_phot",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " eb_photons"},
-            m_plotEBPhotons,
-            photons(m_ebPhotons));
-  table.add("dom_phot",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " domain_photons"},
-            m_plotDomainPhotons,
-            photons(m_domainPhotons));
-  table.add("src_phot",
-            "1",
-            Kind::Cell,
-            Location::Cell::Center,
-            {m_name + " source_photons"},
-            m_plotSourcePhotons,
-            photons(m_sourcePhotons));
+  table.add("phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotPhotons, photons(m_photons));
+  table.add("bulk_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotBulkPhotons, photons(m_bulkPhotons));
+  table.add("eb_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotEBPhotons, photons(m_ebPhotons));
+  table.add("dom_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotDomainPhotons, photons(m_domainPhotons));
+  table.add("src_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotSourcePhotons, photons(m_sourcePhotons));
 
   return table;
 }

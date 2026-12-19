@@ -1941,7 +1941,7 @@ ItoKMCStepper::variables() const
     std::vector<std::string> solidNames;
 
     for (auto solverIt = m_cdrSolid->iterator(); solverIt.ok(); ++solverIt) {
-      solidNames.emplace_back(solverIt()->getName() + " phi");
+      solidNames.emplace_back(solverIt()->getName());
     }
 
     table.add(
@@ -1960,27 +1960,21 @@ ItoKMCStepper::variables() const
     table.append(solverIt()->variables(), "rte." + solverIt()->getName());
   }
 
-  std::vector<std::string> currentNames = {"x-J", "y-J"};
-
-  if (SpaceDim == 3) {
-    currentNames.emplace_back("z-J");
-  }
-
-  table.add("conductivity",
-            "S/m",
+  table
+    .add("conductivity", "S/m", Kind::Cell, Location::Cell::Center, {}, m_plotConductivity, mesh(m_conductivityCell));
+  table.add("J",
+            "A/m^2",
             Kind::Cell,
             Location::Cell::Center,
-            {"Conductivity"},
-            m_plotConductivity,
-            mesh(m_conductivityCell));
-  table
-    .add("J", "A/m^2", Kind::Cell, Location::Cell::Center, currentNames, m_plotCurrentDensity, mesh(m_currentDensity));
+            VariableTable::vectorComponents(),
+            m_plotCurrentDensity,
+            mesh(m_currentDensity));
   table.add(
     "particles_per_patch",
     "1",
     Kind::Cell,
     Location::Cell::Center,
-    {"Particles per patch"},
+    {},
     m_plotParticlesPerPatch,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeNumberOfParticlesPerPatch(a_output, a_comp, a_outputRealm, a_level);

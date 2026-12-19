@@ -4538,18 +4538,12 @@ CdrPlasmaStepper::variables() const
 
   VariableTable table = TimeStepper::variables();
 
-  std::vector<std::string> currentNames = {"x-J", "y-J"};
-
-  if (SpaceDim == 3) {
-    currentNames.emplace_back("z-J");
-  }
-
   table.add(
     "J",
     "A/m^2",
     VariableTable::Kind::Cell,
     Location::Cell::Center,
-    currentNames,
+    VariableTable::vectorComponents(),
     true,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeData(a_output, a_comp, m_currentDensity, a_outputRealm, a_level, false, true);

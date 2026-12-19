@@ -94,7 +94,7 @@ DerivedVariables::~DerivedVariables() noexcept
 bool
 DerivedVariables::shapeOf(const VariableTable::Variable& a_variable, Shape& a_shape) noexcept
 {
-  const int numComp = static_cast<int>(a_variable.plotNames.size());
+  const int numComp = VariableTable::numberOfComponents(a_variable);
 
   if (!(a_variable.plot) || a_variable.kind == VariableTable::Kind::Irregular) {
     return false;
@@ -106,7 +106,7 @@ DerivedVariables::shapeOf(const VariableTable::Variable& a_variable, Shape& a_sh
     return true;
   }
 
-  if (numComp == SpaceDim) {
+  if (a_variable.components == VariableTable::vectorComponents()) {
     a_shape = Shape::Vector;
 
     return true;
@@ -314,11 +314,8 @@ DerivedVariables::plotNames() const noexcept
     }
 
     if (m_shapes[i] == Shape::Vector) {
-      names.push_back("x-" + name);
-      names.push_back("y-" + name);
-
-      if (SpaceDim == 3) {
-        names.push_back("z-" + name);
+      for (const auto& component : VariableTable::vectorComponents()) {
+        names.push_back(name + "." + component);
       }
     }
     else {
@@ -381,7 +378,7 @@ DerivedVariables::fill(const VariableTable&          a_variables,
     MayDay::Error(("DerivedVariables::fill - no variable named '" + a_name + "'").c_str());
   }
   else {
-    a_amr->allocate(data, a_realm, phase::gas, static_cast<int>(variable->plotNames.size()));
+    a_amr->allocate(data, a_realm, phase::gas, VariableTable::numberOfComponents(*variable));
 
     DataOps::setValue(data, 0.0);
 

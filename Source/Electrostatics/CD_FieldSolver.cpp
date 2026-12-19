@@ -1561,14 +1561,6 @@ FieldSolver::makeVariables(const bool a_forceNoInterp) const
     };
   };
 
-  std::vector<std::string> fieldNames    = {"x-Electric field", "y-Electric field"};
-  std::vector<std::string> fieldSolNames = {"x-Electric field solid", "y-Electric field solid"};
-
-  if (SpaceDim == 3) {
-    fieldNames.emplace_back("z-Electric field");
-    fieldSolNames.emplace_back("z-Electric field solid");
-  }
-
   using Kind = VariableTable::Kind;
 
   VariableTable table;
@@ -1577,22 +1569,16 @@ FieldSolver::makeVariables(const bool a_forceNoInterp) const
             "V",
             Kind::Multiphase,
             m_dataLocation,
-            {"Electrostatic potential"},
+            {},
             m_plotPotential,
             multifluid(m_potential, phase::gas, doInterp));
-  table.add("rho",
-            "C/m^3",
-            Kind::Multiphase,
-            m_dataLocation,
-            {"Space charge density"},
-            m_plotRho,
-            multifluid(m_rho, phase::gas, false));
+  table.add("rho", "C/m^3", Kind::Multiphase, m_dataLocation, {}, m_plotRho, multifluid(m_rho, phase::gas, false));
   table.add(
     "sigma",
     "C/m^2",
     Kind::Irregular,
     Location::Cell::Boundary,
-    {"Electrostatic sigma"},
+    {},
     m_plotSigma,
     [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
       this->writeSurfaceData(a_output, a_comp, *m_sigma[a_level], a_outputRealm, a_level);
@@ -1601,21 +1587,21 @@ FieldSolver::makeVariables(const bool a_forceNoInterp) const
             "1",
             Kind::Multiphase,
             m_dataLocation,
-            {"Electrostatic permittivity"},
+            {},
             m_plotPermittivity,
             multifluid(m_permittivityCell, phase::gas, false));
   table.add("E",
             "V/m",
             Kind::Multiphase,
             m_dataLocation,
-            fieldNames,
+            VariableTable::vectorComponents(),
             m_plotElectricField,
             multifluid(m_electricField, phase::gas, doInterp));
   table.add("Esol",
             "V/m",
             Kind::Multiphase,
             m_dataLocation,
-            fieldSolNames,
+            VariableTable::vectorComponents(),
             m_plotElectricFieldSolid,
             multifluid(m_electricField, phase::solid, doInterp));
 
