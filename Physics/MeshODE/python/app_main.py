@@ -23,7 +23,7 @@ def write_template(args):
     mainf.write("\n")
     mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
-    mainf.write("  auto timestepper = RefCountedPtr<TimeStepper> (new MeshODEStepper<1>());\n")
+    mainf.write("  auto timestepper = RefCountedPtr<TimeStepper> (new MeshODEStepper());\n")
     mainf.write("  auto engine      = RefCountedPtr<Driver> (new Driver(compgeom, timestepper, amr));\n")
     mainf.write("\n")    
     mainf.write("  engine->setupAndRun();\n");

@@ -13,9 +13,6 @@
 #ifndef CD_MESHODESTEPPER_H
 #define CD_MESHODESTEPPER_H
 
-// Std includes
-#include <array>
-
 // Our includes
 #include <CD_TimeStepper.H>
 #include <CD_MeshODESolver.H>
@@ -36,16 +33,15 @@ enum class IntegrationAlgorithm
 };
 
 /**
- * @brief TimeStepper for advancing a system of N coupled ODEs on an AMR mesh.
+ * @brief TimeStepper for advancing a system of coupled ODEs on an AMR mesh.
  * @details At each time step the right-hand side @f$ \mathbf{f}(\mathbf{y}, t) @f$ is evaluated
  * point-wise on the mesh and the ODE @f$ \dot{\mathbf{y}} = \mathbf{f}(\mathbf{y},t) @f$ is
- * integrated with the chosen algorithm (Euler, RK2, or RK4). The template parameter @p N sets
- * the number of solution components stored per cell.
+ * integrated with the chosen algorithm (Euler, RK2, or RK4). The option components sets the number of solution
+ * components stored per cell.
  *
- * The RHS function and initial data function must be set by the derived application before
- * Driver calls setupSolvers().
+ * The right-hand side and the initial data are set from the options frequency and init_phi, and can be replaced with
+ * setRightHandSide() and setInitialData() before Driver calls setupSolvers().
  */
-template <size_t N>
 class MeshODEStepper : public TimeStepper
 {
 public:
@@ -57,12 +53,12 @@ public:
   /**
    * @brief Copy constructor. Disallowed.
    */
-  MeshODEStepper(const MeshODEStepper<N>&) = delete;
+  MeshODEStepper(const MeshODEStepper&) = delete;
 
   /**
    * @brief Move constructor. Disallowed.
    */
-  MeshODEStepper(const MeshODEStepper<N>&&) = delete;
+  MeshODEStepper(const MeshODEStepper&&) = delete;
 
   /**
    * @brief Destructor.
@@ -73,13 +69,13 @@ public:
    * @brief Copy assignment operator. Disallowed.
    */
   MeshODEStepper&
-  operator=(const MeshODEStepper<N>&) = delete;
+  operator=(const MeshODEStepper&) = delete;
 
   /**
    * @brief Move assignment operator. Disallowed.
    */
   MeshODEStepper&
-  operator=(const MeshODEStepper<N>&&) = delete;
+  operator=(const MeshODEStepper&&) = delete;
 
   /**
    * @brief Instantiate the ODE solver.
@@ -179,6 +175,27 @@ public:
   virtual void
   postRegrid() override;
 
+  /**
+   * @brief Get the number of solution components per cell.
+   * @return The number of components.
+   */
+  int
+  getNumberOfComponents() const noexcept;
+
+  /**
+   * @brief Replace the right-hand side.
+   * @param[in] a_rhs Right-hand side f(y, t), with one value per component.
+   */
+  void
+  setRightHandSide(const MeshODESolver::RHSFunction& a_rhs) noexcept;
+
+  /**
+   * @brief Replace the initial data.
+   * @param[in] a_initialData Initial state y0(x), with one value per component.
+   */
+  void
+  setInitialData(const MeshODESolver::PhiFunction& a_initialData) noexcept;
+
 protected:
   /**
    * @brief Integration algorithm
@@ -203,17 +220,22 @@ protected:
   /**
    * @brief MeshODE solver holding the solution on the AMR hierarchy.
    */
-  RefCountedPtr<MeshODESolver<N>> m_solver;
+  RefCountedPtr<MeshODESolver> m_solver;
+
+  /**
+   * @brief Number of solution components per cell.
+   */
+  int m_numComponents;
 
   /**
    * @brief Right-hand side function @f$ \mathbf{f}(\mathbf{y}, t) @f$ evaluated point-wise on the mesh.
    */
-  std::function<std::array<Real, N>(const std::array<Real, N> y, Real t)> m_rhsFunction;
+  MeshODESolver::RHSFunction m_rhsFunction;
 
   /**
    * @brief Callable that returns the initial state @f$ \mathbf{y}_0(\mathbf{x}) @f$ at a given position.
    */
-  std::function<std::array<Real, N>(const RealVect& a_position)> m_initialData;
+  MeshODESolver::PhiFunction m_initialData;
 
   /**
    * @brief Parse integrator
@@ -258,7 +280,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_MeshODEStepperImplem.H>
 
 #endif

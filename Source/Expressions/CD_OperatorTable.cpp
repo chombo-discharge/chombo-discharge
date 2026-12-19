@@ -59,6 +59,30 @@ opPow(Real a, Real b)
 }
 
 Real
+opSin(Real a)
+{
+  return std::sin(a);
+}
+
+Real
+opCos(Real a)
+{
+  return std::cos(a);
+}
+
+Real
+opTan(Real a)
+{
+  return std::tan(a);
+}
+
+Real
+opTanh(Real a)
+{
+  return std::tanh(a);
+}
+
+Real
 opMin(Real a, Real b)
 {
   return std::min(a, b);
@@ -91,6 +115,10 @@ OperatorTable::OperatorTable()
   function1("log", opLog, "Natural logarithm.");
   function1("sqrt", opSqrt, "Square root.");
   function1("abs", opAbs, "Absolute value.");
+  function1("sin", opSin, "Sine, of an angle in radians.");
+  function1("cos", opCos, "Cosine, of an angle in radians.");
+  function1("tan", opTan, "Tangent, of an angle in radians.");
+  function1("tanh", opTanh, "Hyperbolic tangent.");
   function1("step", opStep, "Unit step: 1 for arguments of at least 0, and 0 otherwise.");
   function2("pow", opPow, "pow(a, b) is a raised to the power b, also written a ^ b.");
   function2("min", opMin, "The smaller of two values.");
@@ -122,7 +150,7 @@ OperatorTable::OperatorTable()
                      nullptr,
                      nullptr});
 
-  constant("pi", Units::pi, "The ratio of a circle's circumference to its diameter.");
+  constant("pi", M_PI, "The ratio of a circle's circumference to its diameter.");
   constant("qe", Units::Qe, "Elementary charge (C).");
   constant("eV", Units::eV, "One electron volt (J).");
   constant("kB", Units::kb, "Boltzmann constant (J/K).");

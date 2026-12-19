@@ -74,6 +74,15 @@ public:
   has(const std::string& a_path) const noexcept;
 
   /**
+   * @brief Get a value of the case.
+   * @details Aborts if the case has no value at the path.
+   * @param[in] a_path Dotted path of the value, e.g. stepper.rhs.
+   * @return The value.
+   */
+  const Case::Json&
+  value(const std::string& a_path) const;
+
+  /**
    * @brief Check if the case has a block.
    * @param[in] a_path Dotted path of the block, e.g. stepper.tagger.
    * @return True if it does.

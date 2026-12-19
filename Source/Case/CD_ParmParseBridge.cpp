@@ -136,8 +136,18 @@ flattenBlock(std::string&                    a_text,
       skip = skip || (key == s);
     }
 
-    // A function setting is read from the case by the class that uses it.
-    if (skip || (value.is_object() && value.contains("kind"))) {
+    // A function setting, or a list of them, is read from the case by the class that uses it.
+    const auto isSetting = [](const Case::Json& a_value) -> bool {
+      return a_value.is_object() && a_value.contains("kind");
+    };
+
+    bool isSettings = value.is_array() && !(value.empty());
+
+    for (const auto& element : value) {
+      isSettings = isSettings && isSetting(element);
+    }
+
+    if (skip || isSetting(value) || isSettings) {
       continue;
     }
 

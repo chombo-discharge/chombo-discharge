@@ -5,13 +5,14 @@
  */
 
 /**
- * @file   CD_MeshODESolverImplem.H
+ * @file   CD_MeshODESolver.cpp
  * @brief  Implementation of CD_MeshODESolver.H
  * @author Robert Marskar
  */
 
-#ifndef CD_MESHODESOLVERIMPLEM_H
-#define CD_MESHODESOLVERIMPLEM_H
+// Std includes
+#include <algorithm>
+#include <vector>
 
 // Chombo includes
 #include <CH_Timer.H>
@@ -24,36 +25,37 @@
 #include <CD_Location.H>
 #include <CD_NamespaceHeader.H>
 
-template <size_t N>
-MeshODESolver<N>::MeshODESolver()
-  : m_verbosity(-1), m_name("MeshODESolver"), m_realm(Realm::Primal), m_phase(phase::gas)
+MeshODESolver::MeshODESolver(const int a_numComponents)
+  : m_numComponents(a_numComponents),
+    m_verbosity(-1),
+    m_name("MeshODESolver"),
+    m_realm(Realm::Primal),
+    m_phase(phase::gas)
 {
   CH_TIME("MeshODESolver::MeshODESolver()");
 
   m_className    = "MeshODESolver";
   m_casePath     = "stepper.ode";
-  m_optionsTable = &MeshODESolver<N>::options();
+  m_optionsTable = &MeshODESolver::options();
 
   this->parseOptions();
 }
 
-template <size_t N>
-MeshODESolver<N>::MeshODESolver(const RefCountedPtr<AmrMesh>& a_amr) noexcept : MeshODESolver<N>()
+MeshODESolver::MeshODESolver(const RefCountedPtr<AmrMesh>& a_amr, const int a_numComponents) noexcept
+  : MeshODESolver(a_numComponents)
 {
   CH_TIME("MeshODESolver::MeshODESolver(AMR)");
 
   m_amr = a_amr;
 }
 
-template <size_t N>
-MeshODESolver<N>::~MeshODESolver()
+MeshODESolver::~MeshODESolver()
 {
   CH_TIME("MeshODESolver::~MeshODESolver");
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh) noexcept
+MeshODESolver::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh) noexcept
 {
   CH_TIME("MeshODESolver::setAmr");
   if (m_verbosity > 5) {
@@ -63,9 +65,8 @@ MeshODESolver<N>::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh) noexcept
   m_amr = a_amrMesh;
 }
 
-template <size_t N>
 const Options&
-MeshODESolver<N>::options()
+MeshODESolver::options()
 {
   static const Options table = Options("MeshODESolver", "The solver of ODEs in each cell")
                                  .add<int>("verbosity", "Verbosity of the solver")
@@ -81,9 +82,8 @@ MeshODESolver<N>::options()
   return table;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::parseOptions() noexcept
+MeshODESolver::parseOptions() noexcept
 {
   CH_TIME("MeshODESolver::parseOptions");
 
@@ -99,9 +99,8 @@ MeshODESolver<N>::parseOptions() noexcept
   }
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::parseRuntimeOptions() noexcept
+MeshODESolver::parseRuntimeOptions() noexcept
 {
   CH_TIME("MeshODESolver::parseRuntimeOptions()");
   if (m_verbosity > 5) {
@@ -116,9 +115,8 @@ MeshODESolver<N>::parseRuntimeOptions() noexcept
   this->parsePlotVariables();
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::parsePlotVariables() noexcept
+MeshODESolver::parsePlotVariables() noexcept
 {
   CH_TIME("MeshODESolver::parsePlotVariables()");
   if (m_verbosity > 5) {
@@ -145,9 +143,8 @@ MeshODESolver<N>::parsePlotVariables() noexcept
   }
 }
 
-template <size_t N>
 EBAMRCellData&
-MeshODESolver<N>::getPhi() noexcept
+MeshODESolver::getPhi() noexcept
 {
   CH_TIME("MeshODESolver::getPhi()");
   if (m_verbosity > 5) {
@@ -157,9 +154,8 @@ MeshODESolver<N>::getPhi() noexcept
   return m_phi;
 }
 
-template <size_t N>
 const EBAMRCellData&
-MeshODESolver<N>::getPhi() const noexcept
+MeshODESolver::getPhi() const noexcept
 {
   CH_TIME("MeshODESolver::getPhi()");
   if (m_verbosity > 5) {
@@ -169,9 +165,8 @@ MeshODESolver<N>::getPhi() const noexcept
   return m_phi;
 }
 
-template <size_t N>
 EBAMRCellData&
-MeshODESolver<N>::getRHS() noexcept
+MeshODESolver::getRHS() noexcept
 {
   CH_TIME("MeshODESolver::getRHS()");
   if (m_verbosity > 5) {
@@ -181,9 +176,8 @@ MeshODESolver<N>::getRHS() noexcept
   return m_rhs;
 }
 
-template <size_t N>
 const EBAMRCellData&
-MeshODESolver<N>::getRHS() const noexcept
+MeshODESolver::getRHS() const noexcept
 {
   CH_TIME("MeshODESolver::getRHS()");
   if (m_verbosity > 5) {
@@ -193,9 +187,8 @@ MeshODESolver<N>::getRHS() const noexcept
   return m_rhs;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setPhi(const std::function<Real(const RealVect& a_pos)>& a_phiFunc, const size_t a_comp) noexcept
+MeshODESolver::setPhi(const std::function<Real(const RealVect& a_pos)>& a_phiFunc, const size_t a_comp) noexcept
 {
   CH_TIME("MeshODESolver::setPhi(std::function, size_t)");
   if (m_verbosity > 5) {
@@ -210,9 +203,8 @@ MeshODESolver<N>::setPhi(const std::function<Real(const RealVect& a_pos)>& a_phi
                     m_amr->getMultiCutVofIterator(m_realm, m_phase));
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setPhi(const std::function<std::array<Real, N>(const RealVect& a_pos)>& a_phiFunc) noexcept
+MeshODESolver::setPhi(const PhiFunction& a_phiFunc) noexcept
 {
   CH_TIME("MeshODESolver::setPhi(std::function)");
   if (m_verbosity > 5) {
@@ -239,35 +231,38 @@ MeshODESolver<N>::setPhi(const std::function<std::array<Real, N>(const RealVect&
       FArrayBox&           phiFAB     = phi.getFArrayBox();
       const BaseFab<bool>& validCells = (*m_amr->getValidCells(m_realm)[lvl])[din];
 
+      std::vector<Real> y(static_cast<size_t>(m_numComponents));
+
       // Regular kernel. Only do cells that are not covered by a finer grid.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        std::array<Real, N> y{};
+        std::fill(y.begin(), y.end(), 0.0);
 
         if (validCells(iv, comp) && ebisbox.isRegular(iv)) {
           const RealVect pos = probLo + (0.5 * RealVect::Unit + RealVect(iv)) * dx;
 
-          y = a_phiFunc(pos);
+          a_phiFunc(pos, y.data());
         }
 
         // Put right-hand side in mesh data. This is set to zero if the cell is covered by a finer grid cell.
-        for (size_t i = 0; i < N; i++) {
+        for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
           phiFAB(iv, static_cast<int>(i)) = y[i];
         }
       };
 
       // Irregular kernel. Only do cells that are not covered by a finer grid.
       auto irregularKernel = [&](const VolIndex& vof) -> void {
-        std::array<Real, N> y{};
-        const IntVect       iv = vof.gridIndex();
+        std::fill(y.begin(), y.end(), 0.0);
+
+        const IntVect iv = vof.gridIndex();
 
         if (validCells(iv, comp)) {
           const RealVect pos = probLo + Location::position(Location::Cell::Centroid, vof, ebisbox, dx);
 
-          y = a_phiFunc(pos);
+          a_phiFunc(pos, y.data());
         }
 
         // Put right-hand side in mesh data. This is set to zero if the cell is covered by a finer grid cell.
-        for (size_t i = 0; i < N; i++) {
+        for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
           phi(vof, i) = y[i];
         }
       };
@@ -285,9 +280,8 @@ MeshODESolver<N>::setPhi(const std::function<std::array<Real, N>(const RealVect&
   }
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setRHS(const std::function<Real(const RealVect& a_pos)>& a_srcFunc, const size_t a_comp) noexcept
+MeshODESolver::setRHS(const std::function<Real(const RealVect& a_pos)>& a_srcFunc, const size_t a_comp) noexcept
 {
   CH_TIME("MeshODESolver::setRHS(std::function, size_t)");
   if (m_verbosity > 5) {
@@ -302,25 +296,23 @@ MeshODESolver<N>::setRHS(const std::function<Real(const RealVect& a_pos)>& a_src
                     m_amr->getMultiCutVofIterator(m_realm, m_phase));
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::computeRHS(const RHSFunction& a_rhsFunction) noexcept
+MeshODESolver::computeRHS(const RHSFunction& a_rhsFunction) noexcept
 {
-  CH_TIME("MeshODESolver::computeRHS(std::function<std::array<Real, N>(...)>)");
+  CH_TIME("MeshODESolver::computeRHS(RHSFunction)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::computeRHS(std::function<std::array<Real, N>(...)>)" << endl;
+    pout() << m_name + "::computeRHS(RHSFunction)" << endl;
   }
 
   this->computeRHS(m_rhs, a_rhsFunction);
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::computeRHS(EBAMRCellData& a_rhs, const RHSFunction& a_rhsFunction) const noexcept
+MeshODESolver::computeRHS(EBAMRCellData& a_rhs, const RHSFunction& a_rhsFunction) const noexcept
 {
-  CH_TIME("MeshODESolver::computeRHS(EBAMRCellData, std::function<std::array<Real, N>(...)>)");
+  CH_TIME("MeshODESolver::computeRHS(EBAMRCellData, RHSFunction)");
   if (m_verbosity > 5) {
-    pout() << m_name + "::computeRHS(EBAMRCellData, std::function<std::array<Real, N>(...)>)" << endl;
+    pout() << m_name + "::computeRHS(EBAMRCellData, RHSFunction)" << endl;
   }
 
   constexpr int comp = 0;
@@ -345,48 +337,51 @@ MeshODESolver<N>::computeRHS(EBAMRCellData& a_rhs, const RHSFunction& a_rhsFunct
 
       const BaseFab<bool>& validCells = (*m_amr->getValidCells(m_realm)[lvl])[din];
 
+      std::vector<Real> y(static_cast<size_t>(m_numComponents));
+      std::vector<Real> f(static_cast<size_t>(m_numComponents));
+
       // Regular kernel. Only do cells that are not covered by a finer grid.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        std::array<Real, N> y{};
-        std::array<Real, N> f{};
+        std::fill(y.begin(), y.end(), 0.0);
+        std::fill(f.begin(), f.end(), 0.0);
 
         if (validCells(iv, comp) && ebisbox.isRegular(iv)) {
 
           // Make y from the mesh data.
-          for (size_t i = 0; i < N; i++) {
+          for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
             y[i] = phiFAB(iv, static_cast<int>(i));
           }
 
           // Compute the right-hand side.
-          f = a_rhsFunction(y, m_time);
+          a_rhsFunction(y.data(), m_time, f.data());
         }
 
         // Put right-hand side in mesh data. This is set to zero if the cell is covered by a finer grid cell.
-        for (size_t i = 0; i < N; i++) {
+        for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
           rhsFAB(iv, static_cast<int>(i)) = f[i];
         }
       };
 
       // Irregular kernel. Only do cells that are not covered by a finer grid.
       auto irregularKernel = [&](const VolIndex& vof) -> void {
-        std::array<Real, N> y{};
-        std::array<Real, N> f{};
+        std::fill(y.begin(), y.end(), 0.0);
+        std::fill(f.begin(), f.end(), 0.0);
 
         const IntVect iv = vof.gridIndex();
 
         if (validCells(iv, comp)) {
 
           // Make y from the mesh data.
-          for (size_t i = 0; i < N; i++) {
+          for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
             y[i] = phi(vof, i);
           }
 
           // Compute the right-hand side.
-          f = a_rhsFunction(y, m_time);
+          a_rhsFunction(y.data(), m_time, f.data());
         }
 
         // Put right-hand side in mesh data. This is set to zero if the cell is covered by a finer grid cell.
-        for (size_t i = 0; i < N; i++) {
+        for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
           rhs(vof, i) = f[i];
         }
       };
@@ -407,37 +402,34 @@ MeshODESolver<N>::computeRHS(EBAMRCellData& a_rhs, const RHSFunction& a_rhsFunct
   }
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::allocate() noexcept
+MeshODESolver::allocate() noexcept
 {
   CH_TIME("MeshODESolver::allocate()");
   if (m_verbosity > 5) {
     pout() << m_name + "::allocate()" << endl;
   }
 
-  m_amr->allocate(m_phi, m_realm, m_phase, N);
-  m_amr->allocate(m_rhs, m_realm, m_phase, N);
+  m_amr->allocate(m_phi, m_realm, m_phase, m_numComponents);
+  m_amr->allocate(m_rhs, m_realm, m_phase, m_numComponents);
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::preRegrid(const int /*a_lbase*/, const int /*a_oldFinestLevel*/) noexcept
+MeshODESolver::preRegrid(const int /*a_lbase*/, const int /*a_oldFinestLevel*/) noexcept
 {
   CH_TIME("MeshODESolver::preRegrid(int, int)");
   if (m_verbosity > 5) {
     pout() << m_name + "::preRegrid(int, int)" << endl;
   }
 
-  m_amr->allocate(m_cache, m_realm, m_phase, N);
+  m_amr->allocate(m_cache, m_realm, m_phase, m_numComponents);
   m_amr->copyData(m_cache, m_phi);
 
   m_phi.clear();
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) noexcept
+MeshODESolver::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) noexcept
 {
   CH_TIME("MeshODESolver::regrid(int, int, int)");
   if (m_verbosity > 5) {
@@ -457,9 +449,8 @@ MeshODESolver<N>::regrid(const int a_lmin, const int a_oldFinestLevel, const int
   m_cache.clear();
 }
 
-template <size_t N>
 std::string
-MeshODESolver<N>::getRealm() const noexcept
+MeshODESolver::getRealm() const noexcept
 {
   CH_TIME("MeshODESolver::getRealm()");
   if (m_verbosity > 5) {
@@ -469,9 +460,8 @@ MeshODESolver<N>::getRealm() const noexcept
   return m_realm;
 }
 
-template <size_t N>
 std::string
-MeshODESolver<N>::getName() const noexcept
+MeshODESolver::getName() const noexcept
 {
   CH_TIME("MeshODESolver::getName()");
   if (m_verbosity > 5) {
@@ -481,9 +471,8 @@ MeshODESolver<N>::getName() const noexcept
   return m_name;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setName(const std::string& a_name) noexcept
+MeshODESolver::setName(const std::string& a_name) noexcept
 {
   CH_TIME("MeshODESolver::setName()");
   if (m_verbosity > 5) {
@@ -493,9 +482,8 @@ MeshODESolver<N>::setName(const std::string& a_name) noexcept
   m_name = a_name;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::registerOperators() noexcept
+MeshODESolver::registerOperators() noexcept
 {
   CH_TIME("MeshODESolver::registerOperators()");
   if (m_verbosity > 5) {
@@ -509,9 +497,8 @@ MeshODESolver<N>::registerOperators() noexcept
   m_amr->registerOperator(s_eb_fine_interp, m_realm, m_phase);
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setRealm(const std::string& a_realm) noexcept
+MeshODESolver::setRealm(const std::string& a_realm) noexcept
 {
   CH_TIME("MeshODESolver::setRealm(std::string)");
   if (m_verbosity > 5) {
@@ -521,9 +508,8 @@ MeshODESolver<N>::setRealm(const std::string& a_realm) noexcept
   m_realm.assign(a_realm);
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setPhase(phase::which_phase a_phase) noexcept
+MeshODESolver::setPhase(phase::which_phase a_phase) noexcept
 {
   CH_TIME("MeshODESolver::setPhase(phase)");
   if (m_verbosity > 5) {
@@ -533,9 +519,8 @@ MeshODESolver<N>::setPhase(phase::which_phase a_phase) noexcept
   m_phase = a_phase;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setVerbosity(const int a_verbosity) noexcept
+MeshODESolver::setVerbosity(const int a_verbosity) noexcept
 {
   CH_TIME("MeshODESolver::setVerbosity(int)");
   if (m_verbosity > 5) {
@@ -545,9 +530,8 @@ MeshODESolver<N>::setVerbosity(const int a_verbosity) noexcept
   m_verbosity = a_verbosity;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::setTime(const int a_step, const Real a_time, const Real a_dt) noexcept
+MeshODESolver::setTime(const int a_step, const Real a_time, const Real a_dt) noexcept
 {
   CH_TIME("MeshODESolver::setTime(int, Real, Real)");
   if (m_verbosity > 5) {
@@ -559,9 +543,8 @@ MeshODESolver<N>::setTime(const int a_step, const Real a_time, const Real a_dt) 
   m_dt       = a_dt;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::writePlotFile() const noexcept
+MeshODESolver::writePlotFile() const noexcept
 {
   CH_TIME("MeshODESolver::writePlotFile()");
   if (m_verbosity > 5) {
@@ -609,9 +592,8 @@ MeshODESolver<N>::writePlotFile() const noexcept
 #endif
 }
 
-template <size_t N>
 int
-MeshODESolver<N>::getNumberOfPlotVariables() const noexcept
+MeshODESolver::getNumberOfPlotVariables() const noexcept
 {
   CH_TIME("MeshODESolver::getNumberOfPlotVariables()");
   if (m_verbosity > 5) {
@@ -621,9 +603,8 @@ MeshODESolver<N>::getNumberOfPlotVariables() const noexcept
   return this->variables().numberOfPlotComponents();
 }
 
-template <size_t N>
 Vector<std::string>
-MeshODESolver<N>::getPlotVariableNames() const noexcept
+MeshODESolver::getPlotVariableNames() const noexcept
 {
   CH_TIME("MeshODESolver::getPlotVariableNames()");
   if (m_verbosity > 5) {
@@ -633,9 +614,8 @@ MeshODESolver<N>::getPlotVariableNames() const noexcept
   return this->variables().plotNames();
 }
 
-template <size_t N>
 VariableTable
-MeshODESolver<N>::variables() const
+MeshODESolver::variables() const
 {
   CH_TIME("MeshODESolver::variables()");
   if (m_verbosity > 5) {
@@ -647,7 +627,7 @@ MeshODESolver<N>::variables() const
   const auto names = [this](const std::string& a_name) -> std::vector<std::string> {
     std::vector<std::string> ret;
 
-    for (size_t i = 0; i < N; i++) {
+    for (size_t i = 0; i < static_cast<size_t>(m_numComponents); i++) {
       ret.emplace_back(m_name + " " + a_name + "-" + std::to_string(i));
     }
 
@@ -672,12 +652,11 @@ MeshODESolver<N>::variables() const
   return table;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                int&                  a_icomp,
-                                const std::string&    a_outputRealm,
-                                const int             a_level) const noexcept
+MeshODESolver::writePlotData(LevelData<EBCellFAB>& a_output,
+                             int&                  a_icomp,
+                             const std::string&    a_outputRealm,
+                             const int             a_level) const noexcept
 {
   CH_TIME("MeshODESolver::writePlotData");
   if (m_verbosity > 5) {
@@ -687,15 +666,14 @@ MeshODESolver<N>::writePlotData(LevelData<EBCellFAB>& a_output,
   this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::writeData(LevelData<EBCellFAB>& a_output,
-                            int&                  a_comp,
-                            const EBAMRCellData&  a_data,
-                            const std::string     a_outputRealm,
-                            const int             a_level,
-                            const bool            a_interpToCentroids,
-                            const bool            a_interpGhost) const noexcept
+MeshODESolver::writeData(LevelData<EBCellFAB>& a_output,
+                         int&                  a_comp,
+                         const EBAMRCellData&  a_data,
+                         const std::string     a_outputRealm,
+                         const int             a_level,
+                         const bool            a_interpToCentroids,
+                         const bool            a_interpGhost) const noexcept
 
 {
   CH_TIMERS("MeshODESolver::writeData");
@@ -749,9 +727,8 @@ MeshODESolver<N>::writeData(LevelData<EBCellFAB>& a_output,
   a_comp += numComp;
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const noexcept
+MeshODESolver::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const noexcept
 {
   CH_TIME("MeshODESolver::writeCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
@@ -762,9 +739,8 @@ MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a
   a_checkpoint.writeVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
 
-template <size_t N>
 void
-MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) noexcept
+MeshODESolver::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) noexcept
 {
   CH_TIME("MeshODESolver::readCheckpointLevel(CheckpointData, int)");
   if (m_verbosity > 5) {
@@ -776,5 +752,3 @@ MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif
