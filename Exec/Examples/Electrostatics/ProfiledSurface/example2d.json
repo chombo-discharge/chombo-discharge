@@ -115,7 +115,7 @@
       "gmg_cycle": "vcycle",
       "gmg_smoother": ["red_black"],
       "gmg_relax_factor": 1.0,
-      "gmg_reflux_free": false
+      "gmg_coarse_fine_fluxes": "reflux"
     },
     "surface": {
       "verbosity": -1,
@@ -128,7 +128,7 @@
     "box_sorting": "morton",
     "init_rho": 0.0,
     "init_sigma": 0.0,
-    "rho_center": [0, 0.005],
+    "rho_center": [0, 0.005, 0.0],
     "rho_radius": 0.001
   }
 }

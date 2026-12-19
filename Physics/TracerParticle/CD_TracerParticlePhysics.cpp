@@ -21,9 +21,11 @@ using namespace Physics::TracerParticle;
 void
 Physics::TracerParticle::registerClasses()
 {
-  TimeStepper::registry().add("TracerParticleStepper", nullptr, [](BuildContext& /*a_context*/) -> TimeStepper* {
-    return new TracerParticleStepper<ChomboDischarge::TracerParticle>();
-  });
+  TimeStepper::registry().add("TracerParticleStepper",
+                              &TracerParticleStepper<ChomboDischarge::TracerParticle>::options(),
+                              [](BuildContext& /*a_context*/) -> TimeStepper* {
+                                return new TracerParticleStepper<ChomboDischarge::TracerParticle>();
+                              });
 }
 
 #include <CD_NamespaceFooter.H>

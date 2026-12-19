@@ -18,7 +18,7 @@
 
 // Our includes
 #include <CD_ScanShop.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
 
@@ -47,7 +47,7 @@ ScanShop::ScanShop(const BaseIF&        a_localGeom,
   ScanShop::makeDomains(a_dx, a_probLo, a_finestDomain, a_scanLevel);
 
   // These are settings that I want to hide from the user.
-  const Case::Json block = ParmParseBridge::block("geometry.scan", ScanShop::options(), "ScanShop");
+  const Case::Json block = Case::active().block("geometry.scan", ScanShop::options(), "ScanShop");
 
   m_profile      = ScanShop::options().value<bool>(block, "profile");
   m_distanceSkip = ScanShop::options().value<bool>(block, "distance_skip");

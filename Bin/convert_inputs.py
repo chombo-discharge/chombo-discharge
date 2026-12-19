@@ -7,8 +7,7 @@
 Convert a ParmParse input file into a case file.
 
 Each key Prefix.rest of the input file is placed in the block of the case that holds the options of the class Prefix,
-with the key rest as it stands. The layout is the one ParmParseBridge flattens back into ParmParse's table, so that the
-case gives the same table as the input file:
+with the key rest as it stands:
 
 - Driver, AmrMesh, ComputationalGeometry and Random go to driver, mesh, geometry and random, PolyhedralGeometryShop
   and ScanShop to geometry.polyhedral and geometry.scan, and Realm and PhaseRealm to mesh.realm and mesh.phase_realm.
@@ -22,6 +21,14 @@ case gives the same table as the input file:
 - With options of several steppers, or of several classes for one role, the first in the file takes the role, and the
   options of the others go to app.<Prefix>. Without a stepper, the options of the classes of its roles go to
   app.<Prefix>.
+
+Keys whose place or form changed since the input files are then moved to where the case reads them:
+
+- The tagger options refine_curv, refine_magn and buffer of AdvectionDiffusion, and refine_magn and buffer of
+  BrownianWalker, go to stepper.tagger; without a tagger they are dropped. The numbered ref_box<n>_* and tag_box<n>_*
+  of a tagger become the lists ref_boxes and tag_boxes, of which the first num_ref_boxes and num_tag_boxes count.
+- gmg_reflux_free of a solver becomes gmg_coarse_fine_fluxes, "coarsen" for true and "reflux" for false.
+- A RealVect of two components gets a third component of 0.
 
 A value of one token is a scalar, and a value of several tokens an array. A token is an integer, a real, true or false,
 or else a string. A key defined more than once keeps its last value, which is the one ParmParse reads, at the place of its first definition.
@@ -225,6 +232,93 @@ def convert(file_name, dim):
     return case
 
 
+TAGGER_KEYS = {"AdvectionDiffusion": ["refine_curv", "refine_magn", "buffer"],
+               "BrownianWalker":     ["refine_magn", "buffer"]}
+
+DROPPED = {"BrownianWalker":          ["refine_curv", "seed", "blob_amplitude"],
+           "ItoKMCStreamerTagger":    ["plot"]}
+
+POSITIONS = {"AdvectionDiffusion":       ["blob_center"],
+             "BrownianWalker":           ["blob_center"],
+             "FieldStepper":             ["rho_center"],
+             "RadiativeTransferStepper": ["blob_center"]}
+
+
+def pad(value):
+    """ Give a list of two components a third component of 0. """
+    if isinstance(value, list) and len(value) == 2:
+        return value + [0 if all(isinstance(v, int) for v in value) else 0.0]
+    return value
+
+
+def numbered_boxes(block, kind, with_level):
+    """ Turn the numbered <kind><n>_lo/_hi[/_lvl] of a block into a list of boxes. """
+    count = block.pop("num_" + kind + "es", 0)
+    boxes = []
+    n     = 1
+
+    while kind + str(n) + "_lo" in block or kind + str(n) + "_hi" in block:
+        lo    = block.pop(kind + str(n) + "_lo", None)
+        hi    = block.pop(kind + str(n) + "_hi", None)
+        level = block.pop(kind + str(n) + "_lvl", None)
+
+        if n <= count:
+            box = {"lo": pad(lo), "hi": pad(hi)}
+            if with_level and level is not None:
+                box["level"] = level
+            boxes.append(box)
+
+        n += 1
+
+    if boxes:
+        block[kind + "es"] = boxes
+
+
+def coarse_fine_fluxes(block):
+    """ Replace gmg_reflux_free in a solver block by gmg_coarse_fine_fluxes. """
+    if isinstance(block, dict) and "gmg_reflux_free" in block:
+        block["gmg_coarse_fine_fluxes"] = "coarsen" if block.pop("gmg_reflux_free") in [True, "true"] else "reflux"
+
+
+def migrate(case, file_name):
+    """ Move keys whose place or form changed since the input files to where the case reads them. """
+    stepper = case.get("stepper")
+
+    if not isinstance(stepper, dict):
+        return
+
+    kind   = stepper.get("type")
+    tagger = stepper.get("tagger")
+
+    for key in TAGGER_KEYS.get(kind, []):
+        if key in stepper:
+            value = stepper.pop(key)
+            if isinstance(tagger, dict):
+                tagger[key] = value
+            else:
+                sys.stderr.write(file_name + ": stepper." + key + " has no tagger and is dropped\n")
+
+    for key in DROPPED.get(kind, []):
+        stepper.pop(key, None)
+
+    for key in POSITIONS.get(kind, []):
+        if key in stepper:
+            stepper[key] = pad(stepper[key])
+
+    if isinstance(tagger, dict):
+        for key in DROPPED.get(tagger.get("type"), []):
+            tagger.pop(key, None)
+
+        numbered_boxes(tagger, "ref_box", True)
+        numbered_boxes(tagger, "tag_box", False)
+
+    coarse_fine_fluxes(stepper.get("field"))
+
+    for role in ["cdr", "rte"]:
+        if isinstance(stepper.get(role), dict):
+            coarse_fine_fluxes(stepper[role].get("*"))
+
+
 def conform(block, schema, path, file_name):
     """ Make a block fit the schema of a build. """
     properties = schema.get("properties", {})
@@ -288,6 +382,8 @@ def main():
     args = parser.parse_args()
 
     case = convert(args.inputs, args.dim)
+
+    migrate(case, args.inputs)
 
     if args.schema is not None:
         with open(args.schema) as f:

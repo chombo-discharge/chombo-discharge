@@ -119,7 +119,7 @@
       "gmg_cycle": "vcycle",
       "gmg_smoother": ["red_black"],
       "gmg_relax_factor": 1.0,
-      "gmg_reflux_free": false
+      "gmg_coarse_fine_fluxes": "reflux"
     },
     "cdr": {
       "type": "CdrCTU",
@@ -199,7 +199,7 @@
     "relax_time": 1e+99,
     "fast_poisson": 1,
     "fast_rte": 1,
-    "source_comp": "interp",
+    "source_comp": ["interp"],
     "floor_cdr": true,
     "debug": false,
     "profile": false,
@@ -207,15 +207,18 @@
       "type": "CdrPlasmaStreamerTagger",
       "buffer": 0,
       "verbosity": -1,
-      "num_ref_boxes": 1,
-      "ref_box1_lo": [-100000.0, -100000.0, 75000.0],
-      "ref_box1_hi": [100000.0, 100000.0, 90000.0],
-      "ref_box1_lvl": 1,
       "refine_curvature": 1e+99,
       "coarsen_curvature": 1e+99,
       "refine_alpha": 5.0,
       "coarsen_alpha": 0.25,
-      "max_coarsen_lvl": 5
+      "max_coarsen_lvl": 5,
+      "ref_boxes": [
+        {
+          "lo": [-100000.0, -100000.0, 75000.0],
+          "hi": [100000.0, 100000.0, 90000.0],
+          "level": 1
+        }
+      ]
     },
     "physics": {
       "type": "CdrPlasmaJSON",
@@ -223,7 +226,6 @@
       "discrete_photons": true,
       "skip_reactions": false,
       "integrator": "explicit_euler",
-      "substeps": 1,
       "chemistry_dt": 1e+99,
       "chemistry": {
         "gas": {

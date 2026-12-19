@@ -11,7 +11,6 @@
  */
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBArith.H>
 #include <PolyGeom.H>
 
@@ -3775,6 +3774,55 @@ CdrPlasmaStepper::setVoltage(std::function<Real(const Real a_time)> a_voltage)
   m_voltage = std::move(a_voltage);
 }
 
+Options
+CdrPlasmaStepper::baseOptions(const std::string& a_name, const std::string& a_description)
+{
+  return Options(a_name, a_description)
+    .add<int>("verbosity", "Verbosity")
+    .runtime()
+    .add<int>("solver_verbosity", "Verbosity of the solvers")
+    .runtime()
+    .add<Real>("cfl", "CFL number of the time step")
+    .minimum(0.0)
+    .runtime()
+    .add<Real>("relax_time", "Time step relative to the dielectric relaxation time")
+    .minimum(0.0)
+    .runtime()
+    .add<Real>("min_dt", "Smallest time step")
+    .unit("s")
+    .minimum(0.0)
+    .runtime()
+    .add<Real>("max_dt", "Largest time step")
+    .unit("s")
+    .minimum(0.0)
+    .runtime()
+    .add<int>("fast_rte", "Solve the radiative transfer equations every this many steps")
+    .minimum(1)
+    .runtime()
+    .add<int>("fast_poisson", "Solve the Poisson equation every this many steps")
+    .minimum(1)
+    .runtime()
+    .tokens("source_comp", "Reaction terms: interp, or upwind <factor>")
+    .runtime()
+    .object("physics", "The plasma model")
+    .object("field", "The field solver")
+    .object("cdr", "The CDR solvers")
+    .object("rte", "The radiative transfer solvers, required when the plasma model has photon species")
+    .optional()
+    .object("surface", "The surface charge solver")
+    .optional()
+    .object("tagger", "The cell tagger")
+    .optional();
+}
+
+Case::Json
+CdrPlasmaStepper::caseBlock() const
+{
+  CH_TIME("CdrPlasmaStepper::caseBlock()");
+
+  return Case::active().block("stepper", this->stepperOptions(), m_className);
+}
+
 void
 CdrPlasmaStepper::parseVerbosity()
 {
@@ -3782,9 +3830,7 @@ CdrPlasmaStepper::parseVerbosity()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseVerbosity()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 void
@@ -3794,9 +3840,7 @@ CdrPlasmaStepper::parseSolverVerbosity()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseSolverVerbosity()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("solver_verbosity", m_solverVerbosity);
+  m_solverVerbosity = this->option<int>("solver_verbosity");
 }
 
 void
@@ -3806,9 +3850,7 @@ CdrPlasmaStepper::parseCFL()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseCFL()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("cfl", m_cfl);
+  m_cfl = this->option<Real>("cfl");
 
   if (m_cfl < 0.0) {
     MayDay::Error("CdrPlasmaStepper::parseCFL - CFL cannot be negative!");
@@ -3822,9 +3864,7 @@ CdrPlasmaStepper::parseRelaxationTime()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseRelaxationTime()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("relax_time", m_relaxTime);
+  m_relaxTime = this->option<Real>("relax_time");
 
   if (m_relaxTime < 0.0) {
     MayDay::Error("CdrPlasmaStepper::parseRelaxationTime - relaxation time cannot be negative");
@@ -3838,9 +3878,7 @@ CdrPlasmaStepper::parseMinDt()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseMinDt()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("min_dt", m_minDt);
+  m_minDt = this->option<Real>("min_dt");
 
   if (m_minDt < 0.0) {
     MayDay::Error("CdrPlasmaStepper::parseMinDt - value cannot be negative");
@@ -3854,9 +3892,7 @@ CdrPlasmaStepper::parseMaxDt()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseMaxDt()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("max_dt", m_maxDt);
+  m_maxDt = this->option<Real>("max_dt");
 
   if (m_maxDt < 0.0) {
     MayDay::Error("CdrPlasmaStepper::parseMaxDt - value cannot be negative");
@@ -3870,9 +3906,7 @@ CdrPlasmaStepper::parseFastRadiativeTransfer()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseFastRadiativeTransfer()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("fast_rte", m_fastRTE);
+  m_fastRTE = this->option<int>("fast_rte");
 
   if (m_fastRTE <= 0) {
     MayDay::Error("CdrPlasmaStepper::parseFastRadiativeTransfer - value must be non-negative");
@@ -3886,9 +3920,7 @@ CdrPlasmaStepper::parseFastPoisson()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseFastPoisson()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-  pp.get("fast_poisson", m_fastPoisson);
+  m_fastPoisson = this->option<int>("fast_poisson");
 
   if (m_fastPoisson <= 0) {
     MayDay::Abort("CdrPlasmaStepper::parseFastPoisson - value must be non-negative");
@@ -3908,34 +3940,18 @@ CdrPlasmaStepper::parseSourceComputation()
   //    'CellAverage', which uses centroid-centered data
   //    'Upwind', which uses the Villa et. al upwind methodology.
 
-  ParmParse pp(m_className.c_str());
+  const Case::Json  tokens = this->option<Case::Json>("source_comp");
+  const std::string str    = Options::token<std::string>(tokens, 0, "source_comp");
 
-  std::string str;
-
-  const int numArgs = pp.countval("source_comp");
-  if (numArgs == 1) {
-    pp.get("source_comp", str);
-
-    if (str == "interp") {
-      m_whichSourceTermComputation = SourceTermComputation::Interpolated;
-    }
-    else {
-      MayDay::Abort("CdrPlasmaStepper::parseSourceComputation -- logic bust. Expected 'interp' or 'cell_ave'");
-    }
+  if (str == "interp" && tokens.size() == 1) {
+    m_whichSourceTermComputation = SourceTermComputation::Interpolated;
   }
-  else if (numArgs == 2) {
-    pp.get("source_comp", str, 0);
-    pp.get("source_comp", m_upwindFactor, 1);
-
-    if (str == "upwind") {
-      m_whichSourceTermComputation = SourceTermComputation::Upwind;
-    }
-    else {
-      MayDay::Error("CdrPlasmaStepper::parseSourceComputation -- logic bust. Expected 'upwind <integer>'");
-    }
+  else if (str == "upwind" && tokens.size() == 2) {
+    m_whichSourceTermComputation = SourceTermComputation::Upwind;
+    m_upwindFactor               = Options::token<int>(tokens, 1, "source_comp");
   }
   else {
-    MayDay::Error("CdrPlasmaStepper::parseSourceComputation -- logic bust. Expected at least one parameter");
+    MayDay::Error("CdrPlasmaStepper::parseSourceComputation -- expected 'interp' or 'upwind <integer>'");
   }
 }
 

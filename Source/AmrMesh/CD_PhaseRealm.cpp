@@ -26,7 +26,7 @@
 
 // Our includes
 #include <CD_PhaseRealm.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_Timer.H>
 #include <CD_LoadBalancing.H>
 #include <CD_EBLeastSquaresMultigridInterpolator.H>
@@ -51,7 +51,7 @@ PhaseRealm::PhaseRealm() : m_isDefined(false), m_profile(false), m_verbose(false
   this->registerOperator(s_eb_irreg_interp);
 
   // Debugging options with working defaults.
-  const Case::Json block = ParmParseBridge::block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
 
   m_profile                   = PhaseRealm::options().value<bool>(block, "profile");
   m_verbose                   = PhaseRealm::options().value<bool>(block, "verbosity");
@@ -139,7 +139,7 @@ PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
   m_hasEbCf = true;
 
   // Debugging options with working defaults.
-  const Case::Json block = ParmParseBridge::block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
 
   m_profile = PhaseRealm::options().value<bool>(block, "profile");
   m_verbose = PhaseRealm::options().value<bool>(block, "verbosity");
@@ -1464,7 +1464,7 @@ PhaseRealm::defineFluxReg(const int a_lmin, const int /*a_regsize*/)
     pout() << "PhaseRealm::defineFluxReg" << endl;
   }
 
-  const Case::Json block = ParmParseBridge::block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
 
   const bool useChomboFluxRegister = PhaseRealm::options().value<bool>(block, "use_chombo_fluxreg");
 

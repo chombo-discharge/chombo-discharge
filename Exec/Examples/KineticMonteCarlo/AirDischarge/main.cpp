@@ -1,22 +1,39 @@
 #include <CD_Driver.H>
 #include <CD_ItoKMCJSON.H>
+#include <CD_Initialize.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::ItoKMC;
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AirDischarge example")
+                                 .add<Real>("num_initial_electrons", "Number of initial electrons")
+                                 .add<Real>("E", "Background field")
+                                 .unit("V/m")
+                                 .add<Real>("dt", "Time step")
+                                 .unit("s")
+                                 .add<Real>("stop_time", "Stop time")
+                                 .unit("s");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   Random::seed();
 
-  ParmParse pp;
-
-  std::string basename;
-
-  pp.get("ItoKMCJSON.algorithm", basename);
-  setPoutBaseName(basename);
+  setPoutBaseName(dischargeCase->value("stepper.physics.algorithm").get<std::string>());
 
   auto      physics          = RefCountedPtr<ItoKMCPhysics>(new ItoKMCJSON());
   const int numPlasmaSpecies = physics->getNumPlasmaSpecies();
@@ -27,16 +44,14 @@ main(int argc, char* argv[])
   Vector<Real>     phi(numPlasmaSpecies, 0.0);
   Vector<RealVect> gradPhi(numPlasmaSpecies, RealVect::Zero);
 
-  Real initParticles;
-  Real physicsDt;
-  Real dt;
-  Real E;
-  Real stopTime;
+  const Options&   options       = applicationOptions();
+  const Case::Json app           = applicationBlock();
+  const Real       initParticles = options.value<Real>(app, "num_initial_electrons");
+  const Real       dt            = options.value<Real>(app, "dt");
+  const Real       E             = options.value<Real>(app, "E");
+  const Real       stopTime      = options.value<Real>(app, "stop_time");
 
-  pp.get("num_initial_electrons", initParticles);
-  pp.get("E", E);
-  pp.get("dt", dt);
-  pp.get("stop_time", stopTime);
+  Real physicsDt;
 
   particles[0] = initParticles;
 

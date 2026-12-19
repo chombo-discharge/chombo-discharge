@@ -13,10 +13,8 @@
 #ifndef CD_TRACERPARTICLESOLVERIMPLEM_H
 #define CD_TRACERPARTICLESOLVERIMPLEM_H
 
-// Chombo includes
-
 // Our includes
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_TracerParticleSolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_ParallelOps.H>

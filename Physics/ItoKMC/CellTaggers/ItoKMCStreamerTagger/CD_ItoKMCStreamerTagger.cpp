@@ -10,9 +10,6 @@
  * @author Robert Marskar
  */
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_ItoKMCStreamerTagger.H>
 #include <CD_NamespaceHeader.H>
@@ -43,6 +40,27 @@ ItoKMCStreamerTagger::ItoKMCStreamerTagger(const RefCountedPtr<ItoKMCPhysics>& a
   this->define(a_physics, a_timeStepper, a_amr);
 }
 
+const Options&
+ItoKMCStreamerTagger::options()
+{
+  static const Options table = CellTagger::baseOptions(
+                                 "ItoKMCStreamerTagger",
+                                 "Refines where the field curvature or the ionization coefficient is large")
+                                 .add<Real>("coarsen_curvature", "Coarsen where the field curvature is below this")
+                                 .runtime()
+                                 .add<Real>("refine_curvature", "Refine where the field curvature exceeds this")
+                                 .runtime()
+                                 .add<Real>("refine_alpha", "Refine where alpha dx exceeds this")
+                                 .runtime()
+                                 .add<Real>("coarsen_alpha", "Coarsen where alpha dx is below this")
+                                 .runtime()
+                                 .add<int>("max_coarsen_lvl", "Coarsen no level coarser than this")
+                                 .minimum(0)
+                                 .runtime();
+
+  return table;
+}
+
 void
 ItoKMCStreamerTagger::parseOptions() noexcept
 {
@@ -51,17 +69,17 @@ ItoKMCStreamerTagger::parseOptions() noexcept
     pout() << "ItoKMCStreamerTagger::parseOptions" << endl;
   }
 
+  this->readCaseBlock(ItoKMCStreamerTagger::options(), "ItoKMCStreamerTagger");
   this->parseVerbosity();
   this->parseTagBoxes();
   this->parseRefinementBoxes();
   this->parseBuffer();
 
-  ParmParse pp(this->m_name.c_str());
-  pp.get("coarsen_curvature", this->m_coarsenCurvature);
-  pp.get("refine_curvature", this->m_refineCurvature);
-  pp.get("refine_alpha", this->m_refineAlpha);
-  pp.get("coarsen_alpha", this->m_coarsenAlpha);
-  pp.get("max_coarsen_lvl", this->m_maxCoarsenLevel);
+  this->m_coarsenCurvature = this->option<Real>("coarsen_curvature");
+  this->m_refineCurvature  = this->option<Real>("refine_curvature");
+  this->m_refineAlpha      = this->option<Real>("refine_alpha");
+  this->m_coarsenAlpha     = this->option<Real>("coarsen_alpha");
+  this->m_maxCoarsenLevel  = this->option<int>("max_coarsen_lvl");
 }
 
 void
@@ -72,17 +90,17 @@ ItoKMCStreamerTagger::parseRuntimeOptions() noexcept
     pout() << "ItoKMCStreamerTagger::parseRuntimeOptions" << endl;
   }
 
+  this->readCaseBlock(ItoKMCStreamerTagger::options(), "ItoKMCStreamerTagger");
   this->parseVerbosity();
   this->parseTagBoxes();
   this->parseRefinementBoxes();
   this->parseBuffer();
 
-  ParmParse pp(this->m_name.c_str());
-  pp.get("coarsen_curvature", this->m_coarsenCurvature);
-  pp.get("refine_curvature", this->m_refineCurvature);
-  pp.get("refine_alpha", this->m_refineAlpha);
-  pp.get("coarsen_alpha", this->m_coarsenAlpha);
-  pp.get("max_coarsen_lvl", this->m_maxCoarsenLevel);
+  this->m_coarsenCurvature = this->option<Real>("coarsen_curvature");
+  this->m_refineCurvature  = this->option<Real>("refine_curvature");
+  this->m_refineAlpha      = this->option<Real>("refine_alpha");
+  this->m_coarsenAlpha     = this->option<Real>("coarsen_alpha");
+  this->m_maxCoarsenLevel  = this->option<int>("max_coarsen_lvl");
 }
 
 Vector<Real>

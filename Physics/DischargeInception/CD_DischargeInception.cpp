@@ -65,138 +65,144 @@ Physics::DischargeInception::registerClasses()
 {
   using Stepper = DischargeInceptionStepper<DischargeInceptionParticle>;
 
-  TimeStepper::registry().add("DischargeInceptionStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    auto* stepper = new Stepper(a_context.type("stepper.field"), a_context.type("stepper.cdr"));
+  TimeStepper::registry().add(
+    "DischargeInceptionStepper",
+    &Stepper::options(),
+    [](BuildContext& a_context) -> TimeStepper* {
+      auto* stepper = new Stepper(a_context.type("stepper.field"), a_context.type("stepper.cdr"));
 
-    if (a_context.has("voltage")) {
-      stepper->setVoltageCurve(a_context.voltage());
-    }
-
-    const auto functionOfFieldAndPosition = [&a_context](const std::string& a_name) {
-      const auto setting = scalarSetting(a_context, a_name, {{"E", Shape::Scalar}, {"pos", Shape::Vector}});
-
-      return [setting](const Real& a_E, const RealVect& a_position) -> Real {
-        const std::array<Real, 4> inputs = {a_E,
-                                            a_position[0],
-                                            a_position[1],
-                                            (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
-
-        return (*setting)(inputs.data());
-      };
-    };
-
-    const auto functionOfField = [&a_context](const std::string& a_name) {
-      const auto setting = scalarSetting(a_context, a_name, {{"E", Shape::Scalar}});
-
-      return [setting](const Real a_E) -> Real {
-        return (*setting)(&a_E);
-      };
-    };
-
-    const auto functionOfPosition = [&a_context](const std::string& a_name) {
-      const auto setting = scalarSetting(a_context, a_name, {{"pos", Shape::Vector}});
-
-      return [setting](const RealVect a_position) -> Real {
-        const std::array<Real, 3> inputs = {a_position[0],
-                                            a_position[1],
-                                            (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
-
-        return (*setting)(inputs.data());
-      };
-    };
-
-    // The physics block holds only the functions below; a misspelled one would otherwise be left at its default.
-    const std::vector<std::string> functions = {"alpha",
-                                                "eta",
-                                                "background_rate",
-                                                "detachment_rate",
-                                                "field_emission",
-                                                "secondary_emission",
-                                                "ion_mobility",
-                                                "ion_diffusion",
-                                                "ion_density",
-                                                "rho",
-                                                "sigma"};
-
-    if (a_context.has("stepper.physics")) {
-      const Case::Json& physics = a_context.value("stepper.physics");
-
-      if (!(physics.is_object())) {
-        MayDay::Error("DischargeInception - stepper.physics: expected an object of functions");
+      if (a_context.has("voltage")) {
+        stepper->setVoltageCurve(a_context.voltage());
       }
 
-      for (const auto& [key, value] : physics.items()) {
-        if (std::find(functions.begin(), functions.end(), key) == functions.end()) {
-          std::string known;
+      const auto functionOfFieldAndPosition = [&a_context](const std::string& a_name) {
+        const auto setting = scalarSetting(a_context, a_name, {{"E", Shape::Scalar}, {"pos", Shape::Vector}});
 
-          for (const auto& function : functions) {
-            known += (known.empty() ? "" : ", ") + function;
+        return [setting](const Real& a_E, const RealVect& a_position) -> Real {
+          const std::array<Real, 4> inputs = {a_E,
+                                              a_position[0],
+                                              a_position[1],
+                                              (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
+
+          return (*setting)(inputs.data());
+        };
+      };
+
+      const auto functionOfField = [&a_context](const std::string& a_name) {
+        const auto setting = scalarSetting(a_context, a_name, {{"E", Shape::Scalar}});
+
+        return [setting](const Real a_E) -> Real {
+          return (*setting)(&a_E);
+        };
+      };
+
+      const auto functionOfPosition = [&a_context](const std::string& a_name) {
+        const auto setting = scalarSetting(a_context, a_name, {{"pos", Shape::Vector}});
+
+        return [setting](const RealVect a_position) -> Real {
+          const std::array<Real, 3> inputs = {a_position[0],
+                                              a_position[1],
+                                              (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
+
+          return (*setting)(inputs.data());
+        };
+      };
+
+      // The physics block holds only the functions below; a misspelled one would otherwise be left at its default.
+      const std::vector<std::string> functions = {"alpha",
+                                                  "eta",
+                                                  "background_rate",
+                                                  "detachment_rate",
+                                                  "field_emission",
+                                                  "secondary_emission",
+                                                  "ion_mobility",
+                                                  "ion_diffusion",
+                                                  "ion_density",
+                                                  "rho",
+                                                  "sigma"};
+
+      if (a_context.has("stepper.physics")) {
+        const Case::Json& physics = a_context.value("stepper.physics");
+
+        if (!(physics.is_object())) {
+          MayDay::Error("DischargeInception - stepper.physics: expected an object of functions");
+        }
+
+        for (const auto& [key, value] : physics.items()) {
+          if (std::find(functions.begin(), functions.end(), key) == functions.end()) {
+            std::string known;
+
+            for (const auto& function : functions) {
+              known += (known.empty() ? "" : ", ") + function;
+            }
+
+            MayDay::Error(("DischargeInception - stepper.physics." + key +
+                           ": not a function of the model; the functions are " + known)
+                            .c_str());
           }
-
-          MayDay::Error(("DischargeInception - stepper.physics." + key +
-                         ": not a function of the model; the functions are " + known)
-                          .c_str());
         }
       }
-    }
 
-    const auto has = [&a_context](const std::string& a_name) -> bool {
-      return a_context.has("stepper.physics." + a_name);
-    };
+      const auto has = [&a_context](const std::string& a_name) -> bool {
+        return a_context.has("stepper.physics." + a_name);
+      };
 
-    if (has("alpha")) {
-      stepper->setAlpha(functionOfFieldAndPosition("alpha"));
-    }
-    if (has("eta")) {
-      stepper->setEta(functionOfFieldAndPosition("eta"));
-    }
-    if (has("background_rate")) {
-      stepper->setBackgroundRate(functionOfFieldAndPosition("background_rate"));
-    }
-    if (has("detachment_rate")) {
-      stepper->setDetachmentRate(functionOfFieldAndPosition("detachment_rate"));
-    }
-    if (has("field_emission")) {
-      stepper->setFieldEmission(functionOfFieldAndPosition("field_emission"));
-    }
-    if (has("secondary_emission")) {
-      stepper->setSecondaryEmission(functionOfFieldAndPosition("secondary_emission"));
-    }
-    if (has("ion_mobility")) {
-      stepper->setIonMobility(functionOfField("ion_mobility"));
-    }
-    if (has("ion_diffusion")) {
-      stepper->setIonDiffusion(functionOfField("ion_diffusion"));
-    }
-    if (has("ion_density")) {
-      stepper->setIonDensity(functionOfPosition("ion_density"));
-    }
-    if (has("rho")) {
-      stepper->setRho(functionOfPosition("rho"));
-    }
-    if (has("sigma")) {
-      stepper->setSigma(functionOfPosition("sigma"));
-    }
+      if (has("alpha")) {
+        stepper->setAlpha(functionOfFieldAndPosition("alpha"));
+      }
+      if (has("eta")) {
+        stepper->setEta(functionOfFieldAndPosition("eta"));
+      }
+      if (has("background_rate")) {
+        stepper->setBackgroundRate(functionOfFieldAndPosition("background_rate"));
+      }
+      if (has("detachment_rate")) {
+        stepper->setDetachmentRate(functionOfFieldAndPosition("detachment_rate"));
+      }
+      if (has("field_emission")) {
+        stepper->setFieldEmission(functionOfFieldAndPosition("field_emission"));
+      }
+      if (has("secondary_emission")) {
+        stepper->setSecondaryEmission(functionOfFieldAndPosition("secondary_emission"));
+      }
+      if (has("ion_mobility")) {
+        stepper->setIonMobility(functionOfField("ion_mobility"));
+      }
+      if (has("ion_diffusion")) {
+        stepper->setIonDiffusion(functionOfField("ion_diffusion"));
+      }
+      if (has("ion_density")) {
+        stepper->setIonDensity(functionOfPosition("ion_density"));
+      }
+      if (has("rho")) {
+        stepper->setRho(functionOfPosition("rho"));
+      }
+      if (has("sigma")) {
+        stepper->setSigma(functionOfPosition("sigma"));
+      }
 
-    return stepper;
-  });
+      return stepper;
+    });
 
-  CellTagger::registry().add("DischargeInceptionTagger", nullptr, [](BuildContext& a_context) -> CellTagger* {
-    const auto* stepper = dynamic_cast<const Stepper*>(&(*a_context.stepper()));
+  CellTagger::registry().add(
+    "DischargeInceptionTagger",
+    &DischargeInceptionTagger::options(),
+    [](BuildContext& a_context) -> CellTagger* {
+      const auto* stepper = dynamic_cast<const Stepper*>(&(*a_context.stepper()));
 
-    if (stepper == nullptr) {
-      MayDay::Error("DischargeInceptionTagger - the time stepper must be DischargeInceptionStepper");
-    }
+      if (stepper == nullptr) {
+        MayDay::Error("DischargeInceptionTagger - the time stepper must be DischargeInceptionStepper");
+      }
 
-    const auto alpha = stepper->getAlpha();
-    const auto eta   = stepper->getEta();
+      const auto alpha = stepper->getAlpha();
+      const auto eta   = stepper->getEta();
 
-    const auto alphaEff = [alpha, eta](const Real E, const RealVect x) -> Real {
-      return alpha(E, x) - eta(E, x);
-    };
+      const auto alphaEff = [alpha, eta](const Real E, const RealVect x) -> Real {
+        return alpha(E, x) - eta(E, x);
+      };
 
-    return new DischargeInceptionTagger(a_context.amr(), stepper->getElectricField(), alphaEff);
-  });
+      return new DischargeInceptionTagger(a_context.amr(), stepper->getElectricField(), alphaEff);
+    });
 }
 
 #include <CD_NamespaceFooter.H>

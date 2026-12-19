@@ -100,7 +100,7 @@ public:
 
   /**
    * @brief Read an element of a list of scalars added with tokens().
-   * @details A string is read as T, as ParmParse reads a token, and a number or a boolean is converted to T. Stops the
+   * @details A string is parsed as T, and a number or a boolean is converted to T. Stops the
    * run if the list is too short or the element cannot be read as T.
    * @param[in] a_tokens List of scalars.
    * @param[in] a_index  Index of the element.
@@ -114,13 +114,33 @@ public:
   /**
    * @brief Add a nested block, which the options of another class describe and that class reads.
    * @details The block is optional. It is checked against a_table when this table checks its block.
-   * @param[in] a_key    Key of the block.
-   * @param[in] a_table  Options of the block.
-   * @param[in] a_prefix ParmParse prefix of the block's options, used by fromParmParse.
+   * @param[in] a_key   Key of the block.
+   * @param[in] a_table Options of the block.
    * @return The table.
    */
   Options&
-  block(const std::string& a_key, const Options& a_table, const std::string& a_prefix);
+  block(const std::string& a_key, const Options& a_table);
+
+  /**
+   * @brief Add a nested block that the object it configures checks and reads, e.g. a solver or a function.
+   * @details Accepts any object. Its value is read with value<Json>(). Use add<Json>() for a map whose values are
+   * scalars.
+   * @param[in] a_key         Key of the block.
+   * @param[in] a_description Description of the block.
+   * @return The table.
+   */
+  Options&
+  object(const std::string& a_key, const std::string& a_description);
+
+  /**
+   * @brief Add a function setting, or a list of them, that the object it configures checks and reads.
+   * @details Accepts an object or a list of objects. Its value is read with value<Json>().
+   * @param[in] a_key         Key of the setting.
+   * @param[in] a_description Description of the setting.
+   * @return The table.
+   */
+  Options&
+  functions(const std::string& a_key, const std::string& a_description);
 
   /**
    * @brief Add a list of blocks, each of which the options of a_table describe.
@@ -132,25 +152,6 @@ public:
    */
   Options&
   list(const std::string& a_key, const Options& a_table, const std::string& a_description);
-
-  /**
-   * @brief Say how fromParmParse finds the list added last in ParmParse's table: a key holding the number of blocks,
-   * and the options of block n under the keys \<a_prefix\>\<n\>_\<option\>.
-   * @param[in] a_countKey Key holding the number of blocks.
-   * @param[in] a_prefix   Prefix of the keys of the blocks.
-   * @return The table.
-   */
-  Options&
-  numbered(const std::string& a_countKey, const std::string& a_prefix);
-
-  /**
-   * @brief Set the key under which fromParmParse finds the option added last, where it differs from the key in the
-   * case.
-   * @param[in] a_key Key in ParmParse's table, without the prefix.
-   * @return The table.
-   */
-  Options&
-  parmParseKey(const std::string& a_key);
 
   /**
    * @brief Change the default value of an option added before, for tables that add a group of options shared with
@@ -298,35 +299,6 @@ public:
   reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
-   * @brief Whether the table declares an option.
-   * @param[in] a_key Key of the option.
-   * @return True if the table declares it.
-   */
-  bool
-  declares(const std::string& a_key) const noexcept;
-
-  /**
-   * @brief Build a block from the entries of ParmParse's table under a prefix, typed by the options.
-   * @details Used for runs started from an input file. Options that the table does not set, and empty lists of blocks,
-   * are left out, a vector
-   * given with two components in 2D gets a third component of 0, and a list of strings given as the single token 0 (the
-   * input files' way of saying none) is an empty list.
-   * @param[in] a_prefix ParmParse prefix.
-   * @return The block.
-   */
-  Json
-  fromParmParse(const std::string& a_prefix) const;
-
-  /**
-   * @brief Build a block from the entries of ParmParse's table under a prefix, with a prefix on every key.
-   * @param[in] a_prefix    ParmParse prefix.
-   * @param[in] a_keyPrefix Prefix of every key, e.g. tag_box1_.
-   * @return The block.
-   */
-  Json
-  fromParmParse(const std::string& a_prefix, const std::string& a_keyPrefix) const;
-
-  /**
    * @brief The JSON schema of the block.
    * @return The schema.
    */
@@ -400,24 +372,9 @@ protected:
     std::shared_ptr<const Options> nested;
 
     /**
-     * @brief ParmParse prefix of a nested block's options.
-     */
-    std::string prefix;
-
-    /**
-     * @brief Key of the option in ParmParse's table, or empty if it is the key in the case.
-     */
-    std::string parmParseKey;
-
-    /**
      * @brief Whether the option is a list of blocks of the nested options.
      */
     bool list;
-
-    /**
-     * @brief Key holding the number of blocks of a list in ParmParse's table.
-     */
-    std::string countKey;
 
     /**
      * @brief Check a value's type and shape. Returns an empty string if the value is valid, and the error otherwise.

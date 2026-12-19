@@ -925,8 +925,10 @@ CdrMultigrid::addMultigridOptions(Options& a_table)
             "Relaxation: jacobi, multi_color, red_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>")
     .defaultValue(Case::Json::array({"red_black"}))
     .runtime()
-    .add<bool>("gmg_reflux_free", "Use the reflux-free operator on refinement boundaries")
-    .defaultValue(false)
+    .add<std::string>("gmg_coarse_fine_fluxes",
+                      "Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes")
+    .defaultValue(std::string("reflux"))
+    .choices({"reflux", "coarsen"})
     .runtime()
     .advanced();
 }
@@ -952,7 +954,7 @@ CdrMultigrid::parseMultigridSettings()
   m_multigridExitTolerance = this->option<Real>("gmg_exit_tol");
   m_multigridExitHang      = this->option<Real>("gmg_exit_hang");
   m_minCellsBottom         = this->option<int>("gmg_min_cells");
-  m_multigridRefluxFree    = this->option<bool>("gmg_reflux_free");
+  m_multigridRefluxFree    = (this->option<std::string>("gmg_coarse_fine_fluxes") == "coarsen");
 
   // Fetch the desired bottom solver from the input script. We look for things like CdrMultigrid.gmg_bottom_solver =
   // bicgstab or '= simple <number>' where <number> is the number of relaxation for the smoothing solver.

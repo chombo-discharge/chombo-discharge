@@ -125,6 +125,13 @@ public:
   virtual ~ItoKMCJSON() noexcept;
 
   /**
+   * @brief The options of the plasma model.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse run-time options
    */
   virtual void
@@ -459,6 +466,12 @@ public:
                           const Real                              a_dt) const noexcept override;
 
 protected:
+  /**
+   * @brief The options of the physics block.
+   * @return The options.
+   */
+  const Options&
+  physicsOptions() const override;
   /**
    * @brief Verbose or not
    */

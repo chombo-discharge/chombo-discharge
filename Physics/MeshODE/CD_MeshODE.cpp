@@ -64,53 +64,59 @@ readSettings(const BuildContext&                           a_context,
 void
 Physics::MeshODE::registerClasses()
 {
-  TimeStepper::registry().add("MeshODEStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    auto* stepper = new MeshODEStepper();
+  TimeStepper::registry().add(
+    "MeshODEStepper",
+    &MeshODEStepper::options(),
+    [](BuildContext& a_context) -> TimeStepper* {
+      auto* stepper = new MeshODEStepper();
 
-    const int n = stepper->getNumberOfComponents();
+      const int n = stepper->getNumberOfComponents();
 
-    if (a_context.has("stepper.initial_data")) {
-      const auto settings = readSettings(a_context, "stepper.initial_data", n, {{"pos", OperatorTable::Shape::Vector}});
+      if (a_context.has("stepper.initial_data")) {
+        const auto settings = readSettings(a_context,
+                                           "stepper.initial_data",
+                                           n,
+                                           {{"pos", OperatorTable::Shape::Vector}});
 
-      stepper->setInitialData([settings](const RealVect& a_position, Real* a_y) -> void {
-        const std::array<Real, 3> pos = {a_position[0],
-                                         a_position[1],
-                                         (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
+        stepper->setInitialData([settings](const RealVect& a_position, Real* a_y) -> void {
+          const std::array<Real, 3> pos = {a_position[0],
+                                           a_position[1],
+                                           (SpaceDim == 3) ? a_position[SpaceDim - 1] : 0.0};
 
-        for (size_t i = 0; i < settings.size(); i++) {
-          a_y[i] = (*settings[i])(pos.data());
-        }
-      });
-    }
-
-    if (a_context.has("stepper.rhs")) {
-      std::vector<FunctionSetting::Variable> variables = {{"t", OperatorTable::Shape::Scalar}};
-
-      for (int i = 0; i < n; i++) {
-        variables.emplace_back("y" + std::to_string(i), OperatorTable::Shape::Scalar);
+          for (size_t i = 0; i < settings.size(); i++) {
+            a_y[i] = (*settings[i])(pos.data());
+          }
+        });
       }
 
-      const auto settings = readSettings(a_context, "stepper.rhs", n, variables);
+      if (a_context.has("stepper.rhs")) {
+        std::vector<FunctionSetting::Variable> variables = {{"t", OperatorTable::Shape::Scalar}};
 
-      stepper->setRightHandSide([settings](const Real* a_y, const Real a_time, Real* a_f) -> void {
-        thread_local std::vector<Real> inputs;
-
-        inputs.resize(settings.size() + 1);
-
-        inputs[0] = a_time;
-
-        for (size_t i = 0; i < settings.size(); i++) {
-          inputs[i + 1] = a_y[i];
+        for (int i = 0; i < n; i++) {
+          variables.emplace_back("y" + std::to_string(i), OperatorTable::Shape::Scalar);
         }
 
-        for (size_t i = 0; i < settings.size(); i++) {
-          a_f[i] = (*settings[i])(inputs.data());
-        }
-      });
-    }
+        const auto settings = readSettings(a_context, "stepper.rhs", n, variables);
 
-    return stepper;
-  });
+        stepper->setRightHandSide([settings](const Real* a_y, const Real a_time, Real* a_f) -> void {
+          thread_local std::vector<Real> inputs;
+
+          inputs.resize(settings.size() + 1);
+
+          inputs[0] = a_time;
+
+          for (size_t i = 0; i < settings.size(); i++) {
+            inputs[i + 1] = a_y[i];
+          }
+
+          for (size_t i = 0; i < settings.size(); i++) {
+            a_f[i] = (*settings[i])(inputs.data());
+          }
+        });
+      }
+
+      return stepper;
+    });
 }
 
 #include <CD_NamespaceFooter.H>

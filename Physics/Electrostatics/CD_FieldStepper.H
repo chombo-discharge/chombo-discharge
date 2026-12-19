@@ -14,6 +14,7 @@
 #define CD_FIELDSTEPPER_H
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_TimeStepper.H>
 #include <CD_SurfaceODESolver.H>
 #include <CD_FieldSolver.H>
@@ -48,6 +49,13 @@ public:
    * @brief Destructor (does nothing)
    */
   virtual ~FieldStepper();
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Solver setup routine. This instantiates the FieldSolver and parses input options

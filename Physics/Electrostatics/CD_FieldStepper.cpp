@@ -15,15 +15,46 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_FieldStepper.H>
+#include <CD_Case.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
 namespace Electrostatics {
+
+const Options&
+FieldStepper::options()
+{
+  static const Options table = Options("FieldStepper", "Solves the Poisson equation once")
+                                 .add<Real>("init_rho",
+                                            "Amplitude of the Gaussian space charge, unless the case gives rho")
+                                 .unit("C/m^3")
+                                 .add<Real>("rho_radius", "Radius of the Gaussian space charge")
+                                 .unit("m")
+                                 .add<RealVect>("rho_center", "Center of the Gaussian space charge")
+                                 .unit("m")
+                                 .add<Real>("init_sigma", "Surface charge density, unless the case gives sigma")
+                                 .unit("C/m^2")
+                                 .add<bool>("load_balance", "Load balance the realm of the field solver")
+                                 .add<std::string>("box_sorting", "Box sorting when load balancing")
+                                 .choices({"none", "std", "shuffle", "morton", "hilbert"})
+                                 .add<std::string>("realm", "Realm of the field solver")
+                                 .add<int>("verbosity", "Verbosity")
+                                 .object("field", "The field solver")
+                                 .object("surface", "The surface charge solver")
+                                 .optional()
+                                 .object("tagger", "The cell tagger")
+                                 .optional()
+                                 .functions("rho", "Space charge density, as a function of position")
+                                 .optional()
+                                 .functions("sigma", "Surface charge density, as a function of position")
+                                 .optional();
+
+  return table;
+}
 
 FieldStepper::FieldStepper(const std::string& a_fieldSolver) : m_fieldSolverType(a_fieldSolver)
 {
@@ -34,27 +65,18 @@ FieldStepper::FieldStepper(const std::string& a_fieldSolver) : m_fieldSolverType
     return 1.0;
   };
 
-  ParmParse pp("FieldStepper");
+  const Options&   options = FieldStepper::options();
+  const Case::Json block   = Case::active().block("stepper", options, "FieldStepper");
 
-  Real     rho0       = 0.0;
-  Real     sigma0     = 0.0;
-  Real     blobRadius = 1.0;
-  RealVect blobCenter = RealVect::Zero;
+  const Real        rho0       = options.value<Real>(block, "init_rho");
+  const Real        sigma0     = options.value<Real>(block, "init_sigma");
+  const Real        blobRadius = options.value<Real>(block, "rho_radius");
+  const RealVect    blobCenter = options.value<RealVect>(block, "rho_center");
+  const std::string str        = options.value<std::string>(block, "box_sorting");
 
-  std::string  str;
-  Vector<Real> vec(SpaceDim);
-
-  // Read in parameters
-  pp.get("init_rho", rho0);
-  pp.get("init_sigma", sigma0);
-  pp.get("rho_radius", blobRadius);
-  pp.get("load_balance", m_loadBalance);
-  pp.get("box_sorting", str);
-  pp.get("realm", m_realm);
-  pp.get("verbosity", m_verbosity);
-  pp.getarr("rho_center", vec, 0, SpaceDim);
-
-  blobCenter = RealVect(D_DECL(vec[0], vec[1], vec[2]));
+  m_loadBalance = options.value<bool>(block, "load_balance");
+  m_realm       = options.value<std::string>(block, "realm");
+  m_verbosity   = options.value<int>(block, "verbosity");
 
   m_rhoGas = [a = rho0, c = blobCenter, r = blobRadius](const RealVect x) -> Real {
     const Real d = (x - c).dotProduct(x - c);

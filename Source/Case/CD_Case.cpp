@@ -13,6 +13,7 @@
 // Std includes
 #include <algorithm>
 #include <fstream>
+#include <functional>
 #include <sstream>
 
 // Chombo includes
@@ -23,9 +24,12 @@
 
 // Our includes
 #include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_FunctionSetting.H>
 #include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
+
+const Case* Case::s_active = nullptr;
 
 Case::Case(const std::string& a_file, const std::vector<std::string>& a_overrides)
   : m_file(a_file), m_overrides(a_overrides)
@@ -108,7 +112,15 @@ Case::reread()
 
     // The options of a block of species are under "*", as block() reads them.
     if (block.is_object() && block.contains("*")) {
-      block = Json(block["*"]);
+      const Json species = block["*"];
+
+      block.erase("*");
+
+      if (!(block.empty())) {
+        errors.emplace_back(path + ": holds options outside its \"*\" block");
+      }
+
+      block = species;
     }
 
     const std::vector<std::string> blockErrors = options->check(block, path);
@@ -168,6 +180,197 @@ const Case::Json&
 Case::json() const noexcept
 {
   return m_json;
+}
+
+bool
+Case::has(const std::string& a_path) const noexcept
+{
+  const Json* node = &m_json;
+
+  std::size_t begin = 0;
+
+  while (begin <= a_path.size()) {
+    const std::size_t end = std::min(a_path.find('.', begin), a_path.size());
+    const std::string key = a_path.substr(begin, end - begin);
+
+    if (!(node->is_object() && node->contains(key))) {
+      return false;
+    }
+
+    node  = &((*node)[key]);
+    begin = end + 1;
+  }
+
+  return true;
+}
+
+const Case::Json&
+Case::value(const std::string& a_path) const
+{
+  if (!(this->has(a_path))) {
+    MayDay::Error(("Case - " + m_file + " has no value " + a_path).c_str());
+  }
+
+  const Json* node = &m_json;
+
+  std::size_t begin = 0;
+
+  while (begin <= a_path.size()) {
+    const std::size_t end = std::min(a_path.find('.', begin), a_path.size());
+
+    node  = &((*node)[a_path.substr(begin, end - begin)]);
+    begin = end + 1;
+  }
+
+  return *node;
+}
+
+void
+Case::markRead(const std::string& a_path) const
+{
+  if (!(this->isReadExactly(a_path))) {
+    m_readPaths.emplace_back(a_path);
+  }
+}
+
+void
+Case::markTreeRead(const std::string& a_path) const
+{
+  this->markRead(a_path);
+
+  if (std::find(m_readTrees.begin(), m_readTrees.end(), a_path) == m_readTrees.end()) {
+    m_readTrees.emplace_back(a_path);
+  }
+}
+
+Case::Json
+Case::block(const std::string& a_path, const Options& a_options, const std::string& a_type) const
+{
+  this->markRead(a_path);
+
+  Json ret = this->has(a_path) ? this->value(a_path) : Json::object();
+
+  // A role names the class that takes it, which must be this one.
+  if (ret.is_object() && ret.contains("type")) {
+    if (ret["type"] != a_type) {
+      MayDay::Error(
+        ("Case - " + a_path + ".type is " + ret["type"].dump() + ", but this program uses " + a_type + " there")
+          .c_str());
+    }
+
+    ret.erase("type");
+  }
+
+  // The options of a block of species are under "*", and apply to every species.
+  if (ret.is_object() && ret.contains("*")) {
+    const Json species = ret["*"];
+
+    ret.erase("*");
+
+    if (!(ret.empty())) {
+      MayDay::Error(("Case - " + a_path + " holds options outside its \"*\" block").c_str());
+    }
+
+    ret = species;
+  }
+
+  a_options.validate(ret, a_path);
+
+  this->recordBlock(a_path, a_options);
+
+  return ret;
+}
+
+void
+Case::checkUnread() const
+{
+  std::vector<std::string> unread;
+
+  const auto isRead = [this](const std::string& a_path) -> bool {
+    for (const auto& path : m_readPaths) {
+      if (path == a_path || a_path.rfind(path + ".", 0) == 0) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  // Roles nested in a block are read by the classes that take them, which read their own blocks.
+  std::function<void(const Json&, const std::string&)> visit = [&](const Json& a_node, const std::string& a_path) {
+    for (const auto& [key, value] : a_node.items()) {
+      if (!(value.is_object())) {
+        continue;
+      }
+
+      const std::string path = a_path + "." + key;
+
+      if (value.contains("type") && !(this->isReadExactly(path))) {
+        unread.emplace_back(path);
+      }
+
+      if (std::find(m_readTrees.begin(), m_readTrees.end(), path) == m_readTrees.end()) {
+        visit(value, path);
+      }
+    }
+  };
+
+  for (const auto& [key, value] : m_json.items()) {
+    if (key == "version" || key == "dim" || key == "parameters" || key == "app") {
+      continue;
+    }
+
+    if (!isRead(key)) {
+      unread.emplace_back(key);
+    }
+    else if (value.is_object()) {
+      visit(value, key);
+    }
+  }
+
+  if (!(unread.empty())) {
+    std::string message = "Case - " + m_file + " has blocks that this program does not read:";
+
+    for (const auto& path : unread) {
+      message += " " + path;
+    }
+
+    MayDay::Error(message.c_str());
+  }
+}
+
+bool
+Case::isReadExactly(const std::string& a_path) const noexcept
+{
+  for (const auto& path : m_readPaths) {
+    if (path == a_path) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+void
+Case::setActive(const Case* a_case) noexcept
+{
+  s_active = a_case;
+}
+
+const Case&
+Case::active()
+{
+  if (s_active == nullptr) {
+    MayDay::Error("Case::active - this program reads a case: pass a .json file");
+  }
+
+  return *s_active;
+}
+
+bool
+Case::hasActive() noexcept
+{
+  return s_active != nullptr;
 }
 
 std::string

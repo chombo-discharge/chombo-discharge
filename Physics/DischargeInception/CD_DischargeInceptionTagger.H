@@ -69,6 +69,13 @@ public:
   parseOptions() override final;
 
   /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Regrid hook. Re-allocates internal data holders after the AMR hierarchy changes.
    */
   virtual void

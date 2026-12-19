@@ -113,7 +113,7 @@
       "gmg_reduce_order": true,
       "gmg_bottom_solver": ["simple", 16],
       "gmg_bottom_verbosity": -1,
-      "gmg_reflux_free": false,
+      "gmg_coarse_fine_fluxes": "reflux",
       "ksp_type": "gmres",
       "ksp_gmres_restart": 30,
       "pc_type": "gamg",
@@ -138,7 +138,7 @@
     "box_sorting": "morton",
     "init_rho": 1e-10,
     "init_sigma": 1e-10,
-    "rho_center": [-0.5, -0.5],
+    "rho_center": [-0.5, -0.5, 0.0],
     "rho_radius": 0.25
   }
 }

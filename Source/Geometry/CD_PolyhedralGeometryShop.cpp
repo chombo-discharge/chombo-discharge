@@ -47,7 +47,6 @@
 #include <IntVectSet.H>
 #include <LoHiSide.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #include <PolyGeom.H>
 #include <SPMD.H>
 #include <TreeIntVectSet.H>
@@ -56,7 +55,7 @@
 #include <CD_PolyhedralEBUtils.H>
 #include <CD_PolyUtils.H>
 #include <CD_PolyhedralGeometryShop.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_LoadBalancing.H>
 #include <CD_ParallelOps.H>
@@ -713,7 +712,7 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
 
   // Hidden options, as ScanShop keeps its own.
   const Options&   options = PolyhedralGeometryShop::options();
-  const Case::Json block   = ParmParseBridge::block("geometry.polyhedral", options, "PolyhedralGeometryShop");
+  const Case::Json block   = Case::active().block("geometry.polyhedral", options, "PolyhedralGeometryShop");
 
   m_writeSurface  = options.value<bool>(block, "write_surface");
   m_writeGraph    = options.value<bool>(block, "write_graph");
@@ -7521,12 +7520,9 @@ PolyhedralGeometryShop::writeGraph(const std::string& a_fileName) const
 
   const int numLevels = m_graphs.size();
 
-  std::string directory = ".";
-  {
-    ParmParse pp("Driver");
-
-    pp.query("output_directory", directory);
-  }
+  const std::string directory = (Case::hasActive() && Case::active().has("driver.output_directory"))
+                                  ? Case::active().value("driver.output_directory").get<std::string>()
+                                  : std::string(".");
 
   const std::string stem = directory + "/geo/" + a_fileName;
 
@@ -8085,12 +8081,9 @@ PolyhedralGeometryShop::writeSurface(const std::string& a_fileName, const Vector
 #ifdef CH_USE_HDF5
   const int numLevels = a_facets.size();
 
-  std::string directory = ".";
-  {
-    ParmParse pp("Driver");
-
-    pp.query("output_directory", directory);
-  }
+  const std::string directory = (Case::hasActive() && Case::active().has("driver.output_directory"))
+                                  ? Case::active().value("driver.output_directory").get<std::string>()
+                                  : std::string(".");
 
   const std::string stem = directory + "/geo/" + a_fileName;
 

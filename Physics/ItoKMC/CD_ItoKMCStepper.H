@@ -32,6 +32,8 @@
 #include <CD_FieldSolverMG.H>
 #include <CD_SurfaceODESolver.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -73,9 +75,10 @@ public:
   /**
    * @brief Full constructor. Calls the other constructor
    * @param[in] a_physics Implementation of the Ito plasma physics model.
-   * @param[in] a_itoSolver   Name of the Ito solver class.
-   * @param[in] a_cdrSolver   Name of the CDR solver class.
-   * @param[in] a_rteSolver   Name of the radiative transfer solver class, which must be a McPhoto.
+   * @param[in] a_itoSolver   Name of the Ito solver class, empty if the physics has no Ito species.
+   * @param[in] a_cdrSolver   Name of the CDR solver class, empty if the physics has no CDR or solid species.
+   * @param[in] a_rteSolver   Name of the radiative transfer solver class, which must be a McPhoto, empty if the physics
+   *                          has no photon species.
    * @param[in] a_fieldSolver Name of the field solver class.
    */
   ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
@@ -88,6 +91,15 @@ public:
    * @brief Destructor
    */
   virtual ~ItoKMCStepper() noexcept;
+
+  /**
+   * @brief The options that every ItoKMC stepper reads, to which a stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
 
   /**
    * @brief Parse options
@@ -387,6 +399,29 @@ protected:
    * @brief Time stepper name
    */
   std::string m_name;
+
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  virtual const Options&
+  stepperOptions() const = 0;
+
+  /**
+   * @brief Read the stepper block of the case.
+   * @return The validated block.
+   */
+  Case::Json
+  caseBlock() const;
+
+  /**
+   * @brief Get an option from the stepper block.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Phase where we solve for the plasma.
@@ -2000,6 +2035,13 @@ protected:
 };
 } // namespace ItoKMC
 } // namespace Physics
+
+template <class T>
+T
+Physics::ItoKMC::ItoKMCStepper::option(const std::string& a_key) const
+{
+  return this->stepperOptions().value<T>(this->caseBlock(), a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

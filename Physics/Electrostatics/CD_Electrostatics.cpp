@@ -20,7 +20,7 @@ using namespace Physics::Electrostatics;
 void
 Physics::Electrostatics::registerClasses()
 {
-  TimeStepper::registry().add("FieldStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
+  TimeStepper::registry().add("FieldStepper", &FieldStepper::options(), [](BuildContext& a_context) -> TimeStepper* {
     auto* stepper = new FieldStepper(a_context.type("stepper.field"));
 
     if (a_context.has("voltage")) {

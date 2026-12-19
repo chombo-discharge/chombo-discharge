@@ -18,7 +18,7 @@
 #include <CH_Timer.H>
 
 // Our includes
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_MeshODESolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_BoxLoops.H>

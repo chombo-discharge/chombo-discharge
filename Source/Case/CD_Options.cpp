@@ -14,9 +14,6 @@
 #include <cstdlib>
 #include <sstream>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
@@ -59,26 +56,11 @@ Options::addOption(const std::string& a_key, const std::string& a_description)
   option.advanced     = false;
   option.optional     = false;
   option.nested       = nullptr;
-  option.prefix       = "";
-  option.parmParseKey = "";
   option.list         = false;
-  option.countKey     = "";
 
   m_options.emplace_back(option);
 
   return m_options.back();
-}
-
-bool
-Options::declares(const std::string& a_key) const noexcept
-{
-  for (const auto& option : m_options) {
-    if (option.key == a_key) {
-      return true;
-    }
-  }
-
-  return false;
 }
 
 const Options::Option&
@@ -96,16 +78,57 @@ Options::find(const std::string& a_key) const
 }
 
 Options&
-Options::block(const std::string& a_key, const Options& a_table, const std::string& a_prefix)
+Options::block(const std::string& a_key, const Options& a_table)
 {
   Option& option = this->addOption(a_key, a_table.m_description);
 
   option.type   = Json::object({{"type", "object"}});
   option.nested = std::make_shared<const Options>(a_table);
-  option.prefix = a_prefix;
 
   option.checkType = [](const Json& a_value) -> std::string {
     return a_value.is_object() ? "" : "expected an object";
+  };
+
+  option.assign = [](void*, const Json&) -> void {
+  };
+
+  return *this;
+}
+
+Options&
+Options::object(const std::string& a_key, const std::string& a_description)
+{
+  Option& option = this->addOption(a_key, a_description);
+
+  option.type = Json::object({{"type", "object"}});
+
+  option.checkType = [](const Json& a_value) -> std::string {
+    return a_value.is_object() ? "" : "expected an object";
+  };
+
+  option.assign = [](void*, const Json&) -> void {
+  };
+
+  return *this;
+}
+
+Options&
+Options::functions(const std::string& a_key, const std::string& a_description)
+{
+  Option& option = this->addOption(a_key, a_description);
+
+  option.type = Json::object({{"type", Json::array({"object", "array"})}});
+
+  option.checkType = [](const Json& a_value) -> std::string {
+    bool valid = a_value.is_object() || a_value.is_array();
+
+    if (a_value.is_array()) {
+      for (const auto& element : a_value) {
+        valid = valid && element.is_object();
+      }
+    }
+
+    return valid ? "" : "expected an object or a list of objects";
   };
 
   option.assign = [](void*, const Json&) -> void {
@@ -157,29 +180,6 @@ Options::tokens(const std::string& a_key, const std::string& a_description)
 
   option.assign = [](void*, const Json&) -> void {
   };
-
-  return *this;
-}
-
-Options&
-Options::numbered(const std::string& a_countKey, const std::string& a_prefix)
-{
-  Option& option = this->last("numbered");
-
-  if (!(option.list)) {
-    MayDay::Error(("Options::numbered - " + m_name + "." + option.key + " is not a list").c_str());
-  }
-
-  option.countKey = a_countKey;
-  option.prefix   = a_prefix;
-
-  return *this;
-}
-
-Options&
-Options::parmParseKey(const std::string& a_key)
-{
-  this->last("parmParseKey").parmParseKey = a_key;
 
   return *this;
 }
@@ -415,214 +415,6 @@ Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const 
       }
     }
   }
-}
-
-/**
- * @brief The JSON value of a ParmParse token: an integer, a number, true or false, or else a string.
- * @param[in] a_token Token.
- * @return The value.
- */
-static Options::Json
-tokenValue(const std::string& a_token)
-{
-  if (a_token == "true" || a_token == "false") {
-    return Options::Json(a_token == "true");
-  }
-
-  char* end = nullptr;
-
-  const long long integer = std::strtoll(a_token.c_str(), &end, 10);
-
-  if (!(a_token.empty()) && *end == '\0') {
-    return Options::Json(integer);
-  }
-
-  const double real = std::strtod(a_token.c_str(), &end);
-
-  if (!(a_token.empty()) && *end == '\0') {
-    return Options::Json(real);
-  }
-
-  return Options::Json(a_token);
-}
-
-Options::Json
-Options::fromParmParse(const std::string& a_prefix) const
-{
-  return this->fromParmParse(a_prefix, "");
-}
-
-Options::Json
-Options::fromParmParse(const std::string& a_prefix, const std::string& a_keyPrefix) const
-{
-  Json block = Json::object();
-
-  const ParmParse pp(a_prefix.c_str());
-
-  for (const auto& option : m_options) {
-    const std::string key = a_keyPrefix + (option.parmParseKey.empty() ? option.key : option.parmParseKey);
-
-    if (option.list) {
-      if (!(option.countKey.empty()) && pp.contains((a_keyPrefix + option.countKey).c_str())) {
-        int count = 0;
-
-        pp.get((a_keyPrefix + option.countKey).c_str(), count);
-
-        Json elements = Json::array();
-
-        for (int i = 1; i <= count; i++) {
-          elements.push_back(
-            option.nested->fromParmParse(a_prefix, a_keyPrefix + option.prefix + std::to_string(i) + "_"));
-        }
-
-        if (!(elements.empty())) {
-          block[option.key] = elements;
-        }
-      }
-
-      continue;
-    }
-
-    if (option.nested != nullptr) {
-      const Json nested = option.nested->fromParmParse(option.prefix);
-
-      if (!(nested.empty())) {
-        block[option.key] = nested;
-      }
-
-      continue;
-    }
-
-    // A map holds every key under <prefix>.<key>. ParmParse cannot list its keys, so they are taken from its table
-    // dump, one entry per line as "(type,count) name :: values".
-    if (option.type["type"] == "object") {
-      const std::string mapPrefix = a_prefix + "." + key + ".";
-
-      std::ostringstream table;
-
-      pp.dumpTable(table);
-
-      std::istringstream entries(table.str());
-      std::string        entry;
-
-      Json map = Json::object();
-
-      while (std::getline(entries, entry)) {
-        std::istringstream words(entry);
-        std::string        type;
-        std::string        name;
-
-        words >> type >> name;
-
-        if (name.size() > mapPrefix.size() && name.compare(0, mapPrefix.size(), mapPrefix) == 0) {
-          const std::string relative = name.substr(a_prefix.size() + 1);
-
-          std::vector<std::string> tokens(pp.countval(relative.c_str()));
-
-          for (std::size_t i = 0; i < tokens.size(); i++) {
-            pp.get(relative.c_str(), tokens[i], static_cast<int>(i));
-          }
-
-          Json value = Json::array();
-
-          for (const auto& token : tokens) {
-            value.push_back(tokenValue(token));
-          }
-
-          map[name.substr(mapPrefix.size())] = (value.size() == 1) ? value[0] : value;
-        }
-      }
-
-      if (!(map.empty())) {
-        block[option.key] = map;
-      }
-
-      continue;
-    }
-
-    if (!(pp.contains(key.c_str()))) {
-      continue;
-    }
-
-    const int  count = pp.countval(key.c_str());
-    const bool array = option.type["type"] == "array";
-
-    // A list of scalars of any type: each token is typed as it reads.
-    if (array && option.type["items"]["type"].is_array()) {
-      Json values = Json::array();
-
-      for (int i = 0; i < count; i++) {
-        std::string value;
-        pp.get(key.c_str(), value, i);
-        values.push_back(tokenValue(value));
-      }
-
-      block[option.key] = values;
-
-      continue;
-    }
-
-    const std::string type = array ? option.type["items"]["type"].get<std::string>()
-                                   : option.type["type"].get<std::string>();
-
-    Json values = Json::array();
-
-    for (int i = 0; i < count; i++) {
-      if (type == "boolean") {
-        bool value;
-        pp.get(key.c_str(), value, i);
-        values.push_back(value);
-      }
-      else if (type == "integer") {
-        int value;
-        pp.get(key.c_str(), value, i);
-        values.push_back(value);
-      }
-      else if (type == "number") {
-        Real value;
-        pp.get(key.c_str(), value, i);
-        values.push_back(value);
-      }
-      else {
-        std::string value;
-        pp.get(key.c_str(), value, i);
-        values.push_back(value);
-      }
-    }
-
-    if (!array) {
-      if (type == "string" && count > 1) {
-        std::string joined;
-
-        for (const auto& value : values) {
-          joined += (joined.empty() ? "" : " ") + value.get<std::string>();
-        }
-
-        block[option.key] = joined;
-      }
-      else if (count > 0) {
-        block[option.key] = values[0];
-      }
-    }
-    else {
-      if (type == "string" && values.size() == 1 && values[0] == "0") {
-        values = Json::array();
-      }
-
-      if (option.type.contains("maxItems") && option.type["maxItems"] == 3 && values.size() == 2) {
-        if (type == "number") {
-          values.push_back(0.0);
-        }
-        else {
-          values.push_back(0);
-        }
-      }
-
-      block[option.key] = values;
-    }
-  }
-
-  return block;
 }
 
 Options::Json

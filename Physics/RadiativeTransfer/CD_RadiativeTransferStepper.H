@@ -17,6 +17,7 @@
 #include <CD_TimeStepper.H>
 #include <CD_RtSolver.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -46,6 +47,13 @@ public:
    * @brief Destructor (does nothing)
    */
   virtual ~RadiativeTransferStepper();
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Set up the solver

@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_DischargeInceptionTagger.H>
@@ -44,6 +43,19 @@ DischargeInceptionTagger::~DischargeInceptionTagger()
   }
 }
 
+const Options&
+DischargeInceptionTagger::options()
+{
+  static const Options table = CellTagger::baseOptions("DischargeInceptionTagger",
+                                                       "Refines where the ionization coefficient resolves poorly")
+                                 .add<Real>("ref_alpha", "Refine where alpha dx exceeds this")
+                                 .add<Real>("max_voltage", "Largest voltage the tagger considers")
+                                 .unit("V")
+                                 .add<bool>("plot", "Plot the tagging field");
+
+  return table;
+}
+
 void
 DischargeInceptionTagger::parseOptions()
 {
@@ -52,13 +64,13 @@ DischargeInceptionTagger::parseOptions()
     pout() << "DischargeInceptionTagger::parseOptions()" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
+  this->readCaseBlock(DischargeInceptionTagger::options(), "DischargeInceptionTagger");
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("buffer", m_buffer);
-  pp.get("ref_alpha", m_refAlpha);
-  pp.get("max_voltage", m_maxVoltage);
-  pp.get("plot", m_plot);
+  m_verbosity  = this->option<int>("verbosity");
+  m_buffer     = this->option<int>("buffer");
+  m_refAlpha   = this->option<Real>("ref_alpha");
+  m_maxVoltage = this->option<Real>("max_voltage");
+  m_plot       = this->option<bool>("plot");
 
   this->parseRefinementBoxes();
 }

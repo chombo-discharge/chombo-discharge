@@ -25,7 +25,6 @@
 #include <EBCellFAB.H>
 #include <EBAMRIO.H>
 #include <EBAMRDataOps.H>
-#include <ParmParse.H>
 #include <SPMD.H>
 #include <ParticleIO.H>
 
@@ -43,7 +42,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_OpenMP.H>
 #include <CD_Measure.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_NamespaceHeader.H>
 
 namespace {
@@ -102,8 +101,7 @@ Driver::Driver(const RefCountedPtr<ComputationalGeometry>& a_computationalGeomet
                const RefCountedPtr<TimeStepper>&           a_timeStepper,
                const RefCountedPtr<AmrMesh>&               a_amr,
                const RefCountedPtr<CellTagger>&            a_cellTagger)
-  : m_hasInputFileContents(false),
-    m_realm(Realm::Primal),
+  : m_realm(Realm::Primal),
     m_verbosity(-1),
     m_timeStep(0),
     m_outputDt(-1.0),
@@ -1021,9 +1019,8 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
       }
 #endif
 
-      // Rebuild the ParmParse table and read input parameters again. Some parameters are allowed to change during
-      // runtime.
-      this->rebuildParmParse();
+      // Read the case again. Some parameters are allowed to change during runtime.
+      this->rereadCase();
 
       this->parseRuntimeOptions();
       m_amr->parseRuntimeOptions();
@@ -1036,11 +1033,6 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
       // the time step computation, the advance and the output of the step are all covered.
       m_amr->assertScratchReturned();
     }
-  }
-
-  // Keys of a case that nothing read are reported at the end of the run, after every lazily read key has been read.
-  if (dischargeCase != nullptr) {
-    ParmParseBridge::reportUnread();
   }
 
   if (m_verbosity > 0) {
@@ -1074,6 +1066,11 @@ Driver::setupAndRun()
 
   this->setup(dischargeInputFile, m_initialRegrids, m_restart, restartFile);
 
+  // Every class has read its block by now, so a block that nothing read is a mistake in the case.
+  if (dischargeCase != nullptr) {
+    dischargeCase->checkUnread();
+  }
+
   // Run the simulation.
   if (!m_geometryOnly) {
     this->run(m_startTime, m_stopTime, m_maxSteps);
@@ -1081,55 +1078,16 @@ Driver::setupAndRun()
 }
 
 void
-Driver::rebuildParmParse()
+Driver::rereadCase()
 {
-  CH_TIME("Driver::rebuildParmParse()");
+  CH_TIME("Driver::rereadCase()");
   if (m_verbosity > 5) {
-    pout() << "Driver::rebuildParmParse()" << endl;
+    pout() << "Driver::rereadCase()" << endl;
   }
 
-  // A case is re-read by Case, which broadcasts it from rank 0 and keeps the previous settings if the file cannot be
-  // read or parsed. The table is rebuilt only if the case changed.
+  // Case broadcasts the case from rank 0, and keeps the previous settings if the file cannot be read or parsed.
   if (dischargeCase != nullptr) {
-    if (dischargeCase->reread()) {
-      ParmParseBridge::define(*dischargeCase);
-    }
-
-    return;
-  }
-
-  // Rank 0 reads the input file and compares it with the contents the table was last built from, and all ranks
-  // rebuild the table if they differ. If the file cannot be read, the table is rebuilt, which reports the error.
-  int rebuild = 1;
-
-  if (procID() == 0) {
-    std::ifstream file(m_inputFile, std::ios::binary);
-
-    if (file.good()) {
-      std::ostringstream contents;
-
-      contents << file.rdbuf();
-
-      const std::string current = contents.str();
-
-      rebuild = (!m_hasInputFileContents || current != m_inputFileContents) ? 1 : 0;
-
-      m_hasInputFileContents = true;
-      m_inputFileContents    = current;
-    }
-    else {
-      m_hasInputFileContents = false;
-    }
-  }
-
-#ifdef CH_MPI
-  MPI_Bcast(&rebuild, 1, MPI_INT, 0, Chombo_MPI::comm);
-#endif
-
-  if (rebuild == 1) {
-    ParmParse pp("Driver");
-
-    pp.redefine(m_inputFile.c_str());
+    dischargeCase->reread();
   }
 }
 
@@ -1307,7 +1265,7 @@ Driver::parseOptions()
 {
   CH_TIME("Driver::parseOptions()");
 
-  m_caseBlock = ParmParseBridge::block("driver", Driver::options(), "Driver");
+  m_caseBlock = Case::active().block("driver", Driver::options(), "Driver");
 
   Driver::options().read(*this, m_caseBlock, "driver");
 
@@ -1331,7 +1289,7 @@ Driver::parseRuntimeOptions()
 {
   CH_TIME("Driver::parseRuntimeOptions()");
 
-  const Case::Json block = ParmParseBridge::block("driver", Driver::options(), "Driver");
+  const Case::Json block = Case::active().block("driver", Driver::options(), "Driver");
 
   Driver::options().readRuntime(*this, block, m_caseBlock, "driver");
 
@@ -1563,11 +1521,7 @@ Driver::setup(const std::string& a_inputFile,
     pout() << "Driver::setup(string, int, bool, string)" << endl;
   }
 
-  // We store the input file because we want ParmParse to read parameters
-  // at every time step (for run-time configuration purposes).
-  m_inputFile            = a_inputFile;
-  m_hasInputFileContents = false;
-  m_inputFileContents.clear();
+  m_inputFile = a_inputFile;
 
   this->createOutputDirectories();
 

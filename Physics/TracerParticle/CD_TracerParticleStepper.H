@@ -19,6 +19,8 @@
 #include <CD_TracerParticlePhysics.H>
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -77,6 +79,13 @@ public:
    * @brief Destructor.
    */
   virtual ~TracerParticleStepper();
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Copy assignment operator. Disallowed.

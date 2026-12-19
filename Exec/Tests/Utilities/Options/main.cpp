@@ -117,11 +117,14 @@ unboundOptions()
                                  .defaultValue(std::string("none"))
                                  .add<std::vector<int>>("sizes", "A list of ints")
                                  .defaultValue(std::vector<int>{})
-                                 .block("inner", nested, "Inner")
+                                 .block("inner", nested)
                                  .list("boxes", box, "A list of blocks")
-                                 .numbered("num_boxes", "box")
                                  .add<Options::Json>("params", "A map")
-                                 .defaultValue(Options::Json::object());
+                                 .defaultValue(Options::Json::object())
+                                 .object("solver", "A block another class reads")
+                                 .optional()
+                                 .functions("source", "A function setting or a list of them")
+                                 .optional();
 
   return table;
 }
@@ -227,28 +230,33 @@ main(int argc, char* argv[])
   expect(!(outerSchema.contains("required")), "no option of outer is required");
   expect(outerSchema["properties"]["inner"]["properties"]["verbosity"]["default"] == -1, "inner has a schema");
 
-  // A block built from ParmParse is typed by the options and pads vectors to three components.
-  const Json parsed = unbound.fromParmParse("Outer");
+  // A full block holds a list of blocks and a map.
+  const Json full = Json::parse(R"({"length": 4.5,
+                                    "name": "two words",
+                                    "sizes": [1, 2, 3],
+                                    "inner": {"verbosity": 5, "lo": [1.0, 2.0, 0.0]},
+                                    "boxes": [{"depth": 3}, {"depth": 7, "lo": [0.5]}],
+                                    "params": {"radius": 0.25, "name": "wire", "sizes": [1, 2]}})");
 
-  pout() << "Options test: block from ParmParse = " << parsed.dump() << endl;
-
-  expect(parsed["length"] == 4.5, "length is read from ParmParse");
-  expect(parsed["name"] == "two words", "a string of several words is joined");
-  expect(parsed["sizes"] == Json::parse("[1, 2, 3]"), "sizes is read from ParmParse");
-  expect(!(parsed.contains("depth")), "depth is not set in ParmParse");
-  expect(parsed["inner"]["verbosity"] == 5, "the nested block is read from its prefix");
-  expect(parsed["inner"]["lo"].size() == 3, "lo has three components");
-  expect(parsed["inner"]["lo"][0] == 1.0 && parsed["inner"]["lo"][1] == 2.0, "lo is read from ParmParse");
-  expect(unbound.check(parsed, "outer").empty(), "the block from ParmParse is valid");
-
-  // Numbered keys become a list of blocks, of which the first num_boxes count, and a map holds every key under it.
-  expect(parsed["boxes"].size() == 2, "two boxes are read");
-  expect(parsed["boxes"][1]["depth"] == 7 && parsed["boxes"][1]["lo"] == Json::parse("[0.5]"), "box 2 is read");
-  expect(parsed["params"]["radius"] == 0.25 && parsed["params"]["name"] == "wire", "the map is read");
-  expect(parsed["params"]["sizes"] == Json::parse("[1, 2]"), "a map value of several tokens is a list");
+  expect(unbound.check(full, "outer").empty(), "the full block is valid");
+  expect(unbound.value<Real>(full, "length") == 4.5, "length is read");
+  expect(unbound.value<std::string>(full, "name") == "two words", "a string of several words is read");
+  expect(unbound.value<std::vector<int>>(full, "sizes") == std::vector<int>({1, 2, 3}), "sizes is read");
+  expect(unbound.value<Json>(full, "boxes").size() == 2, "two boxes are read");
+  expect(unbound.value<Json>(full, "params")["name"] == "wire", "the map is read");
   expect(unbound.check(Json::parse(R"({"boxes": [{"lo": [1.0]}]})"), "outer")[0] == "outer.boxes[0].depth: required",
          "the blocks of a list are checked");
   expect(unbound.check(Json::parse(R"({"params": {"a": {"b": 1}}})"), "outer").size() == 1, "map values are scalars");
+  expect(
+    unbound.check(Json::parse(R"({"solver": {"type": "Solver", "*": {"lo": [1, 2], "inner": {"a": 1}}}})"), "outer")
+      .empty(),
+    "an object holds nested blocks");
+  expect(unbound.check(Json::parse(R"({"solver": [1]})"), "outer").size() == 1, "an object is an object");
+  expect(unbound.check(Json::parse(R"({"source": {"kind": "constant", "value": 1}})"), "outer").empty(),
+         "a function setting is an object");
+  expect(unbound.check(Json::parse(R"({"source": [{"kind": "constant", "value": 1}]})"), "outer").empty(),
+         "function settings are a list of objects");
+  expect(unbound.check(Json::parse(R"({"source": [1]})"), "outer").size() == 1, "function settings are objects");
 
   pout() << "Options test passed" << endl;
 

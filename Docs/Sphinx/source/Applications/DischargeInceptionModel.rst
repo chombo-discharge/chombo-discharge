@@ -63,7 +63,7 @@ The discharge inception model is implemented in :file:`$DISCHARGE_HOME/Physics/D
 
 .. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
    :language: c++
-   :lines: 74-94
+   :lines: 76-96
 	   
 The template parameter ``P`` is the tracer particle type (see :ref:`Chap:TracerParticleSolver`) used for reconstructing the inception integral.
 The constructor takes the names of the field solver (see :ref:`Chap:FieldSolver`) used when computing the electric field, and of the convection-diffusion-reaction solver (see :ref:`Chap:CdrSolver`) used when resolving negative ion transport, e.g. ``"FieldSolverGMG"`` and ``"CdrCTU"``.
@@ -210,7 +210,7 @@ The relevant user API for setting the above variables are listed below.
 
 .. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
    :language: c++
-   :lines: 283-380
+   :lines: 292-389
    :dedent: 2
 
 .. tip::
@@ -485,8 +485,10 @@ Solver configuration
 
 The ``DischargeInceptionStepper`` class comes with user-configurable input options which are given below.
 
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepperImplem.H
+   :language: c++
+   :start-at: DischargeInceptionStepper<P>::options()
+   :end-at: return table;
 
 In the above options, the user can select the integration algorithms, the mode, and where to place the output file (which contains, e.g., the values of the ionization integral). 
 The user can also include the following data in the HDF5 output files, by setting the ``plt_vars`` configuration option:

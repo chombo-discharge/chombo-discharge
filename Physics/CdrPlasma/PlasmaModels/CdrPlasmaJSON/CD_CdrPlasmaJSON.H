@@ -26,6 +26,8 @@
 
 // Our includes
 #include <CD_CdrPlasmaPhysics.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NeutralSpeciesJSON.H>
 #include <CD_CdrSpeciesJSON.H>
 #include <CD_RteSpeciesJSON.H>
@@ -125,6 +127,13 @@ public:
    * @brief Destructor
    */
   virtual ~CdrPlasmaJSON();
+
+  /**
+   * @brief The options of the plasma model.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse run-time class options.

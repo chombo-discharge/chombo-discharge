@@ -14,7 +14,7 @@
 #include <random>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -395,10 +395,7 @@ main(int argc, char* argv[])
 
   engine->setupAndRun();
 
-  std::string realm;
-
-  ParmParse pp("FieldStepper");
-  pp.get("realm", realm);
+  const std::string realm = dischargeCase->value("stepper.realm").get<std::string>();
 
   runTests(*amr, realm);
 #else

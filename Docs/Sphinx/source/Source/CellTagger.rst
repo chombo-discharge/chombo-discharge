@@ -32,7 +32,7 @@ A part of the current C++ header file for ``CellTagger`` is included below, wher
    :language: c++
    :dedent: 2
    :caption: Header file for ``CellTagger``.
-   :lines: 63-76,85-96
+   :lines: 64-77,86-97
    :emphasize-lines: 6-7,13-14,25-26
 
 Implementing a new ``CellTagger``
@@ -71,7 +71,7 @@ The function below must then be overridden:
 
 .. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
    :language: c++
-   :lines: 104-110
+   :lines: 105-111
    :dedent: 2
 
 It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
@@ -92,9 +92,11 @@ The input parameters in this case are
 An example of the manual refinement syntax is given in :numref:`CellTaggerOptions`.
 
 .. _CellTaggerOptions:
-.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.options
+.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.cpp
+   :language: c++
+   :start-at: CellTagger::baseOptions(
+   :end-at: .list("ref_boxes"
    :caption: Default class options for ``CellTagger``, including the manual refinement syntax and buffer region definition.
-   :language: text
 
 It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions by specifying ``num_tag_boxes``.
 The default behavior is to add a number of boxes where refinement and coarsening is allowed, and prevent tags from being generated outside of these regions.

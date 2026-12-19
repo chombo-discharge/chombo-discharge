@@ -212,9 +212,11 @@ ____________________
 
 The ``EddingtonSP1`` implementation has a number of configurable options for running the solver, and these are given below:
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.options
-   :emphasize-lines: 4, 6-9, 20-33
-   :caption: ``EddingtonSP1`` solver configuration options. Run-time configurable options are highlighted.
+.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.cpp
+   :language: c++
+   :start-at: EddingtonSP1::options()
+   :end-at: return table;
+   :caption: ``EddingtonSP1`` solver configuration options.
 
 The multigrid options are analogous to the multigrid options for :ref:`Chap:FieldSolverGMG`, see :ref:`Chap:MultigridTuning`.
 
@@ -349,7 +351,10 @@ ____________________
 
 ``McPhoto`` can be configured through its input options, see below:
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.options
+.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.cpp
+   :language: c++
+   :start-at: McPhoto::options()
+   :end-at: return table;
 
 .. tip::
 

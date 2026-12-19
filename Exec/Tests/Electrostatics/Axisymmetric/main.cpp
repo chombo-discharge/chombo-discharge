@@ -16,7 +16,7 @@
 #include <CD_Location.H>
 #include <CD_Measure.H>
 #include <CD_ParallelOps.H>
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::Electrostatics;
@@ -50,10 +50,10 @@ computeError(AmrMesh& a_amr, MFAMRCellData& a_potential)
   Real c;
   Real eps;
 
-  ParmParse("ComputationalGeometry.param").get("r_inner", a);
-  ParmParse("ComputationalGeometry.param").get("r_outer", b);
-  ParmParse("ComputationalGeometry.param").get("r_dielectric", c);
-  ParmParse("ComputationalGeometry.param").get("eps", eps);
+  a   = dischargeCase->value("geometry.params.r_inner").get<Real>();
+  b   = dischargeCase->value("geometry.params.r_outer").get<Real>();
+  c   = dischargeCase->value("geometry.params.r_dielectric").get<Real>();
+  eps = dischargeCase->value("geometry.params.eps").get<Real>();
 
   const Real B1 = 1.0 / (eps * (1.0 / c - 1.0 / b) - (1.0 / c - 1.0 / a));
   const Real B2 = eps * B1;
@@ -101,27 +101,37 @@ computeError(AmrMesh& a_amr, MFAMRCellData& a_potential)
   return ParallelOps::sum(error) / ParallelOps::sum(volume);
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Axisymmetric test")
+                                 .add<Real>("min_order", "Smallest order of convergence of the L1 error")
+                                 .minimum(0.0);
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("Axisymmetric");
-
-  Real minOrder;
-
-  pp.get("min_order", minOrder);
+  const Real minOrder = applicationOptions().value<Real>(applicationBlock(), "min_order");
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
   auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
 
-  Vector<int> cells(SpaceDim);
+  const Case::Json& cells = dischargeCase->value("mesh.coarsest_domain");
 
-  ParmParse("AmrMesh").getarr("coarsest_domain", cells, 0, SpaceDim);
-
-  const IntVect coarseCells(D_DECL(cells[0], cells[1], cells[2]));
+  const IntVect coarseCells(D_DECL(cells[0].get<int>(), cells[1].get<int>(), cells[2].get<int>()));
 
   Real errors[2];
 

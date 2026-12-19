@@ -23,9 +23,11 @@ using namespace Physics::RadiativeTransfer;
 void
 Physics::RadiativeTransfer::registerClasses()
 {
-  TimeStepper::registry().add("RadiativeTransferStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    return new RadiativeTransferStepper(a_context.type("stepper.rte"));
-  });
+  TimeStepper::registry().add("RadiativeTransferStepper",
+                              &RadiativeTransferStepper::options(),
+                              [](BuildContext& a_context) -> TimeStepper* {
+                                return new RadiativeTransferStepper(a_context.type("stepper.rte"));
+                              });
 }
 
 #include <CD_NamespaceFooter.H>

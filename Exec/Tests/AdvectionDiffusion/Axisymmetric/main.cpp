@@ -14,9 +14,6 @@
 #include <cmath>
 #include <string>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_Driver.H>
 #include <CD_CdrCTU.H>
@@ -25,6 +22,7 @@
 #include <CD_ParallelOps.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_AdvectionDiffusionStepper.H>
+#include <CD_Initialize.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::AdvectionDiffusion;
@@ -84,6 +82,45 @@ computeError(const AmrMesh& a_amr, const EBAMRCellData& a_phi, const std::functi
 }
 
 /**
+ * @brief The options of the app block of the case. Each mode reads its own options.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Axisymmetric test")
+                                 .add<std::string>("mode", "Which test to run")
+                                 .choices({"conservation", "diffusion", "converging"})
+                                 .add<Real>("tolerance", "Tolerance of the conservation and converging tests")
+                                 .optional()
+                                 .add<Real>("omega", "Rotation rate of the conservation test")
+                                 .optional()
+                                 .add<Real>("blob_radius",
+                                            "Radius of the blob of the conservation and converging tests")
+                                 .optional()
+                                 .add<std::vector<Real>>("blob_center", "Centre of the blob of the conservation test")
+                                 .optional()
+                                 .add<int>("steps", "Number of steps of the conservation test")
+                                 .optional()
+                                 .add<Real>("diffco", "Diffusion coefficient of the diffusion test")
+                                 .optional()
+                                 .add<Real>("t0", "Time of the initial solution of the diffusion test")
+                                 .optional()
+                                 .add<Real>("source_center", "Axial position of the point source of the diffusion test")
+                                 .optional()
+                                 .add<Real>("min_order", "Smallest order of convergence of the diffusion test")
+                                 .optional()
+                                 .add<Real>("contraction", "Radial contraction rate of the converging test")
+                                 .optional()
+                                 .add<Real>("axial_velocity", "Axial velocity of the converging test")
+                                 .optional()
+                                 .add<Real>("blob_center_z", "Axial centre of the blob of the converging test")
+                                 .optional();
+
+  return table;
+}
+
+/**
  * @brief Advect and diffuse a blob around a sphere that crosses the axis, with closed domain walls and an EB that lets
  * nothing through. The velocity is a rotation about the sphere's centre, tangent to the sphere. The total mass must not
  * change by more than a tolerance relative to the initial mass.
@@ -91,34 +128,20 @@ computeError(const AmrMesh& a_amr, const EBAMRCellData& a_phi, const std::functi
 void
 conservation()
 {
-  ParmParse pp("Axisymmetric");
-
-  Real         omega;
-  Real         blobRadius;
-  Real         sphereCenter;
-  Real         tolerance;
-  Vector<Real> v(SpaceDim);
-
-  pp.get("omega", omega);
-  pp.get("blob_radius", blobRadius);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  pp.get("tolerance", tolerance);
-  ParmParse("ComputationalGeometry.param").get("center", sphereCenter);
+  const Options&          options      = applicationOptions();
+  const Case::Json        app          = applicationBlock();
+  const Real              omega        = options.value<Real>(app, "omega");
+  const Real              blobRadius   = options.value<Real>(app, "blob_radius");
+  const std::vector<Real> v            = options.value<std::vector<Real>>(app, "blob_center");
+  const Real              tolerance    = options.value<Real>(app, "tolerance");
+  const Real              sphereCenter = dischargeCase->value("geometry.params.center").get<Real>();
+  const int               steps        = options.value<int>(app, "steps");
 
   const RealVect blobCenter = RealVect(D_DECL(v[0], v[1], v[2]));
 
-  int steps;
-
-  pp.get("steps", steps);
-
   // The total mass after a number of steps, starting from the same initial state every time.
   const auto massAfter = [&](const int a_steps) -> Real {
-    if (dischargeCase != nullptr) {
-      dischargeCase->addOverride("driver.max_steps=" + std::to_string(a_steps));
-    }
-    else {
-      ParmParse().addEntries("Driver.max_steps = " + std::to_string(a_steps));
-    }
+    dischargeCase->addOverride("driver.max_steps=" + std::to_string(a_steps));
 
     auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
     auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
@@ -160,19 +183,13 @@ conservation()
 void
 diffusion()
 {
-  ParmParse pp("Axisymmetric");
-
-  Real diffco;
-  Real t0;
-  Real stopTime;
-  Real center;
-  Real minOrder;
-
-  pp.get("diffco", diffco);
-  pp.get("t0", t0);
-  pp.get("source_center", center);
-  pp.get("min_order", minOrder);
-  ParmParse("Driver").get("stop_time", stopTime);
+  const Options&   options  = applicationOptions();
+  const Case::Json app      = applicationBlock();
+  const Real       diffco   = options.value<Real>(app, "diffco");
+  const Real       t0       = options.value<Real>(app, "t0");
+  const Real       center   = options.value<Real>(app, "source_center");
+  const Real       minOrder = options.value<Real>(app, "min_order");
+  const Real       stopTime = dischargeCase->value("driver.stop_time").get<Real>();
 
   const auto exact = [diffco, t0, center](const RealVect& a_pos, const Real a_time) -> Real {
     const Real R2 = a_pos[0] * a_pos[0] + (a_pos[1] - center) * (a_pos[1] - center);
@@ -180,11 +197,9 @@ diffusion()
     return std::pow(t0 / a_time, 1.5) * std::exp(-R2 / (4.0 * diffco * a_time));
   };
 
-  Vector<int> cells(SpaceDim);
+  const Case::Json& cells = dischargeCase->value("mesh.coarsest_domain");
 
-  ParmParse("AmrMesh").getarr("coarsest_domain", cells, 0, SpaceDim);
-
-  const IntVect coarseCells(D_DECL(cells[0], cells[1], cells[2]));
+  const IntVect coarseCells(D_DECL(cells[0].get<int>(), cells[1].get<int>(), cells[2].get<int>()));
 
   Real errors[2];
 
@@ -235,21 +250,14 @@ diffusion()
 void
 converging()
 {
-  ParmParse pp("Axisymmetric");
-
-  Real contraction;
-  Real axialVelocity;
-  Real blobRadius;
-  Real blobCenter;
-  Real stopTime;
-  Real tolerance;
-
-  pp.get("tolerance", tolerance);
-  pp.get("contraction", contraction);
-  pp.get("axial_velocity", axialVelocity);
-  pp.get("blob_radius", blobRadius);
-  pp.get("blob_center_z", blobCenter);
-  ParmParse("Driver").get("stop_time", stopTime);
+  const Options&   options       = applicationOptions();
+  const Case::Json app           = applicationBlock();
+  const Real       tolerance     = options.value<Real>(app, "tolerance");
+  const Real       contraction   = options.value<Real>(app, "contraction");
+  const Real       axialVelocity = options.value<Real>(app, "axial_velocity");
+  const Real       blobRadius    = options.value<Real>(app, "blob_radius");
+  const Real       blobCenter    = options.value<Real>(app, "blob_center_z");
+  const Real       stopTime      = dischargeCase->value("driver.stop_time").get<Real>();
 
   const auto exact = [=](const RealVect& a_pos, const Real a_time) -> Real {
     const Real r  = a_pos[0] * std::exp(contraction * a_time);
@@ -331,11 +339,11 @@ converging()
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  std::string mode;
-
-  ParmParse("Axisymmetric").get("mode", mode);
+  const std::string mode = applicationOptions().value<std::string>(applicationBlock(), "mode");
 
   if (mode == "conservation") {
     conservation();

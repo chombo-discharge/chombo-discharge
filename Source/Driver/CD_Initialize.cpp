@@ -26,6 +26,7 @@
 // Chombo includes
 #include <parstream.H>
 #include <CH_Timer.H>
+#include <MayDay.H>
 #include <SPMD.H>
 
 // Our includes
@@ -43,7 +44,6 @@
 #include <CD_TracerParticle.H>
 #include <CD_TimeStepper.H>
 #include <CD_CellTagger.H>
-#include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
 std::string dischargeInputFile;
@@ -77,8 +77,7 @@ initialize(int argc, char* argv[])
 #endif
 #endif
 
-  // A file ending in .json is a case: the remaining arguments are overrides of the form path=value, and the case is
-  // flattened into ParmParse's table for the classes that read ParmParse. Any other file is a ParmParse input file.
+  // The input file is a case, a file ending in .json: the remaining arguments are overrides of the form path=value.
   const std::string jsonSuffix = ".json";
 
   // 'schema' writes the schema of a case for this build to standard output, and ends the run.
@@ -151,18 +150,24 @@ initialize(int argc, char* argv[])
     std::exit(0);
   }
 
+  // Some Chombo classes query ParmParse for settings of their own. They find an empty table, and take their defaults.
+  dischargeParser = new ParmParse(0, nullptr, nullptr, nullptr);
+
   if (argc >= 2) {
     dischargeInputFile = argv[1];
 
     if (dischargeInputFile.size() > jsonSuffix.size() &&
         dischargeInputFile.compare(dischargeInputFile.size() - jsonSuffix.size(), jsonSuffix.size(), jsonSuffix) == 0) {
-      dischargeCase   = new Case(dischargeInputFile, std::vector<std::string>(argv + 2, argv + argc));
-      dischargeParser = new ParmParse(0, nullptr, nullptr, nullptr);
+      dischargeCase = new Case(dischargeInputFile, std::vector<std::string>(argv + 2, argv + argc));
 
-      ParmParseBridge::define(*dischargeCase);
+      Case::setActive(dischargeCase);
+
+      if (dischargeApplicationOptions != nullptr) {
+        dischargeApplicationOptions->validate(applicationBlock(), "app");
+      }
     }
     else {
-      dischargeParser = new ParmParse(argc - 2, argv + 2, nullptr, argv[1]);
+      MayDay::Error(("initialize - '" + dischargeInputFile + "' is not a case: pass a .json file").c_str());
     }
   }
   else {
@@ -248,6 +253,16 @@ initialize(int argc, char* argv[])
 #endif
 }
 
+Case::Json
+applicationBlock()
+{
+  if (dischargeCase == nullptr) {
+    MayDay::Error("applicationBlock - this program reads a case: pass a .json file");
+  }
+
+  return dischargeCase->has("app") ? dischargeCase->value("app") : Case::Json::object();
+}
+
 #if defined(CH_USE_PETSC)
 PetscErrorCode
 #else
@@ -255,6 +270,8 @@ int
 #endif
 finalize()
 {
+  Case::setActive(nullptr);
+
   delete dischargeParser;
   delete dischargeCase;
 

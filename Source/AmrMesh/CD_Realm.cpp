@@ -24,7 +24,7 @@
 
 // Our includes
 #include <CD_Realm.H>
-#include <CD_ParmParseBridge.H>
+#include <CD_Case.H>
 #include <CD_BoxLoops.H>
 #include <CD_OpenMP.H>
 #include <CD_MemoryReport.H>
@@ -35,7 +35,7 @@ const std::string Realm::primal = "primal";
 
 Realm::Realm() : m_isDefined(false), m_verbosity(-1), m_maxBlockSize(-1), m_mgMinCellsBottom(-1)
 {
-  const Case::Json block = ParmParseBridge::block("mesh.realm", Realm::options(), "Realm");
+  const Case::Json block = Case::active().block("mesh.realm", Realm::options(), "Realm");
 
   m_verbosity = Realm::options().value<int>(block, "verbosity");
 

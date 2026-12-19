@@ -14,7 +14,6 @@
 #include <limits>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <BinFab.H>
 #include <BoxIterator.H>
 
@@ -154,6 +153,92 @@ ItoKMCStepper::~ItoKMCStepper() noexcept
   CH_TIME("ItoKMCStepper::~ItoKMCStepper");
 }
 
+Options
+ItoKMCStepper::baseOptions(const std::string& a_name, const std::string& a_description)
+{
+  return Options(a_name, a_description)
+    .add<int>("verbosity", "Verbosity")
+    .runtime()
+    .add<bool>("profile", "Profile the stepper")
+    .runtime()
+    .add<bool>("abort_on_failure", "Abort when a solver fails")
+    .runtime()
+    .add<bool>("redistribute_cdr", "Redistribute the CDR reaction products")
+    .runtime()
+    .add<std::string>("cdr_products", "How reaction products are put into the CDR solvers")
+    .choices({"mesh", "particle"})
+    .runtime()
+    .add<std::vector<std::string>>("plt_vars", "Plot variables: conductivity, current_density, particles_per_patch")
+    .defaultValue(std::vector<std::string>{})
+    .runtime()
+    .add<int>("merge_interval", "Merge particles every this many steps")
+    .runtime()
+    .add<bool>("dual_grid", "Put the particles on their own realm")
+    .add<bool>("load_balance_particles", "Load balance the particle realm")
+    .runtime()
+    .add<bool>("load_balance_fluid", "Load balance the fluid realm")
+    .runtime()
+    .add<Real>("load_per_cell", "Load of a cell, relative to that of a particle")
+    .runtime()
+    .add<std::string>("box_sorting", "Box sorting when load balancing")
+    .choices({"none", "std", "shuffle", "morton", "hilbert"})
+    .runtime()
+    .add<std::vector<int>>("load_indices", "Ito species whose particles give the loads")
+    .runtime()
+    .add<Real>("min_particle_advection_cfl", "Smallest particle advection CFL number")
+    .runtime()
+    .add<Real>("max_particle_advection_cfl", "Largest particle advection CFL number")
+    .runtime()
+    .add<Real>("min_particle_diffusion_cfl", "Smallest particle diffusion CFL number")
+    .runtime()
+    .add<Real>("max_particle_diffusion_cfl", "Largest particle diffusion CFL number")
+    .runtime()
+    .add<Real>("min_particle_advection_diffusion_cfl", "Smallest particle advection-diffusion CFL number")
+    .runtime()
+    .add<Real>("max_particle_advection_diffusion_cfl", "Largest particle advection-diffusion CFL number")
+    .runtime()
+    .add<Real>("fluid_advection_diffusion_cfl", "Advection-diffusion CFL number of the CDR solvers")
+    .runtime()
+    .add<Real>("relax_dt_factor", "Time step relative to the dielectric relaxation time")
+    .runtime()
+    .add<Real>("min_dt", "Smallest time step")
+    .unit("s")
+    .minimum(0.0)
+    .runtime()
+    .add<Real>("max_dt", "Largest time step")
+    .unit("s")
+    .minimum(0.0)
+    .runtime()
+    .add<Real>("max_growth_dt", "Largest relative growth of the time step")
+    .runtime()
+    .add<Real>("max_shrink_dt", "Largest relative shrinking of the time step")
+    .runtime()
+    .add<Real>("physics_dt_factor", "Time step relative to the one the physics gives")
+    .runtime()
+    .add<Real>("eb_tolerance", "Tolerance of the particle-boundary intersection")
+    .runtime()
+    .object("physics", "The plasma model")
+    .object("ito", "The Ito solvers, required when the plasma model has Ito species")
+    .optional()
+    .object("cdr", "The CDR solvers, required when the plasma model has CDR or solid species")
+    .optional()
+    .object("rte", "The radiative transfer solvers, required when the plasma model has photon species")
+    .optional()
+    .object("field", "The field solver")
+    .object("surface", "The surface charge solver")
+    .optional()
+    .object("tagger", "The cell tagger")
+    .optional();
+}
+
+Case::Json
+ItoKMCStepper::caseBlock() const
+{
+  CH_TIME("ItoKMCStepper::caseBlock");
+
+  return Case::active().block("stepper", this->stepperOptions(), m_name);
+}
+
 void
 ItoKMCStepper::parseOptions() noexcept
 {
@@ -218,10 +303,8 @@ ItoKMCStepper::parseVerbosity() noexcept
     pout() << m_name + "::parseVerbosity" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("verbosity", m_verbosity);
-  pp.get("profile", m_profile);
+  m_verbosity = this->option<int>("verbosity");
+  m_profile   = this->option<bool>("profile");
 }
 
 void
@@ -232,9 +315,7 @@ ItoKMCStepper::parseExitOnFailure() noexcept
     pout() << m_name + "::parseExitOnFailure" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("abort_on_failure", m_abortOnFailure);
+  m_abortOnFailure = this->option<bool>("abort_on_failure");
 }
 
 void
@@ -245,9 +326,7 @@ ItoKMCStepper::parseRedistributeCDR() noexcept
     pout() << m_name + "::parseRedistributeCDR" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("redistribute_cdr", m_redistributeCDR);
+  m_redistributeCDR = this->option<bool>("redistribute_cdr");
 }
 
 void
@@ -258,11 +337,9 @@ ItoKMCStepper::parseCdrProducts() noexcept
     pout() << m_name + "::parseCdrProducts" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
   std::string str;
 
-  pp.get("cdr_products", str);
+  str = this->option<std::string>("cdr_products");
 
   if (str == "mesh") {
     m_cdrProductInjection = CdrProductInjection::Mesh;
@@ -290,12 +367,10 @@ ItoKMCStepper::parsePlotVariables() noexcept
   m_plotParticlesPerPatch = false;
 
   // Read in plot variables.
-  ParmParse pp(m_name.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const int                      num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     // Set plot variables
     for (int i = 0; i < num; i++) {
@@ -320,12 +395,10 @@ ItoKMCStepper::parseSuperParticles() noexcept
     pout() << m_name + "::parseSuperParticles" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
   // Cadence only. What to merge to, and whether to merge at a regrid, are properties of the solver and
   // live there (ItoSolver.particles_per_cell / ItoSolver.regrid_superparticles). This is a property of
   // the advance, which the solver has no notion of, so it stays here.
-  pp.get("merge_interval", m_mergeInterval);
+  m_mergeInterval = this->option<int>("merge_interval");
 }
 
 void
@@ -336,9 +409,7 @@ ItoKMCStepper::parseDualGrid() noexcept
     pout() << m_name + "::parseDualGrid" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("dual_grid", m_dualGrid);
+  m_dualGrid = this->option<bool>("dual_grid");
 
   if (m_dualGrid) {
     m_particleRealm = "ParticleRealm";
@@ -358,16 +429,14 @@ ItoKMCStepper::parseLoadBalance() noexcept
     pout() << m_name + "::parseLoadBalance" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
   std::string str;
 
-  pp.get("load_balance_particles", m_loadBalanceParticles);
-  pp.get("load_balance_fluid", m_loadBalanceFluid);
-  pp.get("load_per_cell", m_loadPerCell);
+  m_loadBalanceParticles = this->option<bool>("load_balance_particles");
+  m_loadBalanceFluid     = this->option<bool>("load_balance_fluid");
+  m_loadPerCell          = this->option<Real>("load_per_cell");
 
   // Box sorting for load balancing
-  pp.get("box_sorting", str);
+  str = this->option<std::string>("box_sorting");
   if (str == "none") {
     m_boxSort = BoxSorting::None;
   }
@@ -390,10 +459,10 @@ ItoKMCStepper::parseLoadBalance() noexcept
   }
 
   // Get the load balancing index.
-  const int numIndices = pp.countval("load_indices");
+  const std::vector<int> indices = this->option<std::vector<int>>("load_indices");
 
-  if (numIndices > 0) {
-    pp.getarr("load_indices", m_loadBalanceIndices, 0, numIndices);
+  if (!(indices.empty())) {
+    m_loadBalanceIndices = Vector<int>(indices);
   }
   else {
     const std::string err = "ItoKMCStepper::parseLoadBalance - 'load_indices' argument has zero entries";
@@ -410,21 +479,19 @@ ItoKMCStepper::parseTimeStepRestrictions() noexcept
     pout() << m_name + "::parseTimeStepRestrictions" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("min_particle_advection_cfl", m_minParticleAdvectionCFL);
-  pp.get("max_particle_advection_cfl", m_maxParticleAdvectionCFL);
-  pp.get("min_particle_diffusion_cfl", m_minParticleDiffusionCFL);
-  pp.get("max_particle_diffusion_cfl", m_maxParticleDiffusionCFL);
-  pp.get("min_particle_advection_diffusion_cfl", m_minParticleAdvectionDiffusionCFL);
-  pp.get("max_particle_advection_diffusion_cfl", m_maxParticleAdvectionDiffusionCFL);
-  pp.get("fluid_advection_diffusion_cfl", m_fluidAdvectionDiffusionCFL);
-  pp.get("relax_dt_factor", m_relaxTimeFactor);
-  pp.get("min_dt", m_minDt);
-  pp.get("max_dt", m_maxDt);
-  pp.get("max_growth_dt", m_maxGrowthDt);
-  pp.get("max_shrink_dt", m_maxShrinkDt);
-  pp.get("physics_dt_factor", m_physicsDtFactor);
+  m_minParticleAdvectionCFL          = this->option<Real>("min_particle_advection_cfl");
+  m_maxParticleAdvectionCFL          = this->option<Real>("max_particle_advection_cfl");
+  m_minParticleDiffusionCFL          = this->option<Real>("min_particle_diffusion_cfl");
+  m_maxParticleDiffusionCFL          = this->option<Real>("max_particle_diffusion_cfl");
+  m_minParticleAdvectionDiffusionCFL = this->option<Real>("min_particle_advection_diffusion_cfl");
+  m_maxParticleAdvectionDiffusionCFL = this->option<Real>("max_particle_advection_diffusion_cfl");
+  m_fluidAdvectionDiffusionCFL       = this->option<Real>("fluid_advection_diffusion_cfl");
+  m_relaxTimeFactor                  = this->option<Real>("relax_dt_factor");
+  m_minDt                            = this->option<Real>("min_dt");
+  m_maxDt                            = this->option<Real>("max_dt");
+  m_maxGrowthDt                      = this->option<Real>("max_growth_dt");
+  m_maxShrinkDt                      = this->option<Real>("max_shrink_dt");
+  m_physicsDtFactor                  = this->option<Real>("physics_dt_factor");
 
   if (m_maxGrowthDt <= 1.0) {
     MayDay::Error("ItoKMCStepper::parseTimeStepRestrictions() - must have max_growth_dt > 1.0");
@@ -487,11 +554,9 @@ ItoKMCStepper::parseParametersEB() noexcept
     pout() << m_name + "::parseTimeStepRestrictions" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
   std::string str;
 
-  pp.get("eb_tolerance", m_toleranceEB);
+  m_toleranceEB = this->option<Real>("eb_tolerance");
 }
 
 void
@@ -585,6 +650,10 @@ ItoKMCStepper::setupIto() noexcept
     pout() << m_name + "::setupIto" << endl;
   }
 
+  if (m_physics->getNumItoSpecies() > 0 && m_itoSolverType.empty()) {
+    MayDay::Error("ItoKMCStepper::setupIto - the plasma model has Ito species but the case has no stepper.ito block");
+  }
+
   m_ito = ItoLayout<ItoSolver>::make(m_physics->getItoSpecies(), m_itoSolverType);
 
   m_ito->parseOptions();
@@ -602,6 +671,10 @@ ItoKMCStepper::setupCdr() noexcept
     pout() << m_name + "::setupCdr" << endl;
   }
 
+  if (m_physics->getNumCdrSpecies() > 0 && m_cdrSolverType.empty()) {
+    MayDay::Error("ItoKMCStepper::setupCdr - the plasma model has CDR species but the case has no stepper.cdr block");
+  }
+
   m_cdr = CdrLayout<CdrSolver>::make(m_physics->getCdrSpecies(), m_cdrSolverType);
 
   m_cdr->parseOptions();
@@ -617,6 +690,11 @@ ItoKMCStepper::setupRadiativeTransfer() noexcept
   CH_TIME("ItoKMCStepper::setupRadiativeTransfer");
   if (m_verbosity > 5) {
     pout() << m_name + "::setupRadiativeTransfer" << endl;
+  }
+
+  if (m_physics->getNumPhotonSpecies() > 0 && m_rteSolverType.empty()) {
+    MayDay::Error("ItoKMCStepper::setupRadiativeTransfer - the plasma model has photon species but the case has no "
+                  "stepper.rte block");
   }
 
   m_rte = RtLayout<McPhoto>::make(m_physics->getRtSpecies(), m_rteSolverType);
@@ -937,6 +1015,11 @@ ItoKMCStepper::setupSolidCdr() noexcept
       MayDay::Warning("ItoKMCStepper::setupSolidCdr -- the physics model has solid species but the geometry has no "
                       "dielectrics, so the solid species are not solved for");
     }
+  }
+
+  if (solidSpecies.size() > 0 && m_cdrSolverType.empty()) {
+    MayDay::Error("ItoKMCStepper::setupSolidCdr - the plasma model has solid species but the case has no stepper.cdr "
+                  "block");
   }
 
   m_cdrSolid = CdrLayout<CdrSolver>::make(solidSpecies, m_cdrSolverType);

@@ -17,7 +17,7 @@
 #include <vector>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -538,7 +538,7 @@ public:
  * @param[in] a_exact     Exact solution
  * @param[in] a_maxRadius Largest distance from the void center of the cells in the diagnostics
  * @param[in] a_numWorst  Number of worst cells to list
- * @param[in] a_boxTagger Refine with RefinementBoxTagger in addition to the geometric refinement, or not
+ * @param[in] a_boxTagger Refine the boxes of RefinementBoxTagger in addition to the geometric refinement, or not
  * @param[in] a_fieldSolver Name of the field solver class.
  */
 void
@@ -548,11 +548,7 @@ run(const ExactSolution& a_exact,
     const bool           a_boxTagger,
     const std::string&   a_fieldSolver)
 {
-  std::string realm;
-
-  ParmParse ppStepper("FieldStepper");
-
-  ppStepper.get("realm", realm);
+  const std::string realm = dischargeCase->value("stepper.realm").get<std::string>();
 
   // The time stepper is owned by 'timestepper'; 'stepper' only refers to it, for the diagnostics.
   DielectricVoidStepper* stepper = new DielectricVoidStepper(a_fieldSolver);
@@ -569,40 +565,48 @@ run(const ExactSolution& a_exact,
   stepper->diagnose(a_exact, a_maxRadius, a_numWorst);
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the DielectricVoid example")
+                                 .add<int>("num_worst", "Number of worst cut cells to list, per phase")
+                                 .add<Real>("max_radius",
+                                            "Diagnostics include cells within this many void radii of the void center");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   {
-    std::string fieldSolver;
-    int         numWorst;
-    Real        maxRadiusFactor;
-    bool        boxTagger;
+    const Case::Json  app             = applicationBlock();
+    const std::string fieldSolver     = dischargeCase->value("stepper.field.type").get<std::string>();
+    const int         numWorst        = applicationOptions().value<int>(app, "num_worst");
+    const Real        maxRadiusFactor = applicationOptions().value<Real>(app, "max_radius");
+    const bool        boxTagger       = dischargeCase->has("stepper.tagger");
 
-    ParmParse ppVoid("DielectricVoid");
-
-    ppVoid.get("field_solver", fieldSolver);
-    ppVoid.get("num_worst", numWorst);
-    ppVoid.get("max_radius", maxRadiusFactor);
-    ppVoid.get("box_tagger", boxTagger);
+    // The only tagger this example builds is RefinementBoxTagger, which refines the boxes of stepper.tagger.
+    if (boxTagger && dischargeCase->value("stepper.tagger.type").get<std::string>() != "RefinementBoxTagger") {
+      MayDay::Error("DielectricVoid - stepper.tagger must be a RefinementBoxTagger");
+    }
 
     // The exact solution, from the geometry and domain inputs. void.ebg puts the void at the origin in a dielectric
-    // that fills the domain, and its radius and permittivity are set with ComputationalGeometry.param.<name>.
-    ParmParse ppGeometry("ComputationalGeometry.param");
-    ParmParse ppAmr("AmrMesh");
-
-    const Real   epsGas = 1.0;
-    Real         epsSolid;
-    Real         radius;
-    Vector<Real> center(SpaceDim, 0.0);
-    Vector<Real> lo(SpaceDim);
-    Vector<Real> hi(SpaceDim);
-
-    ppGeometry.get("permittivity", epsSolid);
-    ppGeometry.get("radius", radius);
-    ppAmr.getarr("lo_corner", lo, 0, SpaceDim);
-    ppAmr.getarr("hi_corner", hi, 0, SpaceDim);
+    // that fills the domain, and its radius and permittivity are set with geometry.params.
+    const Real              epsGas   = 1.0;
+    const Real              epsSolid = dischargeCase->value("geometry.params.permittivity").get<Real>();
+    const Real              radius   = dischargeCase->value("geometry.params.radius").get<Real>();
+    const std::vector<Real> center(SpaceDim, 0.0);
+    const std::vector<Real> lo = dischargeCase->value("mesh.lo_corner").get<std::vector<Real>>();
+    const std::vector<Real> hi = dischargeCase->value("mesh.hi_corner").get<std::vector<Real>>();
 
     const ExactSolution exact(RealVect(D_DECL(center[0], center[1], center[2])),
                               radius,
@@ -613,17 +617,7 @@ main(int argc, char* argv[])
 
     const Real maxRadius = maxRadiusFactor * radius;
 
-    if (fieldSolver == "gmg") {
-      run(exact, maxRadius, numWorst, boxTagger, "FieldSolverGMG");
-    }
-#ifdef CH_USE_PETSC
-    else if (fieldSolver == "amg") {
-      run(exact, maxRadius, numWorst, boxTagger, "FieldSolverAMG");
-    }
-#endif
-    else {
-      MayDay::Abort("DielectricVoid -- 'field_solver' must be 'gmg', or 'amg' in a build with USE_PETSC=TRUE");
-    }
+    run(exact, maxRadius, numWorst, boxTagger, fieldSolver);
   }
 
   ChomboDischarge::finalize();

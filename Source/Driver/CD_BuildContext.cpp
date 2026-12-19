@@ -156,6 +156,10 @@ BuildContext::voltage() const
     MayDay::Error("BuildContext - the case must set the voltage");
   }
 
+  if (Case::hasActive()) {
+    Case::active().markRead("voltage");
+  }
+
   const std::vector<FunctionSetting::Variable> time = {{"t", OperatorTable::Shape::Scalar}};
 
   const auto setting = std::make_shared<FunctionSetting>(m_case["voltage"], "voltage", m_operators, time);
