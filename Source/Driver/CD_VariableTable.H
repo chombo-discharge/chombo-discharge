@@ -65,7 +65,7 @@ public:
     std::string name;
 
     /**
-     * @brief Unit. 1 if the variable is dimensionless.
+     * @brief Unit. 1 if the variable is dimensionless, empty if the publisher does not know the unit.
      */
     std::string unit;
 
