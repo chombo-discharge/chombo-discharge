@@ -71,5 +71,8 @@
     "verbose": false,
     "profile": false,
     "refine_angles": -1
+  },
+  "stepper": {
+    "type": "GeometryStepper"
   }
 }
