@@ -30,6 +30,9 @@ FieldStepper::FieldStepper(const std::string& a_fieldSolver) : m_fieldSolverType
   CH_TIME("FieldStepper::FieldStepper");
 
   m_verbosity = -1;
+  m_voltage   = [](const Real a_time) -> Real {
+    return 1.0;
+  };
 
   ParmParse pp("FieldStepper");
 
@@ -96,17 +99,12 @@ FieldStepper::setupSolvers()
     pout() << "FieldStepper::setupSolvers" << endl;
   }
 
-  // Define a voltage function to be used in the simulation.
-  auto voltage = [](const Real a_time) -> Real {
-    return 1.0;
-  };
-
   // Instantiate the FieldSolver and set it up.
   m_fieldSolver = FieldSolver::registry().make(m_fieldSolverType);
   m_fieldSolver->parseOptions();
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
-  m_fieldSolver->setVoltage(voltage);
+  m_fieldSolver->setVoltage(m_voltage);
   m_fieldSolver->setRealm(m_realm);
   m_fieldSolver->setTime(0, 0.0, 0.0);
   m_fieldSolver->setVerbosity(m_verbosity);
@@ -401,6 +399,17 @@ FieldStepper::setSigma(const std::function<Real(const RealVect& a_pos)>& a_sigma
   }
 
   m_surfaceChargeDensity = a_sigma;
+}
+
+void
+FieldStepper::setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept
+{
+  CH_TIME("FieldStepper::setVoltage");
+  if (m_verbosity > 5) {
+    pout() << "FieldStepper::setVoltage" << endl;
+  }
+
+  m_voltage = a_voltage;
 }
 } // namespace Electrostatics
 } // namespace Physics

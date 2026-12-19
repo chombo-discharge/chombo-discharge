@@ -21,7 +21,24 @@ void
 Physics::Electrostatics::registerClasses()
 {
   TimeStepper::registry().add("FieldStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
-    return new FieldStepper(a_context.type("stepper.field"));
+    auto* stepper = new FieldStepper(a_context.type("stepper.field"));
+
+    if (a_context.hasBlock("voltage")) {
+      stepper->setVoltage(a_context.voltage());
+    }
+
+    if (a_context.hasBlock("stepper.rho")) {
+      const auto rho = a_context.scalarFunctionOfPosition("stepper.rho");
+
+      stepper->setRho(rho, phase::gas);
+      stepper->setRho(rho, phase::solid);
+    }
+
+    if (a_context.hasBlock("stepper.sigma")) {
+      stepper->setSigma(a_context.scalarFunctionOfPosition("stepper.sigma"));
+    }
+
+    return stepper;
   });
 }
 

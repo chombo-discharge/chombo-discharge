@@ -212,6 +212,14 @@ public:
   void
   setSigma(const std::function<Real(const RealVect& a_pos)>& a_sigma) noexcept;
 
+  /**
+   * @brief Set the applied voltage.
+   * @details The voltage is 1 unless it is set.
+   * @param[in] a_voltage Voltage as a function of time.
+   */
+  void
+  setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept;
+
 protected:
   /**
    * @brief If true, the simulation will be introspectively load balanced.
@@ -257,6 +265,11 @@ protected:
    * @brief Surface charge distribution
    */
   std::function<Real(const RealVect& a_pos)> m_surfaceChargeDensity;
+
+  /**
+   * @brief Applied voltage as a function of time.
+   */
+  std::function<Real(const Real a_time)> m_voltage;
 
   /**
    * @brief Solve the Poisson equation and compute the electric field.
