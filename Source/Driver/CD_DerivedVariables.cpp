@@ -145,9 +145,21 @@ DerivedVariables::substitute(const std::string&                                 
     ret += a_text.substr(last, static_cast<std::size_t>(match.position(0)) - last);
 
     if (op == "grad" || op == "div") {
-      const std::string name = "_" + op + "_" + std::to_string(a_stencils.size());
+      // The name holds a dot, which the name of a derived variable cannot, and differs between operands, so that equal
+      // calls share one result.
+      const std::string name = op + "." + operand;
 
-      a_stencils.emplace_back(name, std::make_pair(op, operand));
+      const bool known = std::find_if(
+                           a_stencils.begin(),
+                           a_stencils.end(),
+                           [&name](
+                             const std::pair<std::string, std::pair<std::string, std::string>>& a_stencil) -> bool {
+                             return a_stencil.first == name;
+                           }) != a_stencils.end();
+
+      if (!known) {
+        a_stencils.emplace_back(name, std::make_pair(op, operand));
+      }
 
       ret += name;
     }
@@ -526,12 +538,15 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
     std::vector<Expression::Variable> variables = this->variablesBefore(a_variables, i);
 
     for (const auto& [stencilName, call] : stencils) {
-      EBAMRCellData result = DerivedVariables::stencil(call.first,
-                                                       this->fill(a_variables, call.second, a_amr, a_realm),
-                                                       a_amr,
-                                                       a_realm);
+      // A stencil that an earlier expression of the pass used is computed once.
+      if (this->find(stencilName) == nullptr) {
+        EBAMRCellData result = DerivedVariables::stencil(call.first,
+                                                         this->fill(a_variables, call.second, a_amr, a_realm),
+                                                         a_amr,
+                                                         a_realm);
 
-      m_data.emplace_back(stencilName, result);
+        m_data.emplace_back(stencilName, result);
+      }
 
       variables.emplace_back(stencilName, call.first == "grad" ? Shape::Vector : Shape::Scalar);
     }

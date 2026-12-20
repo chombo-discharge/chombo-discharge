@@ -189,11 +189,12 @@ protected:
 
   /**
    * @brief Replace the calls of the operators that take a variable name.
-   * @details Each stencil call becomes the name of a variable that holds its result, and each reduction its value,
-   * given by a_reduce. Stops the run if such an operator is called with anything but a name.
+   * @details Each stencil call becomes the name of a variable that holds its result, the operator and the operand
+   * joined by a dot, and each reduction its value, given by a_reduce. Stops the run if such an operator is called with
+   * anything but a name.
    * @param[in]  a_name     Name of the derived variable, for the messages.
    * @param[in]  a_text     The expression.
-   * @param[out] a_stencils The stencil calls: the name standing for each, the operator and its operand.
+   * @param[out] a_stencils The stencil calls, each once: the name standing for it, the operator and its operand.
    * @param[in]  a_reduce   The value of a reduction, given the operator and the operand.
    * @return The expression with the calls replaced.
    */
