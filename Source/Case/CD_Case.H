@@ -131,12 +131,15 @@ protected:
   Json m_json;
 
   /**
-   * @brief Read the file on rank 0 and broadcast its contents.
-   * @param[out] a_contents File contents.
+   * @brief Read the file on rank 0, compare it with earlier contents, and broadcast it if it differs.
+   * @details Rank 0 decides whether the contents changed, so only a flag is broadcast while the file is unchanged.
+   * @param[out] a_contents File contents; a_previous if they did not change.
+   * @param[in]  a_previous Earlier contents to compare with.
+   * @param[out] a_changed  Whether the contents differ from a_previous.
    * @return True if the file could be read.
    */
   bool
-  readContents(std::string& a_contents) const;
+  readContents(std::string& a_contents, const std::string& a_previous, bool& a_changed) const;
 
   /**
    * @brief Parse contents, apply the overrides and check the version and dimension.
