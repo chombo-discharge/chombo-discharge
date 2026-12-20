@@ -11,6 +11,8 @@
  */
 
 // Std includes
+#include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <sstream>
 
@@ -417,6 +419,39 @@ Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const 
   }
 }
 
+bool
+Options::isRuntime(const std::vector<std::string>& a_keys, const std::size_t a_first) const
+{
+  if (a_first >= a_keys.size()) {
+    return false;
+  }
+
+  const auto isIndex = [](const std::string& a_key) -> bool {
+    return !(a_key.empty()) && std::all_of(a_key.begin(), a_key.end(), [](const unsigned char c) -> bool {
+      return std::isdigit(c) != 0;
+    });
+  };
+
+  for (const auto& option : m_options) {
+    if (option.key != a_keys[a_first]) {
+      continue;
+    }
+
+    if (option.list) {
+      return (a_first + 1 < a_keys.size()) && isIndex(a_keys[a_first + 1]) &&
+             option.nested->isRuntime(a_keys, a_first + 2);
+    }
+
+    if (option.nested != nullptr) {
+      return option.nested->isRuntime(a_keys, a_first + 1);
+    }
+
+    return option.runtime && std::all_of(a_keys.begin() + a_first + 1, a_keys.end(), isIndex);
+  }
+
+  return false;
+}
+
 Options::Json
 Options::resolve(const Json& a_block) const
 {
@@ -430,7 +465,7 @@ Options::resolve(const Json& a_block) const
         element = option.nested->resolve(element);
       }
     }
-    else if (option.nested != nullptr && !(option.list) && !(option.optional)) {
+    else if (option.nested != nullptr && !(option.list) && (isSet || !(option.optional))) {
       ret[option.key] = option.nested->resolve(isSet ? ret[option.key] : Json::object());
     }
     else if (!isSet && !(option.defaultValue.is_null())) {

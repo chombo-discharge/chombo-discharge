@@ -299,10 +299,21 @@ public:
   reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
+   * @brief Whether the option at a path inside the block may be changed while running.
+   * @details The path holds keys of options and nested blocks, the index of a block in a list, and, after an option
+   * that is not a block, the indices of its array value.
+   * @param[in] a_keys  Keys of the path.
+   * @param[in] a_first Position in a_keys where the path inside this block starts.
+   * @return True if the path names an option that may be changed while running, or an element of its value.
+   */
+  bool
+  isRuntime(const std::vector<std::string>& a_keys, const std::size_t a_first) const;
+
+  /**
    * @brief A block with the default of every option it does not set.
-   * @details Nested blocks, also those the block does not set, and the blocks of lists are resolved with their own
-   * options. Options without a default that the block does not set are left out, and keys that the table does not
-   * declare are kept.
+   * @details Nested blocks that are not optional, also those the block does not set, optional nested blocks that the
+   * block sets, and the blocks of lists are resolved with their own options. Options without a default that the block
+   * does not set are left out, and keys that the table does not declare are kept.
    * @param[in] a_block Block of the case, checked with validate() or check().
    * @return The resolved block.
    */

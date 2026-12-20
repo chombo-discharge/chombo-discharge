@@ -274,6 +274,26 @@ main(int argc, char* argv[])
   expect(!(resolved.contains("source")), "resolve leaves out an unset option without a default");
   expect(unbound.check(resolved, "outer").empty(), "a resolved block is valid");
 
+  // An optional nested block is resolved if the block sets it, and left out otherwise.
+  static const Options
+    optionalNested = Options("holder", "A block with an optional nested block").block("inner", unbound).optional();
+
+  expect(!(optionalNested.resolve(Json::object()).contains("inner")), "resolve leaves out an unset optional block");
+  expect(optionalNested.resolve(Json::parse(R"({"inner": {}})"))["inner"]["length"] == 2.0,
+         "resolve adds the defaults of a set optional block");
+
+  // Whether a path names an option that may be changed while running.
+  using Keys = std::vector<std::string>;
+
+  expect(unbound.isRuntime(Keys{"length"}, 0), "length may be changed while running");
+  expect(!(unbound.isRuntime(Keys{"name"}, 0)), "name may not be changed while running");
+  expect(!(unbound.isRuntime(Keys{"length", "x"}, 0)), "a key below an option is not an option");
+  expect(!(unbound.isRuntime(Keys{"sizes", "1"}, 0)), "an element of an option that is not runtime");
+  expect(!(unbound.isRuntime(Keys{"boxes", "0", "depth"}, 0)), "an option of a block of a list");
+  expect(!(unbound.isRuntime(Keys{"unknown"}, 0)), "an undeclared key is not runtime");
+  expect(optionalNested.isRuntime(Keys{"inner", "length"}, 0), "an option of a nested block");
+  expect(optionalNested.isRuntime(Keys{"holder", "inner", "length"}, 1), "a path that starts inside the keys");
+
   pout() << "Options test passed" << endl;
 
   ChomboDischarge::finalize();
