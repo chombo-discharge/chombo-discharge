@@ -74,6 +74,19 @@ Running ``chombo-discharge``
 How one runs ``chombo-discharge`` depends on the type of parallelism.
 Below, we consider basic examples for serial and parallel execution.
 
+A binary takes the case file, optionally preceded by ``run`` or ``check``:
+
+.. code-block:: bash
+
+   ./<application_executable> case.json [path=value ...]
+   ./<application_executable> run case.json [path=value ...]
+   ./<application_executable> check case.json [path=value ...]
+
+``run`` is the same as giving no command.
+``check`` reads and validates the case, builds the geometry and the coarsest grids, and stops before the first time
+step; it writes nothing, and reports every invalid option.
+The ``discharge`` command (see :ref:`Chap:Install`) chooses the binary from the case's ``dim`` and runs these.
+
 Serial
 ______
 

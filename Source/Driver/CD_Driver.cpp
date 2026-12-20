@@ -1120,6 +1120,15 @@ Driver::setupAndRun()
     this->checkIntegrals();
   }
 
+  // A check ends here: every class has read its block and the expressions are checked.
+  if (dischargeCheckOnly) {
+    if (procID() == 0) {
+      std::cout << dischargeInputFile << ": the case is valid" << std::endl;
+    }
+
+    return;
+  }
+
   this->writeParameters();
 
   // Run the simulation.

@@ -145,9 +145,11 @@ PRECISION ?= DOUBLE
 # it, makes the append happen exactly once across the whole recursive build.
 #
 # An RZ build appends a further .RZ token, so that its libraries and executables (e.g.
-# main2d....DOUBLE.DOUBLE.RZ.ex) never mix with those of a Cartesian 2D build.
+# main2d....DOUBLE.DOUBLE.RZ.ex) never mix with those of a Cartesian 2D build. A portable build
+# (PORTABLE=TRUE, which `make install' uses to compile without machine-specific flags) appends
+# .PORTABLE for the same reason.
 ifndef CD_CONFIG_PRECISION_DONE
-XTRACONFIG += .$(PRECISION).$(PARTICLE_PRECISION)$(if $(filter TRUE,$(CD_RZ)),.RZ)
+XTRACONFIG += .$(PRECISION).$(PARTICLE_PRECISION)$(if $(filter TRUE,$(CD_RZ)),.RZ)$(if $(filter TRUE,$(PORTABLE)),.PORTABLE)
 CD_CONFIG_PRECISION_DONE := 1
 endif
 export CD_CONFIG_PRECISION_DONE
