@@ -1338,16 +1338,6 @@ protected:
   Real m_relaxTime;
 
   /**
-   * @brief Current simulation time in seconds.
-   */
-  Real m_time;
-
-  /**
-   * @brief Previous time step size
-   */
-  Real m_dt;
-
-  /**
    * @brief Computed CFL time step
    */
   Real m_dtCFL;
