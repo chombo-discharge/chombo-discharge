@@ -58,7 +58,7 @@ def main():
     parser.add_argument("--prefix", required=True, help="directory to install to")
     parser.add_argument("--dims", required=True, help="dimensions that were built: 2, 3 and/or RZ")
     parser.add_argument("--cxxoptflags", required=True, help="optimization flags the installation was built with")
-    parser.add_argument("--flibflags", required=True, help="Fortran library flags the installation was built with")
+    parser.add_argument("--foptflags", required=True, help="Fortran optimization flags the installation was built with")
     args = parser.parse_args()
 
     home   = os.path.realpath(args.home)
@@ -166,7 +166,7 @@ def main():
     with open(os.path.join(chombo_target, "mk", "Make.defs.local"), "a") as stream:
         stream.write("\n# Written by 'make install': the flags the installation was built with.\n")
         stream.write("cxxoptflags = " + args.cxxoptflags + "\n")
-        stream.write("flibflags   = " + args.flibflags + "\n")
+        stream.write("foptflags   = " + args.foptflags + "\n")
 
     for library in glob.glob(os.path.join(chombo, "lib*.PORTABLE.a")):
         shutil.copy2(library, chombo_target)
