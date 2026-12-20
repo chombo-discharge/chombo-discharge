@@ -13,6 +13,10 @@
 #ifndef CD_OPTIONSIMPLEM_H
 #define CD_OPTIONSIMPLEM_H
 
+// Std includes
+#include <cstdint>
+#include <limits>
+
 // Chombo includes
 #include <MayDay.H>
 #include <parstream.H>
@@ -95,6 +99,27 @@ schema(const std::vector<T>*)
 }
 
 /**
+ * @brief Whether a value is an integer that an int holds.
+ * @param[in] a_value Value.
+ * @return True if the value is an integer in the range of int.
+ */
+inline bool
+isInt(const Options::Json& a_value)
+{
+  if (!(a_value.is_number_integer())) {
+    return false;
+  }
+
+  if (a_value.is_number_unsigned()) {
+    return a_value.get<std::uint64_t>() <= static_cast<std::uint64_t>(std::numeric_limits<int>::max());
+  }
+
+  const std::int64_t value = a_value.get<std::int64_t>();
+
+  return value >= std::numeric_limits<int>::min() && value <= std::numeric_limits<int>::max();
+}
+
+/**
  * @brief Check that a value is a bool.
  * @param[in] a_value Value.
  * @return An empty string if it is, and the error otherwise.
@@ -113,7 +138,11 @@ check(const Options::Json& a_value, const bool*)
 inline std::string
 check(const Options::Json& a_value, const int*)
 {
-  return a_value.is_number_integer() ? "" : "expected an integer";
+  if (!(a_value.is_number_integer())) {
+    return "expected an integer";
+  }
+
+  return isInt(a_value) ? "" : "the integer is out of range";
 }
 
 /**
@@ -160,8 +189,8 @@ check(const Options::Json& a_value, const RealVect*)
 inline std::string
 check(const Options::Json& a_value, const IntVect*)
 {
-  const bool good = a_value.is_array() && a_value.size() == 3 && a_value[0].is_number_integer() &&
-                    a_value[1].is_number_integer() && a_value[2].is_number_integer();
+  const bool good = a_value.is_array() && a_value.size() == 3 && isInt(a_value[0]) && isInt(a_value[1]) &&
+                    isInt(a_value[2]);
 
   return good ? "" : "expected three integers";
 }

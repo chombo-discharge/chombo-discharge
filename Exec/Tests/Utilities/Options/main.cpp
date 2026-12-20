@@ -145,6 +145,8 @@ main(int argc, char* argv[])
   expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 11})"), "at most 10");
   expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "flag": 1})"), "expected true or false");
   expectError(Json::parse(R"({"cells": [8, 8], "count": 1})"), "expected three integers");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 3000000000})"), "the integer is out of range");
+  expectError(Json::parse(R"({"cells": [8, 8, -3000000000], "count": 1})"), "expected three integers");
   expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "method": "upwind"})"), "must be one of mc, minmod");
   expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "ratios": [2, 1]})"), "element 1: must be at least 2");
 
