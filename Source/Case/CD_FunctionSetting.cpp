@@ -17,6 +17,7 @@
 // Chombo includes
 #include <MayDay.H>
 #include <SPMD.H>
+#include <parstream.H>
 
 // Our includes
 #include <CD_FunctionSetting.H>
@@ -92,6 +93,10 @@ FunctionSetting::FunctionSetting(const Json&                  a_setting,
 
       for (int i = 0; i < 3; i++) {
         m_value[i] = a_setting["value"][i].get<Real>();
+      }
+
+      if (SpaceDim < 3 && m_value[2] != 0.0) {
+        pout() << "FunctionSetting - " << a_path << ".value: the third component is ignored in 2D" << std::endl;
       }
     }
     else {
