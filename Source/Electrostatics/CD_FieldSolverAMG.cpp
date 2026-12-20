@@ -107,6 +107,9 @@ FieldSolverAMG::parseRuntimeOptions()
   this->parseVerbosity();
   this->parsePlotVariables();
   this->parseRegridSlopes();
+  this->parseFillElectrodePotential();
+
+  m_kappaSource = this->option<bool>("kappa_source");
 }
 
 void
