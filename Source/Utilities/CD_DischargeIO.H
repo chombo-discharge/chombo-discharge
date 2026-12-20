@@ -41,6 +41,21 @@
  * @brief Namespace which encapsulates chombo-discharge IO functionality.
  */
 namespace DischargeIO {
+
+/**
+ * @brief Set whether plot files written by the solvers carry the lower-left corner of the domain in their header.
+ * @details The Driver sets this from its use_prob_lo option, so that its own plot files and the solvers' agree.
+ * @param[in] a_useProbLo Write the lower-left corner.
+ */
+void
+setUseProbLo(const bool a_useProbLo) noexcept;
+
+/**
+ * @brief Whether plot files written by the solvers carry the lower-left corner of the domain in their header.
+ * @return The value set with setUseProbLo(), false before.
+ */
+bool
+getUseProbLo() noexcept;
 /**
  * @brief Maximum number of particles that a rank writes with one H5Dwrite when writing particles to a checkpoint file.
  * @details The particles are linearized into a buffer of at most this many particles, which is written each time it is

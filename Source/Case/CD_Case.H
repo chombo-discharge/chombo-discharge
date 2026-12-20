@@ -15,6 +15,7 @@
 
 // Std includes
 #include <string>
+#include <utility>
 #include <vector>
 
 // Third-party includes
@@ -22,6 +23,8 @@
 
 // Our includes
 #include <CD_NamespaceHeader.H>
+
+class Options;
 
 /**
  * @brief A case file: one JSON document holding every setting of a simulation.
@@ -65,12 +68,20 @@ public:
 
   /**
    * @brief Read the file again if its contents changed.
-   * @details The overrides are applied again. A file that cannot be read or parsed is reported, and the previous
-   * contents are kept.
+   * @details The overrides are applied again. A file that cannot be read or parsed, or in which a block that a class
+   * has read is no longer valid for that class, is reported, and the previous contents are kept.
    * @return True if the contents changed and were read.
    */
   bool
   reread();
+
+  /**
+   * @brief Record that a class read a block with its options, so that reread() checks the block against them.
+   * @param[in] a_path    Dotted path of the block.
+   * @param[in] a_options Options the block was read with. Must outlive the case.
+   */
+  void
+  recordBlock(const std::string& a_path, const Options& a_options) const;
 
   /**
    * @brief Add an override and apply it.
@@ -137,6 +148,11 @@ protected:
    * @brief The case, with the overrides applied.
    */
   Json m_json;
+
+  /**
+   * @brief The blocks that classes have read, with the options they were read with.
+   */
+  mutable std::vector<std::pair<std::string, const Options*>> m_resolvedBlocks;
 
   /**
    * @brief Read the file on rank 0, compare it with earlier contents, and broadcast it if it differs.

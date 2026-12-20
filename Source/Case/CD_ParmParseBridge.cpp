@@ -41,7 +41,7 @@ static const Case* s_case = nullptr;
 /**
  * @brief ParmParse prefixes of the classes that read their options from the case.
  */
-static std::vector<std::string> s_portedPrefixes;
+static std::vector<std::pair<std::string, const Options*>> s_portedPrefixes;
 
 /**
  * @brief Format a scalar as a ParmParse token.
@@ -322,11 +322,11 @@ block(const std::string& a_path, const Options& a_options, const std::string& a_
   bool known = false;
 
   for (const auto& prefix : s_portedPrefixes) {
-    known = known || (prefix == a_prefix);
+    known = known || (prefix.first == a_prefix);
   }
 
   if (!known) {
-    s_portedPrefixes.emplace_back(a_prefix);
+    s_portedPrefixes.emplace_back(a_prefix, &a_options);
   }
 
   Case::Json ret = Case::Json::object();
@@ -347,6 +347,8 @@ block(const std::string& a_path, const Options& a_options, const std::string& a_
     if (node != nullptr) {
       ret = *node;
     }
+
+    s_case->recordBlock(a_path, a_options);
   }
   else {
     ret = a_options.fromParmParse(a_prefix);
@@ -363,13 +365,16 @@ reportUnread()
   std::vector<std::string> unread;
 
   for (const auto& name : ParmParse::unqueriedNames()) {
-    bool ported = false;
+    // A key under the prefix of a class that reads its options from a table is read if the table declares it.
+    bool declared = false;
 
-    for (const auto& prefix : s_portedPrefixes) {
-      ported = ported || (name.rfind(prefix + ".", 0) == 0);
+    for (const auto& [prefix, options] : s_portedPrefixes) {
+      if (name.rfind(prefix + ".", 0) == 0) {
+        declared = declared || options->declares(name.substr(prefix.size() + 1));
+      }
     }
 
-    if (!ported) {
+    if (!declared) {
       unread.emplace_back(name);
     }
   }

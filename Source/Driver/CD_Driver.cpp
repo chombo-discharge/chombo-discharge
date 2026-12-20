@@ -1311,6 +1311,8 @@ Driver::parseOptions()
 
   Driver::options().read(*this, m_caseBlock, "driver");
 
+  DischargeIO::setUseProbLo(m_useProbLo);
+
   if (m_verbosity > 5) {
     pout() << "Driver::parseOptions()" << endl;
   }
@@ -1332,6 +1334,8 @@ Driver::parseRuntimeOptions()
   const Case::Json block = ParmParseBridge::block("driver", Driver::options(), "Driver");
 
   Driver::options().readRuntime(*this, block, m_caseBlock, "driver");
+
+  DischargeIO::setUseProbLo(m_useProbLo);
 
   m_caseBlock = block;
 

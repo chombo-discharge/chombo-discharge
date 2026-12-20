@@ -11,6 +11,7 @@
  */
 
 // Std includes
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 
@@ -22,6 +23,7 @@
 
 // Our includes
 #include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 Case::Case(const std::string& a_file, const std::vector<std::string>& a_overrides)
@@ -71,10 +73,53 @@ Case::reread()
     return false;
   }
 
+  // Every block a class has read must still be valid for it; otherwise a later read of the block would stop the run.
+  std::vector<std::string> errors;
+
+  for (const auto& [path, options] : m_resolvedBlocks) {
+    const Json* node = &json;
+
+    std::size_t start = 0;
+
+    while (node != nullptr && start <= path.size()) {
+      const std::size_t end = std::min(path.find('.', start), path.size());
+      const std::string key = path.substr(start, end - start);
+
+      node  = (node->is_object() && node->contains(key)) ? &((*node)[key]) : nullptr;
+      start = end + 1;
+    }
+
+    const std::vector<std::string> blockErrors = options->check(node != nullptr ? *node : Json::object(), path);
+
+    errors.insert(errors.end(), blockErrors.begin(), blockErrors.end());
+  }
+
+  if (!(errors.empty())) {
+    pout() << "Case::reread - " << m_file << " is not valid, keeping the previous settings:" << std::endl;
+
+    for (const auto& blockError : errors) {
+      pout() << "    " << blockError << std::endl;
+    }
+
+    return false;
+  }
+
   m_contents = contents;
   m_json     = json;
 
   return true;
+}
+
+void
+Case::recordBlock(const std::string& a_path, const Options& a_options) const
+{
+  for (const auto& block : m_resolvedBlocks) {
+    if (block.first == a_path) {
+      return;
+    }
+  }
+
+  m_resolvedBlocks.emplace_back(a_path, &a_options);
 }
 
 void
