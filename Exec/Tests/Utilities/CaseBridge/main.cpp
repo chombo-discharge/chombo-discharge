@@ -167,6 +167,11 @@ main(int argc, char* argv[])
     const auto flattened = tableEntries();
 
     for (const auto& [name, tokens] : expected) {
+      // The geometry params are read from the case, not from the table; the geometry block above compares them.
+      if (name.rfind("ComputationalGeometry.param.", 0) == 0) {
+        continue;
+      }
+
       const auto it = std::find_if(flattened.begin(), flattened.end(), [&name = name](const auto& e) {
         return e.first == name;
       });
