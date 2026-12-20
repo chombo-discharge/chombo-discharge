@@ -78,6 +78,8 @@
     "relative_gradient": "norm(grad_phi) * dx_max / max_all(stepper.cdr.phi)",
     "radius": "norm(pos)",
     "laplacian": "div(grad_phi)",
+    "grad_twice": "grad(twice)",
+    "grad_check": "norm(grad(twice) - 2 * grad(stepper.cdr.phi))",
     "peak_level": "if(stepper.cdr.phi > 0.5 * max_all(stepper.cdr.phi), level, 0)"
   },
   "stepper": {
