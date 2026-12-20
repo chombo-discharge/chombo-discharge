@@ -234,6 +234,7 @@ flatten(const Case::Json& a_case)
       flattenBlock(text, value, "Random", key, {});
     }
     else if (key == "geometry") {
+      // ComputationalGeometry reads the params of a case from the case, so they are not written to the table.
       flattenBlock(text, value, "ComputationalGeometry", key, {"polyhedral", "scan", "params", "tag_boxes"});
 
       if (value.contains("polyhedral")) {
@@ -241,9 +242,6 @@ flatten(const Case::Json& a_case)
       }
       if (value.contains("scan")) {
         flattenBlock(text, value["scan"], "ScanShop", "geometry.scan", {});
-      }
-      if (value.contains("params")) {
-        flattenBlock(text, value["params"], "ComputationalGeometry.param", "geometry.params", {});
       }
       if (value.contains("tag_boxes")) {
         const Case::Json& boxes = value["tag_boxes"];
