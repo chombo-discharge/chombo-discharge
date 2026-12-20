@@ -11,6 +11,9 @@
  */
 
 // Std includes
+#include <vector>
+#include <string>
+#include <algorithm>
 #include <array>
 #include <memory>
 
@@ -101,6 +104,41 @@ Physics::DischargeInception::registerClasses()
         return (*setting)(inputs.data());
       };
     };
+
+    // The physics block holds only the functions below; a misspelled one would otherwise be left at its default.
+    const std::vector<std::string> functions = {"alpha",
+                                                "eta",
+                                                "background_rate",
+                                                "detachment_rate",
+                                                "field_emission",
+                                                "secondary_emission",
+                                                "ion_mobility",
+                                                "ion_diffusion",
+                                                "ion_density",
+                                                "rho",
+                                                "sigma"};
+
+    if (a_context.has("stepper.physics")) {
+      const Case::Json& physics = a_context.value("stepper.physics");
+
+      if (!(physics.is_object())) {
+        MayDay::Error("DischargeInception - stepper.physics: expected an object of functions");
+      }
+
+      for (const auto& [key, value] : physics.items()) {
+        if (std::find(functions.begin(), functions.end(), key) == functions.end()) {
+          std::string known;
+
+          for (const auto& function : functions) {
+            known += (known.empty() ? "" : ", ") + function;
+          }
+
+          MayDay::Error(("DischargeInception - stepper.physics." + key +
+                         ": not a function of the model; the functions are " + known)
+                          .c_str());
+        }
+      }
+    }
 
     const auto has = [&a_context](const std::string& a_name) -> bool {
       return a_context.has("stepper.physics." + a_name);
