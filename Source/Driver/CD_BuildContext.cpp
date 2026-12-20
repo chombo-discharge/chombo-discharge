@@ -119,6 +119,10 @@ BuildContext::voltage() const
 
   const auto setting = std::make_shared<FunctionSetting>(m_case["voltage"], "voltage", m_operators, time);
 
+  if (setting->shape() != OperatorTable::Shape::Scalar) {
+    MayDay::Error("BuildContext - voltage: expected a scalar");
+  }
+
   return [setting](const Real a_time) -> Real {
     return (*setting)(&a_time);
   };
