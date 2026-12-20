@@ -55,6 +55,8 @@ const Options* dischargeApplicationOptions = nullptr;
 ParmParse*     dischargeParser;
 Case*          dischargeCase       = nullptr;
 int            dischargeRunSegment = -1;
+bool           dischargeCheckOnly  = false;
+std::string    dischargeCheckDirectory;
 
 #if defined(CH_USE_PETSC)
 PetscErrorCode
@@ -157,12 +159,46 @@ initialize(int argc, char* argv[])
   // Some Chombo classes query ParmParse for settings of their own. They find an empty table, and take their defaults.
   dischargeParser = new ParmParse(0, nullptr, nullptr, nullptr);
 
-  if (argc >= 2) {
-    dischargeInputFile = argv[1];
+  // 'run' and 'check' name what the launch does with the case that follows. Without them, the case is run.
+  int first = 1;
+
+  if (argc >= 2 && (std::string(argv[1]) == "run" || std::string(argv[1]) == "check")) {
+    dischargeCheckOnly = (std::string(argv[1]) == "check");
+
+    first = 2;
+  }
+
+  if (argc > first) {
+    dischargeInputFile = argv[first];
+
+    std::vector<std::string> overrides(argv + first + 1, argv + argc);
+
+    // A check sets the run up on the coarsest level, without plot or checkpoint files, in a temporary directory that
+    // every rank names the same.
+    if (dischargeCheckOnly) {
+      int id = static_cast<int>(getpid());
+
+#ifdef CH_MPI
+      MPI_Bcast(&id, 1, MPI_INT, 0, Chombo_MPI::comm);
+#endif
+
+      dischargeCheckDirectory = (std::filesystem::temp_directory_path() / ("discharge-check-" + std::to_string(id)))
+                                  .string();
+
+      for (const std::string& setting : {"driver.output_directory=" + dischargeCheckDirectory,
+                                         std::string("driver.max_steps=0"),
+                                         std::string("driver.initial_regrids=0"),
+                                         std::string("driver.plot_interval=-1"),
+                                         std::string("driver.checkpoint_interval=-1"),
+                                         std::string("mesh.max_sim_depth=0"),
+                                         std::string("mesh.max_eb_depth=0")}) {
+        overrides.emplace_back(setting);
+      }
+    }
 
     if (dischargeInputFile.size() > jsonSuffix.size() &&
         dischargeInputFile.compare(dischargeInputFile.size() - jsonSuffix.size(), jsonSuffix.size(), jsonSuffix) == 0) {
-      dischargeCase = new Case(dischargeInputFile, std::vector<std::string>(argv + 2, argv + argc));
+      dischargeCase = new Case(dischargeInputFile, overrides);
 
       Case::setActive(dischargeCase);
 
@@ -310,6 +346,13 @@ finalize()
   dischargeCase = nullptr;
 
   CH_TIMER_REPORT();
+
+  // A check leaves nothing behind.
+  if (dischargeCheckOnly && !(dischargeCheckDirectory.empty()) && procID() == 0) {
+    std::error_code error;
+
+    std::filesystem::remove_all(dischargeCheckDirectory, error);
+  }
 
 #if defined(CH_USE_PETSC)
   return PetscFinalize();

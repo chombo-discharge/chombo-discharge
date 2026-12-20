@@ -571,7 +571,8 @@ for test in config.sections():
                 # Find the executable file with .ex extension
                 # Filter by dimensionality to allow multiple .ex files with different dims
                 # --------------------------------------------------
-                exec_files = [os.path.basename(f) for f in glob.glob(os.path.join(exec_dir, "*.ex"))]
+                # Executables of 'make install' (configuration token .PORTABLE) are not the ones under test.
+                exec_files = [os.path.basename(f) for f in glob.glob(os.path.join(exec_dir, "*.ex")) if '.PORTABLE.' not in f]
 
                 # Filter executables by dimensionality. An axisymmetric executable is a 2D build whose
                 # configuration string carries an .RZ token.

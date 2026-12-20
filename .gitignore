@@ -91,3 +91,9 @@ Dev/
 # Written by every run into its output directory
 parameters.[0-9]*.json
 **/pout/segment_*/
+
+# Output of running the case templates in place (Exec/Tests/Templates.ini)
+Physics/*/Templates/*/
+Physics/*/Templates/run.log
+Physics/*/Templates/parameters.*.json
+Physics/*/Templates/report.txt

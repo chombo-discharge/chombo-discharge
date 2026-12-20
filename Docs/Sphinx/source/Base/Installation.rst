@@ -359,6 +359,97 @@ Otherwise, copy ``Make.defs.local.template`` and set the compilers, optimization
 
 On clusters, MPI and HDF5 are usually pre-installed but must be loaded as modules before compilation.
 
+.. _Chap:Install:
+
+Installing
+----------
+
+``make install`` builds one shared binary per dimension and copies it, together with everything needed to write and
+run cases and to build custom binaries, into a prefix:
+
+.. code-block:: bash
+
+   cd $DISCHARGE_HOME
+   make install PREFIX=$HOME/opt/chombo-discharge MPI=TRUE USE_HDF=TRUE -j8
+
+The libraries and binaries are built with ``PORTABLE=TRUE``, which gives them their own object directories (the
+``.PORTABLE`` suffix) and compiler flags without ``-march=native``, so that the installation runs on other machines
+than the one that built it.
+The following variables control the installation:
+
+* ``PREFIX`` (required): the directory to install into.
+* ``INSTALL_DIMS`` (default ``2 3 RZ``): the dimensions to build binaries for.
+* ``PORTABLE_CXXOPTFLAGS`` (default ``-O3 -fno-math-errno``) and ``PORTABLE_FLIBFLAGS`` (default ``-O3``): the
+  optimization flags of the portable build.
+
+``MPI``, ``USE_HDF``, ``USE_PETSC``, ``OPT`` and ``DEBUG`` are passed on to the build as usual; ``OPT`` and ``DEBUG``
+default to ``HIGH`` and ``FALSE``.
+The installation has the layout
+
+.. code-block:: text
+
+   <prefix>/bin/discharge                    the command line, see below
+   <prefix>/bin/discharge2d.ex               the binaries for 2D, 3D and axisymmetric cases
+   <prefix>/bin/discharge3d.ex
+   <prefix>/bin/dischargerz.ex
+   <prefix>/bin/convert_inputs.py
+   <prefix>/share/chombo-discharge/          headers, libraries and makefiles of chombo-discharge and Chombo,
+                                             the case templates and the case schemas
+
+Add ``<prefix>/bin`` to ``PATH`` to use it.
+
+The ``discharge`` command
+-------------------------
+
+``discharge`` starts, checks and runs cases.
+It picks the binary from the case's ``dim`` key, using the installed binaries beside it, or in a source tree the
+shared binaries in :file:`$DISCHARGE_HOME/Exec/Discharge`.
+
+.. code-block:: text
+
+   discharge new <module> <dir> [--cpp]       start a case directory from the template of a physics module
+   discharge check case.json [path=value ...] check a case without running it
+   discharge run case.json [path=value ...] [-np N]
+                                              run a case, with mpirun if -np is given
+   discharge schema [--dim 2|3|RZ]            write the schema of a case to standard output
+   discharge binary case.json                 print the binary that runs a case
+   discharge convert <args>                   convert a ParmParse input file into a case
+   discharge migrate case.json                bring a case up to the current case version
+
+For example, a new ``Electrostatics`` case is started, checked and run with
+
+.. code-block:: bash
+
+   discharge new Electrostatics mycase
+   cd mycase
+   discharge check case.json
+   discharge run case.json -np 8
+
+Every physics module has a template in :file:`Physics/<module>/Templates`, which the test suite runs.
+``check`` reads the case, applies the overrides, builds the geometry and the coarsest grids and validates every option, but
+takes no time steps and writes nothing; it reports every invalid option at once.
+On clusters, where job scripts usually launch binaries directly, ``binary`` gives the binary to launch:
+
+.. code-block:: bash
+
+   srun $(discharge binary case.json) run case.json
+
+Custom binaries
+_______________
+
+``discharge new <module> <dir> --cpp`` also writes a :file:`main.cpp` that registers the module and a
+:file:`GNUmakefile` that builds it against the installation, without a source tree:
+
+.. code-block:: bash
+
+   discharge new Electrostatics mycase --cpp
+   cd mycase
+   make -j8
+   ./main2d.*.ex run case.json
+
+Further classes, e.g. a new time stepper, are added to :file:`main.cpp` and the makefile as for any
+``chombo-discharge`` application.
+
 .. _Chap:TroubleShooting:
 
 Troubleshooting

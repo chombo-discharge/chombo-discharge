@@ -65,6 +65,19 @@ Case::Json
 applicationBlock();
 
 /**
+ * @brief Whether this launch only checks the case.
+ * @details Set by initialize() for the command line 'check case.json [path=value ...]'. The run is set up on the
+ * coarsest level only, without plot or checkpoint files, in a temporary output directory, and the Driver stops once
+ * every class has read its block and the expressions are checked.
+ */
+extern bool dischargeCheckOnly;
+
+/**
+ * @brief Temporary output directory of a check, which finalize() removes, or empty.
+ */
+extern std::string dischargeCheckDirectory;
+
+/**
  * @brief Number of the run segment of this launch in the output directory, or a negative number if initialize() could
  * not find the output directory.
  */
@@ -72,7 +85,11 @@ extern int dischargeRunSegment;
 
 /**
  * @brief chombo-discharge main initialization function.
- * @details This initializes MPI and possibly also PETSc,  and reads the case.
+ * @details This initializes MPI and possibly also PETSc, and reads the case. The command line is one of
+ *
+ * - 'run case.json [path=value ...]', or 'case.json [path=value ...]': run the case;
+ * - 'check case.json [path=value ...]': check the case, see dischargeCheckOnly;
+ * - 'schema': write the schema of a case for this build to standard output.
  * @param[in] argc The usual number of arguments on the command line.
  * @param[in] argv[] Usual arguments.
  * @return Exit code (0 on success).
