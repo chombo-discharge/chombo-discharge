@@ -175,6 +175,25 @@ main(int argc, char* argv[])
            .empty(),
          "a table of an expression of two variables is valid");
 
+  const std::vector<FunctionSetting::Variable> withVector = {{"t", S::Scalar}, {"p", S::Vector}};
+
+  expect(FunctionSetting::check(Json::parse(R"j({"kind": "table", "file": "plain.dat", "of": "p"})j"),
+                                "app.f",
+                                table,
+                                withVector)
+             .at(0)
+             .find("app.f.of: expected a scalar expression") != std::string::npos,
+         "a table of a vector expression is invalid");
+
+  expectError(Json::parse(R"j({"kind": "table", "file": "plain.dat", "of": 5})j"),
+              table,
+              time,
+              "app.f.of: expected an expression");
+  expectError(Json::parse(R"j({"kind": "table", "file": "plain.dat", "columns": [-1, 1]})j"),
+              table,
+              time,
+              "app.f.columns: expected two column indices of at least 0");
+
   // The schema has one alternative per kind.
   const Json schema = FunctionSetting::schema("Applied voltage.");
 
