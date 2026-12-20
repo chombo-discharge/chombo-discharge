@@ -16,6 +16,7 @@
 // Our includes
 #include <CD_ItoKMC.H>
 #include <CD_BuildContext.H>
+#include <CD_ItoKMCBackgroundEvaluator.H>
 #include <CD_ItoKMCGodunovStepper.H>
 #include <CD_ItoKMCJSON.H>
 #include <CD_ItoKMCStreamerTagger.H>
@@ -45,6 +46,22 @@ Physics::ItoKMC::registerClasses()
                                              a_context.type("stepper.rte"),
                                              a_context.type("stepper.field"),
                                              true);
+
+    if (a_context.has("voltage")) {
+      stepper->setVoltage(a_context.voltage());
+    }
+
+    return stepper;
+  });
+
+  TimeStepper::registry().add("ItoKMCBackgroundEvaluator", nullptr, [](BuildContext& a_context) -> TimeStepper* {
+    RefCountedPtr<ItoKMCPhysics> physics = ItoKMCPhysics::registry().make(a_context.type("stepper.physics"), a_context);
+
+    auto* stepper = new ItoKMCBackgroundEvaluator(physics,
+                                                  a_context.type("stepper.ito"),
+                                                  a_context.type("stepper.cdr"),
+                                                  a_context.type("stepper.rte"),
+                                                  a_context.type("stepper.field"));
 
     if (a_context.has("voltage")) {
       stepper->setVoltage(a_context.voltage());
