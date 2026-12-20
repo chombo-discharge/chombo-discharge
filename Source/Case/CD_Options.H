@@ -234,6 +234,14 @@ public:
   reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
+   * @brief Whether the table declares an option.
+   * @param[in] a_key Key of the option.
+   * @return True if the table declares it.
+   */
+  bool
+  declares(const std::string& a_key) const noexcept;
+
+  /**
    * @brief Build a block from the entries of ParmParse's table under a prefix, typed by the options.
    * @details Used for runs started from an input file. Options that the table does not set are left out, a vector
    * given with two components in 2D gets a third component of 0, and a list of strings given as the single token 0 (the

@@ -62,6 +62,18 @@ Options::addOption(const std::string& a_key, const std::string& a_description)
   return m_options.back();
 }
 
+bool
+Options::declares(const std::string& a_key) const noexcept
+{
+  for (const auto& option : m_options) {
+    if (option.key == a_key) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 const Options::Option&
 Options::find(const std::string& a_key) const
 {

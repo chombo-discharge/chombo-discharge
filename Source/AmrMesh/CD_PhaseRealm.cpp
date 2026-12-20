@@ -64,18 +64,22 @@ const Options&
 PhaseRealm::options()
 {
   static const Options table = Options("phase_realm", "Grids and operators of a realm on one phase")
-                                 .add<bool>("profile", "Profile the realms")
+                                 .add<bool>("profile", "Profile the realms; read again at every regrid")
                                  .defaultValue(false)
+                                 .runtime()
                                  .advanced()
-                                 .add<bool>("verbosity", "Verbosity of the realms")
+                                 .add<bool>("verbosity", "Verbosity of the realms; read again at every regrid")
                                  .defaultValue(false)
+                                 .runtime()
                                  .advanced()
                                  .add<bool>("mirror_curvature_correction",
                                             "Correct mirror deposition for the curvature of the surface")
                                  .defaultValue(true)
                                  .advanced()
-                                 .add<bool>("use_chombo_fluxreg", "Use Chombo's flux register")
+                                 .add<bool>("use_chombo_fluxreg",
+                                            "Use Chombo's flux register; read again at every regrid")
                                  .defaultValue(false)
+                                 .runtime()
                                  .advanced();
 
   return table;

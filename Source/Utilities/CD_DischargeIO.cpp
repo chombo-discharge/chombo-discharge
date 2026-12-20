@@ -27,6 +27,23 @@
 #include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
 
+/**
+ * @brief Whether the solvers' plot files carry the lower-left corner of the domain.
+ */
+static bool s_useProbLo = false;
+
+void
+DischargeIO::setUseProbLo(const bool a_useProbLo) noexcept
+{
+  s_useProbLo = a_useProbLo;
+}
+
+bool
+DischargeIO::getUseProbLo() noexcept
+{
+  return s_useProbLo;
+}
+
 const std::size_t DischargeIO::particleBlockSize = 1000000000000;
 
 std::string
