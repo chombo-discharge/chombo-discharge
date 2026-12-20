@@ -196,18 +196,19 @@ FieldSolverMG::parseSolverSettings()
   m_amgRetryInterval = std::max(1, amgRetryInterval);
 
   if (m_amgFallback) {
+    // The algebraic multigrid solver also reads its settings under this class's name, and uses the same EB stencils
+    // as geometric multigrid. Its settings cannot change while running, so they are read when the solver is made.
     if (m_amg.isNull()) {
       m_amg = RefCountedPtr<FieldSolverAMG>(new FieldSolverAMG());
+
+      m_amg->m_className    = m_className;
+      m_amg->m_optionsTable = m_optionsTable;
+      m_amg->m_caseBlock    = m_caseBlock;
+
+      m_amg->parseSolverSettings();
     }
 
-    // The algebraic multigrid solver also reads its settings under this class's name, and uses the same EB stencils
-    // as geometric multigrid.
-    m_amg->m_className    = m_className;
-    m_amg->m_verbosity    = m_verbosity;
-    m_amg->m_optionsTable = m_optionsTable;
-    m_amg->m_caseBlock    = m_caseBlock;
-
-    m_amg->parseSolverSettings();
+    m_amg->m_verbosity = m_verbosity;
 
     m_amg->m_ebOrder  = m_bcOrder;
     m_amg->m_ebWeight = m_bcWeight;

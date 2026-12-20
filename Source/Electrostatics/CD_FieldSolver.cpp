@@ -86,6 +86,7 @@ FieldSolver::baseOptions(const std::string& a_name, const std::vector<std::strin
     .runtime()
     .add<bool>("fill_electrode_potential", "Fill the potential inside electrodes")
     .defaultValue(false)
+    .runtime()
     .advanced()
     .add<bool>("kappa_source", "The space charge density is volume weighted")
     .defaultValue(true)
