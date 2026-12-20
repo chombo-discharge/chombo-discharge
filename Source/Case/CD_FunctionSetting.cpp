@@ -126,6 +126,12 @@ FunctionSetting::FunctionSetting(const Json&                  a_setting,
       m_table.truncate(a_setting["range"][0].get<Real>(), a_setting["range"][1].get<Real>(), 0);
     }
 
+    if (m_table.getRawData().size() < 2) {
+      MayDay::Error(("FunctionSetting - " + a_path + ": the table from '" + file +
+                     "' has fewer than two rows after reading the columns, the header and the range")
+                      .c_str());
+    }
+
     const std::string spacing = a_setting.contains("spacing") ? a_setting["spacing"].get<std::string>() : "uniform";
     const int         points  = a_setting.contains("points") ? a_setting["points"].get<int>() : 1000;
 
@@ -200,7 +206,10 @@ FunctionSetting::check(const Json&                  a_setting,
 
     const std::string abscissa = abscissaOf(a_setting, a_variables);
 
-    if (abscissa.empty()) {
+    if (a_setting.contains("of") && !(a_setting["of"].is_string())) {
+      errors.emplace_back(a_path + ".of: expected an expression");
+    }
+    else if (abscissa.empty()) {
       errors.emplace_back(a_path + ".of: expected the expression the table is a function of");
     }
     else {
@@ -209,12 +218,16 @@ FunctionSetting::check(const Json&                  a_setting,
       if (!(error.empty())) {
         errors.emplace_back(a_path + ".of: " + error);
       }
+      else if (Expression(abscissa, a_table, a_variables).shape() != Expression::Shape::Scalar) {
+        errors.emplace_back(a_path + ".of: expected a scalar expression");
+      }
     }
 
     if (a_setting.contains("columns") &&
         !(a_setting["columns"].is_array() && a_setting["columns"].size() == 2 &&
-          a_setting["columns"][0].is_number_integer() && a_setting["columns"][1].is_number_integer())) {
-      errors.emplace_back(a_path + ".columns: expected two column indices");
+          a_setting["columns"][0].is_number_integer() && a_setting["columns"][1].is_number_integer() &&
+          a_setting["columns"][0].get<int>() >= 0 && a_setting["columns"][1].get<int>() >= 0)) {
+      errors.emplace_back(a_path + ".columns: expected two column indices of at least 0");
     }
 
     for (const std::string key : {"scale", "range"}) {
