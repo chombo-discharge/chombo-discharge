@@ -321,6 +321,61 @@ Case::parameters() const
   return ret;
 }
 
+bool
+Case::isRuntime(const std::string& a_pointer) const
+{
+  // The unescaped keys of the pointer.
+  std::vector<std::string> keys;
+
+  std::istringstream pointerStream(a_pointer);
+  std::string        token;
+
+  std::getline(pointerStream, token, '/');
+
+  while (std::getline(pointerStream, token, '/')) {
+    std::string key;
+
+    for (std::size_t i = 0; i < token.size(); i++) {
+      if (token[i] == '~' && i + 1 < token.size()) {
+        key += (token[i + 1] == '1') ? '/' : '~';
+        i++;
+      }
+      else {
+        key += token[i];
+      }
+    }
+
+    keys.emplace_back(key);
+  }
+
+  for (const auto& [path, options] : m_resolvedBlocks) {
+    std::vector<std::string> blockKeys;
+
+    std::istringstream pathStream(path);
+
+    while (std::getline(pathStream, token, '.')) {
+      blockKeys.emplace_back(token);
+    }
+
+    if (blockKeys.size() > keys.size() || !std::equal(blockKeys.begin(), blockKeys.end(), keys.begin())) {
+      continue;
+    }
+
+    // The options of a block of species are under "*".
+    std::size_t first = blockKeys.size();
+
+    if (first < keys.size() && keys[first] == "*") {
+      first++;
+    }
+
+    if (options->isRuntime(keys, first)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 void
 Case::checkUnread() const
 {

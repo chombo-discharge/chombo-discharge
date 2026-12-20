@@ -1063,18 +1063,15 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     }
   }
 
-  // Why the segment ended: no steps were allowed, the time stepper stopped it, the maximum number of steps, or the
-  // stop time.
-  std::string reason = "stop_time";
+  // Why the segment ended: no steps were allowed, the time stepper stopped it, the stop time was reached, or else a
+  // maximum number of steps, which may have been lowered while running.
+  std::string reason = "max_steps";
 
-  if (a_maxSteps <= 0) {
-    reason = "max_steps";
-  }
-  else if (!m_timeStepper->keepGoing()) {
+  if (a_maxSteps > 0 && !m_timeStepper->keepGoing()) {
     reason = "time_stepper";
   }
-  else if (m_timeStep >= a_maxSteps) {
-    reason = "max_steps";
+  else if (a_maxSteps > 0 && m_time >= a_endTime - std::abs(m_dt) * 1.E-5) {
+    reason = "stop_time";
   }
 
   if (!m_runLog.isNull()) {
@@ -1198,13 +1195,32 @@ Driver::recordParameterChanges()
     return;
   }
 
+  // Only the options that may be changed while running take the new values. The others keep the values the run
+  // reads, and the classes report that their changes have no effect.
   const Case::Json parameters = dischargeCase->parameters();
   const Case::Json changes    = RunLog::changes(m_parameters, parameters);
+  const Case::Json current    = parameters.flatten();
 
-  if (!(changes.empty())) {
-    m_runLog->parametersChanged(m_timeStep, m_time, changes);
+  Case::Json applied   = Case::Json::object();
+  Case::Json flattened = m_parameters.flatten();
 
-    m_parameters = parameters;
+  for (const auto& [pointer, change] : changes.items()) {
+    if (dischargeCase->isRuntime(pointer)) {
+      applied[pointer] = change;
+
+      if (current.contains(pointer)) {
+        flattened[pointer] = current[pointer];
+      }
+      else {
+        flattened.erase(pointer);
+      }
+    }
+  }
+
+  if (!(applied.empty())) {
+    m_runLog->parametersChanged(m_timeStep, m_time, applied);
+
+    m_parameters = flattened.unflatten();
   }
 }
 
@@ -1626,9 +1642,12 @@ Driver::startRunSegment(const bool a_restart, const std::string& a_restartFile)
     pout() << "Driver::startRunSegment" << endl;
   }
 
-  // The segment number was found by initialize() when it set up the pout files, unless it could not read the output
-  // directory there.
+  // The first run segment of a launch takes the segment number that initialize() found when it set up the pout files,
+  // unless it could not read the output directory there. Every later Driver of the same launch takes a new number, so
+  // that no two run segments share one.
   const int segment = (dischargeRunSegment >= 0) ? dischargeRunSegment : RunLog::findNewSegment(m_outputDirectory);
+
+  dischargeRunSegment = -1;
 
   m_runLog = RefCountedPtr<RunLog>(new RunLog(m_outputDirectory, segment));
 

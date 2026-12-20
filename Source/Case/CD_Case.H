@@ -161,6 +161,15 @@ public:
   parameters() const;
 
   /**
+   * @brief Whether the option at a JSON pointer into parameters() may be changed while running.
+   * @param[in] a_pointer JSON pointer, as in a flattened parameters().
+   * @return True if the pointer is inside a block that a class read with block() and names an option of that block that
+   * may be changed while running, or an element of its value.
+   */
+  bool
+  isRuntime(const std::string& a_pointer) const;
+
+  /**
    * @brief Stop the run if the case has blocks that no class read.
    * @details Every top-level block other than version, dim, parameters and app, and every block of a role (a block with
    * a type), must have been read with block() or recorded with markRead(), itself or through a block that holds it. The
