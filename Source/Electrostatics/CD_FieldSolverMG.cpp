@@ -72,10 +72,7 @@ FieldSolverMG::options()
     EllipticSolverChain::addOptions(ret, "gmg_", {"bicgstab"}, 10);
     FieldSolverGMG::addMultigridOptions(ret);
 
-    ret.setDefault<int>("gmg_pre_smooth", 4)
-      .setDefault<int>("gmg_post_smooth", 4)
-      .setDefault<int>("gmg_precond_smooth", 4)
-      .setDefault<int>("gmg_min_cells", 16);
+    ret.setDefault<int>("gmg_precond_smooth", 4).setDefault<int>("gmg_min_cells", 16);
 
     FieldSolverMG::addAlgebraicMultigridOptions(ret);
 
