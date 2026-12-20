@@ -366,12 +366,14 @@ def compare_files(regFile, benFile, tolerance, silent, exclude_processors):
 
     return 0 if compare_code == 0 else 1
 
-def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, silent, exclude_processors):
+def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, silent, exclude_processors, require_files):
     """
-    Compare every plot file written with the prefix reg_prefix against the benchmark file of the same step.
+    Compare every plot file written with the prefix reg_prefix against the file of the same step with the prefix
+    bench_prefix.
 
     All output files that were generated are compared, which handles early termination (keepGoing()==false) and avoids
-    assuming files exist at specific step numbers derived from nsteps/plot_interval.
+    assuming files exist at specific step numbers derived from nsteps/plot_interval. A file without a counterpart fails
+    the comparison. With require_files, so does writing no files at all.
 
     Returns 0 if all files match and 1 otherwise.
     """
@@ -379,13 +381,18 @@ def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, silent, exclude_pr
     reg_files = sorted(glob.glob("plt/" + reg_prefix + ".step*." + file_dim(dim) + "d.hdf5"))
 
     if not reg_files:
-        print("\t No output files found to compare")
+        if require_files:
+            print("\t No output files found to compare - REGRESSION TEST FAILED")
+            code = 1
+        else:
+            print("\t No output files found to compare")
 
     for regFile in reg_files:
         benFile = "plt/" + bench_prefix + regFile[len("plt/" + reg_prefix):]
 
         if not os.path.exists(benFile):
-            print("\t Benchmark file(s) not found, generate them with --benchmark")
+            print("\t File '" + benFile + "' not found (generate benchmarks with --benchmark) - REGRESSION TEST FAILED")
+            code = 1
             continue
 
         print("\t Comparing files " + regFile +  " and " + str(benFile))
@@ -631,7 +638,7 @@ for test in config.sections():
                         if args.benchmark:
                             print("\t Regression test '" + str(test) + "' has generated benchmark files.")
                         elif args.compare:
-                            if compare_outputs(str(config[str(test)]['output']), str(config[str(test)]['benchmark']), dim, args.tolerance, args.silent, False) != 0:
+                            if compare_outputs(str(config[str(test)]['output']), str(config[str(test)]['benchmark']), dim, args.tolerance, args.silent, False, False) != 0:
                                 ret_code = 1
 
                         # --------------------------------------------------
@@ -667,13 +674,13 @@ for test in config.sections():
                                 else:
                                     if restart_exact:
                                         print("\t Checking that the restart reproduces the run that did not restart")
-                                        if compare_outputs(restart_output, output, dim, None, args.silent, True) != 0:
+                                        if compare_outputs(restart_output, output, dim, None, args.silent, True, True) != 0:
                                             ret_code = 1
 
                                     if args.compare and not args.benchmark:
                                         bench_restart = str(config[str(test)]['benchmark']) + "_restart"
                                         print("\t Comparing the restart with the benchmark's restart")
-                                        if compare_outputs(restart_output, bench_restart, dim, args.tolerance, args.silent, False) != 0:
+                                        if compare_outputs(restart_output, bench_restart, dim, args.tolerance, args.silent, False, True) != 0:
                                             ret_code = 1
 
 exit(ret_code)
