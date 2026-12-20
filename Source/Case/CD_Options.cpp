@@ -195,7 +195,14 @@ Options::schema() const
   for (const auto& option : m_options) {
     Json property = option.type;
 
-    property["description"] = option.description + (option.runtime ? " Can be changed while running." : "");
+    std::string description = option.description;
+    if (option.runtime) {
+      if (!description.empty() && description.back() != '.') {
+        description += ".";
+      }
+      description += " Can be changed while running.";
+    }
+    property["description"] = description;
 
     if (!(option.defaultValue.is_null())) {
       property["default"] = option.defaultValue;
