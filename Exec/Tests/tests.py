@@ -324,13 +324,15 @@ def plot_names(fileName):
 
     return [names[i] for i in sorted(names)]
 
-def compare_files(regFile, benFile, tolerance, silent, exclude_processors):
+def compare_files(regFile, benFile, tolerance, relative, silent, exclude_processors):
     """
     Compare a plot file with its benchmark: the names of the plotted variables, then the data.
 
     With exclude_processors, the data sets /level_<n>/Processors, which hold the rank that owns each box, are not
     compared. A restart load balances with the loads stored in the checkpoint, so it may assign boxes to other ranks than
     the run that did not restart.
+
+    With relative, h5diff accepts element-wise differences up to relative * |b|, where b is the benchmark value.
 
     The data is compared exactly with h5diff, or with compare_with_tolerance if a tolerance is given. The root group of a
     plot file carries the git description of the executable that wrote it (see DischargeIO::writeEBHDF5Header), which
@@ -354,6 +356,8 @@ def compare_files(regFile, benFile, tolerance, silent, exclude_processors):
         return compare_with_tolerance(regFile, benFile, tolerance, silent)
 
     compare_command = "h5diff --exclude-attribute / "
+    if relative is not None:
+        compare_command += "--relative=" + repr(relative) + " "
     if exclude_processors:
         listing = subprocess.run(["h5ls", benFile], stdout=subprocess.PIPE, stderr=DEVNULL, universal_newlines=True).stdout
         for level in re.findall(r"^(level_\d+)\s+Group", listing, re.MULTILINE):
@@ -366,7 +370,7 @@ def compare_files(regFile, benFile, tolerance, silent, exclude_processors):
 
     return 0 if compare_code == 0 else 1
 
-def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, silent, exclude_processors, require_files):
+def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, relative, silent, exclude_processors, require_files):
     """
     Compare every plot file written with the prefix reg_prefix against the file of the same step with the prefix
     bench_prefix.
@@ -397,7 +401,7 @@ def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, silent, exclude_pr
 
         print("\t Comparing files " + regFile +  " and " + str(benFile))
 
-        if compare_files(regFile, benFile, tolerance, silent, exclude_processors) != 0:
+        if compare_files(regFile, benFile, tolerance, relative, silent, exclude_processors) != 0:
             code = 1
             print("\t FILES '" + regFile +  "' AND '" + benFile + "' DO NOT MATCH - REGRESSION TEST FAILED")
         elif not silent:
@@ -480,6 +484,7 @@ for test in config.sections():
         restart    = int(config[str(test)]['restart'])
         restart_check = int(config[str(test)]['restart_check']) if config.has_option(str(test), 'restart_check') else None
         restart_exact = config.getboolean(str(test), 'restart_exact') if config.has_option(str(test), 'restart_exact') else False
+        restart_relative = float(config[str(test)]['restart_relative']) if config.has_option(str(test), 'restart_relative') else None
         if args.benchmark:
             output     = str(config[str(test)]['benchmark'])
         else:
@@ -638,7 +643,7 @@ for test in config.sections():
                         if args.benchmark:
                             print("\t Regression test '" + str(test) + "' has generated benchmark files.")
                         elif args.compare:
-                            if compare_outputs(str(config[str(test)]['output']), str(config[str(test)]['benchmark']), dim, args.tolerance, args.silent, False, False) != 0:
+                            if compare_outputs(str(config[str(test)]['output']), str(config[str(test)]['benchmark']), dim, args.tolerance, None, args.silent, False, False) != 0:
                                 ret_code = 1
 
                         # --------------------------------------------------
@@ -648,7 +653,7 @@ for test in config.sections():
                         # compared with the benchmark's restart files. With
                         # restart_exact, they are also compared with the plot
                         # files of the same steps in the run above, which did
-                        # not restart.
+                        # not restart, up to restart_relative if it is set.
                         # --------------------------------------------------
                         if restart_check is not None:
                             restart_output = output + "_restart"
@@ -674,13 +679,13 @@ for test in config.sections():
                                 else:
                                     if restart_exact:
                                         print("\t Checking that the restart reproduces the run that did not restart")
-                                        if compare_outputs(restart_output, output, dim, None, args.silent, True, True) != 0:
+                                        if compare_outputs(restart_output, output, dim, None, restart_relative, args.silent, True, True) != 0:
                                             ret_code = 1
 
                                     if args.compare and not args.benchmark:
                                         bench_restart = str(config[str(test)]['benchmark']) + "_restart"
                                         print("\t Comparing the restart with the benchmark's restart")
-                                        if compare_outputs(restart_output, bench_restart, dim, args.tolerance, args.silent, False, True) != 0:
+                                        if compare_outputs(restart_output, bench_restart, dim, args.tolerance, None, args.silent, False, True) != 0:
                                             ret_code = 1
 
 exit(ret_code)
