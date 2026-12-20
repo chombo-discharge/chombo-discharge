@@ -118,11 +118,11 @@ public:
   {}
 
   /**
-   * @brief Post checkpoint operations. Not needed for this time stepper.
+   * @brief Post checkpoint operations. Sets the velocity field and the velocities of the particles read from the
+   * checkpoint file.
    */
   void
-  postCheckpointSetup() override
-  {}
+  postCheckpointSetup() override;
 
   /**
    * @brief Register realms. Primal is the only realm we need.
