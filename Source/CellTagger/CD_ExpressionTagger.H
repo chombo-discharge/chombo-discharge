@@ -79,6 +79,12 @@ public:
   parseOptions() override;
 
   /**
+   * @brief Read the options that may be changed while running: the verbosity and the buffer.
+   */
+  void
+  parseRuntimeOptions() override;
+
+  /**
    * @brief Regrid. The tagger keeps no mesh data between calls.
    */
   void

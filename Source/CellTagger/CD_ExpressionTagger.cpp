@@ -98,6 +98,16 @@ ExpressionTagger::parseOptions()
 }
 
 void
+ExpressionTagger::parseRuntimeOptions()
+{
+  CH_TIME("ExpressionTagger::parseRuntimeOptions");
+
+  this->readCaseBlock(ExpressionTagger::options(), "ExpressionTagger");
+  this->parseVerbosity();
+  this->parseBuffer();
+}
+
+void
 ExpressionTagger::parseConditions(const std::string& a_key, const bool a_refine)
 {
   CH_TIME("ExpressionTagger::parseConditions");
