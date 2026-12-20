@@ -21,7 +21,7 @@ int
 main(int argc, char* argv[])
 {
   // Register the classes the cases may name, including classes of your own, before the case is read.
-  Physics::@NAMESPACE @ ::registerClasses();
+  Physics::DISCHARGE_NAMESPACE::registerClasses();
 
   ChomboDischarge::initialize(argc, argv);
 

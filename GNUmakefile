@@ -59,17 +59,17 @@ tracerparticle: discharge-source
 # exports is removed from its environment.
 INSTALL_DIMS         ?= 2 3 RZ
 PORTABLE_CXXOPTFLAGS ?= -O3 -fno-math-errno
-PORTABLE_FLIBFLAGS   ?= -O3
+PORTABLE_FOPTFLAGS   ?= -O3
 
 install:
 	@if [ -z "$(PREFIX)" ]; then echo "make install needs PREFIX=<directory>"; exit 1; fi
 	for dim in $(INSTALL_DIMS); do \
 	  env -u XTRACONFIG -u CD_CONFIG_PRECISION_DONE -u CD_RZ \
 	  $(MAKE) --directory=$(DISCHARGE_HOME)/Exec/Discharge DIM=$$dim PORTABLE=TRUE OPT=$(or $(OPT),HIGH) \
-	    DEBUG=$(or $(DEBUG),FALSE) cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" flibflags="$(PORTABLE_FLIBFLAGS)" main || exit 1; \
+	    DEBUG=$(or $(DEBUG),FALSE) cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" foptflags="$(PORTABLE_FOPTFLAGS)" main || exit 1; \
 	done
 	python3 $(DISCHARGE_HOME)/Bin/install_tree.py --home $(DISCHARGE_HOME) --chombo $(CHOMBO_HOME) --prefix $(PREFIX) \
-	  --dims "$(INSTALL_DIMS)" --cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" --flibflags="$(PORTABLE_FLIBFLAGS)"
+	  --dims "$(INSTALL_DIMS)" --cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" --foptflags="$(PORTABLE_FOPTFLAGS)"
 
 libclean:
 	$(MAKE) --directory=$(DISCHARGE_HOME)/Source pristine

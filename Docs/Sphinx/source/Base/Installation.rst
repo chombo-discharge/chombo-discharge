@@ -379,7 +379,7 @@ The following variables control the installation:
 
 * ``PREFIX`` (required): the directory to install into.
 * ``INSTALL_DIMS`` (default ``2 3 RZ``): the dimensions to build binaries for.
-* ``PORTABLE_CXXOPTFLAGS`` (default ``-O3 -fno-math-errno``) and ``PORTABLE_FLIBFLAGS`` (default ``-O3``): the
+* ``PORTABLE_CXXOPTFLAGS`` (default ``-O3 -fno-math-errno``) and ``PORTABLE_FOPTFLAGS`` (default ``-O3``): the
   optimization flags of the portable build.
 
 ``MPI``, ``USE_HDF``, ``USE_PETSC``, ``OPT`` and ``DEBUG`` are passed on to the build as usual; ``OPT`` and ``DEBUG``

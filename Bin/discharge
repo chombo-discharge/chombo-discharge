@@ -146,7 +146,7 @@ def command_new(args):
 
             header, namespace = MODULES[args.module]
 
-            text = text.replace("@HEADER@", header).replace("@NAMESPACE@", namespace).replace("@SHARE@", share)
+            text = text.replace("@HEADER@", header).replace("DISCHARGE_NAMESPACE", namespace).replace("@SHARE@", share)
 
             with open(os.path.join(args.dir, name), "w") as stream:
                 stream.write(text)

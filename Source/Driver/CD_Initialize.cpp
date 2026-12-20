@@ -14,6 +14,7 @@
 #if defined(CH_MPI) || defined(CH_USE_PETSC)
 #include <mpi.h>
 #endif
+#include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -57,6 +58,35 @@ Case*          dischargeCase       = nullptr;
 int            dischargeRunSegment = -1;
 bool           dischargeCheckOnly  = false;
 std::string    dischargeCheckDirectory;
+
+namespace {
+
+/**
+ * @brief Remove the temporary directory of a check, if there is one.
+ */
+void
+removeCheckDirectory() noexcept
+{
+  if (!(dischargeCheckDirectory.empty())) {
+    std::error_code error;
+
+    std::filesystem::remove_all(dischargeCheckDirectory, error);
+  }
+}
+
+/**
+ * @brief Remove the temporary directory of a check, and end the process with the signal it received.
+ * @param[in] a_signal The signal.
+ */
+void
+removeCheckDirectoryAndRaise(const int a_signal) noexcept
+{
+  removeCheckDirectory();
+
+  std::signal(a_signal, SIG_DFL);
+  std::raise(a_signal);
+}
+} // namespace
 
 #if defined(CH_USE_PETSC)
 PetscErrorCode
@@ -185,8 +215,14 @@ initialize(int argc, char* argv[])
       dischargeCheckDirectory = (std::filesystem::temp_directory_path() / ("discharge-check-" + std::to_string(id)))
                                   .string();
 
+      // The directory is removed also if the check stops the run.
+      std::signal(SIGABRT, removeCheckDirectoryAndRaise);
+      std::signal(SIGTERM, removeCheckDirectoryAndRaise);
+      std::atexit(removeCheckDirectory);
+
       for (const std::string& setting : {"driver.output_directory=" + dischargeCheckDirectory,
                                          std::string("driver.max_steps=0"),
+                                         std::string("driver.restart=0"),
                                          std::string("driver.initial_regrids=0"),
                                          std::string("driver.plot_interval=-1"),
                                          std::string("driver.checkpoint_interval=-1"),
@@ -226,7 +262,8 @@ initialize(int argc, char* argv[])
     const std::filesystem::path poutDirectory = std::filesystem::path(outputDirectory) / "pout" /
                                                 ("segment_" + std::to_string(dischargeRunSegment));
 
-    if (procID() == 0) {
+    // The temporary directory of a check is local to each node, so every rank of a check makes it.
+    if (procID() == 0 || dischargeCheckOnly) {
       std::error_code error;
 
       std::filesystem::create_directories(poutDirectory, error);
@@ -347,11 +384,14 @@ finalize()
 
   CH_TIMER_REPORT();
 
-  // A check leaves nothing behind.
-  if (dischargeCheckOnly && !(dischargeCheckDirectory.empty()) && procID() == 0) {
-    std::error_code error;
+  // A check leaves nothing behind. The directory is local to each node, so every rank removes it once all ranks are
+  // done with it.
+  if (dischargeCheckOnly) {
+#ifdef CH_MPI
+    MPI_Barrier(Chombo_MPI::comm);
+#endif
 
-    std::filesystem::remove_all(dischargeCheckDirectory, error);
+    removeCheckDirectory();
   }
 
 #if defined(CH_USE_PETSC)
