@@ -66,6 +66,14 @@ public:
   block(const std::string& a_path) const;
 
   /**
+   * @brief Check if the case has a value at a path.
+   * @param[in] a_path Dotted path of the value, e.g. stepper.rhs.
+   * @return True if it does.
+   */
+  bool
+  has(const std::string& a_path) const noexcept;
+
+  /**
    * @brief Check if the case has a block.
    * @param[in] a_path Dotted path of the block, e.g. stepper.tagger.
    * @return True if it does.
