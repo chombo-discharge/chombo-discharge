@@ -48,6 +48,28 @@ BuildContext::json() const noexcept
 }
 
 bool
+BuildContext::has(const std::string& a_path) const noexcept
+{
+  const Case::Json* value = &m_case;
+
+  std::size_t begin = 0;
+
+  while (begin <= a_path.size()) {
+    const std::size_t end = std::min(a_path.find('.', begin), a_path.size());
+    const std::string key = a_path.substr(begin, end - begin);
+
+    if (!(value->is_object()) || !(value->contains(key))) {
+      return false;
+    }
+
+    value = &((*value)[key]);
+    begin = end + 1;
+  }
+
+  return true;
+}
+
+bool
 BuildContext::hasBlock(const std::string& a_path) const noexcept
 {
   const Case::Json* block = &m_case;

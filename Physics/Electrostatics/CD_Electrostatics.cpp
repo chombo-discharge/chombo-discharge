@@ -23,7 +23,7 @@ Physics::Electrostatics::registerClasses()
   TimeStepper::registry().add("FieldStepper", nullptr, [](BuildContext& a_context) -> TimeStepper* {
     auto* stepper = new FieldStepper(a_context.type("stepper.field"));
 
-    if (a_context.hasBlock("voltage")) {
+    if (a_context.has("voltage")) {
       stepper->setVoltage(a_context.voltage());
     }
 
