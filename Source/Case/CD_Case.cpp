@@ -29,8 +29,9 @@ Case::Case(const std::string& a_file, const std::vector<std::string>& a_override
 {
   std::string contents;
   std::string error;
+  bool        changed = false;
 
-  if (!(this->readContents(contents))) {
+  if (!(this->readContents(contents, std::string(), changed))) {
     MayDay::Error(("Case::Case - could not read the case file '" + m_file + "'").c_str());
   }
 
@@ -51,14 +52,16 @@ Case::reread()
   std::string error;
   Json        json;
 
-  if (!(this->readContents(contents))) {
+  bool changed = false;
+
+  if (!(this->readContents(contents, m_contents, changed))) {
     pout() << "Case::reread - could not read the case file '" << m_file << "', keeping the previous settings"
            << std::endl;
 
     return false;
   }
 
-  if (contents == m_contents) {
+  if (!changed) {
     return false;
   }
 
@@ -172,9 +175,10 @@ Case::setPath(Json& a_json, const std::string& a_path, const std::string& a_valu
 }
 
 bool
-Case::readContents(std::string& a_contents) const
+Case::readContents(std::string& a_contents, const std::string& a_previous, bool& a_changed) const
 {
-  int good = 0;
+  // 0: the file cannot be read, 1: it differs from a_previous, 2: it equals a_previous.
+  int status = 0;
 
   if (procID() == 0) {
     std::ifstream file(m_file, std::ios::binary);
@@ -185,14 +189,14 @@ Case::readContents(std::string& a_contents) const
       contents << file.rdbuf();
 
       a_contents = contents.str();
-      good       = 1;
+      status     = (a_contents == a_previous) ? 2 : 1;
     }
   }
 
 #ifdef CH_MPI
-  MPI_Bcast(&good, 1, MPI_INT, 0, Chombo_MPI::comm);
+  MPI_Bcast(&status, 1, MPI_INT, 0, Chombo_MPI::comm);
 
-  if (good == 1) {
+  if (status == 1) {
     unsigned long long length = a_contents.size();
 
     MPI_Bcast(&length, 1, MPI_UNSIGNED_LONG_LONG, 0, Chombo_MPI::comm);
@@ -203,7 +207,13 @@ Case::readContents(std::string& a_contents) const
   }
 #endif
 
-  return good == 1;
+  if (status == 2) {
+    a_contents = a_previous;
+  }
+
+  a_changed = (status == 1);
+
+  return status != 0;
 }
 
 bool
