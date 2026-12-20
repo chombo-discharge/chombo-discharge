@@ -1567,9 +1567,12 @@ Driver::writeIntegrals() const
       for (int mybox = 0; mybox < nbox; mybox++) {
         const DataIndex& din = dit[mybox];
 
-        const EBCellFAB&     values  = (*integrand[lvl])[din];
-        const EBISBox&       ebisbox = values.getEBISBox();
-        const BaseFab<bool>& isValid = (*mask[lvl])[din];
+        // The integrand holds one value per cell, also in cells with several volumes, so it is read from the regular
+        // data.
+        const EBCellFAB&     integrandBox = (*integrand[lvl])[din];
+        const FArrayBox&     values       = integrandBox.getFArrayBox();
+        const EBISBox&       ebisbox      = integrandBox.getEBISBox();
+        const BaseFab<bool>& isValid      = (*mask[lvl])[din];
 
         Real sum = 0.0;
 
@@ -1594,10 +1597,10 @@ Driver::writeIntegrals() const
                 }
               }
 
-              sum += values(vof, 0) * Measure::ebArea(ebisbox.bndryArea(vof), iv, dx, probLo);
+              sum += values(iv, 0) * Measure::ebArea(ebisbox.bndryArea(vof), iv, dx, probLo);
             }
             else {
-              sum += values(vof, 0) * ebisbox.volFrac(vof) * Measure::cellVolume(iv, dx, probLo);
+              sum += values(iv, 0) * ebisbox.volFrac(vof) * Measure::cellVolume(iv, dx, probLo);
             }
           }
         }
