@@ -23,7 +23,6 @@
     "output_directory": "./",
     "output_names": "advection2d",
     "max_plot_depth": -1,
-    "max_chk_depth": -1,
     "num_plot_ghost": 1,
     "plt_vars": [],
     "restart": 0,
@@ -34,22 +33,10 @@
     "refine_dielectrics": 0
   },
   "mesh": {
-    "lo_corner": [
-      -1,
-      -1,
-      0.0
-    ],
-    "hi_corner": [
-      1,
-      1,
-      0.0
-    ],
+    "lo_corner": [-1, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
     "verbosity": -1,
-    "coarsest_domain": [
-      64,
-      64,
-      0
-    ],
+    "coarsest_domain": [64, 64, 0],
     "max_eb_depth": 2,
     "max_sim_depth": -1,
     "fill_ratio": 1.0,
@@ -61,14 +48,7 @@
     "max_ebis_box": 16,
     "eb_min_block_size": 8,
     "eb_max_block_size": 8,
-    "ref_rat": [
-      2,
-      4,
-      2,
-      2,
-      2,
-      2
-    ],
+    "ref_rat": [2, 4, 2, 2, 2, 2],
     "lsf_ghost": 2,
     "num_ghost": 2,
     "eb_ghost": 4,
@@ -103,22 +83,13 @@
         "bc.z.lo": "wall",
         "bc.z.hi": "wall",
         "limit_slopes": true,
-        "plt_vars": [
-          "phi",
-          "vel",
-          "src",
-          "dco",
-          "ebflux"
-        ],
+        "plt_vars": ["phi", "vel", "src", "dco", "ebflux"],
         "extrap_source": false,
         "blend_conservation": true,
         "which_redistribution": "volume",
         "use_regrid_slopes": true,
         "plot_mode": "density",
-        "solver": [
-          "gmg",
-          "gmres"
-        ],
+        "solver": ["gmg", "gmres"],
         "krylov_eps": 1e-10,
         "krylov_max_iter": 50,
         "krylov_restart": 30,
@@ -134,13 +105,9 @@
         "gmg_exit_tol": 1e-10,
         "gmg_exit_hang": 0.2,
         "gmg_min_cells": 2,
-        "gmg_bottom_solver": [
-          "bicgstab"
-        ],
+        "gmg_bottom_solver": ["bicgstab"],
         "gmg_cycle": "vcycle",
-        "gmg_smoother": [
-          "red_black"
-        ]
+        "gmg_smoother": ["red_black"]
       }
     },
     "verbosity": -1,
@@ -149,11 +116,7 @@
     "integrator": "imex",
     "blob_amplitude": 1.0,
     "blob_radius": 0.05,
-    "blob_center": [
-      0,
-      0.25,
-      0.0
-    ],
+    "blob_center": [0, 0.25, 0.0],
     "diffco": 0.001,
     "omega": 1.0,
     "cfl": 0.8,

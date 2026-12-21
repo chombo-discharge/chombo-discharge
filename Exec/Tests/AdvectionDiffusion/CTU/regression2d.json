@@ -23,7 +23,6 @@
     "output_directory": "./",
     "output_names": "advection2d",
     "max_plot_depth": -1,
-    "max_chk_depth": -1,
     "num_plot_ghost": 1,
     "plt_vars": [],
     "restart": 0,
