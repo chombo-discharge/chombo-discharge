@@ -140,7 +140,7 @@
         "nn_fallback": 1,
         "nn_max_cell_dist": 1,
         "nn_max_rounds": 3,
-        "plt_vars": ["phi", "mu", "vel", "dco"],
+        "plt_vars": ["phi", "vel", "dco"],
         "intersection_alg": "bisection",
         "normal_max": 5.0,
         "diffusion_grad_drift": true,
@@ -148,7 +148,6 @@
         "ppc_restart": 32,
         "irr_ngp_interp": true,
         "mobility_interp": "direct",
-        "plot_deposition": "cic",
         "deposition": "cic",
         "deposition_irreg": "mirror",
         "deposition_cf": "transition"

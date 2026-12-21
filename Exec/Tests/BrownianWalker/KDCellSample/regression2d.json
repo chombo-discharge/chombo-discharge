@@ -98,7 +98,6 @@
         "ppc_restart": 32,
         "irr_ngp_interp": true,
         "mobility_interp": "direct",
-        "plot_deposition": "cic",
         "deposition": "cic",
         "deposition_irreg": "mirror",
         "deposition_cf": "transition"

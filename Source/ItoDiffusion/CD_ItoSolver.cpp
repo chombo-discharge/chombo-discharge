@@ -50,8 +50,7 @@ ItoSolver::ItoSolver()
     m_name("ItoSolver"),
     m_verbosity(-1),
     m_deposition(DepositionType::CIC),
-    m_coarseFineDeposition(CoarseFineDeposition::Transition),
-    m_plotDeposition(DepositionType::CIC)
+    m_coarseFineDeposition(CoarseFineDeposition::Transition)
 {
   CH_TIME("ItoSolver::ItoSolver");
 
@@ -114,109 +113,206 @@ ItoSolver::getSpecies() const
 const Options&
 ItoSolver::options()
 {
-  static const Options table =
-    Options("ItoSolver", "The Ito particle solver of each species")
-      .add<int>("verbosity", "Class verbosity")
-      .defaultValue(-1)
-      .runtime()
-      .add<std::vector<int>>("particles_per_cell",
-                             "Target computational particles per cell (one value, or one per level)")
-      .defaultValue(std::vector<int>{16})
-      .runtime()
-      .add<std::string>(
-        "merge_method",
-        "Merge scope. One of 'kd_cell', 'kd_patch', 'kd_amr', 'nn_amr', 'reinitialize', 'none', or 'external'")
-      .defaultValue(std::string("kd_patch"))
-      .runtime()
-      .add<std::string>("regrid_superparticles",
-                        "Merge run during regrids: 'solver' (use merge_method), 'none', or any merge_method selector")
-      .defaultValue(std::string("solver"))
-      .runtime()
-      .add<std::string>(
-        "kd_partition",
-        "kd_cell/kd_patch/kd_amr: split rule. 'weight', 'count', 'hybrid', or 'weight_capped' (not with kd_amr)")
-      .defaultValue(std::string("count"))
-      .runtime()
-      .add<Real>("kd_hybrid_leaf_dx", "kd_partition = hybrid: crossover node size, in cell widths")
-      .defaultValue(1.0)
-      .runtime()
-      .add<std::string>("kd_placement", "kd_cell/kd_patch/kd_amr: leaf placement. 'centroid', 'sample', or 'random'")
-      .defaultValue(std::string("sample"))
-      .runtime()
-      .add<std::string>("split_placement", "kd_*: where a split particle's pieces go. 'center', 'jitter', or 'cell'")
-      .defaultValue(std::string("jitter"))
-      .runtime()
-      .add<std::string>("kd_amr_boundary", "kd_amr: boundary tier. 'carve' or 'nn'")
-      .defaultValue(std::string("carve"))
-      .runtime()
-      .add<std::string>("nn_search", "nn_amr: neighbour search. 'tree', 'hash', or 'onecell'")
-      .defaultValue(std::string("tree"))
-      .runtime()
-      .add<bool>("nn_iterate", "nn_amr/kd_amr_boundary = nn: iterate the local tier within each round")
-      .defaultValue(true)
-      .runtime()
-      .add<int>("nn_fallback", "nn_amr/kd_amr_boundary = nn: fallback candidates per query")
-      .defaultValue(3)
-      .runtime()
-      .add<int>("nn_max_cell_dist", "nn_amr: max merge distance in cells. Unused by nn_search = onecell")
-      .defaultValue(1)
-      .runtime()
-      .add<int>("nn_max_rounds", "nn_amr/kd_amr_boundary = nn: max drain rounds per merge")
-      .defaultValue(3)
-      .runtime()
-      .add<std::vector<std::string>>(
-        "plt_vars",
-        "'phi', 'vel', 'dco', 'grad_dco', 'part', 'eb_part', 'dom_part', 'src_part', 'energy_density', 'energy'")
-      .defaultValue(std::vector<std::string>{"phi", "vel", "dco"})
-      .runtime()
-      .add<std::string>("intersection_alg",
-                        "How particle paths are intersected with the embedded boundary: 'raycast' steps along the path "
-                        "by the distance to the boundary, which needs an implicit function that does not overstate "
-                        "the distance; 'bisection' checks the sign of the implicit function every bisect_step along "
-                        "the path")
-      .defaultValue(std::string("bisection"))
-      .choices({"raycast", "bisection"})
-      .runtime()
-      .add<Real>("bisect_step",
-                 "Length of the intervals in which the bisection test checks the particle path, relative to the "
-                 "smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection_alg "
-                 "'bisection'")
-      .defaultValue(0.5)
-      .minimum(0.0)
-      .runtime()
-      .add<Real>("normal_max", "Maximum value (absolute) that can be drawn from the exponential distribution.")
-      .defaultValue(5.0)
-      .runtime()
-      .add<bool>("diffusion_grad_drift",
-                 "Add grad(D) to the drift so the particles transport D*grad(n), as CdrSolver does")
-      .defaultValue(true)
-      .add<std::string>("checkpointing", "'particles' or 'numbers'")
-      .defaultValue(std::string("particles"))
-      .runtime()
-      .add<int>("ppc_restart", "Particles per cell redrawn when restarting from a 'checkpointing = numbers' checkpoint")
-      .defaultValue(32)
-      .runtime()
-      .add<bool>("irr_ngp_interp", "Force irregular interpolation in cut cells or not")
-      .defaultValue(true)
-      .runtime()
-      .add<std::string>(
-        "mobility_interp",
-        "How to interpolate mobility, 'direct' or 'velocity', i.e. either mu_p = mu(X_p) or mu_p = (mu*E)(X_p)/E(X_p)")
-      .defaultValue(std::string("direct"))
-      .runtime()
-      .add<std::string>("plot_deposition", "Cloud-in-cell for plotting particles.")
-      .defaultValue(std::string("cic"))
-      .runtime()
-      .add<std::string>("deposition", "Deposition type.")
-      .defaultValue(std::string("cic"))
-      .runtime()
-      .add<std::string>("deposition_irreg",
-                        "Cut-cell deposition: 'native', 'ngp', 'mirror', 'redistribute', 'redistribute_blended'")
-      .defaultValue(std::string("mirror"))
-      .runtime()
-      .add<std::string>("deposition_cf", "'interp', 'halo', 'halo_ngp', 'transition'.")
-      .defaultValue(std::string("transition"))
-      .runtime();
+  static const Options
+    table = Options("ItoSolver", "The Ito particle solver of each species")
+              .add<int>("verbosity",
+                        "Amount of diagnostic output from the solver; above 5 every function call is traced")
+              .defaultValue(-1)
+              .runtime()
+              .add<std::vector<int>>(
+                "particles_per_cell",
+                "Target number of computational particles per cell after a merge, also used when "
+                "particles are sampled from an initial density. Give one value, or one per level (the "
+                "last value applies to all finer levels). A per-level list requires merge_method "
+                "'kd_cell', 'reinitialize' or 'external'")
+              .defaultValue(std::vector<int>{16})
+              .runtime()
+              .add<std::string>(
+                "merge_method",
+                "How computational particles are merged and split to reach particles_per_cell: 'kd_cell' "
+                "(one kd tree per cell), 'kd_patch' (one kd tree per patch; leaves may straddle cell faces), "
+                "'kd_amr' (a kd tree across patches, with the boundary tier kd_amr_boundary), 'nn_amr' "
+                "(nearest-neighbour pair merging), 'reinitialize' (redraw the particles of each cell from its "
+                "weight), 'external' (a merger set in code) or 'none'")
+              .defaultValue(std::string("kd_patch"))
+              .choices({"kd_cell", "kd_patch", "kd_amr", "nn_amr", "reinitialize", "external", "none"})
+              .runtime()
+              .add<std::string>(
+                "regrid_superparticles",
+                "Merge method applied when the mesh is regridded: 'solver' uses merge_method, 'none' keeps "
+                "all particles, and any merge_method value selects that method for regrids only")
+              .defaultValue(std::string("solver"))
+              .choices({"solver", "kd_cell", "kd_patch", "kd_amr", "nn_amr", "reinitialize", "external", "none"})
+              .runtime()
+              .add<std::string>(
+                "kd_partition",
+                "Split rule of the kd-tree merges: 'weight' splits nodes into halves of equal weight; 'count' "
+                "splits by particle count and never divides a particle, but leaves the merged weights uneven; "
+                "'hybrid' uses count for nodes wider than kd_hybrid_leaf_dx cell widths and weight below; "
+                "'weight_capped' is weight with heavy particles divided first (not with kd_amr)")
+              .defaultValue(std::string("count"))
+              .choices({"weight", "count", "hybrid", "weight_capped"})
+              .runtime()
+              .add<Real>(
+                "kd_hybrid_leaf_dx",
+                "Only for kd_partition 'hybrid': node width, in cell widths, below which the split switches from the "
+                "count median to the weight median. 0 behaves like 'count'")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .runtime()
+              .add<std::string>(
+                "kd_placement",
+                "Position of the particle a kd leaf is merged into: 'centroid' (the weighted centre of mass, "
+                "which it conserves), 'sample' (one of the leaf's particles, drawn by weight) or 'random' "
+                "(uniform in the leaf's bounding box; centroid in cut cells)")
+              .defaultValue(std::string("sample"))
+              .choices({"centroid", "sample", "random"})
+              .runtime()
+              .add<std::string>(
+                "split_placement",
+                "Position of the pieces when a kd merge splits a particle: 'center' (all at the parent's "
+                "position), 'jitter' (spread by the local interparticle spacing) or 'cell' (uniform in the "
+                "parent's cell). All three keep the pieces in the parent's cell")
+              .defaultValue(std::string("jitter"))
+              .choices({"center", "jitter", "cell"})
+              .runtime()
+              .add<std::string>(
+                "kd_amr_boundary",
+                "Only for merge_method 'kd_amr': how leaves that touch particles owned by other patches are "
+                "resolved. 'carve' removes the contested particles from the tree; 'nn' merges them with the "
+                "nearest-neighbour pair merge, which reads the nn_* options")
+              .defaultValue(std::string("carve"))
+              .choices({"carve", "nn"})
+              .runtime()
+              .add<std::string>(
+                "nn_search",
+                "Only for merge_method 'nn_amr': neighbour search, 'tree' (kd tree), 'hash' (cell hash) or "
+                "'onecell' (only the particle's own and adjacent cells; ignores nn_max_cell_dist)")
+              .defaultValue(std::string("tree"))
+              .choices({"tree", "hash", "onecell"})
+              .runtime()
+              .add<bool>(
+                "nn_iterate",
+                "Only for nn_amr and kd_amr_boundary 'nn': repeat the local merges within a round until no local "
+                "pairs remain")
+              .defaultValue(true)
+              .runtime()
+              .add<int>(
+                "nn_fallback",
+                "Only for nn_amr and kd_amr_boundary 'nn': number of additional neighbour candidates tried when the "
+                "nearest one is unavailable. Larger values merge more particles per round at a higher cost")
+              .defaultValue(3)
+              .minimum(0)
+              .runtime()
+              .add<int>(
+                "nn_max_cell_dist",
+                "Only for nn_amr with nn_search 'tree' or 'hash': largest merge distance, in cells. A negative value "
+                "removes the bound; 0 is not allowed")
+              .defaultValue(1)
+              .add<int>(
+                "nn_max_rounds",
+                "Only for nn_amr and kd_amr_boundary 'nn': largest number of merge rounds per merge, which bounds the "
+                "cost")
+              .defaultValue(3)
+              .minimum(1)
+              .runtime()
+              .add<std::vector<std::string>>(
+                "plt_vars",
+                "Variables written to plot files: 'phi' (deposited density), 'vel' (drift "
+                "velocity), 'dco' (diffusion coefficient), 'grad_dco' (its gradient), 'part', "
+                "'eb_part', 'dom_part', 'src_part' and 'covered_part' (particle counts in the "
+                "bulk, EB, domain, source and covered containers), 'energy_density' and "
+                "'average_energy'")
+              .defaultValue(std::vector<std::string>{"phi", "vel", "dco"})
+              .choices({"phi",
+                        "vel",
+                        "dco",
+                        "grad_dco",
+                        "part",
+                        "eb_part",
+                        "dom_part",
+                        "src_part",
+                        "covered_part",
+                        "energy_density",
+                        "average_energy"})
+              .runtime()
+              .add<std::string>(
+                "intersection_alg",
+                "How particle paths are intersected with the embedded boundary: 'raycast' steps along the path "
+                "by the distance to the boundary, which needs an implicit function that does not overstate "
+                "the distance; 'bisection' checks the sign of the implicit function every bisect_step along "
+                "the path")
+              .defaultValue(std::string("bisection"))
+              .choices({"raycast", "bisection"})
+              .runtime()
+              .add<Real>(
+                "bisect_step",
+                "Length of the intervals in which the bisection test checks the particle path, relative to the "
+                "smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection_alg "
+                "'bisection'")
+              .defaultValue(0.5)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>(
+                "normal_max",
+                "Truncation of the normally distributed random numbers in the diffusion step: draws are clipped to "
+                "[-normal_max, normal_max]. Also bounds the hop length used to limit the time step")
+              .defaultValue(5.0)
+              .minimum(0.0)
+              .runtime()
+              .add<bool>(
+                "diffusion_grad_drift",
+                "Add grad(D) to the drift velocity so that the particles reproduce the Fickian flux D grad(n) when D "
+                "varies in space, as CdrSolver does")
+              .defaultValue(true)
+              .add<std::string>(
+                "checkpointing",
+                "What checkpoint files store: 'particles' (every particle; exact restart) or 'numbers' (only "
+                "the particle density per cell; smaller files, and ppc_restart particles per cell are drawn on "
+                "restart). Must be the same in the run that writes and the run that reads the checkpoint")
+              .defaultValue(std::string("particles"))
+              .choices({"particles", "numbers"})
+              .add<int>("ppc_restart",
+                        "Only for checkpointing 'numbers': computational particles drawn per cell when restarting")
+              .defaultValue(32)
+              .minimum(1)
+              .runtime()
+              .add<bool>("irr_ngp_interp",
+                         "Interpolate mesh fields to particles in cut cells with the nearest grid point instead of the "
+                         "deposition stencil, so that no value from a covered neighbour is used")
+              .defaultValue(true)
+              .runtime()
+              .add<std::string>(
+                "mobility_interp",
+                "How particle mobilities are interpolated: 'direct' interpolates mu; 'velocity' interpolates mu "
+                "E and divides by E at the particle, which keeps the drift velocity smooth where mu varies "
+                "strongly")
+              .defaultValue(std::string("direct"))
+              .choices({"direct", "velocity"})
+              .runtime()
+              .add<std::string>(
+                "deposition",
+                "Particle-mesh kernel for deposition and interpolation: 'ngp' (nearest grid point), 'cic' "
+                "(cloud-in-cell) or 'tsc' (triangle-shaped cloud, wider stencil). 'ngp' cannot be combined "
+                "with deposition_irreg 'mirror'")
+              .defaultValue(std::string("cic"))
+              .choices({"ngp", "cic", "tsc"})
+              .add<std::string>(
+                "deposition_irreg",
+                "Deposition in cut cells: 'native' (as on the regular grid; a cut cell holds kappa n), 'ngp' "
+                "(the whole cloud in the particle's own cut cell), 'mirror' (even extension about the EB; a cut "
+                "cell holds n), or 'redistribute' or 'redistribute_blended' (the cut-cell excess is moved to "
+                "neighbouring cells)")
+              .defaultValue(std::string("mirror"))
+              .choices({"native", "ngp", "mirror", "redistribute", "redistribute_blended"})
+              .add<std::string>(
+                "deposition_cf",
+                "Deposition of particles near refinement boundaries: 'interp' (deposit on the coarser level "
+                "and interpolate), 'halo' (coarser particles near the boundary also deposit into the finer "
+                "level), 'halo_ngp' (as halo, with NGP for those particles) or 'transition'. halo and "
+                "transition do not work with periodic domains")
+              .defaultValue(std::string("transition"))
+              .choices({"interp", "halo", "halo_ngp", "transition"});
 
   return table;
 }
@@ -406,19 +502,6 @@ ItoSolver::parseDeposition()
   }
   else {
     MayDay::Error("ItoSolver::parseDeposition - unknown coarse-fine deposition method requested.");
-  }
-
-  // Deposition for plotting only
-  str = this->option<std::string>("plot_deposition");
-
-  if (str == "ngp") {
-    m_plotDeposition = DepositionType::NGP;
-  }
-  else if (str == "cic") {
-    m_plotDeposition = DepositionType::CIC;
-  }
-  else {
-    MayDay::Error("ItoSolver::parseDeposition - unknown deposition method requested");
   }
 
   // Mobility interpolation.
