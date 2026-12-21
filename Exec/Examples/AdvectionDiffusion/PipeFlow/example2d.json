@@ -80,8 +80,6 @@
         "bc.x.hi": "solver",
         "bc.y.lo": "solver",
         "bc.y.hi": "solver",
-        "bc.z.lo": "wall",
-        "bc.z.hi": "wall",
         "slope_limiter": "minmod",
         "use_ctu": true,
         "eb_inflow_state": true,

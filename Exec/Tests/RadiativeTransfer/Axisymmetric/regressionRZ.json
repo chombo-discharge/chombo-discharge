@@ -104,12 +104,9 @@
         "gmg_ebbc_order": 2,
         "gmg_smoother": ["red_black"],
         "ebbc": ["larsen", 0.0],
-        "bc.x.lo": ["neumann", 0.0],
         "bc.x.hi": ["dirichlet", 0.0],
         "bc.y.lo": ["dirichlet", 0.0],
-        "bc.y.hi": ["dirichlet", 0.0],
-        "bc.z.lo": ["larsen", 0.0],
-        "bc.z.hi": ["larsen", 0.0]
+        "bc.y.hi": ["dirichlet", 0.0]
       }
     },
     "verbosity": -1,

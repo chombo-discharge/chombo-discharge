@@ -107,9 +107,7 @@
         "bc.x.lo": ["larsen", 1.0],
         "bc.x.hi": ["larsen", 1.0],
         "bc.y.lo": ["larsen", 1.0],
-        "bc.y.hi": ["larsen", 1.0],
-        "bc.z.lo": ["larsen", 1.0],
-        "bc.z.hi": ["larsen", 1.0]
+        "bc.y.hi": ["larsen", 1.0]
       }
     },
     "verbosity": -1,

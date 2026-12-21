@@ -88,8 +88,6 @@
       "bc.x.hi": ["neumann", 0.0],
       "bc.y.lo": ["dirichlet", 0.0],
       "bc.y.hi": ["dirichlet", 1.0],
-      "bc.z.lo": ["neumann", 0.0],
-      "bc.z.hi": ["neumann", 0.0],
       "plt_vars": ["phi", "rho", "E", "Esol", "perm"],
       "use_regrid_slopes": true,
       "kappa_source": true,

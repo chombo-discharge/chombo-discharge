@@ -83,7 +83,6 @@
       "type": "FieldSolverGMG",
       "verbosity": -1,
       "jump_bc": "natural",
-      "bc.x.lo": ["neumann", 0.0],
       "bc.x.hi": ["neumann", 0.0],
       "bc.y.lo": ["neumann", 0.0],
       "bc.y.hi": ["neumann", 0.0],

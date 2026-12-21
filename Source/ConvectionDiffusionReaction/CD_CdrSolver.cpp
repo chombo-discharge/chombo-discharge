@@ -2772,34 +2772,56 @@ CdrSolver::baseOptions(const std::string& a_name)
 {
   Options table = Options(a_name, "The convection-diffusion-reaction solver of each species");
 
-  for (const std::string dir : {"x", "y", "z"}) {
+  for (const std::string& dir : std::vector<std::string>{D_DECL("x", "y", "z")}) {
     for (const std::string side : {"lo", "hi"}) {
-      table.add<std::string>("bc." + dir + "." + side, "Condition on the " + side + " side in " + dir)
+      table
+        .add<std::string>("bc." + dir + "." + side,
+                          "Condition on the " + side + " side in " + dir +
+                            ": 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing "
+                            "enters and there is no diffusive flux), 'data' (outward flux supplied by the physics "
+                            "module), 'function' (inward flux from a function set in code) or 'solver' (the solver's "
+                            "own computed flux). Not used on the axis in RZ")
         .defaultValue(std::string("wall"))
         .choices({"data", "function", "wall", "outflow", "solver"})
         .runtime();
     }
   }
 
-  table.add<std::vector<std::string>>("plt_vars", "Plot variables: phi, vel, dco, src, ebflux")
+  table
+    .add<std::vector<std::string>>("plt_vars",
+                                   "Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile "
+                                   "species only), 'dco' (diffusion coefficient, diffusive species only), 'src' "
+                                   "(source term) and 'ebflux' (flux through the embedded boundary)")
     .defaultValue(std::vector<std::string>{"phi", "vel", "src", "dco", "ebflux"})
+    .choices({"phi", "vel", "dco", "src", "ebflux"})
     .runtime()
-    .add<std::string>("plot_mode", "Plot densities or particle numbers")
+    .add<std::string>("plot_mode",
+                      "'density' writes densities and source terms per volume; 'numbers' multiplies them by the cell "
+                      "volume, giving the number of particles, and particles per second, in each cell")
     .defaultValue(std::string("density"))
     .choices({"density", "numbers"})
     .runtime()
-    .add<bool>("blend_conservation", "Blend the conservative divergence with the nonconservative one")
+    .add<bool>("blend_conservation",
+               "With volume or no redistribution, use the hybrid divergence in cut cells, which blends the "
+               "conservative divergence with a volume-weighted average over the neighbouring cells. Not used with "
+               "state redistribution")
     .defaultValue(true)
     .runtime()
     .advanced()
-    .add<std::string>("which_redistribution",
-                      "Redistribution: volume, state or none. The run cannot switch to or from state")
-    .defaultValue(std::string("state"))
+    .add<std::string>(
+      "which_redistribution",
+      "Cut-cell stabilization: 'volume' redistributes the mass the hybrid divergence misses "
+      "(conservative), 'state' is weighted state redistribution (conservative and monotone; not in RZ), "
+      "and 'none' uses the hybrid divergence alone (not conservative). Cannot be switched to or from "
+      "'state' while running")
+    .defaultValue(std::string("volume"))
     .choices({"volume", "state", "none"})
     .runtime()
-    .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+    .add<bool>("use_regrid_slopes",
+               "Interpolate the density to newly refined cells with limited (minmod) slopes instead of piecewise "
+               "constant values. Both are conservative")
     .defaultValue(true)
-    .runtime();
+    .atRegrid();
 
   return table;
 }

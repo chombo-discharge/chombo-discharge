@@ -47,18 +47,30 @@ CdrCTU::options()
 
     CdrMultigrid::addMultigridOptions(ret);
 
-    ret.add<std::string>("slope_limiter", "Slope limiter")
+    ret
+      .add<std::string>("slope_limiter",
+                        "Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' "
+                        "(most diffusive), 'mc' (monotonized central) or 'superbee' (most compressive). 'mc' and "
+                        "'superbee' sharpen profiles along grid diagonals together with the transverse terms")
       .defaultValue(std::string("minmod"))
       .choices({"none", "minmod", "mc", "superbee"})
       .runtime()
-      .add<bool>("use_ctu", "Use corner transport upwind, otherwise donor cell transport")
+      .add<bool>("use_ctu",
+                 "Add the transverse (corner transport upwind) terms to the face states, which allows the time step "
+                 "dx/max|v_i| instead of the donor-cell bound dx/sum|v_i|. Only has effect with time integrators that "
+                 "extrapolate the face states in time")
       .defaultValue(true)
       .runtime()
-      .add<bool>("eb_inflow_state", "Treat the EB as an inflow boundary where the flow leaves it")
+      .add<bool>("eb_inflow_state",
+                 "Where the flow leaves the embedded boundary, treat it as an inflow boundary with a state given by "
+                 "the boundary flux. This limits the outflow of small cut cells to their content")
       .defaultValue(true)
       .runtime()
       .advanced()
-      .add<bool>("flux_correction", "Correct fluxes so that the update stays non-negative")
+      .add<bool>("flux_correction",
+                 "Limit the second-order corrections of the face fluxes so that one advective update stays "
+                 "non-negative. No effect with slope_limiter 'none', which is non-negative already. Cut cells are not "
+                 "covered")
       .defaultValue(true)
       .runtime();
 

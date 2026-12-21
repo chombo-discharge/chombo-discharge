@@ -44,17 +44,12 @@ Coarsening, interpolation between levels, refluxing and cut-cell redistribution 
 Boundary conditions on the axis
 _______________________________
 
-The axis is a boundary of the computational domain and needs a boundary condition in the case file, normally ``bc.x.lo`` of each solver block.
+When ``mesh.lo_corner`` puts :math:`r = 0` on the low side of the domain, that side is the axis, and the solvers do not use ``bc.x.lo`` there.
 
-* The field solver and the Eddington SP1 radiative transfer solver require ``["neumann", 0.0]`` on the axis, and stop with an error otherwise.
-* For the convection-diffusion-reaction solvers the choice does not matter since the axis faces have zero area, and ``"wall"`` is the natural one:
+* The field solver and the Eddington SP1 radiative transfer solver apply a homogeneous Neumann condition on the axis, which makes the solution symmetric across it.
+* For the convection-diffusion-reaction solvers the axis faces have zero area, so no condition is needed.
 
-.. code-block:: json
-
-   "stepper": {
-     "field": { "type": "FieldSolverGMG", "bc": { "x": { "lo": ["neumann", 0.0] } } },
-     "cdr": { "type": "CdrCTU", "*": { "bc": { "x": { "lo": "wall" } } } }
-   }
+A domain whose low side in :math:`r` is away from the axis (a hollow domain) takes ``bc.x.lo`` as usual.
 
 Particles
 ---------

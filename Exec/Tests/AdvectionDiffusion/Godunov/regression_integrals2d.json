@@ -81,8 +81,6 @@
         "bc.x.hi": "wall",
         "bc.y.lo": "wall",
         "bc.y.hi": "wall",
-        "bc.z.lo": "wall",
-        "bc.z.hi": "wall",
         "limit_slopes": true,
         "plt_vars": ["phi", "vel", "src", "dco", "ebflux"],
         "extrap_source": false,

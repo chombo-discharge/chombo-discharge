@@ -125,8 +125,6 @@
         "bc.x.hi": "data",
         "bc.y.lo": "data",
         "bc.y.hi": "data",
-        "bc.z.lo": "data",
-        "bc.z.hi": "data",
         "slope_limiter": "minmod",
         "use_ctu": true,
         "eb_inflow_state": true,
