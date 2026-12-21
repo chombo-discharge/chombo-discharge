@@ -145,7 +145,6 @@ CdrPlasmaImExSdcStepper::parseOptions()
 
   // Regular stuff from CdrPlasmaStepper that we almost always need
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseCFL();
   this->parseRelaxationTime();
   this->parseFastRadiativeTransfer();
@@ -176,7 +175,6 @@ CdrPlasmaImExSdcStepper::parseRuntimeOptions()
 
   // Regular stuff from CdrPlasmaStepper that we almost always need
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseCFL();
   this->parseRelaxationTime();
   this->parseFastRadiativeTransfer();

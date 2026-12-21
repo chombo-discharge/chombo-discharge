@@ -221,7 +221,6 @@ AdvectionDiffusionStepper::setupSolvers()
     new AdvectionDiffusionSpecies(m_initialData, m_mobile, m_diffusive));
 
   // Prep the solver.
-  m_solver->setVerbosity(m_verbosity);
   m_solver->setSpecies(m_species);
   m_solver->parseOptions();
   m_solver->setPhase(m_phase);

@@ -47,7 +47,7 @@ BrownianWalkerStepper::baseOptions(const std::string& a_name, const std::string&
     .add<RealVect>("constant_velocity", "Velocity of the constant velocity field")
     .unit("m/s")
     .defaultValue(RealVect::Zero)
-    .add<int>("verbosity", "Verbosity")
+    .add<int>("verbosity", "Amount of diagnostic output from the stepper; above 5 every function call is traced")
     .defaultValue(-1)
     .runtime()
     .add<Real>("cfl", "CFL number of the time step")
@@ -465,7 +465,6 @@ BrownianWalkerStepper::setupSolvers()
 
   m_species = RefCountedPtr<ItoSpecies>(new BrownianWalkerSpecies(*m_options, this->caseBlock()));
 
-  m_solver->setVerbosity(m_verbosity);
   m_solver->parseOptions();
   m_solver->setAmr(m_amr);
   m_solver->setSpecies(m_species);

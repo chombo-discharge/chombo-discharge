@@ -1182,6 +1182,12 @@ protected:
   parseDivergenceComputation();
 
   /**
+   * @brief Parse the verbosity of the solver.
+   */
+  virtual void
+  parseVerbosity();
+
+  /**
    * @brief Parse slope regrid
    */
   virtual void
