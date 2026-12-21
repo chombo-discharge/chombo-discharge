@@ -81,7 +81,6 @@
       "type": "FieldSolverGMG",
       "verbosity": -1,
       "jump_bc": "natural",
-      "bc.x.lo": ["neumann", 0.0],
       "bc.x.hi": ["neumann", 0.0],
       "bc.y.lo": ["dirichlet", 0.0],
       "bc.y.hi": ["dirichlet", 1.0],
@@ -121,12 +120,9 @@
     "cdr": {
       "type": "CdrCTU",
       "*": {
-        "bc.x.lo": "wall",
         "bc.x.hi": "wall",
         "bc.y.lo": "wall",
         "bc.y.hi": "wall",
-        "bc.z.lo": "wall",
-        "bc.z.hi": "wall",
         "slope_limiter": "minmod",
         "use_ctu": true,
         "eb_inflow_state": true,

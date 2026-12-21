@@ -80,8 +80,6 @@
         "bc.x.hi": "outflow",
         "bc.y.lo": "outflow",
         "bc.y.hi": "outflow",
-        "bc.z.lo": "outflow",
-        "bc.z.hi": "outflow",
         "slope_limiter": "minmod",
         "use_ctu": true,
         "eb_inflow_state": true,

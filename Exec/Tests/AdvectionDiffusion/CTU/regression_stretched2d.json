@@ -80,8 +80,6 @@
         "bc.x.hi": "wall",
         "bc.y.lo": "wall",
         "bc.y.hi": "wall",
-        "bc.z.lo": "wall",
-        "bc.z.hi": "wall",
         "slope_limiter": "minmod",
         "use_ctu": true,
         "eb_inflow_state": true,

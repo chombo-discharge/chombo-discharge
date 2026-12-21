@@ -638,6 +638,7 @@ CdrMultigrid::setupMultigrid()
                                          1.E-99); // Residue set through other means
 
   m_multigridSolver->m_imin      = m_multigridMinIterations;
+  m_multigridSolver->m_iterMin   = m_multigridMinIterations;
   m_multigridSolver->m_verbosity = m_multigridVerbosity;
 
   // Dummies for init
@@ -887,49 +888,76 @@ CdrMultigrid::addMultigridOptions(Options& a_table)
 {
   EllipticSolverChain::addOptions(a_table, "", {"bicgstab", "gmres"}, 1);
 
-  a_table.add<int>("gmg_verbosity", "Verbosity of the multigrid solver and the Krylov solvers")
+  a_table
+    .add<int>("gmg_verbosity",
+              "How much the diffusion solvers write to pout. Above 0 writes the multigrid residuals and a line per "
+              "Krylov solve, 4 or more the Krylov residual histories")
     .defaultValue(-1)
-    .runtime()
-    .add<int>("gmg_pre_smooth", "Number of relaxations on the way to the coarsest level")
+    .atRegrid()
+    .add<int>("gmg_pre_smooth", "Number of smoother sweeps on each level before coarsening")
     .defaultValue(8)
-    .runtime()
-    .add<int>("gmg_post_smooth", "Number of relaxations on the way to the finest level")
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_post_smooth", "Number of smoother sweeps on each level after the coarse-level correction")
     .defaultValue(8)
-    .runtime()
-    .add<int>("gmg_bott_smooth", "Number of relaxations on the coarsest level before the bottom solver")
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_bott_smooth",
+              "Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called")
     .defaultValue(8)
-    .runtime()
-    .add<int>("gmg_min_iter", "Minimum number of multigrid iterations")
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_min_iter",
+              "Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used "
+              "when solver contains 'gmg'")
     .defaultValue(5)
-    .runtime()
-    .add<int>("gmg_max_iter", "Maximum number of multigrid iterations")
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_max_iter",
+              "Largest number of multigrid iterations before the solve counts as failed and the next solver in the "
+              "chain is tried. Only used when solver contains 'gmg'")
     .defaultValue(32)
-    .runtime()
-    .add<Real>("gmg_exit_tol", "Relative residual tolerance")
+    .minimum(1)
+    .atRegrid()
+    .add<Real>("gmg_exit_tol",
+               "Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when "
+               "solver contains 'gmg'; the Krylov tolerance is krylov_eps")
     .defaultValue(1.E-10)
-    .runtime()
-    .add<Real>("gmg_exit_hang", "Stop when an iteration reduces the residual by less than this")
+    .minimum(0.0)
+    .atRegrid()
+    .add<Real>("gmg_exit_hang",
+               "Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the "
+               "residual by less than this fraction. Only used when solver contains 'gmg'")
     .defaultValue(0.2)
-    .runtime()
-    .add<int>("gmg_min_cells", "Coarsen no further than this many cells in a direction")
-    .defaultValue(8)
-    .runtime()
-    .tokens("gmg_bottom_solver", "Bottom solver: simple <relaxations>, bicgstab, or gmres")
+    .minimum(0.0)
+    .maximum(1.0)
+    .atRegrid()
+    .add<int>("gmg_min_cells",
+              "Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many "
+              "cells. Smaller values give more multigrid levels and a cheaper bottom solve")
+    .defaultValue(16)
+    .minimum(2)
+    .tokens("gmg_bottom_solver",
+            "Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or "
+            "['gmres'] run a Krylov solver")
     .defaultValue(Case::Json::array({"simple", 16}))
-    .runtime()
-    .add<std::string>("gmg_cycle", "Multigrid cycle")
+    .atRegrid()
+    .add<std::string>("gmg_cycle", "Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels")
     .defaultValue(std::string("vcycle"))
     .choices({"vcycle", "wcycle"})
-    .runtime()
+    .atRegrid()
     .tokens("gmg_smoother",
-            "Relaxation: jacobi, multi_color, red_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>")
+            "Multigrid smoother: ['jacobi'], ['red_black'] or ['multi_color'] Gauss-Seidel, ['chebyshev', order, "
+            "eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz)")
     .defaultValue(Case::Json::array({"red_black"}))
-    .runtime()
-    .add<std::string>("gmg_coarse_fine_fluxes",
-                      "Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes")
+    .atRegrid()
+    .add<std::string>(
+      "gmg_coarse_fine_fluxes",
+      "How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux "
+      "afterwards, and 'coarsen' averages the fine fluxes. The two give the same result")
     .defaultValue(std::string("reflux"))
     .choices({"reflux", "coarsen"})
-    .runtime()
+    .atRegrid()
     .advanced();
 }
 

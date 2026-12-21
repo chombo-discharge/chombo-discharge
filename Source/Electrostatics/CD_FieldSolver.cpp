@@ -72,7 +72,7 @@ FieldSolver::baseOptions(const std::string& a_name, const std::vector<std::strin
     .defaultValue(std::string("natural"))
     .choices({"natural", "saturation_charge"});
 
-  for (const std::string dir : {"x", "y", "z"}) {
+  for (const std::string& dir : std::vector<std::string>{D_DECL("x", "y", "z")}) {
     for (const std::string side : {"lo", "hi"}) {
       table
         .tokens("bc." + dir + "." + side,
@@ -198,25 +198,14 @@ FieldSolver::allocate()
   }
 
 #ifdef CD_RZ
-  // On the axis the potential is symmetric. No flux crosses an r-face at r = 0 whatever the condition says, but the
-  // ghost cells there feed the gradients, so the condition must say the same: a homogeneous Neumann condition.
+  // On the axis the solution is symmetric. No flux crosses an r-face at r = 0, but the ghost cells there feed the
+  // gradients, so the low side in r takes a homogeneous Neumann condition whatever bc.x.lo says.
   if (m_amr->getProbLo()[0] == 0.0) {
-    const std::string bcString = this->makeBcString(0, Side::Lo);
-    const Case::Json  tokens   = this->option<Case::Json>(bcString);
+    const std::function<Real(const RealVect, const Real)> zero = [](const RealVect /*a_pos*/, const Real /*a_time*/) {
+      return 0.0;
+    };
 
-    Real value = 1.0;
-
-    const std::string type = Options::token<std::string>(tokens, 0, bcString);
-
-    if (type == "neumann" && tokens.size() == 2) {
-      value = Options::token<Real>(tokens, 1, bcString);
-    }
-
-    if (!(type == "neumann" && value == 0.0)) {
-      MayDay::Error(("FieldSolver::allocate -- in axisymmetric coordinates (DIM=RZ) with r = 0 on the low side, " +
-                     m_className + "." + bcString + " is the axis and must be 'neumann 0.0'")
-                      .c_str());
-    }
+    m_domainBc.setBc(std::make_pair(0, Side::Lo), std::make_pair(ElectrostaticDomainBc::BcType::Neumann, zero));
   }
 #endif
 

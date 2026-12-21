@@ -1040,7 +1040,8 @@ FieldSolverGMG::setupMultigrid()
                                          1.E-99);
 
   // Minimum number of iterations.
-  m_multigridSolver->m_imin = m_multigridMinIterations;
+  m_multigridSolver->m_imin    = m_multigridMinIterations;
+  m_multigridSolver->m_iterMin = m_multigridMinIterations;
 
   // Multigrid verbosity, in case user wants to see convergence rates etc.
   m_multigridSolver->m_verbosity = m_multigridVerbosity;
