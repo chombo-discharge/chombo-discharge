@@ -51,28 +51,37 @@ const Options&
 FieldSolverMG::options()
 {
   static const Options table = []() {
-    Options ret = FieldSolver::baseOptions("FieldSolverMG", {"phi", "rho", "E"});
+    Options ret = FieldSolver::baseOptions("FieldSolverMG");
 
-    ret.add<int>("bc_order", "Order of the EB stencils on electrodes and dielectric interfaces")
+    ret
+      .add<int>("bc_order",
+                "Order of the least-squares fit for the gradient on electrodes and dielectric surfaces, in both "
+                "geometric and algebraic multigrid. Needs mesh.num_ghost, mesh.eb_ghost and, for the algebraic "
+                "fallback, mesh.mg_interp_radius at least this large")
       .defaultValue(2)
       .minimum(1)
-      .runtime()
-      .add<int>("bc_weight", "Least squares weight of the EB stencils")
+      .atRegrid()
+      .add<int>("bc_weight",
+                "Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights "
+                "them all equally")
       .defaultValue(2)
       .minimum(0)
-      .runtime()
-      .add<bool>("amg_fallback", "Use algebraic multigrid when the geometric multigrid solvers fail")
+      .atRegrid()
+      .add<bool>("amg_fallback",
+                 "When geometric multigrid fails, solve again with PETSc's algebraic multigrid. Needs a PETSc build "
+                 "and is ignored otherwise. Not available for periodic domains")
       .defaultValue(true)
       .runtime()
-      .add<int>("amg_retry_interval", "Try geometric multigrid again every this many solves after it failed")
+      .add<int>("amg_retry_interval",
+                "After algebraic multigrid has rescued a solve, try geometric multigrid again only every this many "
+                "solves. 1 tries it on every solve")
       .defaultValue(10)
+      .minimum(1)
       .runtime()
       .advanced();
 
     EllipticSolverChain::addOptions(ret, "gmg_", {"bicgstab", "gmres"}, 10);
     FieldSolverGMG::addMultigridOptions(ret);
-
-    ret.setDefault<int>("gmg_precond_smooth", 4).setDefault<int>("gmg_min_cells", 16);
 
     FieldSolverMG::addAlgebraicMultigridOptions(ret);
 
@@ -85,35 +94,47 @@ FieldSolverMG::options()
 void
 FieldSolverMG::addAlgebraicMultigridOptions(Options& a_table)
 {
-  a_table.add<std::string>("ksp_type", "PETSc Krylov solver, e.g. gmres, fgmres, bicgstab, cg")
+  a_table.add<std::string>("ksp_type", "PETSc Krylov solver, e.g. gmres, fgmres, bicgstab or cg")
     .defaultValue(std::string("gmres"))
     .add<int>("ksp_gmres_restart", "Restart length of GMRES and FGMRES")
     .defaultValue(30)
-    .add<std::string>("pc_type", "PETSc preconditioner, e.g. gamg, hypre")
+    .minimum(1)
+    .add<std::string>("pc_type",
+                      "PETSc preconditioner, e.g. gamg or hypre. With dielectrics it is applied to each phase "
+                      "separately")
     .defaultValue(std::string("gamg"))
-    .add<std::string>("amg_smoother_ksp", "PETSc Krylov type of the smoother on each level, e.g. chebyshev, richardson")
+    .add<std::string>("amg_smoother_ksp",
+                      "PETSc Krylov type of the smoother on each level, e.g. chebyshev or richardson")
     .defaultValue(std::string("chebyshev"))
     .advanced()
-    .add<std::string>("amg_smoother_pc", "PETSc preconditioner type of the smoother on each level, e.g. sor, jacobi")
+    .add<std::string>("amg_smoother_pc", "PETSc preconditioner of the smoother on each level, e.g. sor or jacobi")
     .defaultValue(std::string("sor"))
     .advanced()
     .add<int>("amg_smoother_its", "Number of smoothing steps on each level")
     .defaultValue(2)
+    .minimum(1)
     .advanced()
-    .add<Real>("gamg_threshold", "Threshold below which GAMG drops weak connections (negative keeps all)")
+    .add<Real>("gamg_threshold", "Threshold below which GAMG drops weak connections; a negative value keeps them all")
     .defaultValue(0.02)
     .advanced()
     .add<int>("gamg_aggressive_coarsening", "Number of levels that GAMG coarsens aggressively")
     .defaultValue(1)
+    .minimum(0)
     .advanced()
-    .add<Real>("ksp_rtol", "Relative residual tolerance, in the norm of the Krylov solver")
+    .add<Real>("ksp_rtol",
+               "Relative tolerance of the PETSc solver. It is measured on the volume-weighted system and, for GMRES, "
+               "in the preconditioned norm, so the true residual can be larger")
     .defaultValue(1.E-10)
-    .add<Real>("ksp_atol", "Absolute residual tolerance")
+    .minimum(0.0)
+    .add<Real>("ksp_atol", "Absolute tolerance of the PETSc solver; the default effectively turns it off")
     .defaultValue(1.E-50)
+    .minimum(0.0)
     .advanced()
     .add<int>("ksp_max_iter", "Maximum number of Krylov iterations")
     .defaultValue(200)
-    .add<int>("petsc_verbosity", "PETSc verbosity: residual per iteration (1), true residual (2), solver view (3)")
+    .minimum(1)
+    .add<int>("petsc_verbosity",
+              "PETSc output: the residual of each iteration (1), also the true residual (2), and the solver setup (3)")
     .defaultValue(-1);
 }
 

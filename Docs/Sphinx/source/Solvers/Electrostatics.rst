@@ -109,7 +109,7 @@ For setting general types of Neumann or Dirichlet BCs on the domain sides, one w
 
    "field": {
      "type": "FieldSolverGMG",
-     "bc": { "x": { "lo": ["dirichlet_custom"], "hi": ["neumann_custom"] } }
+     "bc.x.lo": ["dirichlet_custom"], "bc.x.hi": ["neumann_custom"]
    }
 
 Unfortunately, due to the many degrees of freedom in setting domain boundary conditions, the procedure is a bit convoluted.
@@ -149,7 +149,7 @@ In this case one will use a list ``[<string>, <float>]`` in the case file, like 
 
    "field": {
      "type": "FieldSolverGMG",
-     "bc": { "x": { "lo": ["neumann", 0.0], "hi": ["dirichlet", 1.0] } }
+     "bc.x.lo": ["neumann", 0.0], "bc.x.hi": ["dirichlet", 1.0]
    }
 
 The floating point number has a slightly different interpretation for the two types of BCs.
@@ -182,7 +182,7 @@ For example, using
 
    "field": {
      "type": "FieldSolverGMG",
-     "bc": { "y": { "lo": ["dirichlet", 0.0], "hi": ["dirichlet", 1.0] } }
+     "bc.y.lo": ["dirichlet", 0.0], "bc.y.hi": ["dirichlet", 1.0]
    }
 
 will set the voltage on the lower y-plane to ground and the voltage on the upper y-plane to the live voltage.
@@ -198,7 +198,7 @@ Specifically, on the upper y-plane this specification will generate a potential 
    };
 
 In order to set the voltage on the domain side to also be spatially dependent, one can either use ``["dirichlet_custom"]``, or ``["dirichlet", <float>]`` and set a different multiplier on the domain edge (face).
-As an example, by specifying ``"bc": { "y": { "hi": ["dirichlet", 1.234] } }`` in the case file AND setting the multiplier on the wall as follows:
+As an example, by specifying ``"bc.y.hi": ["dirichlet", 1.234]`` in the case file AND setting the multiplier on the wall as follows:
 
 .. code-block:: c++
 
@@ -241,7 +241,7 @@ The general format is
 
 .. code-block:: text
 
-   "bc": { "x": { "lo": ["file", <dirichlet|neumann>, <path>, <arg4>, <multiplier>] } }
+   "bc.x.lo": ["file", <dirichlet|neumann>, <path>, <arg4>, <multiplier>]
 
 where ``<path>`` is the path to the data file, ``<multiplier>`` is a real-valued scale
 factor applied to the interpolated result, and ``<arg4>`` depends on the spatial dimension:
@@ -256,7 +256,7 @@ factor applied to the interpolated result, and ``<arg4>`` depends on the spatial
 
   .. code-block:: json
 
-     "bc": { "y": { "lo": ["file", "dirichlet", "/path/to/data.txt", 100, 1.0] } }
+     "bc.y.lo": ["file", "dirichlet", "/path/to/data.txt", 100, 1.0]
 
 * **3D**: ``<arg4>`` is a string naming the per-vertex scalar property in a PLY or VTK
   mesh file.
@@ -271,7 +271,7 @@ factor applied to the interpolated result, and ``<arg4>`` depends on the spatial
 
   .. code-block:: json
 
-     "bc": { "y": { "lo": ["file", "dirichlet", "/path/to/mesh.ply", "scalarprop", 1.0] } }
+     "bc.y.lo": ["file", "dirichlet", "/path/to/mesh.ply", "scalarprop", 1.0]
 
 The resulting boundary condition value applied in both cases follows the same convention as
 the simplified format:
@@ -303,7 +303,7 @@ The format is:
 
 .. code-block:: text
 
-   "bc": { "z": { "hi": ["file_radial", <dirichlet|neumann>, <path>, <numPoints>, <multiplier>] } }
+   "bc.z.hi": ["file_radial", <dirichlet|neumann>, <path>, <numPoints>, <multiplier>]
 
 where
 
@@ -323,7 +323,7 @@ Example — Gaussian potential profile on the upper z-face:
 
 .. code-block:: json
 
-   "bc": { "z": { "hi": ["file_radial", "dirichlet", "/path/to/radial_profile.txt", 200, 1.0] } }
+   "bc.z.hi": ["file_radial", "dirichlet", "/path/to/radial_profile.txt", 200, 1.0]
 
 where ``radial_profile.txt`` contains two columns: ``r`` and ``value(r)``.
 
@@ -439,7 +439,7 @@ They are set in the block of the field solver, which is ``stepper.field`` in eve
    "stepper": {
      "field": {
        "type": "FieldSolverGMG",
-       "bc": { "y": { "lo": ["dirichlet", 0.0], "hi": ["dirichlet", 1.0] } },
+       "bc.y.lo": ["dirichlet", 0.0], "bc.y.hi": ["dirichlet", 1.0],
        "jump_bc": "natural",
        "gmg_exit_tol": 1e-8
      }
@@ -453,7 +453,7 @@ The options are listed with their defaults in :ref:`Chap:ReferenceFieldSolverGMG
    :end-at: return table;
    :caption: Options of the ``FieldSolverGMG`` class.
 
-Note that *all* options pertaining to IO or multigrid can be changed while running (see :ref:`Chap:RuntimeConfig`).
+The output options, and most multigrid options, can be changed while running (see :ref:`Chap:RuntimeConfig`). The multigrid options take effect at the next regrid, when the solver is set up again. :ref:`Chap:ReferenceFieldSolverGMG` says which options can be changed, and when the change takes effect.
 
 Setting boundary conditions
 ___________________________
@@ -495,8 +495,8 @@ The user may plot the potential, the space charge, and the electric field as fol
 The possible variables are ``phi``, ``rho``, ``E``, ``perm``, ``sigma`` and ``Esol``.
 
 The remaining variables are the permittivity (``perm``), the surface charge (``sigma``), and the electric field in the solid phase (``Esol``).
-A name that is not in this list aborts the run.
-The solvers do not store the residual, so it cannot be plotted, and listing ``res`` aborts the run.
+A name that is not in this list is rejected when the case is read.
+The default is ``["phi", "rho", "E"]`` for every field solver.
 
 .. _Chap:PoissonDielectricBC:   
 

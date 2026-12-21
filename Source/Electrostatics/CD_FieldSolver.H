@@ -773,12 +773,11 @@ protected:
 
   /**
    * @brief The options every field solver has, to which a solver adds its own.
-   * @param[in] a_name     Name of the table, the class name.
-   * @param[in] a_plotVars Default plot variables.
+   * @param[in] a_name Name of the table, the class name.
    * @return The options.
    */
   static Options
-  baseOptions(const std::string& a_name, const std::vector<std::string>& a_plotVars);
+  baseOptions(const std::string& a_name);
 
   /**
    * @brief Parse solver class verbosity

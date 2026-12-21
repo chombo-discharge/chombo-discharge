@@ -52,14 +52,20 @@ const Options&
 FieldSolverAMG::options()
 {
   static const Options table = []() {
-    Options ret = FieldSolver::baseOptions("FieldSolverAMG", {"phi", "rho", "E"});
+    Options ret = FieldSolver::baseOptions("FieldSolverAMG");
 
     FieldSolverMG::addAlgebraicMultigridOptions(ret);
 
-    ret.add<int>("eb_order", "Highest order of the EB stencils on electrodes and dielectric interfaces")
+    ret
+      .add<int>("eb_order",
+                "Highest order of the least-squares fit for the gradient on electrodes and dielectric surfaces")
       .defaultValue(1)
-      .add<int>("eb_weight", "Least squares weight of the EB stencils")
-      .defaultValue(2);
+      .minimum(1)
+      .add<int>("eb_weight",
+                "Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights "
+                "them all equally")
+      .defaultValue(2)
+      .minimum(0);
 
     return ret;
   }();

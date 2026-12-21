@@ -448,7 +448,7 @@ The options are:
 * ``gmg_bott_smooth``.
   Controls the number of relaxations before entering the bottom solve.
 * ``gmg_min_iter``.
-  Sets the minimum number of multigrid V-cycles to perform, regardless of the residual.
+  Sets the minimum number of multigrid cycles to perform, regardless of the residual.
 * ``gmg_max_iter``.
   Sets the maximum number of V-cycles before declaring convergence failure.
 * ``gmg_exit_tol``.
@@ -458,8 +458,9 @@ The options are:
   Sets the minimum permitted reduction in the convergence rate before aborting.
   Letting :math:`r^k` be the residual after :math:`k` multigrid cycles, multigrid will abort if :math:`r^{k+1} \geq (1-h)r^k`, where :math:`h` is the hang factor.
 * ``gmg_min_cells``.
-  Sets the minimum number of cells along any coordinate direction for coarsened multigrid levels.
-  This controls how far multigrid will coarsen; e.g. ``"gmg_min_cells": 16`` stops coarsening when the domain has 16 cells in any direction.
+  Sets how far multigrid coarsens: the coarsest grid level is coarsened by factors of two until its shortest side has fewer than twice this many cells.
+  With ``"gmg_min_cells": 16`` the coarsest multigrid level has between 16 and 31 cells on its shortest side.
+  It cannot be changed while running.
 * ``gmg_bc_order``.
   Sets the polynomial order (and stencil radius) for least-squares gradient reconstruction on embedded boundaries.
 * ``gmg_bc_weight``.
@@ -478,7 +479,7 @@ The options are:
 * ``gmg_smoother``.
   Sets the multigrid smoother, a list: ``["jacobi"]``, ``["red_black"]``, ``["multi_color"]``, ``["chebyshev", order, eig_ratio]`` (see :ref:`Chap:ChebyshevSmoother`), or ``["ras", sweeps]`` (see :ref:`Chap:SchwarzSmoother`).
 * ``gmg_relax_factor``.
-  Sets the overall relaxation damping factor applied to each smoother update.
+  Sets the overall relaxation damping factor applied to each smoother update, at most 2.
 * ``gmg_coarse_fine_fluxes``.
   How the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` or ``coarsen``.
   With ``reflux``, the coarse- and fine-level fluxes are computed separately and a reflux correction is applied.
@@ -496,7 +497,7 @@ The options are:
 * ``krylov_vcycles``.
   Number of multigrid cycles applied per Krylov preconditioner application. The cycle type is deferred to the multigrid configuration via ``gmg_cycle`` and should normally be a V-cycle for efficiency.
 * ``krylov_retry_interval``.
-  For a ``gmg ...`` fallback chain: when stand-alone multigrid fails and the chain latches onto the Krylov solver, re-probe multigrid every this many solves (see :ref:`Chap:KrylovMultigrid`). Defaults to ``1`` (retry multigrid first on every solve). Larger values skip the wasted multigrid attempt while it keeps failing.
+  For a ``gmg ...`` fallback chain: when stand-alone multigrid fails and the chain latches onto the Krylov solver, re-probe multigrid every this many solves (see :ref:`Chap:KrylovMultigrid`). The value ``1`` retries multigrid first on every solve; the default differs between solvers and is listed in the reference. Larger values skip the wasted multigrid attempt while it keeps failing.
 * ``krylov_reprobe_iters``.
   Adaptive early re-probe: while latched onto the Krylov fallback, re-probe multigrid on the next solve whenever the Krylov solver converged in this many iterations or fewer (a strong preconditioner suggests multigrid alone may now succeed). Defaults to ``0`` (disabled, only ``krylov_retry_interval`` applies).
 
