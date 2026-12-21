@@ -95,11 +95,8 @@
     },
     "physics": {
       "type": "CdrPlasmaJSON",
-      "verbose": false,
       "discrete_photons": true,
-      "skip_reactions": false,
       "integrator": "explicit_euler",
-      "chemistry_dt": 1e+99,
       "chemistry": {
         "gas": {
           "neutral species": [
