@@ -212,6 +212,10 @@ They are set with the option ``ebbc`` in ``stepper.rte["*"]``, which is one of
 
 The specification of these boundary conditions occurs in precise analogy with the domain boundary conditions, and are therefore not discussed further here.
 
+The Larsen and Dirichlet conditions need the gradient on the EB, which is found by a least-squares fit.
+Its order and distance weighting are ``gmg_bc_order`` and ``gmg_bc_weight`` (both 2 by default), as for ``gmg_bc_order`` and ``gmg_bc_weight`` in ``FieldSolverGMG``.
+Where a fit of that order would reach too far, a lower order is used.
+
 .. _Chap:EddingtonInputOptions:
 
 Solver configuration
