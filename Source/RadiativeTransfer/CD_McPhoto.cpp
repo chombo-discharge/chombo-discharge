@@ -1604,7 +1604,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
         bool checkEB  = false;
         bool checkDom = false;
 
-        if (!impFunc.isNull()) {
+        if (!impFunc.isNull() && !m_transparentEB) {
           checkEB = true;
         }
         for (int dir = 0; dir < SpaceDim; dir++) {
@@ -1620,7 +1620,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
         }
 #endif
 
-        if ((!checkEB && !checkDom) || m_transparentEB) {
+        if (!checkEB && !checkDom) {
           bulkPhotons.append(newPos, weight, payload);
         }
         else {
