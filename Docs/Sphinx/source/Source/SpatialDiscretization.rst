@@ -303,10 +303,10 @@ Whether any cell would still lose its single-valuedness when cut to a given rati
 .. code-block:: json
 
    "geometry": {
-     "polyhedral": { "max_refinement": 2, "unresolved_cells": "warn" }
+     "polyhedral": { "split_check_refinement": 2, "unresolved_cells": "warn" }
    }
 
-where ``max_refinement`` is the ratio to check (2, 4 or 8), and 1, the default, skips the check.
+where ``split_check_refinement`` is the ratio to check, a power of two, and 1, the default, skips the check.
 ``unresolved_cells`` says what is done with a failing cell: ``"warn"``, the only choice, reports it and carries on.
 The check names the failing cells and asks for a higher geometric resolution.
 The check costs a subdivision of every cut-cell whose interface is not planar, typically two to three times the cost of building the geometry, which is why it is off by default.

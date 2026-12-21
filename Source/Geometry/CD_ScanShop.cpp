@@ -77,13 +77,22 @@ const Options&
 ScanShop::options()
 {
   static const Options table = Options("scan", "Options of the chombo-discharge geometry generator")
-                                 .add<bool>("profile", "Report the timings of the geometry generation")
+                                 .add<bool>("profile",
+                                            "Write the time spent in each step of the chombo-discharge geometry "
+                                            "generation to pout and to ScanShopReport.dat")
                                  .defaultValue(false)
                                  .advanced()
-                                 .add<bool>("distance_skip", "Skip boxes by the distance to the surface")
-                                 .defaultValue(false)
+                                 .add<bool>("distance_skip",
+                                            "Skip cells whose distance from the surface, read from the implicit "
+                                            "function, shows that they hold no cut cell. Correct only for functions "
+                                            "that never overstate the distance to the surface; set it to false for "
+                                            "geometries with Perlin noise")
+                                 .defaultValue(true)
                                  .advanced()
-                                 .add<std::string>("box_sorting", "Ordering of the boxes before load balancing")
+                                 .add<std::string>("box_sorting",
+                                                   "Order of the geometry boxes before they are distributed to ranks, "
+                                                   "with the same choices as mesh.box_sorting. 'shuffle' can balance "
+                                                   "the generation better when the cut cells cluster")
                                  .defaultValue(std::string("morton"))
                                  .choices({"none", "std", "morton", "hilbert", "shuffle"})
                                  .advanced();

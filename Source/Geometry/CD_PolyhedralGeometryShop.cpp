@@ -720,10 +720,10 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
   m_profile       = options.value<bool>(block, "profile");
   m_testCopy      = options.value<bool>(block, "test_copy");
   m_verbose       = options.value<bool>(block, "verbose");
-  m_maxRefinement = options.value<int>(block, "max_refinement");
+  m_maxRefinement = options.value<int>(block, "split_check_refinement");
 
   if (m_maxRefinement < 1 || (m_maxRefinement & (m_maxRefinement - 1)) != 0) {
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - max_refinement must be a power of two");
+    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - split_check_refinement must be a power of two");
   }
 
   const std::string action = options.value<std::string>(block, "unresolved_cells");
@@ -8407,7 +8407,7 @@ PolyhedralGeometryShop::reportUnresolvedRefinement() const
            << m_maxRefinement
            << " without falling into more than one piece. The geometry has features these cells cannot carry; "
            << "raise the resolution the geometry is built at, or lower "
-           << "PolyhedralGeometryShop.max_refinement to the ratio the mesh will actually ask for." << endl;
+           << "geometry.polyhedral.split_check_refinement to the ratio the mesh will actually ask for." << endl;
   }
 }
 
@@ -9229,38 +9229,57 @@ PolyhedralGeometryShop::options()
 
   static const Options
     table = Options("polyhedral", "Options of the polyhedral geometry generator")
-              .add<bool>("write_surface", "Write the surface to the geo directory")
+              .add<bool>("write_surface",
+                         "Write the cut-cell surface of each phase to geo/ in the output directory, for inspection in "
+                         "a visualization tool")
               .defaultValue(false)
               .advanced()
-              .add<bool>("write_graph", "Write the graph to the geo directory")
+              .add<bool>("write_graph",
+                         "Write the cut-cell graph of each phase, its cells, faces and their connections, to geo/ in "
+                         "the output directory. For debugging the geometry")
               .defaultValue(false)
               .advanced()
-              .add<bool>("sanity_check", "Check the graph and the moments. On by default in debug builds")
+              .add<bool>("sanity_check",
+                         "Check that the cut-cell graph is closed and its moments are consistent, and stop on a "
+                         "failure. On by default in builds with assertions (DEBUG=TRUE), off otherwise")
               .defaultValue(sanityCheck)
               .advanced()
-              .add<bool>("profile", "Report the timings of the geometry generation")
+              .add<bool>("profile", "Write the time spent in each step of the polyhedral geometry generation to pout")
               .defaultValue(false)
               .advanced()
-              .add<bool>("test_copy", "Check the copy of the graph to the grids")
+              .add<bool>("test_copy",
+                         "Test that the cut-cell graph survives a copy onto differently distributed grids and back "
+                         "unchanged, and stop otherwise. For testing; costs extra time")
               .defaultValue(false)
               .advanced()
-              .add<bool>("verbose", "Announce every member function in pout")
+              .add<bool>("verbose", "Write the name of every member function of the generator to pout as it runs")
               .defaultValue(false)
               .advanced()
-              .add<int>("max_refinement", "Largest refinement of a cut cell, a power of two")
+              .add<int>("split_check_refinement",
+                        "Check that every cut cell of mesh.max_eb_depth stays one piece of fluid when refined by this "
+                        "ratio, a power of two, and report the cells that do not. 1 skips the check, which costs two "
+                        "to three times the geometry generation. Set it to the refinement between mesh.max_eb_depth "
+                        "and mesh.max_sim_depth when the simulation refines finer than the geometry")
               .defaultValue(1)
               .minimum(1)
               .advanced()
-              .add<std::string>("unresolved_cells", "What is done with cells the generator cannot resolve")
+              .add<std::string>("unresolved_cells",
+                                "What is done with a cell that fails the split_check_refinement check: 'warn' lists "
+                                "the cells in pout")
               .defaultValue(std::string("warn"))
               .choices({"warn"})
               .advanced()
               .add<std::string>("fill_split_fluid",
-                                "Fill cells whose fluid falls apart: always, or when most of it is solid")
+                                "What is done with a cut cell whose fluid is in more than one piece and that no finer "
+                                "level describes: 'always' fills it, making it solid, and 'majority' fills it only "
+                                "when most of its volume is solid")
               .defaultValue(std::string("always"))
               .choices({"always", "majority"})
               .advanced()
-              .add<bool>("extension_cut_cell_loads", "Load balance the extension by the number of cut cells")
+              .add<bool>(
+                "extension_cut_cell_loads",
+                "Balance the geometry of the levels finer than mesh.max_eb_depth by the number of cut cells of "
+                "each tile instead of by the number of tiles")
               .defaultValue(false)
               .advanced();
 

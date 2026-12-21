@@ -2393,10 +2393,10 @@ Driver::setup(const std::string& a_inputFile,
   // it cannot see further than that.
   if (m_geometryGeneration == "polyhedral" && m_amr->getMaxSimulationDepth() > m_amr->getMaxEbDepth() &&
       procID() == 0) {
-    MayDay::Warning("Driver::setup - AmrMesh.max_sim_depth is finer than AmrMesh.max_eb_depth. The cut cells of the "
+    MayDay::Warning("Driver::setup - mesh.max_sim_depth is finer than mesh.max_eb_depth. The cut cells of the "
                     "finer levels are cut from the polyhedra of the coarser ones, and a cell whose fluid falls into "
-                    "more than one piece there is not refined away. PolyhedralGeometryShop.max_refinement counts "
-                    "such cells; raise AmrMesh.max_eb_depth to remove them");
+                    "more than one piece there is not refined away. geometry.polyhedral.split_check_refinement "
+                    "counts such cells; raise mesh.max_eb_depth to remove them");
   }
 
   if (m_geometryOnly) {
