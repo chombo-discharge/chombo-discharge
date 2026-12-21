@@ -133,7 +133,7 @@
                 "min height": 0.0,
                 "max height": 2.0,
                 "num points": 100,
-                "spacing": "linear"
+                "spacing": "uniform"
               },
               "plot": false
             }

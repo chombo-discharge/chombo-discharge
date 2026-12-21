@@ -805,7 +805,7 @@ Various other inputs are then also required:
 * ``min height`` Truncate data to minimum height (optional, applied after scaling).
 * ``max height`` Truncate data to maximum height (optional, applied after scaling).
 * ``num points`` Number of points to keep in table representation (optional, defaults to 1000).
-* ``spacing`` Spacing table representation (optional, defaults to "linear".
+* ``spacing`` Spacing table representation (optional, defaults to "uniform").
 * ``dump`` Option for dumping tabulated data to file.
 
 An example JSON specification is
@@ -830,7 +830,7 @@ An example JSON specification is
 		  "min height" : 0.0,               // Optional truncation of minimum height kept in internal table (occurs after scaling)
 		  "max height" : 2.0,               // Optional truncation of maximum height kept in internal table (occurs after scaling)
 		  "num points" : 100,               // Optional specification of number of data points kept in internal table (defaults to 1000)
-		  "spacing" : "linear"              // Optional specification of table representation. Can be 'linear' or 'exponential' (defaults to linear)
+		  "spacing" : "uniform"              // Optional specification of table representation. Can be 'uniform' or 'exponential' (defaults to uniform)
 	       }
 	    }
 	 ]
@@ -952,7 +952,7 @@ To set the coefficient as functions :math:`f = f\left(E/N\right)`, set the ``typ
 * ``min E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``max E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``num points`` Number of data points in internal table representation (optional, defaults to 1000).
-* ``spacing`` Spacing in internal table representation. Can be ``linear`` or ``exponential``.
+* ``spacing`` Spacing in internal table representation. Can be ``uniform`` or ``exponential``.
   This is an optional argument that defaults to ``exponential``.
 * ``dump`` A string specifier for writing the table representation of :math:`E/N, \alpha/N` to file.
 
@@ -972,7 +972,7 @@ An example JSON specification that uses a BOLSIG+ output file for parsing the da
 	  "min E/N" : 1.0,                                           // Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	  "max E/N" : 1000.0,                                        // Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	  "num points" : 1000,                                       // Optional number of points kept when resamplnig the table (defaults to 1000)
-	  "spacing" : "exponential",                                 // Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	  "spacing" : "exponential",                                 // Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	  "scale E/N" : 1.0,                                         // Optional scaling of the column containing E/N
 	  "scale alpha/N" : 1.0                                      // Optional scaling       
        }
@@ -1140,7 +1140,7 @@ To set the transport coefficients as functions :math:`f = f\left(E/N\right)`, se
 * ``min E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``max E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``num points`` Number of data points in internal table representation (optional, defaults to 1000).
-* ``spacing`` Spacing in internal table representation. Can be ``linear`` or ``exponential``.
+* ``spacing`` Spacing in internal table representation. Can be ``uniform`` or ``exponential``.
   This is an optional argument that defaults to ``exponential``.
 * ``dump`` A string specifier for writing the table representation of :math:`E/N, \mu N` to file.
 
@@ -1289,7 +1289,7 @@ To set the species temperature as a function :math:`T = T\left(E/N\right)`, set 
 * ``min E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``max E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``num points`` Number of data points in internal table representation (optional, defaults to 1000).
-* ``spacing`` Spacing in internal table representation. Can be ``linear`` or ``exponential``.
+* ``spacing`` Spacing in internal table representation. Can be ``uniform`` or ``exponential``.
   This is an optional argument that defaults to ``exponential``.
 * ``dump`` A string specifier for writing the table representation of :math:`E/N, eV` to file.
 
