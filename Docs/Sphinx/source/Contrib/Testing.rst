@@ -15,6 +15,7 @@ Test suite
 
 To make sure ``chombo-discharge`` compiles and runs as expected, we include a test suite that runs functional tests of many ``chombo-discharge`` components.
 The tests are defined in :file:`$DISCHARGE_HOME/Exec/Tests`, and are organized by application type.
+Most tests are case files run by the shared executable of :file:`$DISCHARGE_HOME/Exec/Discharge`, which ``--compile`` builds; a few tests still have a :file:`main.cpp` of their own.
 
 Running the test suite
 ______________________
@@ -41,7 +42,7 @@ The following options are available for running the various tests:
 * ``--no_exec`` Compile, but do not run the test.
 * ``--compare`` Run, and compare with benchmark files.
 * ``-tolerance <number>`` With ``--compare``, accept differences up to this fraction of the largest value of each plotted variable: the files match if :math:`\max|a-b| \leq \epsilon \max|b|` for every variable, where :math:`b` is the benchmark and the maxima are over the finite values. NaNs and infinities must be at the same places, and the grids must be identical. This needs the Python modules ``h5py`` and ``numpy``. Without it, the comparison is exact.
-* ``-dim <number>`` Run only the specified 2D or 3D tests.  
+* ``-dim <2/3/RZ>`` Run only the tests of one dimension; ``RZ`` selects the axisymmetric tests.
 * ``-mpi <true/false>`` Use MPI or not.
 * ``-hdf <true/false>`` Use HDF5 or not.  
 * ``-openmp <true/false>`` Use OpenMP or not.
@@ -53,6 +54,7 @@ The following options are available for running the various tests:
 * ``-exec_mpi <string>`` MPI run command (default ``mpirun``).
 * ``-suites <string>`` Run a specific application test suite.
 * ``-tests <string>`` Run a specific test.
+* ``-names_report <file>`` With ``--compare``, compare the data of files whose variable names differ but whose number of variables agrees, and append the pairs of names to the file.
 
 For example, to compile with MPI and HDF5 enabled:
 
@@ -71,6 +73,42 @@ One can also restrict the tests to specific dimensionality, e.g.
 .. code-block:: text
 
    python3 tests.py --compile --clean --silent --no_exec -mpi=true -hdf=true -cores 8 -suites Electrostatics -dim=2
+
+Test definitions
+________________
+
+Each suite is a file :file:`Exec/Tests/<Suite>.ini`, with one section per test:
+
+.. code-block:: ini
+
+   [AdvectionDiffusion/Godunov2d]
+     directory     = AdvectionDiffusion/Godunov
+     dim           = 2
+     exec          = main
+     binary        = shared
+     input         = regression2d.json
+     output        = AdvectionDiffusion2d
+     benchmark     = AdvectionDiffusion2d_benchmark
+     nsteps        = 10
+     plot_interval = 5
+     restart       = 0
+     restart_check = 5
+     restart_exact = true
+
+* ``directory``: the directory of the test, relative to :file:`Exec/Tests`.
+* ``dim``: the dimension, ``2``, ``3`` or ``RZ``.
+* ``binary``: ``shared`` runs the case with the shared executable; without it, the test runs the executable compiled from the :file:`main.cpp` of its directory, named by ``exec``.
+* ``input``: the case file.
+* ``output`` and ``benchmark``: the names of the plot files of the run and of the benchmark, written to :file:`plt` in the test directory.
+* ``nsteps`` and ``plot_interval``: the number of time steps and the steps between plot files.
+* ``restart``: the step the run restarts from; 0 starts fresh.
+* ``restart_check``: after the run, restart from the checkpoint of this step under the name ``<output>_restart``. With ``--compare``, the plot files of the restart are compared with those of the benchmark's restart.
+* ``restart_exact``: also compare the plot files of the restart with those of the run that did not restart. Tests that draw random numbers set it to ``false``, because the random numbers are seeded anew on restart.
+* ``restart_relative``: accept differences up to this fraction of each value in that comparison, for tests whose restart sums in another order.
+* ``petsc``: the test needs PETSc.
+
+A plot file without a counterpart, or a restart check that writes no plot files, fails the comparison.
+The names of the plotted variables are compared as well as the data.
 
 Using benchmark files
 _____________________
@@ -111,6 +149,7 @@ In general, all tests must pass before a pull request can be merged.
 The test status can be observed either in the pull request, or at `<https://github.com/chombo-discharge/chombo-discharge/actions>`_.
 The automated tests run ``chombo-discharge`` with ``DEBUG=TRUE`` and ``OPT=FALSE`` in order to catch assertion errors or other places where the code might break.
 They usually take around 1 hour to complete.
+An ``Install`` job installs ``chombo-discharge`` with ``make install``, then checks every template and builds and checks a custom binary against the installation.
 
 The automated tests will clone, build, and run the ``chombo-discharge`` test suite for various configurations:
 

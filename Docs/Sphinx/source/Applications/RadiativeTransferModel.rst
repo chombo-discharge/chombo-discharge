@@ -5,7 +5,7 @@ Radiative transfer
 
 The radiative transfer model runs a single solver using the :ref:`Chap:RtSolver` interface, where the underlying solver can be derived from any subclass of :ref:`Chap:RtSolver`.
 This module is designed to show how to set up and run :ref:`Chap:RtSolver`, and the code was not written to solve any particular problem.
-Selecting between different types of solvers must be done at compile time. 
+The solver is chosen in the case file, with the ``type`` of ``stepper.rte`` (``EddingtonSP1`` or ``McPhoto``), and its options are under the ``"*"`` key of that block.
 
 .. tip::
 
@@ -37,8 +37,8 @@ Similarly, the user can set the photon absorption length, see :ref:`Chap:Radiati
 Solver configuration
 --------------------
 
-The ``RadiativeTransferStepper`` class comes with user-configurable input options that can be adjusted at runtime.
-These configuration options are given below.
+The ``RadiativeTransferStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "RadiativeTransferStepper"``.
+Its options are given below.
 
 .. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.cpp
    :language: c++

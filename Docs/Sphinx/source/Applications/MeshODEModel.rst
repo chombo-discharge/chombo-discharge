@@ -61,7 +61,7 @@ Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:
 Solver configuration
 --------------------
 
-The ``MeshODEStepper`` class comes with configurable input options that can be adjusted at runtime, which are listed below
+The ``MeshODEStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "MeshODEStepper"``. Its options are listed below
 
 .. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.cpp
    :language: c++

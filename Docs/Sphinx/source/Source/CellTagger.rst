@@ -60,7 +60,7 @@ parseOptions
 ____________
 
 ``parseOptions`` is called by :ref:`Chap:Driver` when setting the ``CellTagger``.
-This routine should parse options into the ``CellTagger`` subclass.
+This routine should parse options into the ``CellTagger`` subclass. The options are read from the ``stepper.tagger`` block of the case file.
 Note that it is also useful to overwrite the function ``parseRuntimeOptions`` if one needs run-time configuration of the refinement criteria.
 
 Plot data
@@ -81,29 +81,29 @@ Manual refinement and restriction
 ---------------------------------
 
 The user can add manual refinement by specifying Cartesian spatial regions to be refined down to some grid level, by specifying the physical corners and the refinement level.
-The input parameters in this case are
+These are the list ``ref_boxes`` in the ``stepper.tagger`` block, where each box has the corners ``lo`` and ``hi`` and the ``level`` it is refined to:
 
-* ``num_ref_boxes`` for specifying how many such boxes will be parsed.
-* ``ref_box<num>_lo`` and ``ref_box<num>_hi`` that determine the Cartesian region to be refined.
-  Here, ``<num>`` is a placeholder for an integer.
-  If the user specifies ``num_ref_boxes = 2``, then ``ref_box1_lo``, ``ref_box1_hi``, ``ref_box2_lo``, and ``ref_box2_hi`` must all be defined.
-* ``ref_box<num>_lvl``, which specifies the refinement depth corresponding to box ``<num>``.
+.. code-block:: json
 
-An example of the manual refinement syntax is given in :numref:`CellTaggerOptions`.
+   "tagger": {
+     "type": "CdrPlasmaStreamerTagger",
+     "ref_boxes": [
+       { "lo": [-0.1, 0.0, 0.0], "hi": [0.1, 0.5, 0.0], "level": 2 }
+     ]
+   }
+
+The options common to all cell taggers are given in :numref:`CellTaggerOptions`.
 
 .. _CellTaggerOptions:
 .. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.cpp
    :language: c++
    :start-at: CellTagger::baseOptions(
    :end-at: .list("ref_boxes"
-   :caption: Default class options for ``CellTagger``, including the manual refinement syntax and buffer region definition.
+   :caption: Options common to all cell taggers, including the manual refinement boxes and the buffer.
 
-It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions by specifying ``num_tag_boxes``.
-The default behavior is to add a number of boxes where refinement and coarsening is allowed, and prevent tags from being generated outside of these regions.
+It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions with the list ``tag_boxes``, whose boxes have the corners ``lo`` and ``hi``.
+Tagging is then only allowed inside the boxes.
 If no boxes are defined, tagging is allowed everywhere.
-The syntax is the same as for ``num_ref_boxes``, e.g., one must define ``tag_box<num>_lo`` and ``tag_box<num>_hi``.
-By adding restrictive boxes, tagging will only be allowed inside the specified box corners ``tag_box1_lo`` and ``tag_box1_hi``.
-More boxes can be specified by following the same convention, e.g., ``tag_box2_lo`` and ``tag_box2_hi``.
 
 Adding a buffer
 ---------------
@@ -112,8 +112,7 @@ By default, each MPI rank can only tag grid cells where it owns data, which has 
 Under the hood, the ``DenseIntVectSet`` is an array of boolean values on a patch which is very fast and simple to communicate with MPI. 
 Adding a grid cell for refinement which lies outside the patch will lead to memory corruptions.
 Frequently, however, it is necessary to add *buffer regions* to ensure that an area-of-interest around the tagged region is also refined.
-This is done by growing the final generated tags by specifying the ``buffer``.
-The syntax for this is given in :numref:`CellTaggerOptions`.
+This is done by growing the final generated tags by ``buffer`` cells, an option of the ``stepper.tagger`` block (see :numref:`CellTaggerOptions`).
 Just before passing the flags into ``AmrMesh`` grid generation routines, the tagged cells are put into a different data holder (``IntVectSet``), and this data holder *can* contain cells that are outside the patch boundaries.		     
 
 
@@ -142,14 +141,14 @@ Its block holds two lists of conditions:
    }
 
 Each condition has an expression, ``value``, which must be a scalar, and one of ``above`` and ``below``.
-It may also have a ``name``, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``max_level = -1``, the default, means every level).
+It may also have a ``name``, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``"max_level": -1``, the default, means every level).
 A cell is refined if any refine condition holds, and coarsened if every coarsen condition that is checked on its level holds and no refine condition does.
 Expressions use the variables the time stepper publishes, under ``stepper``, with the values they plot, and the mesh variables, operators, functions, constants and parameters of :ref:`Chap:DerivedVariables`.
 The derived variables of the case are not available to the tagger.
 The values under a finer level are those of the coarser level itself, not averages of the finer cells.
 
 The mesh variable ``n`` is zero in cells that are not cut, so ``norm(n) == 0`` restricts a condition to regular cells.
-For example, this tagger gives the same tags as ``AdvectionDiffusionTagger`` with ``refine_curv = 0.25`` and ``refine_magn = 0.01``:
+For example, this tagger gives the same tags as ``AdvectionDiffusionTagger`` with ``"refine_curv": 0.25`` and ``"refine_magn": 0.01``:
 
 .. code-block:: json
 

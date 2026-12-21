@@ -38,7 +38,7 @@ _____________________
 Solver configuration
 --------------------
 
-The ``TracerParticleStepper`` class comes with user-configurable input options that can be adjusted at runtime.
+The ``TracerParticleStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "TracerParticleStepper"``.
 These configuration options are given below.
 
 .. literalinclude:: ../../../../Physics/TracerParticle/CD_TracerParticleStepperImplem.H

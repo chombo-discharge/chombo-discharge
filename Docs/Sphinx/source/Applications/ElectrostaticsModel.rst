@@ -29,7 +29,7 @@ This is enforced by making the ``TimeStepper::advance`` method throw an error, w
 
 .. warning::
    
-   To run the solver, one must set ``Driver.max_steps = 0``.
+   To run the solver, one must set ``"max_steps": 0`` in the ``driver`` block.
 
 Setting the space charge
 ------------------------
@@ -115,10 +115,10 @@ Start a case directory from the template of the module:
 The template, :file:`$DISCHARGE_HOME/Physics/Electrostatics/Templates/case.json`, spells out every option of ``FieldStepper`` with its default value, together with the files it refers to.
 Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceFieldStepper`.
 
-Example programs
-----------------
+Examples
+--------
 
-Some example programs for this module are given in
+Some examples for this module are given in
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Armadillo`
 * :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Mechshaft`

@@ -70,7 +70,7 @@ The user *can* specify a number of ghost cells for his/hers application code dir
    EBAMRCellData myData;
    m_amr->allocate(myData, "myRealm", phase::gas, numComps, 5*IntVect::Unit);
 
-If the user does not specify the number of ghost cells when calling ``AmrMesh::allocate``, :ref:`Chap:AmrMesh` will use the default number of ghost cells specified in the input file.
+If the user does not specify the number of ghost cells when calling ``AmrMesh::allocate``, :ref:`Chap:AmrMesh` uses the number of ghost cells set by ``mesh.num_ghost`` in the case file.
 
 .. _Chap:MeshIteration:
 

@@ -140,14 +140,15 @@ Complete details regarding how the deposition functions work are available in :r
 
 .. _Chap:TracerInputOptions:
 
-Input options
--------------
+Options
+-------
 
-Available input options for the tracer particle solver are given in the listing below.
+The options of the tracer particle solver are set in its block of the case file, which is ``stepper.tracer`` in the ``TracerParticle`` and ``DischargeInception`` time steppers.
+They are listed with their defaults in :ref:`Chap:ReferenceTracerParticleSolver`, and declared below.
 
 .. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolverImplem.H
    :language: c++
    :start-at: TracerParticleSolver<P>::options()
    :end-at: return table;
    :caption: List of configuration options for ``TracerParticleSolver<P>``.
-	     All options are run-time configurable.
+	     All options can be changed while running.
