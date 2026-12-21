@@ -1578,11 +1578,6 @@ protected:
   CoarseFineDeposition m_coarseFineDeposition;
 
   /**
-   * @brief Deposition method when depositing particles to mesh during plotting.
-   */
-  DepositionType m_plotDeposition;
-
-  /**
    * @brief Storage for particle mesh data.
    */
   EBAMRCellData m_phi;

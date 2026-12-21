@@ -487,6 +487,8 @@ Every ``kd_*`` method reads the same two specifiers, because every one of them b
 
    The jitter kernel is *truncated* to the cell, not clamped and not reflected. Clamping stacks every out-of-range draw onto the wall. Reflecting folds the overhanging part of the kernel back onto the part that stayed, doubling the density within half a bandwidth of each wall -- and because the fold happens independently per direction, a parent near a corner is folded once per direction and the corner receives :math:`2^D` times the density it should. Truncation is the correct conditional distribution and has no directional structure.
 
+The defaults are ``"kd_partition": "count"``, ``"split_placement": "jitter"`` and ``"kd_placement": "sample"``.
+
 * ``kd_placement`` -- where the particle a leaf reduces to is placed. ``centroid`` puts it at the leaf's weighted centroid, which conserves the leaf's centre of mass exactly. ``sample`` puts it at one of the leaf's own particles, drawn with probability proportional to weight. ``random`` puts it at a uniformly random point in the leaf's bounding box (falling back to the centroid in cut cells, to keep the particle inside the embedded boundary).
 
   The centroid keeps a leaf's mean position and discards its spread, so it contracts the sub-cell distribution a little at every merge and, since the leaves of a locally uniform population are near enough equal-volume sub-boxes, drives the particles onto a regular sub-cell lattice that is the same in every grid cell and therefore coherent across the whole domain. ``sample`` is distribution-preserving -- a weight-proportional draw from a partition of a sample is itself a sample of the same distribution -- so neither the lattice nor the contraction occurs, at the cost of conserving the per-leaf centre of mass in expectation rather than exactly. ``random`` also avoids the lattice, but draws from the leaf's bounding box rather than the leaf itself, which is not quite the same distribution. Prefer ``sample`` wherever sub-cell position matters -- near a refinement boundary, or near an embedded boundary, where a centroid is not a position any particle occupied.
@@ -616,7 +618,11 @@ To add a variable to HDF5 output files, one can modify the ``plt_vars`` list to 
 
 * :math:`\phi`, i.e. the deposited particle weights (``"phi"``)
 * :math:`\mathbf{v}`, the advection field (``"vel"``).
-* :math:`D`, the diffusion coefficient  (``"dco"``).
+* :math:`D`, the diffusion coefficient  (``"dco"``), and its gradient (``"grad_dco"``).
+* The number of particles in the bulk, EB, domain, source and covered containers (``"part"``, ``"eb_part"``, ``"dom_part"``, ``"src_part"`` and ``"covered_part"``).
+* The energy density and the average energy (``"energy_density"`` and ``"average_energy"``).
+
+A name that is not in this list is rejected when the case is read.
 
 Particle-mesh configuration
 ___________________________
@@ -650,12 +656,7 @@ These are mutually exclusive answers to one question, which is why they are one 
 independent flags: ``mirror`` combined with redistribution would apply a :math:`1/\kappa` correction to
 a field that no longer needs one.
 
-.. note::
-
-   ``mirror`` is **experimental**. It is verified to add mass only where it should and never to remove
-   any, but its acceptance suite is not finished, and the change of meaning above -- a cut cell holding
-   :math:`n` rather than :math:`\kappa n` -- has not been audited against every consumer of
-   :math:`\phi`. Use it for deliberate experiments, not production runs.
+``mirror`` is the default.
 
 Cut-cell *interpolation* is separate and remains a boolean:
 
