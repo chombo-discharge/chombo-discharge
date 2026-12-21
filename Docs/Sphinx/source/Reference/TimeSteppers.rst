@@ -25,75 +25,75 @@ Advances one advection-diffusion equation.
    * - ``debug``
      - boolean
      - ``false``
-     - Print debugging information. Advanced.
+     - Print the relative change of the total mass after every step (rank 0, standard output). Advanced.
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - Amount of diagnostic output from the time stepper; above 5 every function call is traced. Can be changed while running.
    * - ``cfl``
      - number
-     - required
-     - CFL number of the time step. At least ``0.0``. Can be changed while running.
+     - ``0.8``
+     - Time step as a fraction of the stability limit: for heun the combined advection-diffusion limit, for imex the advective limit only, since diffusion is implicit. At least ``0.0``. Can be changed while running.
    * - ``min_dt``
      - number
-     - required
-     - Smallest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``0.0``
+     - Lower bound on the time step. It is applied after the stability limit, so a positive value can make the step unstable. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt``
      - number
-     - required
-     - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``1e+99``
+     - Upper bound on the time step. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``advection``
      - boolean
-     - required
-     - Advect the density.
+     - ``true``
+     - Transport the density with the velocity field. advection and diffusion cannot both be false.
    * - ``diffusion``
      - boolean
-     - required
-     - Diffuse the density.
+     - ``true``
+     - Diffuse the density with the diffusion coefficient.
    * - ``integrator``
      - string
-     - required
-     - Time integrator. One of ``heun``, ``imex``. Can be changed while running.
+     - ``imex``
+     - Time integrator: 'heun' (explicit second-order Runge-Kutta for advection and diffusion) or 'imex' (explicit CTU advection and implicit Crank-Nicolson diffusion; needs advection). One of ``heun``, ``imex``. Can be changed while running.
    * - ``diffco``
      - number
-     - required
-     - Diffusion coefficient, unless the case gives diffusion\_coefficient. Unit: m^2/s.
+     - ``0.001``
+     - Constant diffusion coefficient, used when the case gives no diffusion\_coefficient. At least ``0.0``. Unit: m^2/s.
    * - ``omega``
      - number
-     - required
-     - Angular velocity of the rotating flow, unless the case gives velocity. Unit: 1/s.
+     - ``1.0``
+     - Angular velocity of the rotation about the z axis, used when the case gives no velocity. Unit: 1/s.
    * - ``blob_amplitude``
      - number
-     - required
-     - Amplitude of the initial blob, unless the case gives initial\_data.
+     - ``1.0``
+     - Peak value a of the initial blob a exp(-\|x - x0\|^4 / (2 R^4)), used when the case gives no initial\_data.
    * - ``blob_radius``
      - number
-     - required
-     - Radius of the initial blob. Unit: m.
+     - ``0.05``
+     - Radius R of the initial blob. At least ``0.0``. Unit: m.
    * - ``blob_center``
      - list of 3 numbers
-     - required
-     - Center of the initial blob. Unit: m.
+     - ``[0.0, 0.25, 0.0]``
+     - Centre x0 of the initial blob. Unit: m.
    * - ``cdr``
      - block
      - required
-     - The CDR solver.
+     - Options of the CDR solver.
    * - ``tagger``
      - block
      -  
-     - The cell tagger.
+     - Options of the cell tagger.
    * - ``initial_data``
      - object or array
      -  
-     - Initial density, as a function of position.
+     - Initial density as a function of position; replaces the blob.
    * - ``velocity``
      - object or array
      -  
-     - Velocity, as a function of position.
+     - Velocity as a function of position; replaces the rotation set by omega.
    * - ``diffusion_coefficient``
      - object or array
      -  
-     - Diffusion coefficient, as a function of position.
+     - Diffusion coefficient as a function of position; replaces diffco.
    * - ``type``
      -  
      -  
@@ -116,59 +116,55 @@ Advances Brownian walkers.
      - Description
    * - ``realm``
      - string
-     - required
+     - ``primal``
      - Realm of the solver.
    * - ``diffco``
      - number
      - required
      - Diffusion coefficient. Unit: m^2/s.
-   * - ``mobility``
-     - number
-     - required
-     - Mobility. Unit: m^2/(V s).
    * - ``omega``
      - number
-     - required
-     - Angular velocity of the rotational velocity field. Unit: 1/s.
+     - ``1.0``
+     - Angular velocity of the rotational velocity field, which rotates about the z-axis. Unit: 1/s.
    * - ``velocity_field``
      - string
-     - required
+     - ``rotational``
      - Velocity field. One of ``rotational``, ``constant``.
    * - ``constant_velocity``
      - list of 3 numbers
-     - required
+     - ``[0.0, 0.0, 0.0]``
      - Velocity of the constant velocity field. Unit: m/s.
    * - ``verbosity``
      - integer
-     - required
+     - ``-1``
      - Verbosity. Can be changed while running.
    * - ``cfl``
      - number
-     - required
+     - ``1.0``
      - CFL number of the time step. At least ``0.0``. Can be changed while running.
    * - ``load_balance``
      - boolean
-     - required
+     - ``true``
      - Load balance the realm of the solver. Can be changed while running.
    * - ``which_balance``
      - string
-     - required
+     - ``mesh``
      - How loads are estimated. One of ``mesh``, ``particle``.
    * - ``verify_conservation``
      - boolean
-     - required
+     - ``false``
      - Check that the particle weight is conserved.
    * - ``plot_particles``
      - boolean
-     - required
+     - ``false``
      - Write the particles at every plot. Can be changed while running.
    * - ``diffusion``
      - boolean
-     - required
+     - ``true``
      - Particles diffuse.
    * - ``advection``
      - boolean
-     - required
+     - ``true``
      - Particles drift.
    * - ``num_particles``
      - integer
@@ -212,44 +208,44 @@ Advances the CDR plasma equations with a Godunov splitting.
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - How much the stepper prints to the pout files. -1 prints nothing; values above 5 trace every function call. Can be changed while running.
    * - ``solver_verbosity``
      - integer
-     - required
-     - Verbosity of the solvers. Can be changed while running.
+     - ``-1``
+     - Verbosity given to all solvers of the stepper (CDR, field, radiative transfer, surface charge). It overrides the solvers' own verbosity options. -1 prints nothing. Can be changed while running.
    * - ``cfl``
      - number
-     - required
-     - CFL number of the time step. At least ``0.0``. Can be changed while running.
+     - ``0.8``
+     - Courant number. The time step is this fraction of the largest stable explicit transport step (advection, plus diffusion when diffusion is explicit). Values of 1 or more are generally unstable. At least ``0.0``. Can be changed while running.
    * - ``relax_time``
      - number
-     - required
-     - Time step relative to the dielectric relaxation time. At least ``0.0``. Can be changed while running.
+     - ``1e+99``
+     - Limits the time step to this multiple of the dielectric relaxation time eps0/sigma. Use a value of about 1 or less with explicit field coupling. With semi-implicit coupling the limit is not needed, and a large value switches it off. At least ``0.0``. Can be changed while running.
    * - ``min_dt``
      - number
-     - required
-     - Smallest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``0.0``
+     - Smallest time step. It overrides the stability limits, so keep it at 0 unless the run must not slow down. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt``
      - number
-     - required
-     - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``1e+99``
+     - Largest time step. It also limits how far the plasma moves between two regrids. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``fast_rte``
      - integer
-     - required
-     - Solve the radiative transfer equations every this many steps. At least ``1.0``. Can be changed while running.
+     - ``1``
+     - Solve the radiative transfer equations every this many time steps, reusing the last photon densities in between. 1 solves every step. At least ``1.0``. Can be changed while running. Advanced.
    * - ``fast_poisson``
      - integer
-     - required
-     - Solve the Poisson equation every this many steps. At least ``1.0``. Can be changed while running.
+     - ``1``
+     - Solve the Poisson equation every this many time steps, reusing the last field in between. Ignored with semi-implicit field coupling, which solves the field every step. At least ``1.0``. Can be changed while running. Advanced.
    * - ``source_comp``
      - list of number or string or booleans
-     - required
-     - Reaction terms: interp, or upwind <factor>. Can be changed while running.
+     - ``["interp"]``
+     - How densities enter the reaction terms. ["interp"] uses cell-centred densities, interpolated to cut-cell centroids. ["upwind", p] uses, for the first plasma species only, an upwind density weighted by face velocity to the power p, which can stabilize the electron drift-ionization coupling. Can be changed while running.
    * - ``physics``
      - block
      - required
-     - The plasma model.
+     - The plasma model: species, reactions, transport data and boundary conditions.
    * - ``field``
      - block
      - required
@@ -265,55 +261,55 @@ Advances the CDR plasma equations with a Godunov splitting.
    * - ``surface``
      - block
      -  
-     - The surface charge solver.
+     - Options of the solver for the surface charge on dielectric surfaces. Leave it out to use the solver defaults.
    * - ``tagger``
      - block
      -  
      - The cell tagger.
    * - ``diffusion``
      - string
-     - required
-     - Diffusion: explicit, implicit, or chosen per species and step. One of ``explicit``, ``implicit``, ``auto``. Can be changed while running.
+     - ``explicit``
+     - Treatment of diffusion. 'explicit' limits the time step by the diffusion CFL condition. 'implicit' solves a Helmholtz equation per diffusive species and lifts that limit. 'auto' chooses implicit diffusion, per species and step, only where it permits a larger step. One of ``explicit``, ``implicit``, ``auto``. Can be changed while running.
    * - ``diffusion_thresh``
      - number
-     - required
-     - With auto, diffuse implicitly where dt\_A/dt\_AD exceeds this. Can be changed while running.
+     - ``1.2``
+     - Only with diffusion 'auto': a species diffuses implicitly when its advection-only time step exceeds its advection-diffusion time step by more than this factor. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``diffusion_order``
      - integer
-     - required
-     - Order of the implicit diffusion. At least ``1.0``. At most ``2.0``. Can be changed while running.
+     - ``2``
+     - Order of the time integration of diffusion: 1 is (forward or backward) Euler, 2 is Heun for explicit diffusion and Crank-Nicolson for implicit diffusion. The stepper as a whole stays first order because of the splitting. At least ``1.0``. At most ``2.0``. Can be changed while running.
    * - ``field_coupling``
      - string
-     - required
-     - Coupling of the field to the transport. One of ``explicit``, ``semi_implicit``. Can be changed while running.
+     - ``semi_implicit``
+     - Coupling of the field to the charge transport. 'semi\_implicit' solves the field with the conductivity of the step, which removes the dielectric relaxation time-step limit. 'explicit' uses the field from the start of the step and requires relax\_time of about 1 or less. One of ``explicit``, ``semi_implicit``. Can be changed while running.
    * - ``advection``
      - string
-     - required
-     - Advection integrator. One of ``euler``, ``rk2``, ``muscl``. Can be changed while running.
+     - ``muscl``
+     - Time integrator for advection. 'muscl' extrapolates face states in time with transverse terms: one flux evaluation, the largest stable step. 'euler' uses one evaluation without time extrapolation. 'rk2' (Heun) uses two. The latter two take the smaller unsplit time step. One of ``euler``, ``rk2``, ``muscl``. Can be changed while running.
    * - ``floor_cdr``
      - boolean
-     - required
-     - Floor negative densities. Can be changed while running.
+     - ``true``
+     - Set negative densities to zero after each substep. This keeps densities physical at the cost of adding mass; turn on debug to print how much. Can be changed while running.
    * - ``debug``
      - boolean
-     - required
-     - Print debugging information. Can be changed while running.
+     - ``false``
+     - With floor\_cdr, print the relative mass that flooring adds to each species at every step. This costs extra reductions. Can be changed while running. Advanced.
    * - ``profile``
      - boolean
-     - required
-     - Profile the stepper. Can be changed while running.
+     - ``false``
+     - Print a timing breakdown of every time step to the pout files. Can be changed while running. Advanced.
    * - ``use_regrid_slopes``
      - boolean
-     - required
-     - Use slopes when interpolating to new grids. Can be changed while running.
+     - ``true``
+     - Only with semi-implicit field coupling: interpolate the stored conductivity and space charge to new grids with limited slopes (true) or piecewise constant (false). CDR densities follow the CDR solvers' own use\_regrid\_slopes. Can be changed while running.
    * - ``filter_rho``
      - integer
-     - required
-     - Number of filter passes over the space charge. At least ``0.0``. Can be changed while running.
+     - ``0``
+     - Only with semi-implicit field coupling: number of smoothing passes over the space charge before the field solve. They damp grid-scale noise, e.g. from discrete photons. 0 turns filtering off. At least ``0.0``. Can be changed while running. Advanced.
    * - ``filter_compensate``
      - boolean
-     - required
-     - Use a compensating filter pass. Can be changed while running.
+     - ``false``
+     - With filter\_rho > 0: add a compensating pass that restores the long-wavelength amplitude lost to the smoothing passes. Can be changed while running. Advanced.
    * - ``type``
      -  
      -  
@@ -336,44 +332,44 @@ Advances the CDR plasma equations with implicit-explicit spectral deferred corre
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - How much the stepper prints to the pout files. -1 prints nothing; values above 5 trace every function call. Can be changed while running.
    * - ``solver_verbosity``
      - integer
-     - required
-     - Verbosity of the solvers. Can be changed while running.
+     - ``-1``
+     - Verbosity given to all solvers of the stepper (CDR, field, radiative transfer, surface charge). It overrides the solvers' own verbosity options. -1 prints nothing. Can be changed while running.
    * - ``cfl``
      - number
-     - required
-     - CFL number of the time step. At least ``0.0``. Can be changed while running.
+     - ``0.8``
+     - Courant number. The time step is this fraction of the largest stable explicit transport step (advection, plus diffusion when diffusion is explicit). Values of 1 or more are generally unstable. At least ``0.0``. Can be changed while running.
    * - ``relax_time``
      - number
-     - required
-     - Time step relative to the dielectric relaxation time. At least ``0.0``. Can be changed while running.
+     - ``1e+99``
+     - Limits the time step to this multiple of the dielectric relaxation time eps0/sigma. Use a value of about 1 or less with explicit field coupling. With semi-implicit coupling the limit is not needed, and a large value switches it off. At least ``0.0``. Can be changed while running.
    * - ``min_dt``
      - number
-     - required
-     - Smallest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``0.0``
+     - Smallest time step. It overrides the stability limits, so keep it at 0 unless the run must not slow down. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt``
      - number
-     - required
-     - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``1e+99``
+     - Largest time step. It also limits how far the plasma moves between two regrids. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``fast_rte``
      - integer
-     - required
-     - Solve the radiative transfer equations every this many steps. At least ``1.0``. Can be changed while running.
+     - ``1``
+     - Solve the radiative transfer equations every this many time steps, reusing the last photon densities in between. 1 solves every step. At least ``1.0``. Can be changed while running. Advanced.
    * - ``fast_poisson``
      - integer
-     - required
-     - Solve the Poisson equation every this many steps. At least ``1.0``. Can be changed while running.
+     - ``1``
+     - Solve the Poisson equation every this many time steps, reusing the last field in between. Ignored with semi-implicit field coupling, which solves the field every step. At least ``1.0``. Can be changed while running. Advanced.
    * - ``source_comp``
      - list of number or string or booleans
-     - required
-     - Reaction terms: interp, or upwind <factor>. Can be changed while running.
+     - ``["interp"]``
+     - How densities enter the reaction terms. ["interp"] uses cell-centred densities, interpolated to cut-cell centroids. ["upwind", p] uses, for the first plasma species only, an upwind density weighted by face velocity to the power p, which can stabilize the electron drift-ionization coupling. Can be changed while running.
    * - ``physics``
      - block
      - required
-     - The plasma model.
+     - The plasma model: species, reactions, transport data and boundary conditions.
    * - ``field``
      - block
      - required
@@ -389,7 +385,7 @@ Advances the CDR plasma equations with implicit-explicit spectral deferred corre
    * - ``surface``
      - block
      -  
-     - The surface charge solver.
+     - Options of the solver for the surface charge on dielectric surfaces. Leave it out to use the solver defaults.
    * - ``tagger``
      - block
      -  
@@ -524,116 +520,116 @@ Computes inception voltages, or evolves the inception integrals in time.
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - Amount of diagnostic output from the stepper: -1 is silent, above 5 traces every call. Can be changed while running.
    * - ``profile``
      - boolean
-     - required
-     - Profile the stepper. Can be changed while running.
+     - ``false``
+     - Print the timings of each transient step. Can be changed while running.
    * - ``debug``
      - boolean
      - ``false``
-     - Print debugging information. Can be changed while running. Advanced.
+     - Run consistency checks of the field superposition and the particle integration, at extra cost. Can be changed while running. Advanced.
    * - ``mode``
      - string
-     - required
-     - Stationary computes inception voltages, transient evolves in time. One of ``stationary``, ``transient``.
+     - ``stationary``
+     - 'stationary' finds the inception voltage by sweeping the voltage; 'transient' evolves the inception integral and the ions in time along the voltage curve. One of ``stationary``, ``transient``.
    * - ``rel_step_dU``
      - number
-     - required
-     - Relative voltage step in the stationary mode.
+     - ``0.05``
+     - Stationary mode: largest relative increase of the voltage from one step of the sweep to the next. Must be positive. At least ``0.0``.
    * - ``step_dK``
      - number
-     - required
-     - Step in the inception integral when finding the inception voltage.
+     - ``1.0``
+     - Stationary mode: increase of the largest inception integral aimed for in each voltage step. At least ``0.0``.
    * - ``limit_max_K``
      - number
-     - required
-     - Largest inception integral considered.
+     - ``15.0``
+     - Stationary mode: the voltage sweep stops when the largest inception integral reaches this. Must be larger than K\_inception.
    * - ``K_inception``
      - number
      - required
-     - Inception integral at inception.
+     - Value of the inception integral, ln of the critical avalanche size, at which a streamer incepts. Typically 9 to 18 in air.
    * - ``eval_townsend``
      - boolean
-     - required
-     - Evaluate the Townsend criterion.
+     - ``true``
+     - Also evaluate the Townsend criterion for self-sustained discharges by ion feedback. Costs a second integration.
    * - ``output_file``
      - string
-     - required
-     - File the inception report is written to.
+     - ``report.txt``
+     - File the inception voltages (stationary) or the time series of K and T (transient) are written to.
    * - ``full_integration``
      - boolean
-     - required
-     - Integrate the full field line rather than stopping at K\_inception. Can be changed while running.
+     - ``true``
+     - Integrate the inception integral along the whole field line. When false, integration stops where the integral reaches K\_inception, which is cheaper but caps the reported values there. Can be changed while running.
    * - ``inception_alg``
      - string
-     - required
-     - Integration algorithm for the inception integral. One of ``euler``, ``trapz``. Can be changed while running.
+     - ``trapz``
+     - Integration rule for the inception integral along field lines; 'trapz' is second order. One of ``euler``, ``trapz``. Can be changed while running.
    * - ``min_phys_dx``
      - number
-     - required
-     - Smallest physical step. Unit: m. Can be changed while running.
+     - ``1e-10``
+     - Smallest step along a field line; takes precedence over the grid bounds. Must be positive. At least ``0.0``. Unit: m. Can be changed while running.
    * - ``max_phys_dx``
      - number
-     - required
-     - Largest physical step. Unit: m. Can be changed while running.
+     - ``1e+99``
+     - Largest step along a field line; takes precedence over the grid bounds. Must be positive. At least ``0.0``. Unit: m. Can be changed while running.
    * - ``min_grid_dx``
      - number
-     - required
-     - Smallest step, relative to the grid resolution. Can be changed while running.
+     - ``0.5``
+     - Smallest step along a field line in units of the grid spacing; also the precision of the boundary intersection. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``max_grid_dx``
      - number
-     - required
-     - Largest step, relative to the grid resolution. Can be changed while running.
+     - ``5.0``
+     - Largest step along a field line in units of the grid spacing. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``alpha_dx``
      - number
-     - required
-     - Step relative to the inverse ionization coefficient. Can be changed while running.
+     - ``5.0``
+     - Step along a field line in units of the avalanche length 1/alpha\_eff. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``grad_alpha_dx``
      - number
-     - required
-     - Step relative to the length scale of the ionization coefficient. Can be changed while running.
+     - ``0.1``
+     - Step along a field line in units of the length over which alpha\_eff changes, alpha\_eff/\|grad alpha\_eff\|. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``townsend_grid_dx``
      - number
-     - required
-     - Step of the Townsend tracking, relative to the grid resolution. Can be changed while running.
+     - ``2.0``
+     - Step of the ion tracking for the Townsend criterion, in units of the grid spacing. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``transport_alg``
      - string
-     - required
-     - Ion transport algorithm. One of ``euler``, ``heun``, ``imex``. Can be changed while running.
+     - ``heun``
+     - Transient mode: time integrator of the ion transport. One of ``euler``, ``heun``, ``imex``. Can be changed while running.
    * - ``ion_transport``
      - boolean
-     - required
-     - Transport the negative ions. Can be changed while running.
+     - ``true``
+     - Transient mode: transport the negative ions that seed avalanches. Can be changed while running.
    * - ``cfl``
      - number
-     - required
-     - CFL number of the time step. Can be changed while running.
+     - ``0.8``
+     - Transient mode: CFL number of the ion transport. At least ``0.0``. Can be changed while running.
    * - ``first_dt``
      - number
-     - required
-     - First time step. Unit: s. Can be changed while running.
+     - ``1e-09``
+     - Transient mode: first time step. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``min_dt``
      - number
-     - required
-     - Smallest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``0.0``
+     - Transient mode: smallest time step; overrides the CFL limit. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt``
      - number
-     - required
-     - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``1e+99``
+     - Transient mode: largest time step. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt_growth``
      - number
-     - required
-     - Largest relative growth of the time step. Can be changed while running.
+     - ``0.05``
+     - Transient mode: largest relative change of the voltage-curve time step from one step to the next, as a fraction (0.05 is 5 %). At least ``0.0``. Can be changed while running.
    * - ``voltage_eps``
      - number
-     - required
-     - Relative voltage change that triggers a field solve. Can be changed while running.
+     - ``0.02``
+     - Transient mode: largest relative change of the voltage in one time step. At least ``0.0``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``[]``
-     - Plot variables: field, poisson, tracer, ions, K, Uinc, bg\_rate, detachment, emission, alpha, eta, T. Can be changed while running.
+     - Extra variables in the plot files: field, poisson, tracer, ions, K (inception integral), Uinc (inception voltage), bg\_rate, detachment, emission, alpha, eta, T (Townsend criterion). Each element one of ``field``, ``poisson``, ``tracer``, ``ions``, ``K``, ``Uinc``, ``bg_rate``, ``detachment``, ``emission``, ``alpha``, ``eta``, ``T``. Can be changed while running.
    * - ``field``
      - block
      - required
@@ -674,58 +670,42 @@ Solves the Poisson equation once.
      - Type
      - Default
      - Description
-   * - ``init_rho``
-     - number
-     - required
-     - Amplitude of the Gaussian space charge, unless the case gives rho. Unit: C/m^3.
-   * - ``rho_radius``
-     - number
-     - required
-     - Radius of the Gaussian space charge. Unit: m.
-   * - ``rho_center``
-     - list of 3 numbers
-     - required
-     - Center of the Gaussian space charge. Unit: m.
-   * - ``init_sigma``
-     - number
-     - required
-     - Surface charge density, unless the case gives sigma. Unit: C/m^2.
    * - ``load_balance``
      - boolean
-     - required
-     - Load balance the realm of the field solver.
+     - ``false``
+     - Distribute boxes over ranks by the estimated cost of the field solve, instead of by cell count.
    * - ``box_sorting``
      - string
-     - required
-     - Box sorting when load balancing. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``.
+     - ``morton``
+     - Order of the boxes before they are distributed, when load\_balance is true: morton or hilbert keep neighbouring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``.
    * - ``realm``
      - string
-     - required
-     - Realm of the field solver.
+     - ``primal``
+     - Name of the grid realm of the field solver. Use the default unless the field solve should be load balanced separately from the rest.
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity.
+     - ``-1``
+     - Amount of diagnostic output from the stepper; also replaces the verbosity of its field and surface-charge solvers.
    * - ``field``
      - block
      - required
-     - The field solver.
+     - The field solver; its type (FieldSolverGMG, FieldSolverMG or FieldSolverAMG) selects the method.
    * - ``surface``
      - block
      -  
-     - The surface charge solver.
+     - Solver holding the surface charge on dielectric surfaces.
    * - ``tagger``
      - block
      -  
-     - The cell tagger.
+     - Optional cell tagger that refines the grid.
    * - ``rho``
      - object or array
      -  
-     - Space charge density, as a function of position.
+     - Space charge density as a function of position, in the gas and in the dielectrics. Zero if absent.
    * - ``sigma``
      - object or array
      -  
-     - Surface charge density, as a function of position.
+     - Surface charge density on dielectric surfaces as a function of position. Zero if absent.
    * - ``type``
      -  
      -  
@@ -768,112 +748,112 @@ Advances the ItoKMC equations with a Godunov splitting.
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - How much the stepper writes to the log. -1 is silent; values above 5 trace every function call, which is only useful for debugging. Can be changed while running.
    * - ``profile``
      - boolean
-     - required
-     - Profile the stepper. Can be changed while running.
+     - ``false``
+     - Print timings of the stages of each time step. Adds MPI barriers between the stages, so it slows the run; use it to find where the time goes. Can be changed while running.
    * - ``abort_on_failure``
      - boolean
-     - required
-     - Abort when a solver fails. Can be changed while running.
+     - ``true``
+     - Abort when the field solve does not converge. Otherwise a warning is printed and the run continues with the unconverged field. Can be changed while running.
    * - ``redistribute_cdr``
      - boolean
-     - required
-     - Redistribute the CDR reaction products. Can be changed while running.
+     - ``true``
+     - Redistribute the reaction products of the CDR species in cut cells, so that the small volume fraction does not damp them. Only applies when cdr\_products is 'mesh'. Can be changed while running.
    * - ``cdr_products``
      - string
-     - required
-     - How reaction products are put into the CDR solvers. One of ``mesh``, ``particle``. Can be changed while running.
+     - ``particle``
+     - How the production of CDR species by the reactions reaches the mesh. 'particle' deposits it as particles with the Ito solvers' deposition and cut-cell treatment; 'mesh' adds it to the cell where it was produced. One of ``mesh``, ``particle``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``[]``
-     - Plot variables: conductivity, current\_density, particles\_per\_patch. Can be changed while running.
+     - Extra stepper variables in the plot files: conductivity, current\_density, particles\_per\_patch. Each element one of ``conductivity``, ``current_density``, ``particles_per_patch``. Can be changed while running.
    * - ``merge_interval``
      - integer
-     - required
-     - Merge particles every this many steps. Can be changed while running.
+     - ``1``
+     - Merge and split the computational particles to the target of ito.\*.particles\_per\_cell every this many time steps. 1 merges every step; 0 or less never merges. Can be changed while running.
    * - ``dual_grid``
      - boolean
-     - required
-     - Put the particles on their own realm.
+     - ``false``
+     - Put the particles and the particle solvers on their own grids, load balanced separately from the field and CDR solvers. Pays off when the particles are unevenly distributed; costs copies between the two sets of grids.
    * - ``load_balance_particles``
      - boolean
-     - required
-     - Load balance the particle realm. Can be changed while running.
+     - ``false``
+     - Load balance the particle grids by the number of computational particles. Without dual\_grid these are the only grids. Can be changed while running.
    * - ``load_balance_fluid``
      - boolean
-     - required
-     - Load balance the fluid realm. Can be changed while running.
+     - ``false``
+     - Load balance the field and CDR grids by the field solver's cost per box. Only applies with dual\_grid, or when load\_balance\_particles is false. Can be changed while running.
    * - ``load_per_cell``
      - number
-     - required
-     - Load of a cell, relative to that of a particle. Can be changed while running.
+     - ``1.0``
+     - Cost of one grid cell relative to one computational particle, in particle load balancing. Raise it when the mesh work dominates the particle work. At least ``0.0``. Can be changed while running.
    * - ``box_sorting``
      - string
-     - required
-     - Box sorting when load balancing. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
+     - ``morton``
+     - Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves (morton, hilbert) keep neighbouring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
    * - ``load_indices``
      - list of integers
-     - required
-     - Ito species whose particles give the loads. Can be changed while running.
+     - ``[-1]``
+     - Indices of the Ito species whose computational particles count as load. -1 counts every species. Can be changed while running.
    * - ``min_particle_advection_cfl``
      - number
-     - required
-     - Smallest particle advection CFL number. Can be changed while running.
+     - ``0.0``
+     - Smallest time step in units of the particle advection time step. It overrides the relaxation and physics limits, so leave it at 0 unless the step must not collapse. At least ``0.0``. Can be changed while running.
    * - ``max_particle_advection_cfl``
      - number
-     - required
-     - Largest particle advection CFL number. Can be changed while running.
+     - ``10.0``
+     - Largest time step in units of the particle advection time step, the time a particle takes to drift one cell. Values above 1 let particles drift several cells per step. At least ``0.0``. Can be changed while running.
    * - ``min_particle_diffusion_cfl``
      - number
-     - required
-     - Smallest particle diffusion CFL number. Can be changed while running.
+     - ``0.0``
+     - Smallest time step in units of the particle diffusion time step. At least ``0.0``. Can be changed while running.
    * - ``max_particle_diffusion_cfl``
      - number
-     - required
-     - Largest particle diffusion CFL number. Can be changed while running.
+     - ``1e+99``
+     - Largest time step in units of the particle diffusion time step. The default places no limit. At least ``0.0``. Can be changed while running.
    * - ``min_particle_advection_diffusion_cfl``
      - number
-     - required
-     - Smallest particle advection-diffusion CFL number. Can be changed while running.
+     - ``0.0``
+     - Smallest time step in units of the particle advection-diffusion time step. At least ``0.0``. Can be changed while running.
    * - ``max_particle_advection_diffusion_cfl``
      - number
-     - required
-     - Largest particle advection-diffusion CFL number. Can be changed while running.
+     - ``1e+99``
+     - Largest time step in units of the particle advection-diffusion time step. The default places no limit. At least ``0.0``. Can be changed while running.
    * - ``fluid_advection_diffusion_cfl``
      - number
-     - required
-     - Advection-diffusion CFL number of the CDR solvers. Can be changed while running.
+     - ``0.5``
+     - CFL number of the explicit transport of the CDR and solid species. At most 0.9. At least ``0.0``. At most ``0.9``. Can be changed while running.
    * - ``relax_dt_factor``
      - number
-     - required
-     - Time step relative to the dielectric relaxation time. Can be changed while running.
+     - ``500.0``
+     - Largest time step in units of the dielectric relaxation time. The field update is semi-implicit, so values much larger than 1 are stable; lower it if the space charge oscillates. At least ``0.0``. Can be changed while running.
    * - ``min_dt``
      - number
-     - required
-     - Smallest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``0.0``
+     - Smallest time step. It overrides every other restriction, including the stability limits, so leave it at 0 unless the step must not collapse. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt``
      - number
-     - required
+     - ``1e+99``
      - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_growth_dt``
      - number
-     - required
-     - Largest relative growth of the time step. Can be changed while running.
+     - ``1e+99``
+     - Largest factor by which the time step may grow from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
    * - ``max_shrink_dt``
      - number
-     - required
-     - Largest relative shrinking of the time step. Can be changed while running.
+     - ``1e+99``
+     - Largest factor by which the time step may shrink from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
    * - ``physics_dt_factor``
      - number
-     - required
-     - Time step relative to the one the physics gives. Can be changed while running.
+     - ``1.0``
+     - Largest time step in units of the time step the reactions give. Large values effectively disable the restriction. At least ``0.0``. Can be changed while running.
    * - ``eb_tolerance``
      - number
-     - required
-     - Tolerance of the particle-boundary intersection. Can be changed while running.
+     - ``0.0``
+     - Distance, in units of the grid spacing, that a particle may lie behind the embedded boundary of a cut cell and still be kept. 0 removes every particle behind the boundary. At least ``0.0``. Can be changed while running.
    * - ``physics``
      - block
      - required
@@ -904,64 +884,64 @@ Advances the ItoKMC equations with a Godunov splitting.
      - The cell tagger.
    * - ``extend_conductivity``
      - boolean
-     - required
-     - Extend the conductivity into cut cells. Can be changed while running.
+     - ``true``
+     - Include the particles absorbed by the embedded boundary in this step's conductivity, which avoids an artificial drop of the conductivity next to the boundary. Can be changed while running.
    * - ``algorithm``
      - string
-     - required
-     - Time integrator. One of ``euler_maruyama``. Can be changed while running.
+     - ``euler_maruyama``
+     - Integrator of the particle transport. Only 'euler\_maruyama' is available. One of ``euler_maruyama``. Can be changed while running.
    * - ``abort_max_field``
      - number
-     - required
-     - Abort when the field exceeds this. Unit: V/m. Can be changed while running.
+     - ``0.0``
+     - Stop the run when the largest reduced electric field exceeds this. 0 or less never stops. Unit: Td. Can be changed while running.
    * - ``rho_filter_num``
      - integer
-     - required
-     - Number of filter passes over the space charge. Can be changed while running.
+     - ``0``
+     - Number of filter passes over the space charge, to damp particle noise. 0 disables the filter. At least ``0.0``. Can be changed while running.
    * - ``rho_filter_max_stride``
      - integer
-     - required
-     - Largest stride of the space charge filter. Can be changed while running.
+     - ``1``
+     - Each pass over the space charge filters with strides 1 up to this. It may not exceed mesh.num\_ghost. At least ``1.0``. Can be changed while running.
    * - ``rho_filter_alpha``
      - number
-     - required
-     - Weight of the space charge filter. Can be changed while running.
+     - ``0.5``
+     - Weight of the cell itself in the space charge filter, between 0 and 1 exclusive; 0.5 is a bilinear filter. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``cond_filter_num``
      - integer
-     - required
-     - Number of filter passes over the conductivity. Can be changed while running.
+     - ``0``
+     - Number of filter passes over the conductivity, to damp particle noise. 0 disables the filter. At least ``0.0``. Can be changed while running.
    * - ``cond_filter_max_stride``
      - integer
-     - required
-     - Largest stride of the conductivity filter. Can be changed while running.
+     - ``1``
+     - Each pass over the conductivity filters with strides 1 up to this. It may not exceed mesh.num\_ghost. At least ``1.0``. Can be changed while running.
    * - ``cond_filter_alpha``
      - number
-     - required
-     - Weight of the conductivity filter. Can be changed while running.
+     - ``0.5``
+     - Weight of the cell itself in the conductivity filter, between 0 and 1 exclusive; 0.5 is a bilinear filter. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``checkpoint_particles``
      - boolean
-     - ``false``
-     - Write the particles to checkpoint files. Can be changed while running.
+     - ``true``
+     - Write the point particles of the semi-implicit field update to checkpoint files. Without them a restart cannot regrid at once. Can be changed while running.
    * - ``secondary_emission``
      - string
-     - required
-     - Emit secondary particles before or after the reactions. One of ``before_reactions``, ``after_reactions``. Can be changed while running.
+     - ``after_reactions``
+     - Whether secondary particles from the boundaries are emitted before the reactions, so they react in the same step, or after. One of ``before_reactions``, ``after_reactions``. Can be changed while running.
    * - ``diffusive_deposit``
      - string
-     - required
-     - Deposition of particles that diffuse into the boundary. One of ``inside``, ``cancel``, ``reflect_rho``, ``reflect_ito``. Can be changed while running.
+     - ``reflect_ito``
+     - How a particle whose diffusion step crosses the embedded boundary is treated in the semi-implicit field update. 'reflect\_ito' reflects the diffusion step; 'reflect\_rho' reflects only the charge deposit; 'cancel' deposits the charge where the particle started; 'inside' deposits it inside the solid, where it is lost to the field. One of ``inside``, ``cancel``, ``reflect_rho``, ``reflect_ito``. Can be changed while running.
    * - ``rho_dagger_hop``
      - boolean
-     - required
-     - Use the particle hop when computing the predicted space charge. Can be changed while running.
+     - ``true``
+     - Include the stochastic diffusion step in the predicted space charge of the semi-implicit field update. Turning it off makes the predicted charge less noisy but ignores diffusion in the field update. Can be changed while running.
    * - ``reactive_E_centering``
      - number
-     - required
-     - Centering of the field used by the reactions, between 0 and 1. At least ``0.0``. At most ``1.0``. Can be changed while running.
+     - ``0.5``
+     - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centred field. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``plot_particles``
      - boolean
      - ``false``
-     - Write the particles at every plot. Can be changed while running.
+     - Write the Ito particles to H5Part files in particles/ at every plot file. Can be changed while running.
    * - ``type``
      -  
      -  
@@ -984,112 +964,112 @@ Evolves the background ionization until the field settles.
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - How much the stepper writes to the log. -1 is silent; values above 5 trace every function call, which is only useful for debugging. Can be changed while running.
    * - ``profile``
      - boolean
-     - required
-     - Profile the stepper. Can be changed while running.
+     - ``false``
+     - Print timings of the stages of each time step. Adds MPI barriers between the stages, so it slows the run; use it to find where the time goes. Can be changed while running.
    * - ``abort_on_failure``
      - boolean
-     - required
-     - Abort when a solver fails. Can be changed while running.
+     - ``true``
+     - Abort when the field solve does not converge. Otherwise a warning is printed and the run continues with the unconverged field. Can be changed while running.
    * - ``redistribute_cdr``
      - boolean
-     - required
-     - Redistribute the CDR reaction products. Can be changed while running.
+     - ``true``
+     - Redistribute the reaction products of the CDR species in cut cells, so that the small volume fraction does not damp them. Only applies when cdr\_products is 'mesh'. Can be changed while running.
    * - ``cdr_products``
      - string
-     - required
-     - How reaction products are put into the CDR solvers. One of ``mesh``, ``particle``. Can be changed while running.
+     - ``particle``
+     - How the production of CDR species by the reactions reaches the mesh. 'particle' deposits it as particles with the Ito solvers' deposition and cut-cell treatment; 'mesh' adds it to the cell where it was produced. One of ``mesh``, ``particle``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``[]``
-     - Plot variables: conductivity, current\_density, particles\_per\_patch. Can be changed while running.
+     - Extra stepper variables in the plot files: conductivity, current\_density, particles\_per\_patch. Each element one of ``conductivity``, ``current_density``, ``particles_per_patch``. Can be changed while running.
    * - ``merge_interval``
      - integer
-     - required
-     - Merge particles every this many steps. Can be changed while running.
+     - ``1``
+     - Merge and split the computational particles to the target of ito.\*.particles\_per\_cell every this many time steps. 1 merges every step; 0 or less never merges. Can be changed while running.
    * - ``dual_grid``
      - boolean
-     - required
-     - Put the particles on their own realm.
+     - ``false``
+     - Put the particles and the particle solvers on their own grids, load balanced separately from the field and CDR solvers. Pays off when the particles are unevenly distributed; costs copies between the two sets of grids.
    * - ``load_balance_particles``
      - boolean
-     - required
-     - Load balance the particle realm. Can be changed while running.
+     - ``false``
+     - Load balance the particle grids by the number of computational particles. Without dual\_grid these are the only grids. Can be changed while running.
    * - ``load_balance_fluid``
      - boolean
-     - required
-     - Load balance the fluid realm. Can be changed while running.
+     - ``false``
+     - Load balance the field and CDR grids by the field solver's cost per box. Only applies with dual\_grid, or when load\_balance\_particles is false. Can be changed while running.
    * - ``load_per_cell``
      - number
-     - required
-     - Load of a cell, relative to that of a particle. Can be changed while running.
+     - ``1.0``
+     - Cost of one grid cell relative to one computational particle, in particle load balancing. Raise it when the mesh work dominates the particle work. At least ``0.0``. Can be changed while running.
    * - ``box_sorting``
      - string
-     - required
-     - Box sorting when load balancing. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
+     - ``morton``
+     - Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves (morton, hilbert) keep neighbouring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
    * - ``load_indices``
      - list of integers
-     - required
-     - Ito species whose particles give the loads. Can be changed while running.
+     - ``[-1]``
+     - Indices of the Ito species whose computational particles count as load. -1 counts every species. Can be changed while running.
    * - ``min_particle_advection_cfl``
      - number
-     - required
-     - Smallest particle advection CFL number. Can be changed while running.
+     - ``0.0``
+     - Smallest time step in units of the particle advection time step. It overrides the relaxation and physics limits, so leave it at 0 unless the step must not collapse. At least ``0.0``. Can be changed while running.
    * - ``max_particle_advection_cfl``
      - number
-     - required
-     - Largest particle advection CFL number. Can be changed while running.
+     - ``10.0``
+     - Largest time step in units of the particle advection time step, the time a particle takes to drift one cell. Values above 1 let particles drift several cells per step. At least ``0.0``. Can be changed while running.
    * - ``min_particle_diffusion_cfl``
      - number
-     - required
-     - Smallest particle diffusion CFL number. Can be changed while running.
+     - ``0.0``
+     - Smallest time step in units of the particle diffusion time step. At least ``0.0``. Can be changed while running.
    * - ``max_particle_diffusion_cfl``
      - number
-     - required
-     - Largest particle diffusion CFL number. Can be changed while running.
+     - ``1e+99``
+     - Largest time step in units of the particle diffusion time step. The default places no limit. At least ``0.0``. Can be changed while running.
    * - ``min_particle_advection_diffusion_cfl``
      - number
-     - required
-     - Smallest particle advection-diffusion CFL number. Can be changed while running.
+     - ``0.0``
+     - Smallest time step in units of the particle advection-diffusion time step. At least ``0.0``. Can be changed while running.
    * - ``max_particle_advection_diffusion_cfl``
      - number
-     - required
-     - Largest particle advection-diffusion CFL number. Can be changed while running.
+     - ``1e+99``
+     - Largest time step in units of the particle advection-diffusion time step. The default places no limit. At least ``0.0``. Can be changed while running.
    * - ``fluid_advection_diffusion_cfl``
      - number
-     - required
-     - Advection-diffusion CFL number of the CDR solvers. Can be changed while running.
+     - ``0.5``
+     - CFL number of the explicit transport of the CDR and solid species. At most 0.9. At least ``0.0``. At most ``0.9``. Can be changed while running.
    * - ``relax_dt_factor``
      - number
-     - required
-     - Time step relative to the dielectric relaxation time. Can be changed while running.
+     - ``500.0``
+     - Largest time step in units of the dielectric relaxation time. The field update is semi-implicit, so values much larger than 1 are stable; lower it if the space charge oscillates. At least ``0.0``. Can be changed while running.
    * - ``min_dt``
      - number
-     - required
-     - Smallest time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``0.0``
+     - Smallest time step. It overrides every other restriction, including the stability limits, so leave it at 0 unless the step must not collapse. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_dt``
      - number
-     - required
+     - ``1e+99``
      - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``max_growth_dt``
      - number
-     - required
-     - Largest relative growth of the time step. Can be changed while running.
+     - ``1e+99``
+     - Largest factor by which the time step may grow from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
    * - ``max_shrink_dt``
      - number
-     - required
-     - Largest relative shrinking of the time step. Can be changed while running.
+     - ``1e+99``
+     - Largest factor by which the time step may shrink from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
    * - ``physics_dt_factor``
      - number
-     - required
-     - Time step relative to the one the physics gives. Can be changed while running.
+     - ``1.0``
+     - Largest time step in units of the time step the reactions give. Large values effectively disable the restriction. At least ``0.0``. Can be changed while running.
    * - ``eb_tolerance``
      - number
-     - required
-     - Tolerance of the particle-boundary intersection. Can be changed while running.
+     - ``0.0``
+     - Distance, in units of the grid spacing, that a particle may lie behind the embedded boundary of a cut cell and still be kept. 0 removes every particle behind the boundary. At least ``0.0``. Can be changed while running.
    * - ``physics``
      - block
      - required
@@ -1120,80 +1100,80 @@ Evolves the background ionization until the field settles.
      - The cell tagger.
    * - ``extend_conductivity``
      - boolean
-     - required
-     - Extend the conductivity into cut cells. Can be changed while running.
+     - ``true``
+     - Include the particles absorbed by the embedded boundary in this step's conductivity, which avoids an artificial drop of the conductivity next to the boundary. Can be changed while running.
    * - ``algorithm``
      - string
-     - required
-     - Time integrator. One of ``euler_maruyama``. Can be changed while running.
+     - ``euler_maruyama``
+     - Integrator of the particle transport. Only 'euler\_maruyama' is available. One of ``euler_maruyama``. Can be changed while running.
    * - ``abort_max_field``
      - number
-     - required
-     - Abort when the field exceeds this. Unit: V/m. Can be changed while running.
+     - ``0.0``
+     - Stop the run when the largest reduced electric field exceeds this. 0 or less never stops. Unit: Td. Can be changed while running.
    * - ``rho_filter_num``
      - integer
-     - required
-     - Number of filter passes over the space charge. Can be changed while running.
+     - ``0``
+     - Number of filter passes over the space charge, to damp particle noise. 0 disables the filter. At least ``0.0``. Can be changed while running.
    * - ``rho_filter_max_stride``
      - integer
-     - required
-     - Largest stride of the space charge filter. Can be changed while running.
+     - ``1``
+     - Each pass over the space charge filters with strides 1 up to this. It may not exceed mesh.num\_ghost. At least ``1.0``. Can be changed while running.
    * - ``rho_filter_alpha``
      - number
-     - required
-     - Weight of the space charge filter. Can be changed while running.
+     - ``0.5``
+     - Weight of the cell itself in the space charge filter, between 0 and 1 exclusive; 0.5 is a bilinear filter. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``cond_filter_num``
      - integer
-     - required
-     - Number of filter passes over the conductivity. Can be changed while running.
+     - ``0``
+     - Number of filter passes over the conductivity, to damp particle noise. 0 disables the filter. At least ``0.0``. Can be changed while running.
    * - ``cond_filter_max_stride``
      - integer
-     - required
-     - Largest stride of the conductivity filter. Can be changed while running.
+     - ``1``
+     - Each pass over the conductivity filters with strides 1 up to this. It may not exceed mesh.num\_ghost. At least ``1.0``. Can be changed while running.
    * - ``cond_filter_alpha``
      - number
-     - required
-     - Weight of the conductivity filter. Can be changed while running.
+     - ``0.5``
+     - Weight of the cell itself in the conductivity filter, between 0 and 1 exclusive; 0.5 is a bilinear filter. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``checkpoint_particles``
      - boolean
-     - ``false``
-     - Write the particles to checkpoint files. Can be changed while running.
+     - ``true``
+     - Write the point particles of the semi-implicit field update to checkpoint files. Without them a restart cannot regrid at once. Can be changed while running.
    * - ``secondary_emission``
      - string
-     - required
-     - Emit secondary particles before or after the reactions. One of ``before_reactions``, ``after_reactions``. Can be changed while running.
+     - ``after_reactions``
+     - Whether secondary particles from the boundaries are emitted before the reactions, so they react in the same step, or after. One of ``before_reactions``, ``after_reactions``. Can be changed while running.
    * - ``diffusive_deposit``
      - string
-     - required
-     - Deposition of particles that diffuse into the boundary. One of ``inside``, ``cancel``, ``reflect_rho``, ``reflect_ito``. Can be changed while running.
+     - ``reflect_ito``
+     - How a particle whose diffusion step crosses the embedded boundary is treated in the semi-implicit field update. 'reflect\_ito' reflects the diffusion step; 'reflect\_rho' reflects only the charge deposit; 'cancel' deposits the charge where the particle started; 'inside' deposits it inside the solid, where it is lost to the field. One of ``inside``, ``cancel``, ``reflect_rho``, ``reflect_ito``. Can be changed while running.
    * - ``rho_dagger_hop``
      - boolean
-     - required
-     - Use the particle hop when computing the predicted space charge. Can be changed while running.
+     - ``true``
+     - Include the stochastic diffusion step in the predicted space charge of the semi-implicit field update. Turning it off makes the predicted charge less noisy but ignores diffusion in the field update. Can be changed while running.
    * - ``reactive_E_centering``
      - number
-     - required
-     - Centering of the field used by the reactions, between 0 and 1. At least ``0.0``. At most ``1.0``. Can be changed while running.
+     - ``0.5``
+     - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centred field. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``plot_particles``
      - boolean
      - ``false``
-     - Write the particles at every plot. Can be changed while running.
+     - Write the Ito particles to H5Part files in particles/ at every plot file. Can be changed while running.
    * - ``max_field_exit_crit``
      - number
-     - ``1.7976931348623157e+308``
-     - Stop when the largest change of the field is below this.
+     - ``0.0``
+     - Stop when the largest field has grown by more than this fraction of the largest background (space-charge-free) field. 0 or less never stops.
    * - ``rel_field_exit_crit``
      - number
-     - ``1.7976931348623157e+308``
-     - Stop when the largest relative change of the field is below this.
+     - ``0.0``
+     - Stop when the field in any cell differs from the background field by more than this fraction. 0 or less never stops.
    * - ``optical_solver``
      - string
-     - ``2PN2``
-     - Radiative transfer solver whose photons are counted.
+     -  
+     - Name of the CDR species whose density and source are integrated and reported each step, e.g. an optically emitting excited state. Nothing is reported when absent.
    * - ``max_initial_time_step``
      - number
      - ``0.0``
-     - Largest first time step. Unit: s.
+     - Largest first time step. 0 places no limit. Unit: s.
    * - ``type``
      -  
      -  
@@ -1216,40 +1196,40 @@ Integrates an ordinary differential equation in every cell.
      - Description
    * - ``init_phi``
      - number
-     - required
-     - Initial value, unless the case gives initial\_data.
+     - ``0.0``
+     - Initial value of every component in every cell. Ignored when initial\_data is given.
    * - ``frequency``
      - number
-     - required
-     - Frequency of the source term, unless the case gives rhs. Unit: 1/s.
+     - ``1.0``
+     - Frequency f of the default right-hand side dy/dt = cos(2 pi f t). Ignored when rhs is given. Unit: 1/s.
    * - ``dt``
      - number
      - required
-     - Time step. At least ``0.0``. Unit: s.
+     - Fixed time step. Must be positive. At least ``0.0``. Unit: s.
    * - ``components``
      - integer
      - ``1``
-     - Number of components. At least ``1.0``.
+     - Number of coupled ODEs per cell; initial\_data and rhs then need one entry per component, and rhs can use y0, y1, ... At least ``1.0``.
    * - ``integration``
      - string
-     - required
-     - Time integrator. One of ``euler``, ``rk2``, ``rk4``. Can be changed while running.
+     - ``rk2``
+     - Time integrator: 'euler' (first order) or 'rk2' (Heun, second order). One of ``euler``, ``rk2``. Can be changed while running.
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - Amount of diagnostic output from the stepper; above 5 every call is traced. Can be changed while running.
    * - ``ode``
      - block
      -  
-     - The ODE solver.
+     - Options of the ODE solver.
    * - ``initial_data``
      - object or array
      -  
-     - Initial values, as functions of position.
+     - One function of position per component; replaces init\_phi.
    * - ``rhs``
      - object or array
      -  
-     - Right-hand side, as functions of time and the components.
+     - One function per component of time t and the components y0, y1, ...; replaces the default cos(2 pi frequency t).
    * - ``type``
      -  
      -  
@@ -1272,36 +1252,36 @@ Solves the radiative transfer equation.
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity. Can be changed while running.
+     - ``-1``
+     - Amount of diagnostic output from the time stepper. Negative is silent. Can be changed while running.
    * - ``realm``
      - string
-     - required
-     - Realm of the solver.
+     - ``primal``
+     - Name of the grid realm the radiative transfer solver lives on.
    * - ``dt``
      - number
-     - required
-     - Time step. At least ``0.0``. Unit: s. Can be changed while running.
+     - ``1e-10``
+     - Fixed time step. Sets the implicit step of a time-dependent EddingtonSP1 solver and the photon flight time of a non-instantaneous McPhoto solver; for stationary solvers it only sets the output cadence. Must be positive. At least ``0.0``. Unit: s. Can be changed while running.
    * - ``kappa``
      - number
      - required
-     - Absorption coefficient. Unit: 1/m.
+     - Absorption coefficient: the inverse of the photon mean free path. Unit: 1/m.
    * - ``blob_amplitude``
      - number
      - required
-     - Amplitude of the Gaussian source.
+     - Peak value of the Gaussian source term (photons produced per unit volume and time, as the solver interprets its source).
    * - ``blob_radius``
      - number
-     - required
-     - Radius of the Gaussian source. Unit: m.
+     - ``0.05``
+     - Standard deviation R of the Gaussian source exp(-\|x-x0\|^2/(2R^2)). Unit: m.
    * - ``blob_center``
      - list of 3 numbers
      - required
-     - Center of the Gaussian source. Unit: m.
+     - Centre x0 of the Gaussian source. Unit: m.
    * - ``rte``
      - block
      - required
-     - The radiative transfer solver.
+     - Options of the radiative transfer solver; its type selects EddingtonSP1 or McPhoto.
    * - ``type``
      -  
      -  
@@ -1324,28 +1304,28 @@ Advects tracer particles.
      - Description
    * - ``verbosity``
      - integer
-     - required
-     - Verbosity.
+     - ``-1``
+     - Amount of diagnostic output from the time stepper. Negative is silent. Can be changed while running.
    * - ``cfl``
      - number
-     - required
-     - CFL number of the time step. At least ``0.0``.
+     - ``1.0``
+     - Time step as a fraction of the largest step at which no particle moves more than one cell in any direction. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``integration``
      - string
-     - required
-     - Time integrator. One of ``euler``, ``rk2``, ``rk4``.
+     - ``rk4``
+     - Time integrator for the particle positions: 'euler' (first order), 'rk2' (Heun, second order) or 'rk4' (classical fourth-order Runge-Kutta). One of ``euler``, ``rk2``, ``rk4``. Can be changed while running.
    * - ``velocity_field``
-     - integer
-     - required
-     - Velocity field: 0 is diagonal, 1 is rotational. At least ``0.0``. At most ``1.0``.
+     - string
+     - ``rotational``
+     - Prescribed velocity field: 'diagonal' (unit velocity in every coordinate direction) or 'rotational' (rotation about the z-axis with angular velocity 1/s). One of ``diagonal``, ``rotational``.
    * - ``initial_particles``
-     - number
-     - required
-     - Number of initial particles. At least ``0.0``.
+     - integer
+     - ``10000``
+     - Number of particles drawn uniformly over the domain at start; those inside the embedded boundary are removed. At least ``0.0``.
    * - ``tracer``
      - block
      -  
-     - The tracer particle solver.
+     - Options of the tracer particle solver.
    * - ``type``
      -  
      -  

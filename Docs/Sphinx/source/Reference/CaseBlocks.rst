@@ -37,143 +37,131 @@ Time stepping, output and regrids.
    * - ``verbosity``
      - integer
      - ``2``
-     - Verbosity of the Driver. Can be changed while running.
+     - How much the Driver writes to pout. 0 or less writes nothing, 1 adds a report of the grids and of every time step, and higher values trace the Driver's work in more detail. Can be changed while running.
    * - ``profile``
      - boolean
      - ``false``
-     - Profile the run. Advanced.
+     - Write the time spent in each part of every regrid, plot file and checkpoint file to pout. Advanced.
    * - ``geometry_generation``
      - string
      - ``chombo-discharge``
-     - Geometry generator. One of ``chombo-discharge``, ``chombo``, ``polyhedral``.
+     - The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for a cell spacing that differs between directions, and for simulation levels finer than mesh.max\_eb\_depth), 'chombo-discharge' (Chombo's moments, generated in parallel), or 'chombo' (Chombo's own serial generator, for testing). One of ``chombo-discharge``, ``chombo``, ``polyhedral``.
    * - ``geometry_scan_level``
      - integer
      - ``0``
-     - Geometry scan level of the chombo-discharge geometry generator. Advanced.
+     - Level where the geometry generator starts looking for cut cells: 0 is the coarsest AMR level, a positive value a finer AMR level (at most mesh.max\_eb\_depth), and a negative value that many coarsenings of the coarsest level. Starting coarser can speed up large domains. Not used by the 'chombo' generator. Advanced.
    * - ``ebis_memory_load_balance``
      - boolean
      - ``false``
-     - Use the memory as loads when Chombo generates the geometry. Advanced.
+     - With the 'chombo' generator, balance the geometry generation by memory instead of by cell count. Ignored by the other generators. Advanced.
    * - ``output_dt``
      - number
      - ``-1.0``
-     - Time between plot files. Values of 0 or less give step-based output. Unit: s. Can be changed while running.
+     - Simulation time between plot files. When positive, plot files are written at every multiple of it, the time step is shortened to land there, and plot\_interval is not used. Zero or less writes plot files by step count. Unit: s. Can be changed while running.
    * - ``plot_interval``
      - integer
      - ``50``
-     - Steps between plot files. 0 or less means no plot files. Can be changed while running.
+     - Steps between plot files; the last step always writes one. Zero or less writes no plot files, unless output\_dt is positive. Can be changed while running.
    * - ``checkpoint_interval``
      - integer
      - ``500``
-     - Steps between checkpoint files. 0 or less means no checkpoint files. Can be changed while running.
+     - Steps between checkpoint files; the last step always writes one. Zero or less writes none, and with polyhedral geometry no graph file either. Can be changed while running.
    * - ``regrid_interval``
      - integer
      - ``2``
-     - Steps between regrids. 0 or less means no regrids. Can be changed while running.
+     - Steps between regrids. Zero or less never regrids. Has no effect when mesh.max\_sim\_depth is 0, and without a cell tagger a regrid only follows changes of the geometric refinement. Can be changed while running.
    * - ``write_regrid_files``
      - boolean
      - ``false``
-     - Write plot files during regrids. Can be changed while running. Advanced.
+     - Write a plot file just before and just after every regrid, into regrid/. For debugging regrids. Can be changed while running. Advanced.
    * - ``write_restart_files``
      - boolean
      - ``false``
-     - Write a plot file after a restart. Can be changed while running. Advanced.
+     - Write a plot file right after a restart has read its checkpoint, into restart/. Can be changed while running. Advanced.
    * - ``initial_regrids``
      - integer
      - ``0``
-     - Number of regrids before the first step.
+     - Regrids done before the first time step, on a fresh run and on a restart. On a fresh run the initial data is set again on the new grids, so the cell tagger can refine the initial data. At least ``0.0``.
    * - ``do_init_load_balance``
      - boolean
      - ``false``
-     - Load balance the first step of a fresh run.
+     - On a fresh run, load balance the grids with the time stepper's loads once the initial data is set, before the first step.
    * - ``start_time``
      - number
      - ``0.0``
-     - Start time of a fresh run. Unit: s.
+     - Simulation time at the start of a fresh run. A restart uses the time in the checkpoint file. Unit: s.
    * - ``stop_time``
      - number
      - ``1.0``
-     - Stop time. Unit: s. Can be changed while running.
+     - Simulation time at which the run stops; the last step is shortened to end there. The run stops at whichever of stop\_time and max\_steps comes first. Unit: s. Can be changed while running.
    * - ``max_steps``
      - integer
      - ``100``
-     - Maximum number of steps. Can be changed while running.
+     - Step number at which the run stops, counted from the start of the simulation, so a restart from step N takes max\_steps - N more steps. 0 sets up, writes the initial output and stops. At least ``0.0``. Can be changed while running.
    * - ``geometry_only``
      - boolean
      - ``false``
-     - Write the geometry and stop.
+     - Build the geometry and the grids it refines, write them to a plot file in geo/ and stop, without setting up the time stepper.
    * - ``write_memory``
      - boolean
      - ``false``
-     - Write a memory report. Can be changed while running. Advanced.
+     - Write the peak and unfreed memory of every rank to mpi/memory/ at every step. Needs a build with memory tracking, and plot files switched on. Can be changed while running. Advanced.
    * - ``write_loads``
      - boolean
      - ``false``
-     - Write the accumulated computational loads. Can be changed while running. Advanced.
+     - Write the computational load of every rank to mpi/loads/ at every step. Needs plot files switched on. Can be changed while running. Advanced.
    * - ``output_directory``
      - string
      - ``./``
-     - Output directory.
+     - Directory of the plot files, checkpoint files, run log and other output. Created if it does not exist.
    * - ``output_names``
      - string
      - ``simulation``
-     - Stem of the output file names.
+     - Stem of the output file names, as in <stem>.step0000010.2d.hdf5. A restart reads chk/<stem>.check<step>.<dim>d.hdf5.
    * - ``max_plot_depth``
      - integer
      - ``-1``
-     - Finest level in plot files. -1 means the finest level. Can be changed while running.
-   * - ``max_chk_depth``
-     - integer
-     - ``-1``
-     - Finest level in checkpoint files. -1 means the finest level.
+     - Finest level written to plot files; negative writes every level. Lowering it makes plot files smaller. Can be changed while running.
    * - ``num_plot_ghost``
      - integer
      - ``1``
-     - Number of ghost cells in plot files. Can be changed while running.
+     - Ghost cells around every box in plot files. 0 makes the files smaller; visualization tools use the ghost cells to render smoothly across boxes. At least ``0.0``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["levelset"]``
-     - Driver variables in plot files: tags, mpi\_rank, levelset, loads. Can be changed while running.
+     - Driver variables written to plot files: 'tags' (cells tagged for refinement), 'mpi\_rank' (rank owning each box), 'levelset' (the level-set function of the geometry) and 'loads' (computational load of each box). An empty list writes none. Each element one of ``tags``, ``mpi_rank``, ``levelset``, ``loads``. Can be changed while running.
    * - ``restart``
      - integer
      - ``0``
-     - Step to restart from. 0 or less means a fresh run.
+     - Step of the checkpoint file to restart from; 0 or less starts a fresh run.
    * - ``superseded``
      - string
      - ``move``
-     - What a run segment does with the outputs of earlier segments beyond its start step. One of ``move``, ``keep``, ``delete``.
+     - What a run does with output files of earlier runs whose step is later than its own start step: 'move' them to superseded/segment\_<s>/, 'keep' them in place, where they may be overwritten, or 'delete' them. One of ``move``, ``keep``, ``delete``.
    * - ``allow_coarsening``
      - boolean
      - ``true``
-     - Allow the cell tagger to remove levels. Can be changed while running.
+     - If true, the geometric refinement (refine\_electrodes, refine\_dielectrics, refine\_angles) is kept only up to the finest level the cell tagger tags, so levels are removed when the tagger no longer asks for them. If false, the geometric refinement is always kept. Can be changed while running; takes effect at the next regrid.
    * - ``grow_geo_tags``
      - integer
      - ``2``
-     - Number of cells by which geometric tags are grown. Can be changed while running.
+     - Cells by which the geometric refinement tags are grown, so that refined regions extend this far from the surface. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``refine_angles``
      - number
      - ``30.0``
-     - Refine cut cells where the normals differ by more than this angle. At least ``0.0``. Unit: degree. Can be changed while running.
+     - Refine cut cells whose normal differs by more than this angle from that of a nearby cut cell, i.e. refine curved surfaces. 180 or more refines none by curvature. With polyhedral geometry it also decides where the geometry is resolved, unless geometry.refine\_angles is set. At least ``0.0``. Unit: degree. Can be changed while running; takes effect at the next regrid.
    * - ``refine_electrodes``
      - integer
      - ``0``
-     - Level to which electrode surfaces are refined. Less than 0 means every level. Can be changed while running.
+     - Level to which every electrode surface is refined. 0 refines none, and a negative value refines to mesh.max\_eb\_depth. Can be changed while running; takes effect at the next regrid.
    * - ``refine_dielectrics``
      - integer
      - ``0``
-     - Level to which dielectric surfaces are refined. Less than 0 means every level. Can be changed while running.
-   * - ``coarsening``
-     - boolean
-     - ``true``
-     - Let the cell tagger coarsen cells. Advanced.
-   * - ``use_old_checkpoint``
-     - boolean
-     - ``false``
-     - Checkpoint format. True gives one data set per variable, false batches them. Advanced.
+     - Level to which every dielectric surface is refined. 0 refines none, and a negative value refines to mesh.max\_eb\_depth. Can be changed while running; takes effect at the next regrid.
    * - ``use_prob_lo``
      - boolean
      - ``false``
-     - Write the lower-left corner of the domain to plot file headers. Advanced.
+     - Write the lower corner of the domain to the plot files, so that visualization tools show the domain at its true position. Without it the domain is drawn with its lower corner at the origin. Advanced.
 
 ``mesh``
 --------
@@ -190,140 +178,128 @@ The AMR mesh.
      - Description
    * - ``lo_corner``
      - list of 3 numbers
-     - 2D: ``[-1.0, -1.0, 0.0]``; 3D: ``[-1.0, -1.0, -1.0]``; RZ: ``[-1.0, -1.0, 0.0]``
-     - Lower corner of the domain. Unit: m.
+     - required
+     - Lower corner of the domain. In RZ the first component is the radius, at least 0; 0 puts the axis on the domain's low side. Unit: m.
    * - ``hi_corner``
      - list of 3 numbers
-     - 2D: ``[1.0, 1.0, 0.0]``; 3D: ``[1.0, 1.0, 1.0]``; RZ: ``[1.0, 1.0, 0.0]``
-     - Upper corner of the domain. Unit: m.
+     - required
+     - Upper corner of the domain. With coarsest\_domain it sets the grid spacing, which must be the same in every direction unless driver.geometry\_generation is 'polyhedral'. Unit: m.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the mesh. Can be changed while running.
+     - How much AmrMesh writes to pout; 0 or less writes nothing, higher values trace more of its work. Can be changed while running.
    * - ``coarsest_domain``
      - list of 3 integers
-     - 2D: ``[128, 128, 0]``; 3D: ``[128, 128, 128]``; RZ: ``[128, 128, 0]``
-     - Number of cells on the coarsest level.
+     - required
+     - Number of cells in each direction on the coarsest level. Each must be a multiple of min\_block\_size; powers of two allow the most multigrid coarsening. The third component is not used in 2D and RZ.
    * - ``max_eb_depth``
      - integer
      - ``0``
-     - Finest level the geometry is resolved on.
-   * - ``max_amr_depth``
-     - integer
-     -  
-     - Renamed max\_eb\_depth. Advanced.
+     - Finest level on which the geometry is generated. It bounds the geometric refinement (driver.refine\_\*) and is the default finest simulation level. 0 gives a single level. At least ``0.0``.
    * - ``max_sim_depth``
      - integer
      - ``-1``
-     - Finest level of the simulation. Less than 0 means max\_eb\_depth. Can be changed while running.
+     - Finest level the simulation may refine to; negative means max\_eb\_depth. Can be lowered while running, but not raised beyond its value at the start. Finer than max\_eb\_depth only with the polyhedral geometry generator. Can be changed while running; takes effect at the next regrid.
    * - ``fill_ratio``
      - number
      - ``1.0``
-     - Fill ratio of the Berger-Rigoutsos grid generation. Can be changed while running.
+     - With grid\_algorithm 'br', the smallest fraction of tagged cells in a box; lower values give fewer, larger boxes. Not used by the tiled algorithm. At least ``0.0``. At most ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``buffer_size``
      - integer
      - ``2``
-     - Number of cells between grid levels. Can be changed while running.
+     - With grid\_algorithm 'br', the number of cells kept between a finer level and the edge of the next coarser level. Not used by the tiled algorithm. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``grid_algorithm``
      - string
      - ``tiled``
-     - Grid generation: Berger-Rigoutsos (br) or tiles (tiled). One of ``br``, ``tiled``. Can be changed while running.
+     - How grids are made from tags: 'tiled' covers the tags with min\_block\_size tiles, and 'br' uses Berger-Rigoutsos clustering, which gives fewer, larger boxes. One of ``br``, ``tiled``. Can be changed while running; takes effect at the next regrid.
    * - ``box_sorting``
      - string
      - ``morton``
-     - Ordering of the boxes before load balancing. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running. Advanced.
+     - Order of the boxes before they are distributed to ranks: along a Morton or Hilbert space-filling curve, which keeps neighbouring boxes on the same rank, lexicographic ('std'), random ('shuffle') or as generated ('none'). One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``min_block_size``
      - integer
-     - ``16``
-     - Smallest box, and the tile size. Can be changed while running.
-   * - ``blocking_factor``
-     - integer
-     -  
-     - Old name of min\_block\_size. Can be changed while running. Advanced.
+     - ``8``
+     - Smallest box edge, in cells, and the tile size of the tiled algorithm. Must be a multiple of every refinement ratio, larger than num\_ghost, and divide coarsest\_domain. Smaller values refine more tightly around the tags, with more boxes. Can be changed while running; takes effect at the next regrid.
    * - ``max_block_size``
      - integer
      - ``16``
-     - Largest box. Can be changed while running.
-   * - ``max_box_size``
-     - integer
-     -  
-     - Old name of max\_block\_size. Can be changed while running. Advanced.
+     - Largest box edge, in cells; a multiple of min\_block\_size. Equal to min\_block\_size gives boxes of one size. Can be changed while running; takes effect at the next regrid.
    * - ``max_ebis_box``
      - integer
      - ``16``
-     - Largest box in the geometry generation. Advanced.
+     - With the 'chombo' and 'chombo-discharge' geometry generators, the largest box the geometry is generated on. Even, and at least 4. Not used by the polyhedral generator. Advanced.
    * - ``eb_min_block_size``
      - integer
      - ``8``
-     - Smallest box the geometry grids are tiled with. Advanced.
+     - With the polyhedral geometry generator, the tile size of the geometry grids. At least twice eb\_ghost. Advanced.
    * - ``eb_max_block_size``
      - integer
      - ``8``
-     - Largest box the geometry grids are tiled with, a whole number of eb\_min\_block\_size. Advanced.
+     - With the polyhedral geometry generator, the largest box of the geometry grids; a multiple of eb\_min\_block\_size. Advanced.
    * - ``ref_rat``
      - list of integers
-     - ``[2, 2, 2, 2, 2, 2]``
-     - Refinement ratios between levels.
+     - ``[2]``
+     - Refinement ratio between each level and the next finer one, 2 or 4. A list shorter than the number of levels is extended with its last entry, so [2] refines by 2 everywhere. Each element at least ``2.0``. Each element at most ``4.0``.
    * - ``num_ghost``
      - integer
      - ``2``
-     - Number of ghost cells of mesh data.
+     - Ghost cells around every box of mesh data. Must be smaller than min\_block\_size, and at least mg\_interp\_radius. At least ``1.0``.
    * - ``lsf_ghost``
      - integer
      - ``2``
-     - Number of ghost cells of the level set on the mesh. Advanced.
+     - Ghost cells around every box of the level-set (distance) data on the mesh. At least ``0.0``. Advanced.
    * - ``eb_ghost``
      - integer
      - ``2``
-     - Number of ghost cells of the geometry.
+     - Ghost cells around every box of the cut-cell geometry data; at least num\_ghost. Larger values cost geometry memory. At least ``1.0``.
    * - ``mg_interp_order``
      - integer
      - ``2``
-     - Order of the multigrid interpolation. Can be changed while running. Advanced.
+     - Polynomial order of the least-squares interpolation that fills ghost cells at refinement boundaries for the multigrid solvers. At least ``1.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``mg_interp_radius``
      - integer
      - ``2``
-     - Radius of the multigrid interpolation. Can be changed while running. Advanced.
+     - Number of ghost cells at refinement boundaries that the multigrid interpolation fills; at most num\_ghost. At least ``1.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``mg_interp_weight``
      - integer
      - ``2``
-     - Weight of the least-squares multigrid interpolation. Can be changed while running. Advanced.
+     - Power of the inverse distance that weights the least-squares fit of the multigrid interpolation; 0 is unweighted. At least ``0.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``centroid_interp``
      - string
      - ``minmod``
-     - Interpolation to cell centroids. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
+     - How cell-centred data is interpolated to the centroids of cut cells, for plot files: 'constant', 'linear', 'taylor', 'lsq', 'pwl', or a limited reconstruction 'minmod', 'monotonized\_central' or 'superbee', which create no new extrema. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
    * - ``eb_interp``
      - string
      - ``minmod``
-     - Interpolation to cut-cell centroids. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
+     - How cell-centred data is interpolated to the centroids of the cut-cell boundaries, for boundary fluxes. The same choices as centroid\_interp. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
    * - ``srd_order``
      - integer
      - ``2``
-     - Reconstruction order of state redistribution, 0 or 2. Advanced.
+     - Reconstruction order of state redistribution: 0 (constant) or 2 (limited linear). Used by solvers that redistribute with 'state'. At least ``0.0``. At most ``2.0``. Advanced.
    * - ``srd_target_volfrac``
      - number
      - ``0.5``
-     - State redistribution merges cut cells with smaller volume fractions. Advanced.
+     - State redistribution merges every cut cell whose volume fraction is below this with its neighbours until the merged volume reaches it. At least ``0.0``. At most ``1.0``. Advanced.
    * - ``mirror_band_radius``
      - integer
      - ``2``
-     - Half width of the mirror deposition band, in cells. Advanced.
+     - With mirror deposition of particles, the distance from the cut cells, in cells, within which particle clouds are reflected. At most num\_ghost. At least ``1.0``. Advanced.
    * - ``mirror_cond_tol``
      - number
      - ``0.001``
-     - Mirror deposition: smallest eigenvalue ratio in the curvature fit. Advanced.
+     - With mirror deposition, the smallest normalized eigenvalue of the curvature fit; cut cells with a worse-conditioned fit are mirrored as if flat. At least ``0.0``. Advanced.
    * - ``mirror_crease_tol``
      - number
      - ``0.1``
-     - Mirror deposition: largest fit residual before the Jacobian is 1. Advanced.
+     - With mirror deposition, the largest residual of the curvature fit, relative to the cell size; cut cells above it, such as creases and edges, are mirrored as if flat. At least ``0.0``. Advanced.
    * - ``mirror_max_jacobian``
      - number
      - ``10000.0``
-     - Mirror deposition: the Jacobian is 1 above this. Advanced.
+     - With mirror deposition, an image whose Jacobian exceeds this is deposited as if the surface were flat. At least ``1.0``. Advanced.
    * - ``mirror_min_denom``
      - number
      - ``0.0001``
-     - Mirror deposition: the Jacobian is 1 below this. Advanced.
+     - With mirror deposition, an image whose curvature denominator is below this is deposited as if the surface were flat. At least ``0.0``. Advanced.
 
 ``mesh.realm``
 ______________
@@ -341,7 +317,7 @@ Grids and operators of a realm.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the realms. Advanced.
+     - How much the realms write to pout; 0 or less writes nothing. For debugging. Advanced.
 
 ``mesh.phase_realm``
 ____________________
@@ -359,19 +335,15 @@ Grids and operators of a realm on one phase.
    * - ``profile``
      - boolean
      - ``false``
-     - Profile the realms; read again at every regrid. Can be changed while running. Advanced.
+     - Write the memory use and time of every step of building the operators of a realm to pout. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``verbosity``
-     - boolean
-     - ``false``
-     - Verbosity of the realms; read again at every regrid. Can be changed while running. Advanced.
+     - integer
+     - ``-1``
+     - Verbosity of the realms. Above 0 announces every member function in pout. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``mirror_curvature_correction``
      - boolean
      - ``true``
-     - Correct mirror deposition for the curvature of the surface. Advanced.
-   * - ``use_chombo_fluxreg``
-     - boolean
-     - ``false``
-     - Use Chombo's flux register; read again at every regrid. Can be changed while running. Advanced.
+     - With mirror deposition, correct the reflection for the curvature of the surface. False reflects across the tangent plane, which biases deposition on curved surfaces. Advanced.
 
 ``geometry``
 ------------
@@ -389,35 +361,31 @@ The geometry.
    * - ``file``
      - string
      - ``regular``
-     - The .ebg file, relative to the run directory, or 'regular' for no solids.
+     - The geometry file (.ebg), relative to the run directory, or 'regular' for a domain without electrodes or dielectrics.
    * - ``domain``
      - string
      -  
-     - Domain of the file that chombo-discharge reads. Surface integrals use its surface groups.
+     - Name of a domain in the geometry file whose surface groups the surface integrals can refer to. Does not change the geometry.
    * - ``params``
      - block
      - ``{}``
-     - Params of the file, by name, each written as in the file.
+     - Values of the geometry file's params, by name, replacing those in the file. A string is passed as written, a number or boolean as JSON writes it, and a list as its elements separated by spaces.
    * - ``verbose``
      - boolean
      - ``false``
-     - Announce every member function in pout. Advanced.
+     - Write the name of every member function of the geometry to pout as it runs. Advanced.
    * - ``profile``
      - boolean
      - ``false``
-     - Report the levels and timings of the grid generation. Advanced.
+     - With the polyhedral geometry generator, write the boxes of every geometry level and the time spent making them to pout. Advanced.
    * - ``refine_angles``
      - number
      - ``-1.0``
-     - Split cut-cell boxes above this normal angle. Negative means Driver.refine\_angles. Unit: degree.
-   * - ``refine_saddles``
-     - boolean
-     -  
-     - Removed: every box whose cells fall into more than one piece is refined. Advanced.
+     - With the polyhedral geometry generator, resolve the geometry finer where the surface normal turns by more than this angle between neighbouring cells. Negative uses driver.refine\_angles. Unit: degree.
    * - ``tag_boxes``
      - list of objects
      - ``[]``
-     - Boxes restricting where geometric tags refine. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``depth`` (integer, required): Finest level geometric tags refine to inside the box.
+     - Boxes that limit the geometric refinement (driver.refine\_\*). With any box given, cut cells outside every box are not refined by the geometry, and cut cells inside are refined to at most the largest depth of the boxes that contain them. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``depth`` (integer, required): Finest level the geometric refinement reaches inside the box.
 
 ``geometry.polyhedral``
 _______________________
@@ -435,43 +403,43 @@ Options of the polyhedral geometry generator.
    * - ``write_surface``
      - boolean
      - ``false``
-     - Write the surface to the geo directory. Advanced.
+     - Write the cut-cell surface of each phase to geo/ in the output directory, for inspection in a visualization tool. Advanced.
    * - ``write_graph``
      - boolean
      - ``false``
-     - Write the graph to the geo directory. Advanced.
+     - Write the cut-cell graph of each phase, its cells, faces and their connections, to geo/ in the output directory. For debugging the geometry. Advanced.
    * - ``sanity_check``
      - boolean
      - ``false``
-     - Check the graph and the moments. On by default in debug builds. Advanced.
+     - Check that the cut-cell graph is closed and its moments are consistent, and stop on a failure. On by default in builds with assertions (DEBUG=TRUE), off otherwise. Advanced.
    * - ``profile``
      - boolean
      - ``false``
-     - Report the timings of the geometry generation. Advanced.
+     - Write the time spent in each step of the polyhedral geometry generation to pout. Advanced.
    * - ``test_copy``
      - boolean
      - ``false``
-     - Check the copy of the graph to the grids. Advanced.
+     - Test that the cut-cell graph survives a copy onto differently distributed grids and back unchanged, and stop otherwise. For testing; costs extra time. Advanced.
    * - ``verbose``
      - boolean
      - ``false``
-     - Announce every member function in pout. Advanced.
-   * - ``max_refinement``
+     - Write the name of every member function of the generator to pout as it runs. Advanced.
+   * - ``split_check_refinement``
      - integer
      - ``1``
-     - Largest refinement of a cut cell, a power of two. At least ``1.0``. Advanced.
+     - Check that every cut cell of mesh.max\_eb\_depth stays one piece of fluid when refined by this ratio, a power of two, and report the cells that do not. 1 skips the check, which costs two to three times the geometry generation. Set it to the refinement between mesh.max\_eb\_depth and mesh.max\_sim\_depth when the simulation refines finer than the geometry. At least ``1.0``. Advanced.
    * - ``unresolved_cells``
      - string
      - ``warn``
-     - What is done with cells the generator cannot resolve. One of ``warn``, ``cover``, ``collapse``. Advanced.
+     - What is done with a cell that fails the split\_check\_refinement check: 'warn' lists the cells in pout. One of ``warn``. Advanced.
    * - ``fill_split_fluid``
      - string
      - ``always``
-     - Fill cells whose fluid falls apart: always, or when most of it is solid. One of ``always``, ``majority``. Advanced.
+     - What is done with a cut cell whose fluid is in more than one piece and that no finer level describes: 'always' fills it, making it solid, and 'majority' fills it only when most of its volume is solid. One of ``always``, ``majority``. Advanced.
    * - ``extension_cut_cell_loads``
      - boolean
      - ``false``
-     - Load balance the extension by the number of cut cells. Advanced.
+     - Balance the geometry of the levels finer than mesh.max\_eb\_depth by the number of cut cells of each tile instead of by the number of tiles. Advanced.
 
 ``geometry.scan``
 _________________
@@ -489,15 +457,15 @@ Options of the chombo-discharge geometry generator.
    * - ``profile``
      - boolean
      - ``false``
-     - Report the timings of the geometry generation. Advanced.
+     - Write the time spent in each step of the chombo-discharge geometry generation to pout and to ScanShopReport.dat. Advanced.
    * - ``distance_skip``
      - boolean
-     - ``false``
-     - Skip boxes by the distance to the surface. Advanced.
+     - ``true``
+     - Skip cells whose distance from the surface, read from the implicit function, shows that they hold no cut cell. Correct only for functions that never overstate the distance to the surface; set it to false for geometries with Perlin noise. Advanced.
    * - ``box_sorting``
      - string
      - ``morton``
-     - Ordering of the boxes before load balancing. One of ``none``, ``std``, ``morton``, ``hilbert``, ``shuffle``. Advanced.
+     - Order of the geometry boxes before they are distributed to ranks, with the same choices as mesh.box\_sorting. 'shuffle' can balance the generation better when the cut cells cluster. One of ``none``, ``std``, ``morton``, ``hilbert``, ``shuffle``. Advanced.
 
 ``random``
 ----------
@@ -515,7 +483,7 @@ Random numbers.
    * - ``seed``
      - integer
      - ``0``
-     - Seed of the random numbers. Less than 0 gives a random seed.
+     - Seed of the random numbers. Every rank and thread adds its index, so the numbers depend on the number of ranks and threads. Negative draws a seed from the clock and writes it to pout. A restart seeds again.
 
 ``voltage``
 -----------

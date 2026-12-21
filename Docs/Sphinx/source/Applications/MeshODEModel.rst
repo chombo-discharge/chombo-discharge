@@ -10,7 +10,7 @@ The main class implements :ref:`Chap:TimeStepper`:
 
 .. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.H
    :language: c++
-   :lines: 36-46
+   :lines: 35-46
 
 The option ``components`` sets the number of variables :math:`N` that are stored on the mesh.
 

@@ -25,171 +25,171 @@ The field solver.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the solver. Can be changed while running.
+     - Amount of diagnostic output from the field solver; above 5 every call is traced. The convergence output of the linear solvers is set separately. Can be changed while running.
    * - ``jump_bc``
      - string
      - ``natural``
-     - Condition on the interface between the gas and the dielectrics. One of ``natural``, ``saturation_charge``.
+     - Condition on surfaces between gas and dielectrics. 'natural': the surface charge is given and sets the jump in the displacement field. 'saturation\_charge': the normal field on the gas side is zero, and the surface charge is whatever makes it so. Not used without dielectrics. One of ``natural``, ``saturation_charge``.
    * - ``bc.x.lo``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the lo side in x: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the lo side in x: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``bc.x.hi``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the hi side in x: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the hi side in x: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``bc.y.lo``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the lo side in y: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the lo side in y: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``bc.y.hi``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the hi side in y: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
-   * - ``bc.z.lo``
-     - list of number or string or booleans
-     - ``["dirichlet", 0.0]``
-     - Condition on the lo side in z: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
-   * - ``bc.z.hi``
-     - list of number or string or booleans
-     - ``["dirichlet", 0.0]``
-     - Condition on the hi side in z: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the hi side in y: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``plt_vars``
      - list of strings
-     - ``["phi", "rho", "E", "Esol"]``
-     - Plot variables: phi, rho, E, perm, sigma, Esol. Can be changed while running.
+     - ``["phi", "rho", "E"]``
+     - Variables written to plot files: 'phi' (potential), 'rho' (space charge density), 'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' (relative permittivity) and 'sigma' (surface charge density). Each element one of ``phi``, ``rho``, ``E``, ``Esol``, ``perm``, ``sigma``. Can be changed while running.
    * - ``use_regrid_slopes``
      - boolean
      - ``true``
-     - Use slopes when regridding. Can be changed while running.
+     - Interpolate the potential to new grids with limited slopes rather than piecewise constant values. The result is only the starting guess of the next solve. Can be changed while running; takes effect at the next regrid.
    * - ``fill_electrode_potential``
      - boolean
      - ``false``
-     - Fill the potential inside electrodes. Can be changed while running. Advanced.
+     - Write the electrode potential into cells inside electrodes, so that plots show the electrodes at their potential. Only affects plots. Can be changed while running. Advanced.
    * - ``kappa_source``
      - boolean
      - ``true``
-     - The space charge density is volume weighted. Can be changed while running. Advanced.
+     - Multiply the space charge density by the cut-cell volume fraction before solving. Set it to false only when the program already passes volume-weighted charge. Can be changed while running. Advanced.
    * - ``solver``
      - list of strings
      - ``["bicgstab", "gmres"]``
-     - Solvers tried in order: gmg, gmres, bicgstab. Can be changed while running.
+     - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
    * - ``krylov_eps``
      - number
      - ``1e-10``
-     - Relative residual tolerance of the Krylov solvers. Can be changed while running.
+     - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
    * - ``krylov_max_iter``
      - integer
      - ``50``
-     - Maximum number of Krylov iterations. Can be changed while running.
+     - Largest number of Krylov iterations in one solve before the next solver in the chain is tried. At least ``1.0``. Can be changed while running.
    * - ``krylov_restart``
      - integer
      - ``30``
-     - Restart length of GMRES. Can be changed while running.
+     - Number of GMRES iterations between restarts. Not used by BiCGStab. At least ``1.0``. Can be changed while running.
    * - ``krylov_vcycles``
      - integer
      - ``1``
-     - Number of V-cycles per application of the preconditioner. Can be changed while running.
+     - Number of multigrid cycles in each application of the Krylov preconditioner. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``krylov_retry_interval``
      - integer
-     - ``1``
-     - Try multigrid again every this many solves after it failed. Can be changed while running. Advanced.
+     - ``10``
+     - When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many solves. 1 tries multigrid on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``krylov_reprobe_iters``
      - integer
      - ``0``
-     - Try multigrid again when a Krylov solve converges in at most this many iterations (0 is off). Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the Krylov solver converged in at most this many iterations. 0 turns this off. At least ``0.0``. Can be changed while running. Advanced.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the multigrid solver and the Krylov solvers. Can be changed while running.
+     - Convergence output of multigrid and of the bicgstab and gmres solvers: from 1 a summary of each solve, from 3 every iteration. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_cycle``
      - string
      - ``vcycle``
-     - Multigrid cycle. One of ``vcycle``, ``wcycle``. Can be changed while running.
+     - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
      - ``["ras", 4]``
-     - Relaxation: jacobi, multi\_color, red\_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>. Can be changed while running.
+     - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', n], restricted additive Schwarz with n sweeps on each box per relaxation. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_relax_factor``
      - number
      - ``1.0``
-     - Relaxation factor. Can be changed while running. Advanced.
+     - Damping (over-relaxation) factor of each smoother update, at most 2. At least ``0.0``. At most ``2.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_pre_smooth``
      - integer
      - ``4``
-     - Number of relaxations on the way to the coarsest level. Can be changed while running.
+     - Number of relaxations on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
      - ``4``
-     - Number of relaxations on the way to the finest level. Can be changed while running.
+     - Number of relaxations on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bott_smooth``
      - integer
      - ``0``
-     - Number of relaxations on the coarsest level before the bottom solver. Can be changed while running.
+     - Number of relaxations on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_precond_smooth``
      - integer
-     - ``8``
-     - Number of relaxations in the preconditioner of the bottom Krylov solver. Can be changed while running. Advanced.
+     - ``4``
+     - Number of relaxations used as the preconditioner of a bicgstab or gmres bottom solver. Not used with a simple bottom solver. At least ``0.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_min_iter``
      - integer
      - ``1``
-     - Minimum number of multigrid iterations. Can be changed while running.
+     - Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used when solver contains 'gmg'. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_max_iter``
      - integer
      - ``50``
-     - Maximum number of multigrid iterations. Can be changed while running.
+     - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
      - ``1e-06``
-     - Relative residual tolerance. Can be changed while running.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
-     - Stop when an iteration reduces the residual by less than this. Can be changed while running.
+     - Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the residual by less than this fraction. Only used when solver contains 'gmg'. At least ``0.0``. At most ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_cells``
      - integer
-     - ``8``
-     - Coarsen no further than this many cells in a direction. Can be changed while running.
+     - ``16``
+     - Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many cells. Smaller values give more multigrid levels and a cheaper bottom solve, but a coarser geometry on the coarsest levels. At least ``2.0``.
    * - ``gmg_drop_order``
      - integer
      - ``0``
-     - Use first order stencils on levels with fewer cells than this in a direction. Can be changed while running. Advanced.
+     - Use first-order EB stencils on every level, including coarsened multigrid levels, whose domain has at most this many cells in some direction. 0 turns this off. At least ``0.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_reduce_order``
      - boolean
      - ``true``
-     - Use first order EB stencils in coarsened cells. Can be changed while running. Advanced.
+     - Use first-order EB stencils in cells covered by a finer level and on the coarsened multigrid levels. Makes multigrid more robust without changing the solution on the finest cells. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_bottom_solver``
      - list of number or string or booleans
      - ``["simple", 16]``
-     - Bottom solver: simple <relaxations>, bicgstab, or gmres. Can be changed while running.
+     - Solver on the coarsest multigrid level: ['simple', N] runs N relaxations, and ['bicgstab'] or ['gmres'] run a Krylov solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bottom_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the bottom solver. Can be changed while running.
+     - Convergence output of a bicgstab or gmres bottom solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_coarse_fine_fluxes``
      - string
      - ``reflux``
-     - Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes. One of ``reflux``, ``coarsen``. Can be changed while running. Advanced.
+     - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_bc_order``
      - integer
      - ``2``
-     - Order of the EB stencils on electrodes. Can be changed while running.
+     - Order of the least-squares fit for the gradient on electrode surfaces. Needs mesh.num\_ghost and mesh.eb\_ghost at least this large. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bc_weight``
      - integer
      - ``2``
-     - Least squares weight of the EB stencils on electrodes. Can be changed while running.
+     - Distance weighting of the fit on electrode surfaces: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_jump_order``
      - integer
      - ``2``
-     - Order of the stencils on dielectric interfaces. Can be changed while running.
+     - Order of the least-squares fit for the gradient on surfaces between gas and dielectrics. Needs mesh.num\_ghost at least this large. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_jump_weight``
      - integer
      - ``2``
-     - Least squares weight of the stencils on dielectric interfaces. Can be changed while running.
+     - Distance weighting of the fit on surfaces between gas and dielectrics: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``type``
      -  
      -  
      - The class of the block.
+   * - ``bc.z.lo``
+     - list of number or string or booleans
+     - 3D: ``["dirichlet", 0.0]``
+     - Condition on the lo side in z: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ. Not in 2D, RZ.
+   * - ``bc.z.hi``
+     - list of number or string or booleans
+     - 3D: ``["dirichlet", 0.0]``
+     - Condition on the hi side in z: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ. Not in 2D, RZ.
 
 .. _Chap:ReferenceFieldSolverMG:
 
@@ -209,219 +209,219 @@ The field solver.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the solver. Can be changed while running.
+     - Amount of diagnostic output from the field solver; above 5 every call is traced. The convergence output of the linear solvers is set separately. Can be changed while running.
    * - ``jump_bc``
      - string
      - ``natural``
-     - Condition on the interface between the gas and the dielectrics. One of ``natural``, ``saturation_charge``.
+     - Condition on surfaces between gas and dielectrics. 'natural': the surface charge is given and sets the jump in the displacement field. 'saturation\_charge': the normal field on the gas side is zero, and the surface charge is whatever makes it so. Not used without dielectrics. One of ``natural``, ``saturation_charge``.
    * - ``bc.x.lo``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the lo side in x: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the lo side in x: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``bc.x.hi``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the hi side in x: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the hi side in x: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``bc.y.lo``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the lo side in y: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the lo side in y: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``bc.y.hi``
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
-     - Condition on the hi side in y: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
-   * - ``bc.z.lo``
-     - list of number or string or booleans
-     - ``["dirichlet", 0.0]``
-     - Condition on the lo side in z: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
-   * - ``bc.z.hi``
-     - list of number or string or booleans
-     - ``["dirichlet", 0.0]``
-     - Condition on the hi side in z: dirichlet <value>, neumann <value>, dirichlet\_custom, neumann\_custom, file <dirichlet\|neumann> <file> <points or identifier> <scale>, or file\_radial <dirichlet\|neumann> <file> <points> <scale>.
+     - Condition on the hi side in y: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "rho", "E"]``
-     - Plot variables: phi, rho, E, perm, sigma, Esol. Can be changed while running.
+     - Variables written to plot files: 'phi' (potential), 'rho' (space charge density), 'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' (relative permittivity) and 'sigma' (surface charge density). Each element one of ``phi``, ``rho``, ``E``, ``Esol``, ``perm``, ``sigma``. Can be changed while running.
    * - ``use_regrid_slopes``
      - boolean
      - ``true``
-     - Use slopes when regridding. Can be changed while running.
+     - Interpolate the potential to new grids with limited slopes rather than piecewise constant values. The result is only the starting guess of the next solve. Can be changed while running; takes effect at the next regrid.
    * - ``fill_electrode_potential``
      - boolean
      - ``false``
-     - Fill the potential inside electrodes. Can be changed while running. Advanced.
+     - Write the electrode potential into cells inside electrodes, so that plots show the electrodes at their potential. Only affects plots. Can be changed while running. Advanced.
    * - ``kappa_source``
      - boolean
      - ``true``
-     - The space charge density is volume weighted. Can be changed while running. Advanced.
+     - Multiply the space charge density by the cut-cell volume fraction before solving. Set it to false only when the program already passes volume-weighted charge. Can be changed while running. Advanced.
    * - ``bc_order``
      - integer
      - ``2``
-     - Order of the EB stencils on electrodes and dielectric interfaces. At least ``1.0``. Can be changed while running.
+     - Order of the least-squares fit for the gradient on electrodes and dielectric surfaces, in both geometric and algebraic multigrid. Needs mesh.num\_ghost, mesh.eb\_ghost and, for the algebraic fallback, mesh.mg\_interp\_radius at least this large. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``bc_weight``
      - integer
      - ``2``
-     - Least squares weight of the EB stencils. At least ``0.0``. Can be changed while running.
+     - Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``amg_fallback``
      - boolean
      - ``true``
-     - Use algebraic multigrid when the geometric multigrid solvers fail. Can be changed while running.
+     - When geometric multigrid fails, solve again with PETSc's algebraic multigrid. Needs a PETSc build and is ignored otherwise. Not available for periodic domains. Can be changed while running.
    * - ``amg_retry_interval``
      - integer
      - ``10``
-     - Try geometric multigrid again every this many solves after it failed. Can be changed while running. Advanced.
+     - After algebraic multigrid has rescued a solve, try geometric multigrid again only every this many solves. 1 tries it on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``gmg_solver``
      - list of strings
      - ``["bicgstab"]``
-     - Solvers tried in order: gmg, gmres, bicgstab. Can be changed while running.
+     - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
    * - ``gmg_krylov_eps``
      - number
      - ``1e-10``
-     - Relative residual tolerance of the Krylov solvers. Can be changed while running.
+     - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
    * - ``gmg_krylov_max_iter``
      - integer
      - ``50``
-     - Maximum number of Krylov iterations. Can be changed while running.
+     - Largest number of Krylov iterations in one solve before the next solver in the chain is tried. At least ``1.0``. Can be changed while running.
    * - ``gmg_krylov_restart``
      - integer
      - ``30``
-     - Restart length of GMRES. Can be changed while running.
+     - Number of GMRES iterations between restarts. Not used by BiCGStab. At least ``1.0``. Can be changed while running.
    * - ``gmg_krylov_vcycles``
      - integer
      - ``1``
-     - Number of V-cycles per application of the preconditioner. Can be changed while running.
+     - Number of multigrid cycles in each application of the Krylov preconditioner. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_krylov_retry_interval``
      - integer
      - ``10``
-     - Try multigrid again every this many solves after it failed. Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many solves. 1 tries multigrid on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``gmg_krylov_reprobe_iters``
      - integer
      - ``0``
-     - Try multigrid again when a Krylov solve converges in at most this many iterations (0 is off). Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the Krylov solver converged in at most this many iterations. 0 turns this off. At least ``0.0``. Can be changed while running. Advanced.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the multigrid solver and the Krylov solvers. Can be changed while running.
+     - Convergence output of multigrid and of the bicgstab and gmres solvers: from 1 a summary of each solve, from 3 every iteration. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_cycle``
      - string
      - ``vcycle``
-     - Multigrid cycle. One of ``vcycle``, ``wcycle``. Can be changed while running.
+     - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
      - ``["ras", 4]``
-     - Relaxation: jacobi, multi\_color, red\_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>. Can be changed while running.
+     - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', n], restricted additive Schwarz with n sweeps on each box per relaxation. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_relax_factor``
      - number
      - ``1.0``
-     - Relaxation factor. Can be changed while running. Advanced.
+     - Damping (over-relaxation) factor of each smoother update, at most 2. At least ``0.0``. At most ``2.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_pre_smooth``
      - integer
      - ``4``
-     - Number of relaxations on the way to the coarsest level. Can be changed while running.
+     - Number of relaxations on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
      - ``4``
-     - Number of relaxations on the way to the finest level. Can be changed while running.
+     - Number of relaxations on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bott_smooth``
      - integer
      - ``0``
-     - Number of relaxations on the coarsest level before the bottom solver. Can be changed while running.
+     - Number of relaxations on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_precond_smooth``
      - integer
      - ``4``
-     - Number of relaxations in the preconditioner of the bottom Krylov solver. Can be changed while running. Advanced.
+     - Number of relaxations used as the preconditioner of a bicgstab or gmres bottom solver. Not used with a simple bottom solver. At least ``0.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_min_iter``
      - integer
      - ``1``
-     - Minimum number of multigrid iterations. Can be changed while running.
+     - Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used when solver contains 'gmg'. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_max_iter``
      - integer
      - ``50``
-     - Maximum number of multigrid iterations. Can be changed while running.
+     - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
      - ``1e-06``
-     - Relative residual tolerance. Can be changed while running.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
-     - Stop when an iteration reduces the residual by less than this. Can be changed while running.
+     - Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the residual by less than this fraction. Only used when solver contains 'gmg'. At least ``0.0``. At most ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_cells``
      - integer
      - ``16``
-     - Coarsen no further than this many cells in a direction. Can be changed while running.
+     - Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many cells. Smaller values give more multigrid levels and a cheaper bottom solve, but a coarser geometry on the coarsest levels. At least ``2.0``.
    * - ``gmg_drop_order``
      - integer
      - ``0``
-     - Use first order stencils on levels with fewer cells than this in a direction. Can be changed while running. Advanced.
+     - Use first-order EB stencils on every level, including coarsened multigrid levels, whose domain has at most this many cells in some direction. 0 turns this off. At least ``0.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_reduce_order``
      - boolean
      - ``true``
-     - Use first order EB stencils in coarsened cells. Can be changed while running. Advanced.
+     - Use first-order EB stencils in cells covered by a finer level and on the coarsened multigrid levels. Makes multigrid more robust without changing the solution on the finest cells. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_bottom_solver``
      - list of number or string or booleans
      - ``["simple", 16]``
-     - Bottom solver: simple <relaxations>, bicgstab, or gmres. Can be changed while running.
+     - Solver on the coarsest multigrid level: ['simple', N] runs N relaxations, and ['bicgstab'] or ['gmres'] run a Krylov solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bottom_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the bottom solver. Can be changed while running.
+     - Convergence output of a bicgstab or gmres bottom solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_coarse_fine_fluxes``
      - string
      - ``reflux``
-     - Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes. One of ``reflux``, ``coarsen``. Can be changed while running. Advanced.
+     - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``ksp_type``
      - string
      - ``gmres``
-     - PETSc Krylov solver, e.g. gmres, fgmres, bicgstab, cg.
+     - PETSc Krylov solver, e.g. gmres, fgmres, bicgstab or cg.
    * - ``ksp_gmres_restart``
      - integer
      - ``30``
-     - Restart length of GMRES and FGMRES.
+     - Restart length of GMRES and FGMRES. At least ``1.0``.
    * - ``pc_type``
      - string
      - ``gamg``
-     - PETSc preconditioner, e.g. gamg, hypre.
+     - PETSc preconditioner, e.g. gamg or hypre. With dielectrics it is applied to each phase separately.
    * - ``amg_smoother_ksp``
      - string
      - ``chebyshev``
-     - PETSc Krylov type of the smoother on each level, e.g. chebyshev, richardson. Advanced.
+     - PETSc Krylov type of the smoother on each level, e.g. chebyshev or richardson. Advanced.
    * - ``amg_smoother_pc``
      - string
      - ``sor``
-     - PETSc preconditioner type of the smoother on each level, e.g. sor, jacobi. Advanced.
+     - PETSc preconditioner of the smoother on each level, e.g. sor or jacobi. Advanced.
    * - ``amg_smoother_its``
      - integer
      - ``2``
-     - Number of smoothing steps on each level. Advanced.
+     - Number of smoothing steps on each level. At least ``1.0``. Advanced.
    * - ``gamg_threshold``
      - number
      - ``0.02``
-     - Threshold below which GAMG drops weak connections (negative keeps all). Advanced.
+     - Threshold below which GAMG drops weak connections; a negative value keeps them all. Advanced.
    * - ``gamg_aggressive_coarsening``
      - integer
      - ``1``
-     - Number of levels that GAMG coarsens aggressively. Advanced.
+     - Number of levels that GAMG coarsens aggressively. At least ``0.0``. Advanced.
    * - ``ksp_rtol``
      - number
      - ``1e-10``
-     - Relative residual tolerance, in the norm of the Krylov solver.
+     - Relative tolerance of the PETSc solver. It is measured on the volume-weighted system and, for GMRES, in the preconditioned norm, so the true residual can be larger. At least ``0.0``.
    * - ``ksp_atol``
      - number
      - ``1e-50``
-     - Absolute residual tolerance. Advanced.
+     - Absolute tolerance of the PETSc solver; the default effectively turns it off. At least ``0.0``. Advanced.
    * - ``ksp_max_iter``
      - integer
      - ``200``
-     - Maximum number of Krylov iterations.
+     - Maximum number of Krylov iterations. At least ``1.0``.
    * - ``petsc_verbosity``
      - integer
      - ``-1``
-     - PETSc verbosity: residual per iteration (1), true residual (2), solver view (3).
+     - PETSc output: the residual of each iteration (1), also the true residual (2), and the solver setup (3).
    * - ``type``
      -  
      -  
      - The class of the block.
+   * - ``bc.z.lo``
+     - list of number or string or booleans
+     - 3D: ``["dirichlet", 0.0]``
+     - Condition on the lo side in z: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ. Not in 2D, RZ.
+   * - ``bc.z.hi``
+     - list of number or string or booleans
+     - 3D: ``["dirichlet", 0.0]``
+     - Condition on the hi side in z: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ. Not in 2D, RZ.
 
 .. _Chap:ReferenceCdrCTU:
 
@@ -441,147 +441,147 @@ The convection-diffusion-reaction solver of each species.
    * - ``bc.x.lo``
      - string
      - ``wall``
-     - Condition on the lo side in x. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the lo side in x: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``bc.x.hi``
      - string
      - ``wall``
-     - Condition on the hi side in x. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the hi side in x: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``bc.y.lo``
      - string
      - ``wall``
-     - Condition on the lo side in y. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the lo side in y: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``bc.y.hi``
      - string
      - ``wall``
-     - Condition on the hi side in y. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
-   * - ``bc.z.lo``
-     - string
-     - ``wall``
-     - Condition on the lo side in z. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
-   * - ``bc.z.hi``
-     - string
-     - ``wall``
-     - Condition on the hi side in z. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the hi side in y: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "vel", "src", "dco", "ebflux"]``
-     - Plot variables: phi, vel, dco, src, ebflux. Can be changed while running.
+     - Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile species only), 'dco' (diffusion coefficient, diffusive species only), 'src' (source term) and 'ebflux' (flux through the embedded boundary). Each element one of ``phi``, ``vel``, ``dco``, ``src``, ``ebflux``. Can be changed while running.
    * - ``plot_mode``
      - string
      - ``density``
-     - Plot densities or particle numbers. One of ``density``, ``numbers``. Can be changed while running.
+     - 'density' writes densities and source terms per volume; 'numbers' multiplies them by the cell volume, giving the number of particles, and particles per second, in each cell. One of ``density``, ``numbers``. Can be changed while running.
    * - ``blend_conservation``
      - boolean
      - ``true``
-     - Blend the conservative divergence with the nonconservative one. Can be changed while running. Advanced.
+     - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighbouring cells. Not used with state redistribution. Can be changed while running. Advanced.
    * - ``which_redistribution``
      - string
-     - ``state``
-     - Redistribution: volume, state or none. The run cannot switch to or from state. One of ``volume``, ``state``, ``none``. Can be changed while running.
+     - ``volume``
+     - Cut-cell stabilization: 'volume' redistributes the mass the hybrid divergence misses (conservative), 'state' is weighted state redistribution (conservative and monotone; not in RZ), and 'none' uses the hybrid divergence alone (not conservative). Cannot be switched to or from 'state' while running. One of ``volume``, ``state``, ``none``. Can be changed while running.
    * - ``use_regrid_slopes``
      - boolean
      - ``true``
-     - Use slopes when regridding. Can be changed while running.
+     - Interpolate the density to newly refined cells with limited (minmod) slopes instead of piecewise constant values. Both are conservative. Can be changed while running; takes effect at the next regrid.
    * - ``solver``
      - list of strings
      - ``["bicgstab", "gmres"]``
-     - Solvers tried in order: gmg, gmres, bicgstab. Can be changed while running.
+     - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
    * - ``krylov_eps``
      - number
      - ``1e-10``
-     - Relative residual tolerance of the Krylov solvers. Can be changed while running.
+     - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
    * - ``krylov_max_iter``
      - integer
      - ``50``
-     - Maximum number of Krylov iterations. Can be changed while running.
+     - Largest number of Krylov iterations in one solve before the next solver in the chain is tried. At least ``1.0``. Can be changed while running.
    * - ``krylov_restart``
      - integer
      - ``30``
-     - Restart length of GMRES. Can be changed while running.
+     - Number of GMRES iterations between restarts. Not used by BiCGStab. At least ``1.0``. Can be changed while running.
    * - ``krylov_vcycles``
      - integer
      - ``1``
-     - Number of V-cycles per application of the preconditioner. Can be changed while running.
+     - Number of multigrid cycles in each application of the Krylov preconditioner. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``krylov_retry_interval``
      - integer
      - ``1``
-     - Try multigrid again every this many solves after it failed. Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many solves. 1 tries multigrid on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``krylov_reprobe_iters``
      - integer
      - ``0``
-     - Try multigrid again when a Krylov solve converges in at most this many iterations (0 is off). Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the Krylov solver converged in at most this many iterations. 0 turns this off. At least ``0.0``. Can be changed while running. Advanced.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the multigrid solver and the Krylov solvers. Can be changed while running.
+     - How much the diffusion solvers write to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_pre_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the way to the coarsest level. Can be changed while running.
+     - Number of smoother sweeps on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the way to the finest level. Can be changed while running.
+     - Number of smoother sweeps on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bott_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the coarsest level before the bottom solver. Can be changed while running.
+     - Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_iter``
      - integer
      - ``5``
-     - Minimum number of multigrid iterations. Can be changed while running.
+     - Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used when solver contains 'gmg'. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_max_iter``
      - integer
      - ``32``
-     - Maximum number of multigrid iterations. Can be changed while running.
+     - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
      - ``1e-10``
-     - Relative residual tolerance. Can be changed while running.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
-     - Stop when an iteration reduces the residual by less than this. Can be changed while running.
+     - Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the residual by less than this fraction. Only used when solver contains 'gmg'. At least ``0.0``. At most ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_cells``
      - integer
-     - ``8``
-     - Coarsen no further than this many cells in a direction. Can be changed while running.
+     - ``16``
+     - Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many cells. Smaller values give more multigrid levels and a cheaper bottom solve. At least ``2.0``.
    * - ``gmg_bottom_solver``
      - list of number or string or booleans
      - ``["simple", 16]``
-     - Bottom solver: simple <relaxations>, bicgstab, or gmres. Can be changed while running.
+     - Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or ['gmres'] run a Krylov solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_cycle``
      - string
      - ``vcycle``
-     - Multigrid cycle. One of ``vcycle``, ``wcycle``. Can be changed while running.
+     - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
      - ``["red_black"]``
-     - Relaxation: jacobi, multi\_color, red\_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>. Can be changed while running.
+     - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz). Can be changed while running; takes effect at the next regrid.
    * - ``gmg_coarse_fine_fluxes``
      - string
      - ``reflux``
-     - Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes. One of ``reflux``, ``coarsen``. Can be changed while running. Advanced.
+     - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``slope_limiter``
      - string
      - ``minmod``
-     - Slope limiter. One of ``none``, ``minmod``, ``mc``, ``superbee``. Can be changed while running.
+     - Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' (most diffusive), 'mc' (monotonized central) or 'superbee' (most compressive). 'mc' and 'superbee' sharpen profiles along grid diagonals together with the transverse terms. One of ``none``, ``minmod``, ``mc``, ``superbee``. Can be changed while running.
    * - ``use_ctu``
      - boolean
      - ``true``
-     - Use corner transport upwind, otherwise donor cell transport. Can be changed while running.
+     - Add the transverse (corner transport upwind) terms to the face states, which allows the time step dx/max\|v\_i\| instead of the donor-cell bound dx/sum\|v\_i\|. Only has effect with time integrators that extrapolate the face states in time. Can be changed while running.
    * - ``eb_inflow_state``
      - boolean
      - ``true``
-     - Treat the EB as an inflow boundary where the flow leaves it. Can be changed while running. Advanced.
+     - Where the flow leaves the embedded boundary, treat it as an inflow boundary with a state given by the boundary flux. This limits the outflow of small cut cells to their content. Can be changed while running. Advanced.
    * - ``flux_correction``
      - boolean
      - ``true``
-     - Correct fluxes so that the update stays non-negative. Can be changed while running.
+     - Limit the second-order corrections of the face fluxes so that one advective update stays non-negative. No effect with slope\_limiter 'none', which is non-negative already. Cut cells are not covered. Can be changed while running.
    * - ``type``
      -  
      -  
      - The class of the block.
+   * - ``bc.z.lo``
+     - string
+     - 3D: ``wall``
+     - Condition on the lo side in z: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running. Not in 2D, RZ.
+   * - ``bc.z.hi``
+     - string
+     - 3D: ``wall``
+     - Condition on the hi side in z: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running. Not in 2D, RZ.
 
 .. _Chap:ReferenceCdrGodunov:
 
@@ -601,127 +601,119 @@ The convection-diffusion-reaction solver of each species.
    * - ``bc.x.lo``
      - string
      - ``wall``
-     - Condition on the lo side in x. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the lo side in x: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``bc.x.hi``
      - string
      - ``wall``
-     - Condition on the hi side in x. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the hi side in x: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``bc.y.lo``
      - string
      - ``wall``
-     - Condition on the lo side in y. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the lo side in y: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``bc.y.hi``
      - string
      - ``wall``
-     - Condition on the hi side in y. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
-   * - ``bc.z.lo``
-     - string
-     - ``wall``
-     - Condition on the lo side in z. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
-   * - ``bc.z.hi``
-     - string
-     - ``wall``
-     - Condition on the hi side in z. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+     - Condition on the hi side in y: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "vel", "src", "dco", "ebflux"]``
-     - Plot variables: phi, vel, dco, src, ebflux. Can be changed while running.
+     - Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile species only), 'dco' (diffusion coefficient, diffusive species only), 'src' (source term) and 'ebflux' (flux through the embedded boundary). Each element one of ``phi``, ``vel``, ``dco``, ``src``, ``ebflux``. Can be changed while running.
    * - ``plot_mode``
      - string
      - ``density``
-     - Plot densities or particle numbers. One of ``density``, ``numbers``. Can be changed while running.
+     - 'density' writes densities and source terms per volume; 'numbers' multiplies them by the cell volume, giving the number of particles, and particles per second, in each cell. One of ``density``, ``numbers``. Can be changed while running.
    * - ``blend_conservation``
      - boolean
      - ``true``
-     - Blend the conservative divergence with the nonconservative one. Can be changed while running. Advanced.
+     - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighbouring cells. Not used with state redistribution. Can be changed while running. Advanced.
    * - ``which_redistribution``
      - string
-     - ``state``
-     - Redistribution: volume, state or none. The run cannot switch to or from state. One of ``volume``, ``state``, ``none``. Can be changed while running.
+     - ``volume``
+     - Cut-cell stabilization: 'volume' redistributes the mass the hybrid divergence misses (conservative), 'state' is weighted state redistribution (conservative and monotone; not in RZ), and 'none' uses the hybrid divergence alone (not conservative). Cannot be switched to or from 'state' while running. One of ``volume``, ``state``, ``none``. Can be changed while running.
    * - ``use_regrid_slopes``
      - boolean
      - ``true``
-     - Use slopes when regridding. Can be changed while running.
+     - Interpolate the density to newly refined cells with limited (minmod) slopes instead of piecewise constant values. Both are conservative. Can be changed while running; takes effect at the next regrid.
    * - ``solver``
      - list of strings
      - ``["bicgstab", "gmres"]``
-     - Solvers tried in order: gmg, gmres, bicgstab. Can be changed while running.
+     - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
    * - ``krylov_eps``
      - number
      - ``1e-10``
-     - Relative residual tolerance of the Krylov solvers. Can be changed while running.
+     - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
    * - ``krylov_max_iter``
      - integer
      - ``50``
-     - Maximum number of Krylov iterations. Can be changed while running.
+     - Largest number of Krylov iterations in one solve before the next solver in the chain is tried. At least ``1.0``. Can be changed while running.
    * - ``krylov_restart``
      - integer
      - ``30``
-     - Restart length of GMRES. Can be changed while running.
+     - Number of GMRES iterations between restarts. Not used by BiCGStab. At least ``1.0``. Can be changed while running.
    * - ``krylov_vcycles``
      - integer
      - ``1``
-     - Number of V-cycles per application of the preconditioner. Can be changed while running.
+     - Number of multigrid cycles in each application of the Krylov preconditioner. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``krylov_retry_interval``
      - integer
      - ``1``
-     - Try multigrid again every this many solves after it failed. Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many solves. 1 tries multigrid on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``krylov_reprobe_iters``
      - integer
      - ``0``
-     - Try multigrid again when a Krylov solve converges in at most this many iterations (0 is off). Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the Krylov solver converged in at most this many iterations. 0 turns this off. At least ``0.0``. Can be changed while running. Advanced.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the multigrid solver and the Krylov solvers. Can be changed while running.
+     - How much the diffusion solvers write to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_pre_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the way to the coarsest level. Can be changed while running.
+     - Number of smoother sweeps on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the way to the finest level. Can be changed while running.
+     - Number of smoother sweeps on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bott_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the coarsest level before the bottom solver. Can be changed while running.
+     - Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_iter``
      - integer
      - ``5``
-     - Minimum number of multigrid iterations. Can be changed while running.
+     - Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used when solver contains 'gmg'. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_max_iter``
      - integer
      - ``32``
-     - Maximum number of multigrid iterations. Can be changed while running.
+     - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
      - ``1e-10``
-     - Relative residual tolerance. Can be changed while running.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
-     - Stop when an iteration reduces the residual by less than this. Can be changed while running.
+     - Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the residual by less than this fraction. Only used when solver contains 'gmg'. At least ``0.0``. At most ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_cells``
      - integer
-     - ``8``
-     - Coarsen no further than this many cells in a direction. Can be changed while running.
+     - ``16``
+     - Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many cells. Smaller values give more multigrid levels and a cheaper bottom solve. At least ``2.0``.
    * - ``gmg_bottom_solver``
      - list of number or string or booleans
      - ``["simple", 16]``
-     - Bottom solver: simple <relaxations>, bicgstab, or gmres. Can be changed while running.
+     - Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or ['gmres'] run a Krylov solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_cycle``
      - string
      - ``vcycle``
-     - Multigrid cycle. One of ``vcycle``, ``wcycle``. Can be changed while running.
+     - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
      - ``["red_black"]``
-     - Relaxation: jacobi, multi\_color, red\_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>. Can be changed while running.
+     - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz). Can be changed while running; takes effect at the next regrid.
    * - ``gmg_coarse_fine_fluxes``
      - string
      - ``reflux``
-     - Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes. One of ``reflux``, ``coarsen``. Can be changed while running. Advanced.
+     - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``limit_slopes``
      - boolean
      - ``true``
@@ -734,6 +726,14 @@ The convection-diffusion-reaction solver of each species.
      -  
      -  
      - The class of the block.
+   * - ``bc.z.lo``
+     - string
+     - 3D: ``wall``
+     - Condition on the lo side in z: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running. Not in 2D, RZ.
+   * - ``bc.z.hi``
+     - string
+     - 3D: ``wall``
+     - Condition on the hi side in z: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running. Not in 2D, RZ.
 
 .. _Chap:ReferenceItoSolver:
 
@@ -753,111 +753,107 @@ The Ito particle solver of each species.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Class verbosity. Can be changed while running.
+     - Amount of diagnostic output from the solver; above 5 every function call is traced. Can be changed while running.
    * - ``particles_per_cell``
      - list of integers
      - ``[16]``
-     - Target computational particles per cell (one value, or one per level). Can be changed while running.
+     - Target number of computational particles per cell after a merge, also used when particles are sampled from an initial density. Give one value, or one per level (the last value applies to all finer levels). A per-level list requires merge\_method 'kd\_cell', 'reinitialize' or 'external'. Can be changed while running.
    * - ``merge_method``
      - string
      - ``kd_patch``
-     - Merge scope. One of 'kd\_cell', 'kd\_patch', 'kd\_amr', 'nn\_amr', 'reinitialize', 'none', or 'external'. Can be changed while running.
+     - How computational particles are merged and split to reach particles\_per\_cell: 'kd\_cell' (one kd tree per cell), 'kd\_patch' (one kd tree per patch; leaves may straddle cell faces), 'kd\_amr' (a kd tree across patches, with the boundary tier kd\_amr\_boundary), 'nn\_amr' (nearest-neighbour pair merging), 'reinitialize' (redraw the particles of each cell from its weight), 'external' (a merger set in code) or 'none'. One of ``kd_cell``, ``kd_patch``, ``kd_amr``, ``nn_amr``, ``reinitialize``, ``external``, ``none``. Can be changed while running.
    * - ``regrid_superparticles``
      - string
      - ``solver``
-     - Merge run during regrids: 'solver' (use merge\_method), 'none', or any merge\_method selector. Can be changed while running.
+     - Merge method applied when the mesh is regridded: 'solver' uses merge\_method, 'none' keeps all particles, and any merge\_method value selects that method for regrids only. One of ``solver``, ``kd_cell``, ``kd_patch``, ``kd_amr``, ``nn_amr``, ``reinitialize``, ``external``, ``none``. Can be changed while running.
    * - ``kd_partition``
      - string
      - ``count``
-     - kd\_cell/kd\_patch/kd\_amr: split rule. 'weight', 'count', 'hybrid', or 'weight\_capped' (not with kd\_amr). Can be changed while running.
+     - Split rule of the kd-tree merges: 'weight' splits nodes into halves of equal weight; 'count' splits by particle count and never divides a particle, but leaves the merged weights uneven; 'hybrid' uses count for nodes wider than kd\_hybrid\_leaf\_dx cell widths and weight below; 'weight\_capped' is weight with heavy particles divided first (not with kd\_amr). One of ``weight``, ``count``, ``hybrid``, ``weight_capped``. Can be changed while running.
    * - ``kd_hybrid_leaf_dx``
      - number
      - ``1.0``
-     - kd\_partition = hybrid: crossover node size, in cell widths. Can be changed while running.
+     - Only for kd\_partition 'hybrid': node width, in cell widths, below which the split switches from the count median to the weight median. 0 behaves like 'count'. At least ``0.0``. Can be changed while running.
    * - ``kd_placement``
      - string
      - ``sample``
-     - kd\_cell/kd\_patch/kd\_amr: leaf placement. 'centroid', 'sample', or 'random'. Can be changed while running.
+     - Position of the particle a kd leaf is merged into: 'centroid' (the weighted centre of mass, which it conserves), 'sample' (one of the leaf's particles, drawn by weight) or 'random' (uniform in the leaf's bounding box; centroid in cut cells). One of ``centroid``, ``sample``, ``random``. Can be changed while running.
    * - ``split_placement``
      - string
      - ``jitter``
-     - kd\_\*: where a split particle's pieces go. 'center', 'jitter', or 'cell'. Can be changed while running.
+     - Position of the pieces when a kd merge splits a particle: 'center' (all at the parent's position), 'jitter' (spread by the local interparticle spacing) or 'cell' (uniform in the parent's cell). All three keep the pieces in the parent's cell. One of ``center``, ``jitter``, ``cell``. Can be changed while running.
    * - ``kd_amr_boundary``
      - string
      - ``carve``
-     - kd\_amr: boundary tier. 'carve' or 'nn'. Can be changed while running.
+     - Only for merge\_method 'kd\_amr': how leaves that touch particles owned by other patches are resolved. 'carve' removes the contested particles from the tree; 'nn' merges them with the nearest-neighbour pair merge, which reads the nn\_\* options. One of ``carve``, ``nn``. Can be changed while running.
    * - ``nn_search``
      - string
      - ``tree``
-     - nn\_amr: neighbour search. 'tree', 'hash', or 'onecell'. Can be changed while running.
+     - Only for merge\_method 'nn\_amr': neighbour search, 'tree' (kd tree), 'hash' (cell hash) or 'onecell' (only the particle's own and adjacent cells; ignores nn\_max\_cell\_dist). One of ``tree``, ``hash``, ``onecell``. Can be changed while running.
    * - ``nn_iterate``
      - boolean
      - ``true``
-     - nn\_amr/kd\_amr\_boundary = nn: iterate the local tier within each round. Can be changed while running.
+     - Only for nn\_amr and kd\_amr\_boundary 'nn': repeat the local merges within a round until no local pairs remain. Can be changed while running.
    * - ``nn_fallback``
      - integer
      - ``3``
-     - nn\_amr/kd\_amr\_boundary = nn: fallback candidates per query. Can be changed while running.
+     - Only for nn\_amr and kd\_amr\_boundary 'nn': number of additional neighbour candidates tried when the nearest one is unavailable. Larger values merge more particles per round at a higher cost. At least ``0.0``. Can be changed while running.
    * - ``nn_max_cell_dist``
      - integer
      - ``1``
-     - nn\_amr: max merge distance in cells. Unused by nn\_search = onecell. Can be changed while running.
+     - Only for nn\_amr with nn\_search 'tree' or 'hash': largest merge distance, in cells. A negative value removes the bound; 0 is not allowed.
    * - ``nn_max_rounds``
      - integer
      - ``3``
-     - nn\_amr/kd\_amr\_boundary = nn: max drain rounds per merge. Can be changed while running.
+     - Only for nn\_amr and kd\_amr\_boundary 'nn': largest number of merge rounds per merge, which bounds the cost. At least ``1.0``. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "vel", "dco"]``
-     - 'phi', 'vel', 'dco', 'grad\_dco', 'part', 'eb\_part', 'dom\_part', 'src\_part', 'energy\_density', 'energy'. Can be changed while running.
+     - Variables written to plot files: 'phi' (deposited density), 'vel' (drift velocity), 'dco' (diffusion coefficient), 'grad\_dco' (its gradient), 'part', 'eb\_part', 'dom\_part', 'src\_part' and 'covered\_part' (particle counts in the bulk, EB, domain, source and covered containers), 'energy\_density' and 'average\_energy'. Each element one of ``phi``, ``vel``, ``dco``, ``grad_dco``, ``part``, ``eb_part``, ``dom_part``, ``src_part``, ``covered_part``, ``energy_density``, ``average_energy``. Can be changed while running.
    * - ``intersection_alg``
      - string
      - ``bisection``
-     - Intersection algorithm for EB-particle intersections. Can be changed while running.
+     - How particle paths are intersected with the embedded boundary: 'raycast' steps along the path by the distance to the boundary, which needs an implicit function that does not overstate the distance; 'bisection' checks the sign of the implicit function every bisect\_step along the path. One of ``raycast``, ``bisection``. Can be changed while running.
    * - ``bisect_step``
      - number
-     - ``0.0001``
-     - Bisection step length for intersection tests. Can be changed while running.
+     - ``0.5``
+     - Length of the intervals in which the bisection test checks the particle path, relative to the smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection\_alg 'bisection'. At least ``0.0``. Can be changed while running.
    * - ``normal_max``
      - number
      - ``5.0``
-     - Maximum value (absolute) that can be drawn from the exponential distribution. Can be changed while running.
+     - Truncation of the normally distributed random numbers in the diffusion step: draws are clipped to [-normal\_max, normal\_max]. Also bounds the hop length used to limit the time step. At least ``0.0``. Can be changed while running.
    * - ``diffusion_grad_drift``
      - boolean
      - ``true``
-     - Add grad(D) to the drift so the particles transport D\*grad(n), as CdrSolver does.
+     - Add grad(D) to the drift velocity so that the particles reproduce the Fickian flux D grad(n) when D varies in space, as CdrSolver does.
    * - ``checkpointing``
      - string
      - ``particles``
-     - 'particles' or 'numbers'. Can be changed while running.
+     - What checkpoint files store: 'particles' (every particle; exact restart) or 'numbers' (only the particle density per cell; smaller files, and ppc\_restart particles per cell are drawn on restart). Must be the same in the run that writes and the run that reads the checkpoint. One of ``particles``, ``numbers``.
    * - ``ppc_restart``
      - integer
      - ``32``
-     - Particles per cell redrawn when restarting from a 'checkpointing = numbers' checkpoint. Can be changed while running.
+     - Only for checkpointing 'numbers': computational particles drawn per cell when restarting. At least ``1.0``. Can be changed while running.
    * - ``irr_ngp_interp``
      - boolean
      - ``true``
-     - Force irregular interpolation in cut cells or not. Can be changed while running.
+     - Interpolate mesh fields to particles in cut cells with the nearest grid point instead of the deposition stencil, so that no value from a covered neighbour is used. Can be changed while running.
    * - ``mobility_interp``
      - string
      - ``direct``
-     - How to interpolate mobility, 'direct' or 'velocity', i.e. either mu\_p = mu(X\_p) or mu\_p = (mu\*E)(X\_p)/E(X\_p). Can be changed while running.
-   * - ``plot_deposition``
-     - string
-     - ``cic``
-     - Cloud-in-cell for plotting particles. Can be changed while running.
+     - How particle mobilities are interpolated: 'direct' interpolates mu; 'velocity' interpolates mu E and divides by E at the particle, which keeps the drift velocity smooth where mu varies strongly. One of ``direct``, ``velocity``. Can be changed while running.
    * - ``deposition``
      - string
      - ``cic``
-     - Deposition type. Can be changed while running.
+     - Particle-mesh kernel for deposition and interpolation: 'ngp' (nearest grid point), 'cic' (cloud-in-cell) or 'tsc' (triangle-shaped cloud, wider stencil). 'ngp' cannot be combined with deposition\_irreg 'mirror'. One of ``ngp``, ``cic``, ``tsc``.
    * - ``deposition_irreg``
      - string
      - ``mirror``
-     - Cut-cell deposition: 'native', 'ngp', 'mirror', 'redistribute', 'redistribute\_blended'. Can be changed while running.
+     - Deposition in cut cells: 'native' (as on the regular grid; a cut cell holds kappa n), 'ngp' (the whole cloud in the particle's own cut cell), 'mirror' (even extension about the EB; a cut cell holds n), or 'redistribute' or 'redistribute\_blended' (the cut-cell excess is moved to neighbouring cells). One of ``native``, ``ngp``, ``mirror``, ``redistribute``, ``redistribute_blended``.
    * - ``deposition_cf``
      - string
      - ``transition``
-     - 'interp', 'halo', 'halo\_ngp', 'transition'. Can be changed while running.
+     - Deposition of particles near refinement boundaries: 'interp' (deposit on the coarser level and interpolate), 'halo' (coarser particles near the boundary also deposit into the finer level), 'halo\_ngp' (as halo, with NGP for those particles) or 'transition'. halo and transition do not work with periodic domains. One of ``interp``, ``halo``, ``halo_ngp``, ``transition``.
    * - ``type``
      -  
      -  
@@ -881,147 +877,147 @@ The radiative transfer solver of each species.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the solver. Can be changed while running.
+     - Verbosity of the solver. Above 5, every solver function prints its name when called. Can be changed while running.
    * - ``stationary``
      - boolean
      - ``true``
-     - Solve the stationary equation.
+     - Solve the stationary equation, in which photons are absorbed in the step they are emitted. With false the transient equation is advanced with the time step, which matters only when the photon transit time is comparable to the time step.
    * - ``reflectivity``
      - number
      - ``0.0``
-     - Reflectivity of the boundaries.
+     - Reflectivity of the boundaries with a Larsen condition, from 0 (absorbing) to below 1. Not used by Dirichlet and Neumann conditions. At least ``0.0``.
    * - ``kappa_scale``
      - boolean
      - ``true``
-     - The source is volume weighted. Can be changed while running. Advanced.
+     - Multiply the source by the volume fraction in cut cells before solving, as the cut-cell operator requires. Turn it off only if the source passed to the solver is already multiplied by the volume fraction. Can be changed while running. Advanced.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "src"]``
-     - Plot variables: phi, src. Can be changed while running.
+     - Variables written to plot files: 'phi' (isotropic photon density) and 'src' (source term). Each element one of ``phi``, ``src``. Can be changed while running.
    * - ``use_regrid_slopes``
      - boolean
      - ``true``
-     - Use slopes when regridding. Can be changed while running.
+     - Interpolate the photon density to newly refined cells with limited (minmod) slopes instead of piecewise constant values. In stationary mode this only changes the starting guess of the next solve. Can be changed while running; takes effect at the next regrid.
    * - ``ebbc``
      - list of number or string or booleans
      - ``["larsen", 0.0]``
-     - Condition on the EB: dirichlet <value>, neumann <value> or larsen <value>.
+     - Condition on the embedded boundary: ['larsen', g] (absorbing, with surface source g, normally 0), ['dirichlet', value] or ['neumann', value].
    * - ``bc.x.lo``
      - list of number or string or booleans
      - ``["larsen", 0.0]``
-     - Condition on the lo side in x: dirichlet <value>, neumann <value>, larsen <value>, dirichlet\_custom, neumann\_custom or larsen\_custom.
+     - Condition on the lo side in x: ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], or ['larsen\_custom'], ['dirichlet\_custom'] or ['neumann\_custom'] for a function set in code. Not used on the axis in RZ.
    * - ``bc.x.hi``
      - list of number or string or booleans
      - ``["larsen", 0.0]``
-     - Condition on the hi side in x: dirichlet <value>, neumann <value>, larsen <value>, dirichlet\_custom, neumann\_custom or larsen\_custom.
+     - Condition on the hi side in x: ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], or ['larsen\_custom'], ['dirichlet\_custom'] or ['neumann\_custom'] for a function set in code. Not used on the axis in RZ.
    * - ``bc.y.lo``
      - list of number or string or booleans
      - ``["larsen", 0.0]``
-     - Condition on the lo side in y: dirichlet <value>, neumann <value>, larsen <value>, dirichlet\_custom, neumann\_custom or larsen\_custom.
+     - Condition on the lo side in y: ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], or ['larsen\_custom'], ['dirichlet\_custom'] or ['neumann\_custom'] for a function set in code. Not used on the axis in RZ.
    * - ``bc.y.hi``
      - list of number or string or booleans
      - ``["larsen", 0.0]``
-     - Condition on the hi side in y: dirichlet <value>, neumann <value>, larsen <value>, dirichlet\_custom, neumann\_custom or larsen\_custom.
-   * - ``bc.z.lo``
-     - list of number or string or booleans
-     - ``["larsen", 0.0]``
-     - Condition on the lo side in z: dirichlet <value>, neumann <value>, larsen <value>, dirichlet\_custom, neumann\_custom or larsen\_custom.
-   * - ``bc.z.hi``
-     - list of number or string or booleans
-     - ``["larsen", 0.0]``
-     - Condition on the hi side in z: dirichlet <value>, neumann <value>, larsen <value>, dirichlet\_custom, neumann\_custom or larsen\_custom.
+     - Condition on the hi side in y: ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], or ['larsen\_custom'], ['dirichlet\_custom'] or ['neumann\_custom'] for a function set in code. Not used on the axis in RZ.
    * - ``solver``
      - list of strings
      - ``["gmg", "gmres"]``
-     - Solvers tried in order: gmg, gmres, bicgstab. Can be changed while running.
+     - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
    * - ``krylov_eps``
      - number
      - ``1e-10``
-     - Relative residual tolerance of the Krylov solvers. Can be changed while running.
+     - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
    * - ``krylov_max_iter``
      - integer
      - ``50``
-     - Maximum number of Krylov iterations. Can be changed while running.
+     - Largest number of Krylov iterations in one solve before the next solver in the chain is tried. At least ``1.0``. Can be changed while running.
    * - ``krylov_restart``
      - integer
      - ``30``
-     - Restart length of GMRES. Can be changed while running.
+     - Number of GMRES iterations between restarts. Not used by BiCGStab. At least ``1.0``. Can be changed while running.
    * - ``krylov_vcycles``
      - integer
      - ``1``
-     - Number of V-cycles per application of the preconditioner. Can be changed while running.
+     - Number of multigrid cycles in each application of the Krylov preconditioner. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``krylov_retry_interval``
      - integer
      - ``1``
-     - Try multigrid again every this many solves after it failed. Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many solves. 1 tries multigrid on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``krylov_reprobe_iters``
      - integer
      - ``0``
-     - Try multigrid again when a Krylov solve converges in at most this many iterations (0 is off). Can be changed while running. Advanced.
+     - When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the Krylov solver converged in at most this many iterations. 0 turns this off. At least ``0.0``. Can be changed while running. Advanced.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - Verbosity of the multigrid solver and the Krylov solvers. Can be changed while running.
+     - How much the radiative transfer solver writes to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_pre_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the way to the coarsest level. Can be changed while running.
+     - Number of smoother sweeps on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the way to the finest level. Can be changed while running.
+     - Number of smoother sweeps on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_bott_smooth``
      - integer
      - ``8``
-     - Number of relaxations on the coarsest level before the bottom solver. Can be changed while running.
+     - Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_iter``
      - integer
      - ``5``
-     - Minimum number of multigrid iterations. Can be changed while running.
+     - Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used when solver contains 'gmg'. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_max_iter``
      - integer
      - ``32``
-     - Maximum number of multigrid iterations. Can be changed while running.
+     - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
      - ``1e-06``
-     - Relative residual tolerance. Can be changed while running.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
-     - Stop when an iteration reduces the residual by less than this. Can be changed while running.
+     - Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the residual by less than this fraction. Only used when solver contains 'gmg'. At least ``0.0``. At most ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_min_cells``
      - integer
      - ``16``
-     - Coarsen no further than this many cells in a direction. Can be changed while running.
+     - Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many cells. Smaller values give more multigrid levels and a cheaper bottom solve. At least ``2.0``.
    * - ``gmg_bottom_solver``
      - list of number or string or booleans
      - ``["bicgstab"]``
-     - Bottom solver: simple <relaxations>, bicgstab, or gmres. Can be changed while running.
+     - Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or ['gmres'] run a Krylov solver. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_cycle``
      - string
      - ``vcycle``
-     - Multigrid cycle. One of ``vcycle``, ``wcycle``. Can be changed while running.
-   * - ``gmg_ebbc_weight``
-     - integer
-     - ``1``
-     - Least squares weight of the EB stencils. Can be changed while running.
-   * - ``gmg_ebbc_order``
+     - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
+   * - ``gmg_bc_order``
      - integer
      - ``2``
-     - Order of the EB stencils. Can be changed while running.
+     - Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and Dirichlet conditions. Lower orders are used where the fit would reach too far. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
+   * - ``gmg_bc_weight``
+     - integer
+     - ``2``
+     - Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
      - ``["red_black"]``
-     - Relaxation: jacobi, multi\_color, red\_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>. Can be changed while running.
+     - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz). Can be changed while running; takes effect at the next regrid.
    * - ``gmg_coarse_fine_fluxes``
      - string
      - ``reflux``
-     - Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes. One of ``reflux``, ``coarsen``. Can be changed while running. Advanced.
+     - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``type``
      -  
      -  
      - The class of the block.
+   * - ``bc.z.lo``
+     - list of number or string or booleans
+     - 3D: ``["larsen", 0.0]``
+     - Condition on the lo side in z: ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], or ['larsen\_custom'], ['dirichlet\_custom'] or ['neumann\_custom'] for a function set in code. Not used on the axis in RZ. Not in 2D, RZ.
+   * - ``bc.z.hi``
+     - list of number or string or booleans
+     - 3D: ``["larsen", 0.0]``
+     - Condition on the hi side in z: ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], or ['larsen\_custom'], ['dirichlet\_custom'] or ['neumann\_custom'] for a function set in code. Not used on the axis in RZ. Not in 2D, RZ.
 
 .. _Chap:ReferenceMcPhoto:
 
@@ -1041,59 +1037,59 @@ The radiative transfer solver of each species.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the solver. Can be changed while running.
+     - Verbosity of the solver. Above 5, every solver function prints its name when called. Can be changed while running.
    * - ``instantaneous``
      - boolean
      - ``true``
-     - Photons are absorbed in the step they are emitted. Can be changed while running.
+     - Absorb every photon in the step it is emitted, ignoring the travel time. With false, photons move a distance c dt per step and are kept until absorbed. Can be changed while running.
    * - ``max_photons_per_cell``
      - integer
      - ``32``
-     - Maximum number of photons generated in a cell (at most 0 is physical photons). Can be changed while running.
+     - Largest number of computational photons generated in a cell per step; above this the photons carry weights. 0 or less generates one computational photon per physical photon. Only used when the solver generates photons from a source term, which ItoKMC does not. Can be changed while running.
    * - ``num_sampling_packets``
      - integer
      - ``1``
-     - Number of packets that max\_photons\_per\_cell is sampled in (instantaneous). Can be changed while running. Advanced.
+     - Generate the photons of a step in this many packets, one after another, to reduce memory when many photons are generated per cell. Instantaneous mode only; not used in ItoKMC. At least ``1.0``. Can be changed while running. Advanced.
    * - ``deposition_irreg``
      - string
      - ``native``
-     - Cut-cell deposition: native, ngp, redistribute, redistribute\_blended. Can be changed while running.
+     - Deposition of photons absorbed in cut cells: 'native' (as on the regular grid), 'ngp' (the whole cloud in the photon's own cell), or 'redistribute' or 'redistribute\_blended' (the excess mass is moved to neighbouring cells, the latter with the blended divergence). One of ``native``, ``ngp``, ``redistribute``, ``redistribute_blended``. Can be changed while running.
    * - ``transparent_eb``
      - boolean
      - ``false``
-     - Photons pass through the EB (instantaneous). Can be changed while running.
+     - Let photons pass through the embedded boundary without being absorbed. Instantaneous mode only. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "src", "phot"]``
-     - Plot variables: phi, src, phot, eb\_phot, dom\_phot, bulk\_phot, src\_phot. Can be changed while running.
+     - Variables written to plot files: 'phi' (absorbed photon density), 'src' (source term), 'phot' (photons in flight), 'bulk\_phot' (photons absorbed in the gas), 'eb\_phot' and 'dom\_phot' (photons absorbed on the embedded and domain boundaries) and 'src\_phot' (source photons). Each element one of ``phi``, ``src``, ``phot``, ``eb_phot``, ``dom_phot``, ``bulk_phot``, ``src_phot``. Can be changed while running.
    * - ``intersection_alg``
      - string
-     - ``bisection``
-     - Algorithm for intersections with the EB. One of ``raycast``, ``bisection``. Can be changed while running.
+     - ``raycast``
+     - How photon paths are intersected with the embedded boundary: 'raycast' steps along the path by the distance to the boundary, which needs an implicit function that does not overstate the distance; 'bisection' checks the sign of the implicit function every bisect\_step along the path. Use bisection with geometries such as Perlin noise, which overstate the distance. One of ``raycast``, ``bisection``. Can be changed while running.
    * - ``bisect_step``
      - number
-     - ``0.0001``
-     - Step of the bisection, relative to the cell size. Can be changed while running. Advanced.
+     - ``0.5``
+     - Length of the intervals in which the bisection test checks the photon path, relative to the smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection\_alg 'bisection'. At least ``0.0``. Can be changed while running. Advanced.
    * - ``photon_generation``
      - string
      - ``deterministic``
-     - Number of photons generated from the source. One of ``deterministic``, ``stochastic``. Can be changed while running.
+     - How the number of physical photons in a cell is obtained from the source: 'deterministic' rounds the expected number, and 'stochastic' draws it from a Poisson distribution. Use deterministic if the source already holds sampled photon numbers. Not used in ItoKMC. One of ``deterministic``, ``stochastic``. Can be changed while running.
    * - ``source_type``
      - string
      - ``number``
-     - Meaning of the source: number, volume, volume\_rate or rate. Can be changed while running.
+     - What the source term holds: 'number' (photons per cell), 'volume' (photons per m^3), 'volume\_rate' (photons per m^3 per s) or 'rate' (photons per s). With CdrPlasmaJSON use number if its discrete\_photons is true and volume\_rate otherwise. Not used in ItoKMC. One of ``number``, ``volume``, ``volume_rate``, ``rate``. Can be changed while running.
    * - ``deposition``
      - string
      - ``cic``
-     - Deposition: ngp or cic. Can be changed while running.
+     - Deposition kernel for absorbed photons: 'cic' (cloud-in-cell) or 'ngp' (nearest grid point). One of ``cic``, ``ngp``.
    * - ``deposition_cf``
      - string
      - ``transition``
-     - Deposition on refinement boundaries: interp, halo, halo\_ngp, transition. Can be changed while running.
+     - Deposition of photons near refinement boundaries: 'interp' (fine mass interpolated from the coarser level), 'halo' (coarse-side photons deposited on the finer level with the coarse width), 'halo\_ngp' (coarse-side photons deposited with NGP) or 'transition'. halo and transition do not work with periodic domains. One of ``interp``, ``halo``, ``halo_ngp``, ``transition``.
    * - ``dirty_sampling``
      - boolean
      - ``false``
-     - Sample photons from cell centers rather than in the cell. Can be changed while running. Advanced.
+     - Cheap photon sampling that ignores boundary intersections and treats transport as instantaneous. For testing only. Not used in ItoKMC. Can be changed while running. Advanced.
    * - ``type``
      -  
      -  
@@ -1125,7 +1121,7 @@ The solver of an ODE on the EB surface.
    * - ``plt_vars``
      - list of strings
      - ``["phi"]``
-     - Plot variables: phi, rhs. Can be changed while running.
+     - Variables written to plot files: phi (the solution) and rhs (its time derivative). Each element one of ``phi``, ``rhs``. Can be changed while running.
    * - ``type``
      -  
      -  
@@ -1149,15 +1145,15 @@ The solver of ODEs in each cell.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity of the solver. Can be changed while running.
+     - Amount of diagnostic output from the solver; above 5 every call is traced. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "rhs"]``
-     - Plot variables: phi, rhs. Can be changed while running.
+     - Variables written to plot files: phi (the solution) and rhs (its time derivative). Each element one of ``phi``, ``rhs``. Can be changed while running.
    * - ``use_regrid_slopes``
      - boolean
      - ``false``
-     - Use slopes when regridding. Can be changed while running.
+     - Interpolate the solution with limited slopes, rather than piecewise constant, onto newly refined cells. Both conserve the cell average. Can be changed while running.
    * - ``type``
      -  
      -  
