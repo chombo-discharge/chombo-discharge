@@ -958,102 +958,185 @@ AmrMesh::options()
 {
   static const Options
     table = Options("mesh", "The AMR mesh")
-              .add<RealVect>("lo_corner", "Lower corner of the domain")
-              .defaultValue(-RealVect::Unit)
+              .add<RealVect>("lo_corner",
+                             "Lower corner of the domain. In RZ the first component is the radius, at least 0; 0 puts "
+                             "the axis on the domain's low side")
               .unit("m")
-              .add<RealVect>("hi_corner", "Upper corner of the domain")
-              .defaultValue(RealVect::Unit)
+              .add<RealVect>("hi_corner",
+                             "Upper corner of the domain. With coarsest_domain it sets the grid spacing, which must be "
+                             "the same in every direction unless driver.geometry_generation is 'polyhedral'")
               .unit("m")
-              .add<int>("verbosity", "Verbosity of the mesh")
+              .add<int>("verbosity",
+                        "How much AmrMesh writes to pout; 0 or less writes nothing, higher values trace more of its "
+                        "work")
               .defaultValue(-1)
               .runtime()
-              .add<IntVect>("coarsest_domain", "Number of cells on the coarsest level")
-              .defaultValue(128 * IntVect::Unit)
-              .add<int>("max_eb_depth", "Finest level the geometry is resolved on")
+              .add<IntVect>("coarsest_domain",
+                            "Number of cells in each direction on the coarsest level. Each must be a multiple of "
+                            "min_block_size; powers of two allow the most multigrid coarsening. The third component is "
+                            "not used in 2D and RZ")
+              .add<int>("max_eb_depth",
+                        "Finest level on which the geometry is generated. It bounds the geometric refinement "
+                        "(driver.refine_*) and is the default finest simulation level. 0 gives a single level")
               .defaultValue(0)
-              .add<int>("max_sim_depth", "Finest level of the simulation. Less than 0 means max_eb_depth")
+              .minimum(0)
+              .add<int>("max_sim_depth",
+                        "Finest level the simulation may refine to; negative means max_eb_depth. Can be lowered while "
+                        "running, but not raised beyond its value at the start. Finer than max_eb_depth only with the "
+                        "polyhedral geometry generator")
               .defaultValue(-1)
-              .runtime()
-              .add<Real>("fill_ratio", "Fill ratio of the Berger-Rigoutsos grid generation")
+              .atRegrid()
+              .add<Real>("fill_ratio",
+                         "With grid_algorithm 'br', the smallest fraction of tagged cells in a box; lower values give "
+                         "fewer, larger boxes. Not used by the tiled algorithm")
               .defaultValue(1.0)
-              .runtime()
-              .add<int>("buffer_size", "Number of cells between grid levels")
+              .minimum(0.0)
+              .maximum(1.0)
+              .atRegrid()
+              .add<int>("buffer_size",
+                        "With grid_algorithm 'br', the number of cells kept between a finer level and the edge of the "
+                        "next coarser level. Not used by the tiled algorithm")
               .defaultValue(2)
-              .runtime()
-              .add<std::string>("grid_algorithm", "Grid generation: Berger-Rigoutsos (br) or tiles (tiled)")
+              .minimum(0)
+              .atRegrid()
+              .add<std::string>("grid_algorithm",
+                                "How grids are made from tags: 'tiled' covers the tags with min_block_size tiles, and "
+                                "'br' uses Berger-Rigoutsos clustering, which gives fewer, larger boxes")
               .defaultValue(std::string("tiled"))
               .choices({"br", "tiled"})
-              .runtime()
-              .add<std::string>("box_sorting", "Ordering of the boxes before load balancing")
+              .atRegrid()
+              .add<std::string>("box_sorting",
+                                "Order of the boxes before they are distributed to ranks: along a Morton or Hilbert "
+                                "space-filling curve, which keeps neighbouring boxes on the same rank, lexicographic "
+                                "('std'), random ('shuffle') or as generated ('none')")
               .defaultValue(std::string("morton"))
               .choices({"none", "std", "shuffle", "morton", "hilbert"})
-              .runtime()
+              .atRegrid()
               .advanced()
-              .add<int>("min_block_size", "Smallest box, and the tile size")
+              .add<int>("min_block_size",
+                        "Smallest box edge, in cells, and the tile size of the tiled algorithm. Must be a multiple of "
+                        "every refinement ratio, larger than num_ghost, and divide coarsest_domain. Smaller values "
+                        "refine more tightly around the tags, with more boxes")
+              .defaultValue(8)
+              .atRegrid()
+              .add<int>("max_block_size",
+                        "Largest box edge, in cells; a multiple of min_block_size. Equal to min_block_size gives boxes "
+                        "of one size")
               .defaultValue(16)
-              .runtime()
-              .add<int>("max_block_size", "Largest box")
-              .defaultValue(16)
-              .runtime()
-              .add<int>("max_ebis_box", "Largest box in the geometry generation")
+              .atRegrid()
+              .add<int>("max_ebis_box",
+                        "With the 'chombo' and 'chombo-discharge' geometry generators, the largest box the geometry is "
+                        "generated on. Even, and at least 4. Not used by the polyhedral generator")
               .defaultValue(16)
               .advanced()
-              .add<int>("eb_min_block_size", "Smallest box the geometry grids are tiled with")
+              .add<int>("eb_min_block_size",
+                        "With the polyhedral geometry generator, the tile size of the geometry grids. At least twice "
+                        "eb_ghost")
               .defaultValue(8)
               .advanced()
               .add<int>("eb_max_block_size",
-                        "Largest box the geometry grids are tiled with, a whole number of eb_min_block_size")
+                        "With the polyhedral geometry generator, the largest box of the geometry grids; a multiple of "
+                        "eb_min_block_size")
               .defaultValue(8)
               .advanced()
-              .add<std::vector<int>>("ref_rat", "Refinement ratios between levels")
-              .defaultValue(std::vector<int>{2, 2, 2, 2, 2, 2})
-              .add<int>("num_ghost", "Number of ghost cells of mesh data")
+              .add<std::vector<int>>("ref_rat",
+                                     "Refinement ratio between each level and the next finer one, 2 or 4. A list "
+                                     "shorter than the number of levels is extended with its last entry, so [2] "
+                                     "refines by 2 everywhere")
+              .defaultValue(std::vector<int>{2})
+              .minimum(2)
+              .maximum(4)
+              .add<int>("num_ghost",
+                        "Ghost cells around every box of mesh data. Must be smaller than min_block_size, and at least "
+                        "mg_interp_radius")
               .defaultValue(2)
-              .add<int>("lsf_ghost", "Number of ghost cells of the level set on the mesh")
+              .minimum(1)
+              .add<int>("lsf_ghost", "Ghost cells around every box of the level-set (distance) data on the mesh")
               .defaultValue(2)
+              .minimum(0)
               .advanced()
-              .add<int>("eb_ghost", "Number of ghost cells of the geometry")
+              .add<int>("eb_ghost",
+                        "Ghost cells around every box of the cut-cell geometry data; at least num_ghost. Larger values "
+                        "cost geometry memory")
               .defaultValue(2)
-              .add<int>("mg_interp_order", "Order of the multigrid interpolation")
+              .minimum(1)
+              .add<int>("mg_interp_order",
+                        "Polynomial order of the least-squares interpolation that fills ghost cells at refinement "
+                        "boundaries for the multigrid solvers")
               .defaultValue(2)
-              .runtime()
+              .minimum(1)
+              .atRegrid()
               .advanced()
-              .add<int>("mg_interp_radius", "Radius of the multigrid interpolation")
+              .add<int>("mg_interp_radius",
+                        "Number of ghost cells at refinement boundaries that the multigrid interpolation fills; at "
+                        "most num_ghost")
               .defaultValue(2)
-              .runtime()
+              .minimum(1)
+              .atRegrid()
               .advanced()
-              .add<int>("mg_interp_weight", "Weight of the least-squares multigrid interpolation")
+              .add<int>("mg_interp_weight",
+                        "Power of the inverse distance that weights the least-squares fit of the multigrid "
+                        "interpolation; 0 is unweighted")
               .defaultValue(2)
-              .runtime()
+              .minimum(0)
+              .atRegrid()
               .advanced()
-              .add<std::string>("centroid_interp", "Interpolation to cell centroids")
+              .add<std::string>("centroid_interp",
+                                "How cell-centred data is interpolated to the centroids of cut cells, for plot files: "
+                                "'constant', 'linear', 'taylor', 'lsq', 'pwl', or a limited reconstruction 'minmod', "
+                                "'monotonized_central' or 'superbee', which create no new extrema")
               .defaultValue(std::string("minmod"))
               .choices({"constant", "linear", "taylor", "lsq", "pwl", "minmod", "monotonized_central", "superbee"})
               .advanced()
-              .add<std::string>("eb_interp", "Interpolation to cut-cell centroids")
+              .add<std::string>("eb_interp",
+                                "How cell-centred data is interpolated to the centroids of the cut-cell boundaries, "
+                                "for boundary fluxes. The same choices as centroid_interp")
               .defaultValue(std::string("minmod"))
               .choices({"constant", "linear", "taylor", "lsq", "pwl", "minmod", "monotonized_central", "superbee"})
               .advanced()
-              .add<int>("srd_order", "Reconstruction order of state redistribution, 0 or 2")
+              .add<int>("srd_order",
+                        "Reconstruction order of state redistribution: 0 (constant) or 2 (limited linear). Used by "
+                        "solvers that redistribute with 'state'")
               .defaultValue(2)
+              .minimum(0)
+              .maximum(2)
               .advanced()
-              .add<Real>("srd_target_volfrac", "State redistribution merges cut cells with smaller volume fractions")
+              .add<Real>("srd_target_volfrac",
+                         "State redistribution merges every cut cell whose volume fraction is below this with its "
+                         "neighbours until the merged volume reaches it")
               .defaultValue(0.5)
+              .minimum(0.0)
+              .maximum(1.0)
               .advanced()
-              .add<int>("mirror_band_radius", "Half width of the mirror deposition band, in cells")
+              .add<int>("mirror_band_radius",
+                        "With mirror deposition of particles, the distance from the cut cells, in cells, within which "
+                        "particle clouds are reflected. At most num_ghost")
               .defaultValue(2)
+              .minimum(1)
               .advanced()
-              .add<Real>("mirror_cond_tol", "Mirror deposition: smallest eigenvalue ratio in the curvature fit")
+              .add<Real>("mirror_cond_tol",
+                         "With mirror deposition, the smallest normalized eigenvalue of the curvature fit; cut cells "
+                         "with a worse-conditioned fit are mirrored as if flat")
               .defaultValue(1.E-3)
+              .minimum(0.0)
               .advanced()
-              .add<Real>("mirror_crease_tol", "Mirror deposition: largest fit residual before the Jacobian is 1")
+              .add<Real>("mirror_crease_tol",
+                         "With mirror deposition, the largest residual of the curvature fit, relative to the cell "
+                         "size; cut cells above it, such as creases and edges, are mirrored as if flat")
               .defaultValue(1.E-1)
+              .minimum(0.0)
               .advanced()
-              .add<Real>("mirror_max_jacobian", "Mirror deposition: the Jacobian is 1 above this")
+              .add<Real>("mirror_max_jacobian",
+                         "With mirror deposition, an image whose Jacobian exceeds this is deposited as if the surface "
+                         "were flat")
               .defaultValue(1.E4)
+              .minimum(1.0)
               .advanced()
-              .add<Real>("mirror_min_denom", "Mirror deposition: the Jacobian is 1 below this")
+              .add<Real>("mirror_min_denom",
+                         "With mirror deposition, an image whose curvature denominator is below this is deposited as "
+                         "if the surface were flat")
               .defaultValue(1.E-4)
+              .minimum(0.0)
               .advanced()
               .block("realm", Realm::options())
               .block("phase_realm", PhaseRealm::options());
@@ -2746,11 +2829,7 @@ AmrMesh::parseBrFillRatio()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseBrFillRatio()" << endl;
   }
-  Real fill_ratio = 1.0;
-  fill_ratio      = AmrMesh::options().value<Real>(m_caseBlock, "fill_ratio");
-  if (fill_ratio > 0.0 && fill_ratio <= 1.0) {
-    m_fillRatioBR = fill_ratio;
-  }
+  m_fillRatioBR = AmrMesh::options().value<Real>(m_caseBlock, "fill_ratio");
 }
 
 void

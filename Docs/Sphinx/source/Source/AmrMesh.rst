@@ -81,7 +81,7 @@ This is supported by all solvers, including the particle infrastructure.
 
 .. tip::
 
-   Setting ``mesh.min_block_size`` equal to ``mesh.max_block_size`` yields fixed-size boxes, which is the most common configuration.
+   Setting ``mesh.min_block_size`` equal to ``mesh.max_block_size`` yields fixed-size boxes. The defaults, 8 and 16, give boxes of 8 to 16 cells per side.
 
 The block sizes must satisfy a few requirements, which are checked at run time:
 
@@ -124,7 +124,7 @@ A companion parameter is ``mesh.eb_ghost``, which specifies the maximum number o
 
 .. warning::
    
-   One must always have ``mesh.eb_ghost`` :math:`\geq` ``mesh.num_ghost``, because mesh data with ``num_ghost`` ghost cells is defined on geometry data with ``eb_ghost`` ghost cells.
+   One must always have ``mesh.eb_ghost`` :math:`\geq` ``mesh.num_ghost``, because mesh data with ``num_ghost`` ghost cells is defined on geometry data with ``eb_ghost`` ghost cells; the run stops at setup otherwise.
 
 Finally, it is possible to evaluate implicit functions on the mesh (e.g., for figuring out how far a cell is from a boundary).
 It can be useful to include a larger ghost region in these data holders, which is adjusted by ``mesh.lsf_ghost``.
@@ -134,7 +134,7 @@ Multigrid interpolation
 
 Multigrid interpolation is done using least squares reconstruction, as discussed in :ref:`Chap:MultigridInterpolation`.
 The user can set the order, radius, and least squares weighting for this interpolation by setting ``mesh.mg_interp_order``, ``mesh.mg_interp_radius``, and ``mesh.mg_interp_weight``.
-Note that specifying ``mesh.mg_interp_radius`` > ``mesh.eb_ghost`` is sure to lead to a run-time error (possibly a segfault).
+``mesh.mg_interp_radius`` is the number of ghost cells the interpolation fills, so it must be at most ``mesh.num_ghost``; the run stops at setup otherwise.
 
 Cut-cell redistribution
 -----------------------

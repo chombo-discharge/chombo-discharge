@@ -63,20 +63,23 @@ PhaseRealm::~PhaseRealm() = default;
 const Options&
 PhaseRealm::options()
 {
-  static const Options table = Options("phase_realm", "Grids and operators of a realm on one phase")
-                                 .add<bool>("profile", "Profile the realms")
-                                 .defaultValue(false)
-                                 .atRegrid()
-                                 .advanced()
-                                 .add<int>("verbosity",
-                                           "Verbosity of the realms. Above 0 announces every member function in pout")
-                                 .defaultValue(-1)
-                                 .atRegrid()
-                                 .advanced()
-                                 .add<bool>("mirror_curvature_correction",
-                                            "Correct mirror deposition for the curvature of the surface")
-                                 .defaultValue(true)
-                                 .advanced();
+  static const Options
+    table = Options("phase_realm", "Grids and operators of a realm on one phase")
+              .add<bool>("profile",
+                         "Write the memory use and time of every step of building the operators of a realm to pout")
+              .defaultValue(false)
+              .atRegrid()
+              .advanced()
+              .add<int>("verbosity", "Verbosity of the realms. Above 0 announces every member function in pout")
+              .defaultValue(-1)
+              .atRegrid()
+              .advanced()
+              .add<bool>("mirror_curvature_correction",
+                         "With mirror deposition, correct the reflection for the curvature of the surface. "
+                         "False reflects across the tangent plane, which biases deposition on "
+                         "curved surfaces")
+              .defaultValue(true)
+              .advanced();
 
   return table;
 }

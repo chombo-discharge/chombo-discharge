@@ -50,7 +50,8 @@ const Options&
 Realm::options()
 {
   static const Options table = Options("realm", "Grids and operators of a realm")
-                                 .add<int>("verbosity", "Verbosity of the realms")
+                                 .add<int>("verbosity",
+                                           "How much the realms write to pout; 0 or less writes nothing. For debugging")
                                  .defaultValue(-1)
                                  .advanced();
 
