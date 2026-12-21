@@ -2810,7 +2810,6 @@ protected:
 
   /**
    * @brief Parse the finest level the geometry is resolved on, AmrMesh.max_eb_depth.
-   * @details An input that still sets the former AmrMesh.max_amr_depth stops the run, naming the new option.
    */
   void
   parseMaxEbDepth();

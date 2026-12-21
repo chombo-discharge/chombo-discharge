@@ -126,6 +126,8 @@ initialize(int argc, char* argv[])
       schema["properties"]["random"]   = Random::options().schema();
       schema["properties"]["geometry"] = ComputationalGeometry::options().schema();
 
+      schema["properties"]["integrals"]["additionalProperties"] = Driver::integralOptions().schema();
+
       if (dischargeApplicationOptions != nullptr) {
         schema["properties"]["app"] = dischargeApplicationOptions->schema();
       }

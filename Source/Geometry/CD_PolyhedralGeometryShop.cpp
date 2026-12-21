@@ -731,24 +731,8 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
   if (action == "warn") {
     m_unresolvedAction = UnresolvedAction::Warn;
   }
-  else if (action == "cover") {
-    m_unresolvedAction = UnresolvedAction::Cover;
-
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells = cover is not wired yet. "
-                  "Covering has to run before any body is built and has to settle -- filling a cell changes its "
-                  "neighbours' bodies, which can leave them unresolved in turn -- and that needs the refined mask "
-                  "to be known at define time. Use warn until then.");
-  }
-  else if (action == "collapse") {
-    m_unresolvedAction = UnresolvedAction::Collapse;
-
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells = collapse is not wired yet. "
-                  "Collapsing acts on a child as it is cut, and nothing reads a child's moments so far. Use warn "
-                  "until then.");
-  }
   else {
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells must be warn, cover or "
-                  "collapse");
+    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells must be warn");
   }
 
   const std::string splitFluid = options.value<std::string>(block, "fill_split_fluid");
@@ -9269,7 +9253,7 @@ PolyhedralGeometryShop::options()
               .advanced()
               .add<std::string>("unresolved_cells", "What is done with cells the generator cannot resolve")
               .defaultValue(std::string("warn"))
-              .choices({"warn", "cover", "collapse"})
+              .choices({"warn"})
               .advanced()
               .add<std::string>("fill_split_fluid",
                                 "Fill cells whose fluid falls apart: always, or when most of it is solid")

@@ -83,12 +83,7 @@ ComputationalGeometry::ComputationalGeometry()
   const Options&   options = ComputationalGeometry::options();
   const Case::Json block   = Case::active().block("geometry", options, "ComputationalGeometry");
 
-  m_verbose = options.value<bool>(block, "verbose");
-  if (block.contains("refine_saddles")) {
-    MayDay::Error(
-      "ComputationalGeometry::ComputationalGeometry - refine_saddles has been removed; every box whose cells "
-      "would fall into more than one piece when cut to AmrMesh.max_eb_depth is now refined");
-  }
+  m_verbose          = options.value<bool>(block, "verbose");
   m_inputRefineAngle = options.value<Real>(block, "refine_angles");
   m_profile          = options.value<bool>(block, "profile");
 
@@ -189,9 +184,6 @@ ComputationalGeometry::options()
                          "Split cut-cell boxes above this normal angle. Negative means Driver.refine_angles")
               .defaultValue(-1.0)
               .unit("degree")
-              .add<bool>("refine_saddles", "Removed: every box whose cells fall into more than one piece is refined")
-              .optional()
-              .advanced()
               .list("tag_boxes",
                     ComputationalGeometry::tagBoxOptions(),
                     "Boxes restricting where geometric tags refine")
