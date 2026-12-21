@@ -150,12 +150,12 @@ ComputationalGeometry::ComputationalGeometry()
 const Options&
 ComputationalGeometry::tagBoxOptions()
 {
-  static const Options table = Options("tag_box", "A box restricting where geometric tags refine")
+  static const Options table = Options("tag_box", "A box that limits the geometric refinement")
                                  .add<RealVect>("lo", "Lower corner of the box")
                                  .unit("m")
                                  .add<RealVect>("hi", "Upper corner of the box")
                                  .unit("m")
-                                 .add<int>("depth", "Finest level geometric tags refine to inside the box")
+                                 .add<int>("depth", "Finest level the geometric refinement reaches inside the box")
                                  .minimum(0);
 
   return table;
@@ -166,27 +166,39 @@ ComputationalGeometry::options()
 {
   static const Options
     table = Options("geometry", "The geometry")
-              .add<std::string>("file", "The .ebg file, relative to the run directory, or 'regular' for no solids")
+              .add<std::string>("file",
+                                "The geometry file (.ebg), relative to the run directory, or 'regular' for a domain "
+                                "without electrodes or dielectrics")
               .defaultValue(std::string("regular"))
               .add<std::string>(
                 "domain",
-                "Domain of the file that chombo-discharge reads. Surface integrals use its surface groups")
+                "Name of a domain in the geometry file whose surface groups the surface integrals can refer to. "
+                "Does not change the geometry")
               .optional()
-              .add<Case::Json>("params", "Params of the file, by name, each written as in the file")
+              .add<Case::Json>(
+                "params",
+                "Values of the geometry file's params, by name, replacing those in the file. A string is "
+                "passed as written, a number or boolean as JSON writes it, and a list as its elements "
+                "separated by spaces")
               .defaultValue(Case::Json::object())
-              .add<bool>("verbose", "Announce every member function in pout")
+              .add<bool>("verbose", "Write the name of every member function of the geometry to pout as it runs")
               .defaultValue(false)
               .advanced()
-              .add<bool>("profile", "Report the levels and timings of the grid generation")
+              .add<bool>("profile",
+                         "With the polyhedral geometry generator, write the boxes of every geometry level and the time "
+                         "spent making them to pout")
               .defaultValue(false)
               .advanced()
               .add<Real>("refine_angles",
-                         "Split cut-cell boxes above this normal angle. Negative means Driver.refine_angles")
+                         "With the polyhedral geometry generator, resolve the geometry finer where the surface normal "
+                         "turns by more than this angle between neighbouring cells. Negative uses driver.refine_angles")
               .defaultValue(-1.0)
               .unit("degree")
               .list("tag_boxes",
                     ComputationalGeometry::tagBoxOptions(),
-                    "Boxes restricting where geometric tags refine")
+                    "Boxes that limit the geometric refinement (driver.refine_*). With any box given, cut cells "
+                    "outside every box are not refined by the geometry, and cut cells inside are refined to at most "
+                    "the largest depth of the boxes that contain them")
               .block("polyhedral", PolyhedralGeometryShop::options())
               .block("scan", ScanShop::options());
 

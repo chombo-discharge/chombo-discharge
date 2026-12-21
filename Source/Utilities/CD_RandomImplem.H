@@ -34,7 +34,10 @@ inline const Options&
 Random::options()
 {
   static const Options table = Options("random", "Random numbers")
-                                 .add<int>("seed", "Seed of the random numbers. Less than 0 gives a random seed")
+                                 .add<int>("seed",
+                                           "Seed of the random numbers. Every rank and thread adds its index, so the "
+                                           "numbers depend on the number of ranks and threads. Negative draws a seed "
+                                           "from the clock and writes it to pout. A restart seeds again")
                                  .defaultValue(0);
 
   return table;
