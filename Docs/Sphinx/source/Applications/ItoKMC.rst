@@ -564,7 +564,7 @@ These specifications follow a pre-defined JSON format which is discussed in deta
 
 In a case file, the chemistry is given inline as ``stepper.physics.chemistry``.
 It can also be read from a separate JSON file named by ``stepper.physics.chemistry_file``, which is used when ``chemistry`` is not given.
-The stepper builds its physics from ``stepper.physics``, takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``, and takes the case's ``voltage`` as a function of the time ``t``.
+The stepper builds its physics from ``stepper.physics`` and takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``. The field solver takes the case's ``voltage`` as a function of the time ``t``.
 The solver blocks are required only for the species the chemistry has: ``stepper.ito`` for Ito species, ``stepper.cdr`` for CDR or solid species, and ``stepper.rte`` for photon species.
 A solver block without species is never read, and the run stops on it like on any other unread block:
 

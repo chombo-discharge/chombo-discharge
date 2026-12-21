@@ -32,7 +32,7 @@ The top level holds the format version, the dimension, and one block per part of
    * - ``random``
      - The seed of the random numbers.
    * - ``voltage``
-     - The applied voltage as a function of the time ``t``, for the time steppers that apply one; a :ref:`function setting <Chap:CaseFunctions>`.
+     - The applied voltage as a function of the time ``t``; a :ref:`function setting <Chap:CaseFunctions>`. The field solver reads it, and applies 1 V without it.
    * - ``parameters``
      - Named values that expressions in the case can use, see :ref:`Chap:CaseExpressions`.
    * - ``stepper``

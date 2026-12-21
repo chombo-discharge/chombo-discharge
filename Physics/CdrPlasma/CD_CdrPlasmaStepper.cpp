@@ -3763,17 +3763,6 @@ CdrPlasmaStepper::sanityCheck() const
   CH_assert(!m_amr.isNull());
 }
 
-void
-CdrPlasmaStepper::setVoltage(std::function<Real(const Real a_time)> a_voltage)
-{
-  CH_TIME("CdrPlasmaStepper::setVoltage(std::function<Real(Real)>)");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::setVoltage(std::function<Real(Real)>)" << endl;
-  }
-
-  m_voltage = std::move(a_voltage);
-}
-
 Options
 CdrPlasmaStepper::baseOptions(const std::string& a_name, const std::string& a_description)
 {
@@ -3998,7 +3987,6 @@ CdrPlasmaStepper::setupPoisson()
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
   m_fieldSolver->setRealm(m_realm);
-  m_fieldSolver->setVoltage(m_voltage); // Needs to happen AFTER setFieldSolver_wall_func
 }
 
 void

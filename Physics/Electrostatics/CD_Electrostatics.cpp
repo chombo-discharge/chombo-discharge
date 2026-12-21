@@ -23,10 +23,6 @@ Physics::Electrostatics::registerClasses()
   TimeStepper::registry().add("FieldStepper", &FieldStepper::options(), [](BuildContext& a_context) -> TimeStepper* {
     auto* stepper = new FieldStepper(a_context.type("stepper.field"));
 
-    if (a_context.has("voltage")) {
-      stepper->setVoltage(a_context.voltage());
-    }
-
     if (a_context.hasBlock("stepper.rho")) {
       const auto rho = a_context.scalarFunctionOfPosition("stepper.rho");
 

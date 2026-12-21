@@ -719,7 +719,6 @@ ItoKMCStepper::setupPoisson() noexcept
   m_fieldSolver->parseOptions();
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
-  m_fieldSolver->setVoltage(m_voltage);
   m_fieldSolver->setRealm(m_fluidRealm);
 }
 
@@ -2756,17 +2755,6 @@ const RefCountedPtr<ItoKMCPhysics>&
 ItoKMCStepper::getPhysics() const noexcept
 {
   return m_physics;
-}
-
-void
-ItoKMCStepper::setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept
-{
-  CH_TIME("ItoKMCStepper::setVoltage");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::setVoltage" << endl;
-  }
-
-  m_voltage = a_voltage;
 }
 
 void

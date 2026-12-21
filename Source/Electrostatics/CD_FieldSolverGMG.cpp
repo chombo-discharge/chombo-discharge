@@ -151,6 +151,7 @@ FieldSolverGMG::parseOptions()
   this->readCaseBlock();
   this->parseVerbosity();
   this->parseDomainBc();
+  this->parseVoltage();
   this->parsePlotVariables();
   this->parseMultigridSettings();
   this->parseStencilSettings();
@@ -427,7 +428,6 @@ FieldSolverGMG::solve(MFAMRCellData&       a_phi,
   //       the operator through the b-coefficient. (So really, we're actually solving kappa*[-div(eps*grad(phi))] =
   //       kappa*(rho/eps0)
 
-  CH_assert(m_isVoltageSet);
   CH_assert(a_phi[0]->nComp() == 1);
   CH_assert(a_rho[0]->nComp() == 1);
   CH_assert(a_sigma[0]->nComp() == 1);

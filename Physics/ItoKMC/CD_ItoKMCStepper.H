@@ -315,14 +315,6 @@ public:
   getPhysics() const noexcept;
 
   /**
-   * @brief Set voltage used for the simulation
-   * @param[in] a_voltage Voltage
-   * @note This should be done BEFORE calling setupSolvers.
-   */
-  virtual void
-  setVoltage(const std::function<Real(const Real a_time)>& a_voltage) noexcept;
-
-  /**
    * @brief Get current simulation time
    * @return m_time
    */
@@ -525,11 +517,6 @@ protected:
    * @note Stored on the particle realm
    */
   Vector<RefCountedPtr<ParticleContainer<Photon>>> m_secondaryPhotons;
-
-  /**
-   * @brief Voltage curve on the electrodes used in the simulation.
-   */
-  std::function<Real(const Real a_time)> m_voltage;
 
   /**
    * @brief Flag for aborting the simulation if the Poisson solver fails to converge.

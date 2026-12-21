@@ -479,7 +479,7 @@ Specifying the chemistry
 
 The chemistry is given inline in the case file, as ``stepper.physics.chemistry``, and holds the species, reactions and so on described in the sections below.
 It can also be read from a separate JSON file named by ``stepper.physics.chemistry_file``, which is used when ``chemistry`` is not given.
-The stepper builds its physics from ``stepper.physics``, its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``, and takes the case's ``voltage`` as a function of the time ``t``.
+The stepper builds its physics from ``stepper.physics`` and its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``. The field solver takes the case's ``voltage`` as a function of the time ``t``.
 ``stepper.rte`` is required only when the plasma model has photon species; without them the block is never read, and the run stops on it like on any other unread block:
 
 .. code-block:: json

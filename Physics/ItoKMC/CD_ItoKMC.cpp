@@ -58,10 +58,6 @@ Physics::ItoKMC::registerClasses()
                                                                          a_context.type("stepper.field"),
                                                                          true);
 
-                                if (a_context.has("voltage")) {
-                                  stepper->setVoltage(a_context.voltage());
-                                }
-
                                 return stepper;
                               });
 
@@ -82,10 +78,6 @@ Physics::ItoKMC::registerClasses()
                                                                               solverType("stepper.cdr"),
                                                                               solverType("stepper.rte"),
                                                                               a_context.type("stepper.field"));
-
-                                if (a_context.has("voltage")) {
-                                  stepper->setVoltage(a_context.voltage());
-                                }
 
                                 return stepper;
                               });

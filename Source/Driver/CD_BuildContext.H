@@ -108,6 +108,16 @@ public:
   voltage() const;
 
   /**
+   * @brief Read the applied voltage of a case, as a function of time.
+   * @details Aborts if the case has no voltage.
+   * @param[in] a_case      The case.
+   * @param[in] a_operators Functions, constants and parameters that the voltage expression can use.
+   * @return The voltage.
+   */
+  static std::function<Real(const Real a_time)>
+  caseVoltage(const Case::Json& a_case, const OperatorTable& a_operators);
+
+  /**
    * @brief Get a scalar function of the position from a function setting of the case.
    * @details The setting binds the position as the vector variable pos. Aborts if the case has no setting at the path,
    * or if its value is not a scalar.

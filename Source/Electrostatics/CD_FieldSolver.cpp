@@ -26,6 +26,7 @@
 #include <CD_FieldSolverGMG.H>
 #include <CD_FieldSolver.H>
 #include <CD_Case.H>
+#include <CD_BuildContext.H>
 #include <CD_MultifluidAlias.H>
 #include <CD_DataOps.H>
 #include <CD_DischargeIO.H>
@@ -39,7 +40,6 @@ constexpr int FieldSolver::m_nComp;
 
 FieldSolver::FieldSolver()
   : m_realm(Realm::Primal),
-    m_isVoltageSet(false),
     m_regridSlopes(true),
     m_fillElectrodePotential(false),
     m_verbosity(-1),
@@ -52,7 +52,10 @@ FieldSolver::FieldSolver()
   m_className = "FieldSolver";
   m_casePath  = "stepper.field";
 
-  // Default settings.
+  // Default settings. The voltage is 1 V until the case or the program sets it.
+  m_voltage = [](const Real /*a_time*/) -> Real {
+    return 1.0;
+  };
 
   this->setDataLocation(Location::Cell::Center);
   this->setDefaultDomainBcFunctions();
@@ -145,8 +148,6 @@ FieldSolver::solve(const bool a_zeroPhi)
     pout() << "FieldSolver::solve(bool)" << endl;
   }
 
-  CH_assert(m_isVoltageSet);
-
   const bool converged = this->solve(m_potential, m_rho, a_zeroPhi);
 
   return converged;
@@ -159,8 +160,6 @@ FieldSolver::solve(MFAMRCellData& a_potential, const bool a_zeroPhi)
   if (m_verbosity > 5) {
     pout() << "FieldSolver::solve(MFAMRCellData, bool)" << endl;
   }
-
-  CH_assert(m_isVoltageSet);
 
   const bool converged = this->solve(a_potential, m_rho, a_zeroPhi);
 
@@ -421,8 +420,6 @@ FieldSolver::computeCapacitance()
     pout() << "FieldSolver::computeCapacitance()" << endl;
   }
 
-  CH_assert(m_isVoltageSet);
-
   // clang-format off
   // TLDR: The energy density U = 0.5*C*V^2, or U = Int(E*D dV). We set the potential to one and solve the Poisson equation.
   //       We then compute U from E*D without sources and use C = 2*U/(V*V). The caveat to this approach is that the solver
@@ -616,8 +613,7 @@ FieldSolver::setVoltage(std::function<Real(const Real a_time)> a_voltage)
     pout() << "FieldSolver::setVoltage(std::function<Real(const Real a_time)>)" << endl;
   }
 
-  m_voltage      = std::move(a_voltage);
-  m_isVoltageSet = true;
+  m_voltage = std::move(a_voltage);
 }
 
 void
@@ -769,6 +765,21 @@ FieldSolver::parseFillElectrodePotential()
   }
 
   m_fillElectrodePotential = this->option<bool>("fill_electrode_potential");
+}
+
+void
+FieldSolver::parseVoltage()
+{
+  CH_TIME("FieldSolver::parseVoltage()");
+  if (m_verbosity > 5) {
+    pout() << "FieldSolver::parseVoltage()" << endl;
+  }
+
+  if (Case::hasActive() && Case::active().has("voltage")) {
+    const Case::Json& caseJson = Case::active().json();
+
+    this->setVoltage(BuildContext::caseVoltage(caseJson, BuildContext::makeOperators(caseJson)));
+  }
 }
 
 std::string
@@ -2155,7 +2166,6 @@ FieldSolver::aliasState(const FieldSolver& a_owner)
   m_multifluidIndexSpace   = a_owner.m_multifluidIndexSpace;
   m_computationalGeometry  = a_owner.m_computationalGeometry;
   m_amr                    = a_owner.m_amr;
-  m_isVoltageSet           = a_owner.m_isVoltageSet;
   m_regridSlopes           = a_owner.m_regridSlopes;
   m_fillElectrodePotential = a_owner.m_fillElectrodePotential;
   m_verbosity              = a_owner.m_verbosity;

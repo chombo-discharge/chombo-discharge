@@ -687,11 +687,6 @@ protected:
   MFAMRIVData m_permittivityEB;
 
   /**
-   * @brief Flag for checking if voltage has been set.
-   */
-  bool m_isVoltageSet;
-
-  /**
    * @brief If true, potential will be added to plot files.
    */
   bool m_plotPotential;
@@ -815,6 +810,13 @@ protected:
    */
   virtual void
   parseFillElectrodePotential();
+
+  /**
+   * @brief Take the applied voltage from the case, if the case sets it. Otherwise the voltage stays as it is, 1 V
+   * unless the program has set it.
+   */
+  virtual void
+  parseVoltage();
 
   /**
    * @brief Set default BC functions. This sets all the m_domainBcFunction objects to s_defaultDomainBcFunction, which

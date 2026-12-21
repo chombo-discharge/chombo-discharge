@@ -89,6 +89,7 @@ FieldSolverAMG::parseOptions()
   this->readCaseBlock();
   this->parseVerbosity();
   this->parseDomainBc();
+  this->parseVoltage();
   this->parsePlotVariables();
   this->parseSolverSettings();
   this->parseStencilSettings();

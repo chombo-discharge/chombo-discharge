@@ -77,8 +77,8 @@ In a case file, ``stepper.sigma`` sets the surface charge as a function setting 
 Setting the voltage
 -------------------
 
-The applied voltage is 1 unless it is set. In a case file, the top-level ``voltage`` sets it as a function setting of
-the time ``t``:
+The applied voltage is 1 V unless it is set. In a case file, the top-level ``voltage``, which the field solver reads,
+sets it as a function setting of the time ``t``:
 
 .. code-block:: json
 
