@@ -190,7 +190,7 @@ public:
   maximum(const Real a_value);
 
   /**
-   * @brief Set the allowed values of the option added last, which must be a string.
+   * @brief Set the allowed values of the option added last, which must be a string or a list of strings.
    * @param[in] a_choices Allowed values.
    * @return The table.
    */

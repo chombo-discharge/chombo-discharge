@@ -999,7 +999,7 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
 
 #ifdef CH_USE_HDF5
       // Write plot files, memory files, loads, checkpoint etc.
-      if (m_plotInterval > 0) {
+      if (m_plotInterval > 0 || m_outputDt > 0.0) {
 
         // Aux data
         if (m_writeMemory) {
@@ -1279,115 +1279,204 @@ Driver::options()
 {
   static const Options
     table = Options("driver", "Time stepping, output and regrids")
-              .add(&Driver::m_verbosity, "verbosity", "Verbosity of the Driver")
+              .add(&Driver::m_verbosity,
+                   "verbosity",
+                   "How much the Driver writes to pout. 0 or less writes nothing, 1 adds a report of the grids and of "
+                   "every time step, and higher values trace the Driver's work in more detail")
               .defaultValue(2)
               .runtime()
-              .add(&Driver::m_profile, "profile", "Profile the run")
+              .add(&Driver::m_profile,
+                   "profile",
+                   "Write the time spent in each part of every regrid, plot file and checkpoint file to pout")
               .defaultValue(false)
               .advanced()
-              .add<std::string>("geometry_generation", "Geometry generator")
+              .add<std::string>(
+                "geometry_generation",
+                "The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for "
+                "a cell spacing that differs between directions, and for simulation levels finer than "
+                "mesh.max_eb_depth), 'chombo-discharge' (Chombo's moments, generated in parallel), or "
+                "'chombo' (Chombo's own serial generator, for testing)")
               .defaultValue(std::string("chombo-discharge"))
               .choices({"chombo-discharge", "chombo", "polyhedral"})
-              .add<int>("geometry_scan_level", "Geometry scan level of the chombo-discharge geometry generator")
+              .add<int>(
+                "geometry_scan_level",
+                "Level where the geometry generator starts looking for cut cells: 0 is the coarsest AMR level, "
+                "a positive value a finer AMR level (at most mesh.max_eb_depth), and a negative value that many "
+                "coarsenings of the coarsest level. Starting coarser can speed up large domains. Not used by "
+                "the 'chombo' generator")
               .defaultValue(0)
               .advanced()
               .add(&Driver::m_ebisMemoryLoadBalance,
                    "ebis_memory_load_balance",
-                   "Use the memory as loads when Chombo generates the geometry")
+                   "With the 'chombo' generator, balance the geometry generation by memory instead of by cell count. "
+                   "Ignored by the other generators")
               .defaultValue(false)
               .advanced()
               .add(&Driver::m_outputDt,
                    "output_dt",
-                   "Time between plot files. Values of 0 or less give step-based output")
+                   "Simulation time between plot files. When positive, plot files are written at every multiple of "
+                   "it, the time step is shortened to land there, and plot_interval is not used. Zero or less writes "
+                   "plot files by step count")
               .defaultValue(-1.0)
               .unit("s")
               .runtime()
-              .add(&Driver::m_plotInterval, "plot_interval", "Steps between plot files. 0 or less means no plot files")
+              .add(&Driver::m_plotInterval,
+                   "plot_interval",
+                   "Steps between plot files; the last step always writes one. Zero or less writes no plot files, "
+                   "unless output_dt is positive")
               .defaultValue(50)
               .runtime()
               .add(&Driver::m_checkpointInterval,
                    "checkpoint_interval",
-                   "Steps between checkpoint files. 0 or less means no checkpoint files")
+                   "Steps between checkpoint files; the last step always writes one. Zero or less writes none, and "
+                   "with polyhedral geometry no graph file either")
               .defaultValue(500)
               .runtime()
-              .add(&Driver::m_regridInterval, "regrid_interval", "Steps between regrids. 0 or less means no regrids")
+              .add(&Driver::m_regridInterval,
+                   "regrid_interval",
+                   "Steps between regrids. Zero or less never regrids. Has no effect when mesh.max_sim_depth is 0, "
+                   "and without a cell tagger a regrid only follows changes of the geometric refinement")
               .defaultValue(2)
               .runtime()
-              .add(&Driver::m_writeRegridFiles, "write_regrid_files", "Write plot files during regrids")
+              .add(&Driver::m_writeRegridFiles,
+                   "write_regrid_files",
+                   "Write a plot file just before and just after every regrid, into regrid/. For debugging regrids")
               .defaultValue(false)
               .runtime()
               .advanced()
-              .add(&Driver::m_writeRestartFiles, "write_restart_files", "Write a plot file after a restart")
+              .add(&Driver::m_writeRestartFiles,
+                   "write_restart_files",
+                   "Write a plot file right after a restart has read its checkpoint, into restart/")
               .defaultValue(false)
               .runtime()
               .advanced()
-              .add(&Driver::m_initialRegrids, "initial_regrids", "Number of regrids before the first step")
+              .add(&Driver::m_initialRegrids,
+                   "initial_regrids",
+                   "Regrids done before the first time step, on a fresh run and on a restart. On a fresh run the "
+                   "initial data is set again on the new grids, so the cell tagger can refine the initial data")
               .defaultValue(0)
-              .add(&Driver::m_doInitLoadBalancing, "do_init_load_balance", "Load balance the first step of a fresh run")
+              .minimum(0)
+              .add(&Driver::m_doInitLoadBalancing,
+                   "do_init_load_balance",
+                   "On a fresh run, load balance the grids with the time stepper's loads once the initial data is "
+                   "set, before the first step")
               .defaultValue(false)
-              .add(&Driver::m_startTime, "start_time", "Start time of a fresh run")
+              .add(&Driver::m_startTime,
+                   "start_time",
+                   "Simulation time at the start of a fresh run. A restart uses the time in the checkpoint file")
               .defaultValue(0.0)
               .unit("s")
-              .add(&Driver::m_stopTime, "stop_time", "Stop time")
+              .add(&Driver::m_stopTime,
+                   "stop_time",
+                   "Simulation time at which the run stops; the last step is shortened to end there. The run stops at "
+                   "whichever of stop_time and max_steps comes first")
               .defaultValue(1.0)
               .unit("s")
               .runtime()
-              .add(&Driver::m_maxSteps, "max_steps", "Maximum number of steps")
+              .add(&Driver::m_maxSteps,
+                   "max_steps",
+                   "Step number at which the run stops, counted from the start of the simulation, so a restart from "
+                   "step N takes max_steps - N more steps. 0 sets up, writes the initial output and stops")
               .defaultValue(100)
+              .minimum(0)
               .runtime()
-              .add(&Driver::m_geometryOnly, "geometry_only", "Write the geometry and stop")
+              .add(&Driver::m_geometryOnly,
+                   "geometry_only",
+                   "Build the geometry and the grids it refines, write them to a plot file in geo/ and stop, without "
+                   "setting up the time stepper")
               .defaultValue(false)
-              .add(&Driver::m_writeMemory, "write_memory", "Write a memory report")
+              .add(&Driver::m_writeMemory,
+                   "write_memory",
+                   "Write the peak and unfreed memory of every rank to mpi/memory/ at every step. Needs a build with "
+                   "memory tracking, and plot files switched on")
               .defaultValue(false)
               .runtime()
               .advanced()
-              .add(&Driver::m_writeLoads, "write_loads", "Write the accumulated computational loads")
+              .add(&Driver::m_writeLoads,
+                   "write_loads",
+                   "Write the computational load of every rank to mpi/loads/ at every step. Needs plot files switched "
+                   "on")
               .defaultValue(false)
               .runtime()
               .advanced()
-              .add(&Driver::m_outputDirectory, "output_directory", "Output directory")
+              .add(&Driver::m_outputDirectory,
+                   "output_directory",
+                   "Directory of the plot files, checkpoint files, run log and other output. Created if it does not "
+                   "exist")
               .defaultValue(std::string("./"))
-              .add(&Driver::m_outputFileNames, "output_names", "Stem of the output file names")
+              .add(&Driver::m_outputFileNames,
+                   "output_names",
+                   "Stem of the output file names, as in <stem>.step0000010.2d.hdf5. A restart reads "
+                   "chk/<stem>.check<step>.<dim>d.hdf5")
               .defaultValue(std::string("simulation"))
-              .add(&Driver::m_maxPlotLevel, "max_plot_depth", "Finest level in plot files. -1 means the finest level")
+              .add(&Driver::m_maxPlotLevel,
+                   "max_plot_depth",
+                   "Finest level written to plot files; negative writes every level. Lowering it makes plot files "
+                   "smaller")
               .defaultValue(-1)
               .runtime()
-              .add(&Driver::m_numPlotGhost, "num_plot_ghost", "Number of ghost cells in plot files")
+              .add(&Driver::m_numPlotGhost,
+                   "num_plot_ghost",
+                   "Ghost cells around every box in plot files. 0 makes the files smaller; visualization tools use "
+                   "the ghost cells to render smoothly across boxes")
               .defaultValue(1)
+              .minimum(0)
               .runtime()
               .add<std::vector<std::string>>("plt_vars",
-                                             "Driver variables in plot files: tags, mpi_rank, levelset, loads")
+                                             "Driver variables written to plot files: 'tags' (cells tagged for "
+                                             "refinement), 'mpi_rank' (rank owning each box), 'levelset' (the "
+                                             "level-set function of the geometry) and 'loads' (computational load of "
+                                             "each box). An empty list writes none")
               .defaultValue(std::vector<std::string>{"levelset"})
+              .choices({"tags", "mpi_rank", "levelset", "loads"})
               .runtime()
-              .add(&Driver::m_restartStep, "restart", "Step to restart from. 0 or less means a fresh run")
+              .add(&Driver::m_restartStep,
+                   "restart",
+                   "Step of the checkpoint file to restart from; 0 or less starts a fresh run")
               .defaultValue(0)
               .add(&Driver::m_superseded,
                    "superseded",
-                   "What a run segment does with the outputs of earlier segments beyond its start step")
+                   "What a run does with output files of earlier runs whose step is later than its own start step: "
+                   "'move' them to superseded/segment_<s>/, 'keep' them in place, where they may be overwritten, or "
+                   "'delete' them")
               .defaultValue(std::string("move"))
               .choices({"move", "keep", "delete"})
-              .add(&Driver::m_allowCoarsening, "allow_coarsening", "Allow the cell tagger to remove levels")
+              .add(&Driver::m_allowCoarsening,
+                   "allow_coarsening",
+                   "If true, the geometric refinement (refine_electrodes, refine_dielectrics, refine_angles) is kept "
+                   "only up to the finest level the cell tagger tags, so levels are removed when the tagger no longer "
+                   "asks for them. If false, the geometric refinement is always kept")
               .defaultValue(true)
-              .runtime()
-              .add<int>("grow_geo_tags", "Number of cells by which geometric tags are grown")
+              .atRegrid()
+              .add<int>("grow_geo_tags",
+                        "Cells by which the geometric refinement tags are grown, so that refined regions extend this "
+                        "far from the surface")
               .defaultValue(2)
-              .runtime()
-              .add<Real>("refine_angles", "Refine cut cells where the normals differ by more than this angle")
+              .minimum(0)
+              .atRegrid()
+              .add<Real>(
+                "refine_angles",
+                "Refine cut cells whose normal differs by more than this angle from that of a nearby cut "
+                "cell, i.e. refine curved surfaces. 180 or more refines none by curvature. With polyhedral "
+                "geometry it also decides where the geometry is resolved, unless geometry.refine_angles is set")
               .defaultValue(30.0)
               .minimum(0.0)
               .unit("degree")
-              .runtime()
+              .atRegrid()
               .add<int>("refine_electrodes",
-                        "Level to which electrode surfaces are refined. Less than 0 means every level")
+                        "Level to which every electrode surface is refined. 0 refines none, and a negative value "
+                        "refines to mesh.max_eb_depth")
               .defaultValue(0)
-              .runtime()
+              .atRegrid()
               .add<int>("refine_dielectrics",
-                        "Level to which dielectric surfaces are refined. Less than 0 means every level")
+                        "Level to which every dielectric surface is refined. 0 refines none, and a negative value "
+                        "refines to mesh.max_eb_depth")
               .defaultValue(0)
-              .runtime()
+              .atRegrid()
               .add(&Driver::m_useProbLo,
                    "use_prob_lo",
-                   "Write the lower-left corner of the domain to plot file headers")
+                   "Write the lower corner of the domain to the plot files, so that visualization tools show the "
+                   "domain at its true position. Without it the domain is drawn with its lower corner at the origin")
               .defaultValue(false)
               .advanced();
 
@@ -2317,7 +2406,7 @@ Driver::setup(const std::string& a_inputFile,
     if (!a_restart) {
       this->setupFresh(a_initialRegrids);
 #ifdef CH_USE_HDF5
-      if (m_plotInterval > 0) {
+      if (m_plotInterval > 0 || m_outputDt > 0.0) {
         if (m_writeMemory) {
           this->writeMemoryUsage();
         }
@@ -2417,7 +2506,7 @@ Driver::setupGeometryOnly()
   }
 
   //  this->writeMemoryUsage();
-  if (m_plotInterval > 0) {
+  if (m_plotInterval > 0 || m_outputDt > 0.0) {
     this->writeGeometry(); // Write geometry only
   }
 }
