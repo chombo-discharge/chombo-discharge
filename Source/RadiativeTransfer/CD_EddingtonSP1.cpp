@@ -62,21 +62,38 @@ EddingtonSP1::options()
   static const Options table = []() {
     Options ret = RtSolver::baseOptions("EddingtonSP1");
 
-    ret.add<bool>("stationary", "Solve the stationary equation")
+    ret
+      .add<bool>("stationary",
+                 "Solve the stationary equation, in which photons are absorbed in the step they are emitted. With "
+                 "false the transient equation is advanced with the time step, which matters only when the photon "
+                 "transit time is comparable to the time step")
       .defaultValue(true)
-      .add<Real>("reflectivity", "Reflectivity of the boundaries")
+      .add<Real>("reflectivity",
+                 "Reflectivity of the boundaries with a Larsen condition, from 0 (absorbing) to below 1. Not used by "
+                 "Dirichlet and Neumann conditions")
       .defaultValue(0.0)
-      .add<bool>("kappa_scale", "The source is volume weighted")
+      .minimum(0.0)
+      .add<bool>("kappa_scale",
+                 "Multiply the source by the volume fraction in cut cells before solving, as the cut-cell operator "
+                 "requires. Turn it off only if the source passed to the solver is already multiplied by the volume "
+                 "fraction")
       .defaultValue(true)
       .runtime()
       .advanced()
-      .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, src")
+      .add<std::vector<std::string>>("plt_vars",
+                                     "Variables written to plot files: 'phi' (isotropic photon density) and 'src' "
+                                     "(source term)")
       .defaultValue(std::vector<std::string>{"phi", "src"})
+      .choices({"phi", "src"})
       .runtime()
-      .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+      .add<bool>("use_regrid_slopes",
+                 "Interpolate the photon density to newly refined cells with limited (minmod) slopes instead of "
+                 "piecewise constant values. In stationary mode this only changes the starting guess of the next solve")
       .defaultValue(true)
-      .runtime()
-      .tokens("ebbc", "Condition on the EB: dirichlet <value>, neumann <value> or larsen <value>")
+      .atRegrid()
+      .tokens("ebbc",
+              "Condition on the embedded boundary: ['larsen', g] (absorbing, with surface source g, normally 0), "
+              "['dirichlet', value] or ['neumann', value]")
       .defaultValue(Case::Json::array({"larsen", 0.0}));
 
     for (const std::string& dir : std::vector<std::string>{D_DECL("x", "y", "z")}) {
@@ -84,64 +101,96 @@ EddingtonSP1::options()
         ret
           .tokens("bc." + dir + "." + side,
                   "Condition on the " + side + " side in " + dir +
-                    ": dirichlet <value>, neumann <value>, larsen <value>, dirichlet_custom, neumann_custom or "
-                    "larsen_custom")
+                    ": ['larsen', g] (absorbing, with surface source g), ['dirichlet', value], ['neumann', value], "
+                    "or ['larsen_custom'], ['dirichlet_custom'] or ['neumann_custom'] for a function set in code. Not "
+                    "used on the axis in RZ")
           .defaultValue(Case::Json::array({"larsen", 0.0}));
       }
     }
 
     EllipticSolverChain::addOptions(ret, "", {"gmg", "gmres"}, 1);
 
-    ret.add<int>("gmg_verbosity", "Verbosity of the multigrid solver and the Krylov solvers")
+    ret
+      .add<int>("gmg_verbosity",
+                "How much the radiative transfer solver writes to pout. Above 0 writes the multigrid residuals and a "
+                "line per Krylov solve, 4 or more the Krylov residual histories")
       .defaultValue(-1)
-      .runtime()
-      .add<int>("gmg_pre_smooth", "Number of relaxations on the way to the coarsest level")
+      .atRegrid()
+      .add<int>("gmg_pre_smooth", "Number of smoother sweeps on each level before coarsening")
       .defaultValue(8)
-      .runtime()
-      .add<int>("gmg_post_smooth", "Number of relaxations on the way to the finest level")
+      .minimum(0)
+      .atRegrid()
+      .add<int>("gmg_post_smooth", "Number of smoother sweeps on each level after the coarse-level correction")
       .defaultValue(8)
-      .runtime()
-      .add<int>("gmg_bott_smooth", "Number of relaxations on the coarsest level before the bottom solver")
+      .minimum(0)
+      .atRegrid()
+      .add<int>("gmg_bott_smooth",
+                "Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called")
       .defaultValue(8)
-      .runtime()
-      .add<int>("gmg_min_iter", "Minimum number of multigrid iterations")
+      .minimum(0)
+      .atRegrid()
+      .add<int>("gmg_min_iter",
+                "Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used "
+                "when solver contains 'gmg'")
       .defaultValue(5)
-      .runtime()
-      .add<int>("gmg_max_iter", "Maximum number of multigrid iterations")
+      .minimum(0)
+      .atRegrid()
+      .add<int>("gmg_max_iter",
+                "Largest number of multigrid iterations before the solve counts as failed and the next solver in the "
+                "chain is tried. Only used when solver contains 'gmg'")
       .defaultValue(32)
-      .runtime()
-      .add<Real>("gmg_exit_tol", "Relative residual tolerance")
+      .minimum(1)
+      .atRegrid()
+      .add<Real>("gmg_exit_tol",
+                 "Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used "
+                 "when solver contains 'gmg'; the Krylov tolerance is krylov_eps")
       .defaultValue(1.E-10)
-      .runtime()
-      .add<Real>("gmg_exit_hang", "Stop when an iteration reduces the residual by less than this")
+      .minimum(0.0)
+      .atRegrid()
+      .add<Real>("gmg_exit_hang",
+                 "Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces "
+                 "the residual by less than this fraction. Only used when solver contains 'gmg'")
       .defaultValue(0.2)
-      .runtime()
-      .add<int>("gmg_min_cells", "Coarsen no further than this many cells in a direction")
+      .minimum(0.0)
+      .maximum(1.0)
+      .atRegrid()
+      .add<int>("gmg_min_cells",
+                "Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many "
+                "cells. Smaller values give more multigrid levels and a cheaper bottom solve")
       .defaultValue(16)
-      .runtime()
-      .tokens("gmg_bottom_solver", "Bottom solver: simple <relaxations>, bicgstab, or gmres")
+      .minimum(2)
+      .tokens("gmg_bottom_solver",
+              "Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or "
+              "['gmres'] run a Krylov solver")
       .defaultValue(Case::Json::array({"bicgstab"}))
-      .runtime()
-      .add<std::string>("gmg_cycle", "Multigrid cycle")
+      .atRegrid()
+      .add<std::string>("gmg_cycle", "Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels")
       .defaultValue(std::string("vcycle"))
       .choices({"vcycle", "wcycle"})
-      .runtime()
-      .add<int>("gmg_ebbc_weight", "Least squares weight of the EB stencils")
-      .defaultValue(1)
-      .runtime()
-      .add<int>("gmg_ebbc_order", "Order of the EB stencils")
+      .atRegrid()
+      .add<int>("gmg_bc_order",
+                "Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and "
+                "Dirichlet conditions. Lower orders are used where the fit would reach too far")
       .defaultValue(2)
-      .runtime()
+      .minimum(1)
+      .atRegrid()
+      .add<int>("gmg_bc_weight",
+                "Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights "
+                "them all equally")
+      .defaultValue(2)
+      .minimum(0)
+      .atRegrid()
       .tokens("gmg_smoother",
-              "Relaxation: jacobi, multi_color, red_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>")
+              "Multigrid smoother: ['jacobi'], ['red_black'] or ['multi_color'] Gauss-Seidel, ['chebyshev', order, "
+              "eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz)")
       .defaultValue(Case::Json::array({"red_black"}))
-      .runtime()
-      .add<std::string>(
-        "gmg_coarse_fine_fluxes",
-        "Coarse-side fluxes on refinement boundaries: reflux the coarse flux, or coarsen the fine fluxes")
+      .atRegrid()
+      .add<std::string>("gmg_coarse_fine_fluxes",
+                        "How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse "
+                        "flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result")
       .defaultValue(std::string("reflux"))
       .choices({"reflux", "coarsen"})
-      .runtime()
+      .atRegrid()
       .advanced();
 
     return ret;
@@ -460,8 +509,8 @@ EddingtonSP1::parseMultigridSettings()
   m_multigridExitTolerance = this->option<Real>("gmg_exit_tol");
   m_multigridExitHang      = this->option<Real>("gmg_exit_hang");
   m_minCellsBottom         = this->option<int>("gmg_min_cells");
-  m_multigridBcOrder       = this->option<int>("gmg_ebbc_order");
-  m_multigridBcWeight      = this->option<int>("gmg_ebbc_weight");
+  m_multigridBcOrder       = this->option<int>("gmg_bc_order");
+  m_multigridBcWeight      = this->option<int>("gmg_bc_weight");
   m_multigridRefluxFree    = (this->option<std::string>("gmg_coarse_fine_fluxes") == "coarsen");
 
   // Fetch the desired bottom solver from the input script. We look for things like EddingtonSP1.gmg_bottom_solver =
@@ -602,8 +651,11 @@ EddingtonSP1::parseReflection()
     pout() << m_name + "::parse_reflectivity" << endl;
   }
 
-  Real r;
-  r = this->option<Real>("reflectivity");
+  const Real r = this->option<Real>("reflectivity");
+
+  if (r >= 1.0) {
+    MayDay::Abort("EddingtonSP1::parseReflection -- 'reflectivity' must be below 1");
+  }
 
   m_reflectCoefOne = r / (2.0);
   m_reflectCoefTwo = r / (3.0);
@@ -1210,10 +1262,12 @@ EddingtonSP1::setupHelmholtzFactory()
     ebbcFactory = RefCountedPtr<EBHelmholtzEBBCFactory>(new EBHelmholtzNeumannEBBCFactory(m_ebbc.second));
     break;
   case EBBCType::Larsen: {
-    constexpr int order  = 1; // Need to become input parameters
-    constexpr int weight = 0;
-    ebbcFactory          = RefCountedPtr<EBHelmholtzEBBCFactory>(
-      new EBHelmholtzLarsenEBBCFactory(order, weight, m_rtSpecies, m_reflectCoefOne, m_reflectCoefTwo, m_ebbc.second));
+    ebbcFactory = RefCountedPtr<EBHelmholtzEBBCFactory>(new EBHelmholtzLarsenEBBCFactory(m_multigridBcOrder,
+                                                                                         m_multigridBcWeight,
+                                                                                         m_rtSpecies,
+                                                                                         m_reflectCoefOne,
+                                                                                         m_reflectCoefTwo,
+                                                                                         m_ebbc.second));
     break;
   }
   default:

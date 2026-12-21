@@ -191,8 +191,8 @@
         "gmg_min_cells": 8,
         "gmg_bottom_solver": ["simple", 32],
         "gmg_cycle": "vcycle",
-        "gmg_ebbc_weight": 2,
-        "gmg_ebbc_order": 2,
+        "gmg_bc_weight": 2,
+        "gmg_bc_order": 2,
         "gmg_smoother": ["red_black"]
       }
     },
