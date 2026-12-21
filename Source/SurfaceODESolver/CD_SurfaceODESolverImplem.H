@@ -73,8 +73,11 @@ SurfaceODESolver<N>::options()
                                  .defaultValue(std::string("conservative"))
                                  .choices({"conservative", "arithmetic"})
                                  .runtime()
-                                 .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rhs")
+                                 .add<std::vector<std::string>>(
+                                   "plt_vars",
+                                   "Variables written to plot files: phi (the solution) and rhs (its time derivative)")
                                  .defaultValue(std::vector<std::string>{"phi"})
+                                 .choices({"phi", "rhs"})
                                  .runtime();
 
   return table;

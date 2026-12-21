@@ -69,13 +69,19 @@ const Options&
 MeshODESolver::options()
 {
   static const Options table = Options("MeshODESolver", "The solver of ODEs in each cell")
-                                 .add<int>("verbosity", "Verbosity of the solver")
+                                 .add<int>("verbosity",
+                                           "Amount of diagnostic output from the solver; above 5 every call is traced")
                                  .defaultValue(-1)
                                  .runtime()
-                                 .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rhs")
+                                 .add<std::vector<std::string>>(
+                                   "plt_vars",
+                                   "Variables written to plot files: phi (the solution) and rhs (its time derivative)")
                                  .defaultValue(std::vector<std::string>{"phi", "rhs"})
+                                 .choices({"phi", "rhs"})
                                  .runtime()
-                                 .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+                                 .add<bool>("use_regrid_slopes",
+                                            "Interpolate the solution with limited slopes, rather than piecewise "
+                                            "constant, onto newly refined cells. Both conserve the cell average")
                                  .defaultValue(false)
                                  .runtime();
 

@@ -34,26 +34,15 @@ This is enforced by making the ``TimeStepper::advance`` method throw an error, w
 Setting the space charge
 ------------------------
 
-Default behavior
-________________
-
-By default, the initial space charge for this problem is given by a Gaussian
+By default there is no space charge.
+In a case file, ``stepper.rho`` sets the space charge in both phases as a function setting of the position ``pos``.
+A Gaussian
 
 .. math::
 
    \rho\left(\mathbf{x}\right) = \rho_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^2}{2R^2}\right),
 
-where :math:`\rho_0` is an amplitude, :math:`\mathbf{x}_0` is the center and :math:`R` is the Gaussian radius.
-These are set through respective configuration options, see :ref:`Chap:FieldStepperConfiguration`. 
-
-For a more general way of specifying the space charge, ``FieldStepper`` has a public member function
-
-.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
-   :language: c++
-   :lines: 208-214
-   :dedent: 2
-
-In a case file, ``stepper.rho`` sets the space charge in both phases as a function setting of the position ``pos``:
+with amplitude :math:`\rho_0 = 10^{-6}\,\textrm{C/m}^3`, centre :math:`\mathbf{x}_0 = 0` and :math:`2R^2 = 0.01\,\textrm{m}^2` reads
 
 .. code-block:: json
 
@@ -61,18 +50,31 @@ In a case file, ``stepper.rho`` sets the space charge in both phases as a functi
      "rho": {"kind": "expression", "expr": "1E-6 * exp(-dot(pos, pos) / 0.01)"}
    }
 
+In code, ``FieldStepper`` has a public member function
+
+.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
+   :language: c++
+   :lines: 208-214
+   :dedent: 2
+
 Setting the surface charge
 --------------------------
 
-By default, the initial surface charge is set to a constant, see :ref:`Chap:FieldStepperConfiguration`.
-For a more general way of specifying the surface charge, ``FieldStepper`` has a public member function
+By default there is no surface charge.
+In a case file, ``stepper.sigma`` sets the surface charge as a function setting of the position ``pos``, for example a constant:
+
+.. code-block:: json
+
+   {
+     "sigma": {"kind": "constant", "value": 1E-10}
+   }
+
+In code, ``FieldStepper`` has a public member function
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
    :lines: 216-221
    :dedent: 2
-
-In a case file, ``stepper.sigma`` sets the surface charge as a function setting of the position ``pos``.
 
 Setting the voltage
 -------------------
@@ -91,7 +93,7 @@ sets it as a function setting of the time ``t``:
 Solver configuration
 --------------------
 
-The ``FieldStepper`` has relatively few configuration options, which are mostly limited to setting the space and surface charge.
+The ``FieldStepper`` has relatively few configuration options.
 The configuration options for ``FieldStepper`` are given below:
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.cpp

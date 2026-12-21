@@ -122,9 +122,9 @@
     "realm": "primal",
     "load_balance": false,
     "box_sorting": "morton",
-    "init_rho": 1e-05,
-    "init_sigma": 0.0,
-    "rho_center": [0, 0.005, 0.0],
-    "rho_radius": 0.001
+    "rho": {
+      "kind": "expression",
+      "expr": "1e-05 * exp(-(pos.x * pos.x + (pos.y - 0.005) * (pos.y - 0.005)) / (2 * 0.001 * 0.001))"
+    }
   }
 }

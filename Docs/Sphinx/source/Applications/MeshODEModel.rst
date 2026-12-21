@@ -41,7 +41,7 @@ components ``y0``, ``y1``, ..., with one entry per component:
 Time advancement
 ----------------
 
-Integration over a time step is done using either a second-order (Heun's method) or fourth-order Runge-Kutta method (classical RK4).
+Integration over a time step is done using either the forward Euler method or a second-order Runge-Kutta method (Heun's method).
 The user can choose between the methods through the configuration options, see :ref:`Chap:MeshODEStepperConfiguration`.
 
 Setting up a new problem

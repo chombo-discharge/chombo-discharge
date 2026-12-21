@@ -29,15 +29,14 @@ namespace MeshODE {
 enum class IntegrationAlgorithm
 {
   Euler, ///< Explicit forward Euler (first order).
-  RK2,   ///< Explicit second-order Runge-Kutta (Heun's method).
-  RK4    ///< Explicit classical fourth-order Runge-Kutta.
+  RK2    ///< Explicit second-order Runge-Kutta (Heun's method).
 };
 
 /**
  * @brief TimeStepper for advancing a system of coupled ODEs on an AMR mesh.
  * @details At each time step the right-hand side @f$ \mathbf{f}(\mathbf{y}, t) @f$ is evaluated
  * point-wise on the mesh and the ODE @f$ \dot{\mathbf{y}} = \mathbf{f}(\mathbf{y},t) @f$ is
- * integrated with the chosen algorithm (Euler, RK2, or RK4). The option components sets the number of solution
+ * integrated with the chosen algorithm (Euler or RK2). The option components sets the number of solution
  * components stored per cell.
  *
  * The right-hand side and the initial data are set from the options frequency and init_phi, and can be replaced with
@@ -276,13 +275,6 @@ protected:
    */
   virtual void
   advanceRK2(const Real a_dt);
-
-  /**
-   * @brief Advance using a fourth order Runge-Kutta method.
-   * @param[in] a_dt Advanced time step
-   */
-  virtual void
-  advanceRK4(const Real a_dt);
 };
 } // namespace MeshODE
 } // namespace Physics

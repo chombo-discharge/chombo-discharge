@@ -30,7 +30,8 @@ Currently, ``RadiativeTransferStepper`` simply instantiates a solver and advance
    \eta\left(\mathbf{x}\right) = \eta_0\exp\left[-\frac{\left(\mathbf{x}-\mathbf{x}_0\right)^2}{2 R^2}\right],
 
 where the source strength :math:`\eta_0`, source radius :math:`R`, and source center :math:`\mathbf{x}_0` are set by the user.
-Similarly, the user can set the photon absorption length, see :ref:`Chap:RadiativeTransferStepperConfiguration`.
+They are read once, when the simulation starts.
+Similarly, the user sets the photon absorption coefficient ``kappa``, the inverse of the photon mean free path, see :ref:`Chap:RadiativeTransferStepperConfiguration`.
 
 .. _Chap:RadiativeTransferStepperConfiguration:
 

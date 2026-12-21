@@ -28,30 +28,40 @@ namespace Electrostatics {
 const Options&
 FieldStepper::options()
 {
-  static const Options table = Options("FieldStepper", "Solves the Poisson equation once")
-                                 .add<Real>("init_rho",
-                                            "Amplitude of the Gaussian space charge, unless the case gives rho")
-                                 .unit("C/m^3")
-                                 .add<Real>("rho_radius", "Radius of the Gaussian space charge")
-                                 .unit("m")
-                                 .add<RealVect>("rho_center", "Center of the Gaussian space charge")
-                                 .unit("m")
-                                 .add<Real>("init_sigma", "Surface charge density, unless the case gives sigma")
-                                 .unit("C/m^2")
-                                 .add<bool>("load_balance", "Load balance the realm of the field solver")
-                                 .add<std::string>("box_sorting", "Box sorting when load balancing")
-                                 .choices({"none", "std", "shuffle", "morton", "hilbert"})
-                                 .add<std::string>("realm", "Realm of the field solver")
-                                 .add<int>("verbosity", "Verbosity")
-                                 .object("field", "The field solver")
-                                 .object("surface", "The surface charge solver")
-                                 .optional()
-                                 .object("tagger", "The cell tagger")
-                                 .optional()
-                                 .functions("rho", "Space charge density, as a function of position")
-                                 .optional()
-                                 .functions("sigma", "Surface charge density, as a function of position")
-                                 .optional();
+  static const Options
+    table = Options("FieldStepper", "Solves the Poisson equation once")
+              .add<bool>(
+                "load_balance",
+                "Distribute boxes over ranks by the estimated cost of the field solve, instead of by cell count")
+              .defaultValue(false)
+              .add<std::string>(
+                "box_sorting",
+                "Order of the boxes before they are distributed, when load_balance is true: morton or hilbert "
+                "keep neighbouring boxes on the same rank")
+              .choices({"none", "std", "shuffle", "morton", "hilbert"})
+              .defaultValue(std::string("morton"))
+              .add<std::string>(
+                "realm",
+                "Name of the grid realm of the field solver. Use the default unless the field solve should be "
+                "load balanced separately from the rest")
+              .defaultValue(std::string("primal"))
+              .add<int>("verbosity",
+                        "Amount of diagnostic output from the stepper; also replaces the verbosity of its field and "
+                        "surface-charge solvers")
+              .defaultValue(-1)
+              .object("field",
+                      "The field solver; its type (FieldSolverGMG, FieldSolverMG or FieldSolverAMG) selects the method")
+              .object("surface", "Solver holding the surface charge on dielectric surfaces")
+              .optional()
+              .object("tagger", "Optional cell tagger that refines the grid")
+              .optional()
+              .functions(
+                "rho",
+                "Space charge density as a function of position, in the gas and in the dielectrics. Zero if absent")
+              .optional()
+              .functions("sigma",
+                         "Surface charge density on dielectric surfaces as a function of position. Zero if absent")
+              .optional();
 
   return table;
 }
@@ -65,24 +75,19 @@ FieldStepper::FieldStepper(const std::string& a_fieldSolver) : m_fieldSolverType
   const Options&   options = FieldStepper::options();
   const Case::Json block   = Case::active().block("stepper", options, "FieldStepper");
 
-  const Real        rho0       = options.value<Real>(block, "init_rho");
-  const Real        sigma0     = options.value<Real>(block, "init_sigma");
-  const Real        blobRadius = options.value<Real>(block, "rho_radius");
-  const RealVect    blobCenter = options.value<RealVect>(block, "rho_center");
-  const std::string str        = options.value<std::string>(block, "box_sorting");
+  const std::string str = options.value<std::string>(block, "box_sorting");
 
   m_loadBalance = options.value<bool>(block, "load_balance");
   m_realm       = options.value<std::string>(block, "realm");
   m_verbosity   = options.value<int>(block, "verbosity");
 
-  m_rhoGas = [a = rho0, c = blobCenter, r = blobRadius](const RealVect x) -> Real {
-    const Real d = (x - c).dotProduct(x - c);
-    return a * exp(-d / (2 * r * r));
+  m_rhoGas = [](const RealVect& x) -> Real {
+    return 0.0;
   };
 
   m_rhoDielectric        = m_rhoGas;
-  m_surfaceChargeDensity = [s = sigma0](const RealVect& x) -> Real {
-    return s;
+  m_surfaceChargeDensity = [](const RealVect& x) -> Real {
+    return 0.0;
   };
 
   if (str == "none") {

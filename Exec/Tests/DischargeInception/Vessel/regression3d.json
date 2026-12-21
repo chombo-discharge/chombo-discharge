@@ -91,12 +91,10 @@
     "type": "DischargeInceptionStepper",
     "tracer": {
       "verbosity": -1,
-      "deposition": "ngp",
       "interpolation": "ngp",
       "deposition_cf": "transition",
       "plot_weight": true,
-      "plot_velocity": true,
-      "volume_scale": false
+      "plot_velocity": true
     },
     "field": {
       "type": "FieldSolverGMG",

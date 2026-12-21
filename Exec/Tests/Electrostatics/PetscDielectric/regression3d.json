@@ -124,10 +124,14 @@
     "realm": "primal",
     "load_balance": false,
     "box_sorting": "morton",
-    "init_rho": 1e-10,
-    "init_sigma": 1e-10,
-    "rho_center": [-0.5, -0.5, -0.5],
-    "rho_radius": 0.25
+    "rho": {
+      "kind": "expression",
+      "expr": "1e-10 * exp(-((pos.x + 0.5) * (pos.x + 0.5) + (pos.y + 0.5) * (pos.y + 0.5) + (pos.z + 0.5) * (pos.z + 0.5)) / (2 * 0.25 * 0.25))"
+    },
+    "sigma": {
+      "kind": "constant",
+      "value": 1e-10
+    }
   },
   "app": {
     "amg": {

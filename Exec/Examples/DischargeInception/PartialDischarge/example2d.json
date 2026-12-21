@@ -82,12 +82,10 @@
     "type": "DischargeInceptionStepper",
     "tracer": {
       "verbosity": -1,
-      "deposition": "cic",
       "interpolation": "cic",
       "deposition_cf": "transition",
       "plot_weight": true,
-      "plot_velocity": true,
-      "volume_scale": false
+      "plot_velocity": true
     },
     "field": {
       "type": "FieldSolverGMG",
@@ -175,7 +173,7 @@
     "inception_alg": "trapz",
     "output_file": "report.txt",
     "K_inception": 15,
-    "plt_vars": ["field", "K", "T", "Uinc", "bg_rate", "emission", "poisson", "tracer", "cdr"],
+    "plt_vars": ["field", "K", "T", "Uinc", "bg_rate", "emission", "poisson", "tracer", "ions"],
     "min_phys_dx": 1e-10,
     "max_phys_dx": 1e+99,
     "min_grid_dx": 0.5,
@@ -190,7 +188,6 @@
     "transport_alg": "heun",
     "cfl": 0.8,
     "first_dt": 1e-09,
-    "min_dt": 1e-09,
     "max_dt": 1e+99,
     "voltage_eps": 0.02,
     "max_dt_growth": 0.05,
