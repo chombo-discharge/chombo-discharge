@@ -136,31 +136,18 @@ initialize(int argc, char* argv[])
       // class, and so are the blocks that one class always takes, such as stepper.surface.
       std::vector<const Options*> typedTables;
 
-      for (const std::string& name : FieldSolver::registry().names()) {
-        typedTables.push_back(&FieldSolver::registry().options(name));
-      }
+      // The registries of Source are built when first used, so they are built here to be listed. The registries of
+      // the physics modules were built when their classes were registered.
+      FieldSolver::registry();
+      CdrSolver::registry();
+      ItoSolver::registry();
+      RtSolver::registry();
+      TimeStepper::registry();
+      CellTagger::registry();
 
-      for (const std::string& name : CdrSolver::registry().names()) {
-        typedTables.push_back(&CdrSolver::registry().options(name));
-      }
-
-      for (const std::string& name : ItoSolver::registry().names()) {
-        typedTables.push_back(&ItoSolver::registry().options(name));
-      }
-
-      for (const std::string& name : RtSolver::registry().names()) {
-        typedTables.push_back(&RtSolver::registry().options(name));
-      }
-
-      for (const std::string& name : TimeStepper::registry().names()) {
-        if (TimeStepper::registry().hasOptions(name)) {
-          typedTables.push_back(&TimeStepper::registry().options(name));
-        }
-      }
-
-      for (const std::string& name : CellTagger::registry().names()) {
-        if (CellTagger::registry().hasOptions(name)) {
-          typedTables.push_back(&CellTagger::registry().options(name));
+      for (const RegistryBase* registry : RegistryBase::all()) {
+        for (const Options* table : registry->tables()) {
+          typedTables.push_back(table);
         }
       }
 

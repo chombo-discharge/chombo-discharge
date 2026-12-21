@@ -260,7 +260,7 @@ Various functions are in place for obtaining these particles:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
    :language: c++
-   :lines: 400-433
+   :lines: 392-425
    :dedent: 2
 
 Photon particle
@@ -288,7 +288,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 428-433
+      :lines: 420-425
       :dedent: 2
 
    The source photons can then be filled and added to the other photons.
@@ -297,7 +297,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 400-405
+      :lines: 392-397
       :dedent: 2
 
    Photons can then be added directly.

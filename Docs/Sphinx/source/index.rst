@@ -112,6 +112,7 @@ Reference
    Reference/Reference
    Reference/CaseBlocks
    Reference/TimeSteppers
+   Reference/PlasmaModels
    Reference/CellTaggers
    Reference/Solvers
    Reference/Operators

@@ -28,6 +28,76 @@
 #include <CD_NamespaceHeader.H>
 
 /**
+ * @brief Base of every registry, which keeps the list of the registries that exist.
+ * @details A registry adds itself to the list when it is built and removes itself when it is destroyed, so that the
+ * schema of a case can describe the classes of every registry, including those registered by physics modules.
+ * Registries are built when first used, so a registry is listed once something has used it.
+ */
+class RegistryBase
+{
+public:
+  /**
+   * @brief Constructor. Adds the registry to the list.
+   */
+  RegistryBase();
+
+  /**
+   * @brief Copy constructor. Adds the copy to the list.
+   * @param[in] a_other Registry that is copied.
+   */
+  RegistryBase(const RegistryBase& a_other);
+
+  /**
+   * @brief Move constructor. Adds the new registry to the list.
+   * @param[in,out] a_other Registry that is moved from.
+   */
+  RegistryBase(RegistryBase&& a_other) noexcept;
+
+  /**
+   * @brief Copy assignment. The list is unchanged.
+   * @param[in] a_other Registry that is copied.
+   * @return This registry.
+   */
+  RegistryBase&
+  operator=(const RegistryBase& a_other) = default;
+
+  /**
+   * @brief Move assignment. The list is unchanged.
+   * @param[in,out] a_other Registry that is moved from.
+   * @return This registry.
+   */
+  RegistryBase&
+  operator=(RegistryBase&& a_other) noexcept = default;
+
+  /**
+   * @brief Destructor. Removes the registry from the list.
+   */
+  virtual ~RegistryBase();
+
+  /**
+   * @brief The options tables of the classes of the registry that declare their options.
+   * @return The tables.
+   */
+  virtual std::vector<const Options*>
+  tables() const = 0;
+
+  /**
+   * @brief The registries that exist.
+   * @return The registries, in the order they were built.
+   */
+  static const std::vector<const RegistryBase*>&
+  all() noexcept;
+
+private:
+  /**
+   * @brief The list of registries.
+   * @return The list.
+   */
+  static std::vector<const RegistryBase*>&
+  list() noexcept;
+};
+
+/**
  * @brief The classes that can take a role, by name.
  * @details A class is added with add<T>(), and is named by its options table. make() builds the class named by the
  * type of a role, passing the build context (the arguments a_args) to its constructor. The registry is a vector
@@ -36,7 +106,7 @@
  * @tparam Args The build context, which the constructors of the classes take.
  */
 template <class Base, class... Args>
-class Registry
+class Registry : public RegistryBase
 {
 public:
   /**
@@ -108,6 +178,13 @@ public:
    */
   std::vector<std::string>
   names() const;
+
+  /**
+   * @brief The options tables of the classes that declare their options.
+   * @return The tables.
+   */
+  std::vector<const Options*>
+  tables() const override;
 
 protected:
   /**

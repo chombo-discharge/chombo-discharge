@@ -25,6 +25,7 @@ An option that only some dimensions have, or whose default differs between dimen
 
    CaseBlocks
    TimeSteppers
+   PlasmaModels
    CellTaggers
    Solvers
    Operators
