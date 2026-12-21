@@ -886,7 +886,7 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
 
       // Check if we should regrid. This can be due to regular intervals, or the TimeStepper can call for it.
       const bool canRegrid         = maxSimDepth > 0 && m_regridInterval > 0;
-      const bool regridStep        = m_timeStep % m_regridInterval == 0;
+      const bool regridStep        = canRegrid && m_timeStep % m_regridInterval == 0;
       const bool regridTimeStepper = m_timeStepper->needToRegrid();
       if (canRegrid && (regridStep || regridTimeStepper)) {
         if (!isFirstStep) {
