@@ -7658,7 +7658,7 @@ ItoKMCStepper::loadBalanceParticleRealm(Vector<Vector<int>>&             a_procs
     for (LayoutIterator lit = dbl.layoutIterator(); lit.ok(); ++lit) {
       const Box cellBox = dbl[lit()];
 
-      levelLoads[lit().intCode()] += (long int)m_loadPerCell * cellBox.numPts();
+      levelLoads[lit().intCode()] += lround(m_loadPerCell * cellBox.numPts());
     }
   }
 
