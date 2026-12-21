@@ -468,7 +468,9 @@ RtSolver::baseOptions(const std::string& a_name)
 {
   Options table = Options(a_name, "The radiative transfer solver of each species");
 
-  table.add<int>("verbosity", "Verbosity of the solver").defaultValue(-1).runtime();
+  table.add<int>("verbosity", "Verbosity of the solver. Above 5, every solver function prints its name when called")
+    .defaultValue(-1)
+    .runtime();
 
   return table;
 }

@@ -1318,7 +1318,7 @@ public:
    * @param[out]   a_ebParticles     Particles that intersected the EB (cleared and remapped here).
    * @param[out]   a_domainParticles Particles that intersected the domain faces (cleared and remapped here).
    * @param[in]    a_phase           Phase where the input particles live.
-   * @param[in]    a_bisectionStep   Length of the bisection step.
+   * @param[in]    a_bisectionStep   Length of the bisection step, relative to the smallest grid spacing.
    * @param[in]    a_deleteParticles If true, intersected particles are removed from a_activeParticles.
    * @param[in]    a_nonDeletionModifier Callback applied to each intersected-but-not-deleted particle, given its
    * home leaf and slot index (used e.g. to flag the original particle via a payload column).

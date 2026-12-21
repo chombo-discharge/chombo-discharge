@@ -173,7 +173,6 @@
         "transparent_eb": false,
         "plt_vars": ["phi", "src_phot"],
         "intersection_alg": "raycast",
-        "bisect_step": 0.0001,
         "photon_generation": "deterministic",
         "source_type": "number",
         "deposition": "cic",

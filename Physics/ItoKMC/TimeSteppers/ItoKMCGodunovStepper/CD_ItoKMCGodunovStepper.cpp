@@ -386,7 +386,7 @@ ItoKMCGodunovStepper::reflectDiffusionHop(const RealVect&      a_pos,
   const auto findCrossing = [&](const RealVect& a_end, Real& a_s) -> bool {
     switch (a_intersectionAlg) {
     case EBIntersection::Bisection: {
-      return ParticleOps::ebIntersectionBisect(baseif, a_pos, a_end, a_bisectStep, a_s);
+      return ParticleOps::ebIntersectionBisect(baseif, a_pos, a_end, a_bisectStep * dxMin, a_s);
     }
     case EBIntersection::Raycast: {
       return ParticleOps::ebIntersectionRaycast(baseif, a_pos, a_end, raycastTolerance * dxMin, a_s);

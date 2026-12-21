@@ -165,8 +165,9 @@ public:
   /**
    * @brief Get the path-march length used by the bisection intersection algorithm.
    * @details Only meaningful when the intersection algorithm is EBIntersection::Bisection, which marches the particle
-   * path in intervals of this length and refines the first interval that brackets the surface.
-   * @return Bisection step length.
+   * path in intervals of this length times the smallest grid spacing, and refines the first interval that brackets the
+   * surface.
+   * @return Bisection step length, relative to the smallest grid spacing.
    */
   virtual Real
   getBisectionStep() const noexcept;

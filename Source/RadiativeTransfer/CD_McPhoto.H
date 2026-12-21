@@ -510,11 +510,6 @@ protected:
   IrregularDeposition m_irregularDeposition;
 
   /**
-   * @brief If true, the NUMBER of of Photons will be deposited in each cell
-   */
-  bool m_depositNumber;
-
-  /**
    * @brief Switch for plotting numbers or densities
    */
   bool m_plotNumbers;
