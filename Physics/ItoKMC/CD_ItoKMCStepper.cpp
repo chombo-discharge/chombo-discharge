@@ -157,65 +157,152 @@ Options
 ItoKMCStepper::baseOptions(const std::string& a_name, const std::string& a_description)
 {
   return Options(a_name, a_description)
-    .add<int>("verbosity", "Verbosity")
+    .add<int>("verbosity",
+              "How much the stepper writes to the log. -1 is silent; values above 5 trace every function call, which "
+              "is only useful for debugging")
+    .defaultValue(-1)
     .runtime()
-    .add<bool>("profile", "Profile the stepper")
+    .add<bool>("profile",
+               "Print timings of the stages of each time step. Adds MPI barriers between the stages, so it slows the "
+               "run; use it to find where the time goes")
+    .defaultValue(false)
     .runtime()
-    .add<bool>("abort_on_failure", "Abort when a solver fails")
+    .add<bool>("abort_on_failure",
+               "Abort when the field solve does not converge. Otherwise a warning is printed and the run continues "
+               "with the unconverged field")
+    .defaultValue(true)
     .runtime()
-    .add<bool>("redistribute_cdr", "Redistribute the CDR reaction products")
+    .add<bool>("redistribute_cdr",
+               "Redistribute the reaction products of the CDR species in cut cells, so that the small volume fraction "
+               "does not damp them. Only applies when cdr_products is 'mesh'")
+    .defaultValue(true)
     .runtime()
-    .add<std::string>("cdr_products", "How reaction products are put into the CDR solvers")
+    .add<std::string>("cdr_products",
+                      "How the production of CDR species by the reactions reaches the mesh. 'particle' deposits it as "
+                      "particles with the Ito solvers' deposition and cut-cell treatment; 'mesh' adds it to the cell "
+                      "where it was produced")
     .choices({"mesh", "particle"})
+    .defaultValue(std::string("particle"))
     .runtime()
-    .add<std::vector<std::string>>("plt_vars", "Plot variables: conductivity, current_density, particles_per_patch")
+    .add<std::vector<std::string>>("plt_vars",
+                                   "Extra stepper variables in the plot files: conductivity, current_density, "
+                                   "particles_per_patch")
     .defaultValue(std::vector<std::string>{})
+    .choices({"conductivity", "current_density", "particles_per_patch"})
     .runtime()
-    .add<int>("merge_interval", "Merge particles every this many steps")
+    .add<int>("merge_interval",
+              "Merge and split the computational particles to the target of ito.*.particles_per_cell every this many "
+              "time steps. 1 merges every step; 0 or less never merges")
+    .defaultValue(1)
     .runtime()
-    .add<bool>("dual_grid", "Put the particles on their own realm")
-    .add<bool>("load_balance_particles", "Load balance the particle realm")
+    .add<bool>("dual_grid",
+               "Put the particles and the particle solvers on their own grids, load balanced separately from the field "
+               "and CDR solvers. Pays off when the particles are unevenly distributed; costs copies between the two "
+               "sets of grids")
+    .defaultValue(false)
+    .add<bool>("load_balance_particles",
+               "Load balance the particle grids by the number of computational particles. Without dual_grid these "
+               "are the only grids")
+    .defaultValue(false)
     .runtime()
-    .add<bool>("load_balance_fluid", "Load balance the fluid realm")
+    .add<bool>("load_balance_fluid",
+               "Load balance the field and CDR grids by the field solver's cost per box. Only applies with dual_grid, "
+               "or when load_balance_particles is false")
+    .defaultValue(false)
     .runtime()
-    .add<Real>("load_per_cell", "Load of a cell, relative to that of a particle")
+    .add<Real>("load_per_cell",
+               "Cost of one grid cell relative to one computational particle, in particle load balancing. Raise it "
+               "when the mesh work dominates the particle work")
+    .defaultValue(1.0)
+    .minimum(0.0)
     .runtime()
-    .add<std::string>("box_sorting", "Box sorting when load balancing")
+    .add<std::string>("box_sorting",
+                      "Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves "
+                      "(morton, hilbert) keep neighbouring boxes on the same rank")
     .choices({"none", "std", "shuffle", "morton", "hilbert"})
+    .defaultValue(std::string("morton"))
     .runtime()
-    .add<std::vector<int>>("load_indices", "Ito species whose particles give the loads")
+    .add<std::vector<int>>("load_indices",
+                           "Indices of the Ito species whose computational particles count as load. -1 counts every "
+                           "species")
+    .defaultValue(std::vector<int>{-1})
     .runtime()
-    .add<Real>("min_particle_advection_cfl", "Smallest particle advection CFL number")
+    .add<Real>("min_particle_advection_cfl",
+               "Smallest time step in units of the particle advection time step. It overrides the relaxation and "
+               "physics limits, so leave it at 0 unless the step must not collapse")
+    .defaultValue(0.0)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("max_particle_advection_cfl", "Largest particle advection CFL number")
+    .add<Real>("max_particle_advection_cfl",
+               "Largest time step in units of the particle advection time step, the time a particle takes to drift one "
+               "cell. Values above 1 let particles drift several cells per step")
+    .defaultValue(10.0)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("min_particle_diffusion_cfl", "Smallest particle diffusion CFL number")
+    .add<Real>("min_particle_diffusion_cfl", "Smallest time step in units of the particle diffusion time step")
+    .defaultValue(0.0)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("max_particle_diffusion_cfl", "Largest particle diffusion CFL number")
+    .add<Real>("max_particle_diffusion_cfl",
+               "Largest time step in units of the particle diffusion time step. The default places no limit")
+    .defaultValue(1.E99)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("min_particle_advection_diffusion_cfl", "Smallest particle advection-diffusion CFL number")
+    .add<Real>("min_particle_advection_diffusion_cfl",
+               "Smallest time step in units of the particle advection-diffusion time step")
+    .defaultValue(0.0)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("max_particle_advection_diffusion_cfl", "Largest particle advection-diffusion CFL number")
+    .add<Real>("max_particle_advection_diffusion_cfl",
+               "Largest time step in units of the particle advection-diffusion time step. The default places no limit")
+    .defaultValue(1.E99)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("fluid_advection_diffusion_cfl", "Advection-diffusion CFL number of the CDR solvers")
+    .add<Real>("fluid_advection_diffusion_cfl",
+               "CFL number of the explicit transport of the CDR and solid species. At most 0.9")
+    .defaultValue(0.5)
+    .minimum(0.0)
+    .maximum(0.9)
     .runtime()
-    .add<Real>("relax_dt_factor", "Time step relative to the dielectric relaxation time")
+    .add<Real>("relax_dt_factor",
+               "Largest time step in units of the dielectric relaxation time. The field update is semi-implicit, so "
+               "values much larger than 1 are stable; lower it if the space charge oscillates")
+    .defaultValue(500.0)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("min_dt", "Smallest time step")
+    .add<Real>("min_dt",
+               "Smallest time step. It overrides every other restriction, including the stability limits, so leave it "
+               "at 0 unless the step must not collapse")
+    .defaultValue(0.0)
     .unit("s")
     .minimum(0.0)
     .runtime()
     .add<Real>("max_dt", "Largest time step")
+    .defaultValue(1.E99)
     .unit("s")
     .minimum(0.0)
     .runtime()
-    .add<Real>("max_growth_dt", "Largest relative growth of the time step")
+    .add<Real>("max_growth_dt",
+               "Largest factor by which the time step may grow from one step to the next; must be at least 1")
+    .defaultValue(1.E99)
+    .minimum(1.0)
     .runtime()
-    .add<Real>("max_shrink_dt", "Largest relative shrinking of the time step")
+    .add<Real>("max_shrink_dt",
+               "Largest factor by which the time step may shrink from one step to the next; must be at least 1")
+    .defaultValue(1.E99)
+    .minimum(1.0)
     .runtime()
-    .add<Real>("physics_dt_factor", "Time step relative to the one the physics gives")
+    .add<Real>("physics_dt_factor",
+               "Largest time step in units of the time step the reactions give. Large values effectively disable the "
+               "restriction")
+    .defaultValue(1.0)
+    .minimum(0.0)
     .runtime()
-    .add<Real>("eb_tolerance", "Tolerance of the particle-boundary intersection")
+    .add<Real>("eb_tolerance",
+               "Distance, in units of the grid spacing, that a particle may lie behind the embedded boundary of a cut "
+               "cell and still be kept. 0 removes every particle behind the boundary")
+    .defaultValue(0.0)
+    .minimum(0.0)
     .runtime()
     .object("physics", "The plasma model")
     .object("ito", "The Ito solvers, required when the plasma model has Ito species")

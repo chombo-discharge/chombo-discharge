@@ -262,11 +262,23 @@ inline Options
 ItoKMCPhysics::baseOptions(const std::string& a_name, const std::string& a_description)
 {
   return Options(a_name, a_description)
-    .add<int>("max_new_particles", "Largest number of new computational particles per cell and species")
+    .add<int>("max_new_particles",
+              "Largest number of computational particles that the reactions create per cell, species and time step. "
+              "The new physical particles are shared among them as integer weights")
+    .defaultValue(32)
     .minimum(1)
-    .add<int>("max_new_photons", "Largest number of new computational photons per cell and species")
-    .add<bool>("debug", "Check the reactions for errors")
-    .add<std::string>("algorithm", "Kinetic Monte Carlo algorithm")
+    .add<int>("max_new_photons",
+              "Largest number of computational photons that the reactions create per cell, species and time step")
+    .defaultValue(256)
+    .minimum(1)
+    .add<bool>("debug",
+               "Check particle counts and charge conservation in every cell after the reactions, and stop on "
+               "violations. Costs time; use it when developing a chemistry")
+    .defaultValue(false)
+    .add<std::string>("algorithm",
+                      "Algorithm that advances the reactions in each cell. 'ssa' is exact but slow; the tau-leaping "
+                      "methods are fast; the 'hybrid_' methods treat reactions with few firings exactly and leap the "
+                      "rest, and are the usual choice")
     .choices({"ssa",
               "explicit_euler",
               "midpoint",
@@ -276,12 +288,33 @@ ItoKMCPhysics::baseOptions(const std::string& a_name, const std::string& a_descr
               "hybrid_midpoint",
               "hybrid_prc",
               "hybrid_implicit_euler"})
-    .add<int>("crit_num", "Reactions that fire fewer times than this are critical")
-    .add<int>("SSA_num", "Number of SSA steps when the critical reactions are stiff")
-    .add<Real>("prop_eps", "Largest relative change of the propensities in a step")
-    .add<Real>("SSA_lim", "Switch to SSA when the time step is below this times the SSA time step")
-    .add<int>("max_iter", "Largest number of Newton iterations of the implicit algorithms")
-    .add<Real>("exit_tolerance", "Exit tolerance of the Newton iterations");
+    .defaultValue(std::string("hybrid_midpoint"))
+    .add<int>("crit_num",
+              "Hybrid algorithms: a reaction that can fire fewer than this many times before a reactant runs out is "
+              "advanced exactly rather than leaped")
+    .defaultValue(5)
+    .add<int>("SSA_num",
+              "Hybrid algorithms: largest number of exact SSA steps taken in place of a leap that would fire too few "
+              "reactions. 0 never falls back to the SSA")
+    .defaultValue(5)
+    .minimum(0)
+    .add<Real>("prop_eps",
+               "Tau-leaping: largest expected relative change of a reactant population in one leap. Smaller values "
+               "are more accurate and take more leaps; a very large value removes the bound")
+    .defaultValue(0.5)
+    .minimum(0.0)
+    .add<Real>("SSA_lim",
+               "Hybrid algorithms: use exact SSA steps instead of a leap when the leap would fire fewer than this many "
+               "reactions in total")
+    .defaultValue(5.0)
+    .minimum(0.0)
+    .add<int>("max_iter", "Implicit algorithms only: largest number of Newton iterations")
+    .defaultValue(50)
+    .minimum(1)
+    .add<Real>("exit_tolerance",
+               "Implicit algorithms only: relative residual reduction at which the Newton iterations stop")
+    .defaultValue(1.E-6)
+    .minimum(0.0);
 }
 
 template <class T>

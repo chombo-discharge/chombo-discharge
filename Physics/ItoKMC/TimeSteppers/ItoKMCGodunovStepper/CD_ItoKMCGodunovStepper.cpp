@@ -165,42 +165,86 @@ Options
 ItoKMCGodunovStepper::godunovOptions(const std::string& a_name, const std::string& a_description)
 {
   return ItoKMCStepper::baseOptions(a_name, a_description)
-    .add<bool>("extend_conductivity", "Extend the conductivity into cut cells")
+    .add<bool>("extend_conductivity",
+               "Include the particles absorbed by the embedded boundary in this step's conductivity, which avoids an "
+               "artificial drop of the conductivity next to the boundary")
+    .defaultValue(true)
     .runtime()
-    .add<std::string>("algorithm", "Time integrator")
+    .add<std::string>("algorithm", "Integrator of the particle transport. Only 'euler_maruyama' is available")
     .choices({"euler_maruyama"})
+    .defaultValue(std::string("euler_maruyama"))
     .runtime()
-    .add<Real>("abort_max_field", "Abort when the field exceeds this")
-    .unit("V/m")
+    .add<Real>("abort_max_field",
+               "Stop the run when the largest reduced electric field exceeds this. 0 or less never stops")
+    .defaultValue(0.0)
+    .unit("Td")
     .runtime()
-    .add<int>("rho_filter_num", "Number of filter passes over the space charge")
+    .add<int>("rho_filter_num",
+              "Number of filter passes over the space charge, to damp particle noise. 0 disables the filter")
+    .defaultValue(0)
+    .minimum(0)
     .runtime()
-    .add<int>("rho_filter_max_stride", "Largest stride of the space charge filter")
+    .add<int>("rho_filter_max_stride",
+              "Each pass over the space charge filters with strides 1 up to this. It may not exceed mesh.num_ghost")
+    .defaultValue(1)
+    .minimum(1)
     .runtime()
-    .add<Real>("rho_filter_alpha", "Weight of the space charge filter")
-    .runtime()
-    .add<int>("cond_filter_num", "Number of filter passes over the conductivity")
-    .runtime()
-    .add<int>("cond_filter_max_stride", "Largest stride of the conductivity filter")
-    .runtime()
-    .add<Real>("cond_filter_alpha", "Weight of the conductivity filter")
-    .runtime()
-    .add<bool>("checkpoint_particles", "Write the particles to checkpoint files")
-    .defaultValue(false)
-    .runtime()
-    .add<std::string>("secondary_emission", "Emit secondary particles before or after the reactions")
-    .choices({"before_reactions", "after_reactions"})
-    .runtime()
-    .add<std::string>("diffusive_deposit", "Deposition of particles that diffuse into the boundary")
-    .choices({"inside", "cancel", "reflect_rho", "reflect_ito"})
-    .runtime()
-    .add<bool>("rho_dagger_hop", "Use the particle hop when computing the predicted space charge")
-    .runtime()
-    .add<Real>("reactive_E_centering", "Centering of the field used by the reactions, between 0 and 1")
+    .add<Real>("rho_filter_alpha",
+               "Weight of the cell itself in the space charge filter, between 0 and 1 exclusive; 0.5 is a bilinear "
+               "filter")
+    .defaultValue(0.5)
     .minimum(0.0)
     .maximum(1.0)
     .runtime()
-    .add<bool>("plot_particles", "Write the particles at every plot")
+    .add<int>("cond_filter_num",
+              "Number of filter passes over the conductivity, to damp particle noise. 0 disables the filter")
+    .defaultValue(0)
+    .minimum(0)
+    .runtime()
+    .add<int>("cond_filter_max_stride",
+              "Each pass over the conductivity filters with strides 1 up to this. It may not exceed mesh.num_ghost")
+    .defaultValue(1)
+    .minimum(1)
+    .runtime()
+    .add<Real>("cond_filter_alpha",
+               "Weight of the cell itself in the conductivity filter, between 0 and 1 exclusive; 0.5 is a bilinear "
+               "filter")
+    .defaultValue(0.5)
+    .minimum(0.0)
+    .maximum(1.0)
+    .runtime()
+    .add<bool>("checkpoint_particles",
+               "Write the point particles of the semi-implicit field update to checkpoint files. Without them a "
+               "restart cannot regrid at once")
+    .defaultValue(true)
+    .runtime()
+    .add<std::string>("secondary_emission",
+                      "Whether secondary particles from the boundaries are emitted before the reactions, so they react "
+                      "in the same step, or after")
+    .choices({"before_reactions", "after_reactions"})
+    .defaultValue(std::string("after_reactions"))
+    .runtime()
+    .add<std::string>("diffusive_deposit",
+                      "How a particle whose diffusion step crosses the embedded boundary is treated in the "
+                      "semi-implicit field update. 'reflect_ito' reflects the diffusion step; 'reflect_rho' reflects "
+                      "only the charge deposit; 'cancel' deposits the charge where the particle started; 'inside' "
+                      "deposits it inside the solid, where it is lost to the field")
+    .choices({"inside", "cancel", "reflect_rho", "reflect_ito"})
+    .defaultValue(std::string("reflect_ito"))
+    .runtime()
+    .add<bool>("rho_dagger_hop",
+               "Include the stochastic diffusion step in the predicted space charge of the semi-implicit field update. "
+               "Turning it off makes the predicted charge less noisy but ignores diffusion in the field update")
+    .defaultValue(true)
+    .runtime()
+    .add<Real>("reactive_E_centering",
+               "Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 "
+               "the field at the end, 0.5 the time-centred field")
+    .defaultValue(0.5)
+    .minimum(0.0)
+    .maximum(1.0)
+    .runtime()
+    .add<bool>("plot_particles", "Write the Ito particles to H5Part files in particles/ at every plot file")
     .defaultValue(false)
     .runtime();
 }
