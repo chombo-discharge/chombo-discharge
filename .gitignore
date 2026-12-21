@@ -85,3 +85,7 @@ Dev/
 .\#*
 \#*\#
 *~
+
+# Written by every run into its output directory
+parameters.[0-9]*.json
+**/pout/segment_*/
