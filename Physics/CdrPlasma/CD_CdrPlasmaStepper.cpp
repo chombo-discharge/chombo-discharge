@@ -3767,38 +3767,70 @@ Options
 CdrPlasmaStepper::baseOptions(const std::string& a_name, const std::string& a_description)
 {
   return Options(a_name, a_description)
-    .add<int>("verbosity", "Verbosity")
+    .add<int>("verbosity",
+              "How much the stepper prints to the pout files. -1 prints nothing; values above 5 trace every function "
+              "call")
+    .defaultValue(-1)
     .runtime()
-    .add<int>("solver_verbosity", "Verbosity of the solvers")
+    .add<int>("solver_verbosity",
+              "Verbosity given to all solvers of the stepper (CDR, field, radiative transfer, surface charge). It "
+              "overrides the solvers' own verbosity options. -1 prints nothing")
+    .defaultValue(-1)
     .runtime()
-    .add<Real>("cfl", "CFL number of the time step")
+    .add<Real>("cfl",
+               "Courant number. The time step is this fraction of the largest stable explicit transport step "
+               "(advection, plus diffusion when diffusion is explicit). Values of 1 or more are generally unstable")
+    .defaultValue(0.8)
     .minimum(0.0)
     .runtime()
-    .add<Real>("relax_time", "Time step relative to the dielectric relaxation time")
+    .add<Real>("relax_time",
+               "Limits the time step to this multiple of the dielectric relaxation time eps0/sigma. Use a value of "
+               "about 1 or less with explicit field coupling. With semi-implicit coupling the limit is not needed, and "
+               "a large value switches it off")
+    .defaultValue(1.E99)
     .minimum(0.0)
     .runtime()
-    .add<Real>("min_dt", "Smallest time step")
+    .add<Real>("min_dt",
+               "Smallest time step. It overrides the stability limits, so keep it at 0 unless the run must not slow "
+               "down")
+    .defaultValue(0.0)
     .unit("s")
     .minimum(0.0)
     .runtime()
-    .add<Real>("max_dt", "Largest time step")
+    .add<Real>("max_dt", "Largest time step. It also limits how far the plasma moves between two regrids")
+    .defaultValue(1.E99)
     .unit("s")
     .minimum(0.0)
     .runtime()
-    .add<int>("fast_rte", "Solve the radiative transfer equations every this many steps")
+    .add<int>("fast_rte",
+              "Solve the radiative transfer equations every this many time steps, reusing the last photon densities "
+              "in between. 1 solves every step")
+    .defaultValue(1)
     .minimum(1)
+    .advanced()
     .runtime()
-    .add<int>("fast_poisson", "Solve the Poisson equation every this many steps")
+    .add<int>("fast_poisson",
+              "Solve the Poisson equation every this many time steps, reusing the last field in between. Ignored with "
+              "semi-implicit field coupling, which solves the field every step")
+    .defaultValue(1)
     .minimum(1)
+    .advanced()
     .runtime()
-    .tokens("source_comp", "Reaction terms: interp, or upwind <factor>")
+    .tokens(
+      "source_comp",
+      "How densities enter the reaction terms. [\"interp\"] uses cell-centred densities, interpolated to cut-cell "
+      "centroids. [\"upwind\", p] uses, for the first plasma species only, an upwind density weighted by face "
+      "velocity to the power p, which can stabilize the electron drift-ionization coupling")
+    .defaultValue(std::vector<std::string>{"interp"})
     .runtime()
-    .object("physics", "The plasma model")
+    .object("physics", "The plasma model: species, reactions, transport data and boundary conditions")
     .object("field", "The field solver")
     .object("cdr", "The CDR solvers")
     .object("rte", "The radiative transfer solvers, required when the plasma model has photon species")
     .optional()
-    .object("surface", "The surface charge solver")
+    .object("surface",
+            "Options of the solver for the surface charge on dielectric surfaces. Leave it out to use the solver "
+            "defaults")
     .optional()
     .object("tagger", "The cell tagger")
     .optional();
