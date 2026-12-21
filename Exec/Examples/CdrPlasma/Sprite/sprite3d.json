@@ -28,7 +28,7 @@
     "output_names": "sprite",
     "max_plot_depth": -1,
     "num_plot_ghost": 1,
-    "plt_vars": ["none"],
+    "plt_vars": [],
     "restart": 0,
     "allow_coarsening": true,
     "grow_geo_tags": 2,

@@ -142,12 +142,17 @@ def option_rows(props_by_dim, required_by_dim):
         description = escape(description)
 
         notes = []
-        if "enum" in first:
-            notes.append("One of " + ", ".join(literal(v) for v in first["enum"]) + ".")
-        if "minimum" in first:
-            notes.append("At least " + literal(first["minimum"]) + ".")
-        if "maximum" in first:
-            notes.append("At most " + literal(first["maximum"]) + ".")
+        bounded = first
+        each = ""
+        if first.get("type") == "array" and isinstance(first.get("items"), dict) and "properties" not in first["items"]:
+            bounded = first["items"]
+            each = "Each element "
+        if "enum" in bounded:
+            notes.append((each + "one of " if each else "One of ") + ", ".join(literal(v) for v in bounded["enum"]) + ".")
+        if "minimum" in bounded:
+            notes.append((each + "at least " if each else "At least ") + literal(bounded["minimum"]) + ".")
+        if "maximum" in bounded:
+            notes.append((each + "at most " if each else "At most ") + literal(bounded["maximum"]) + ".")
         if "x-ebg-unit" in first:
             notes.append("Unit: " + first["x-ebg-unit"] + ".")
         if runtime:

@@ -222,8 +222,13 @@ Options::choices(const std::vector<std::string>& a_choices)
 {
   Option& option = this->last("choices");
 
-  if (option.type["type"] != "string") {
-    MayDay::Error(("Options::choices - " + m_name + "." + option.key + " is not a string option").c_str());
+  const bool isString     = option.type["type"] == "string";
+  const bool isStringList = option.type["type"] == "array" && option.type.contains("items") &&
+                            option.type["items"].is_object() && option.type["items"].value("type", "") == "string";
+
+  if (!isString && !isStringList) {
+    MayDay::Error(
+      ("Options::choices - " + m_name + "." + option.key + " is not a string or string list option").c_str());
   }
 
   option.choices = a_choices;
