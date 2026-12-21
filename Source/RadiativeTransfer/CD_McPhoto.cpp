@@ -162,48 +162,88 @@ McPhoto::options()
   static const Options table = []() {
     Options ret = RtSolver::baseOptions("McPhoto");
 
-    ret.add<bool>("instantaneous", "Photons are absorbed in the step they are emitted")
+    ret
+      .add<bool>("instantaneous",
+                 "Absorb every photon in the step it is emitted, ignoring the travel time. With false, photons move a "
+                 "distance c dt per step and are kept until absorbed")
       .defaultValue(true)
       .runtime()
-      .add<int>("max_photons_per_cell", "Maximum number of photons generated in a cell (at most 0 is physical photons)")
+      .add<int>("max_photons_per_cell",
+                "Largest number of computational photons generated in a cell per step; above this the photons carry "
+                "weights. 0 or less generates one computational photon per physical photon. Only used when the solver "
+                "generates photons from a source term, which ItoKMC does not")
       .defaultValue(32)
       .runtime()
-      .add<int>("num_sampling_packets", "Number of packets that max_photons_per_cell is sampled in (instantaneous)")
+      .add<int>("num_sampling_packets",
+                "Generate the photons of a step in this many packets, one after another, to reduce memory when many "
+                "photons are generated per cell. Instantaneous mode only; not used in ItoKMC")
       .defaultValue(1)
+      .minimum(1)
       .runtime()
       .advanced()
-      .add<std::string>("deposition_irreg", "Cut-cell deposition: native, ngp, redistribute, redistribute_blended")
+      .add<std::string>("deposition_irreg",
+                        "Deposition of photons absorbed in cut cells: 'native' (as on the regular grid), 'ngp' (the "
+                        "whole cloud in the photon's own cell), or 'redistribute' or 'redistribute_blended' (the "
+                        "excess mass is moved to neighbouring cells, the latter with the blended divergence)")
       .defaultValue(std::string("native"))
+      .choices({"native", "ngp", "redistribute", "redistribute_blended"})
       .runtime()
-      .add<bool>("transparent_eb", "Photons pass through the EB (instantaneous)")
+      .add<bool>("transparent_eb",
+                 "Let photons pass through the embedded boundary without being absorbed. Instantaneous mode only")
       .defaultValue(false)
       .runtime()
       .add<std::vector<std::string>>("plt_vars",
-                                     "Plot variables: phi, src, phot, eb_phot, dom_phot, bulk_phot, src_phot")
+                                     "Variables written to plot files: 'phi' (absorbed photon density), 'src' (source "
+                                     "term), 'phot' (photons in flight), 'bulk_phot' (photons absorbed in the gas), "
+                                     "'eb_phot' and 'dom_phot' (photons absorbed on the embedded and domain "
+                                     "boundaries) and 'src_phot' (source photons)")
       .defaultValue(std::vector<std::string>{"phi", "src", "phot"})
+      .choices({"phi", "src", "phot", "eb_phot", "dom_phot", "bulk_phot", "src_phot"})
       .runtime()
-      .add<std::string>("intersection_alg", "Algorithm for intersections with the EB")
-      .defaultValue(std::string("bisection"))
+      .add<std::string>("intersection_alg",
+                        "How photon paths are intersected with the embedded boundary: 'raycast' steps along the path "
+                        "by the distance to the boundary, which needs an implicit function that does not overstate "
+                        "the distance; 'bisection' checks the sign of the implicit function every bisect_step along "
+                        "the path. Use bisection with geometries such as Perlin noise, which overstate the distance")
+      .defaultValue(std::string("raycast"))
       .choices({"raycast", "bisection"})
       .runtime()
-      .add<Real>("bisect_step", "Step of the bisection, relative to the cell size")
-      .defaultValue(1.E-4)
+      .add<Real>("bisect_step",
+                 "Length of the intervals in which the bisection test checks the photon path, relative to the "
+                 "smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection_alg "
+                 "'bisection'")
+      .defaultValue(0.5)
+      .minimum(0.0)
       .runtime()
       .advanced()
-      .add<std::string>("photon_generation", "Number of photons generated from the source")
+      .add<std::string>("photon_generation",
+                        "How the number of physical photons in a cell is obtained from the source: 'deterministic' "
+                        "rounds the expected number, and 'stochastic' draws it from a Poisson distribution. Use "
+                        "deterministic if the source already holds sampled photon numbers. Not used in ItoKMC")
       .defaultValue(std::string("deterministic"))
       .choices({"deterministic", "stochastic"})
       .runtime()
-      .add<std::string>("source_type", "Meaning of the source: number, volume, volume_rate or rate")
+      .add<std::string>("source_type",
+                        "What the source term holds: 'number' (photons per cell), 'volume' (photons per m^3), "
+                        "'volume_rate' (photons per m^3 per s) or 'rate' (photons per s). With CdrPlasmaJSON use "
+                        "number if its discrete_photons is true and volume_rate otherwise. Not used in ItoKMC")
       .defaultValue(std::string("number"))
+      .choices({"number", "volume", "volume_rate", "rate"})
       .runtime()
-      .add<std::string>("deposition", "Deposition: ngp or cic")
+      .add<std::string>("deposition",
+                        "Deposition kernel for absorbed photons: 'cic' (cloud-in-cell) or 'ngp' (nearest grid point)")
       .defaultValue(std::string("cic"))
-      .runtime()
-      .add<std::string>("deposition_cf", "Deposition on refinement boundaries: interp, halo, halo_ngp, transition")
+      .choices({"cic", "ngp"})
+      .add<std::string>("deposition_cf",
+                        "Deposition of photons near refinement boundaries: 'interp' (fine mass interpolated from the "
+                        "coarser level), 'halo' (coarse-side photons deposited on the finer level with the coarse "
+                        "width), 'halo_ngp' (coarse-side photons deposited with NGP) or 'transition'. halo and "
+                        "transition do not work with periodic domains")
       .defaultValue(std::string("transition"))
-      .runtime()
-      .add<bool>("dirty_sampling", "Sample photons from cell centers rather than in the cell")
+      .choices({"interp", "halo", "halo_ngp", "transition"})
+      .add<bool>("dirty_sampling",
+                 "Cheap photon sampling that ignores boundary intersections and treats transport as instantaneous. "
+                 "For testing only. Not used in ItoKMC")
       .defaultValue(false)
       .runtime()
       .advanced();
@@ -420,12 +460,7 @@ McPhoto::parseDeposition()
   std::string str;
   str = this->option<std::string>("deposition");
 
-  m_depositNumber = false;
-  if (str == "num") {
-    m_deposition    = DepositionType::NGP;
-    m_depositNumber = true;
-  }
-  else if (str == "ngp") {
+  if (str == "ngp") {
     m_deposition = DepositionType::NGP;
   }
   else if (str == "cic") {
@@ -1669,7 +1704,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
                                                                         oldPos,
                                                                         direction3D,
                                                                         distance,
-                                                                        m_bisectStep,
+                                                                        m_bisectStep * dx[dx.minDir(false)],
                                                                         sEB);
 
               break;
@@ -1712,7 +1747,11 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
               break;
             }
             case IntersectionEB::Bisection: {
-              contactEB = ParticleOps::ebIntersectionBisect(impFunc, oldPos, newPos, m_bisectStep, sEB);
+              contactEB = ParticleOps::ebIntersectionBisect(impFunc,
+                                                            oldPos,
+                                                            newPos,
+                                                            m_bisectStep * dx[dx.minDir(false)],
+                                                            sEB);
 
               break;
             }
@@ -1943,7 +1982,7 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
                                                                        oldPos,
                                                                        direction3D,
                                                                        pathLen,
-                                                                       m_bisectStep,
+                                                                       m_bisectStep * dx[dx.minDir(false)],
                                                                        sEB);
 
             break;
@@ -1969,7 +2008,11 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
             break;
           }
           case IntersectionEB::Bisection: {
-            absorbedEB = ParticleOps::ebIntersectionBisect(impFunc, oldPos, newPos, m_bisectStep, sEB);
+            absorbedEB = ParticleOps::ebIntersectionBisect(impFunc,
+                                                           oldPos,
+                                                           newPos,
+                                                           m_bisectStep * dx[dx.minDir(false)],
+                                                           sEB);
 
             break;
           }

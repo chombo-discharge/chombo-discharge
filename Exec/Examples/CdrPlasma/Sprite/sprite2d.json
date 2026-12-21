@@ -166,7 +166,6 @@
         "transparent_eb": false,
         "plt_vars": ["phi", "src", "phot"],
         "intersection_alg": "bisection",
-        "bisect_step": 10000000000.0,
         "photon_generation": "stochastic",
         "source_type": "volume_rate",
         "deposition_cf": "transition",

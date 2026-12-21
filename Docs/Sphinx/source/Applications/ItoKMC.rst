@@ -313,7 +313,7 @@ effect is invisible on the grid, and the alternative is an artefact several time
 .. note::
 
    Two cases are not detected.
-   A hop passing clean *through* geometry thinner than ``stepper.ito.*.bisect_step`` leaves both endpoints outside the
+   A hop passing clean *through* geometry thinner than ``stepper.ito.*.bisect_step`` (in units of the grid spacing) leaves both endpoints outside the
    solid and is invisible to the crossing test, and a reflected position is not tested against the domain
    boundary.
 

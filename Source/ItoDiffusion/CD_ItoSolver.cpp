@@ -169,11 +169,20 @@ ItoSolver::options()
         "'phi', 'vel', 'dco', 'grad_dco', 'part', 'eb_part', 'dom_part', 'src_part', 'energy_density', 'energy'")
       .defaultValue(std::vector<std::string>{"phi", "vel", "dco"})
       .runtime()
-      .add<std::string>("intersection_alg", "Intersection algorithm for EB-particle intersections.")
+      .add<std::string>("intersection_alg",
+                        "How particle paths are intersected with the embedded boundary: 'raycast' steps along the path "
+                        "by the distance to the boundary, which needs an implicit function that does not overstate "
+                        "the distance; 'bisection' checks the sign of the implicit function every bisect_step along "
+                        "the path")
       .defaultValue(std::string("bisection"))
+      .choices({"raycast", "bisection"})
       .runtime()
-      .add<Real>("bisect_step", "Bisection step length for intersection tests")
-      .defaultValue(1.E-4)
+      .add<Real>("bisect_step",
+                 "Length of the intervals in which the bisection test checks the particle path, relative to the "
+                 "smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection_alg "
+                 "'bisection'")
+      .defaultValue(0.5)
+      .minimum(0.0)
       .runtime()
       .add<Real>("normal_max", "Maximum value (absolute) that can be drawn from the exponential distribution.")
       .defaultValue(5.0)

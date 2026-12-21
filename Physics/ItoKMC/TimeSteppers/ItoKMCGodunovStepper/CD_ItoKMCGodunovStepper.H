@@ -434,7 +434,8 @@ protected:
    * @param[in] a_dx              Grid resolution, used to size the gradient stencil and the ray-cast tolerance in each
    * direction.
    * @param[in] a_intersectionAlg Intersection algorithm, taken from the solver that owns the particle.
-   * @param[in] a_bisectStep      Bisection path-march length, taken from the solver that owns the particle.
+   * @param[in] a_bisectStep      Bisection path-march length relative to the smallest grid spacing, taken from the
+   * solver that owns the particle.
    * @return The reflected displacement, or zero if reflection could not place the particle in the fluid.
    */
   virtual RealVect
