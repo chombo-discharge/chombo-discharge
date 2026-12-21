@@ -71,49 +71,76 @@ AdvectionDiffusionStepper::AdvectionDiffusionStepper()
 const Options&
 AdvectionDiffusionStepper::options()
 {
-  static const Options table = Options("AdvectionDiffusion", "Advances one advection-diffusion equation")
-                                 .add<bool>("debug", "Print debugging information")
-                                 .defaultValue(false)
-                                 .advanced()
-                                 .add<int>("verbosity", "Verbosity")
-                                 .runtime()
-                                 .add<Real>("cfl", "CFL number of the time step")
-                                 .minimum(0.0)
-                                 .runtime()
-                                 .add<Real>("min_dt", "Smallest time step")
-                                 .unit("s")
-                                 .minimum(0.0)
-                                 .runtime()
-                                 .add<Real>("max_dt", "Largest time step")
-                                 .unit("s")
-                                 .minimum(0.0)
-                                 .runtime()
-                                 .add<bool>("advection", "Advect the density")
-                                 .add<bool>("diffusion", "Diffuse the density")
-                                 .add<std::string>("integrator", "Time integrator")
-                                 .choices({"heun", "imex"})
-                                 .runtime()
-                                 .add<Real>("diffco",
-                                            "Diffusion coefficient, unless the case gives diffusion_coefficient")
-                                 .unit("m^2/s")
-                                 .add<Real>("omega",
-                                            "Angular velocity of the rotating flow, unless the case gives velocity")
-                                 .unit("1/s")
-                                 .add<Real>("blob_amplitude",
-                                            "Amplitude of the initial blob, unless the case gives initial_data")
-                                 .add<Real>("blob_radius", "Radius of the initial blob")
-                                 .unit("m")
-                                 .add<RealVect>("blob_center", "Center of the initial blob")
-                                 .unit("m")
-                                 .object("cdr", "The CDR solver")
-                                 .object("tagger", "The cell tagger")
-                                 .optional()
-                                 .functions("initial_data", "Initial density, as a function of position")
-                                 .optional()
-                                 .functions("velocity", "Velocity, as a function of position")
-                                 .optional()
-                                 .functions("diffusion_coefficient", "Diffusion coefficient, as a function of position")
-                                 .optional();
+  static const Options
+    table = Options("AdvectionDiffusion", "Advances one advection-diffusion equation")
+              .add<bool>("debug",
+                         "Print the relative change of the total mass after every step (rank 0, standard output)")
+              .defaultValue(false)
+              .advanced()
+              .add<int>("verbosity",
+                        "Amount of diagnostic output from the time stepper; above 5 every function call is traced")
+              .defaultValue(-1)
+              .runtime()
+              .add<Real>(
+                "cfl",
+                "Time step as a fraction of the stability limit: for heun the combined advection-diffusion limit, "
+                "for imex the advective limit only, since diffusion is implicit")
+              .defaultValue(0.8)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>(
+                "min_dt",
+                "Lower bound on the time step. It is applied after the stability limit, so a positive value can make "
+                "the step unstable")
+              .defaultValue(0.0)
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("max_dt", "Upper bound on the time step")
+              .defaultValue(1.E99)
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<bool>("advection",
+                         "Transport the density with the velocity field. advection and diffusion cannot both be false")
+              .defaultValue(true)
+              .add<bool>("diffusion", "Diffuse the density with the diffusion coefficient")
+              .defaultValue(true)
+              .add<std::string>(
+                "integrator",
+                "Time integrator: 'heun' (explicit second-order Runge-Kutta for advection and diffusion) or "
+                "'imex' (explicit CTU advection and implicit Crank-Nicolson diffusion; needs advection)")
+              .defaultValue(std::string("imex"))
+              .choices({"heun", "imex"})
+              .runtime()
+              .add<Real>("diffco", "Constant diffusion coefficient, used when the case gives no diffusion_coefficient")
+              .defaultValue(1.E-3)
+              .unit("m^2/s")
+              .minimum(0.0)
+              .add<Real>("omega",
+                         "Angular velocity of the rotation about the z axis, used when the case gives no velocity")
+              .defaultValue(1.0)
+              .unit("1/s")
+              .add<Real>("blob_amplitude",
+                         "Peak value a of the initial blob a exp(-|x - x0|^4 / (2 R^4)), used when the case gives no "
+                         "initial_data")
+              .defaultValue(1.0)
+              .add<Real>("blob_radius", "Radius R of the initial blob")
+              .defaultValue(0.05)
+              .unit("m")
+              .minimum(0.0)
+              .add<RealVect>("blob_center", "Centre x0 of the initial blob")
+              .defaultValue(RealVect(D_DECL(0.0, 0.25, 0.0)))
+              .unit("m")
+              .object("cdr", "Options of the CDR solver")
+              .object("tagger", "Options of the cell tagger")
+              .optional()
+              .functions("initial_data", "Initial density as a function of position; replaces the blob")
+              .optional()
+              .functions("velocity", "Velocity as a function of position; replaces the rotation set by omega")
+              .optional()
+              .functions("diffusion_coefficient", "Diffusion coefficient as a function of position; replaces diffco")
+              .optional();
 
   return table;
 }

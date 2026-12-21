@@ -35,30 +35,40 @@ BrownianWalkerStepper::baseOptions(const std::string& a_name, const std::string&
 {
   return Options(a_name, a_description)
     .add<std::string>("realm", "Realm of the solver")
+    .defaultValue(std::string("primal"))
     .add<Real>("diffco", "Diffusion coefficient")
     .unit("m^2/s")
-    .add<Real>("mobility", "Mobility")
-    .unit("m^2/(V s)")
-    .add<Real>("omega", "Angular velocity of the rotational velocity field")
+    .add<Real>("omega", "Angular velocity of the rotational velocity field, which rotates about the z-axis")
     .unit("1/s")
+    .defaultValue(1.0)
     .add<std::string>("velocity_field", "Velocity field")
     .choices({"rotational", "constant"})
+    .defaultValue(std::string("rotational"))
     .add<RealVect>("constant_velocity", "Velocity of the constant velocity field")
     .unit("m/s")
+    .defaultValue(RealVect::Zero)
     .add<int>("verbosity", "Verbosity")
+    .defaultValue(-1)
     .runtime()
     .add<Real>("cfl", "CFL number of the time step")
     .minimum(0.0)
+    .defaultValue(1.0)
     .runtime()
     .add<bool>("load_balance", "Load balance the realm of the solver")
+    .defaultValue(true)
     .runtime()
     .add<std::string>("which_balance", "How loads are estimated")
     .choices({"mesh", "particle"})
+    .defaultValue(std::string("mesh"))
     .add<bool>("verify_conservation", "Check that the particle weight is conserved")
+    .defaultValue(false)
     .add<bool>("plot_particles", "Write the particles at every plot")
+    .defaultValue(false)
     .runtime()
     .add<bool>("diffusion", "Particles diffuse")
+    .defaultValue(true)
     .add<bool>("advection", "Particles drift")
+    .defaultValue(true)
     .add<int>("num_particles", "Number of initial particles")
     .minimum(0)
     .add<Real>("blob_radius", "Radius of the initial Gaussian blob")
@@ -91,7 +101,6 @@ BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className, con
 
   m_realm              = m_options->value<std::string>(block, "realm");
   m_diffCo             = m_options->value<Real>(block, "diffco");
-  m_mobility           = m_options->value<Real>(block, "mobility");
   m_omega              = m_options->value<Real>(block, "omega");
   m_constantVelocity   = m_options->value<std::string>(block, "velocity_field") == "constant";
   m_velocity           = m_options->value<RealVect>(block, "constant_velocity");
@@ -168,9 +177,9 @@ BrownianWalkerStepper::initialData()
   // Set advection and diffusion fields.
   this->setAdvectionDiffusion();
 
-  // Set particle diffusion coefficient and mobility
+  // Set particle diffusion coefficient and unit mobility, so the velocity field is the drift velocity
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
 
   m_solver->interpolateVelocities();
 }
@@ -240,7 +249,7 @@ BrownianWalkerStepper::setVelocity()
       return velocity;
     }
 
-    const Real r     = pos.vectorLength();
+    const Real r     = sqrt(pos[0] * pos[0] + pos[1] * pos[1]);
     const Real theta = atan2(pos[1], pos[0]);
 
     return RealVect(D_DECL(-r * omega * sin(theta), r * omega * cos(theta), 0.));
@@ -316,9 +325,9 @@ BrownianWalkerStepper::postCheckpointSetup()
   // Update advection-diffusion fields
   this->setAdvectionDiffusion();
 
-  // Set particle diffusion coefficient and mobility
+  // Set particle diffusion coefficient and unit mobility, so the velocity field is the drift velocity
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
 
   // Interpolate particle velocities.
   m_solver->interpolateVelocities();
@@ -616,7 +625,7 @@ BrownianWalkerStepper::advance(const Real a_dt)
   this->makeSuperParticles();
 
   // 5. Update particle diffusion and velocities.
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
   m_solver->setParticleDiffusion(m_diffCo);
   m_solver->interpolateVelocities();
 
@@ -653,9 +662,9 @@ BrownianWalkerStepper::postRegrid()
   // Update advection-diffusion fields
   this->setAdvectionDiffusion();
 
-  // Set particle diffusion coefficient and mobility
+  // Set particle diffusion coefficient and unit mobility, so the velocity field is the drift velocity
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
 
   // Interpolate particle velocities.
   m_solver->interpolateVelocities();
