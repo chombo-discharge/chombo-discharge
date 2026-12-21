@@ -128,6 +128,7 @@ FieldSolverMG::parseOptions()
   this->readCaseBlock();
   this->parseVerbosity();
   this->parseDomainBc();
+  this->parseVoltage();
   this->parsePlotVariables();
   this->parseRegridSlopes();
   this->parseFillElectrodePotential();
@@ -399,8 +400,6 @@ FieldSolverMG::solve(MFAMRCellData& a_phi, const MFAMRCellData& a_rho, const EBA
   if (m_verbosity > 5) {
     pout() << "FieldSolverMG::solve(MFAMRCellData, MFAMRCellData, EBAMRIVData, bool)" << endl;
   }
-
-  CH_assert(m_isVoltageSet);
 
   if (!m_isSolverSetup) {
     this->setupSolver();

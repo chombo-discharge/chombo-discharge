@@ -54,10 +54,6 @@ setupStepper(CdrPlasmaStepper& a_stepper, BuildContext& a_context)
   a_stepper.setFieldSolver(field);
   a_stepper.setCdrSolvers(cdr);
   a_stepper.setRadiativeTransferSolvers(rte);
-
-  if (a_context.has("voltage")) {
-    a_stepper.setVoltage(a_context.voltage());
-  }
 }
 
 void

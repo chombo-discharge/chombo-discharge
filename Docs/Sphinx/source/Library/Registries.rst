@@ -62,7 +62,7 @@ The build context
 Factories of time steppers and cell taggers receive a ``BuildContext`` (:file:`Source/Driver/CD_BuildContext.H`), which gives them what the case and the run provide:
 
 * ``block(path)``, ``hasBlock(path)``, ``has(path)``, ``value(path)`` and ``type(path)`` read the case;
-* ``voltage()`` is the applied voltage as a function of time, from the case's ``voltage``;
+* ``voltage()`` is the applied voltage as a function of time, from the case's ``voltage``; the field solver reads it itself with ``caseVoltage``;
 * ``scalarFunctionOfPosition(path)`` and ``vectorFunctionOfPosition(path)`` compile a function setting of the case into a function of the position;
 * ``operators()`` holds the functions, constants and parameters that expressions of the case can use;
 * ``amr()`` and ``geometry()`` are the ``AmrMesh`` and the geometry;

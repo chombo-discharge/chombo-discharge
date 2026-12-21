@@ -164,7 +164,15 @@ BuildContext::voltage() const
 {
   CH_TIME("BuildContext::voltage");
 
-  if (!(m_case.contains("voltage"))) {
+  return BuildContext::caseVoltage(m_case, m_operators);
+}
+
+std::function<Real(const Real a_time)>
+BuildContext::caseVoltage(const Case::Json& a_case, const OperatorTable& a_operators)
+{
+  CH_TIME("BuildContext::caseVoltage");
+
+  if (!(a_case.contains("voltage"))) {
     MayDay::Error("BuildContext - the case must set the voltage");
   }
 
@@ -174,7 +182,7 @@ BuildContext::voltage() const
 
   const std::vector<FunctionSetting::Variable> time = {{"t", OperatorTable::Shape::Scalar}};
 
-  const auto setting = std::make_shared<FunctionSetting>(m_case["voltage"], "voltage", m_operators, time);
+  const auto setting = std::make_shared<FunctionSetting>(a_case["voltage"], "voltage", a_operators, time);
 
   if (setting->shape() != OperatorTable::Shape::Scalar) {
     MayDay::Error("BuildContext - voltage: expected a scalar");

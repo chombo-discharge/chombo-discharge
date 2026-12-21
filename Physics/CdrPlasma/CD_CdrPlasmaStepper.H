@@ -1139,13 +1139,6 @@ public:
   solverDump();
 
   /**
-   * @brief Set voltage curve.
-   * @param[in] a_voltage Voltage curve
-   */
-  virtual void
-  setVoltage(std::function<Real(const Real a_time)> a_voltage);
-
-  /**
    * @brief Solve the radiative transfer problem.
    * @details This will call the other version with states taken from the solvers.
    * @param[in] a_dt Time step.
@@ -1352,11 +1345,6 @@ protected:
    * @brief Storage for physics-observables
    */
   EBAMRCellData m_physicsPlotVars;
-
-  /**
-   * @brief Applied voltage as a function of time. Used to set the Poisson solver boundary condition.
-   */
-  std::function<Real(const Real a_time)> m_voltage;
 
   /**
    * @brief Minimum allowed time step

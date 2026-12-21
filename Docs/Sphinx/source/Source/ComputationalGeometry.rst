@@ -224,7 +224,7 @@ Each of its regions needs a material, and each material a ``kind``:
      - The region is gas, as is everything outside the regions.
        A gas region is only needed where it covers a part of a region written before it.
 
-The applied voltage is the ``voltage`` setting of the case (see :ref:`Chap:CaseFile`), which the time stepper passes to the field solver.
+The applied voltage is the ``voltage`` setting of the case (see :ref:`Chap:CaseFile`), which the field solver reads; it is 1 V without it.
 Any other key stops the run, as does any error in the file.
 A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
 The message gives the file, line and column where they are known.
