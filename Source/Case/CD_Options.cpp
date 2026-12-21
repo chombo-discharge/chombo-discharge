@@ -55,6 +55,7 @@ Options::addOption(const std::string& a_key, const std::string& a_description)
   option.minimum      = Json();
   option.maximum      = Json();
   option.runtime      = false;
+  option.atRegrid     = false;
   option.advanced     = false;
   option.optional     = false;
   option.nested       = nullptr;
@@ -234,6 +235,17 @@ Options&
 Options::runtime()
 {
   this->last("runtime").runtime = true;
+
+  return *this;
+}
+
+Options&
+Options::atRegrid()
+{
+  Option& option = this->last("atRegrid");
+
+  option.runtime  = true;
+  option.atRegrid = true;
 
   return *this;
 }
@@ -505,7 +517,8 @@ Options::schema() const
       if (!description.empty() && description.back() != '.') {
         description += ".";
       }
-      description += " Can be changed while running.";
+      description += option.atRegrid ? " Can be changed while running; takes effect at the next regrid."
+                                     : " Can be changed while running.";
     }
     property["description"] = description;
 

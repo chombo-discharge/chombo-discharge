@@ -117,6 +117,7 @@ Changing settings while running
 
 After every time step, the case file is read again if it changed.
 The options marked *can be changed while running* in :ref:`Chap:ReferenceCase` then take their new values, for example plot and checkpoint intervals, refinement thresholds, ``driver.max_steps`` and solver tolerances.
+Those also marked *takes effect at the next regrid*, such as refinement thresholds, are used from the next regrid on.
 Changes to other options are not applied while running; those in the ``mesh`` block and in solver blocks are listed in ``pout.0``, and changes elsewhere are ignored without a message.
 
 A changed file is checked like the original. If it cannot be read or parsed, or if a block that a class has read is no longer valid, the change is reported and the previous settings are kept.

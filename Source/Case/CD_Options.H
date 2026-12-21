@@ -213,6 +213,14 @@ public:
   runtime();
 
   /**
+   * @brief Mark the option added last as one that may be changed while running, where the change takes effect at the
+   * next regrid.
+   * @return The table.
+   */
+  Options&
+  atRegrid();
+
+  /**
    * @brief Mark the option added last as advanced, which forms show apart from the others.
    * @return The table.
    */
@@ -377,6 +385,11 @@ protected:
      * @brief Whether the option may be changed while running.
      */
     bool runtime;
+
+    /**
+     * @brief Whether a change while running takes effect only at the next regrid.
+     */
+    bool atRegrid;
 
     /**
      * @brief Whether the option is advanced.

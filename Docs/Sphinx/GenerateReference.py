@@ -26,6 +26,7 @@ import sys
 DIMS = ["2D", "3D", "RZ"]
 
 RUNTIME = "Can be changed while running."
+AT_REGRID = "Can be changed while running; takes effect at the next regrid."
 
 # Pages of classes, in order. A class of the schema that no page names goes to the last page.
 PAGES = [
@@ -102,12 +103,13 @@ def type_of(prop):
 
 def split_description(text):
     """
-    The description without the runtime sentence, and whether the option can be changed while running.
+    The description without the runtime sentence, and that sentence, or an empty string.
     """
     text = text or ""
-    if text.endswith(RUNTIME):
-        return text[:-len(RUNTIME)].rstrip(), True
-    return text, False
+    for sentence in [AT_REGRID, RUNTIME]:
+        if text.endswith(sentence):
+            return text[:-len(sentence)].rstrip(), sentence
+    return text, ""
 
 
 def per_dim(values):
@@ -149,7 +151,7 @@ def option_rows(props_by_dim, required_by_dim):
         if "x-ebg-unit" in first:
             notes.append("Unit: " + first["x-ebg-unit"] + ".")
         if runtime:
-            notes.append("Can be changed while running.")
+            notes.append(runtime)
         if first.get("x-ebg-level") == "advanced":
             notes.append("Advanced.")
         items = first.get("items", {})
