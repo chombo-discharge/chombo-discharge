@@ -61,12 +61,10 @@ Vectors always have three components; the third is ignored in 2D and RZ.
      "hi_corner": [1, 1, 0],
      "coarsest_domain": [64, 64, 0],
      "max_eb_depth": 2,
-     "ref_rat": [2, 2],
-     "eb_ghost": 4
+     "ref_rat": [2, 2]
    }
 
 The coarsest level has 64 by 64 cells. The geometry is resolved on two finer levels, each refined by a factor of 2, and the simulation uses them all (``max_sim_depth`` limits the levels it uses).
-``CdrGodunov`` needs four ghost cells of geometry data (``eb_ghost``); with the default of 2, the run stops at the first regrid.
 
 The geometry
 ------------

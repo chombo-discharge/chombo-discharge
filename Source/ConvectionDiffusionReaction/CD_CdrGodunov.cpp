@@ -201,43 +201,29 @@ CdrGodunov::allocate()
   // CdrMultigrid allocates everything except storage needed for the advection object.
   CdrMultigrid::allocate();
 
-  // Allocate levelAdvect only if the solver is mobile. See Chombo design docs for how the EBAdvectLevelIntegrator
-  // operates.
+  // Allocate levelAdvect only if the solver is mobile. Only the patch integrators of EBAdvectLevelIntegrator are used;
+  // the ghost cells of the advected state are filled by this solver. The integrators are therefore defined without a
+  // coarser level, because EBAdvectLevelIntegrator would otherwise define fill patches that read four EB ghost cells
+  // out from every box, which is more than mesh.eb_ghost provides by default.
   if (m_isMobile) {
     const Vector<RefCountedPtr<EBLevelGrid>>& eblgs       = m_amr->getEBLevelGrid(m_realm, m_phase);
-    const Vector<int>&                        refRatios   = m_amr->getRefinementRatios();
     const Vector<RealVect>&                   dx          = m_amr->getDx();
     const int                                 finestLevel = m_amr->getFinestLevel();
 
     m_levelAdvect.resize(1 + finestLevel);
 
     for (int lvl = 0; lvl <= finestLevel; lvl++) {
-
-      const bool hasCoar = lvl > 0;
-      const bool hasFine = lvl < finestLevel;
-
-      int         refRat = 1;
-      EBLevelGrid coarEblg;
-      if (hasCoar) {
-        coarEblg = *eblgs[lvl - 1];
-        refRat   = refRatios[lvl - 1];
-
-        // EBAdvectLevelIntegrator fills ghost cells with a fill patch of radius 4 fine cells, which reads the EB ghost
-        // cells that far out on this level and as far as the coarse cells that contain them, plus one for slopes, on
-        // the coarser level.
-        constexpr int fillPatchRadius = 4;
-
-        CH_assert(eblgs[lvl]->getGhost() >= fillPatchRadius);
-        CH_assert(coarEblg.getGhost() >= (fillPatchRadius + refRat - 1) / refRat + 1);
-      }
+      const EBLevelGrid         noCoarEblg;
+      const int                 noRefRat = 1;
+      const bool                hasCoar  = false;
+      const bool                hasFine  = lvl < finestLevel;
+      const EBIndexSpace* const ebis     = eblgs[lvl]->getEBIS();
 
       // Note: There is a "bug" in the function signature in Chombo. The second-to-last argument is the slope limiter
       // and not the EBCF things.
-      const EBIndexSpace* const ebis = eblgs[lvl]->getEBIS();
-
       m_levelAdvect[lvl] = RefCountedPtr<EBAdvectLevelIntegrator>(new EBAdvectLevelIntegrator(*eblgs[lvl],
-                                                                                              coarEblg,
-                                                                                              refRat,
+                                                                                              noCoarEblg,
+                                                                                              noRefRat,
                                                                                               dx[lvl],
                                                                                               hasCoar,
                                                                                               hasFine,

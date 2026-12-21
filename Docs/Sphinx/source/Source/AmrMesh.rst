@@ -124,7 +124,7 @@ A companion parameter is ``mesh.eb_ghost``, which specifies the maximum number o
 
 .. warning::
    
-   One must always have ``mesh.eb_ghost`` > ``mesh.num_ghost``.
+   One must always have ``mesh.eb_ghost`` :math:`\geq` ``mesh.num_ghost``, because mesh data with ``num_ghost`` ghost cells is defined on geometry data with ``eb_ghost`` ghost cells.
 
 Finally, it is possible to evaluate implicit functions on the mesh (e.g., for figuring out how far a cell is from a boundary).
 It can be useful to include a larger ghost region in these data holders, which is adjusted by ``mesh.lsf_ghost``.
