@@ -91,12 +91,10 @@
     "type": "DischargeInceptionStepper",
     "tracer": {
       "verbosity": -1,
-      "deposition": "ngp",
       "interpolation": "ngp",
       "deposition_cf": "transition",
       "plot_weight": true,
-      "plot_velocity": true,
-      "volume_scale": false
+      "plot_velocity": true
     },
     "field": {
       "type": "FieldSolverGMG",
@@ -198,7 +196,6 @@
     "transport_alg": "heun",
     "cfl": 0.8,
     "first_dt": 1e-09,
-    "min_dt": 1e-09,
     "max_dt": 1e+99,
     "voltage_eps": 0.02,
     "max_dt_growth": 0.05,

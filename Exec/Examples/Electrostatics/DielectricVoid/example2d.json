@@ -126,11 +126,7 @@
     "verbosity": 2,
     "realm": "primal",
     "load_balance": false,
-    "box_sorting": "morton",
-    "init_rho": 0.0,
-    "init_sigma": 0.0,
-    "rho_center": [0, 0.0, 0.005],
-    "rho_radius": 0.001
+    "box_sorting": "morton"
   },
   "app": {
     "num_worst": 10,

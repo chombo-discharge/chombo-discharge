@@ -159,6 +159,20 @@ DischargeInceptionStepper<P>::setupSolvers()
   m_tracerParticleSolver->setVolumeScale(true);
   m_tracerParticleSolver->setDeposition(DepositionType::NGP);
 
+  // The inception integrals need per-cell particle counts, so NGP deposition with volume scaling is forced. A case that
+  // asks for anything else is rejected rather than silently overridden.
+  const Case::Json& caseJson = Case::active().json();
+  if (caseJson.contains("stepper") && caseJson["stepper"].contains("tracer")) {
+    const Case::Json& tracer = caseJson["stepper"]["tracer"];
+
+    if (tracer.contains("deposition") && tracer["deposition"] != "ngp") {
+      MayDay::Error("DischargeInceptionStepper -- stepper.tracer.deposition must be 'ngp' (it is always ngp)");
+    }
+    if (tracer.contains("volume_scale") && tracer["volume_scale"] != true) {
+      MayDay::Error("DischargeInceptionStepper -- stepper.tracer.volume_scale must be true (it is always true)");
+    }
+  }
+
   // Instantiate the ion solver.
   m_ionSolver = CdrSolver::registry().make(m_cdrSolverType);
 
@@ -388,70 +402,162 @@ DischargeInceptionStepper<P>::options()
   static const Options
     table = Options("DischargeInceptionStepper",
                     "Computes inception voltages, or evolves the inception integrals in time")
-              .add<int>("verbosity", "Verbosity")
+              .add<int>("verbosity",
+                        "Amount of diagnostic output from the stepper: -1 is silent, above 5 traces every call")
+              .defaultValue(-1)
               .runtime()
-              .add<bool>("profile", "Profile the stepper")
+              .add<bool>("profile", "Print the timings of each transient step")
+              .defaultValue(false)
               .runtime()
-              .add<bool>("debug", "Print debugging information")
+              .add<bool>(
+                "debug",
+                "Run consistency checks of the field superposition and the particle integration, at extra cost")
               .defaultValue(false)
               .advanced()
               .runtime()
-              .add<std::string>("mode", "Stationary computes inception voltages, transient evolves in time")
+              .add<std::string>(
+                "mode",
+                "'stationary' finds the inception voltage by sweeping the voltage; 'transient' evolves the "
+                "inception integral and the ions in time along the voltage curve")
               .choices({"stationary", "transient"})
-              .add<Real>("rel_step_dU", "Relative voltage step in the stationary mode")
-              .add<Real>("step_dK", "Step in the inception integral when finding the inception voltage")
-              .add<Real>("limit_max_K", "Largest inception integral considered")
-              .add<Real>("K_inception", "Inception integral at inception")
-              .add<bool>("eval_townsend", "Evaluate the Townsend criterion")
-              .add<std::string>("output_file", "File the inception report is written to")
-              .add<bool>("full_integration", "Integrate the full field line rather than stopping at K_inception")
+              .defaultValue(std::string("stationary"))
+              .add<Real>(
+                "rel_step_dU",
+                "Stationary mode: largest relative increase of the voltage from one step of the sweep to the next. "
+                "Must be positive")
+              .defaultValue(0.05)
+              .minimum(0.0)
+              .add<Real>("step_dK",
+                         "Stationary mode: increase of the largest inception integral aimed for in each voltage step")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .add<Real>(
+                "limit_max_K",
+                "Stationary mode: the voltage sweep stops when the largest inception integral reaches this. Must be "
+                "larger than K_inception")
+              .defaultValue(15.0)
+              .add<Real>(
+                "K_inception",
+                "Value of the inception integral, ln of the critical avalanche size, at which a streamer incepts. "
+                "Typically 9 to 18 in air")
+              .add<bool>(
+                "eval_townsend",
+                "Also evaluate the Townsend criterion for self-sustained discharges by ion feedback. Costs a second "
+                "integration")
+              .defaultValue(true)
+              .add<std::string>(
+                "output_file",
+                "File the inception voltages (stationary) or the time series of K and T (transient) are "
+                "written to")
+              .defaultValue(std::string("report.txt"))
+              .add<bool>(
+                "full_integration",
+                "Integrate the inception integral along the whole field line. When false, integration stops where "
+                "the integral reaches K_inception, which is cheaper but caps the reported values there")
+              .defaultValue(true)
               .runtime()
-              .add<std::string>("inception_alg", "Integration algorithm for the inception integral")
+              .add<std::string>(
+                "inception_alg",
+                "Integration rule for the inception integral along field lines; 'trapz' is second order")
               .choices({"euler", "trapz"})
+              .defaultValue(std::string("trapz"))
               .runtime()
-              .add<Real>("min_phys_dx", "Smallest physical step")
+              .add<Real>("min_phys_dx",
+                         "Smallest step along a field line; takes precedence over the grid bounds. Must be positive")
+              .defaultValue(1.E-10)
               .unit("m")
+              .minimum(0.0)
               .runtime()
-              .add<Real>("max_phys_dx", "Largest physical step")
+              .add<Real>("max_phys_dx",
+                         "Largest step along a field line; takes precedence over the grid bounds. Must be positive")
+              .defaultValue(1.E99)
               .unit("m")
+              .minimum(0.0)
               .runtime()
-              .add<Real>("min_grid_dx", "Smallest step, relative to the grid resolution")
+              .add<Real>(
+                "min_grid_dx",
+                "Smallest step along a field line in units of the grid spacing; also the precision of the boundary "
+                "intersection. Must be positive")
+              .defaultValue(0.5)
+              .minimum(0.0)
               .runtime()
-              .add<Real>("max_grid_dx", "Largest step, relative to the grid resolution")
+              .add<Real>("max_grid_dx",
+                         "Largest step along a field line in units of the grid spacing. Must be positive")
+              .defaultValue(5.0)
+              .minimum(0.0)
               .runtime()
-              .add<Real>("alpha_dx", "Step relative to the inverse ionization coefficient")
+              .add<Real>("alpha_dx",
+                         "Step along a field line in units of the avalanche length 1/alpha_eff. Must be positive")
+              .defaultValue(5.0)
+              .minimum(0.0)
               .runtime()
-              .add<Real>("grad_alpha_dx", "Step relative to the length scale of the ionization coefficient")
+              .add<Real>("grad_alpha_dx",
+                         "Step along a field line in units of the length over which alpha_eff changes, "
+                         "alpha_eff/|grad alpha_eff|. Must be positive")
+              .defaultValue(0.1)
+              .minimum(0.0)
               .runtime()
-              .add<Real>("townsend_grid_dx", "Step of the Townsend tracking, relative to the grid resolution")
+              .add<Real>(
+                "townsend_grid_dx",
+                "Step of the ion tracking for the Townsend criterion, in units of the grid spacing. Must be positive")
+              .defaultValue(2.0)
+              .minimum(0.0)
               .runtime()
-              .add<std::string>("transport_alg", "Ion transport algorithm")
+              .add<std::string>("transport_alg", "Transient mode: time integrator of the ion transport")
               .choices({"euler", "heun", "imex"})
+              .defaultValue(std::string("heun"))
               .runtime()
-              .add<bool>("ion_transport", "Transport the negative ions")
+              .add<bool>("ion_transport", "Transient mode: transport the negative ions that seed avalanches")
+              .defaultValue(true)
               .runtime()
-              .add<Real>("cfl", "CFL number of the time step")
+              .add<Real>("cfl", "Transient mode: CFL number of the ion transport")
+              .defaultValue(0.8)
+              .minimum(0.0)
               .runtime()
-              .add<Real>("first_dt", "First time step")
-              .unit("s")
-              .runtime()
-              .add<Real>("min_dt", "Smallest time step")
+              .add<Real>("first_dt", "Transient mode: first time step")
+              .defaultValue(1.E-9)
               .unit("s")
               .minimum(0.0)
               .runtime()
-              .add<Real>("max_dt", "Largest time step")
+              .add<Real>("min_dt", "Transient mode: smallest time step; overrides the CFL limit")
+              .defaultValue(0.0)
               .unit("s")
               .minimum(0.0)
               .runtime()
-              .add<Real>("max_dt_growth", "Largest relative growth of the time step")
+              .add<Real>("max_dt", "Transient mode: largest time step")
+              .defaultValue(1.E99)
+              .unit("s")
+              .minimum(0.0)
               .runtime()
-              .add<Real>("voltage_eps", "Relative voltage change that triggers a field solve")
+              .add<Real>(
+                "max_dt_growth",
+                "Transient mode: largest relative change of the voltage-curve time step from one step to the next, "
+                "as a fraction (0.05 is 5 %)")
+              .defaultValue(0.05)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("voltage_eps", "Transient mode: largest relative change of the voltage in one time step")
+              .defaultValue(0.02)
+              .minimum(0.0)
               .runtime()
               .add<std::vector<std::string>>(
                 "plt_vars",
-                "Plot variables: field, poisson, tracer, ions, K, Uinc, bg_rate, detachment, "
-                "emission, alpha, eta, T")
+                "Extra variables in the plot files: field, poisson, tracer, ions, K (inception "
+                "integral), Uinc (inception voltage), bg_rate, detachment, emission, alpha, "
+                "eta, T (Townsend criterion)")
               .defaultValue(std::vector<std::string>{})
+              .choices({"field",
+                        "poisson",
+                        "tracer",
+                        "ions",
+                        "K",
+                        "Uinc",
+                        "bg_rate",
+                        "detachment",
+                        "emission",
+                        "alpha",
+                        "eta",
+                        "T"})
               .runtime()
               .object("field", "The field solver")
               .object("cdr", "The ion solver")
@@ -533,7 +639,7 @@ DischargeInceptionStepper<P>::parseMode() noexcept
     m_mode = Mode::Transient;
   }
   else {
-    MayDay::Error("Expected 'none', 'stationary', or 'transient' for 'DischargeInceptionStepper.mode'");
+    MayDay::Error("Expected 'stationary' or 'transient' for 'DischargeInceptionStepper.mode'");
   }
 }
 
@@ -554,6 +660,13 @@ DischargeInceptionStepper<P>::parseVoltages() noexcept
   m_maxKLimit        = options.value<Real>(block, "limit_max_K");
   m_inceptionK       = options.value<Real>(block, "K_inception");
   m_evaluateTownsend = options.value<bool>(block, "eval_townsend");
+
+  if (m_relativeDeltaU <= 0.0) {
+    MayDay::Error("DischargeInceptionStepper.rel_step_dU must be > 0.0");
+  }
+  if (m_mode == Mode::Stationary && m_maxKLimit <= m_inceptionK) {
+    MayDay::Warning("DischargeInceptionStepper.limit_max_K <= K_inception, so the inception voltage is not found");
+  }
 
   m_relativeDeltaU = 1.0 + m_relativeDeltaU;
 }

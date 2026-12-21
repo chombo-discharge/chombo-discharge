@@ -178,6 +178,21 @@ protected:
   Real m_dt;
 
   /**
+   * @brief Peak value of the Gaussian source term.
+   */
+  Real m_blobAmplitude;
+
+  /**
+   * @brief Standard deviation of the Gaussian source term.
+   */
+  Real m_blobRadius;
+
+  /**
+   * @brief Centre of the Gaussian source term.
+   */
+  RealVect m_blobCenter;
+
+  /**
    * @brief Forced time step.
    * @details This exists because the solver uses m_dt as a runtime input but there are cases when we want to force a
    * time step.

@@ -28,22 +28,34 @@ using namespace Physics::RadiativeTransfer;
 const Options&
 RadiativeTransferStepper::options()
 {
-  static const Options table = Options("RadiativeTransferStepper", "Solves the radiative transfer equation")
-                                 .add<int>("verbosity", "Verbosity")
-                                 .runtime()
-                                 .add<std::string>("realm", "Realm of the solver")
-                                 .add<Real>("dt", "Time step")
-                                 .unit("s")
-                                 .minimum(0.0)
-                                 .runtime()
-                                 .add<Real>("kappa", "Absorption coefficient")
-                                 .unit("1/m")
-                                 .add<Real>("blob_amplitude", "Amplitude of the Gaussian source")
-                                 .add<Real>("blob_radius", "Radius of the Gaussian source")
-                                 .unit("m")
-                                 .add<RealVect>("blob_center", "Center of the Gaussian source")
-                                 .unit("m")
-                                 .object("rte", "The radiative transfer solver");
+  static const Options
+    table = Options("RadiativeTransferStepper", "Solves the radiative transfer equation")
+              .add<int>("verbosity", "Amount of diagnostic output from the time stepper. Negative is silent")
+              .defaultValue(-1)
+              .runtime()
+              .add<std::string>("realm", "Name of the grid realm the radiative transfer solver lives on")
+              .defaultValue(std::string("primal"))
+              .add<Real>(
+                "dt",
+                "Fixed time step. Sets the implicit step of a time-dependent EddingtonSP1 solver and the photon "
+                "flight time of a non-instantaneous McPhoto solver; for stationary solvers it only sets the output "
+                "cadence. Must be positive")
+              .defaultValue(1.E-10)
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("kappa", "Absorption coefficient: the inverse of the photon mean free path")
+              .unit("1/m")
+              .add<Real>(
+                "blob_amplitude",
+                "Peak value of the Gaussian source term (photons produced per unit volume and time, as the solver "
+                "interprets its source)")
+              .add<Real>("blob_radius", "Standard deviation R of the Gaussian source exp(-|x-x0|^2/(2R^2))")
+              .defaultValue(0.05)
+              .unit("m")
+              .add<RealVect>("blob_center", "Centre x0 of the Gaussian source")
+              .unit("m")
+              .object("rte", "Options of the radiative transfer solver; its type selects EddingtonSP1 or McPhoto");
 
   return table;
 }
@@ -55,9 +67,16 @@ RadiativeTransferStepper::RadiativeTransferStepper(const std::string& a_rtSolver
   const Options&   options = RadiativeTransferStepper::options();
   const Case::Json block   = Case::active().block("stepper", options, "RadiativeTransferStepper");
 
-  m_verbosity = options.value<int>(block, "verbosity");
-  m_realm     = options.value<std::string>(block, "realm");
-  m_dt        = options.value<Real>(block, "dt");
+  m_verbosity     = options.value<int>(block, "verbosity");
+  m_realm         = options.value<std::string>(block, "realm");
+  m_dt            = options.value<Real>(block, "dt");
+  m_blobAmplitude = options.value<Real>(block, "blob_amplitude");
+  m_blobRadius    = options.value<Real>(block, "blob_radius");
+  m_blobCenter    = options.value<RealVect>(block, "blob_center");
+
+  if (m_dt <= 0.0) {
+    MayDay::Error("RadiativeTransferStepper -- 'dt' must be positive");
+  }
 
   m_forceDt = -1.0;
 }
@@ -121,6 +140,10 @@ RadiativeTransferStepper::parseRuntimeOptions()
 
   m_verbosity = options.value<int>(block, "verbosity");
   m_dt        = options.value<Real>(block, "dt");
+
+  if (m_dt <= 0.0) {
+    MayDay::Error("RadiativeTransferStepper::parseRuntimeOptions -- 'dt' must be positive");
+  }
 
   m_solver->parseRuntimeOptions();
 }
@@ -279,13 +302,8 @@ RadiativeTransferStepper::setGaussianSource()
     pout() << "RadiativeTransferStepper::setGaussianSource" << endl;
   }
 
-  const Options&   options    = RadiativeTransferStepper::options();
-  const Case::Json block      = Case::active().block("stepper", options, "RadiativeTransferStepper");
-  const Real       blobAmp    = options.value<Real>(block, "blob_amplitude");
-  const Real       blobRad    = options.value<Real>(block, "blob_radius");
-  const RealVect   blobCenter = options.value<RealVect>(block, "blob_center");
-
-  auto sourceFunction = [blobAmp, blobRad, blobCenter](const RealVect a_position) -> Real {
+  auto sourceFunction =
+    [blobAmp = m_blobAmplitude, blobRad = m_blobRadius, blobCenter = m_blobCenter](const RealVect a_position) -> Real {
     const RealVect dist  = a_position - blobCenter;
     const Real     dist2 = dist.dotProduct(dist);
     return blobAmp * exp(-dist2 / (2 * blobRad * blobRad));

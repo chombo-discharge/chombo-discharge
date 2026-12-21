@@ -28,7 +28,7 @@ MeshODEStepper::MeshODEStepper()
 {
   CH_TIME("MeshODEStepper::MeshODEStepper");
 
-  m_verbosity     = 10;
+  m_verbosity     = -1;
   m_realm         = Realm::Primal;
   m_phase         = phase::gas;
   m_numComponents = 1;
@@ -146,27 +146,39 @@ MeshODEStepper::parseRuntimeOptions()
 const Options&
 MeshODEStepper::options()
 {
-  static const Options table = Options("MeshODEStepper", "Integrates an ordinary differential equation in every cell")
-                                 .add<Real>("init_phi", "Initial value, unless the case gives initial_data")
-                                 .add<Real>("frequency", "Frequency of the source term, unless the case gives rhs")
-                                 .unit("1/s")
-                                 .add<Real>("dt", "Time step")
-                                 .unit("s")
-                                 .minimum(0.0)
-                                 .add<int>("components", "Number of components")
-                                 .defaultValue(1)
-                                 .minimum(1)
-                                 .add<std::string>("integration", "Time integrator")
-                                 .choices({"euler", "rk2", "rk4"})
-                                 .runtime()
-                                 .add<int>("verbosity", "Verbosity")
-                                 .runtime()
-                                 .object("ode", "The ODE solver")
-                                 .optional()
-                                 .functions("initial_data", "Initial values, as functions of position")
-                                 .optional()
-                                 .functions("rhs", "Right-hand side, as functions of time and the components")
-                                 .optional();
+  static const Options
+    table = Options("MeshODEStepper", "Integrates an ordinary differential equation in every cell")
+              .add<Real>("init_phi",
+                         "Initial value of every component in every cell. Ignored when initial_data is given")
+              .defaultValue(0.0)
+              .add<Real>("frequency",
+                         "Frequency f of the default right-hand side dy/dt = cos(2 pi f t). Ignored when rhs is given")
+              .defaultValue(1.0)
+              .unit("1/s")
+              .add<Real>("dt", "Fixed time step. Must be positive")
+              .unit("s")
+              .minimum(0.0)
+              .add<int>(
+                "components",
+                "Number of coupled ODEs per cell; initial_data and rhs then need one entry per component, and rhs "
+                "can use y0, y1, ...")
+              .defaultValue(1)
+              .minimum(1)
+              .add<std::string>("integration", "Time integrator: 'euler' (first order) or 'rk2' (Heun, second order)")
+              .choices({"euler", "rk2"})
+              .defaultValue(std::string("rk2"))
+              .runtime()
+              .add<int>("verbosity", "Amount of diagnostic output from the stepper; above 5 every call is traced")
+              .defaultValue(-1)
+              .runtime()
+              .object("ode", "Options of the ODE solver")
+              .optional()
+              .functions("initial_data", "One function of position per component; replaces init_phi")
+              .optional()
+              .functions("rhs",
+                         "One function per component of time t and the components y0, y1, ...; replaces the default "
+                         "cos(2 pi frequency t)")
+              .optional();
 
   return table;
 }
@@ -186,6 +198,10 @@ MeshODEStepper::parseProblem()
 
   m_dt            = options.value<Real>(block, "dt");
   m_numComponents = options.value<int>(block, "components");
+
+  if (m_dt <= 0.0) {
+    MayDay::Error("MeshODEStepper::parseProblem -- 'dt' must be positive");
+  }
 
   m_initialData = [initPhi, n = m_numComponents](const RealVect& a_pos, Real* a_y) -> void {
     for (int i = 0; i < n; i++) {
@@ -249,11 +265,6 @@ MeshODEStepper::advance(const Real a_dt)
   }
   case IntegrationAlgorithm::RK2: {
     this->advanceRK2(a_dt);
-
-    break;
-  }
-  case IntegrationAlgorithm::RK4: {
-    this->advanceRK4(a_dt);
 
     break;
   }
@@ -326,9 +337,6 @@ MeshODEStepper::parseIntegrator()
   else if (str == "rk2") {
     m_algorithm = IntegrationAlgorithm::RK2;
   }
-  else if (str == "rk4") {
-    m_algorithm = IntegrationAlgorithm::RK4;
-  }
   else {
     MayDay::Error("MeshODEStepper::parseIntegrator -- logic bust");
   }
@@ -396,17 +404,6 @@ MeshODEStepper::advanceRK2(const Real a_dt)
 
   DataOps::incr(phi, k2, 0.5 * a_dt);
   DataOps::incr(phi, k1, -0.5 * a_dt);
-}
-
-void
-MeshODEStepper::advanceRK4(const Real a_dt)
-{
-  CH_TIME("MeshODEStepper::advanceRK4()");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::advanceRK4()" << endl;
-  }
-
-  MayDay::Error("MeshODEStepper::advanceRK4 -- not implemented");
 }
 
 #include <CD_NamespaceFooter.H>

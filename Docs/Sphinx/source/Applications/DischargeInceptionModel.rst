@@ -327,12 +327,13 @@ The particle integration step size is then selected according to the following h
 .. math::
 
    \Delta X &= \min\left(\Delta_\alpha\frac{1}{\overline{\alpha}}, \Delta_{\nabla\alpha}\frac{\overline{\alpha}}{\left|\nabla\overline{\alpha}\right|}\right) \\
-   \Delta X &= \min\left(\Delta X, \Delta_{\textrm{phys,max}}\right) \\
-   \Delta X &= \max\left(\Delta X, \Delta_{\textrm{phys,min}}\right) \\
+   \Delta X &= \max\left(\Delta X, \Delta_{\textrm{grid,min}}\Delta x\right) \\
    \Delta X &= \min\left(\Delta X, \Delta_{\textrm{grid,max}}\Delta x\right) \\
-   \Delta X &= \max\left(\Delta X, \Delta_{\textrm{grid,min}}\Delta x\right).
+   \Delta X &= \min\left(\Delta X, \Delta_{\textrm{phys,max}}\right) \\
+   \Delta X &= \max\left(\Delta X, \Delta_{\textrm{phys,min}}\right).
 
-These parameters are the following options of the ``stepper`` block:
+The physical bounds are applied last, so they take precedence over the grid bounds.
+These parameters are the following options of the ``stepper`` block, shown with their defaults:
 
 .. code-block:: json
 
