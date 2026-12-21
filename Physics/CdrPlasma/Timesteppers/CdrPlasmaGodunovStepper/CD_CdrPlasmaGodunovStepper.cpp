@@ -49,39 +49,88 @@ CdrPlasmaGodunovStepper::~CdrPlasmaGodunovStepper()
 const Options&
 CdrPlasmaGodunovStepper::options()
 {
-  static const Options table = CdrPlasmaStepper::baseOptions(
-                                 "CdrPlasmaGodunovStepper",
-                                 "Advances the CDR plasma equations with a Godunov splitting")
-                                 .add<std::string>("diffusion",
-                                                   "Diffusion: explicit, implicit, or chosen per species and step")
-                                 .choices({"explicit", "implicit", "auto"})
-                                 .runtime()
-                                 .add<Real>("diffusion_thresh",
-                                            "With auto, diffuse implicitly where dt_A/dt_AD exceeds this")
-                                 .runtime()
-                                 .add<int>("diffusion_order", "Order of the implicit diffusion")
-                                 .minimum(1)
-                                 .maximum(2)
-                                 .runtime()
-                                 .add<std::string>("field_coupling", "Coupling of the field to the transport")
-                                 .choices({"explicit", "semi_implicit"})
-                                 .runtime()
-                                 .add<std::string>("advection", "Advection integrator")
-                                 .choices({"euler", "rk2", "muscl"})
-                                 .runtime()
-                                 .add<bool>("floor_cdr", "Floor negative densities")
-                                 .runtime()
-                                 .add<bool>("debug", "Print debugging information")
-                                 .runtime()
-                                 .add<bool>("profile", "Profile the stepper")
-                                 .runtime()
-                                 .add<bool>("use_regrid_slopes", "Use slopes when interpolating to new grids")
-                                 .runtime()
-                                 .add<int>("filter_rho", "Number of filter passes over the space charge")
-                                 .minimum(0)
-                                 .runtime()
-                                 .add<bool>("filter_compensate", "Use a compensating filter pass")
-                                 .runtime();
+  static const Options
+    table = CdrPlasmaStepper::baseOptions("CdrPlasmaGodunovStepper",
+                                          "Advances the CDR plasma equations with a Godunov splitting")
+              .add<std::string>(
+                "diffusion",
+                "Treatment of diffusion. 'explicit' limits the time step by the diffusion CFL condition. "
+                "'implicit' solves a Helmholtz equation per diffusive species and lifts that limit. 'auto' "
+                "chooses implicit diffusion, per species and step, only where it permits a larger step")
+              .choices({"explicit", "implicit", "auto"})
+              .defaultValue(std::string("explicit"))
+              .runtime()
+              .add<Real>(
+                "diffusion_thresh",
+                "Only with diffusion 'auto': a species diffuses implicitly when its advection-only time step exceeds "
+                "its advection-diffusion time step by more than this factor. Must be positive")
+              .defaultValue(1.2)
+              .minimum(0.0)
+              .runtime()
+              .add<int>(
+                "diffusion_order",
+                "Order of the time integration of diffusion: 1 is (forward or backward) Euler, 2 is Heun for explicit "
+                "diffusion and Crank-Nicolson for implicit diffusion. The stepper as a whole stays first order because "
+                "of the splitting")
+              .defaultValue(2)
+              .minimum(1)
+              .maximum(2)
+              .runtime()
+              .add<std::string>(
+                "field_coupling",
+                "Coupling of the field to the charge transport. 'semi_implicit' solves the field with the "
+                "conductivity of the step, which removes the dielectric relaxation time-step limit. 'explicit' "
+                "uses the field from the start of the step and requires relax_time of about 1 or less")
+              .choices({"explicit", "semi_implicit"})
+              .defaultValue(std::string("semi_implicit"))
+              .runtime()
+              .add<std::string>(
+                "advection",
+                "Time integrator for advection. 'muscl' extrapolates face states in time with transverse "
+                "terms: one flux evaluation, the largest stable step. 'euler' uses one evaluation without time "
+                "extrapolation. 'rk2' (Heun) uses two. The latter two take the smaller unsplit time step")
+              .choices({"euler", "rk2", "muscl"})
+              .defaultValue(std::string("muscl"))
+              .runtime()
+              .add<bool>(
+                "floor_cdr",
+                "Set negative densities to zero after each substep. This keeps densities physical at the cost of "
+                "adding mass; turn on debug to print how much")
+              .defaultValue(true)
+              .runtime()
+              .add<bool>(
+                "debug",
+                "With floor_cdr, print the relative mass that flooring adds to each species at every step. This costs "
+                "extra reductions")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<bool>("profile", "Print a timing breakdown of every time step to the pout files")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<bool>(
+                "use_regrid_slopes",
+                "Only with semi-implicit field coupling: interpolate the stored conductivity and space charge to new "
+                "grids with limited slopes (true) or piecewise constant (false). CDR densities follow the CDR "
+                "solvers' own use_regrid_slopes")
+              .defaultValue(true)
+              .runtime()
+              .add<int>(
+                "filter_rho",
+                "Only with semi-implicit field coupling: number of smoothing passes over the space charge before the "
+                "field solve. They damp grid-scale noise, e.g. from discrete photons. 0 turns filtering off")
+              .defaultValue(0)
+              .minimum(0)
+              .advanced()
+              .runtime()
+              .add<bool>(
+                "filter_compensate",
+                "With filter_rho > 0: add a compensating pass that restores the long-wavelength amplitude lost to the "
+                "smoothing passes")
+              .defaultValue(false)
+              .advanced()
+              .runtime();
 
   return table;
 }
@@ -151,6 +200,9 @@ CdrPlasmaGodunovStepper::parseRuntimeOptions()
   m_rte->parseRuntimeOptions();
   m_fieldSolver->parseRuntimeOptions();
   m_sigma->parseRuntimeOptions();
+
+  // solver_verbosity overrides the verbosity the solvers just read, as it does at setup.
+  this->setSolverVerbosity();
 
   // Physics also parses run-time options
   m_physics->parseRuntimeOptions();

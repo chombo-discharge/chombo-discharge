@@ -222,18 +222,47 @@ CdrPlasmaJSON::options()
 {
   static const Options
     table = Options("CdrPlasmaJSON", "Plasma model read from a chemistry specification")
-              .add<bool>("verbose", "Print what the model does")
-              .add<bool>("discrete_photons", "Sample discrete photons in the photoionization terms")
-              .add<bool>("skip_reactions", "Skip the plasma reactions")
-              .add<std::string>("integrator", "Integrator of the reaction terms")
+              .add<bool>("verbose",
+                         "Print the names of the setup and parsing functions of the plasma model to the pout files. "
+                         "Debugging only")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>(
+                "discrete_photons",
+                "Poisson-sample the number of photons produced in each cell and step, and give that number to the "
+                "radiative transfer solver. Use only with McPhoto and source_type 'number', photon_generation "
+                "'deterministic'. With false, the source is a volumetric rate")
+              .defaultValue(false)
+              .add<bool>(
+                "skip_reactions",
+                "Set all reaction and photoionization source terms to zero, leaving pure transport. Debugging only")
+              .defaultValue(false)
+              .advanced()
+              .add<std::string>(
+                "integrator",
+                "Integrator of the reaction ODEs over each time step: 'explicit_euler', 'explicit_midpoint' "
+                "or 'explicit_trapezoidal' (second order), or 'explicit_rk4', with substeps of at most "
+                "chemistry_dt. 'none' evaluates the reaction rates once at the start of the step")
               .choices({"none", "explicit_euler", "explicit_trapezoidal", "explicit_midpoint", "explicit_rk4"})
+              .defaultValue(std::string("explicit_midpoint"))
               .runtime()
-              .add<Real>("chemistry_dt", "Largest substep of the reaction integrator")
+              .add<Real>(
+                "chemistry_dt",
+                "Largest substep of the reaction integrator. Each time step is split into equal substeps no longer "
+                "than this. A large value such as 1e99 gives one substep per time step")
+              .defaultValue(1.E99)
               .unit("s")
+              .minimum(0.0)
               .runtime()
-              .add<std::string>("chemistry_file", "File with the chemistry, unless chemistry is given")
+              .add<std::string>(
+                "chemistry_file",
+                "JSON file holding the chemistry, relative to the run directory. Used only when chemistry is "
+                "not given")
               .optional()
-              .object("chemistry", "The chemistry")
+              .object(
+                "chemistry",
+                "The chemistry: gas, species, transport data, reactions, photoionization and boundary reactions. It "
+                "can also be given as a separate file with chemistry_file")
               .optional();
 
   return table;
@@ -277,7 +306,7 @@ CdrPlasmaJSON::parseIntegrator()
 
   if (m_chemistryDt <= 0.0) {
     ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
-      "CdrPlasmaJSON::parseIntegrator -- substeps must be >= 1");
+      "CdrPlasmaJSON::parseIntegrator -- chemistry_dt must be > 0");
   }
 
   if (str == "none") {
@@ -545,10 +574,7 @@ CdrPlasmaJSON::initializeNeutralSpecies()
 
   const std::string baseError = "CdrPlasmaJSON::initializeNeutralSpecies";
 
-  // These fields are ALWAYS required
-  if (!(m_json["gas"].contains("law"))) {
-    ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " but field 'law' is missing");
-  }
+  // This field is ALWAYS required
   if (!(m_json["gas"].contains("neutral species"))) {
     ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
                                                                          " but field 'neutral species' is missing");
@@ -557,8 +583,8 @@ CdrPlasmaJSON::initializeNeutralSpecies()
   // JSON entry
   const auto gasJSON = m_json["gas"];
 
-  // Get the gas law
-  const auto gasLaw = trim(gasJSON["law"].get<std::string>());
+  // Get the gas law, which defaults to an ideal gas.
+  const auto gasLaw = trim(gasJSON.value("law", std::string("ideal")));
 
   // For converting grams to kilograms
   constexpr Real g2kg = 1.E-3;
@@ -566,20 +592,10 @@ CdrPlasmaJSON::initializeNeutralSpecies()
   // Instantiate the pressure, density, and temperature of the gas. Note: The density  is the NUMBER density.
   if (gasLaw == "ideal") {
 
-    // These fields are required
-    if (!(gasJSON.contains("temperature"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
-        baseError + " and got ideal gas law but field 'temperature' is missing");
-    }
-    if (!(gasJSON.contains("pressure"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
-        baseError + " and got ideal gas law but field 'pressure' is missing");
-    }
-
-    // Set the gas temperature, density, and pressure from the ideal gas law. No extra parameters needed and no
-    // variation in space either.
-    const Real T0   = gasJSON["temperature"].get<Real>();
-    const Real P0   = gasJSON["pressure"].get<Real>();
+    // Set the gas temperature, density, and pressure from the ideal gas law, by default at 300 K and 1 atm. No extra
+    // parameters needed and no variation in space either.
+    const Real T0   = gasJSON.value("temperature", 300.0);
+    const Real P0   = gasJSON.value("pressure", 1.0);
     const Real P    = P0 * Units::atm2pascal;
     const Real Rho0 = (P * Units::Na) / (T0 * Units::R);
 
@@ -840,19 +856,11 @@ CdrPlasmaJSON::initializePlasmaSpecies()
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
         baseError + "-- all entries in the  'plasma species' array must have field 'Z'");
     }
-    if (!(species.contains("mobile"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
-        baseError + "-- all entries in the  'plasma species' array must have field 'mobile'");
-    }
-    if (!(species.contains("diffusive"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
-        baseError + "-- all entries in the  'plasma species' array must have field 'diffusive'");
-    }
 
     const auto name      = trim(species["name"].get<std::string>());
     const auto Z         = species["Z"].get<int>();
-    const auto mobile    = species["mobile"].get<bool>();
-    const auto diffusive = species["diffusive"].get<bool>();
+    const auto mobile    = species.value("mobile", false);
+    const auto diffusive = species.value("diffusive", false);
 
     // Names do not get to contain wildcards, brackets, or replicate former species names.
     if (containsWildcard(name)) {
@@ -1602,21 +1610,15 @@ CdrPlasmaJSON::parseAlpha()
     if (!(alpha.contains("max E/N"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'max E/N' is missing");
 }
-    if (!(alpha.contains("points"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'points' is missing");
-}
-    if (!(alpha.contains("spacing"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'spacing' is missing");
-}
 
     const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha["spacing"].get<std::string>());
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha.value("spacing", std::string("exponential")));
     const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha["header"].get<std::string>());
     const std::string stopRead;
 
     const int  xColumn   = alpha["E/N"].get<int>();
     const int  yColumn   = alpha["alpha/N"].get<int>();
-    const int  numPoints = alpha["points"].get<int>();
+    const int  numPoints = alpha.value("points", 1000);
     const Real minEN     = alpha["min E/N"].get<Real>();
     const Real maxEN     = alpha["max E/N"].get<Real>();
 
@@ -1755,21 +1757,15 @@ CdrPlasmaJSON::parseEta()
     if (!(eta.contains("max E/N"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'max E/N' is missing");
     }
-    if (!(eta.contains("points"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'points' is missing");
-    }
-    if (!(eta.contains("spacing"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'spacing' is missing");
-    }
 
     const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta["spacing"].get<std::string>());
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta.value("spacing", std::string("exponential")));
     const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta["header"].get<std::string>());
     const std::string stopRead;
 
     const int  xColumn   = eta["E/N"].get<int>();
     const int  yColumn   = eta["eta/N"].get<int>();
-    const int  numPoints = eta["points"].get<int>();
+    const int  numPoints = eta.value("points", 1000);
     const Real minEN     = eta["min E/N"].get<Real>();
     const Real maxEN     = eta["max E/N"].get<Real>();
 
@@ -1921,21 +1917,15 @@ CdrPlasmaJSON::parseMobilities()
         if (!(mobilityJSON.contains("max E/N"))) {
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated mobility but field 'max E/N' was not specified");
 }
-        if (!(mobilityJSON.contains("points"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated mobility but field 'points' was not specified");
-}
-        if (!(mobilityJSON.contains("spacing"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated mobility but field 'spacing' was not specified");
-}
 
         const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["file"].get<std::string>());
         const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["spacing"].get<std::string>());
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON.value("spacing", std::string("exponential")));
         const std::string stopRead;
 
         const int  xColumn   = mobilityJSON["E/N"].get<int>();
         const int  yColumn   = mobilityJSON["mu*N"].get<int>();
-        const int  numPoints = mobilityJSON["points"].get<int>();
+        const int  numPoints = mobilityJSON.value("points", 1000);
         const Real minEN     = mobilityJSON["min E/N"].get<Real>();
         const Real maxEN     = mobilityJSON["max E/N"].get<Real>();
 
@@ -2014,21 +2004,15 @@ CdrPlasmaJSON::parseMobilities()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
                                  "and got 'table energy' mobility but field 'max energy' was not specified");
 }
-        if (!(mobilityJSON.contains("points"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' mobility but field 'points' was not specified");
-}
-        if (!(mobilityJSON.contains("spacing"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' mobility but field 'spacing' was not specified");
-}
 
         const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["file"].get<std::string>());
         const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["spacing"].get<std::string>());
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON.value("spacing", std::string("exponential")));
         const std::string stopRead;
 
         const int  xColumn   = mobilityJSON["eV"].get<int>();
         const int  yColumn   = mobilityJSON["mu*N"].get<int>();
-        const int  numPoints = mobilityJSON["points"].get<int>();
+        const int  numPoints = mobilityJSON.value("points", 1000);
         const Real minEnergy = mobilityJSON["min energy"].get<Real>();
         const Real maxEnergy = mobilityJSON["max energy"].get<Real>();
 
@@ -2252,21 +2236,15 @@ CdrPlasmaJSON::parseDiffusion()
         if (!(diffusionJSON.contains("max E/N"))) {
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated diffusion but field 'max E/N' was not specified");
 }
-        if (!(diffusionJSON.contains("points"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated diffusion but field 'points' was not specified");
-}
-        if (!(diffusionJSON.contains("spacing"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated diffusion but field 'spacing' was not specified");
-}
 
         const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["file"].get<std::string>());
         const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["spacing"].get<std::string>());
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON.value("spacing", std::string("exponential")));
         const std::string stopRead;
 
         const int  xColumn   = diffusionJSON["E/N"].get<int>();
         const int  yColumn   = diffusionJSON["D*N"].get<int>();
-        const int  numPoints = diffusionJSON["points"].get<int>();
+        const int  numPoints = diffusionJSON.value("points", 1000);
         const Real minEN     = diffusionJSON["min E/N"].get<Real>();
         const Real maxEN     = diffusionJSON["max E/N"].get<Real>();
 
@@ -2345,23 +2323,15 @@ CdrPlasmaJSON::parseDiffusion()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
                                  "and got 'table energy' for diffusion but field 'max energy' was not specified");
 }
-        if (!(diffusionJSON.contains("points"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
-                                 "and got 'table energy' for diffusion but field 'points' was not specified");
-}
-        if (!(diffusionJSON.contains("spacing"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
-                                 "and got 'table energy' for diffusion but field 'spacing' was not specified");
-}
 
         const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["file"].get<std::string>());
         const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["spacing"].get<std::string>());
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON.value("spacing", std::string("exponential")));
         const std::string stopRead;
 
         const int  xColumn   = diffusionJSON["eV"].get<int>();
         const int  yColumn   = diffusionJSON["D*N"].get<int>();
-        const int  numPoints = diffusionJSON["points"].get<int>();
+        const int  numPoints = diffusionJSON.value("points", 1000);
         const Real minEnergy = diffusionJSON["min energy"].get<Real>();
         const Real maxEnergy = diffusionJSON["max energy"].get<Real>();
 
@@ -2558,21 +2528,15 @@ CdrPlasmaJSON::parseTemperatures()
         if (!(S.contains("max E/N"))) {
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "was specified as 'table E/N' but field 'max E/N' is missing");
 }
-        if (!(S.contains("points"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "was specified as 'table E/N' but field 'points' is missing");
-}
-        if (!(S.contains("spacing"))) {
-          ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "was specified as 'table E/N' but field 'spacing' is missing");
-}
 
         const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S["file"].get<std::string>());
         const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S["spacing"].get<std::string>());
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S.value("spacing", std::string("exponential")));
         const std::string stopRead;
 
         const int  xColumn   = S["E/N"].get<int>();
         const int  yColumn   = S["eV"].get<int>();
-        const int  numPoints = static_cast<int>(S["points"].get<Real>());
+        const int  numPoints = static_cast<int>(S.value("points", 1000.0));
         const Real minEN     = S["min E/N"].get<Real>();
         const Real maxEN     = S["max E/N"].get<Real>();
 
@@ -3115,21 +3079,15 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
     if (!(a_R.contains("max E/N"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table E/N' but field 'max E/N' was not found");
     }
-    if (!(a_R.contains("points"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table E/N' but field 'points' was not found");
-    }
-    if (!(a_R.contains("spacing"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table E/N' but field 'spacing' was not found");
-    }
 
     const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["spacing"].get<std::string>());
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R.value("spacing", std::string("exponential")));
     const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["header"].get<std::string>());
     const std::string stopRead;
 
     const int  xColumn   = a_R["E/N"].get<int>();
     const int  yColumn   = a_R["rate"].get<int>();
-    const int  numPoints = a_R["points"].get<int>();
+    const int  numPoints = a_R.value("points", 1000);
     const Real minEN     = a_R["min E/N"].get<Real>();
     const Real maxEN     = a_R["max E/N"].get<Real>();
 
@@ -3199,25 +3157,19 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
     if (!(a_R.contains("max energy"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' but field 'max energy' was not found");
 }
-    if (!(a_R.contains("points"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' but field 'points' was not found");
-}
-    if (!(a_R.contains("spacing"))) {
-      ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' but field 'spacing' was not found");
-}
     if (!(a_R.contains("species"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' but field 'species' was not found");
 }
 
     const std::string species   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["species"].get<std::string>());
     const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["spacing"].get<std::string>());
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R.value("spacing", std::string("exponential")));
     const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["header"].get<std::string>());
     const std::string stopRead;
 
     const int  xColumn   = a_R["eV"].get<int>();
     const int  yColumn   = a_R["rate"].get<int>();
-    const int  numPoints = a_R["points"].get<int>();
+    const int  numPoints = a_R.value("points", 1000);
     const Real minEnergy = a_R["min energy"].get<Real>();
     const Real maxEnergy = a_R["max energy"].get<Real>();
 
@@ -3331,7 +3283,7 @@ CdrPlasmaJSON::parsePlasmaReactionScaling(const int a_index, const json& a_R)
   //
   //       f = s * pq/(p(x) + pq)
   //         s  -> scaling
-  //         pq -> quenching pressure (in atm)
+  //         pq -> quenching pressure (in Pa)
   //
   //
   //       f = s * kr/(kr + kp + kq(N)) * nu * mu

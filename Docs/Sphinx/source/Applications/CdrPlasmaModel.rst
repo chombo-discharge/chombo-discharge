@@ -153,8 +153,8 @@ In addition, diffusion can be treated
 
 .. note::
 
-   When setting up a new problem with the Godunov time integrator, the default setting is to use automatic diffusion and a semi-implicit coupling.
-   These settings tend to work for most problems.
+   The Godunov time integrator defaults to explicit diffusion, semi-implicit coupling to the field, and ``muscl`` advection.
+   Automatic diffusion (``"auto"``) can permit larger time steps where diffusion limits them.
 
 Specifying transport algorithm
 ______________________________
@@ -548,8 +548,8 @@ Gas law and neutral background
 General functionality
 _____________________
 
-To include the gas law and neutral species, include a JSON object ``gas`` with the field ``law`` specified.
-Currently, ``law`` can be either ``ideal``, ``troposphere``, or ``table``.
+To include the gas law and neutral species, include a JSON object ``gas``.
+Its field ``law`` can be either ``ideal`` (the default), ``troposphere``, or ``table``.
 
 The purpose of the gas law is to set the temperature, pressure, and neutral density of the background gas.
 In addition, we specify the neutral species that are used through the simulation.
@@ -572,11 +572,13 @@ To specify an ideal gas law, specify ideal gas law as follows:
      }
     }
 
-In this case the gas pressure and temperatures will be as indicated, and the gas number density will be computed as
+In this case the gas pressure (in atm) and temperature (in K) will be as indicated, and the gas number density will be computed as
 
 .. math::
 
    \rho = \frac{p_0^\prime N_{\textrm{A}}}{RT_0},
+
+The temperature and pressure default to 300 K and 1 atm.
 
 where :math:`p^\prime` is the pressure converted to Pascals.
 
@@ -615,9 +617,9 @@ For example, specification of tropospheric conditions can be included by
        "law": "troposphere",
        "temperature": 300,
        "pressure": 1,
-       "molar_mass": 28.97,
+       "molar mass": 28.97,
        "gravity": 9.81,
-       "lapse_rate": 0.0065,
+       "lapse rate": 0.0065,
        "plot": true       
      }
    }
@@ -718,8 +720,11 @@ Each entry *must* have the entries
 
 * ``name`` (string) For identifying the species name.
 * ``Z`` (integer) Species charge number.
-* ``mobile`` (true/false) Mobile species or not.
-* ``diffusive`` (true/false) Diffusive species or not.
+
+and can have the entries
+
+* ``mobile`` (true/false) Mobile species or not. The default is false.
+* ``diffusive`` (true/false) Diffusive species or not. The default is false.
 
 Optionally, the field ``initial data``, can be included for providing initial data to the species
 Details are discussed further below.
@@ -1069,7 +1074,7 @@ For example:
 	  "lookup" : "table E/N",
 	  "file": "transport_file.txt",
 	  "header": "# Electron mobility (E/N, mu*N)",
-	  "E/N ": 0,
+	  "E/N": 0,
 	  "mu*N": 1,
 	  "min E/N": 10,
 	  "max E/N": 1000,
@@ -1090,8 +1095,8 @@ In the above, the fields have the following meaning:
 * ``mu*N``, the column that contains :math:`\mu\cdot E`.
 * ``min E/N``, for trimming the data range.
 * ``max E/N``, for trimming the data range.
-* ``points``, for specifying the number of points in the lookup table.
-* ``spacing``, for specifying how to regularize the table.
+* ``points``, for specifying the number of points in the lookup table. The default is 1000.
+* ``spacing``, for specifying how to regularize the table, ``exponential`` (the default) or ``uniform``.
 * ``dump``, an optional argument (useful for debugging) which will write the table to file. 
 
 Note that the data file does *not* need regularly spaced or sorted data.
@@ -1108,12 +1113,12 @@ For example, the JSON input for specifying a tabulated diffusion coefficient is 
 
    {"plasma species":
      [
-       {"name": "e", "Z":  -1, "mobile": false, "true": false,
+       {"name": "e", "Z":  -1, "mobile": false, "diffusive": true,
         "diffusion": {
 	  "lookup" : "table E/N",
 	  "file": "transport_file.txt",
 	  "header": "# Electron diffusion coefficient (E/N, D*N)",
-	  "E/N ": 0,
+	  "E/N": 0,
 	  "D*N": 1,
 	  "min E/N": 10,
 	  "max E/N": 1000,
@@ -1174,8 +1179,8 @@ The following fields are required:
 * ``eV`` for specifying in which column we find the species energy (in units of electron volts).
 * ``min E/N`` for trimming the data range.
 * ``max E/N`` for trimming the data range.
-* ``points`` for setting the number of points in the lookup table.
-* ``spacing`` for setting the grid point spacing type.
+* ``points`` for setting the number of points in the lookup table. The default is 1000.
+* ``spacing`` for setting the grid point spacing type, ``exponential`` (the default) or ``uniform``.
 * ``dump`` for writing the final table to file.
 
 For a further explanation to these fields, see :ref:`Chap:CdrPlasmaJSONMobility`.
@@ -1594,8 +1599,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# O2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "spacing": "exponential",
@@ -1608,7 +1613,7 @@ For example:
 
 The ``file`` field specifies which field to read the reaction rate from, while ``header`` indicates where in the file the reaction rate is found.
 The file parser will read the files below the header line until it reaches an empty line.
-The fields ``E/N`` and ``rate/N`` indicate the columns where the reduced electric field and reaction rates are stored.
+The fields ``E/N`` and ``rate`` indicate the columns where the reduced electric field and reaction rates are stored.
 
 The final fields ``min E/N``, ``max E/N``, and ``points`` are formatting fields that trim the range of the data input and organizes the data along a table with ``points`` entries.
 As with the mobilities (see :ref:`Chap:CdrPlasmaJSONMobility`), the ``spacing`` argument determines whether or not the internal interpolation table uses uniform or exponential grid point spacing.
@@ -1620,7 +1625,7 @@ ___________________
 Collisional quenching
 ^^^^^^^^^^^^^^^^^^^^^
 
-To quench a reaction, include a field ``quenching_pressure`` and specify the *quenching pressure* (in atmospheres).
+To quench a reaction, include a field ``quenching pressure`` and specify the *quenching pressure* in Pascal.
 When computing reaction rates, the rate for the reaction will be modified as
 
 .. math::
@@ -1628,10 +1633,6 @@ When computing reaction rates, the rate for the reaction will be modified as
    k \rightarrow k\frac{p_q}{p_q + p}
 
 where :math:`p^q` is the quenching pressure and :math:`p = p(\mathbf{x})` is the gas pressure.
-
-.. important::
-
-   The quenching pressure should be specified in Pascal. 
 
 For example:
 
@@ -1644,8 +1645,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# N2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "points": 1000,
@@ -1677,8 +1678,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# N2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "points": 1000,
@@ -1711,8 +1712,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# N2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "points": 1000,
