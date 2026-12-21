@@ -87,17 +87,9 @@
     "max_shrink_dt": 1.2,
     "physics": {
       "type": "ItoKMCJSON",
-      "verbose": false,
       "debug": true,
-      "unknown_keys": "abort",
       "max_new_particles": 16,
-      "max_new_photons": 256,
-      "crit_num": 5,
       "prop_eps": 0.05,
-      "SSA_num": 5,
-      "SSA_lim": 5.0,
-      "max_iter": 50,
-      "exit_tolerance": 1e-06,
       "algorithm": "midpoint",
       "chemistry": {
         "gas": {

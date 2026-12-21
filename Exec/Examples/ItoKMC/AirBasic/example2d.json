@@ -95,18 +95,7 @@
     "extend_conductivity": false,
     "physics": {
       "type": "ItoKMCJSON",
-      "verbose": false,
-      "debug": false,
-      "unknown_keys": "abort",
       "max_new_particles": 16,
-      "max_new_photons": 256,
-      "crit_num": 5,
-      "prop_eps": 0.5,
-      "SSA_num": 5,
-      "SSA_lim": 5.0,
-      "max_iter": 50,
-      "exit_tolerance": 1e-06,
-      "algorithm": "hybrid_midpoint",
       "chemistry": {
         "gas": {
           "background species": [

@@ -85,10 +85,7 @@
     "profile": true,
     "physics": {
       "type": "CdrPlasmaJSON",
-      "verbose": false,
       "discrete_photons": true,
-      "skip_reactions": false,
-      "integrator": "explicit_midpoint",
       "chemistry_dt": 1e-12,
       "chemistry": {
         "gas": {

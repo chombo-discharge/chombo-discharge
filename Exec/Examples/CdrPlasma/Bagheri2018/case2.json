@@ -63,12 +63,7 @@
     "relax_time": 100.0,
     "physics": {
       "type": "CdrPlasmaJSON",
-      "verbose": false,
-      "chemistry_file": "chemistry2.json",
-      "discrete_photons": false,
-      "skip_reactions": false,
-      "integrator": "explicit_midpoint",
-      "chemistry_dt": 1e+99
+      "chemistry_file": "chemistry2.json"
     },
     "tagger": {
       "type": "CdrPlasmaStreamerTagger",

@@ -68,11 +68,6 @@
     "max_dt": 1e-11,
     "physics": {
       "type": "CdrPlasmaJSON",
-      "verbose": false,
-      "discrete_photons": false,
-      "skip_reactions": false,
-      "integrator": "explicit_midpoint",
-      "chemistry_dt": 1e+99,
       "chemistry": {
         "gas": {
           "law": "ideal",
