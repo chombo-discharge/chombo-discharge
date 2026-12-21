@@ -122,6 +122,21 @@ Registry<Base, Args...>::find(const std::string& a_name) const
   return 0;
 }
 
+template <class Base, class... Args>
+std::vector<const Options*>
+Registry<Base, Args...>::tables() const
+{
+  std::vector<const Options*> ret;
+
+  for (const auto& c : m_classes) {
+    if (std::get<1>(c) != nullptr) {
+      ret.push_back(std::get<1>(c));
+    }
+  }
+
+  return ret;
+}
+
 #include <CD_NamespaceFooter.H>
 
 #endif

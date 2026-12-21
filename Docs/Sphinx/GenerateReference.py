@@ -35,6 +35,8 @@ PAGES = [
         "DischargeInceptionStepper", "FieldStepper", "GeometryStepper", "ItoKMCGodunovStepper",
         "ItoKMCBackgroundEvaluator", "MeshODEStepper", "RadiativeTransferStepper", "TracerParticleStepper"
     ]),
+    ("PlasmaModels", "Plasma models", "The classes that ``stepper.physics.type`` selects. The chemistry they read is "
+     "described in the chapters of the CdrPlasma and ItoKMC models.", ["CdrPlasmaJSON", "ItoKMCJSON"]),
     ("CellTaggers", "Cell taggers", "The classes that ``stepper.tagger.type`` selects.", [
         "ExpressionTagger", "RefinementBoxTagger", "AdvectionDiffusionTagger",
         "CdrPlasmaStreamerTagger", "DischargeInceptionTagger", "ItoKMCStreamerTagger"
