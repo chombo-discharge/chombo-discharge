@@ -1,28 +1,33 @@
 ## Exec/Examples/KineticMonteCarlo/Schlogl
 
-This example runs a Kinetic Monte Carlo solver for the Schlogl model.
-The rate constants are the same as in [Cao. et. al in J. Chem. Phys. Vol. 124 044109 (2006)](https://doi.org/10.1063/1.2159468)
-For each run of the model the population will converge to one of the bi-stable states. 
+This example runs a kinetic Monte Carlo solver for the Schlogl model.
+The rate constants are the same as in [Cao et al., J. Chem. Phys. 124, 044109 (2006)](https://doi.org/10.1063/1.2159468).
+For each run of the model the population converges to one of the two stable states.
 
-# Compilation
+The example is a standalone program: it defines the reactions in `main.cpp` and advances them without a mesh or a time
+stepper.
 
-To compile:
+Case files:
 
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=2 program```
+* `example.json`: the case. `app.algorithm` selects the algorithm (`ssa`, `tau` or `hybrid`), and the other entries
+  of the `app` block are the number of steps and the solver parameters.
 
-# Running the example
+## Compiling
 
-To run with MPI:
+```
+make -j8 DIM=2
+```
 
-```mpirun -np <num_proc> program2d.*ex example.json```
+## Running
 
-The user can select between different algorithms and initial conditions in the input script. 
+```
+mpirun -np 8 ./main2d.<config>.ex example.json
+```
 
-# Output
+## Output
 
-Output is given in the pout.* files.
-The files contain data in the format
+The output goes to the `pout.*` files, which contain data in the format
 
 "Time" "KMC solution"
 
-If running in parallel with MPI, each rank will use a different RNG seed when running the program and output a different state.
+When run with MPI, each rank uses a different random seed and writes a different state.

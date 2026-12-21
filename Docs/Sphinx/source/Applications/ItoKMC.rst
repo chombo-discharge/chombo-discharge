@@ -2840,15 +2840,11 @@ Example programs that use the Îto-KMC module are given in
 Setting up a new problem
 ========================
 
-New problems that use the ``ItoKMC`` physics model are best set up by using the Python tools provided with the module.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/ItoKMC/README.md
-   :language: markdown
-              
-To see the list of available options type
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME/Physics/ItoKMC
-   python setup.py --help  
+   discharge new ItoKMC mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/ItoKMC/Templates/case.json`, spells out every option of ``ItoKMCGodunovStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceItoKMCGodunovStepper`.

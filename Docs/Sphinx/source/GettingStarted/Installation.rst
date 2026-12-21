@@ -11,7 +11,7 @@ The following packages are *required*:
 
 * ``Chombo``, which is supplied with ``chombo-discharge``.
 * The C++ JSON file parser `<https://github.com/nlohmann/json>`_.
-* The ``EBGeometry`` package, see `<https://github.com/rmrsk/EBGeometry>`_.
+* The ``EBGeometry`` package, see `<https://github.com/EBGeometry/EBGeometry>`_.
 * LAPACK and BLAS
 
 The ``Chombo``, ``nlohmann/json``, and ``EBGeometry`` dependencies are automatically handled by ``chombo-discharge`` through git submodules.
@@ -132,7 +132,7 @@ Then open ``$DISCHARGE_HOME/Make.defs.local`` and uncomment and set the variable
 See :ref:`Chap:AdvancedConfig` for a description of the available variables.
 
 Quick start on a Linux workstation
-___________________________________
+__________________________________
 
 The steps below install all required dependencies and compile ``chombo-discharge`` in 2D
 without MPI or HDF5.

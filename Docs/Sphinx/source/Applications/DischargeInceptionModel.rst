@@ -514,18 +514,14 @@ The user can also include the following data in the HDF5 output files, by settin
 Setting up a new problem
 ========================
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/DischargeInception` is the simplest way.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/DischargeInception/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new DischargeInception mycase
 
+The template, :file:`$DISCHARGE_HOME/Physics/DischargeInception/Templates/case.json`, spells out every option of ``DischargeInceptionStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceDischargeInceptionStepper`.
 
 Example programs
 ================

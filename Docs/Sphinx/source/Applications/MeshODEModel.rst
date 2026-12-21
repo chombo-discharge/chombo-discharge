@@ -47,21 +47,14 @@ The user can choose between the methods through the configuration options, see :
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/MeshODE` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/MeshODE/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new MeshODE mycase
 
-.. note::
-
-   The Python setup tools will set up a single scalar (i.e., ``N=1``).
+The template, :file:`$DISCHARGE_HOME/Physics/MeshODE/Templates/case.json`, spells out every option of ``MeshODEStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceMeshODEStepper`.
 
 .. _Chap:MeshODEStepperConfiguration:
 

@@ -20,7 +20,7 @@ Key functionalities are provided in :numref:`Tab:KeyCapabilities`.
 
    ``chombo-discharge`` is **not** a black-box model for discharge applications.
    It is an evolving research code with occasionally expanded capabilities, API changes, and performance improvements.
-   Although problems can be set up through our Python tools, users should nonetheless be willing to invest sufficient time and energy to understand how the code operates.
+   Although a simulation is set up in a case file without writing code, users should nonetheless be willing to invest sufficient time and energy to understand how the code operates.
    In particular, developers should invest some effort in understanding the data structures and ``Chombo`` basics (see :ref:`Chap:Basics`). 
 
 .. _Tab:KeyCapabilities:
