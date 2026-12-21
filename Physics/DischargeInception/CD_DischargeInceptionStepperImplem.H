@@ -139,7 +139,6 @@ DischargeInceptionStepper<P>::setupSolvers()
 
   // Instantiate the field solver.
   m_fieldSolver = FieldSolver::registry().make(m_fieldSolverType);
-  m_fieldSolver->setVerbosity(m_verbosity);
   m_fieldSolver->parseOptions();
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);

@@ -46,8 +46,8 @@ FieldStepper::options()
                 "load balanced separately from the rest")
               .defaultValue(std::string("primal"))
               .add<int>("verbosity",
-                        "Amount of diagnostic output from the stepper; also replaces the verbosity of its field and "
-                        "surface-charge solvers")
+                        "Amount of diagnostic output from the stepper. The field and surface-charge solvers have "
+                        "their own verbosity")
               .defaultValue(-1)
               .object("field",
                       "The field solver; its type (FieldSolverGMG, FieldSolverMG or FieldSolverAMG) selects the method")
@@ -130,7 +130,6 @@ FieldStepper::setupSolvers()
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
   m_fieldSolver->setRealm(m_realm);
   m_fieldSolver->setTime(0, 0.0, 0.0);
-  m_fieldSolver->setVerbosity(m_verbosity);
 
   // Instantiate the surface charge solver and set it up.
   m_sigma = RefCountedPtr<SurfaceODESolver<1>>(new SurfaceODESolver<1>(m_amr));
@@ -139,7 +138,6 @@ FieldStepper::setupSolvers()
   m_sigma->setName("Surface charge");
   m_sigma->parseOptions();
   m_sigma->setTime(0, 0.0, 0.0);
-  m_sigma->setVerbosity(m_verbosity);
 }
 
 std::vector<std::pair<std::string, Solver*>>

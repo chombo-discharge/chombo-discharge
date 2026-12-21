@@ -454,6 +454,10 @@ The convection-diffusion-reaction solver of each species.
      - string
      - ``wall``
      - Condition on the hi side in y: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+   * - ``verbosity``
+     - integer
+     - ``-1``
+     - Amount of diagnostic output from the solver; above 5 every call is traced. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "vel", "src", "dco", "ebflux"]``
@@ -614,6 +618,10 @@ The convection-diffusion-reaction solver of each species.
      - string
      - ``wall``
      - Condition on the hi side in y: 'wall' (no flux), 'outflow' (species leave with the computed advective flux, nothing enters and there is no diffusive flux), 'data' (outward flux supplied by the physics module), 'function' (inward flux from a function set in code) or 'solver' (the solver's own computed flux). Not used on the axis in RZ. One of ``data``, ``function``, ``wall``, ``outflow``, ``solver``. Can be changed while running.
+   * - ``verbosity``
+     - integer
+     - ``-1``
+     - Amount of diagnostic output from the solver; above 5 every call is traced. Can be changed while running.
    * - ``plt_vars``
      - list of strings
      - ``["phi", "vel", "src", "dco", "ebflux"]``

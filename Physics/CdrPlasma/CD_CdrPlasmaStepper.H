@@ -1126,13 +1126,6 @@ public:
   setupSigma();
 
   /**
-   * @brief Set solver verbosity.
-   * @details This will set the solver verbosity to m_solverVerbosity.
-   */
-  virtual void
-  setSolverVerbosity();
-
-  /**
    * @brief All solvers writes plot files. These are *not* the same as the plot files written by Driver.
    */
   virtual void
@@ -1377,11 +1370,6 @@ protected:
   TimeCode m_timeCode;
 
   /**
-   * @brief Verbosity for solvers
-   */
-  int m_solverVerbosity;
-
-  /**
    * @brief Solve RTE every m_fastRTE steps instead of every step. 0 or 1 means every step.
    */
   int m_fastRTE;
@@ -1401,12 +1389,6 @@ protected:
    */
   virtual void
   parseVerbosity();
-
-  /**
-   * @brief Parse solver verbosities.
-   */
-  virtual void
-  parseSolverVerbosity();
 
   /**
    * @brief Parse the CFL number.

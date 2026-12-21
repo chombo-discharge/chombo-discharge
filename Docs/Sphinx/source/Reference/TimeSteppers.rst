@@ -137,7 +137,7 @@ Advances Brownian walkers.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the stepper; above 5 every function call is traced. Can be changed while running.
    * - ``cfl``
      - number
      - ``1.0``
@@ -210,10 +210,6 @@ Advances the CDR plasma equations with a Godunov splitting.
      - integer
      - ``-1``
      - How much the stepper prints to the pout files. -1 prints nothing; values above 5 trace every function call. Can be changed while running.
-   * - ``solver_verbosity``
-     - integer
-     - ``-1``
-     - Verbosity given to all solvers of the stepper (CDR, field, radiative transfer, surface charge). It overrides the solvers' own verbosity options. -1 prints nothing. Can be changed while running.
    * - ``cfl``
      - number
      - ``0.8``
@@ -334,10 +330,6 @@ Advances the CDR plasma equations with implicit-explicit spectral deferred corre
      - integer
      - ``-1``
      - How much the stepper prints to the pout files. -1 prints nothing; values above 5 trace every function call. Can be changed while running.
-   * - ``solver_verbosity``
-     - integer
-     - ``-1``
-     - Verbosity given to all solvers of the stepper (CDR, field, radiative transfer, surface charge). It overrides the solvers' own verbosity options. -1 prints nothing. Can be changed while running.
    * - ``cfl``
      - number
      - ``0.8``
@@ -685,7 +677,7 @@ Solves the Poisson equation once.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Amount of diagnostic output from the stepper; also replaces the verbosity of its field and surface-charge solvers.
+     - Amount of diagnostic output from the stepper. The field and surface-charge solvers have their own verbosity.
    * - ``field``
      - block
      - required

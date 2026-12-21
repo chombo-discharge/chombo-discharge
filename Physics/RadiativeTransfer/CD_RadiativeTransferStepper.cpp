@@ -104,7 +104,6 @@ RadiativeTransferStepper::setupSolvers()
 
   // Solver setup
   m_solver = RtSolver::registry().make(m_rtSolverType);
-  m_solver->setVerbosity(m_verbosity);
   m_solver->setRtSpecies(m_species);
   m_solver->parseOptions();
   m_solver->setPhase(phase::gas);

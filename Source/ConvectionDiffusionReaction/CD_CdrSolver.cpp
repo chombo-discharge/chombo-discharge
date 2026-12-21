@@ -2787,7 +2787,9 @@ CdrSolver::baseOptions(const std::string& a_name)
     }
   }
 
-  table
+  table.add<int>("verbosity", "Amount of diagnostic output from the solver; above 5 every call is traced")
+    .defaultValue(-1)
+    .runtime()
     .add<std::vector<std::string>>("plt_vars",
                                    "Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile "
                                    "species only), 'dco' (diffusion coefficient, diffusive species only), 'src' "
@@ -2978,6 +2980,17 @@ CdrSolver::parsePlotMode()
   else if (str == "numbers") {
     m_plotNumbers = true;
   }
+}
+
+void
+CdrSolver::parseVerbosity()
+{
+  CH_TIME("CdrSolver::parseVerbosity()");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::parseVerbosity()" << endl;
+  }
+
+  m_verbosity = this->option<int>("verbosity");
 }
 
 void

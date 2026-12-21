@@ -151,7 +151,6 @@ CdrPlasmaGodunovStepper::parseOptions()
 
   // Parse various options.
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseFastPoisson();
   this->parseFastRadiativeTransfer();
   this->parseCFL();
@@ -178,7 +177,6 @@ CdrPlasmaGodunovStepper::parseRuntimeOptions()
   }
 
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseFastPoisson();
   this->parseFastRadiativeTransfer();
   this->parseCFL();
@@ -200,9 +198,6 @@ CdrPlasmaGodunovStepper::parseRuntimeOptions()
   m_rte->parseRuntimeOptions();
   m_fieldSolver->parseRuntimeOptions();
   m_sigma->parseRuntimeOptions();
-
-  // solver_verbosity overrides the verbosity the solvers just read, as it does at setup.
-  this->setSolverVerbosity();
 
   // Physics also parses run-time options
   m_physics->parseRuntimeOptions();

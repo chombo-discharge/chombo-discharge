@@ -27,8 +27,7 @@
 
 using namespace Physics::CdrPlasma;
 
-CdrPlasmaStepper::CdrPlasmaStepper()
-  : m_realm(Realm::Primal), m_className("CdrPlasmaStepper"), m_phase(phase::gas), m_solverVerbosity(-1)
+CdrPlasmaStepper::CdrPlasmaStepper() : m_realm(Realm::Primal), m_className("CdrPlasmaStepper"), m_phase(phase::gas)
 {
   CH_TIME("CdrPlasmaStepper::CdrPlasmaStepper()");
 
@@ -3405,8 +3404,6 @@ CdrPlasmaStepper::setupSolvers()
   this->setupPoisson();
   this->setupSigma();
 
-  this->setSolverVerbosity();
-
   // Allocate internal memory
   this->allocateInternals();
 }
@@ -3772,11 +3769,6 @@ CdrPlasmaStepper::baseOptions(const std::string& a_name, const std::string& a_de
               "call")
     .defaultValue(-1)
     .runtime()
-    .add<int>("solver_verbosity",
-              "Verbosity given to all solvers of the stepper (CDR, field, radiative transfer, surface charge). It "
-              "overrides the solvers' own verbosity options. -1 prints nothing")
-    .defaultValue(-1)
-    .runtime()
     .add<Real>("cfl",
                "Courant number. The time step is this fraction of the largest stable explicit transport step "
                "(advection, plus diffusion when diffusion is explicit). Values of 1 or more are generally unstable")
@@ -3852,16 +3844,6 @@ CdrPlasmaStepper::parseVerbosity()
     pout() << "CdrPlasmaStepper::parseVerbosity()" << endl;
   }
   m_verbosity = this->option<int>("verbosity");
-}
-
-void
-CdrPlasmaStepper::parseSolverVerbosity()
-{
-  CH_TIME("CdrPlasmaStepper::parseSolverVerbosity()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::parseSolverVerbosity()" << endl;
-  }
-  m_solverVerbosity = this->option<int>("solver_verbosity");
 }
 
 void
@@ -3977,20 +3959,6 @@ CdrPlasmaStepper::parseSourceComputation()
 }
 
 void
-CdrPlasmaStepper::setSolverVerbosity()
-{
-  CH_TIME("CdrPlasmaStepper::setSolverVerbosity()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::setSolverVerbosity()" << endl;
-  }
-
-  m_cdr->setVerbosity(m_solverVerbosity);
-  m_fieldSolver->setVerbosity(m_solverVerbosity);
-  m_rte->setVerbosity(m_solverVerbosity);
-  m_sigma->setVerbosity(m_solverVerbosity);
-}
-
-void
 CdrPlasmaStepper::setupCdr()
 {
   CH_TIME("CdrPlasmaStepper::setupCdr()");
@@ -3998,7 +3966,6 @@ CdrPlasmaStepper::setupCdr()
     pout() << "CdrPlasmaStepper::setupCdr()" << endl;
   }
 
-  m_cdr->setVerbosity(m_solverVerbosity);
   m_cdr->parseOptions();
   m_cdr->setAmr(m_amr);
   m_cdr->setComputationalGeometry(m_computationalGeometry);
@@ -4014,7 +3981,6 @@ CdrPlasmaStepper::setupPoisson()
     pout() << "CdrPlasmaStepper::setupPoisson()" << endl;
   }
 
-  m_fieldSolver->setVerbosity(m_solverVerbosity);
   m_fieldSolver->parseOptions();
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
@@ -4029,7 +3995,6 @@ CdrPlasmaStepper::setupRadiativeTransfer()
     pout() << "CdrPlasmaStepper::setupRadiativeTransfer()" << endl;
   }
 
-  m_rte->setVerbosity(m_solverVerbosity);
   m_rte->parseOptions();
   m_rte->setPhase(phase::gas);
   m_rte->setAmr(m_amr);
@@ -4047,7 +4012,6 @@ CdrPlasmaStepper::setupSigma()
   }
 
   m_sigma = RefCountedPtr<SurfaceODESolver<1>>(new SurfaceODESolver<1>(m_amr));
-  m_sigma->setVerbosity(m_solverVerbosity);
   m_sigma->setRealm(m_realm);
   m_sigma->setPhase(phase::gas);
   m_sigma->parseOptions();

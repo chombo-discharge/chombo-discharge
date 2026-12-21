@@ -65,6 +65,7 @@ CdrGodunov::parseOptions()
   }
 
   this->readCaseBlock();
+  this->parseVerbosity();
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
   this->parsePlotVariables();         // Parses plot variables
@@ -84,6 +85,7 @@ CdrGodunov::parseRuntimeOptions()
   }
 
   this->readCaseBlock();
+  this->parseVerbosity();
   this->parseSlopeLimiter();          // Parses slope limiter (on/off)
   this->parsePlotVariables();         // Parses plot variables
   this->parsePlotMode();              // Parses plot mode

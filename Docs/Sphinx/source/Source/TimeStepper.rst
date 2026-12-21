@@ -61,7 +61,7 @@ To provide an example, the code snippet below shows the implementation of this r
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``setupSolvers`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 209-235
+   :lines: 209-234
 
 solvers
 -------
@@ -75,7 +75,7 @@ For the :ref:`Chap:AdvectionDiffusionModel`, it is
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``solvers`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 237-249
+   :lines: 236-248
 
 .. _Chap:RegisterOperators:
 
@@ -134,7 +134,7 @@ A simpler example is again given by :ref:`Chap:AdvectionDiffusionModel`:
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``initialData`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 262-282
+   :lines: 261-281
 
 The above code defers the initialization of the density in the advection-diffusion-reaction solver to the actual solver implementation.
 Here, one could equally well have fetched the density directly from the solver and set it to something else by simply iterating through the grid cells (or setting it through other means).
@@ -266,7 +266,7 @@ For the :ref:`Chap:AdvectionDiffusionModel` the implementation is as follows:
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``computeDt`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 303-356
+   :lines: 302-355
 
 In the code above, ``TimeStepper`` supports both fully explicit advection-diffusion advances as well as split-step advances with implicit diffusion.
 Depending on how the user chooses to run the code, the time step is therefore computed differently.
@@ -294,7 +294,7 @@ For simpler problems this routine is relatively straightforward to implement, ho
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``advance`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 358-452
+   :lines: 357-451
 
 In the above code we have included the part of the ``advance`` routine that executes Heun's method for advancing the scalar.
 This code also fetches temporaries from the ``AmrMesh`` scratch pool for the coefficients and the intermediate state, and enforces boundary conditions, all of which include AMR.
@@ -371,7 +371,7 @@ Solvers are usually implemented with their own regrid routine, and if the only t
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``regrid`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 454-473
+   :lines: 453-472
 
 
 For other ``TimeStepper`` implementations this routine can become much more complex.

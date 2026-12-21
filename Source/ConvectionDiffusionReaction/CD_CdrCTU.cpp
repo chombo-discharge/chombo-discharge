@@ -89,6 +89,7 @@ CdrCTU::parseOptions()
   }
 
   this->readCaseBlock();
+  this->parseVerbosity();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -107,6 +108,7 @@ CdrCTU::parseRuntimeOptions()
   }
 
   this->readCaseBlock();
+  this->parseVerbosity();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
