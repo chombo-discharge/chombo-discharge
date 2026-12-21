@@ -971,9 +971,6 @@ AmrMesh::options()
               .defaultValue(128 * IntVect::Unit)
               .add<int>("max_eb_depth", "Finest level the geometry is resolved on")
               .defaultValue(0)
-              .add<int>("max_amr_depth", "Renamed max_eb_depth")
-              .optional()
-              .advanced()
               .add<int>("max_sim_depth", "Finest level of the simulation. Less than 0 means max_eb_depth")
               .defaultValue(-1)
               .runtime()
@@ -995,17 +992,9 @@ AmrMesh::options()
               .add<int>("min_block_size", "Smallest box, and the tile size")
               .defaultValue(16)
               .runtime()
-              .add<int>("blocking_factor", "Old name of min_block_size")
-              .optional()
-              .runtime()
-              .advanced()
               .add<int>("max_block_size", "Largest box")
               .defaultValue(16)
               .runtime()
-              .add<int>("max_box_size", "Old name of max_block_size")
-              .optional()
-              .runtime()
-              .advanced()
               .add<int>("max_ebis_box", "Largest box in the geometry generation")
               .defaultValue(16)
               .advanced()
@@ -2699,10 +2688,6 @@ AmrMesh::parseMaxEbDepth()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMaxEbDepth()" << endl;
   }
-  if (m_caseBlock.contains("max_amr_depth")) {
-    MayDay::Error("AmrMesh::parseMaxEbDepth - AmrMesh.max_amr_depth has been renamed AmrMesh.max_eb_depth");
-  }
-
   int depth;
   depth = AmrMesh::options().value<int>(m_caseBlock, "max_eb_depth");
   if (depth >= 0) {
@@ -2827,15 +2812,7 @@ AmrMesh::parseMaxBlockSize()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMaxBlockSize()" << endl;
   }
-  int blockSize;
-
-  // 'max_block_size' is the current name; 'max_box_size' is accepted as a deprecated alias.
-  if (m_caseBlock.contains("max_box_size") && !m_caseBlock.contains("max_block_size")) {
-    blockSize = AmrMesh::options().value<int>(m_caseBlock, "max_box_size");
-  }
-  else {
-    blockSize = AmrMesh::options().value<int>(m_caseBlock, "max_block_size");
-  }
+  const int blockSize = AmrMesh::options().value<int>(m_caseBlock, "max_block_size");
 
   // Validity (floor, multiple of min_block_size) is enforced at runtime in sanityCheck.
   m_maxBlockSize = blockSize;
@@ -2922,15 +2899,7 @@ AmrMesh::parseMinBlockSize()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMinBlockSize()" << endl;
   }
-  int blocking;
-
-  // 'min_block_size' is the current name; 'blocking_factor' is accepted as a deprecated alias.
-  if (m_caseBlock.contains("blocking_factor") && !m_caseBlock.contains("min_block_size")) {
-    blocking = AmrMesh::options().value<int>(m_caseBlock, "blocking_factor");
-  }
-  else {
-    blocking = AmrMesh::options().value<int>(m_caseBlock, "min_block_size");
-  }
+  const int blocking = AmrMesh::options().value<int>(m_caseBlock, "min_block_size");
 
   // Validity (divisibility, floor, relation to max_block_size) is enforced at runtime in sanityCheck.
   m_minBlockSize = blocking;
@@ -3180,6 +3149,21 @@ AmrMesh::sanityCheck() const
   if (m_numGhostCells >= m_minBlockSize) {
     const std::string msg = "AmrMesh::sanityCheck -- num_ghost = " + std::to_string(m_numGhostCells) +
                             " must be < min_block_size = " + std::to_string(m_minBlockSize);
+    MayDay::Abort(msg.c_str());
+  }
+
+  // The data ghost cells are filled from the geometry's ghost cells, so the geometry must reach at least as far.
+  if (m_numEbGhostsCells < m_numGhostCells) {
+    const std::string msg = "AmrMesh::sanityCheck -- eb_ghost = " + std::to_string(m_numEbGhostsCells) +
+                            " must be at least num_ghost = " + std::to_string(m_numGhostCells);
+    MayDay::Abort(msg.c_str());
+  }
+
+  // The multigrid interpolation fills ghost cells within mg_interp_radius of the refinement boundary, and these must
+  // exist in the data.
+  if (m_multigridInterpRadius > m_numGhostCells) {
+    const std::string msg = "AmrMesh::sanityCheck -- mg_interp_radius = " + std::to_string(m_multigridInterpRadius) +
+                            " must be at most num_ghost = " + std::to_string(m_numGhostCells);
     MayDay::Abort(msg.c_str());
   }
 

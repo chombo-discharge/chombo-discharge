@@ -1438,10 +1438,7 @@ Driver::integralOptions()
                                  .add<std::string>("surface_group",
                                                    "Surface group of geometry.domain that a surface integral is "
                                                    "restricted to. Without it, the whole embedded boundary")
-                                 .optional()
-                                 .add<std::string>("phase", "Phase to integrate over")
-                                 .defaultValue(std::string("gas"))
-                                 .choices({"gas"});
+                                 .optional();
 
   return table;
 }

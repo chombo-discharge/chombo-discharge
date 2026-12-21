@@ -96,12 +96,15 @@ Random::setSeed(const int a_seed)
 inline void
 Random::setRandomSeed()
 {
-  auto seed = static_cast<int>(std::chrono::system_clock::now().time_since_epoch().count());
+  // A non-negative seed, so that giving it as random.seed repeats the run.
+  int seed = static_cast<int>(std::chrono::system_clock::now().time_since_epoch().count() & 0x7fffffff);
 
   // Special hook for MPI -- master rank broadcasts the seed and everyone increments by their processor ID.
 #ifdef CH_MPI
   MPI_Bcast(&seed, 1, MPI_INT, 0, Chombo_MPI::comm);
 #endif
+
+  pout() << "Random::setRandomSeed - drew seed = " << seed << "; set random.seed to it to repeat the run" << endl;
 
   Random::setSeed(seed);
 }

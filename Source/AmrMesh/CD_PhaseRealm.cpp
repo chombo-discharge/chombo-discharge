@@ -54,7 +54,7 @@ PhaseRealm::PhaseRealm() : m_isDefined(false), m_profile(false), m_verbose(false
   const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
 
   m_profile                   = PhaseRealm::options().value<bool>(block, "profile");
-  m_verbose                   = PhaseRealm::options().value<bool>(block, "verbosity");
+  m_verbose                   = PhaseRealm::options().value<int>(block, "verbosity") > 0;
   m_mirrorCurvatureCorrection = PhaseRealm::options().value<bool>(block, "mirror_curvature_correction");
 }
 
@@ -64,22 +64,18 @@ const Options&
 PhaseRealm::options()
 {
   static const Options table = Options("phase_realm", "Grids and operators of a realm on one phase")
-                                 .add<bool>("profile", "Profile the realms; read again at every regrid")
+                                 .add<bool>("profile", "Profile the realms")
                                  .defaultValue(false)
-                                 .runtime()
+                                 .atRegrid()
                                  .advanced()
-                                 .add<bool>("verbosity", "Verbosity of the realms; read again at every regrid")
-                                 .defaultValue(false)
-                                 .runtime()
+                                 .add<int>("verbosity",
+                                           "Verbosity of the realms. Above 0 announces every member function in pout")
+                                 .defaultValue(-1)
+                                 .atRegrid()
                                  .advanced()
                                  .add<bool>("mirror_curvature_correction",
                                             "Correct mirror deposition for the curvature of the surface")
                                  .defaultValue(true)
-                                 .advanced()
-                                 .add<bool>("use_chombo_fluxreg",
-                                            "Use Chombo's flux register; read again at every regrid")
-                                 .defaultValue(false)
-                                 .runtime()
                                  .advanced();
 
   return table;
@@ -142,7 +138,7 @@ PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
   const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
 
   m_profile = PhaseRealm::options().value<bool>(block, "profile");
-  m_verbose = PhaseRealm::options().value<bool>(block, "verbosity");
+  m_verbose = PhaseRealm::options().value<int>(block, "verbosity") > 0;
 }
 
 void
@@ -1463,10 +1459,6 @@ PhaseRealm::defineFluxReg(const int a_lmin, const int /*a_regsize*/)
   if (m_verbose) {
     pout() << "PhaseRealm::defineFluxReg" << endl;
   }
-
-  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
-
-  const bool useChomboFluxRegister = PhaseRealm::options().value<bool>(block, "use_chombo_fluxreg");
 
   const bool doThisOperator = this->queryOperator(s_eb_flux_reg);
 
