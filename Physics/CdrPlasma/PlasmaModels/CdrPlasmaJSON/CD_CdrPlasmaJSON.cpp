@@ -1479,7 +1479,7 @@ CdrPlasmaJSON::initializePhotonSpecies()
       if (!(species.contains("f2"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " -- got 'stochastic A' but field 'f2' is missing");
 }
-      if (!(species.contains("chi min"))) {
+      if (!(species.contains("chi max"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " -- got 'stochastic A' but field 'chi max' is missing");
 }
       if (!(species.contains("chi min"))) {
