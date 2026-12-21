@@ -471,7 +471,7 @@ The user can control refinement buffers and criterion through the following opti
 
 * ``buffer`` Adds a buffer region around tagged cells.
 * ``max_voltage`` Maximum voltage that will be simulated.
-* ``ref_alpha`` Sets the refinement criterion :math:`\lambda` as above.
+* ``refine_alpha`` Sets the refinement criterion :math:`\lambda` as above.
 
 .. tip::
 

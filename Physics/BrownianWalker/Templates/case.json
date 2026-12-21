@@ -119,11 +119,6 @@
     "diffco": 0.01,
     "omega": 1.0,
     "velocity_field": "rotational",
-    "constant_velocity": [1, 1, 0],
-    "tagger": {
-      "type": "BrownianWalkerTagger",
-      "refine_magn": 0.01,
-      "buffer": 0
-    }
+    "constant_velocity": [1, 1, 0]
   }
 }

@@ -191,7 +191,7 @@
       "coarsen_curvature": 1e+99,
       "refine_alpha": 0.8,
       "coarsen_alpha": 0.2,
-      "max_coarsen_lvl": 3
+      "min_coarsen_level": 3
     }
   },
   "app": {

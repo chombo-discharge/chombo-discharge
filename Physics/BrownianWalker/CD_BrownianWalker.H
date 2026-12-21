@@ -28,8 +28,7 @@ namespace BrownianWalker {
 /**
  * @brief Add the classes of the module to the registries.
  * @details Adds BrownianWalkerStepper to TimeStepper::registry() as BrownianWalker, with the Ito solver named by
- * stepper.ito.type, and BrownianWalkerTagger to CellTagger::registry(). The tagger reads its options from the
- * stepper block.
+ * stepper.ito.type.
  */
 void
 registerClasses();

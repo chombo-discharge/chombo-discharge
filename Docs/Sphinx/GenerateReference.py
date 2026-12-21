@@ -36,7 +36,7 @@ PAGES = [
         "ItoKMCBackgroundEvaluator", "MeshODEStepper", "RadiativeTransferStepper", "TracerParticleStepper"
     ]),
     ("CellTaggers", "Cell taggers", "The classes that ``stepper.tagger.type`` selects.", [
-        "ExpressionTagger", "RefinementBoxTagger", "AdvectionDiffusionTagger", "BrownianWalkerTagger",
+        "ExpressionTagger", "RefinementBoxTagger", "AdvectionDiffusionTagger",
         "CdrPlasmaStreamerTagger", "DischargeInceptionTagger", "ItoKMCStreamerTagger"
     ]),
     ("Solvers", "Solvers", "The classes that the ``type`` of a solver block of the time stepper selects, such as "

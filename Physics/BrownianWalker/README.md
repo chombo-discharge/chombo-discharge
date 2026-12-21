@@ -1,11 +1,10 @@
 # Physics/BrownianWalker
 This physics module solves for advection-diffusion process of a single scalar quantity. This module contains files for setting up the initial conditions
-and species, integrators, and a cell tagger for refining grid cells. 
+and species, and integrators. Grid refinement uses the general cell taggers, such as ExpressionTagger. 
 
 The source files consist of the following:
 
 * **CD_BrownianWalkerSpecies.H/cpp** Implementation of ItoSpecies, for setting up initial conditions and turning on/off advection and diffusion.
-* **CD_BrownianWalkerTagger.H/cpp**  Implementation of CellTagger, for flagging cells for refinement and coarsening.
 * **CD_BrownianWalkerStepper.H/cpp** Implementation of TimeStepper, for advancing the advection-diffusion equation. 
 
 ## Running

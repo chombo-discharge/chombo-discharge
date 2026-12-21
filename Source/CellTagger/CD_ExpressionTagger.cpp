@@ -10,6 +10,9 @@
  * @author Robert Marskar
  */
 
+// Std includes
+#include <algorithm>
+
 // Chombo includes
 #include <CH_Timer.H>
 
@@ -43,7 +46,9 @@ ExpressionTagger::conditionOptions()
                                  .optional()
                                  .add<Real>("below", "The condition holds where the value is below this")
                                  .optional()
-                                 .add<std::string>("name", "Name of the condition, for messages")
+                                 .add<std::string>("name",
+                                                   "Name of the condition, used in messages. Names must be unique; "
+                                                   "without one, the condition is known by its path in the case")
                                  .optional()
                                  .add<int>("min_level", "Coarsest level the condition is checked on")
                                  .defaultValue(0)
@@ -126,8 +131,15 @@ ExpressionTagger::parseConditions(const std::string& a_key, const bool a_refine)
 
     const bool above = condition.contains("above");
 
+    // The condition is known by its name if it has one, and by its path otherwise.
+    const std::string name = condition.contains("name") ? table.value<std::string>(condition, "name") : path;
+
+    if (std::find(m_names.begin(), m_names.end(), name) != m_names.end()) {
+      MayDay::Error(("ExpressionTagger - two conditions are named '" + name + "'").c_str());
+    }
+
     m_refine.emplace_back(a_refine);
-    m_names.emplace_back(path);
+    m_names.emplace_back(name);
     m_above.emplace_back(above);
     m_threshold.emplace_back(table.value<Real>(condition, above ? "above" : "below"));
     m_minLevel.emplace_back(table.value<int>(condition, "min_level"));

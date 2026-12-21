@@ -233,7 +233,7 @@
       "verbosity": -1,
       "buffer": 0,
       "max_voltage": 15000.0,
-      "ref_alpha": 2.0,
+      "refine_alpha": 2.0,
       "plot": false
     }
   }

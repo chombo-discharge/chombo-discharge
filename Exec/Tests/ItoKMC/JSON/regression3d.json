@@ -566,7 +566,7 @@
       "coarsen_curvature": 1e+99,
       "refine_alpha": 1.0,
       "coarsen_alpha": 0.0,
-      "max_coarsen_lvl": 6
+      "min_coarsen_level": 6
     }
   }
 }
