@@ -142,9 +142,9 @@ const Options&
 CellTagger::tagBoxOptions()
 {
   static const Options table = Options("tag_box", "A box outside which the tagger tags no cells")
-                                 .add<RealVect>("lo", "Lower corner of the box")
+                                 .add<RealVect>("lo", "Lower corner of the box. The third component is ignored in 2D")
                                  .unit("m")
-                                 .add<RealVect>("hi", "Upper corner of the box")
+                                 .add<RealVect>("hi", "Upper corner of the box. The third component is ignored in 2D")
                                  .unit("m");
 
   return table;
@@ -153,10 +153,10 @@ CellTagger::tagBoxOptions()
 const Options&
 CellTagger::refBoxOptions()
 {
-  static const Options table = Options("ref_box", "A box refined to a level")
-                                 .add<RealVect>("lo", "Lower corner of the box")
+  static const Options table = Options("ref_box", "A box that is refined to at least a given level")
+                                 .add<RealVect>("lo", "Lower corner of the box. The third component is ignored in 2D")
                                  .unit("m")
-                                 .add<RealVect>("hi", "Upper corner of the box")
+                                 .add<RealVect>("hi", "Upper corner of the box. The third component is ignored in 2D")
                                  .unit("m")
                                  .add<int>("level", "Level that the box is refined to")
                                  .minimum(0);
@@ -168,17 +168,23 @@ Options
 CellTagger::baseOptions(const std::string& a_name, const std::string& a_description)
 {
   return Options(a_name, a_description)
-    .add<int>("verbosity", "Verbosity")
+    .add<int>("verbosity", "Amount of diagnostic output from the cell tagger; above 5 every function call is traced")
     .defaultValue(-1)
     .runtime()
-    .add<int>("buffer", "Grow tagged cells by this number of cells")
+    .add<int>("buffer",
+              "Number of cells by which the tagged region is grown on each level before the finer grids are built. "
+              "Larger values keep features inside the refined region for longer between regrids")
     .defaultValue(0)
     .minimum(0)
     .runtime()
     .list("tag_boxes",
           CellTagger::tagBoxOptions(),
-          "Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere")
-    .list("ref_boxes", CellTagger::refBoxOptions(), "Boxes refined to a level");
+          "Regions, given by their lower and upper corners, outside which the tagger's own criteria tag no cells. "
+          "Without boxes it may tag anywhere. The refinement boxes are not restricted by them")
+    .list("ref_boxes",
+          CellTagger::refBoxOptions(),
+          "Regions, given by their lower and upper corners, that are always refined to at least the given level, "
+          "whatever the tagger's own criteria say");
 }
 
 void

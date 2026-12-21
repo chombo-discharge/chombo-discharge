@@ -209,7 +209,7 @@
       "coarsen_curvature": 1e+99,
       "refine_alpha": 5.0,
       "coarsen_alpha": 0.25,
-      "max_coarsen_lvl": 5,
+      "min_coarsen_level": 5,
       "ref_boxes": [
         {
           "lo": [-100000.0, -100000.0, 75000.0],

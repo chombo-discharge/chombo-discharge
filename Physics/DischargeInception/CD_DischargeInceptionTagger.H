@@ -69,6 +69,12 @@ public:
   parseOptions() override final;
 
   /**
+   * @brief Re-read the options that can be changed while running: the verbosity, the buffer and refine_alpha.
+   */
+  void
+  parseRuntimeOptions() override final;
+
+  /**
    * @brief The options of the tagger.
    * @return The options.
    */

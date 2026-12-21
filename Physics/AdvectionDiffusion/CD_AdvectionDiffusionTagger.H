@@ -56,11 +56,16 @@ public:
   regrid() override;
 
   /**
-   * @brief Read the tagging thresholds from the case.
-   * @details Reads m_refCurv (curvature threshold) and m_refMagn (magnitude threshold).
+   * @brief Read the tagging thresholds, the verbosity, the buffer and the tag and refinement boxes from the case.
    */
   void
   parseOptions() override;
+
+  /**
+   * @brief Re-read the options that can be changed while running: the thresholds, the verbosity and the buffer.
+   */
+  void
+  parseRuntimeOptions() override;
 
   /**
    * @brief The options of the tagger.

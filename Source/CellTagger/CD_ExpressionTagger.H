@@ -120,7 +120,7 @@ protected:
   std::vector<bool> m_refine;
 
   /**
-   * @brief Path of each condition in the case, which names its expression in m_expressions.
+   * @brief Name of each condition, or its path in the case if it has none. It names its expression in m_expressions.
    */
   std::vector<std::string> m_names;
 

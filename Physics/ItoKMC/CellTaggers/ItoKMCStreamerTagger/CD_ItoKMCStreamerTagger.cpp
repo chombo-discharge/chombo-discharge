@@ -46,15 +46,33 @@ ItoKMCStreamerTagger::options()
   static const Options table = CellTagger::baseOptions(
                                  "ItoKMCStreamerTagger",
                                  "Refines where the field curvature or the ionization coefficient is large")
-                                 .add<Real>("coarsen_curvature", "Coarsen where the field curvature is below this")
+                                 .add<Real>("coarsen_curvature",
+                                            "Cells may be coarsened where the field curvature |grad E| dx / E is below "
+                                            "this value and alpha dx is below coarsen_alpha. The default leaves only "
+                                            "the alpha criterion")
+                                 .defaultValue(1.E99)
                                  .runtime()
-                                 .add<Real>("refine_curvature", "Refine where the field curvature exceeds this")
+                                 .add<Real>("refine_curvature",
+                                            "Refine where the field curvature |grad E| dx / E exceeds this value. The "
+                                            "default turns the curvature criterion off")
+                                 .defaultValue(1.E99)
                                  .runtime()
-                                 .add<Real>("refine_alpha", "Refine where alpha dx exceeds this")
+                                 .add<Real>("refine_alpha",
+                                            "Refine where alpha dx, the Townsend ionization coefficient times the "
+                                            "largest grid spacing, exceeds this value")
+                                 .defaultValue(1.0)
+                                 .minimum(0.0)
                                  .runtime()
-                                 .add<Real>("coarsen_alpha", "Coarsen where alpha dx is below this")
+                                 .add<Real>("coarsen_alpha",
+                                            "Cells may be coarsened where alpha dx is below this value and the field "
+                                            "curvature is below coarsen_curvature")
+                                 .defaultValue(0.2)
+                                 .minimum(0.0)
                                  .runtime()
-                                 .add<int>("max_coarsen_lvl", "Coarsen no level coarser than this")
+                                 .add<int>("min_coarsen_level",
+                                           "Coarsest level on which the tagger coarsens cells. Levels coarser than "
+                                           "this are kept")
+                                 .defaultValue(0)
                                  .minimum(0)
                                  .runtime();
 
@@ -79,7 +97,7 @@ ItoKMCStreamerTagger::parseOptions() noexcept
   this->m_refineCurvature  = this->option<Real>("refine_curvature");
   this->m_refineAlpha      = this->option<Real>("refine_alpha");
   this->m_coarsenAlpha     = this->option<Real>("coarsen_alpha");
-  this->m_maxCoarsenLevel  = this->option<int>("max_coarsen_lvl");
+  this->m_maxCoarsenLevel  = this->option<int>("min_coarsen_level");
 }
 
 void
@@ -100,7 +118,7 @@ ItoKMCStreamerTagger::parseRuntimeOptions() noexcept
   this->m_refineCurvature  = this->option<Real>("refine_curvature");
   this->m_refineAlpha      = this->option<Real>("refine_alpha");
   this->m_coarsenAlpha     = this->option<Real>("coarsen_alpha");
-  this->m_maxCoarsenLevel  = this->option<int>("max_coarsen_lvl");
+  this->m_maxCoarsenLevel  = this->option<int>("min_coarsen_level");
 }
 
 Vector<Real>
@@ -152,10 +170,10 @@ ItoKMCStreamerTagger::coarsenCell(const RealVect&         a_pos,
 }
 
 bool
-ItoKMCStreamerTagger::refineCell(const RealVect&         a_pos,
-                                 const Real              a_time,
-                                 const RealVect&         a_dx,
-                                 const int               a_lvl,
+ItoKMCStreamerTagger::refineCell(const RealVect& /*a_pos*/,
+                                 const Real /*a_time*/,
+                                 const RealVect& a_dx,
+                                 const int /*a_lvl*/,
                                  const Vector<Real>&     a_tagFields,
                                  const Vector<RealVect>& a_gradTagFields) const noexcept
 {
@@ -163,11 +181,10 @@ ItoKMCStreamerTagger::refineCell(const RealVect&         a_pos,
   const Real     alphaDx = a_tagFields[1];
   const RealVect gradE   = a_gradTagFields[0];
 
-  const bool refineCurv   = gradE.vectorLength() * a_dx[a_dx.maxDir(false)] / E > m_refineCurvature;
-  const bool refineAlpha  = alphaDx > m_refineAlpha;
-  const bool refineManual = (a_lvl < this->getManualRefinementLevel(a_pos));
+  const bool refineCurv  = gradE.vectorLength() * a_dx[a_dx.maxDir(false)] / E > m_refineCurvature;
+  const bool refineAlpha = alphaDx > m_refineAlpha;
 
-  return refineCurv || refineAlpha || refineManual;
+  return refineCurv || refineAlpha;
 }
 
 #include <CD_NamespaceFooter.H>

@@ -299,6 +299,11 @@ CdrPlasmaTagger::refineCellsBox(DenseIntVectSet&          a_refinedCells,
         a_refinedCells |= iv;
       }
     }
+
+    // The refinement boxes refine whether or not the cell is inside a tag box.
+    if (a_ebisbox.isRegular(iv) && this->getManualRefinementLevel(pos) > a_lvl) {
+      a_refinedCells |= iv;
+    }
   };
 
   // Irregular kernel
@@ -320,6 +325,10 @@ CdrPlasmaTagger::refineCellsBox(DenseIntVectSet&          a_refinedCells,
       if (refine) {
         a_refinedCells |= vof.gridIndex();
       }
+    }
+
+    if (this->getManualRefinementLevel(pos) > a_lvl) {
+      a_refinedCells |= vof.gridIndex();
     }
   };
 

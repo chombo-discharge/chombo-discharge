@@ -46,12 +46,20 @@ DischargeInceptionTagger::~DischargeInceptionTagger()
 const Options&
 DischargeInceptionTagger::options()
 {
-  static const Options table = CellTagger::baseOptions("DischargeInceptionTagger",
-                                                       "Refines where the ionization coefficient resolves poorly")
-                                 .add<Real>("ref_alpha", "Refine where alpha dx exceeds this")
-                                 .add<Real>("max_voltage", "Largest voltage the tagger considers")
-                                 .unit("V")
-                                 .add<bool>("plot", "Plot the tagging field");
+  static const Options
+    table = CellTagger::baseOptions("DischargeInceptionTagger",
+                                    "Refines where the ionization coefficient resolves poorly")
+              .add<Real>(
+                "refine_alpha",
+                "Refine where alpha dx, the effective ionization coefficient at max_voltage times the largest grid "
+                "spacing, exceeds this value")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("max_voltage", "Voltage at which the ionization coefficient used for tagging is computed")
+              .unit("V")
+              .add<bool>("plot", "Write the tagging field alpha dx to plot files")
+              .defaultValue(false);
 
   return table;
 }
@@ -65,14 +73,29 @@ DischargeInceptionTagger::parseOptions()
   }
 
   this->readCaseBlock(DischargeInceptionTagger::options(), "DischargeInceptionTagger");
+  this->parseVerbosity();
+  this->parseBuffer();
+  this->parseTagBoxes();
+  this->parseRefinementBoxes();
 
-  m_verbosity  = this->option<int>("verbosity");
-  m_buffer     = this->option<int>("buffer");
-  m_refAlpha   = this->option<Real>("ref_alpha");
+  m_refAlpha   = this->option<Real>("refine_alpha");
   m_maxVoltage = this->option<Real>("max_voltage");
   m_plot       = this->option<bool>("plot");
+}
 
-  this->parseRefinementBoxes();
+void
+DischargeInceptionTagger::parseRuntimeOptions()
+{
+  CH_TIME("DischargeInceptionTagger::parseRuntimeOptions()");
+  if (m_verbosity > 5) {
+    pout() << "DischargeInceptionTagger::parseRuntimeOptions()" << endl;
+  }
+
+  this->readCaseBlock(DischargeInceptionTagger::options(), "DischargeInceptionTagger");
+  this->parseVerbosity();
+  this->parseBuffer();
+
+  m_refAlpha = this->option<Real>("refine_alpha");
 }
 
 void
@@ -129,15 +152,15 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
       const EBCellFAB& tracerField    = (*m_tracerField[lvl])[din];
       const FArrayBox& tracerFieldReg = tracerField.getFArrayBox();
 
+      // The criterion applies inside the tag boxes; the refinement boxes refine everywhere.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        if (ebisbox.isRegular(iv) && tracerFieldReg(iv, 0) >= m_refAlpha) {
+        const RealVect physPos = probLo + (iv + 0.5 * RealVect::Unit) * dx;
+
+        if (ebisbox.isRegular(iv) && tracerFieldReg(iv, 0) >= m_refAlpha && this->insideTagBox(physPos)) {
           foundTags = 1;
 
           tags |= iv;
         }
-
-        // Check for manual refinement
-        const RealVect physPos = probLo + (iv + 0.5 * RealVect::Unit) * dx;
 
         if (this->getManualRefinementLevel(physPos) > lvl) {
           foundTags = 1;
@@ -147,7 +170,9 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
       };
 
       auto irregularKernel = [&](const VolIndex& vof) -> void {
-        if (tracerField(vof, 0) >= m_refAlpha) {
+        const RealVect physPos = probLo + (vof.gridIndex() + 0.5 * RealVect::Unit) * dx;
+
+        if (tracerField(vof, 0) >= m_refAlpha && this->insideTagBox(physPos)) {
           foundTags = 1;
 
           tags |= vof.gridIndex();

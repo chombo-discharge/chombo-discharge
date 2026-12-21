@@ -6,7 +6,7 @@ DischargeInception
 The examples in :file:`Exec/Examples/DischargeInception` compute discharge inception voltages and probabilities with
 the ``DischargeInceptionStepper``, described in :ref:`Chap:DischargeInceptionModel`.
 The stepper uses ``FieldSolverGMG`` for the field and ``CdrCTU`` for ion transport, and the ``DischargeInceptionTagger``
-refines the mesh where :math:`\alpha \Delta x` exceeds ``ref_alpha``, for voltages up to ``max_voltage``.
+refines the mesh where :math:`\alpha \Delta x` exceeds ``refine_alpha``, for voltages up to ``max_voltage``.
 
 The gas data is given in ``stepper.physics`` as functions, with no C++ code: the Townsend coefficients ``alpha`` and
 ``eta`` are tables of the field read from a BOLSIG+ file, and further coefficients are expressions.

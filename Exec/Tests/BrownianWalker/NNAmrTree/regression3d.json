@@ -121,9 +121,16 @@
     "velocity_field": "rotational",
     "constant_velocity": [1, 1, 0],
     "tagger": {
-      "type": "BrownianWalkerTagger",
-      "refine_magn": 0.01,
-      "buffer": 0
+      "type": "ExpressionTagger",
+      "buffer": 0,
+      "refine": [
+        {
+          "name": "density",
+          "value": "stepper.ito.phi",
+          "above": 0.01,
+          "max_level": 0
+        }
+      ]
     }
   }
 }

@@ -287,6 +287,11 @@ ItoKMCTagger::tagCellsBox(DenseIntVectSet&          a_refinedCells,
         a_coarsenedCells |= iv;
       }
     }
+
+    // The refinement boxes refine whether or not the cell is inside a tag box.
+    if (a_ebisbox.isRegular(iv) && this->getManualRefinementLevel(pos) > a_lvl) {
+      a_refinedCells |= iv;
+    }
   };
 
   // Irregular box loop
@@ -311,6 +316,10 @@ ItoKMCTagger::tagCellsBox(DenseIntVectSet&          a_refinedCells,
       if (this->coarsenCell(pos, a_time, a_dx, a_lvl, tr, gt)) {
         a_coarsenedCells |= vof.gridIndex();
       }
+    }
+
+    if (this->getManualRefinementLevel(pos) > a_lvl) {
+      a_refinedCells |= vof.gridIndex();
     }
   };
 

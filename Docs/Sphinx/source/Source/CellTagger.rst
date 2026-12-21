@@ -141,7 +141,7 @@ Its block holds two lists of conditions:
    }
 
 Each condition has an expression, ``value``, which must be a scalar, and one of ``above`` and ``below``.
-It may also have a ``name``, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``"max_level": -1``, the default, means every level).
+It may also have a ``name``, which messages use and which must be unique, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``"max_level": -1``, the default, means every level).
 A cell is refined if any refine condition holds, and coarsened if every coarsen condition that is checked on its level holds and no refine condition does.
 Expressions use the variables the time stepper publishes, under ``stepper``, with the values they plot, and the mesh variables, operators, functions, constants and parameters of :ref:`Chap:DerivedVariables`.
 The derived variables of the case are not available to the tagger.
@@ -154,9 +154,11 @@ For example, this tagger gives the same tags as ``AdvectionDiffusionTagger`` wit
 
    "tagger": {
      "type": "ExpressionTagger",
-     "refine":  [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01 && norm(n) == 0", "above": 0.5 } ],
-     "coarsen": [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01 && norm(n) == 0", "below": 0.5 } ]
+     "refine":  [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01", "above": 0.5 } ],
+     "coarsen": [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01", "below": 0.5 } ]
    }
+
+Adding ``&& norm(n) == 0`` to both expressions restricts the tags to regular cells.
 
 The tag boxes restrict the conditions, the refinement boxes refine as for every tagger, and the buffer grows the tags.
 The conditions are evaluated on the primal realm each time the cells are tagged, between the time stepper's ``prePlot()`` and ``postPlot()``.
