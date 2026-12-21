@@ -7450,10 +7450,16 @@ ItoKMCStepper::getLoadBalanceSolvers() const noexcept
     }
   }
   else {
-    for (int i = 0; i < m_loadBalanceIndices.size(); i++) {
-      RefCountedPtr<ItoSolver>& solver = m_ito->getSolvers()[i];
+    const int numSolvers = m_ito->getSolvers().size();
 
-      lbSolvers.push_back(solver);
+    for (int i = 0; i < m_loadBalanceIndices.size(); i++) {
+      const int idx = m_loadBalanceIndices[i];
+
+      if (idx >= numSolvers) {
+        MayDay::Error("ItoKMCStepper::getLoadBalanceSolvers - 'load_indices' entry exceeds the number of Ito species");
+      }
+
+      lbSolvers.push_back(m_ito->getSolvers()[idx]);
     }
   }
 
