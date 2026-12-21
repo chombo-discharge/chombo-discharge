@@ -115,7 +115,6 @@
     "which_balance": "mesh",
     "verify_conservation": false,
     "plot_particles": false,
-    "mobility": 1.0,
     "diffco": 0.1,
     "omega": 1.0,
     "velocity_field": "rotational",

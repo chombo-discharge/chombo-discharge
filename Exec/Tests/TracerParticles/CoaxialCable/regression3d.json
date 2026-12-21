@@ -86,6 +86,6 @@
     "integration": "rk2",
     "verbosity": -1,
     "cfl": 1.0,
-    "velocity_field": 1
+    "velocity_field": "rotational"
   }
 }

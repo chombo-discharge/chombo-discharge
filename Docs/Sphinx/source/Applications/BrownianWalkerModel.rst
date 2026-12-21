@@ -37,8 +37,9 @@ The default velocity field for this class is
    v_y &=  r\omega\cos\theta, \\
    v_z &= 0,
 
-where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{x}{y}`.
-I.e. the flow field is a circulation around the Cartesian grid origin.
+where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{y}{x}`.
+I.e. the flow field is a solid-body rotation about the :math:`z`-axis.
+The particle mobility is one, so this field is the particle drift velocity.
 The diffusion coefficient is simply set to a constant value.
 
 The velocity field can also be made spatially constant by setting ``stepper.velocity_field`` to ``"constant"``, in which case the field is read from ``stepper.constant_velocity`` (one component per coordinate direction, always three of them):
@@ -72,8 +73,8 @@ Superparticle handling
 ----------------------
 
 Superparticle handling in this module occurs via :ref:`Chap:ItoSolver`, so the user needs to specify the superparticle algorithm through the :ref:`Chap:ItoSolver` configuration options.
-However, the *number* of superparticles is set on the solver, through ``stepper.ito.*.particles_per_cell``.
-Setting this value to anything less than 1 will turn off super-particle handling.
+The target *number* of superparticles per cell is set on the solver, through ``stepper.ito.*.particles_per_cell``, which must be positive.
+Setting ``stepper.ito.*.merge_method`` to ``"none"`` turns superparticle handling off.
 
 .. _Chap:BrownianWalkerConfiguration:
 

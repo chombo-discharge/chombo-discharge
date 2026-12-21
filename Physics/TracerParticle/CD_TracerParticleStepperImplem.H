@@ -149,19 +149,39 @@ template <typename P>
 inline const Options&
 TracerParticleStepper<P>::options()
 {
-  static const Options table = Options("TracerParticleStepper", "Advects tracer particles")
-                                 .add<int>("verbosity", "Verbosity")
-                                 .add<Real>("cfl", "CFL number of the time step")
-                                 .minimum(0.0)
-                                 .add<std::string>("integration", "Time integrator")
-                                 .choices({"euler", "rk2", "rk4"})
-                                 .add<int>("velocity_field", "Velocity field: 0 is diagonal, 1 is rotational")
-                                 .minimum(0)
-                                 .maximum(1)
-                                 .add<Real>("initial_particles", "Number of initial particles")
-                                 .minimum(0.0)
-                                 .object("tracer", "The tracer particle solver")
-                                 .optional();
+  static const Options
+    table = Options("TracerParticleStepper", "Advects tracer particles")
+              .add<int>("verbosity", "Amount of diagnostic output from the time stepper. Negative is silent")
+              .defaultValue(-1)
+              .runtime()
+              .add<Real>(
+                "cfl",
+                "Time step as a fraction of the largest step at which no particle moves more than one cell in any "
+                "direction. Must be positive")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .runtime()
+              .add<std::string>(
+                "integration",
+                "Time integrator for the particle positions: 'euler' (first order), 'rk2' (Heun, second order) "
+                "or 'rk4' (classical fourth-order Runge-Kutta)")
+              .choices({"euler", "rk2", "rk4"})
+              .defaultValue(std::string("rk4"))
+              .runtime()
+              .add<std::string>(
+                "velocity_field",
+                "Prescribed velocity field: 'diagonal' (unit velocity in every coordinate direction) or "
+                "'rotational' (rotation about the z-axis with angular velocity 1/s)")
+              .choices({"diagonal", "rotational"})
+              .defaultValue(std::string("rotational"))
+              .add<int>(
+                "initial_particles",
+                "Number of particles drawn uniformly over the domain at start; those inside the embedded boundary "
+                "are removed")
+              .defaultValue(10000)
+              .minimum(0)
+              .object("tracer", "Options of the tracer particle solver")
+              .optional();
 
   return table;
 }
@@ -181,6 +201,10 @@ TracerParticleStepper<P>::parseIntegrator()
 
   m_verbosity = options.value<int>(block, "verbosity");
   m_cfl       = options.value<Real>(block, "cfl");
+
+  if (m_cfl <= 0.0) {
+    MayDay::Error("TracerParticleStepper::parseIntegrator -- 'cfl' must be positive");
+  }
 
   if (str == "euler") {
     m_algorithm = IntegrationAlgorithm::Euler;
@@ -205,14 +229,14 @@ TracerParticleStepper<P>::parseVelocityField()
     pout() << "TracerParticleStepper::parseVelocityField()" << endl;
   }
 
-  const int v = TracerParticleStepper<P>::options().value<int>(
+  const std::string v = TracerParticleStepper<P>::options().value<std::string>(
     Case::active().block("stepper", TracerParticleStepper<P>::options(), "TracerParticleStepper"),
     "velocity_field");
 
-  if (v == 0) {
+  if (v == "diagonal") {
     m_velocityField = VelocityField::Diagonal;
   }
-  else if (v == 1) {
+  else if (v == "rotational") {
     m_velocityField = VelocityField::Rotational;
   }
   else {
@@ -229,11 +253,11 @@ TracerParticleStepper<P>::parseInitialConditions()
     pout() << "TracerParticleStepper::parseInitialConditions()" << endl;
   }
 
-  const Real numParticles = TracerParticleStepper<P>::options().value<Real>(
+  const int numParticles = TracerParticleStepper<P>::options().value<int>(
     Case::active().block("stepper", TracerParticleStepper<P>::options(), "TracerParticleStepper"),
     "initial_particles");
 
-  m_numInitialParticles = size_t(std::max(0.0, numParticles));
+  m_numInitialParticles = size_t(numParticles);
 }
 
 template <typename P>
@@ -349,7 +373,7 @@ TracerParticleStepper<P>::setVelocity()
   }
   case VelocityField::Rotational: {
     velFunc = [](const RealVect pos) -> RealVect {
-      const Real r     = pos.vectorLength();
+      const Real r     = sqrt(pos[0] * pos[0] + pos[1] * pos[1]);
       const Real theta = atan2(pos[1], pos[0]);
 
       return RealVect(D_DECL(-r * sin(theta), r * cos(theta), 0.));

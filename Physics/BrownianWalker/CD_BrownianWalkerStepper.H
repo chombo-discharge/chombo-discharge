@@ -32,8 +32,9 @@ namespace BrownianWalker {
  * where @f$\mathbf{V}@f$ is the advection velocity, @f$D@f$ is the diffusion coefficient,
  * and @f$\mathbf{N}(0,1)@f$ is a standard Gaussian random vector.
  *
- * The velocity field is a solid-body rotation with angular velocity @f$\omega@f$, and both the
- * mobility and diffusion coefficient are spatially uniform and set directly on each particle.
+ * The velocity field is either constant or a solid-body rotation about the z-axis with angular velocity
+ * @f$\omega@f$. The particle mobility is one, so the velocity field is the drift velocity, and the diffusion
+ * coefficient is spatially uniform and set directly on each particle.
  *
  * This module demonstrates two particle-based load balancing strategies:
  * - Mesh-based: estimates the particle count on new grids from mesh-deposited data (faster).
@@ -296,11 +297,6 @@ protected:
    * @brief Spatially uniform diffusion coefficient for all particles.
    */
   Real m_diffCo;
-
-  /**
-   * @brief Spatially uniform particle mobility.
-   */
-  Real m_mobility;
 
   /**
    * @brief Angular velocity of the solid-body rotation advection field.
