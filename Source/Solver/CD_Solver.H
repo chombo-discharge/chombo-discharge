@@ -194,8 +194,8 @@ protected:
   Case::Json m_caseBlock;
 
   /**
-   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
-   * running.
+   * @brief Read the block of the solver into m_caseBlock. Options that cannot change while running keep their previous
+   * values, and their changes are reported.
    */
   void
   readCaseBlock();

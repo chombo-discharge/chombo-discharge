@@ -1746,7 +1746,7 @@ Driver::parseRuntimeOptions()
 {
   CH_TIME("Driver::parseRuntimeOptions()");
 
-  const Case::Json block = Case::active().block("driver", Driver::options(), "Driver");
+  Case::Json block = Case::active().block("driver", Driver::options(), "Driver");
 
   Driver::options().readRuntime(*this, block, m_caseBlock, "driver");
 

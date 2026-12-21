@@ -1190,9 +1190,9 @@ AmrMesh::parseRuntimeOptions()
     pout() << "AmrMesh::parseRuntimeOptions()" << endl;
   }
 
-  const Case::Json block = Case::active().block("mesh", AmrMesh::options(), "AmrMesh");
+  Case::Json block = Case::active().block("mesh", AmrMesh::options(), "AmrMesh");
 
-  AmrMesh::options().reportStaticChanges(block, m_caseBlock, "mesh");
+  AmrMesh::options().keepStaticValues(block, m_caseBlock, "mesh");
 
   m_caseBlock = block;
 

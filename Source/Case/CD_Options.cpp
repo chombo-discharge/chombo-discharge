@@ -413,7 +413,7 @@ Options::validate(const Json& a_block, const std::string& a_path) const
 }
 
 void
-Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const
+Options::keepStaticValues(Json& a_block, const Json& a_previous, const std::string& a_path) const
 {
   for (const auto& option : m_options) {
     const std::string path = a_path + "." + option.key;
@@ -421,9 +421,13 @@ Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const 
     if (option.nested != nullptr && !(option.list)) {
       const Json empty = Json::object();
 
-      option.nested->reportStaticChanges(a_block.contains(option.key) ? a_block[option.key] : empty,
-                                         a_previous.contains(option.key) ? a_previous[option.key] : empty,
-                                         path);
+      Json block = a_block.contains(option.key) ? a_block[option.key] : empty;
+
+      option.nested->keepStaticValues(block, a_previous.contains(option.key) ? a_previous[option.key] : empty, path);
+
+      if (a_block.contains(option.key) || !(block.empty())) {
+        a_block[option.key] = block;
+      }
     }
     else if (!(option.runtime)) {
       const Json& value    = a_block.contains(option.key) ? a_block[option.key] : option.defaultValue;
@@ -431,6 +435,13 @@ Options::reportStaticChanges(const Json& a_block, const Json& a_previous, const 
 
       if (value != previous) {
         pout() << "Options - " << path << " cannot be changed while running; the change has no effect" << std::endl;
+
+        if (a_previous.contains(option.key)) {
+          a_block[option.key] = a_previous[option.key];
+        }
+        else {
+          a_block.erase(option.key);
+        }
       }
     }
   }

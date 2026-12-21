@@ -37,10 +37,10 @@ Solver::readCaseBlock()
 
   CH_assert(m_optionsTable != nullptr);
 
-  const Case::Json block = Case::active().block(m_casePath, *m_optionsTable, m_className);
+  Case::Json block = Case::active().block(m_casePath, *m_optionsTable, m_className);
 
   if (!(m_caseBlock.is_null())) {
-    m_optionsTable->reportStaticChanges(block, m_caseBlock, m_casePath);
+    m_optionsTable->keepStaticValues(block, m_caseBlock, m_casePath);
   }
 
   m_caseBlock = block;

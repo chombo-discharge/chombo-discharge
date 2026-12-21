@@ -267,16 +267,17 @@ public:
 
   /**
    * @brief Read the options that may be changed while running, after the case was re-read.
-   * @details The block is checked first; if it is not valid, the messages are reported and nothing is read. A change
-   * to an option that may not be changed while running is reported and has no effect.
+   * @details The block is checked first; if it is not valid, the messages are reported, nothing is read and a_block
+   * becomes a_previous. A change to an option that may not be changed while running is reported and has no effect:
+   * the option keeps its previous value in a_block.
    * @param[in,out] a_object   Object whose members are read.
-   * @param[in]     a_block    Block of the case as re-read.
+   * @param[in,out] a_block    Block of the case as re-read. On return, the block the object now follows.
    * @param[in]     a_previous Block of the case as read before.
    * @param[in]     a_path     Path of the block in the case, for the messages.
    */
   template <class C>
   void
-  readRuntime(C& a_object, const Json& a_block, const Json& a_previous, const std::string& a_path) const;
+  readRuntime(C& a_object, Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
    * @brief Check a block and stop the run with the messages if it is not valid.
@@ -298,13 +299,15 @@ public:
   value(const Json& a_block, const std::string& a_key) const;
 
   /**
-   * @brief Report the options that may not be changed while running and whose value differs between two blocks.
-   * @param[in] a_block    Block of the case as re-read.
-   * @param[in] a_previous Block of the case as read before.
-   * @param[in] a_path     Path of the block in the case, for the messages.
+   * @brief Keep the values of the options that may not be changed while running.
+   * @details Every such option whose value differs between the two blocks is reported, and gets its previous value
+   * back in a_block, so that the change has no effect.
+   * @param[in,out] a_block    Block of the case as re-read. On return the static options have their previous values.
+   * @param[in]     a_previous Block of the case as read before.
+   * @param[in]     a_path     Path of the block in the case, for the messages.
    */
   void
-  reportStaticChanges(const Json& a_block, const Json& a_previous, const std::string& a_path) const;
+  keepStaticValues(Json& a_block, const Json& a_previous, const std::string& a_path) const;
 
   /**
    * @brief Whether the option at a path inside the block may be changed while running.

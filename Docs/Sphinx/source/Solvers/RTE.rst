@@ -159,7 +159,7 @@ All of these boundary condition specifications are lists of the form ``[<type>, 
 
       "rte": {
         "type": "EddingtonSP1",
-        "*": { "bc": { "x": { "lo": ["larsen", 0.0], "hi": ["larsen", 0.0] } }, "ebbc": ["larsen", 0.0] }
+        "*": { "bc.x.lo": ["larsen", 0.0], "bc.x.hi": ["larsen", 0.0], "ebbc": ["larsen", 0.0] }
       }
 
 Custom domain boundary conditions

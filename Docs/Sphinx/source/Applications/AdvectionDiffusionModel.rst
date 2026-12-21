@@ -192,7 +192,7 @@ Boundary conditions
 -------------------
 
 At the EB, this module uses a wall boundary condition (i.e. no flux into or out of the EB).
-On domain edges (faces in 3D), the user can select between wall boundary conditions or outflow boundary conditions with the ``bc`` options of the solver in ``stepper.cdr["*"]``, e.g. ``"bc": { "x": { "lo": "wall", "hi": "outflow" } }``.
+On domain edges (faces in 3D), the user can select between wall boundary conditions or outflow boundary conditions with the ``bc`` options of the solver in ``stepper.cdr["*"]``, e.g. ``"bc.x.lo": "wall", "bc.x.hi": "outflow"``.
 See :ref:`Chap:CdrCTU`.
 
 Cell refinement

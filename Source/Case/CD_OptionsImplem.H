@@ -559,7 +559,7 @@ Options::value(const Json& a_block, const std::string& a_key) const
 
 template <class C>
 void
-Options::readRuntime(C& a_object, const Json& a_block, const Json& a_previous, const std::string& a_path) const
+Options::readRuntime(C& a_object, Json& a_block, const Json& a_previous, const std::string& a_path) const
 {
   const std::vector<std::string> errors = this->check(a_block, a_path);
 
@@ -570,8 +570,12 @@ Options::readRuntime(C& a_object, const Json& a_block, const Json& a_previous, c
       pout() << "    " << error << std::endl;
     }
 
+    a_block = a_previous;
+
     return;
   }
+
+  this->keepStaticValues(a_block, a_previous, a_path);
 
   for (const auto& option : m_options) {
     if (option.runtime && option.nested == nullptr && !(option.optional && !(a_block.contains(option.key)))) {
@@ -580,8 +584,6 @@ Options::readRuntime(C& a_object, const Json& a_block, const Json& a_previous, c
       option.assign(static_cast<void*>(&a_object), value);
     }
   }
-
-  this->reportStaticChanges(a_block, a_previous, a_path);
 }
 
 #include <CD_NamespaceFooter.H>

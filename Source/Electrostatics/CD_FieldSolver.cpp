@@ -64,14 +64,20 @@ FieldSolver::FieldSolver()
 FieldSolver::~FieldSolver() = default;
 
 Options
-FieldSolver::baseOptions(const std::string& a_name, const std::vector<std::string>& a_plotVars)
+FieldSolver::baseOptions(const std::string& a_name)
 {
   Options table = Options(a_name, "The field solver");
 
-  table.add<int>("verbosity", "Verbosity of the solver")
+  table
+    .add<int>("verbosity",
+              "Amount of diagnostic output from the field solver; above 5 every call is traced. The convergence "
+              "output of the linear solvers is set separately")
     .defaultValue(-1)
     .runtime()
-    .add<std::string>("jump_bc", "Condition on the interface between the gas and the dielectrics")
+    .add<std::string>("jump_bc",
+                      "Condition on surfaces between gas and dielectrics. 'natural': the surface charge is given and "
+                      "sets the jump in the displacement field. 'saturation_charge': the normal field on the gas side "
+                      "is zero, and the surface charge is whatever makes it so. Not used without dielectrics")
     .defaultValue(std::string("natural"))
     .choices({"natural", "saturation_charge"});
 
@@ -80,24 +86,37 @@ FieldSolver::baseOptions(const std::string& a_name, const std::vector<std::strin
       table
         .tokens("bc." + dir + "." + side,
                 "Condition on the " + side + " side in " + dir +
-                  ": dirichlet <value>, neumann <value>, dirichlet_custom, neumann_custom, "
-                  "file <dirichlet|neumann> <file> <points or identifier> <scale>, or "
-                  "file_radial <dirichlet|neumann> <file> <points> <scale>")
+                  ": ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal "
+                  "derivative of the potential, g in V/m, ['dirichlet_custom'] or ['neumann_custom'] a function set "
+                  "in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or "
+                  "['file_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f "
+                  "(and by the voltage for Dirichlet). Not used on the axis in RZ")
         .defaultValue(Case::Json::array({"dirichlet", 0.0}));
     }
   }
 
-  table.add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rho, E, perm, sigma, Esol")
-    .defaultValue(a_plotVars)
+  table
+    .add<std::vector<std::string>>("plt_vars",
+                                   "Variables written to plot files: 'phi' (potential), 'rho' (space charge density), "
+                                   "'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' "
+                                   "(relative permittivity) and 'sigma' (surface charge density)")
+    .defaultValue(std::vector<std::string>{"phi", "rho", "E"})
+    .choices({"phi", "rho", "E", "Esol", "perm", "sigma"})
     .runtime()
-    .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+    .add<bool>("use_regrid_slopes",
+               "Interpolate the potential to new grids with limited slopes rather than piecewise constant values. The "
+               "result is only the starting guess of the next solve")
     .defaultValue(true)
-    .runtime()
-    .add<bool>("fill_electrode_potential", "Fill the potential inside electrodes")
+    .atRegrid()
+    .add<bool>("fill_electrode_potential",
+               "Write the electrode potential into cells inside electrodes, so that plots show the electrodes at their "
+               "potential. Only affects plots")
     .defaultValue(false)
     .runtime()
     .advanced()
-    .add<bool>("kappa_source", "The space charge density is volume weighted")
+    .add<bool>("kappa_source",
+               "Multiply the space charge density by the cut-cell volume fraction before solving. Set it to false only "
+               "when the program already passes volume-weighted charge")
     .defaultValue(true)
     .runtime()
     .advanced();
@@ -715,13 +734,6 @@ FieldSolver::parsePlotVariables()
       }
       else if (str[i] == "rho") {
         m_plotRho = true;
-      }
-      else if (str[i] == "res") {
-        const std::string err = "FieldSolver::parsePlotVariables - the plot variable 'res' was removed, because the "
-                                "solvers no longer store the residual. Remove it from " +
-                                m_className + ".plt_vars";
-
-        MayDay::Error(err.c_str());
       }
       else if (str[i] == "E") {
         m_plotElectricField = true;
