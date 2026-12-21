@@ -139,7 +139,9 @@ main(int argc, char* argv[])
     auto        amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
     std::string realm;
 
-    realm = dischargeCase->value("stepper.realm").get<std::string>();
+    realm = Physics::Electrostatics::FieldStepper::options().value<std::string>(
+      dischargeCase->block("stepper", Physics::Electrostatics::FieldStepper::options(), "FieldStepper"),
+      "realm");
 
     auto tagger      = RefCountedPtr<CellTagger>(nullptr);
     auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));

@@ -55,5 +55,5 @@ Start a case directory from the template of the module:
 
    discharge new TracerParticle mycase
 
-The template, :file:`$DISCHARGE_HOME/Physics/TracerParticle/Templates/case.json`, spells out every option of ``TracerParticleStepper`` with its default value, together with the files it refers to.
+The template, :file:`$DISCHARGE_HOME/Physics/TracerParticle/Templates/case.json`, sets the options of ``TracerParticleStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
 Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceTracerParticleStepper`.

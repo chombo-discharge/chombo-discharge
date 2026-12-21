@@ -55,5 +55,5 @@ Start a case directory from the template of the module:
 
    discharge new RadiativeTransfer mycase
 
-The template, :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer/Templates/case.json`, spells out every option of ``RadiativeTransferStepper`` with its default value, together with the files it refers to.
+The template, :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer/Templates/case.json`, sets the options of ``RadiativeTransferStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
 Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceRadiativeTransferStepper`.

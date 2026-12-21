@@ -1,9 +1,7 @@
 {
   "version": 1,
   "dim": "2",
-  "random": {
-    "seed": 0
-  },
+  "random": {},
   "app": {
     "stop_time": 20.0,
     "nsteps": [40, 80, 160, 320, 640, 1280, 2560, 5120],

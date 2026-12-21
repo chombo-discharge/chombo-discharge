@@ -395,7 +395,9 @@ main(int argc, char* argv[])
 
   engine->setupAndRun();
 
-  const std::string realm = dischargeCase->value("stepper.realm").get<std::string>();
+  const std::string realm = Physics::Electrostatics::FieldStepper::options().value<std::string>(
+    dischargeCase->block("stepper", Physics::Electrostatics::FieldStepper::options(), "FieldStepper"),
+    "realm");
 
   runTests(*amr, realm);
 #else

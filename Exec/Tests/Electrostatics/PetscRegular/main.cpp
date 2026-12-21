@@ -125,7 +125,7 @@ makeSolver(const RefCountedPtr<AmrMesh>&               a_amr,
       const Side::LoHiSide side = sit();
       const std::string    key  = std::string("bc.") + "xyz"[dir] + "." + (side == Side::Lo ? "lo" : "hi");
 
-      const std::string bcType = dischargeCase->value(a_casePath + "." + key).get<std::string>();
+      const std::string bcType = dischargeCase->value(a_casePath).at(key).at(0).get<std::string>();
 
       if (bcType == "dirichlet_custom") {
         solver->setDomainSideBcFunction(dir, side, [](const RealVect a_pos, const Real a_time) -> Real {
@@ -230,7 +230,9 @@ main(int argc, char* argv[])
     auto        amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
     std::string realm;
 
-    realm = dischargeCase->value("stepper.realm").get<std::string>();
+    realm = Physics::Electrostatics::FieldStepper::options().value<std::string>(
+      dischargeCase->block("stepper", Physics::Electrostatics::FieldStepper::options(), "FieldStepper"),
+      "realm");
 
     auto tagger      = RefCountedPtr<CellTagger>(new RefinementBoxTagger(amr, realm));
     auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));

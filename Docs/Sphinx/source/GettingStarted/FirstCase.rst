@@ -57,7 +57,7 @@ The case file is JSON. Its top-level blocks are the parts of the simulation:
 * ``stepper`` chooses the time stepper by its ``type``, and holds its settings and the settings of its solvers.
   Here the ``FieldStepper`` solves the Poisson equation once with the multigrid field solver ``FieldSolverGMG``.
 
-The template spells out every option with its default value. Options that are left out take their defaults, so a case only needs the values that differ.
+The template sets only the options that have no default and the ones whose value differs from the default. Options that are left out take their defaults.
 :ref:`Chap:WritingACase` builds a case from scratch, and :ref:`Chap:CaseFile` describes the format in full.
 
 Checking the case

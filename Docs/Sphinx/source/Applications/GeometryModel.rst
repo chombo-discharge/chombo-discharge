@@ -31,7 +31,7 @@ Start a case directory from the template of the module:
 
    discharge new Geometry mycase
 
-The template, :file:`$DISCHARGE_HOME/Physics/Geometry/Templates/case.json`, spells out every option of ``GeometryStepper`` with its default value, together with the files it refers to.
+The template, :file:`$DISCHARGE_HOME/Physics/Geometry/Templates/case.json`, sets the options of ``GeometryStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
 Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceGeometryStepper`.
 
 :file:`$DISCHARGE_HOME/Source/Geometry/template.ebg` is a starting geometry to edit.
