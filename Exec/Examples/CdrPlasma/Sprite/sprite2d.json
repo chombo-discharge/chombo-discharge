@@ -27,7 +27,6 @@
     "output_directory": "./",
     "output_names": "sprite",
     "max_plot_depth": -1,
-    "max_chk_depth": -1,
     "num_plot_ghost": 1,
     "plt_vars": ["none"],
     "restart": 0,

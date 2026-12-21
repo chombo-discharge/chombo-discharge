@@ -118,14 +118,7 @@ Driver::Driver(const RefCountedPtr<ComputationalGeometry>& a_computationalGeomet
                const RefCountedPtr<TimeStepper>&           a_timeStepper,
                const RefCountedPtr<AmrMesh>&               a_amr,
                const RefCountedPtr<CellTagger>&            a_cellTagger)
-  : m_realm(Realm::Primal),
-    m_verbosity(-1),
-    m_timeStep(0),
-    m_outputDt(-1.0),
-    m_dt(0.0),
-    m_time(0.0),
-    m_profile(false),
-    m_doCoarsening(true)
+  : m_realm(Realm::Primal), m_verbosity(-1), m_timeStep(0), m_outputDt(-1.0), m_dt(0.0), m_time(0.0), m_profile(false)
 {
   CH_TIME("Driver::Driver");
 
@@ -1359,10 +1352,6 @@ Driver::options()
               .add(&Driver::m_maxPlotLevel, "max_plot_depth", "Finest level in plot files. -1 means the finest level")
               .defaultValue(-1)
               .runtime()
-              .add(&Driver::m_maxCheckpointDepth,
-                   "max_chk_depth",
-                   "Finest level in checkpoint files. -1 means the finest level")
-              .defaultValue(-1)
               .add(&Driver::m_numPlotGhost, "num_plot_ghost", "Number of ghost cells in plot files")
               .defaultValue(1)
               .runtime()
@@ -1396,14 +1385,6 @@ Driver::options()
                         "Level to which dielectric surfaces are refined. Less than 0 means every level")
               .defaultValue(0)
               .runtime()
-              .add(&Driver::m_doCoarsening, "coarsening", "Let the cell tagger coarsen cells")
-              .defaultValue(true)
-              .advanced()
-              .add(&Driver::m_useOldCheckpoint,
-                   "use_old_checkpoint",
-                   "Checkpoint format. True gives one data set per variable, false batches them")
-              .defaultValue(false)
-              .advanced()
               .add(&Driver::m_useProbLo,
                    "use_prob_lo",
                    "Write the lower-left corner of the domain to plot file headers")
@@ -2403,7 +2384,7 @@ Driver::setupGeometryOnly()
     }
   }
 
-  const int numCoarsenings = m_doCoarsening ? -1 : m_amr->getMaxEbDepth();
+  const int numCoarsenings = -1;
 
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
@@ -2598,7 +2579,7 @@ Driver::setupFresh(const int a_initialRegrids)
     m_computationalGeometry->useChomboShop();
   }
 
-  const int numCoarsenings = m_doCoarsening ? -1 : m_amr->getMaxEbDepth();
+  const int numCoarsenings = -1;
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
                                            m_amr->getProbLo(),
@@ -2747,7 +2728,7 @@ Driver::setupForRestart(const int a_initialRegrids, const std::string& a_restart
     }
   }
 
-  const int numCoarsenings = m_doCoarsening ? -1 : m_amr->getMaxEbDepth();
+  const int numCoarsenings = -1;
 
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
@@ -3752,11 +3733,7 @@ Driver::writeCheckpointFile()
   }
 
 #ifdef CH_USE_HDF5
-  const int finestLevel      = m_amr->getFinestLevel();
-  int       finestCheckLevel = Min(m_maxCheckpointDepth, finestLevel);
-  if (m_maxCheckpointDepth < 0) {
-    finestCheckLevel = finestLevel;
-  }
+  const int finestLevel = m_amr->getFinestLevel();
 
   // Write header containing time step information, grid resolution, etc.
   HDF5HeaderData header;
@@ -3779,10 +3756,8 @@ Driver::writeCheckpointFile()
     header.m_int[runSegmentKey] = m_runLog->getSegment();
   }
 
-  // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
-  if (!m_useOldCheckpoint) {
-    header.m_int[batchedCheckpointKey] = 1;
-  }
+  // The solver data is written in the batched format. Files in the older per-variable format carry no key.
+  header.m_int[batchedCheckpointKey] = 1;
 
   // The graph the geometry was built from, relative to the checkpoint directory, and the identifier that tells it
   // from a graph file another run has written over it.
@@ -3830,7 +3805,7 @@ Driver::writeCheckpointFile()
     timer.stopEvent("Open file");
   }
 
-  for (int lvl = 0; lvl <= finestCheckLevel; lvl++) {
+  for (int lvl = 0; lvl <= finestLevel; lvl++) {
     if (m_verbosity >= 4) {
       pout() << "Driver::writeCheckpointFile -- writing level = " << lvl << endl;
     }
@@ -3850,7 +3825,8 @@ Driver::writeCheckpointFile()
     }
 
     // Time stepper declares the solver data, which is then written.
-    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+    const bool     perVariableFormat = false;
+    CheckpointData checkpointData(m_amr, lvl, perVariableFormat);
 
     m_timeStepper->writeCheckpointData(checkpointData, lvl);
 
@@ -4004,18 +3980,8 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
                     .c_str());
   }
 
-  // The solver data is read in the format selected by Driver.use_old_checkpoint, which must be the format the
-  // file was written in.
-  const bool batchedFile = header.m_int.find(batchedCheckpointKey) != header.m_int.end();
-
-  if (batchedFile && m_useOldCheckpoint) {
-    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the batched format, restart it "
-                  "with Driver.use_old_checkpoint = false");
-  }
-  if (!batchedFile && !m_useOldCheckpoint) {
-    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the per-variable format, restart "
-                  "it with Driver.use_old_checkpoint = true");
-  }
+  // The solver data is read in the format the file was written in: batched, or one data set per variable.
+  const bool perVariableFormat = header.m_int.find(batchedCheckpointKey) == header.m_int.end();
 
   // Get the names of the realms that were checkpointed. This is a part of the HDF header, where each realm is written
   // with its name as both key and value. The header also carries other strings, such as the git description of the
@@ -4119,7 +4085,7 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
     handle_in.setGroupToLevel(lvl);
 
     // Time stepper declares the solver data, which is then read.
-    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+    CheckpointData checkpointData(m_amr, lvl, perVariableFormat);
 
     m_timeStepper->readCheckpointData(checkpointData, lvl);
 

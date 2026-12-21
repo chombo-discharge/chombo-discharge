@@ -206,17 +206,6 @@ protected:
   int m_maxPlotLevel;
 
   /**
-   * @brief Maximum plot depth
-   */
-  int m_maxCheckpointDepth;
-
-  /**
-   * @brief If true, checkpoint files hold one data set per variable, otherwise the variables of a realm and phase are
-   * batched into one data set.
-   */
-  bool m_useOldCheckpoint;
-
-  /**
    * @brief What a new run segment does with the outputs of earlier segments that it supersedes: "move", "keep" or
    * "delete".
    */
@@ -347,11 +336,6 @@ protected:
    * @brief Profile or not
    */
   bool m_profile;
-
-  /**
-   * @brief Turn on/off geometry coarsening below the base level
-   */
-  bool m_doCoarsening;
 
   /**
    * @brief Special option for when geometric tags are changed during a simulation.
