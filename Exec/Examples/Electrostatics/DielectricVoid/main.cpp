@@ -548,7 +548,9 @@ run(const ExactSolution& a_exact,
     const bool           a_boxTagger,
     const std::string&   a_fieldSolver)
 {
-  const std::string realm = dischargeCase->value("stepper.realm").get<std::string>();
+  const std::string realm = Physics::Electrostatics::FieldStepper::options().value<std::string>(
+    dischargeCase->block("stepper", Physics::Electrostatics::FieldStepper::options(), "FieldStepper"),
+    "realm");
 
   // The time stepper is owned by 'timestepper'; 'stepper' only refers to it, for the diagnostics.
   DielectricVoidStepper* stepper = new DielectricVoidStepper(a_fieldSolver);

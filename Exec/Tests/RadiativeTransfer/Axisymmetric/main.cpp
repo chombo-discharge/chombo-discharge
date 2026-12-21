@@ -145,11 +145,15 @@ main(int argc, char* argv[])
 
   ChomboDischarge::initialize(argc, argv);
 
-  const Real              kappa    = dischargeCase->value("stepper.kappa").get<Real>();
-  const Real              amp      = dischargeCase->value("stepper.blob_amplitude").get<Real>();
-  const Real              sigma    = dischargeCase->value("stepper.blob_radius").get<Real>();
-  const std::vector<Real> v        = dischargeCase->value("stepper.blob_center").get<std::vector<Real>>();
-  const Real              minOrder = applicationOptions().value<Real>(applicationBlock(), "min_order");
+  const Case::Json stepperBlock = dischargeCase->block("stepper",
+                                                       RadiativeTransferStepper::options(),
+                                                       "RadiativeTransferStepper");
+
+  const Real     kappa    = RadiativeTransferStepper::options().value<Real>(stepperBlock, "kappa");
+  const Real     amp      = RadiativeTransferStepper::options().value<Real>(stepperBlock, "blob_amplitude");
+  const Real     sigma    = RadiativeTransferStepper::options().value<Real>(stepperBlock, "blob_radius");
+  const RealVect v        = RadiativeTransferStepper::options().value<RealVect>(stepperBlock, "blob_center");
+  const Real     minOrder = applicationOptions().value<Real>(applicationBlock(), "min_order");
 
   check(v[0] == 0.0, "the source must be centred on the axis");
 

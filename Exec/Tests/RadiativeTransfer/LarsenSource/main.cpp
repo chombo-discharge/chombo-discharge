@@ -62,7 +62,9 @@ main(int argc, char* argv[])
   engine->setupAndRun();
 
   const Real        maxAsymmetry = applicationOptions().value<Real>(applicationBlock(), "max_asymmetry");
-  const std::string realm        = dischargeCase->value("stepper.realm").get<std::string>();
+  const std::string realm        = RadiativeTransferStepper::options().value<std::string>(
+    dischargeCase->block("stepper", RadiativeTransferStepper::options(), "RadiativeTransferStepper"),
+    "realm");
 
   const EBAMRCellData& phi    = timestepper->getPhi();
   const RealVect       probLo = amr->getProbLo();
