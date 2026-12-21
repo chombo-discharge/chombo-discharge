@@ -172,6 +172,11 @@ AdvectionDiffusionStepper::parseIntegrator()
   else {
     MayDay::Error("AdvectionDiffusionStepper::parseIntegrator -- logic bust");
   }
+
+  // The imex time step is the advective limit, which does not bound the step when advection is off.
+  if (m_integrator == Integrator::IMEX && !m_mobile) {
+    MayDay::Error("AdvectionDiffusionStepper::parseIntegrator -- integrator 'imex' needs advection; use 'heun'");
+  }
 }
 
 void
