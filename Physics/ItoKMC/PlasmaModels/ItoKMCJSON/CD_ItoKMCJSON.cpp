@@ -884,7 +884,7 @@ ItoKMCJSON::initializeBackgroundSpecies()
         if (species["molar fraction"].contains("spacing")) {
           const std::string whichSpacing = this->trim(species["molar fraction"]["spacing"].get<std::string>());
 
-          if (whichSpacing == "linear") {
+          if (whichSpacing == "uniform") {
             spacing = LookupTable::Spacing::Uniform;
           }
           else if (whichSpacing == "exponential") {
@@ -2047,8 +2047,9 @@ ItoKMCJSON::initializeTemperatures()
   m_plasmaTemperatures.resize(m_numPlasmaSpecies);
 
   for (const auto& species : m_json["plasma species"]) {
-    FunctionEX temperature = [](const Real /*E*/, const RealVect& /*x*/) -> Real {
-      return 0.0;
+    // Species without a temperature have the gas temperature.
+    FunctionEX temperature = [T = this->m_gasTemperature](const Real /*E*/, const RealVect& x) -> Real {
+      return T(x);
     };
 
     const std::string speciesID   = species["id"].get<std::string>();
@@ -4558,7 +4559,7 @@ ItoKMCJSON::parseTableEByN(const nlohmann::json& a_tableEntry, const std::string
   if (a_tableEntry.contains("spacing")) {
     const std::string whichSpacing = this->trim(a_tableEntry["spacing"].get<std::string>());
 
-    if (whichSpacing == "linear") {
+    if (whichSpacing == "uniform") {
       spacing = LookupTable::Spacing::Uniform;
     }
     else if (whichSpacing == "exponential") {
