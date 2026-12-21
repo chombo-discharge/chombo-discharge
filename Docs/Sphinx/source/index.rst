@@ -48,7 +48,10 @@ We aim for (but cannot guarantee) backward compatibility such that existing ``ch
 .. raw:: html
 
    <style>
-   section#introduction,
+   section#getting-started,
+   section#cases,
+   section#reference,
+   section#examples,
    section#design,
    section#discretization,
    section#solvers,
@@ -69,21 +72,63 @@ We aim for (but cannot guarantee) backward compatibility such that existing ``ch
    .. toctree::
       :caption: Contents
 
-Introduction
-************
+Getting started
+***************
 
 .. toctree::
    :maxdepth: 3
-   :caption: Introduction
+   :caption: Getting started
    :hidden:
 
+   GettingStarted/Overview
+   GettingStarted/Installation
+   GettingStarted/FirstCase
+   GettingStarted/WritingACase
+   GettingStarted/Models
+   GettingStarted/Glossary
    Base/Documentation
-   Base/Overview
-   Base/Installation
-   Base/Control
-   Base/Examples
-   Base/Testing
    Base/Acknowledgements
+
+Cases
+*****
+
+.. toctree::
+   :maxdepth: 3
+   :caption: Cases
+   :hidden:
+
+   Cases/CaseFile
+   Cases/Functions
+   Cases/Variables
+   Cases/Taggers
+   Cases/Running
+   Cases/Output
+   Cases/Restarting
+
+Reference
+*********
+
+.. toctree::
+   :maxdepth: 3
+   :caption: Reference
+   :hidden:
+
+   Reference/Reference
+   Reference/CaseBlocks
+   Reference/TimeSteppers
+   Reference/CellTaggers
+   Reference/Solvers
+   Reference/Operators
+
+Examples
+********
+
+.. toctree::
+   :maxdepth: 3
+   :caption: Examples
+   :hidden:
+
+   Examples/Examples
 
 Design
 ******
@@ -197,6 +242,7 @@ Contributing
 
    Contrib/Contributions
    Contrib/CodeStandard
+   Base/Testing
 
 .. only:: html
 	  

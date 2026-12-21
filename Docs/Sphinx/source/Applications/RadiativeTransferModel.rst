@@ -48,19 +48,11 @@ These configuration options are given below.
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new RadiativeTransfer mycase
 
-
-.. tip::
-
-   To set up a new problem using either a Monte-Carlo or diffusion-based radiative transfer solver, pass in the flag ``-RtSolver`` to set up the problem using the desired solver. 
+The template, :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer/Templates/case.json`, spells out every option of ``RadiativeTransferStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceRadiativeTransferStepper`.

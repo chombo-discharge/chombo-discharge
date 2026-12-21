@@ -8,11 +8,14 @@ The folders contain:
 * **CellTaggers** Implementations of various cell taggers.
 
 ## Running
-A simulation is described by a case file. Start from one of the cases in `Exec/Tests/ItoKMC`, edit it, and run it with the shared
-executable in `Exec/Discharge`:
+A simulation is described by a case file. Start a case directory from the template of this module, then check and run it:
 
 ```shell
-mpirun -np 4 $DISCHARGE_HOME/Exec/Discharge/main2d.<config>.ex case.json
+discharge new ItoKMC mycase
+cd mycase
+discharge check case.json
+discharge run case.json -np 4
 ```
 
-Writing a geometry is described in the [documentation](https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry).
+The template is `Templates/case.json` in this folder. Running cases is described in the
+[documentation](https://chombo-discharge.github.io/chombo-discharge/Cases/Running.html).

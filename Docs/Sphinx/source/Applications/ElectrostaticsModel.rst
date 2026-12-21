@@ -106,17 +106,14 @@ The configuration options for ``FieldStepper`` are given below:
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/Electrostatics` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/Electrostatics/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new Electrostatics mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/Electrostatics/Templates/case.json`, spells out every option of ``FieldStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceFieldStepper`.
 
 Example programs
 ----------------
