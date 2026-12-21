@@ -526,7 +526,7 @@ This class borrows from ``Chombo`` internals (specifically, ``EBAdvectLevelInteg
 ``CdrGodunov`` supplies (almost) the same discretization as ``CdrCTU`` with the exception that the underlying discretization can also be used for the incompressible Navier-Stokes equation.
 However, it only supports the monotonized central difference limiter. 
 
-With AMR, ``CdrGodunov`` requires ``mesh.eb_ghost`` :math:`\geq 4`, because ``EBAdvectLevelIntegrator`` fills ghost cells four cells out from each finer grid.
+``CdrGodunov`` uses the patch integrators of Chombo's ``EBAdvectLevelIntegrator`` and fills the ghost cells itself, so it works with the default ``mesh.eb_ghost``.
 
 .. caution::
    
