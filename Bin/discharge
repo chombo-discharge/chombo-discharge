@@ -239,7 +239,15 @@ def main():
     migrate.add_argument("case")
     migrate.set_defaults(handler=command_migrate)
 
-    args = parser.parse_args()
+    # Overrides may come after -np: argparse leaves those as unknown arguments, so they are added to the overrides.
+    args, unknown = parser.parse_known_args()
+
+    if unknown:
+        if hasattr(args, "overrides") and all("=" in u and not u.startswith("-") for u in unknown):
+            args.overrides += unknown
+        else:
+            parser.error("unrecognized arguments: " + " ".join(unknown))
+
     args.handler(args)
 
 
