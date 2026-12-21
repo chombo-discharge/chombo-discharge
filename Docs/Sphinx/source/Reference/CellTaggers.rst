@@ -25,27 +25,27 @@ Refines and coarsens cells by conditions on expressions.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the cell tagger; above 5 every function call is traced. Can be changed while running.
    * - ``buffer``
      - integer
      - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
+     - Number of cells by which the tagged region is grown on each level before the finer grids are built. Larger values keep features inside the refined region for longer between regrids. At least ``0.0``. Can be changed while running.
    * - ``tag_boxes``
      - list of objects
      - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
+     - Regions, given by their lower and upper corners, outside which the tagger's own criteria tag no cells. Without boxes it may tag anywhere. The refinement boxes are not restricted by them. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D.
    * - ``ref_boxes``
      - list of objects
      - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
+     - Regions, given by their lower and upper corners, that are always refined to at least the given level, whatever the tagger's own criteria say. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
    * - ``refine``
      - list of objects
      - ``[]``
-     - A cell is refined if any of these conditions holds. Each element is a block with ``value`` (string, required): Scalar expression; ``above`` (number): The condition holds where the value is above this; ``below`` (number): The condition holds where the value is below this; ``name`` (string): Name of the condition, for messages; ``min_level`` (integer, default ``0``): Coarsest level the condition is checked on; ``max_level`` (integer, default ``-1``): Finest level the condition is checked on. -1 means every level.
+     - A cell is refined if any of these conditions holds. Each element is a block with ``value`` (string, required): Scalar expression; ``above`` (number): The condition holds where the value is above this; ``below`` (number): The condition holds where the value is below this; ``name`` (string): Name of the condition, used in messages. Names must be unique; without one, the condition is known by its path in the case; ``min_level`` (integer, default ``0``): Coarsest level the condition is checked on; ``max_level`` (integer, default ``-1``): Finest level the condition is checked on. -1 means every level.
    * - ``coarsen``
      - list of objects
      - ``[]``
-     - A cell is coarsened if every one of these conditions holds and no refine condition does. Each element is a block with ``value`` (string, required): Scalar expression; ``above`` (number): The condition holds where the value is above this; ``below`` (number): The condition holds where the value is below this; ``name`` (string): Name of the condition, for messages; ``min_level`` (integer, default ``0``): Coarsest level the condition is checked on; ``max_level`` (integer, default ``-1``): Finest level the condition is checked on. -1 means every level.
+     - A cell is coarsened if every one of these conditions holds and no refine condition does. Each element is a block with ``value`` (string, required): Scalar expression; ``above`` (number): The condition holds where the value is above this; ``below`` (number): The condition holds where the value is below this; ``name`` (string): Name of the condition, used in messages. Names must be unique; without one, the condition is known by its path in the case; ``min_level`` (integer, default ``0``): Coarsest level the condition is checked on; ``max_level`` (integer, default ``-1``): Finest level the condition is checked on. -1 means every level.
    * - ``type``
      -  
      -  
@@ -69,19 +69,15 @@ Refines boxes to given levels.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the cell tagger; above 5 every function call is traced.
    * - ``buffer``
      - integer
      - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
-   * - ``tag_boxes``
-     - list of objects
-     - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
+     - Number of cells by which the tagged region is grown on each level before the finer grids are built. At least ``0.0``.
    * - ``ref_boxes``
      - list of objects
      - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
+     - Regions, given by their lower and upper corners, that are refined to at least the given level. At least one box is needed. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
    * - ``type``
      -  
      -  
@@ -92,7 +88,7 @@ Refines boxes to given levels.
 ``AdvectionDiffusionTagger``
 ----------------------------
 
-Refines where the density or its curvature is large.
+Refines where the density has a large relative gradient.
 
 .. list-table::
    :header-rows: 1
@@ -105,67 +101,27 @@ Refines where the density or its curvature is large.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the cell tagger; above 5 every function call is traced. Can be changed while running.
    * - ``buffer``
      - integer
      - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
+     - Number of cells by which the tagged region is grown on each level before the finer grids are built. Larger values keep features inside the refined region for longer between regrids. At least ``0.0``. Can be changed while running.
    * - ``tag_boxes``
      - list of objects
      - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
+     - Regions, given by their lower and upper corners, outside which the tagger's own criteria tag no cells. Without boxes it may tag anywhere. The refinement boxes are not restricted by them. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D.
    * - ``ref_boxes``
      - list of objects
      - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
+     - Regions, given by their lower and upper corners, that are always refined to at least the given level, whatever the tagger's own criteria say. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
    * - ``refine_curv``
      - number
-     - required
-     - Refine where \|grad(phi)\| dx / phi exceeds this.
+     - ``0.25``
+     - Refine cells where the relative gradient \|grad phi\| dx / \|phi\| exceeds this value, and \|phi\| exceeds refine\_magn. Smaller values refine more. At least ``0.0``. Can be changed while running.
    * - ``refine_magn``
      - number
      - required
-     - Refine where phi exceeds this.
-   * - ``type``
-     -  
-     -  
-     - The class of the block.
-
-.. _Chap:ReferenceBrownianWalkerTagger:
-
-``BrownianWalkerTagger``
-------------------------
-
-Refines where the particle density is large.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 14 18 46
-
-   * - Option
-     - Type
-     - Default
-     - Description
-   * - ``verbosity``
-     - integer
-     - ``-1``
-     - Verbosity. Can be changed while running.
-   * - ``buffer``
-     - integer
-     - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
-   * - ``tag_boxes``
-     - list of objects
-     - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
-   * - ``ref_boxes``
-     - list of objects
-     - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
-   * - ``refine_magn``
-     - number
-     - required
-     - Refine where the density exceeds this.
+     - Only cells where \|phi\| exceeds this value can be refined, which keeps the tagger from refining the noise in the tails of the solution. Same unit as phi. Can be changed while running.
    * - ``type``
      -  
      -  
@@ -189,39 +145,39 @@ Refines where the field curvature or the ionization coefficient is large.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the cell tagger; above 5 every function call is traced. Can be changed while running.
    * - ``buffer``
      - integer
      - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
+     - Number of cells by which the tagged region is grown on each level before the finer grids are built. Larger values keep features inside the refined region for longer between regrids. At least ``0.0``. Can be changed while running.
    * - ``tag_boxes``
      - list of objects
      - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
+     - Regions, given by their lower and upper corners, outside which the tagger's own criteria tag no cells. Without boxes it may tag anywhere. The refinement boxes are not restricted by them. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D.
    * - ``ref_boxes``
      - list of objects
      - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
+     - Regions, given by their lower and upper corners, that are always refined to at least the given level, whatever the tagger's own criteria say. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
    * - ``coarsen_curvature``
      - number
-     - required
-     - Coarsen where the field curvature is below this. Can be changed while running.
+     - ``1e+99``
+     - Cells may be coarsened where the field curvature \|grad E\| dx / E is below this value and alpha dx is below coarsen\_alpha. The default leaves only the alpha criterion. Can be changed while running.
    * - ``refine_curvature``
      - number
-     - required
-     - Refine where the field curvature exceeds this. Can be changed while running.
+     - ``1e+99``
+     - Refine where the field curvature \|grad E\| dx / E exceeds this value. The default turns the curvature criterion off. Can be changed while running.
    * - ``refine_alpha``
      - number
-     - required
-     - Refine where alpha dx exceeds this. Can be changed while running.
+     - ``1.0``
+     - Refine where alpha dx, the Townsend ionization coefficient times the largest grid spacing, exceeds this value. At least ``0.0``. Can be changed while running.
    * - ``coarsen_alpha``
      - number
-     - required
-     - Coarsen where alpha dx is below this. Can be changed while running.
-   * - ``max_coarsen_lvl``
+     - ``0.2``
+     - Cells may be coarsened where alpha dx is below this value and the field curvature is below coarsen\_curvature. At least ``0.0``. Can be changed while running.
+   * - ``min_coarsen_level``
      - integer
-     - required
-     - Coarsen no level coarser than this. At least ``0.0``. Can be changed while running.
+     - ``0``
+     - Coarsest level on which the tagger coarsens cells. Levels coarser than this are kept. At least ``0.0``. Can be changed while running.
    * - ``type``
      -  
      -  
@@ -245,31 +201,31 @@ Refines where the ionization coefficient resolves poorly.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the cell tagger; above 5 every function call is traced. Can be changed while running.
    * - ``buffer``
      - integer
      - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
+     - Number of cells by which the tagged region is grown on each level before the finer grids are built. Larger values keep features inside the refined region for longer between regrids. At least ``0.0``. Can be changed while running.
    * - ``tag_boxes``
      - list of objects
      - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
+     - Regions, given by their lower and upper corners, outside which the tagger's own criteria tag no cells. Without boxes it may tag anywhere. The refinement boxes are not restricted by them. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D.
    * - ``ref_boxes``
      - list of objects
      - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
-   * - ``ref_alpha``
+     - Regions, given by their lower and upper corners, that are always refined to at least the given level, whatever the tagger's own criteria say. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
+   * - ``refine_alpha``
      - number
-     - required
-     - Refine where alpha dx exceeds this.
+     - ``1.0``
+     - Refine where alpha dx, the effective ionization coefficient at max\_voltage times the largest grid spacing, exceeds this value. At least ``0.0``. Can be changed while running.
    * - ``max_voltage``
      - number
      - required
-     - Largest voltage the tagger considers. Unit: V.
+     - Voltage at which the ionization coefficient used for tagging is computed. Unit: V.
    * - ``plot``
      - boolean
-     - required
-     - Plot the tagging field.
+     - ``false``
+     - Write the tagging field alpha dx to plot files.
    * - ``type``
      -  
      -  
@@ -293,39 +249,39 @@ Refines where the field curvature or the ionization coefficient is large.
    * - ``verbosity``
      - integer
      - ``-1``
-     - Verbosity. Can be changed while running.
+     - Amount of diagnostic output from the cell tagger; above 5 every function call is traced. Can be changed while running.
    * - ``buffer``
      - integer
      - ``0``
-     - Grow tagged cells by this number of cells. At least ``0.0``. Can be changed while running.
+     - Number of cells by which the tagged region is grown on each level before the finer grids are built. Larger values keep features inside the refined region for longer between regrids. At least ``0.0``. Can be changed while running.
    * - ``tag_boxes``
      - list of objects
      - ``[]``
-     - Boxes outside which the tagger tags no cells. Without boxes, it tags everywhere. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box.
+     - Regions, given by their lower and upper corners, outside which the tagger's own criteria tag no cells. Without boxes it may tag anywhere. The refinement boxes are not restricted by them. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D.
    * - ``ref_boxes``
      - list of objects
      - ``[]``
-     - Boxes refined to a level. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box; ``hi`` (list of 3 numbers, required): Upper corner of the box; ``level`` (integer, required): Level that the box is refined to.
+     - Regions, given by their lower and upper corners, that are always refined to at least the given level, whatever the tagger's own criteria say. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
    * - ``coarsen_curvature``
      - number
-     - required
-     - Coarsen where the field curvature is below this. Can be changed while running.
+     - ``1e+99``
+     - Cells may be coarsened where the field curvature \|grad E\| dx / E is below this value and alpha dx is below coarsen\_alpha. The default leaves only the alpha criterion. Can be changed while running.
    * - ``refine_curvature``
      - number
-     - required
-     - Refine where the field curvature exceeds this. Can be changed while running.
+     - ``1e+99``
+     - Refine where the field curvature \|grad E\| dx / E exceeds this value. The default turns the curvature criterion off. Can be changed while running.
    * - ``refine_alpha``
      - number
-     - required
-     - Refine where alpha dx exceeds this. Can be changed while running.
+     - ``1.0``
+     - Refine where alpha dx, the Townsend ionization coefficient times the largest grid spacing, exceeds this value. At least ``0.0``. Can be changed while running.
    * - ``coarsen_alpha``
      - number
-     - required
-     - Coarsen where alpha dx is below this. Can be changed while running.
-   * - ``max_coarsen_lvl``
+     - ``0.2``
+     - Cells may be coarsened where alpha dx is below this value and the field curvature is below coarsen\_curvature. At least ``0.0``. Can be changed while running.
+   * - ``min_coarsen_level``
      - integer
-     - required
-     - Coarsen no level coarser than this. At least ``0.0``. Can be changed while running.
+     - ``0``
+     - Coarsest level on which the tagger coarsens cells. Levels coarser than this are kept. At least ``0.0``. Can be changed while running.
    * - ``type``
      -  
      -  
