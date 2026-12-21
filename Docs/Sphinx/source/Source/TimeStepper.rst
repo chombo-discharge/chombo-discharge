@@ -199,7 +199,7 @@ writeCheckpointData
 This data is used when restarting simulations from a checkpoint file. 
 Note that checkpoint data is written on a level-by-level basis.
 The data is declared in a ``CheckpointData`` object, under a name per variable, with ``writeVariable`` for mesh data and ``writeParticles`` for particles.
-``Driver`` then writes all declared data in the format selected by ``Driver.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
+``Driver`` then writes all declared data in the format selected by ``driver.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
 The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
@@ -329,8 +329,8 @@ keepGoing
 When a derived class sets ``m_keepGoing = false`` (e.g. because a threshold has been exceeded),
 :ref:`Chap:Driver` will finish the current time step — including writing any plot and checkpoint
 files — and then exit the time loop normally.
-This replaces the older pattern of returning ``dt = 0.0`` from ``computeDt``, which caused
-:ref:`Chap:Driver` to treat the stop as a fatal error and write a crash file instead of clean output.
+Returning ``dt = 0.0`` from ``computeDt`` instead makes :ref:`Chap:Driver` treat the stop as a fatal error
+and write a crash file instead of clean output.
 The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H

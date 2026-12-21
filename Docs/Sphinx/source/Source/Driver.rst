@@ -158,14 +158,25 @@ In C++ pseudo-code, this looks something like:
 Class options
 -------------
 
-Various class options are available for adjusting the behavior of the ``Driver`` class.
-Below, we include the current template options file for the ``Driver`` class.
+The options of the ``Driver`` class are set in the ``driver`` block of the case file, e.g.
+
+.. code-block:: json
+
+   "driver": {
+     "max_steps": 1000,
+     "stop_time": 1e-8,
+     "plot_interval": 10,
+     "checkpoint_interval": 100,
+     "regrid_interval": 5
+   }
+
+The options are declared in ``Driver::options()`` and listed with their defaults in :ref:`Chap:ReferenceCase`:
 
 .. literalinclude:: ../../../../Source/Driver/CD_Driver.cpp
    :language: c++
    :start-at: Driver::options()
    :end-at: return table;
-   :caption: Template input options for the ``Driver`` class.
+   :caption: Options of the ``Driver`` class (the ``driver`` block).
 
 The ``output_directory`` holds the plot and checkpoint files, the run log and the ``pout.*`` files of every run segment (see :ref:`Chap:RunSegments`). Particle plot files are written to :file:`particles/` in the directory in which the executable was run.
 

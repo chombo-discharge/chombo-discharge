@@ -97,9 +97,11 @@ An ionization event then spreads the electron's charge over a deposition stencil
 
 Which of the two is used is set by
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.cdr_products = particle  # 'mesh' or 'particle'
+   "stepper": { "type": "ItoKMCGodunovStepper", "cdr_products": "particle" }
+
+which is ``"mesh"`` or ``"particle"``:
 
 ``mesh``
    Add the production straight into the cell that produced it.
@@ -115,7 +117,7 @@ The reaction network reports a net change per species, which is split by sign fo
 
 .. note::
 
-   The production is partitioned into at most ``ItoKMCJSON.max_new_particles`` computational particles of integer weight, exactly as the Îto products are.
+   The production is partitioned into at most ``stepper.physics.max_new_particles`` computational particles of integer weight, exactly as the Îto products are.
    That key must be at least 1; the run aborts otherwise.
    The placement is stochastic, so the deposited production carries a sampling error falling off as :math:`1/\sqrt{N}` in the number of particles used.
 
@@ -127,7 +129,7 @@ The reaction network reports a net change per species, which is split by sign fo
 
 .. warning::
 
-   ``ItoKMCGodunovStepper.redistribute_cdr`` is ignored when ``cdr_products = particle``.
+   ``stepper.redistribute_cdr`` is ignored when ``"cdr_products": "particle"``.
    The reactive redistribution exists to correct the :math:`\kappa` damping that the in-cell injection imposes on a cut-cell reaction; once the production is deposited by the Îto solver it carries the solver's own cut-cell normalization, and there is no such damping left to correct.
 
 .. warning::
@@ -151,9 +153,9 @@ The chemistry is therefore evaluated at
 
 where :math:`\mathbf{E}^k` is the field at the start of the step and :math:`\theta` is set by
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.reactive_E_centering = 0.5  # Time-centering of E in the reactive step
+   "stepper": { "type": "ItoKMCGodunovStepper", "reactive_E_centering": 0.5 }
 
 The default :math:`\theta = 0.5` is the time-centered field, which removes the leading-order bias.
 Setting :math:`\theta = 1` recovers the end-of-step field and :math:`\theta = 0` the field the step started from.
@@ -220,9 +222,11 @@ coefficient is set to zero.
 
 What happens instead is selected with
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.diffusive_deposit = reflect_ito  # 'inside', 'cancel', 'reflect_rho' or 'reflect_ito'
+   "stepper": { "type": "ItoKMCGodunovStepper", "diffusive_deposit": "reflect_ito" }
+
+which is one of
 
 .. list-table::
    :header-rows: 1
@@ -245,19 +249,21 @@ What happens instead is selected with
      - follows the corrected hop
 
 The crossing point is located with the same intersection algorithm the owning :ref:`Chap:ItoSolver` is configured
-with (``ItoSolver.intersection_alg`` and ``ItoSolver.bisect_step``), so that reflection and the absorption test
+with (``stepper.ito.*.intersection_alg`` and ``stepper.ito.*.bisect_step``), so that reflection and the absorption test
 later in the advance agree on where the surface is.
 The surface normal is taken from the gradient of the implicit function there and the overshoot is mirrored about
 it, so a point that would have landed at depth :math:`d` inside comes to rest at depth :math:`d` outside.
 A reflection that cannot place the particle back in the fluid -- at a concave corner, or in a feature thinner than
 the hop -- is retried once and then falls back to the pre-hop position.
-Counts of crossings, and of reflections that fell back, are printed at ``ItoKMCGodunovStepper.verbosity > 5``.
+Counts of crossings, and of reflections that fell back, are printed when ``stepper.verbosity`` is larger than 5.
 
 A separate switch controls whether the stochastic hop enters :math:`\rho^\dagger` at all:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.rho_dagger_hop = true  # Include the stochastic hop in rho^dagger
+   "stepper": { "type": "ItoKMCGodunovStepper", "rho_dagger_hop": true }
+
+which includes the stochastic hop in :math:`\rho^\dagger`.
 
 With ``false`` the particle still takes the hop, but the deposit displaces by :math:`\Delta t\nabla D` alone.
 The :math:`\nabla D` drift is never left out, being deterministic mean transport that the explicit half of the
@@ -307,7 +313,7 @@ effect is invisible on the grid, and the alternative is an artefact several time
 .. note::
 
    Two cases are not detected.
-   A hop passing clean *through* geometry thinner than ``ItoSolver.bisect_step`` leaves both endpoints outside the
+   A hop passing clean *through* geometry thinner than ``stepper.ito.*.bisect_step`` leaves both endpoints outside the
    solid and is invisible to the crossing test, and a reflected position is not tested against the domain
    boundary.
 
@@ -323,13 +329,18 @@ Filters are applied as follows:
    \rho_i = \alpha\rho_i + \frac{1-\alpha}{2}\left(\rho_{i+s} + \rho_{i-s}\right).
 
 where :math:`\alpha` is a filtering factor and :math:`s` a stride.
-Users can apply this filtering by adjusting the following input options:
+Users can apply this filtering by adjusting the following options of the ``stepper`` block:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.rho_filter_num        = 0    # Number of filterings for the space-density
-   ItoKMCGodunovStepper.rho_filter_max_stride = 1    # Maximum stride for filter
-   ItoKMCGodunovStepper.rho_filter_alpha      = 0.5  # Filtering factor (0.5 is a bilinear filter)		
+   "stepper": {
+     "type": "ItoKMCGodunovStepper",
+     "rho_filter_num": 0,
+     "rho_filter_max_stride": 1,
+     "rho_filter_alpha": 0.5
+   }
+
+Here ``rho_filter_num`` is the number of filter passes over the space charge, ``rho_filter_max_stride`` the largest stride, and ``rho_filter_alpha`` the filtering factor (0.5 is a bilinear filter).
 
 .. warning::
 
@@ -548,9 +559,11 @@ These specifications follow a pre-defined JSON format which is discussed in deta
 
 .. tip::
 
-   While JSON files do not formally support comments, the JSON submodule used by ``chombo-discharge`` allows them.
+   While JSON files do not formally support comments, a chemistry file read through ``chemistry_file`` may contain them.
+   A case file, and so a chemistry given inline in it, may not.
 
-In a case file, the chemistry is given inline as ``stepper.physics.chemistry``, which holds what the chemistry file (``ItoKMCJSON.chemistry_file``) would hold.
+In a case file, the chemistry is given inline as ``stepper.physics.chemistry``.
+It can also be read from a separate JSON file named by ``stepper.physics.chemistry_file``, which is used when ``chemistry`` is not given.
 The stepper builds its physics from ``stepper.physics``, takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``, and takes the case's ``voltage`` as a function of the time ``t``.
 The solver blocks are required only for the species the chemistry has: ``stepper.ito`` for Ito species, ``stepper.cdr`` for CDR or solid species, and ``stepper.rte`` for photon species.
 A solver block without species is never read, and the run stops on it like on any other unread block:
@@ -587,11 +600,11 @@ A key that the parser does not read, such as a misspelled ``"points"`` where ``"
 Such keys are reported together with the object they appear in, the allowed key they most likely misspell (if one is close enough), and the full list of allowed keys.
 Some keys are only read for some settings of another key (e.g. ``"species"`` in ``"particle placement"`` is only read by the ``downstream`` method), and are reported as unknown otherwise.
 
-Whether an unknown key is a warning or an error is set by the required option
+Whether an unknown key is a warning or an error is set by the required option ``unknown_keys`` of ``stepper.physics``, which is ``"warn"`` or ``"abort"``:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCJSON.unknown_keys = abort    ## 'warn' or 'abort' on JSON keys that the parser does not read
+   "physics": { "type": "ItoKMCJSON", "unknown_keys": "abort" }
 
 Gas law
 -------
@@ -2037,7 +2050,7 @@ An example JSON specification for an efficiency computed versus :math:`E` is
     ]
 
 where the file ``efficiencies.dat`` must contain two-column data containing values of :math:`E` along the first column and efficiencies along the second column.
-This method follows the same as ``efficiency vs E/N`` where the data in the input file is put in a lookup table.
+This method follows the same as ``efficiency vs E/N`` where the data in the file is put in a lookup table.
 
 Quenching
 _________
@@ -2206,20 +2219,23 @@ Printing rates
 ______________
 
 ``ItoKMCJSON`` can print the plasma reaction rates (including photon-generating ones) to file.
-This is done through an optional input argument ``print_rates`` in the input file (not the JSON specification).
-The following options are supported:
+This is done through the option ``print_rates`` of ``stepper.physics`` (not of the chemistry).
+The following options are supported, shown with their defaults except ``print_rates``, which is ``false`` by default:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCJSON.print_rates            = true
-   ItoKMCJSON.print_rates_minEN      = 1
-   ItoKMCJSON.print_rates_maxEN      = 1000
-   ItoKMCJSON.print_rates_num_points = 200
-   ItoKMCJSON.print_rates_spacing    = exponential
-   ItoKMCJSON.print_rates_filename   = fluid_rates.dat
-   ItoKMCJSON.print_rates_pos        = 0 0 0
+   "physics": {
+     "type": "ItoKMCJSON",
+     "print_rates": true,
+     "print_rates_minEN": 1.0,
+     "print_rates_maxEN": 1000.0,
+     "print_rates_num_points": 200,
+     "print_rates_spacing": "exponential",
+     "print_rates_filename": "fluid_rates.dat",
+     "print_rates_pos": [0.0, 0.0, 0.0]
+   }
 
-Setting ``ItoKMCJSON.print_rates`` to true in the input file will write all reaction rates as column data :math:`E/N, k(E/N)`.
+Setting ``print_rates`` to ``true`` will write all reaction rates as column data :math:`E/N, k(E/N)`.
 Here, :math:`k` indicates the *fluid rate*, so for a reaction :math:`A + B + C \xrightarrow{k}\ldots` it will include the rate :math:`k`.
 Reactions are ordered identical to the order of the reactions in the JSON specification.
 This feature is mostly used for debugging or development efforts.
@@ -2587,8 +2603,8 @@ Each solid species is transported by its own CDR solver on the solid phase, with
 The update is explicit, and the solid species restrict the time step through their CFL condition and through their dielectric relaxation time :math:`\epsilon_0/\sigma_s` with :math:`\sigma_s = \sum_s |Z_s| q_\text{e}\mu_s n_s`.
 The diffusive flux is zero through the embedded boundaries and the domain boundaries.
 
-The domain boundary conditions of the solid species do not use the ``bc`` options of the CDR solver class (e.g. ``CdrCTU.bc.x.lo``), which only apply to the CDR species in the gas.
-Instead, each solid species gives its own boundary conditions in ``domain bc``, with keys ``x.lo``, ``x.hi``, ``y.lo``, ``y.hi`` (and ``z.lo``, ``z.hi`` in 3D) and values ``outflow`` or ``wall``.
+The domain boundary conditions of the solid species do not use the ``bc`` options of the CDR solver class (e.g. ``stepper.cdr.*.bc.x.lo``), which only apply to the CDR species in the gas.
+Instead, each solid species gives its own boundary conditions in ``domain bc``, with keys ``x.lo``, ``x.hi``, ``y.lo``, ``y.hi`` (and ``z.lo``, ``z.hi`` in 3D) and values ``"outflow"`` or ``"wall"``.
 A side that is not given is ``outflow``.
 
 The space charge of the solid species enters the field solve on the solid side.
@@ -2827,10 +2843,10 @@ We point out that limiting is not possible if both species on the left hand side
    The above features have been implemented in order to push the algorithm towards coarser grids and larger time steps.
    It is essential that the user checks that the model converges when these features are applied.
       
-Example programs
-================
+Examples
+========
 
-Example programs that use the Îto-KMC module are given in
+Examples that use the Îto-KMC module are given in
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/ItoKMC/AirBasic` for a basic streamer discharge in atmospheric air.
 * :file:`$DISCHARGE_HOME/Exec/Examples/ItoKMC/AirDBD` for a streamer discharge over a dielectric.

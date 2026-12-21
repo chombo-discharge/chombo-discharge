@@ -183,11 +183,11 @@ These additional complications are taken care of inside ``a_divG``, but are not 
 State redistribution
 ____________________
 
-With ``which_redistribution = state``, the solvers use weighted state redistribution :cite:`BergerGiuliani2021,Giuliani2022`, following the implementation in AMReX.
+With ``"which_redistribution": "state"``, the solvers use weighted state redistribution :cite:`BergerGiuliani2021,Giuliani2022`, following the implementation in AMReX.
 The update starts from the provisional state :math:`U_{\mathbf{i}} = \phi_{\mathbf{i}}^k - \Delta t D_{\mathbf{i}}^c`, which is conservative but unstable in small cells.
-Each cut cell whose volume fraction is below a target :math:`\kappa_t` (``AmrMesh.srd_target_volfrac``, 0.5 by default) is merged with up to :math:`2^{\textrm{DIM}}-1` neighbors into a neighborhood whose volume reaches the target.
+Each cut cell whose volume fraction is below a target :math:`\kappa_t` (``mesh.srd_target_volfrac``, 0.5 by default) is merged with up to :math:`2^{\textrm{DIM}}-1` neighbors into a neighborhood whose volume reaches the target.
 A cell that is part of :math:`N_{\mathbf{r}}` neighborhoods (its own included) contributes the weight :math:`\alpha_1/N_{\mathbf{r}}` to each of the others, where :math:`\alpha_1` makes the neighborhood volume equal to the target, and :math:`\alpha_0` to its own.
-Each neighborhood has a weighted average :math:`\hat{U}` and centroid, and a limited linear reconstruction :math:`q` of the neighborhood averages (``AmrMesh.srd_order`` = 2; 0 uses the averages only).
+Each neighborhood has a weighted average :math:`\hat{U}` and centroid, and a limited linear reconstruction :math:`q` of the neighborhood averages (``mesh.srd_order`` = 2; 0 uses the averages only).
 The new state of a cell is the weighted average of the reconstructions of the neighborhoods that contain it, evaluated at its centroid,
 
 .. math::
@@ -427,7 +427,7 @@ where for the superbee slope we have :math:`\Delta_1 = \text{minmod}\left(\Delta
 
    In streamer simulations, the sharpening along the diagonals bends the space-charge layer at the streamer head.
    In axisymmetric simulations this can make a positive streamer branch off the axis into a ring.
-   The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (``CdrCTU.use_ctu = false``, with the donor-cell time step).
+   The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (``"use_ctu": false``, with the donor-cell time step).
    For this reason the streamer examples use the minmod limiter.
 
 Embedded boundaries
@@ -435,7 +435,7 @@ ___________________
 
 Where the flow leaves the EB, the EB is an inflow boundary with the state :math:`\phi_{\textrm{EB}} = \max\left(0, -F_{\textrm{EB}}/(\mathbf{v}\cdot\mathbf{n})\right)`, where :math:`F_{\textrm{EB}}` is the EB flux (positive out of the fluid) and :math:`\mathbf{n}` the EB normal pointing into the fluid.
 An EB flux out of the fluid where the flow leaves the EB gives :math:`\phi_{\textrm{EB}} = 0`; the EB flux itself still enters the divergence.
-With ``CdrCTU.eb_inflow_state = true``, this enters the discretization in two places:
+With ``"eb_inflow_state": true``, this enters the discretization in two places:
 
 * The slope of a cut cell on a side that the EB closes uses :math:`\phi_{\textrm{EB}}` as the neighbor, instead of the difference on the other side.
 * The fluid that crosses an outgoing face of a cut cell during a time step comes from the cell only until the flow has carried the EB (a plane through the EB centroid) to the face; after that it is fluid that entered through the EB.
@@ -446,7 +446,7 @@ Without this, a small cut cell where the flow leaves the EB can lose much more m
 Flux correction
 _______________
 
-With ``CdrCTU.flux_correction = true``, the face states are corrected so that the advective update stays non-negative (flux-corrected transport, limited to positivity).
+With ``"flux_correction": true``, the face states are corrected so that the advective update stays non-negative (flux-corrected transport, limited to positivity).
 The first-order CTU states (no slopes) give a non-negative update.
 The difference between the second-order and the first-order states is a correction which can make the update negative.
 For each cell, the corrections that take mass out of it are added up and limited to the mass that the first-order update leaves in the cell.
@@ -482,8 +482,19 @@ Integrators that do not extrapolate in time, such as the Heun method in ``Advect
 Class options
 _____________
 
-When running the ``CdrCTU`` solver the user can adjust the advective algorithm by turning on/off slope limiters and the transverse term through the class options:
-Several options are available for adjusting the behavior of the discretization, as given below:
+When running the ``CdrCTU`` solver the user can adjust the advective algorithm by turning on/off slope limiters and the transverse term through the class options.
+The options of the CDR solvers are set under the ``"*"`` key of ``stepper.cdr``, and apply to every species:
+
+.. code-block:: json
+
+   "stepper": {
+     "cdr": {
+       "type": "CdrCTU",
+       "*": { "slope_limiter": "mc", "use_ctu": true, "plt_vars": ["phi", "vel"] }
+     }
+   }
+
+The options are listed with their defaults in :ref:`Chap:ReferenceCdrCTU`, and are declared below:
 
 .. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrCTU.cpp
    :language: c++
@@ -492,16 +503,16 @@ Several options are available for adjusting the behavior of the discretization, 
 
 We do not discuss all options here, but note the following:
 
-* ``CdrCTU.slope_limiter``, which must be *none*, *minmod*, *mc*, or *superbee*.
-* ``CdrCTU.use_ctu``, which must be *true* or *false*.
+* ``slope_limiter``, which must be ``"none"``, ``"minmod"``, ``"mc"``, or ``"superbee"``.
+* ``use_ctu``, which must be ``true`` or ``false``.
   If setting this to false, transverse terms are turned off the ``CdrCTU`` will use the donor-cell scheme and time step restriction.
 * All options that begin with ``gmg_`` indicate control over how the geometric multigrid algorithm operates, e.g., number of smoothings on each level or the bottom solver type.
-  In particular, ``gmg_coarse_fine_fluxes`` (default ``reflux``) selects how the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` applies a separate reflux correction step, while ``coarsen`` fills them by conservatively averaging the fine-level fluxes computed from the composite solution.
+  In particular, ``gmg_coarse_fine_fluxes`` (default ``"reflux"``) selects how the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` applies a separate reflux correction step, while ``coarsen`` fills them by conservatively averaging the fine-level fluxes computed from the composite solution.
   The two formulations are mathematically equivalent.
-* ``CdrCTU.plt_vars`` indicate which variables are added to plot files.
-* ``CdrCTU.which_redistribution`` selects the cut-cell stabilization, see :ref:`Chap:ExplicitDivergence`.
-* ``CdrCTU.eb_inflow_state`` and ``CdrCTU.flux_correction`` turn on the EB inflow state and the flux correction described above.
-* ``CdrCTU.bc.*`` set the domain boundary conditions.
+* ``plt_vars`` indicate which variables are added to plot files.
+* ``which_redistribution`` selects the cut-cell stabilization, see :ref:`Chap:ExplicitDivergence`.
+* ``eb_inflow_state`` and ``flux_correction`` turn on the EB inflow state and the flux correction described above.
+* ``bc.x.lo``, ``bc.x.hi``, ``bc.y.lo``, ... set the domain boundary conditions, one of ``"data"``, ``"function"``, ``"wall"``, ``"outflow"`` and ``"solver"``.
   With ``outflow``, the flux through a boundary face is the computed (upwind) advective flux where it leaves the domain; nothing flows in, and there is no diffusive flux.
 
 .. _Chap:CdrGodunov:
@@ -515,7 +526,7 @@ This class borrows from ``Chombo`` internals (specifically, ``EBAdvectLevelInteg
 ``CdrGodunov`` supplies (almost) the same discretization as ``CdrCTU`` with the exception that the underlying discretization can also be used for the incompressible Navier-Stokes equation.
 However, it only supports the monotonized central difference limiter. 
 
-With AMR, ``CdrGodunov`` requires ``AmrMesh.eb_ghost`` :math:`\geq 4`, because ``EBAdvectLevelIntegrator`` fills ghost cells four cells out from each finer grid.
+With AMR, ``CdrGodunov`` requires ``mesh.eb_ghost`` :math:`\geq 4`, because ``EBAdvectLevelIntegrator`` fills ghost cells four cells out from each finer grid.
 
 .. caution::
    
@@ -576,12 +587,14 @@ Adjusting output
 ________________
 
 It is possible to adjust solver output when plotting data.
-This is done through the input file for the class that you're using.
-For example, for the ``CdrCTU`` implementation the following variables are available: 
+This is done with the option ``plt_vars`` in ``stepper.cdr["*"]``.
+For example, for the ``CdrCTU`` implementation the following variables are available:
 
-.. code-block:: text
+.. code-block:: json
 
-   CdrCTU.plt_vars = phi vel src dco ebflux  # Plot variables. Options are 'phi', 'vel', 'dco', 'src'		
+   "cdr": { "type": "CdrCTU", "*": { "plt_vars": ["phi", "vel", "src", "dco", "ebflux"] } }
+
+The options are ``phi``, ``vel``, ``dco``, ``src`` and ``ebflux``.
 
 .. _Chap:CdrSpecies:
 

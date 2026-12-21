@@ -660,7 +660,7 @@ The copies go through the realm's coarse-to-fine particle ghost masks, whose wid
 * ``Halo``: :math:`r/2` for CIC and :math:`r` for TSC.
 * ``Transition``: :math:`r/2 + 1` for CIC and :math:`r + 1` for TSC.
 
-Every width must be smaller than ``AmrMesh.min_block_size``, which is checked when a solver registers its deposition.
+Every width must be smaller than ``mesh.min_block_size``, which is checked when a solver registers its deposition.
 
 .. _Chap:IrregularDeposition:
 
@@ -789,7 +789,7 @@ At each level in the tree recursion one chooses an axis for partitioning one sub
 The particles in each leaf of the tree can then be merged into new particles, one per leaf.
 What distinguishes the kd-based mergers from one another is the rule used to choose each split plane, the rule used to stop the recursion, and whether the tree is built per cell or per patch:
 
-* ``kd_cell`` builds one tree **per cell**. ``ItoSolver.kd_partition`` chooses the split rule: ``weight`` splits so the two halves carry as nearly equal *weight* as possible, ``count`` so they hold as nearly equal a particle *count* as possible, and ``hybrid`` takes one then the other by node size.
+* ``kd_cell`` builds one tree **per cell**. ``stepper.ito.*.kd_partition`` chooses the split rule: ``weight`` splits so the two halves carry as nearly equal *weight* as possible, ``count`` so they hold as nearly equal a particle *count* as possible, and ``hybrid`` takes one then the other by node size.
 * ``kd_patch`` and ``kd_amr`` build one tree **per patch**, splitting at the count or weight median and stopping on a live per-cell quota.
 
 Per-cell kd-merges
@@ -832,7 +832,7 @@ Since the weight in the leaves of the tree differ by at most one, the resulting 
    Left: Original particles with weights between 1 and 100.
    Right: Merged particles.
 
-``ItoSolver.kd_placement`` chooses what the scatter-leaf does with a finished leaf.
+``stepper.ito.*.kd_placement`` chooses what the scatter-leaf does with a finished leaf.
 With ``centroid`` it computes the weight-averaged position and energy over all particles in the leaf.
 Particle weights need not be integers, but the ``weight`` partition may create new particles at the kd boundaries (see warning above), so the total computational-particle count may exceed the target by a small amount during the build before being reduced. The ``count`` partition divides no particle and so never overshoots.
 
@@ -882,7 +882,7 @@ Nearest-neighbour algorithms merge each particle with a spatially close partner 
 .. _nn-pair-merging:
 
 ``nn_amr`` is a distributed, MPI-safe merge that operates collectively across the whole AMR hierarchy.
-Its three ``ItoSolver.nn_search`` backends share the same propose/judge/verdict protocol and differ only in how merge candidates are found.
+Its three ``stepper.ito.*.nn_search`` backends share the same propose/judge/verdict protocol and differ only in how merge candidates are found.
 Each *round* proceeds as follows:
 
 #. Ghost particles are refilled (fresh, exactly once per round) so that a particle's nearest neighbour may be one owned by another patch or rank.
@@ -896,25 +896,25 @@ Merged particles need globally unique ids that cannot collide across ranks or ro
 
    All three backends require a particle ghost mask (width-1 for ``onecell``; width equal to the configured merge distance, or 1, for ``tree``/``hash``), which is only built during a regrid.
    The mask must therefore be registered *before* the grids are (re)built -- registering it late leaves it empty and the neighbour search will not see cross-patch particles.
-   ``ItoSolver`` registers the mask unconditionally, so ``merge_method = nn_amr`` works whether it is the per-step method or only the regrid-time one.
+   ``ItoSolver`` registers the mask unconditionally, so ``"merge_method": "nn_amr"`` works whether it is the per-step method or only the regrid-time one.
 
-In ``ItoSolver`` the behaviour is tuned through ``nn_iterate`` (repeat the local trivial-tier merges within a round until no further local pairs remain), ``nn_fallback`` (how many additional candidate neighbours to consider when the nearest is unavailable), ``nn_max_rounds`` (cap the number of rounds a single call may run, so the cost stays bounded rather than running to full convergence), and, for ``nn_search = tree``/``hash`` only, ``nn_max_cell_dist`` (cap the neighbour search radius in cells; ``onecell``'s search radius is fixed at 1 and does not read this).
+In ``ItoSolver`` the behaviour is tuned through ``nn_iterate`` (repeat the local trivial-tier merges within a round until no further local pairs remain), ``nn_fallback`` (how many additional candidate neighbours to consider when the nearest is unavailable), ``nn_max_rounds`` (cap the number of rounds a single call may run, so the cost stays bounded rather than running to full convergence), and, for ``"nn_search": "tree"``/``hash`` only, ``nn_max_cell_dist`` (cap the neighbour search radius in cells; ``onecell``'s search radius is fixed at 1 and does not read this).
 
-Whole-patch BVH search (``nn_search = tree``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Whole-patch BVH search (``"nn_search": "tree"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``nn_search = tree`` is implemented as ``ParticleManagement::mergeNearestNeighborsTree`` in :file:`$DISCHARGE_HOME/Source/Particle/CD_NearestNeighborParticleMerge.H`, and searches for candidates via one whole-patch ``PointCloudBVH`` per patch.
+``"nn_search": "tree"`` is implemented as ``ParticleManagement::mergeNearestNeighborsTree`` in :file:`$DISCHARGE_HOME/Source/Particle/CD_NearestNeighborParticleMerge.H`, and searches for candidates via one whole-patch ``PointCloudBVH`` per patch.
 
-Per-cell BVH search (``nn_search = onecell``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Per-cell BVH search (``"nn_search": "onecell"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``nn_search = onecell`` is implemented as ``ParticleManagement::mergeNearestNeighborsOneCell`` in the same file, and instead builds one ``PointCloudBVH`` per occupied grid cell.
+``"nn_search": "onecell"`` is implemented as ``ParticleManagement::mergeNearestNeighborsOneCell`` in the same file, and instead builds one ``PointCloudBVH`` per occupied grid cell.
 A query only ever searches its own cell and its Moore-adjacent neighbours, so its merge distance is structurally fixed at Chebyshev cell distance 1.
 
-Whole-patch hash-grid search (``nn_search = hash``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Whole-patch hash-grid search (``"nn_search": "hash"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``nn_search = hash`` is implemented as ``ParticleManagement::mergeNearestNeighborsHash`` in the same file -- identical algorithm and tunables to ``tree``, but searches via one whole-patch ``PointCloudHashGrid`` (a uniform spatial hash grid) per patch instead of a ``PointCloudBVH``.
+``"nn_search": "hash"`` is implemented as ``ParticleManagement::mergeNearestNeighborsHash`` in the same file -- identical algorithm and tunables to ``tree``, but searches via one whole-patch ``PointCloudHashGrid`` (a uniform spatial hash grid) per patch instead of a ``PointCloudBVH``.
 Both point-cloud types expose an identical query interface, and the two entry points share one generic implementation selected via a template parameter over the point-cloud type.
 
 Whole-patch kd-merges
@@ -924,7 +924,7 @@ _____________________
 Both are distributed, MPI-safe whole-container merges declared in :file:`$DISCHARGE_HOME/Source/Particle/CD_KDParticleMerge.H`, and both use the same tree build and the same per-cell quota; they differ only in how patch boundaries are treated.
 
 Each patch's particles are split purely by position into a kd-tree, never snapped to the grid, since particles near a cell face must be able to merge across it.
-The longest axis is bisected at the *count median* -- the plane putting half the node's particles on either side -- while the node is still larger than the ``ItoSolver.kd_partition`` crossover, and at the *weight median* -- half the node's particle weight on either side -- once it is smaller.
+The longest axis is bisected at the *count median* -- the plane putting half the node's particles on either side -- while the node is still larger than the ``stepper.ito.*.kd_partition`` crossover, and at the *weight median* -- half the node's particle weight on either side -- once it is smaller.
 Above that scale a split's job is to apportion leaves between cells, which is a question about counts; below it there is little left to apportion and the weight median drives the resulting super-particles toward equal weight.
 
 Splitting is governed by a **live per-cell quota**.
@@ -943,16 +943,16 @@ Unlike ``nn_amr`` there is no iteration, fallback or max-cell-distance equivalen
 The maximum extent of a mergeable group is fixed at one cell width rather than exposed as an option: it is a physical bound rather than a dial, and it matches the hardcoded width-1 ghost halo.
 One option applies to both algorithms:
 
-* ``ItoSolver.kd_partition`` -- the split rule, given as the group size at or below which the split plane switches from the count median to the weight median. ``weight`` and ``count`` are the two limits of that rule; ``hybrid`` puts the crossover at ``ItoSolver.kd_hybrid_leaf_dx`` cell widths.
-* ``ItoSolver.split_placement`` -- where the pieces of a split particle go: at the parent (``center``), jittered by the local interparticle spacing (``jitter``), or uniformly in the owning cell (``cell``). ``center`` leaves the pieces co-located, which costs distinct positions without costing weight uniformity.
-* ``ItoSolver.kd_placement`` -- where each group's merged particle is placed: at the group's weighted ``centroid``, at a weight-proportional ``sample`` of its own members, or at a ``random`` point in its bounding box. Because these groups are not snapped to the grid, any of the three (the centroid included) may put the particle in a different cell from the one the per-cell quota counted the group in.
+* ``stepper.ito.*.kd_partition`` -- the split rule, given as the group size at or below which the split plane switches from the count median to the weight median. ``weight`` and ``count`` are the two limits of that rule; ``hybrid`` puts the crossover at ``stepper.ito.*.kd_hybrid_leaf_dx`` cell widths.
+* ``stepper.ito.*.split_placement`` -- where the pieces of a split particle go: at the parent (``center``), jittered by the local interparticle spacing (``jitter``), or uniformly in the owning cell (``cell``). ``center`` leaves the pieces co-located, which costs distinct positions without costing weight uniformity.
+* ``stepper.ito.*.kd_placement`` -- where each group's merged particle is placed: at the group's weighted ``centroid``, at a weight-proportional ``sample`` of its own members, or at a ``random`` point in its bounding box. Because these groups are not snapped to the grid, any of the three (the centroid included) may put the particle in a different cell from the one the per-cell quota counted the group in.
 
 .. _kd-tree-carve-merging:
 
-Carved patch boundaries (``kd_amr_boundary = carve``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Carved patch boundaries (``"kd_amr_boundary": "carve"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``kd_amr_boundary = carve`` is implemented as ``ParticleManagement::mergeKDCarve``.
+``"kd_amr_boundary": "carve"`` is implemented as ``ParticleManagement::mergeKDCarve``.
 It builds the tree over each patch's local *plus ghost* particles, and then classifies every group in one of three ways:
 
 * *Interior* -- none of its members' cells are exposed to any neighbouring patch or level, and it holds no ghost member. Such a group merges immediately, with zero communication.
@@ -991,10 +991,10 @@ This is cheaper than ``kd_amr`` and free of communication, at the cost of no coo
    The caller must *not* fill a ghost halo before calling ``kd_patch``.
    A ghost particle reaching the merge would be merged locally while its true owner merges it too, double-counting its weight.
 
-Nearest-neighbour skin (``kd_amr_boundary = nn``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nearest-neighbour skin (``"kd_amr_boundary": "nn"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``kd_amr_boundary = nn`` keeps the tree build and per-cell quota but replaces the carve with the nearest-neighbour pair merge, splitting the particles across two containers so that neither tier can merge what the other already did.
+``"kd_amr_boundary": "nn"`` keeps the tree build and per-cell quota but replaces the carve with the nearest-neighbour pair merge, splitting the particles across two containers so that neither tier can merge what the other already did.
 
 First, ``ParticleManagement::mergeKDInterior`` commits every group that holds **no ghost** into a separate container, and removes its members from the working one.
 Holding no ghost is the whole safety condition, and it costs no communication to check: every member of such a group is resident in this patch, and any other patch that draws one of them into a group of its own necessarily sees it as a ghost, which disqualifies that group there by the same test.

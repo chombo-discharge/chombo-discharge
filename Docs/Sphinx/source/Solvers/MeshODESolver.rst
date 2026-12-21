@@ -139,30 +139,31 @@ Users can also choose to turn on/off slope limiters when putting the solution on
    The source term :math:`\vec{S}` is also allocated on the new mesh, but is not interpolated onto the new grids.
    It must therefore be set by the user after calling the regrid function.
 
-Input options
--------------
+Options
+-------
 
-Several input options are available for configuring the run-time configuration of ``MeshODESolver``, which are listed below
+The options of ``MeshODESolver`` are set in its block of the case file, which is ``stepper.ode`` in the ``MeshODE`` time stepper.
+They are listed with their defaults in :ref:`Chap:ReferenceMeshODESolver`, and declared below
 
 .. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.cpp
    :language: c++
    :start-at: MeshODESolver::options()
    :end-at: return table;
-   :caption: Input options for the ``MeshODESolver`` class.
-	     All options are run-time configurable.   
+   :caption: Options of the ``MeshODESolver`` class.
+	     All options can be changed while running.
 
 I/O
 ---
 
-The user can add :math:`\vec{\phi}` and :math:`\vec{S}` to output files by specifying these in the input script.
+The user can add :math:`\vec{\phi}` and :math:`\vec{S}` to output files with the option ``plt_vars``.
 These variables are named
 
-.. code-block:: text
+.. code-block:: json
 
-   MeshODESolver.plt_vars = phi rhs
+   "ode": { "type": "MeshODESolver", "plt_vars": ["phi", "rhs"] }
 
 Only ``phi`` and ``rhs`` are recognized as valid arguments.
-If choosing to omit output variables for the solver, one can put e.g. ``MeshODESolver.plt_vars = -1``. 
+If choosing to omit output variables for the solver, one can give an empty list, ``"plt_vars": []``.
 
 .. note::
 

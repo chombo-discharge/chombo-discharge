@@ -131,19 +131,20 @@ which gives
 
 where :math:`\mathbf{i}_{\textrm{fine}}` is the set of cut-cells that occur when refining the coarse-grid cut-cell :math:`\mathbf{i}_{\textrm{coar}}` and :math:`r` is the refinement factor between the two grid levels. 
 In this case :math:`\vec{\phi}` is strictly conserved.
-Users can switch between these two methods by specifying the proper configuration option in the configuration file.
+Users can switch between these two methods with the option ``regrid``, which is ``"conservative"`` (the default) or ``"arithmetic"``.
 
-Input options
--------------
+Options
+-------
 
-Several input options are available for configuring the run-time configuration of ``SurfaceODESolver``, which are listed below
+The options of ``SurfaceODESolver`` are set in its block of the case file, which is ``stepper.surface`` in the time steppers that have one, such as those of ``CdrPlasma`` and ``ItoKMC``.
+They are listed with their defaults in :ref:`Chap:ReferenceSurfaceODESolver`, and declared below
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolverImplem.H
    :language: c++
    :start-at: SurfaceODESolver<N>::options()
    :end-at: return table;
-   :caption: Input options for the ``SurfaceODESolver<N>`` class.
-	     All options are run-time configurable.   
+   :caption: Options of the ``SurfaceODESolver<N>`` class.
+	     All options can be changed while running.
 
 .. note::
 

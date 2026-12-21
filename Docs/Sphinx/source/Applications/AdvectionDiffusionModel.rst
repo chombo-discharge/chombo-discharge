@@ -103,7 +103,7 @@ By default, the initial data for this problem is given by a super-Gaussian blob
    \phi\left(\mathbf{x},t=0\right) = \phi_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^4}{2R^4}\right),
 
 where :math:`\phi_0` is an amplitude, :math:`\mathbf{x}_0` is the blob center and :math:`R` is the blob radius.
-These are set by the input options ``stepper.blob_amplitude``, ``stepper.blob_radius`` and ``stepper.blob_center``.
+These are set by the options ``stepper.blob_amplitude``, ``stepper.blob_radius`` and ``stepper.blob_center``.
 
 Custom value
 ____________
@@ -192,7 +192,7 @@ Boundary conditions
 -------------------
 
 At the EB, this module uses a wall boundary condition (i.e. no flux into or out of the EB).
-On domain edges (faces in 3D), the user can select between wall boundary conditions or outflow boundary conditions by selecting the corresponding input option for the solver.
+On domain edges (faces in 3D), the user can select between wall boundary conditions or outflow boundary conditions with the ``bc`` options of the solver in ``stepper.cdr["*"]``, e.g. ``"bc": { "x": { "lo": "wall", "hi": "outflow" } }``.
 See :ref:`Chap:CdrCTU`.
 
 Cell refinement
@@ -225,7 +225,7 @@ Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:
 Solver configuration
 --------------------
 
-The ``AdvectionDiffusionStepper`` and ``AdvectionDiffusionTagger`` classes come with user-configurable input options that can be adjusted at runtime.
+The ``AdvectionDiffusionStepper`` and ``AdvectionDiffusionTagger`` classes are configured in the ``stepper`` block (with ``"type": "AdvectionDiffusion"``) and the ``stepper.tagger`` block (with ``"type": "AdvectionDiffusionTagger"``) of the case file.
 The configuration options for ``AdvectionDiffusionStepper`` are given below:
 
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
@@ -233,10 +233,10 @@ The configuration options for ``AdvectionDiffusionStepper`` are given below:
    :start-at: AdvectionDiffusionStepper::options()
    :end-at: return table;
 
-Example programs
-----------------
+Examples
+--------
 
-Some example programs for this module are given in
+Some examples for this module are given in
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/AdvectionDiffusion/DiagonalFlowNoEB`
 * :file:`$DISCHARGE_HOME/Exec/Examples/AdvectionDiffusion/PipeFlow`

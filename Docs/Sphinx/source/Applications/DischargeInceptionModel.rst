@@ -332,20 +332,23 @@ The particle integration step size is then selected according to the following h
    \Delta X &= \min\left(\Delta X, \Delta_{\textrm{grid,max}}\Delta x\right) \\
    \Delta X &= \max\left(\Delta X, \Delta_{\textrm{grid,min}}\Delta x\right).
 
-These parameters are implemented through the following input options:
+These parameters are the following options of the ``stepper`` block:
 
-.. code-block:: text
+.. code-block:: json
 
-   # Particle integration controls
-   DischargeInceptionStepper.min_phys_dx      = 1.E-10		## Minimum permitted physical step size
-   DischargeInceptionStepper.max_phys_dx      = 1.E99		## Maximum permitted physical step size
-   DischargeInceptionStepper.min_grid_dx      = 0.5		## Minimum permitted grid step size
-   DischargeInceptionStepper.max_grid_dx      = 5.0		## Maximum permitted grid step size
-   DischargeInceptionStepper.alpha_dx         = 5.0		## Step size relative to avalanche length
-   DischargeInceptionStepper.grad_alpha_dx    = 0.1		## Maximum step size relative to alpha/grad(alpha)
-   DischargeInceptionStepper.townsend_grid_dx = 2.0		## Space step to use for Townsend tracking		
+   "stepper": {
+     "type": "DischargeInceptionStepper",
+     "min_phys_dx": 1e-10,
+     "max_phys_dx": 1e99,
+     "min_grid_dx": 0.5,
+     "max_grid_dx": 5.0,
+     "alpha_dx": 5.0,
+     "grad_alpha_dx": 0.1,
+     "townsend_grid_dx": 2.0
+   }
 
-Note that the input variable ``townsend_grid_dx`` determines the spatial step (relative to the grid resolution :math:`\Delta x`) when tracking ions for the Townsend region reconstruction.
+Here ``min_phys_dx`` and ``max_phys_dx`` are the smallest and largest physical step, ``min_grid_dx`` and ``max_grid_dx`` the smallest and largest step relative to the grid resolution, ``alpha_dx`` the step relative to the avalanche length :math:`1/\overline{\alpha}`, and ``grad_alpha_dx`` the largest step relative to :math:`\overline{\alpha}/\left|\nabla\overline{\alpha}\right|`.
+The option ``townsend_grid_dx`` determines the spatial step (relative to the grid resolution :math:`\Delta x`) when tracking ions for the Townsend region reconstruction.
 
 
 Critical volume
@@ -464,18 +467,18 @@ The discharge inception model runs its own mesh refinement routine, which refine
    \alpha_{\text{eff}}\left(\left|\mathbf{E}\right|, \mathbf{x}\right)\Delta x > \lambda,
 
 where :math:`\lambda` is a user-specified refinement criterion.
-The user can control refinement buffers and criterion through the following input options (see :ref:`Chap:DischargeInceptionConfiguration`).
+The user can control refinement buffers and criterion through the following options of ``stepper.tagger``, with ``"type": "DischargeInceptionTagger"`` (see :ref:`Chap:DischargeInceptionConfiguration`).
 
-* ``DischargeInceptionTagger.buffer`` Adds a buffer region around tagged cells.
-* ``DischargeInceptionTagger.max_voltage`` Maximum voltage that will be simulated.
-* ``DischargeInceptionTagger.ref_alpha`` Sets the refinement criterion :math:`\lambda` as above.
+* ``buffer`` Adds a buffer region around tagged cells.
+* ``max_voltage`` Maximum voltage that will be simulated.
+* ``ref_alpha`` Sets the refinement criterion :math:`\lambda` as above.
 
 .. tip::
 
    When using transient mode, it may be useful to simply set the maximum voltage to the peak voltage of the voltage curve.
 
    For stationary solves it might be difficult because the range of voltages is determined automatically during run-time.
-   It may be beneficial to run the program twice, first using ``max_voltage = 1``, and then running the program again using the peak voltage from the output file.
+   It may be beneficial to run the case twice, first using ``"max_voltage": 1``, and then running it again using the peak voltage from the output file.
 
    
 .. _Chap:DischargeInceptionConfiguration:
@@ -483,7 +486,7 @@ The user can control refinement buffers and criterion through the following inpu
 Solver configuration
 ====================
 
-The ``DischargeInceptionStepper`` class comes with user-configurable input options which are given below.
+The ``DischargeInceptionStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "DischargeInceptionStepper"``. Its options are given below.
 
 .. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepperImplem.H
    :language: c++
@@ -491,7 +494,7 @@ The ``DischargeInceptionStepper`` class comes with user-configurable input optio
    :end-at: return table;
 
 In the above options, the user can select the integration algorithms, the mode, and where to place the output file (which contains, e.g., the values of the ionization integral). 
-The user can also include the following data in the HDF5 output files, by setting the ``plt_vars`` configuration option:
+The user can also include the following data in the HDF5 output files, by listing them in the ``plt_vars`` option, e.g. ``"plt_vars": ["field", "K", "Uinc"]``:
 
 * ``field``    - Potential, field, and charge distributions.
 * ``K``        - Inception integral.
@@ -523,14 +526,14 @@ Start a case directory from the template of the module:
 The template, :file:`$DISCHARGE_HOME/Physics/DischargeInception/Templates/case.json`, spells out every option of ``DischargeInceptionStepper`` with its default value, together with the files it refers to.
 Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceDischargeInceptionStepper`.
 
-Example programs
-================
+Examples
+========
 
-Example programs that use the discharge inception model are given below.
+Examples that use the discharge inception model are given below.
 
 High-voltage vessel
 -------------------
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/DischargeInception/Vessel`.
-  This program is set up in 2D (stationary) and 3D (transient) for discharge inception in atmospheric air.
+  This example has cases in 2D (stationary) and 3D (transient) for discharge inception in atmospheric air.
   The input data is computed using BOLSIG+.

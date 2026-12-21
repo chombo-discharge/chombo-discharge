@@ -196,8 +196,8 @@ However, implicit functions like :math:`d\left(\mathbf{x}\right) = R^2 - \mathbf
 
 ..
    When polygonal surfaces are involved the above process might lead to load imbalance if the input grids to :ref:`Chap:EBGeometry` do not produce well-balanced bounding volume hierarchies (which is often the case).
-   In this case it might be beneficial to shuffle the cut-cell boxes among the ranks by specifying ``ScanShop.box_sorting = shuffle``, which will normally lead to well-balanced cut-cell grid generation.
-   Other options are ``ScanShop.box_sorting = morton`` and ``ScanShop.box_sorting = std``.
+   In this case it might be beneficial to shuffle the cut-cell boxes among the ranks by setting ``geometry.scan.box_sorting`` to ``"shuffle"``, which will normally lead to well-balanced cut-cell grid generation.
+   Other options are ``"morton"`` and ``"std"``.
    The default behavior is to use a Morton space-filling curve for organizing the cut-cell patches among the ranks. 
 
 Polyhedral moments
@@ -206,9 +206,9 @@ Polyhedral moments
 The two approaches above concern *where* cut-cells are located.
 A separate question is what the discrete moments of a cut-cell actually are, and ``chombo-discharge`` offers a second answer to it, selected by
 
-.. code-block:: text
+.. code-block:: json
 
-   Driver.geometry_generation = polyhedral
+   "driver": { "geometry_generation": "polyhedral" }
 
 ``Chombo`` computes the moments of a cut-cell by integrating the implicit function over the cell, which makes the face apertures third-order accurate.
 It never forms a surface: the moments are the primary object, and there is no geometry behind them from which they could be recomputed.
@@ -241,7 +241,7 @@ Almost everything else is left as ``Chombo`` has it: the graph, and the classifi
 The exception is a cell the surface enters as more than one sheet, described below, so a run with ``polyhedral`` has the same cut-cell topology as one without it except in those cells.
 A cell whose reconstructed polyhedron fails to close aborts the run rather than being silently approximated.
 No geometry tested so far has produced one, and while the generator is being developed a cell it cannot close is an edge case worth seeing rather than one worth approximating around.
-There is deliberately no input-file option for this, so that relaxing it is an edit to ``ComputationalGeometry`` rather than something a run can do by accident.
+There is deliberately no case option for this, so that relaxing it is an edit to ``ComputationalGeometry`` rather than something a run can do by accident.
 
 .. note::
 
@@ -292,20 +292,23 @@ Such features resolve themselves once the mesh is fine enough to see them, so re
 A second case needs no filling.
 A cell holding a single sheet can still lose it when it is cut into finer cells.
 Where the fan of triangles that makes up its interface folds sharply, a child cell can hold its fluid in two pieces, and that child's own children are then not joined through their faces.
-The mesh generator finds such cells as it builds the geometry: every cut-cell of a box that no other rule refines is cut, phase by phase, down to ``AmrMesh.max_eb_depth``, and a box holding a cell that falls apart on the way is refined.
+The mesh generator finds such cells as it builds the geometry: every cut-cell of a box that no other rule refines is cut, phase by phase, down to ``mesh.max_eb_depth``, and a box holding a cell that falls apart on the way is refined.
 The finer cells are then rebuilt from the implicit function, where the fold is no longer there.
 This is always on.
 
-Refinement cannot remove such a cell on ``AmrMesh.max_eb_depth`` itself, since nothing finer is built from the implicit function.
-A simulation whose ``AmrMesh.max_sim_depth`` is finer than ``AmrMesh.max_eb_depth`` cuts its finest cut-cells from those of ``AmrMesh.max_eb_depth``, and is warned about this once when it starts.
-Whether any cell would still lose its single-valuedness when cut to a given ratio finer than ``AmrMesh.max_eb_depth`` can be checked with
+Refinement cannot remove such a cell on ``mesh.max_eb_depth`` itself, since nothing finer is built from the implicit function.
+A simulation whose ``mesh.max_sim_depth`` is finer than ``mesh.max_eb_depth`` cuts its finest cut-cells from those of ``mesh.max_eb_depth``, and is warned about this once when it starts.
+Whether any cell would still lose its single-valuedness when cut to a given ratio finer than ``mesh.max_eb_depth`` can be checked with
 
-.. code-block:: text
+.. code-block:: json
 
-   PolyhedralGeometryShop.max_refinement   = 2      # Ratio to check (2, 4 or 8). 1, the default, skips the check.
-   PolyhedralGeometryShop.unresolved_cells = warn   # What to do with a failing cell. Only 'warn' is implemented.
+   "geometry": {
+     "polyhedral": { "max_refinement": 2, "unresolved_cells": "warn" }
+   }
 
-which names the failing cells and asks for a higher geometric resolution.
+where ``max_refinement`` is the ratio to check (2, 4 or 8), and 1, the default, skips the check.
+``unresolved_cells`` says what is done with a failing cell; only ``"warn"`` is implemented, and ``"cover"`` and ``"collapse"`` stop the run.
+The check names the failing cells and asks for a higher geometric resolution.
 The check costs a subdivision of every cut-cell whose interface is not planar, typically two to three times the cost of building the geometry, which is why it is off by default.
 
 .. _Chap:MeshGeneration:
@@ -342,16 +345,16 @@ Tiled mesh refinement
 ^^^^^^^^^^^^^^^^^^^^^
 ``chombo-discharge`` also supports a tiled algorithm where the grid boxes on each block are generated according to a predefined tiled pattern.
 If a tile contains a single tag, the entire tile is flagged for refinement.
-The tile size is set by ``AmrMesh.min_block_size``.
+The tile size is set by ``mesh.min_block_size``.
 The tiled algorithm produces grids that are visually similar to octrees, but is slightly more general since it also supports refinement factors other than 2 and is not restricted to domain extensions that are an integer factor of 2 (e.g. :math:`2^{10}` cells in each direction).
 Moreover, the algorithm is extremely fast and has low memory consumption even at large scales.
 
-When ``AmrMesh.max_block_size`` is larger than ``AmrMesh.min_block_size`` the flagged tiles are subsequently *merged* into fewer, larger, possibly anisotropic boxes, where no box exceeds ``AmrMesh.max_block_size`` in any direction.
+When ``mesh.max_block_size`` is larger than ``mesh.min_block_size`` the flagged tiles are subsequently *merged* into fewer, larger, possibly anisotropic boxes, where no box exceeds ``mesh.max_block_size`` in any direction.
 The merging is a recursive longest-axis bisection (a KD-tree, i.e. Berger-Rigoutsos applied to the tile grid), splitting at empty gaps in the tag pattern: it is a deterministic function of the (globally consistent) tiles and a fixed splitting rule, so every MPI rank produces the same boxes.
 Because every box remains a union of aligned ``min_block_size`` tiles, the point-to-box lookup used by the particle infrastructure stays :math:`\mathcal{O}(1)`.
-When ``AmrMesh.min_block_size`` equals ``AmrMesh.max_block_size`` no merging is performed and the result is one box per tile, which is the most common configuration.
+When ``mesh.min_block_size`` equals ``mesh.max_block_size`` no merging is performed and the result is one box per tile, which is the most common configuration.
 
-Grid generation is *top-down* over a grid of super-tiles (a super-tile being one ``AmrMesh.max_block_size`` block of tiles): a fully-tagged super-tile becomes a single box directly, and individual ``AmrMesh.min_block_size`` tiles are materialized only inside partially-tagged super-tiles, i.e. at the boundary of the refined region.
+Grid generation is *top-down* over a grid of super-tiles (a super-tile being one ``mesh.max_block_size`` block of tiles): a fully-tagged super-tile becomes a single box directly, and individual ``mesh.min_block_size`` tiles are materialized only inside partially-tagged super-tiles, i.e. at the boundary of the refined region.
 The intermediate data that is gathered across MPI ranks therefore scales with the refined *surface* (plus the number of boxes), not the refined *volume*, which keeps the memory footprint low even when refining very large regions.
 
 .. _TiledMeshRefine:
@@ -374,7 +377,7 @@ __________________________
 #. Physics-based or data-based refinement where the user fetches data from solver classes (e.g., discretization errors, the electric field) and uses that for refinement. See :ref:`Chap:CellTagger`. 
 
 The first two cases are covered by the :ref:`Chap:Driver` class in ``chombo-discharge``.
-In the first case :ref:`Chap:Driver` will simply fetch arguments from an input script which specifies the refinement depth for the embedded boundaries. 
+In the first case :ref:`Chap:Driver` refines the embedded boundaries to the levels set by ``driver.refine_electrodes`` and ``driver.refine_dielectrics``. 
 In the second case, the :ref:`Chap:Driver` class will visit every cut-cell and check if the normal vectors in neighboring cut-cell deviate by more than a specified threshold angle. 
 Given two normal vectors :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the cell is refined if
 
@@ -382,15 +385,17 @@ Given two normal vectors :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the c
 
    \mathbf{n}\cdot\mathbf{n}^\prime \geq \cos\theta_c,
 
-where :math:`\theta_c` is a threshold angle for grid refinement, ``Driver.refine_angles``.
+where :math:`\theta_c` is a threshold angle for grid refinement, ``driver.refine_angles``.
 
 The geometry itself is resolved by the same test: when it is generated, a box holding the surface is split into finer boxes where neighbouring normals turn by more than the angle.
-With a negative ``ComputationalGeometry.refine_angles`` it uses ``Driver.refine_angles``, so the geometry is resolved where the Driver refines.
+With a negative ``geometry.refine_angles`` it uses ``driver.refine_angles``, so the geometry is resolved where the Driver refines.
 A positive value gives it its own angle:
 
-.. code-block:: text
+.. code-block:: json
 
-   ComputationalGeometry.refine_angles = 45  # Angle (degrees) the geometry splits boxes at. Negative uses Driver.refine_angles.
+   "geometry": { "refine_angles": 45.0 }
+
+The angle is in degrees.
 
 A larger angle than the Driver's makes the geometry cheaper to generate.
 Where the Driver then refines further than the geometry was resolved, the finer cells are cut from the coarser cells' polyhedra rather than from the implicit function.
@@ -400,25 +405,25 @@ A smaller angle resolves the geometry where the Driver does not refine, which co
 Multi-valued cells are refined as well.
 Where, and how far, these geometric tags refine can be restricted with boxes in physical space, each with a depth:
 
-.. code-block:: text
+.. code-block:: json
 
-   ComputationalGeometry.num_tag_boxes = 2               # Number of boxes. 0 restricts nothing.
-   ComputationalGeometry.tag_box1_lo    = -1.0 -1.0 -1.0  # Low corner of the first box
-   ComputationalGeometry.tag_box1_hi    =  1.0  1.0  1.0  # High corner of the first box
-   ComputationalGeometry.tag_box1_depth = 2               # Geometric tags refine at most 2 levels inside it
-   ComputationalGeometry.tag_box2_lo    = -0.1 -0.1 -0.1
-   ComputationalGeometry.tag_box2_hi    =  0.1  0.1  0.1
-   ComputationalGeometry.tag_box2_depth = 5
+   "geometry": {
+     "tag_boxes": [
+       { "lo": [-1.0, -1.0, -1.0], "hi": [1.0, 1.0, 1.0], "depth": 2 },
+       { "lo": [-0.1, -0.1, -0.1], "hi": [0.1, 0.1, 0.1], "depth": 5 }
+     ]
+   }
 
-The corners take two components in 2D and three in 3D, and every high corner must lie above its low corner in each direction.
+Here geometric tags refine at most 2 levels inside the first box, and 5 inside the second; an empty list (the default) restricts nothing.
+The corners have three components, the third of which is ignored in 2D, and every high corner must lie above its low corner in each direction.
 A geometric tag on level :math:`l` is kept only if :math:`l` is less than the depth at the tag's cell center.
 Where boxes overlap, the largest depth among them applies.
 Outside every box the depth is zero, so geometric tags do not refine there at all; without any boxes they are not restricted.
-The tags are restricted before they are grown by ``Driver.grow_geo_tags``.
+The tags are restricted before they are grown by ``driver.grow_geo_tags``.
 The refinement domain of the ``.ebg`` file limits the depth further, and a cell takes the smaller of the two, see :ref:`Chap:EBGFile`.
-With polyhedral geometry generation the geometry is restricted too: a box that holds a surface only because ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` reaches it is split only where the depth lets the tags refine one of its cut cells.
+With polyhedral geometry generation the geometry is restricted too: a box that holds a surface only because ``driver.refine_electrodes`` or ``driver.refine_dielectrics`` reaches it is split only where the depth lets the tags refine one of its cut cells.
 Every cut cell of the box counts, so a surface that shares a box with one the tags refine further can be resolved finer than its own depth, never coarser.
-Boxes split for the angle, for a cell edge the surface crosses twice, or for a cell that falls into more than one piece are still split to ``AmrMesh.max_eb_depth``.
-The other generators resolve the geometry to ``AmrMesh.max_eb_depth`` along every surface whatever the depth.
+Boxes split for the angle, for a cell edge the surface crosses twice, or for a cell that falls into more than one piece are still split to ``mesh.max_eb_depth``.
+The other generators resolve the geometry to ``mesh.max_eb_depth`` along every surface whatever the depth.
 
 The other two cases are more complicated, and are covered by the :ref:`Chap:CellTagger` classes.

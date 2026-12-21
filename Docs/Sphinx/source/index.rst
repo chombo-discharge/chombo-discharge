@@ -52,13 +52,9 @@ We aim for (but cannot guarantee) backward compatibility such that existing ``ch
    section#cases,
    section#reference,
    section#examples,
-   section#design,
-   section#discretization,
-   section#solvers,
-   section#multi-physics-applications,
-   section#single-solver-applications,
+   section#ideas,
+   section#the-library,
    section#tutorial,
-   section#utilities,
    section#contributing,
    section#references,
    section#bibliography,
@@ -130,103 +126,71 @@ Examples
 
    Examples/Examples
 
-Design
-******
+Ideas
+*****
 
 .. toctree::
    :maxdepth: 3
-   :caption: Design
+   :caption: Ideas: numerics
    :hidden:
 
-   Source/DesignOverview
-   Source/Driver
-   Source/ComputationalGeometry
-   Source/TimeStepper
-   Source/AmrMesh   
-   Source/CellTagger
-
-Discretization
-**************
-
-.. toctree::
-   :maxdepth: 3
-   :caption: Discretization
-   :hidden:
-
-   Source/SpatialDiscretization      
+   Source/SpatialDiscretization
    Source/Axisymmetric
-   Source/ChomboBasics      
-   Source/MeshData
    Source/Particles
-   Source/Realm
    Source/LinearSolvers
-   Source/VV   
-
-Solvers
-*******
+   Source/VV
 
 .. toctree::
    :maxdepth: 3
-   :caption: Solvers
-   :hidden:	     
+   :caption: Ideas: solvers
+   :hidden:
 
    Solvers/CDR
    Solvers/Electrostatics
-   Solvers/Ito   
+   Solvers/Ito
    Solvers/KineticMonteCarlo
    Solvers/MeshODESolver
    Solvers/RTE
    Solvers/SurfaceODESolver
    Solvers/TracerParticles
 
-Multi-physics applications
-**************************
-
 .. toctree::
    :maxdepth: 3
-   :caption: Multi-physics applications
-   :hidden:	     
+   :caption: Ideas: models
+   :hidden:
 
    Applications/CdrPlasmaModel
-   Applications/DischargeInceptionModel
    Applications/ItoKMC
-
-Single-solver applications
-**************************
-
-.. toctree::
-   :maxdepth: 3
-   :caption: Single-solver applications
-   :hidden:	     
-
-   Applications/AdvectionDiffusionModel
-   Applications/BrownianWalkerModel         
+   Applications/DischargeInceptionModel
    Applications/ElectrostaticsModel
-   Applications/GeometryModel
-   Applications/MeshODEModel
+   Applications/AdvectionDiffusionModel
+   Applications/BrownianWalkerModel
    Applications/RadiativeTransferModel
    Applications/TracerParticleModel
+   Applications/MeshODEModel
+   Applications/GeometryModel
 
-
-..
-   Tutorial
-   ********
-
-   .. toctree::
-      :maxdepth: 3
-      :caption: Tutorial
-      :hidden:	     
-
-      Tutorials/Tutorial
-      
-Utilities
-*********  
+The library
+***********
 
 .. toctree::
    :maxdepth: 3
-   :caption: Utilities
-   :hidden:	     
+   :caption: The library
+   :hidden:
 
+   Source/DesignOverview
+   Source/ChomboBasics
+   Source/MeshData
+   Source/Driver
+   Source/AmrMesh
+   Source/Realm
+   Source/ComputationalGeometry
+   Source/TimeStepper
+   Source/CellTagger
+   Library/Options
+   Library/Registries
+   Library/Variables
+   Library/Expressions
    Utilities/DataParser
    Utilities/LookupTable
    Utilities/RandomNumbers
@@ -242,7 +206,7 @@ Contributing
 
    Contrib/Contributions
    Contrib/CodeStandard
-   Base/Testing
+   Contrib/Testing
 
 .. only:: html
 	  
