@@ -600,7 +600,7 @@ A key that the parser does not read, such as a misspelled ``"points"`` where ``"
 Such keys are reported together with the object they appear in, the allowed key they most likely misspell (if one is close enough), and the full list of allowed keys.
 Some keys are only read for some settings of another key (e.g. ``"species"`` in ``"particle placement"`` is only read by the ``downstream`` method), and are reported as unknown otherwise.
 
-Whether an unknown key is a warning or an error is set by the required option ``unknown_keys`` of ``stepper.physics``, which is ``"warn"`` or ``"abort"``:
+Whether an unknown key is a warning or an error is set by the option ``unknown_keys`` of ``stepper.physics``, which is ``"warn"`` or ``"abort"`` (the default):
 
 .. code-block:: json
 
@@ -2274,6 +2274,7 @@ Specification of secondary particle placement is done through the JSON file by s
 Currently, new particles may be placed on the centroid, uniformly distributed in the grid cell, inherited from one of the particles that are already in the cell, or placed randomly in the downstream region of some user-defined species.
 The method is specified through the ``method`` specifier, which must either be ``centroid``, ``random``, ``parent``, or ``downstream``.
 If specifying ``downstream``, one must also include a species specifier (which must correspond to one of the plasma species).
+Without the ``particle placement`` field, new particles are placed randomly (``random``).
 
 The ``parent`` method draws one of the particles that were already in the cell, with probability proportional to its weight, and puts the new particle on top of it.
 This is the placement that introduces no sub-grid transport of its own: unlike ``random`` it does not scatter the new weight across the cell, and unlike ``centroid`` it does not pull the new weight towards the cell centre.

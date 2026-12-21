@@ -33,7 +33,7 @@ ItoKMCBackgroundEvaluator::ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics
   m_relFieldChange     = -1.0;
   m_electrodeCharge    = 0.0;
   m_ohmicCharge        = 0.0;
-  m_opticalSolver      = "2PN2";
+  m_opticalSolver      = "";
   m_maxInitialTimeStep = 0.0;
 
   // Override the name and re-parse ALL options (ItoKMCStepper + GodunovStepper) using the new prefix
@@ -43,7 +43,8 @@ ItoKMCBackgroundEvaluator::ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics
   // Parse BackgroundEvaluator-specific options
   m_maxFieldExitCrit   = this->option<Real>("max_field_exit_crit");
   m_relFieldExitCrit   = this->option<Real>("rel_field_exit_crit");
-  m_opticalSolver      = this->option<std::string>("optical_solver");
+  m_opticalSolver      = this->caseBlock().contains("optical_solver") ? this->option<std::string>("optical_solver")
+                                                                      : std::string("");
   m_maxInitialTimeStep = this->option<Real>("max_initial_time_step");
 }
 
@@ -53,13 +54,19 @@ ItoKMCBackgroundEvaluator::options()
   static const Options
     table = ItoKMCGodunovStepper::godunovOptions("ItoKMCBackgroundEvaluator",
                                                  "Evolves the background ionization until the field settles")
-              .add<Real>("max_field_exit_crit", "Stop when the largest change of the field is below this")
-              .defaultValue(std::numeric_limits<Real>::max())
-              .add<Real>("rel_field_exit_crit", "Stop when the largest relative change of the field is below this")
-              .defaultValue(std::numeric_limits<Real>::max())
-              .add<std::string>("optical_solver", "Radiative transfer solver whose photons are counted")
-              .defaultValue(std::string("2PN2"))
-              .add<Real>("max_initial_time_step", "Largest first time step")
+              .add<Real>("max_field_exit_crit",
+                         "Stop when the largest field has grown by more than this fraction of the largest background "
+                         "(space-charge-free) field. 0 or less never stops")
+              .defaultValue(0.0)
+              .add<Real>("rel_field_exit_crit",
+                         "Stop when the field in any cell differs from the background field by more than this "
+                         "fraction. 0 or less never stops")
+              .defaultValue(0.0)
+              .add<std::string>("optical_solver",
+                                "Name of the CDR species whose density and source are integrated and reported each "
+                                "step, e.g. an optically emitting excited state. Nothing is reported when absent")
+              .optional()
+              .add<Real>("max_initial_time_step", "Largest first time step. 0 places no limit")
               .unit("s")
               .defaultValue(0.0);
 
@@ -186,8 +193,10 @@ ItoKMCBackgroundEvaluator::printStepReport() noexcept
   pout() << whitespace + "Delta E(rel)      = " << 100.0 * m_relFieldChange << " (%)" << endl;
   pout() << whitespace + "Q (electrode)     = " << std::scientific << m_electrodeCharge << " (C)" << endl;
   pout() << whitespace + "Q (ohmic)         = " << std::scientific << m_ohmicCharge << " (C)" << endl;
-  pout() << whitespace + "Sum (phi_optical) = " << std::scientific << m_sumOpticalPhi << endl;
-  pout() << whitespace + "Sum (src_optical) = " << std::scientific << m_sumOpticalSrc << " (1/s)" << endl;
+  if (!(m_opticalSolver.empty())) {
+    pout() << whitespace + "Sum (phi_optical) = " << std::scientific << m_sumOpticalPhi << endl;
+    pout() << whitespace + "Sum (src_optical) = " << std::scientific << m_sumOpticalSrc << " (1/s)" << endl;
+  }
 
   pout().flags(oldFlags);
 }
@@ -456,10 +465,18 @@ ItoKMCBackgroundEvaluator::integrateOpticalExcitations() const noexcept
   Real sumPhi = 0.0;
   Real sumSrc = 0.0;
 
+  if (m_opticalSolver.empty()) {
+    return std::make_pair(sumPhi, sumSrc);
+  }
+
+  bool foundSolver = false;
+
   for (CdrIterator<CdrSolver> solverIt = (this->m_cdr)->iterator(); solverIt.ok(); ++solverIt) {
     const RefCountedPtr<CdrSolver>& solver = solverIt();
 
     if (solver->getName() == m_opticalSolver) {
+      foundSolver = true;
+
       for (int lvl = 0; lvl <= (this->m_amr)->getFinestLevel(); lvl++) {
         const DisjointBoxLayout& dbl    = (this->m_amr)->getGrids(this->m_fluidRealm)[lvl];
         const EBISLayout&        ebisl  = (this->m_amr)->getEBISLayout(this->m_fluidRealm, this->m_plasmaPhase)[lvl];
@@ -494,8 +511,7 @@ ItoKMCBackgroundEvaluator::integrateOpticalExcitations() const noexcept
               const Real kappa = ebisbox.volFrac(vof);
 
               // Volume integral -- cut cells contribute their actual fluid volume kappa times the cell volume (the
-              // regular kernel uses the full volume, kappa=1). kappa was previously computed here but not applied,
-              // over-counting cut cells by 1/kappa.
+              // regular kernel uses the full volume, kappa=1).
               sumPhi += kappa * phi(vof, 0) * Measure::cellVolume(vof.gridIndex(), dx, probLo);
               sumSrc += kappa * src(vof, 0) * Measure::cellVolume(vof.gridIndex(), dx, probLo);
             }
@@ -509,6 +525,11 @@ ItoKMCBackgroundEvaluator::integrateOpticalExcitations() const noexcept
         }
       }
     }
+  }
+
+  if (!foundSolver) {
+    MayDay::Error(
+      ("ItoKMCBackgroundEvaluator -- optical_solver '" + m_opticalSolver + "' is not a CDR species").c_str());
   }
 
   sumPhi = ParallelOps::sum(sumPhi);

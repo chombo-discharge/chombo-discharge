@@ -215,7 +215,7 @@
     "redistribute_cdr": true,
     "cdr_products": "particle",
     "profile": false,
-    "plt_vars": ["none"],
+    "plt_vars": [],
     "dual_grid": false,
     "load_balance_fluid": false,
     "load_balance_particles": false,

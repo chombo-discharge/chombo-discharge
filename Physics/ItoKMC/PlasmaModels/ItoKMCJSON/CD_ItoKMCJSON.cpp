@@ -461,34 +461,51 @@ ItoKMCJSON::checkMolarFraction(const RealVect& a_position) const noexcept
 const Options&
 ItoKMCJSON::options()
 {
-  static const Options table = ItoKMCPhysics::baseOptions("ItoKMCJSON",
-                                                          "Plasma model read from a chemistry specification")
-                                 .add<bool>("verbose", "Print what the model does")
-                                 .add<std::string>("chemistry_file",
-                                                   "File with the chemistry, unless chemistry is given")
-                                 .optional()
-                                 .object("chemistry", "The chemistry")
-                                 .optional()
-                                 .add<std::string>("unknown_keys", "What to do with unknown keys in the chemistry")
-                                 .choices({"warn", "abort"})
-                                 .add<bool>("print_rates", "Write the fluid rates to a file")
-                                 .defaultValue(false)
-                                 .add<Real>("print_rates_minEN", "Smallest reduced field of the rates")
-                                 .unit("Td")
-                                 .defaultValue(1.0)
-                                 .add<Real>("print_rates_maxEN", "Largest reduced field of the rates")
-                                 .unit("Td")
-                                 .defaultValue(1000.0)
-                                 .add<int>("print_rates_num_points", "Number of reduced fields")
-                                 .defaultValue(200)
-                                 .minimum(2)
-                                 .add<std::string>("print_rates_spacing", "Spacing of the reduced fields")
-                                 .defaultValue(std::string("exponential"))
-                                 .add<std::string>("print_rates_filename", "File the rates are written to")
-                                 .defaultValue(std::string("fluid_rates.dat"))
-                                 .add<RealVect>("print_rates_pos", "Position at which the rates are evaluated")
-                                 .unit("m")
-                                 .defaultValue(RealVect::Zero);
+  static const Options
+    table = ItoKMCPhysics::baseOptions("ItoKMCJSON", "Plasma model read from a chemistry specification")
+              .add<bool>("verbose",
+                         "Print what the model reads from the chemistry and every function it calls. For debugging a "
+                         "chemistry")
+              .defaultValue(false)
+              .add<std::string>(
+                "chemistry_file",
+                "JSON file with the chemistry, used when chemistry is not given. The file may contain comments")
+              .optional()
+              .object(
+                "chemistry",
+                "The chemistry: species, reactions, transport data and boundary emission. Either this or chemistry_file "
+                "must be given")
+              .optional()
+              .add<std::string>(
+                "unknown_keys",
+                "What to do with a key in the chemistry that the model does not know: 'abort' stops, 'warn' "
+                "prints a warning and continues")
+              .choices({"warn", "abort"})
+              .defaultValue(std::string("abort"))
+              .add<bool>("print_rates",
+                         "Write the fluid rate of every reaction as a function of E/N to a file at startup, to check a "
+                         "chemistry")
+              .defaultValue(false)
+              .add<Real>("print_rates_minEN",
+                         "Smallest reduced field of the rate table; must be positive with exponential spacing")
+              .unit("Td")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .add<Real>("print_rates_maxEN", "Largest reduced field of the rate table")
+              .unit("Td")
+              .defaultValue(1000.0)
+              .add<int>("print_rates_num_points", "Number of reduced fields in the rate table")
+              .defaultValue(200)
+              .minimum(2)
+              .add<std::string>("print_rates_spacing", "Spacing of the reduced fields: 'exponential' or 'uniform'")
+              .choices({"uniform", "exponential"})
+              .defaultValue(std::string("exponential"))
+              .add<std::string>("print_rates_filename", "File the rate table is written to")
+              .defaultValue(std::string("fluid_rates.dat"))
+              .add<RealVect>("print_rates_pos",
+                             "Position at which the rates are evaluated, which sets the gas density and composition")
+              .unit("m")
+              .defaultValue(RealVect::Zero);
 
   return table;
 }
@@ -1176,8 +1193,9 @@ ItoKMCJSON::initializeParticlePlacement()
   const std::string field     = "particle placement";
   const std::string baseError = "ItoKMCJSON::initializeParticlePlacement";
 
+  // Without the field, particles are placed randomly in their cell.
   if (!(m_json.contains(field))) {
-    this->throwParserError(std::string{baseError}.append(" but field '").append(field).append("' is missing"));
+    m_particlePlacement = ParticlePlacement::Random;
   }
   else {
     if (!(m_json[field].contains("method"))) {
