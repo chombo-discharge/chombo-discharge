@@ -57,12 +57,14 @@ It is built for axisymmetric coordinates:
    make -j8 DIM=RZ
    mpirun -np 8 ./main2d.<config>.RZ.ex case1.json
 
-The program reads the voltage and the report settings from the ``app`` block, and the chemistry from a file:
+The voltage is the case's ``voltage`` block, the program reads the report settings from the ``app`` block, and the
+chemistry comes from a file:
 
 .. code-block:: json
 
    {
-     "app": { "voltage": 18750.0, "report_file": "case1.dat", "report_interval": 1e-09 },
+     "voltage": { "kind": "constant", "value": 18750.0 },
+     "app": { "report_file": "case1.dat", "report_interval": 1e-09 },
      "stepper": {
        "physics": { "type": "CdrPlasmaJSON", "chemistry_file": "chemistry1.json" }
      }

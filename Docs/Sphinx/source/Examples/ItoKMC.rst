@@ -104,7 +104,7 @@ Unlike the paper, the chemistry adds a neutral Gaussian seed of electron-ion pai
   :file:`bagheri2018_coefficients.dat` (transport table), :file:`make_chemistry.py` (writes both), and :file:`rod.ebg`
   (an optional rod electrode on the axis, added with ``geometry.file=rod.ebg``).
 * The example has its own program, which adds a stepper that writes the time, streamer length, largest field, number
-  of electrons and total charge to :file:`case3.dat`, and applies the voltage ``app.voltage``:
+  of electrons and total charge to :file:`case3.dat`. The voltage is the case's ``voltage`` block:
 
   .. code-block:: bash
 

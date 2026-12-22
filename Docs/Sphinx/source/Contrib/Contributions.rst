@@ -109,7 +109,7 @@ Use ``reuse annotate`` to apply the header automatically:
                   --style c Source/MyModule/CD_MyClass.H \
                   Source/MyModule/CD_MyClass.cpp
 
-Do **not** add SPDX headers to case files (``.json``), ``.inputs`` files or other data files; those are covered by
+Do **not** add SPDX headers to case files (``.json``) or other data files; those are covered by
 glob patterns in ``REUSE.toml``.
 
 Documentation standards
@@ -413,20 +413,6 @@ Example output when a changed file is included in the docs:
 The hook **always passes** — it never blocks a commit.  Its purpose is to remind you to
 review the listed documentation pages and check that the included code excerpts still render
 correctly after your changes.
-
-Inputs file format
-..................
-
-Every ``.inputs`` file (the convergence tests still read them) must begin with a three-line banner:
-
-.. code-block:: text
-
-   # ====================================================================================================
-   # ClassName class options
-   # ====================================================================================================
-
-``ClassName`` must match the C++ class name exactly.  The ``format-input-files`` hook
-enforces this automatically.
 
 Submitting a pull request
 -------------------------

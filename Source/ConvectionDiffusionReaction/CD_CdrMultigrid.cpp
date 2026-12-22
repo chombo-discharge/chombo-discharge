@@ -60,6 +60,9 @@ CdrMultigrid::allocate()
   }
 
   CdrSolver::allocate();
+
+  // The multigrid solver lives on the grids it was set up on.
+  m_hasMultigridSolver = false;
 }
 
 void

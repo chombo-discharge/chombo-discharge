@@ -184,8 +184,6 @@ static const Options&
 applicationOptions()
 {
   static const Options table = Options("app", "Options of the Bagheri2018 example")
-                                 .add<Real>("voltage", "Applied voltage")
-                                 .unit("V")
                                  .add<std::string>("report_file", "File the report is written to")
                                  .add<Real>("report_interval", "Time between reports")
                                  .unit("s");
@@ -201,7 +199,6 @@ main(int argc, char* argv[])
   ChomboDischarge::initialize(argc, argv);
 
   const Case::Json  app      = applicationBlock();
-  const Real        voltage  = applicationOptions().value<Real>(app, "voltage");
   const std::string report   = applicationOptions().value<std::string>(app, "report_file");
   const Real        interval = applicationOptions().value<Real>(app, "report_interval");
 
@@ -225,10 +222,6 @@ main(int argc, char* argv[])
   timestepper->setFieldSolver(poi);
   timestepper->setCdrSolvers(cdr);
   timestepper->setRadiativeTransferSolvers(rte);
-
-  timestepper->setVoltage([voltage](const Real /*a_time*/) -> Real {
-    return voltage;
-  });
 
   auto engine = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 

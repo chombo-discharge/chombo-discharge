@@ -34,6 +34,10 @@
         "gmg_bottom_solver": ["bicgstab"]
       }
     },
-    "blob_radius": 0.25
+    "blob_radius": 0.25,
+    "tagger": {
+      "type": "AdvectionDiffusionTagger",
+      "refine_magn": 0.01
+    }
   }
 }

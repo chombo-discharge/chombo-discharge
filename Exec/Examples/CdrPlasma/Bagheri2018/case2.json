@@ -1,6 +1,10 @@
 {
   "version": 1,
   "dim": "RZ",
+  "voltage": {
+    "kind": "constant",
+    "value": 18750.0
+  },
   "driver": {
     "geometry_generation": "polyhedral",
     "output_dt": 1e-09,
@@ -72,7 +76,6 @@
     }
   },
   "app": {
-    "voltage": 18750.0,
     "report_file": "case2.dat",
     "report_interval": 1e-09
   }

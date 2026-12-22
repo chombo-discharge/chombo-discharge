@@ -1,9 +1,26 @@
+/*
+ * SPDX-FileCopyrightText: 2021-2026 SINTEF Energy Research
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * @file   main.cpp
+ * @brief  Spatial convergence test for electrostatics on a uniform grid.
+ * @author Robert Marskar
+ */
+
+// Std includes
+#include <array>
+#include <cmath>
+
+// Our includes
 #include <CD_Driver.H>
+#include <CD_ParallelOps.H>
 #include <CD_FieldSolverGMG.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_FieldStepper.H>
 #include <CD_DischargeIO.H>
-#include <ParmParse.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::Electrostatics;
@@ -17,18 +34,124 @@ using namespace Physics::Electrostatics;
 //
 // We then compute the various error norms.
 
+/**
+ * @brief The sums of kappa*phi and of kappa over the VoFs of each cell of the coarsest level.
+ * @details Component 0 holds the sum of kappa*phi and component 1 the sum of kappa. Covered cells hold zero in both.
+ * The sums depend only on the grids, so they can be compared with those of a run with other grids and another
+ * geometry build.
+ * @param[in] a_amr Mesh.
+ * @param[in] a_phi Solution.
+ * @return The sums on the coarsest grids.
+ */
+static RefCountedPtr<LevelData<FArrayBox>>
+cellSums(const AmrMesh& a_amr, const EBAMRCellData& a_phi)
+{
+  const DisjointBoxLayout& dbl   = a_amr.getGrids(a_phi.getRealm())[0];
+  const EBISLayout&        ebisl = a_amr.getEBISLayout(a_phi.getRealm(), phase::gas)[0];
+
+  auto sums = RefCountedPtr<LevelData<FArrayBox>>(new LevelData<FArrayBox>(dbl, 2, IntVect::Zero));
+
+  const DataIterator& dit  = dbl.dataIterator();
+  const int           nbox = dit.size();
+
+#pragma omp parallel for schedule(runtime)
+  for (int mybox = 0; mybox < nbox; mybox++) {
+    const DataIndex& din     = dit[mybox];
+    const EBISBox&   ebisbox = ebisl[din];
+    const EBCellFAB& phi     = (*a_phi[0])[din];
+    const IntVectSet cells(dbl[din]);
+    FArrayBox&       sum = (*sums)[din];
+
+    sum.setVal(0.0);
+
+    for (VoFIterator vofit(cells, ebisbox.getEBGraph()); vofit.ok(); ++vofit) {
+      const VolIndex& vof   = vofit();
+      const Real      kappa = ebisbox.volFrac(vof);
+
+      sum(vof.gridIndex(), 0) += kappa * phi(vof, 0);
+      sum(vof.gridIndex(), 1) += kappa;
+    }
+  }
+
+  return sums;
+}
+
+/**
+ * @brief Max, L1 and L2 norms of e = coarsen(phi_fine) - phi_coar on the coarser grid.
+ * @details The finer sums are copied onto the refined coarser grids. In each coarser cell, coarsen(phi_fine) is the
+ * sum of kappa*phi over its finer cells divided by the sum of kappa, and phi_coar is the coarser sum of kappa*phi
+ * divided by the coarser kappa. Cells that are covered on either grid are skipped. L1 and L2 are weighted by the
+ * coarser volumes kappa*dx^D.
+ * @param[in] a_coar   Sums of the coarser solution, see cellSums.
+ * @param[in] a_fine   Sums of the finer solution, see cellSums.
+ * @param[in] a_coarDx Grid spacing of the coarser grid.
+ * @param[in] a_refRat Refinement ratio between the two grids.
+ * @return The max, L1 and L2 norms.
+ */
+static std::array<Real, 3>
+errorNorms(const LevelData<FArrayBox>& a_coar,
+           const LevelData<FArrayBox>& a_fine,
+           const RealVect&             a_coarDx,
+           const int                   a_refRat)
+{
+  const DisjointBoxLayout& coarDBL = a_coar.disjointBoxLayout();
+
+  DisjointBoxLayout refinedDBL;
+  refine(refinedDBL, coarDBL, a_refRat);
+
+  LevelData<FArrayBox> fine(refinedDBL, 2, IntVect::Zero);
+  a_fine.copyTo(fine);
+
+  const Real dV = a_coarDx.product();
+
+  Real Linf = 0.0;
+  Real L1   = 0.0;
+  Real L2   = 0.0;
+
+  const DataIterator& dit  = coarDBL.dataIterator();
+  const int           nbox = dit.size();
+
+#pragma omp parallel for schedule(runtime) reduction(max : Linf) reduction(+ : L1, L2)
+  for (int mybox = 0; mybox < nbox; mybox++) {
+    const DataIndex& din     = dit[mybox];
+    const FArrayBox& coarSum = a_coar[din];
+    const FArrayBox& fineSum = fine[din];
+
+    for (BoxIterator bit(coarDBL[din]); bit.ok(); ++bit) {
+      const IntVect iv = bit();
+
+      Real fineKappaPhi = 0.0;
+      Real fineKappa    = 0.0;
+
+      for (BoxIterator fit(refine(Box(iv, iv), a_refRat)); fit.ok(); ++fit) {
+        fineKappaPhi += fineSum(fit(), 0);
+        fineKappa += fineSum(fit(), 1);
+      }
+
+      const Real coarKappa = coarSum(iv, 1);
+
+      if (fineKappa > 0.0 && coarKappa > 0.0) {
+        const Real e = std::abs(fineKappaPhi / fineKappa - coarSum(iv, 0) / coarKappa);
+
+        Linf = std::max(Linf, e);
+        L1 += coarKappa * e * dV;
+        L2 += coarKappa * e * e * dV;
+      }
+    }
+  }
+
+  return std::array<Real, 3>{ParallelOps::max(Linf), ParallelOps::sum(L1), std::sqrt(ParallelOps::sum(L2))};
+}
+
 int
 main(int argc, char* argv[])
 {
 
-#ifdef CH_MPI
-  MPI_Init(&argc, &argv);
-#endif
+  ChomboDischarge::initialize(argc, argv);
 
   // These are the grid resolutions that we run this program for. For the 32^2 grid the "exact solution" is the
   // coarsened solution of the 64^2 grid etc.
   constexpr int refRat = 2;
-  constexpr int nComp  = 1;
 
   std::vector<IntVect> nCells{16 * IntVect::Unit,
                               32 * IntVect::Unit,
@@ -37,32 +160,9 @@ main(int argc, char* argv[])
                               256 * IntVect::Unit,
                               512 * IntVect::Unit};
 
-  // Build class options from input script and command line options
-  const std::string input_file = argv[1];
-  ParmParse         pp(argc - 2, argv + 2, NULL, input_file.c_str());
-
-  // This stuff is required because the old/new solutions and grids are discarded
-  // every time we reinitialize AmrMesh. So we store it here.
-  //
-  // coarPhi => Solution on coarser grid
-  // finePhi => Coarsened fine-grid solution (i.e., coarsen(phi_fine) as explained above)
-  // coarDBL => Coarse grid
-  // fineDBL => Fine grid
-  // coarEBISL => Coarse EB layout
-  // fineEBISL => Fine EB layout
-  // coarDomain => Coarse grid domain
-  EBAMRCellData coarPhi;
-  EBAMRCellData finePhi;
-
-  DisjointBoxLayout coarDBL;
-  DisjointBoxLayout fineDBL;
-
-  EBISLayout coarEBISL;
-  EBISLayout fineEBISL;
-
-  ProblemDomain coarDomain;
-
-  bool notCoarsest = false;
+  // Cell sums of the solution on the coarser grid, and its grid spacing.
+  RefCountedPtr<LevelData<FArrayBox>> coarSums;
+  RealVect                            coarDx = RealVect::Zero;
 
   // Storage for max, L1, and L2 solution error norms.
   std::vector<std::array<Real, 3>> norms;
@@ -70,7 +170,7 @@ main(int argc, char* argv[])
   // Set geometry and AMR
   RefCountedPtr<ComputationalGeometry> compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   RefCountedPtr<AmrMesh>               amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
-  RefCountedPtr<CellTagger>            tagger   = RefCountedPtr<CellTagger>(NULL);
+  RefCountedPtr<CellTagger>            tagger   = RefCountedPtr<CellTagger>(nullptr);
 
   // Set up the time stepper.
   auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
@@ -84,46 +184,23 @@ main(int argc, char* argv[])
 
     // Set up the Driver and run our program.
     RefCountedPtr<Driver> engine = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
-    engine->setupAndRun(input_file);
+    engine->setupAndRun();
 
-    // Compute the solution errors if there is a coarser solution available.
-    if (notCoarsest) {
-      fineDBL   = amr->getGrids("primal")[0];
-      fineEBISL = amr->getEBISLayout("primal", phase::gas)[0];
-
-      // Coarsen the fine-grid solution onto the coarse-grid layout
-      EBCoarAve
-        aveOp(fineDBL, coarDBL, fineEBISL, coarEBISL, coarDomain, refRat, &(*(amr->getEBIndexSpace(phase::gas))));
-      aveOp.averageData(*finePhi[0],
-                        *(amr->alias(phase::gas, timestepper->getPotential()))[0],
-                        Interval(0, 0),
-                        Average::Conservative);
-
-      // Compute the error average(phi_fine) - coar_phi
-      DataOps::incr(finePhi, coarPhi, -1.0);
-
-      // Computes max, L1, and L2 norms.
-      const Real Linf = DataOps::norm(*finePhi[0], 0, *amr->getVofIterator("primal", phase::gas)[0]);
-      const Real L1   = DataOps::norm(*finePhi[0], 1, *amr->getVofIterator("primal", phase::gas)[0]);
-      const Real L2   = DataOps::norm(*finePhi[0], 2, *amr->getVofIterator("primal", phase::gas)[0]);
-
-      norms.emplace_back(std::array<Real, 3>{Linf, L1, L2});
+    // A check of the case stops after the first run.
+    if (dischargeCheckOnly) {
+      break;
     }
 
-    // Store coarse stuff for next time step.
-    coarDBL    = amr->getGrids("primal")[0];
-    coarDomain = amr->getDomains()[0];
-    coarEBISL  = amr->getEBISLayout("primal", phase::gas)[0];
+    // Compute the solution errors if there is a coarser solution available, then let this solution be the coarser one.
+    const RefCountedPtr<LevelData<FArrayBox>> sums = cellSums(*amr,
+                                                              amr->alias(phase::gas, timestepper->getPotential()));
 
-    // Allocate storage for coarse solution and coarsened fine solution.
-    amr->allocate(coarPhi, "primal", phase::gas, 1);
-    amr->allocate(finePhi, "primal", phase::gas, 1);
+    if (!coarSums.isNull()) {
+      norms.emplace_back(errorNorms(*coarSums, *sums, coarDx, refRat));
+    }
 
-    // Copy the current solution, it becomes the "coarse" solution for the next iteration.
-    const EBAMRCellData& phi = amr->alias(phase::gas, timestepper->getPotential());
-    coarPhi.copy(phi);
-
-    notCoarsest = true;
+    coarSums = sums;
+    coarDx   = amr->getDx()[0];
   }
 
   // Print the convergence rates
@@ -142,8 +219,9 @@ main(int argc, char* argv[])
     // clang-format on
 #ifdef CH_MPI
   }
-  MPI_Finalize();
 #endif
+
+  ChomboDischarge::finalize();
 
   return 0;
 }
