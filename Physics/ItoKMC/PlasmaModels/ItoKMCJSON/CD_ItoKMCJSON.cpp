@@ -26,6 +26,7 @@
 #include <CD_ParticleManagement.H>
 #include <CD_DataOps.H>
 #include <CD_Measure.H>
+#include <CD_OperatorTable.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
@@ -177,6 +178,18 @@ ItoKMCJSON::throwParserError(const std::string& a_error) const noexcept
   pout() << a_error << endl;
 
   MayDay::Error(a_error.c_str());
+}
+
+void
+ItoKMCJSON::checkSpeciesName(const std::string& a_name, const std::string& a_error) const noexcept
+{
+  CH_TIME("ItoKMCJSON::checkSpeciesName");
+
+  if (!(OperatorTable::isValidName(a_name))) {
+    this->throwParserError(a_error + " -- species '" + a_name +
+                           "' is not a valid name: use letters, digits and _, not starting with a digit, e.g. "
+                           "N2_plus for N2+ and O2_minus for O2-");
+  }
 }
 
 void
@@ -953,6 +966,8 @@ ItoKMCJSON::initializePlasmaSpecies()
     }
     const std::string speciesID   = species["id"].get<std::string>();
     const std::string baseErrorID = std::string{baseError}.append(" for species '").append(speciesID).append("'");
+
+    this->checkSpeciesName(speciesID, baseError);
 
     // The species entry is read across several initialize* functions; these are all the keys they read.
     this->checkKeys(species,
@@ -2152,6 +2167,8 @@ ItoKMCJSON::initializePhotonSpecies()
     const std::string speciesID   = species["id"].get<std::string>();
     const std::string baseErrorID = std::string{baseError}.append(" for species '").append(speciesID).append("'");
 
+    this->checkSpeciesName(speciesID, baseError);
+
     FunctionX kappaFunction = [](const RealVect& /*a_pos*/) -> Real {
       return 0.0;
     };
@@ -2849,6 +2866,8 @@ ItoKMCJSON::initializeSurfaceSpecies()
     const std::string speciesID   = this->trim(species["id"].get<std::string>());
     const std::string baseErrorID = std::string{baseError}.append(" for species '").append(speciesID).append("'");
 
+    this->checkSpeciesName(speciesID, baseError);
+
     this->checkKeys(species, {"id", "Z", "initial density"}, "surface species/" + speciesID);
 
     if (speciesID.empty()) {
@@ -2920,6 +2939,8 @@ ItoKMCJSON::initializeSolidSpecies()
 
     const std::string speciesID   = this->trim(species["id"].get<std::string>());
     const std::string baseErrorID = std::string{baseError}.append(" for species '").append(speciesID).append("'");
+
+    this->checkSpeciesName(speciesID, baseError);
 
     this->checkKeys(species,
                     {"id", "Z", "mobility", "diffusion", "initial density", "domain bc"},

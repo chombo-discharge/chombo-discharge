@@ -202,7 +202,7 @@
             ]
           },
           {
-            "id": "O2+",
+            "id": "O2_plus",
             "Z": 1,
             "solver": "ito",
             "mobile": false,
@@ -227,7 +227,7 @@
             ]
           },
           {
-            "id": "O2-",
+            "id": "O2_minus",
             "Z": -1,
             "solver": "ito",
             "mobile": false,
@@ -242,7 +242,7 @@
             }
           },
           {
-            "id": "N2+",
+            "id": "N2_plus",
             "Z": 1,
             "solver": "ito",
             "mobile": false,
@@ -272,7 +272,7 @@
         ],
         "plasma reactions": [
           {
-            "reaction": "e + N2 -> e + e + N2+",
+            "reaction": "e + N2 -> e + e + N2_plus",
             "description": "N2 ionization",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -289,7 +289,7 @@
             "plot": true
           },
           {
-            "reaction": "e + O2 -> e + e + O2+",
+            "reaction": "e + O2 -> e + e + O2_plus",
             "description": "O2 ionization",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -306,7 +306,7 @@
             "plot": true
           },
           {
-            "reaction": "e + O2 -> O2-",
+            "reaction": "e + O2 -> O2_minus",
             "description": "O2 dissociative attachment",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -323,7 +323,7 @@
             "plot": true
           },
           {
-            "reaction": "e + O2 + O2 -> O2- + O2",
+            "reaction": "e + O2 + O2 -> O2_minus + O2",
             "description": "O2 three-body attachment",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -362,7 +362,7 @@
         ],
         "photoionization": [
           {
-            "reaction": "Y + (O2) -> e + O2+"
+            "reaction": "Y + (O2) -> e + O2_plus"
           }
         ]
       }

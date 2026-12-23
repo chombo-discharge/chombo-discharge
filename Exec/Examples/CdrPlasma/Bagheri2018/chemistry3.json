@@ -38,7 +38,7 @@
       }
     },
     {
-      "name": "M+",
+      "name": "M_plus",
       "Z": 1,
       "mobile": false,
       "diffusive": false,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "name": "M-",
+      "name": "M_minus",
       "Z": -1,
       "mobile": false,
       "diffusive": false,
@@ -94,13 +94,13 @@
   "plasma reactions": [
     {
       "description": "Impact ionization",
-      "reaction": "e -> e + e + M+",
+      "reaction": "e -> e + e + M_plus",
       "lookup": "alpha*v",
       "species": "e"
     },
     {
       "description": "Attachment",
-      "reaction": "e -> M-",
+      "reaction": "e -> M_minus",
       "lookup": "eta*v",
       "species": "e"
     },
@@ -161,7 +161,7 @@
   ],
   "photo reactions": [
     {
-      "reaction": "Bourdon1 -> e + M+",
+      "reaction": "Bourdon1 -> e + M_plus",
       "helmholtz": {
         "A": 0.00011173087673892342,
         "lambda": 0.04147841118453582,
@@ -169,7 +169,7 @@
       }
     },
     {
-      "reaction": "Bourdon2 -> e + M+",
+      "reaction": "Bourdon2 -> e + M_plus",
       "helmholtz": {
         "A": 0.002869221910214046,
         "lambda": 0.10950900602065512,
@@ -177,7 +177,7 @@
       }
     },
     {
-      "reaction": "Bourdon3 -> e + M+",
+      "reaction": "Bourdon3 -> e + M_plus",
       "helmholtz": {
         "A": 0.27488271084913385,
         "lambda": 0.6675548997149525,

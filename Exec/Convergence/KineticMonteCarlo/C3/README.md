@@ -7,7 +7,7 @@ reaction turning its reactant over faster than the step.
 The model is two electron groups, a slow branching reaction feeding a fast one that relaxes back:
 
 ```
-e  -> el + el + M+     nu_i = 7.468e9  1/s
+e  -> el + el + M_plus     nu_i = 7.468e9  1/s
 el -> e                nu_r = 1.741e11 1/s     (23x faster)
 ```
 

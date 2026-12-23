@@ -165,7 +165,7 @@
         },
 	{
 	    // Definition of O2+ plasma species.
-            "id": "O2+",            // Species ID
+            "id": "O2_plus",            // Species ID
 	    "Z" : 1,                // Charge number
 	    "solver" : "cdr",       // Solver type. Either 'ito' or 'cdr'
 	    "mobile" : false,       // Mobile or not
@@ -181,7 +181,7 @@
 	},
 	{
 	    // Definition of O2- plasma species.
-            "id": "O2-",            // Species ID
+            "id": "O2_minus",            // Species ID
 	    "Z" : -1,               // Charge number
 	    "solver" : "cdr",       // Solver type. Either 'ito' or 'cdr'
 	    "mobile" : false,       // Mobile or not
@@ -197,7 +197,7 @@
 	},	
 	{
 	    // Definition of N2+ plasma species.
-	    "id": "N2+",            // Species ID
+	    "id": "N2_plus",            // Species ID
 	    "Z" : 1,                // Charge number
 	    "solver" : "cdr",       // Solver type. Either 'ito' or 'cdr'
 	    "mobile" : false,       // Mobile or not
@@ -239,7 +239,7 @@
 	// biparticle reactions, or scaling for reactions involving the same species).
 	{
 	    // Tabulated reaction rate for e + N2 -> e + e + N2+
-	    "reaction": "e + N2 -> e + e + N2+",		// Reaction. Must contain the '->'
+	    "reaction": "e + N2 -> e + e + N2_plus",		// Reaction. Must contain the '->'
 	    "description": "Rate/N2 ionization",		// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",				// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",				// File containing the data
@@ -257,7 +257,7 @@
 	},
 	{
 	    // Tabulated reaction rate for e + O2 -> e + e + O2+	    
-	    "reaction": "e + O2 -> e + e + O2+",		// Reaction. Must contain the '->'
+	    "reaction": "e + O2 -> e + e + O2_plus",		// Reaction. Must contain the '->'
 	    "description": "Rate/O2 ionization",		// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",				// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",				// File containing the data
@@ -275,7 +275,7 @@
 	},
 	{
 	    // Tabulated reaction rate for e + O2 -> e + e + O2+	    
-	    "reaction": "e + O2 -> O2-",		// Reaction. Must contain the '->'
+	    "reaction": "e + O2 -> O2_minus",		// Reaction. Must contain the '->'
 	    "description": "Rate/O2 attachment",	// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",			// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",			// File containing the data
@@ -293,7 +293,7 @@
 	},
 	{
 	    // Tabulated reaction rate for e + O2 -> e + e + O2+	    
-	    "reaction": "e + O2 + O2 -> O2- + O2",      // Reaction. Must contain the '->'
+	    "reaction": "e + O2 + O2 -> O2_minus + O2",      // Reaction. Must contain the '->'
 	    "description": "Rate/O2 attachment",	// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",			// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",			// File containing the data
@@ -336,7 +336,7 @@
     [
 	// List of photoionizing reactions. These must contain a reaction string (and possibly also an efficiency).
 	{
-	    "reaction": "Y + (O2) -> e + O2+"
+	    "reaction": "Y + (O2) -> e + O2_plus"
 	}
     ]
 }

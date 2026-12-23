@@ -29,6 +29,7 @@
 #include <CD_Random.H>
 #include <CD_Units.H>
 #include <CD_Measure.H>
+#include <CD_OperatorTable.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::CdrPlasma;
@@ -359,6 +360,16 @@ CdrPlasmaJSON::throwParserError(const std::string& a_error)
   pout() << a_error << endl;
 
   MayDay::Error(a_error.c_str());
+}
+
+void
+CdrPlasmaJSON::checkSpeciesName(const std::string& a_name, const std::string& a_error)
+{
+  if (!(OperatorTable::isValidName(a_name))) {
+    throwParserError(a_error + " -- species '" + a_name +
+                     "' is not a valid name: use letters, digits and _, not starting with a digit, e.g. N2_plus for "
+                     "N2+ and O2_minus for O2-");
+  }
 }
 
 void
@@ -862,7 +873,9 @@ CdrPlasmaJSON::initializePlasmaSpecies()
     const auto mobile    = species.value("mobile", false);
     const auto diffusive = species.value("diffusive", false);
 
-    // Names do not get to contain wildcards, brackets, or replicate former species names.
+    // Names are identifiers, so they contain no wildcards or brackets, and do not replicate former species names.
+    checkSpeciesName(name, baseError);
+
     if (containsWildcard(name)) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
         std::string{baseError}.append("but species '").append(name).append("' can not contain the '@' letter"));
@@ -1404,6 +1417,8 @@ CdrPlasmaJSON::initializePhotonSpecies()
 
     const auto name  = trim(species["name"].get<std::string>());
     const auto kappa = trim(species["kappa"].get<std::string>());
+
+    checkSpeciesName(name, baseError);
 
     // Does not get to contain at letter.
     if (containsWildcard(name)) {

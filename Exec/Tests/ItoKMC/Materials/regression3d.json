@@ -135,7 +135,7 @@
         ],
         "surface species": [
           {
-            "id": "e(s)",
+            "id": "e_s",
             "Z": -1
           }
         ],
@@ -147,14 +147,14 @@
         ],
         "dielectric emission": [
           {
-            "reaction": "e -> e(s)",
+            "reaction": "e -> e_s",
             "efficiency": 1.0,
             "surface": "glass"
           }
         ],
         "surface reactions": [
           {
-            "reaction": "e(s) -> e",
+            "reaction": "e_s -> e",
             "rate": 100000000.0,
             "surface": "glass"
           }

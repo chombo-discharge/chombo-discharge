@@ -13,9 +13,9 @@ The paper prescribes analytic transport coefficients for dry air at 1 bar and 30
 
 with E the field strength in V/m. All four are tabulated against E/N, which is what the chemistry files read.
 
-The species are the same as in the CdrPlasma version of this example: electrons, and the immobile ions M+ and M-.
-Ionization makes M+ and attachment makes M-, so the space charge is the same as with the paper's single ion density
-n_i = n(M+) - n(M-). The electrons are Ito particles, and the ions are CDR species.
+The species are the same as in the CdrPlasma version of this example: electrons, and the immobile ions M_plus and M_minus.
+Ionization makes M_plus and attachment makes M_minus, so the space charge is the same as with the paper's single ion density
+n_i = n(M_plus) - n(M_minus). The electrons are Ito particles, and the ions are CDR species.
 
 Only the paper's case 3 is set up: background ionization n_e = n_i = 1e9 m^-3, and photoionization. It uses Monte
 Carlo photons with Zheleznyak's absorption function, which is the model the paper's three-term Helmholtz fit
@@ -127,14 +127,14 @@ def chemistry(density, weight):
          "mobility": table("E/N (Td)\tmu*N (1/m/V/s)", "mu*N"),
          "diffusion": table("E/N (Td)\tD*N (1/m/s)", "D*N"),
          "initial particles": [background(density, weight), pairSeed()]},
-        {"id": "M+", "Z": 1, "solver": "cdr", "mobile": False, "diffusive": False,
+        {"id": "M_plus", "Z": 1, "solver": "cdr", "mobile": False, "diffusive": False,
          "initial particles": [background(density, weight), gaussianSeed(), pairSeed()]},
-        {"id": "M-", "Z": -1, "solver": "cdr", "mobile": False, "diffusive": False}]
+        {"id": "M_minus", "Z": -1, "solver": "cdr", "mobile": False, "diffusive": False}]
 
     reactions = [
-        {"reaction": "e -> e + e + M+", "description": "Impact ionization", "type": "alpha*v", "species": "e",
+        {"reaction": "e -> e + e + M_plus", "description": "Impact ionization", "type": "alpha*v", "species": "e",
          "include_dt_calc": True},
-        {"reaction": "e -> M-", "description": "Attachment", "type": "eta*v", "species": "e",
+        {"reaction": "e -> M_minus", "description": "Attachment", "type": "eta*v", "species": "e",
          "include_dt_calc": False}]
 
     chem = {"gas": {"background species": [{"id": "N2", "molar fraction": {"type": "constant", "value": 0.8}},
@@ -165,7 +165,7 @@ def chemistry(density, weight):
                       "quenching pressure": 4000.0,
                       "include_dt_calc": False})
 
-    chem["photoionization"] = [{"reaction": "Y -> e + M+", "efficiency": 1.0}]
+    chem["photoionization"] = [{"reaction": "Y -> e + M_plus", "efficiency": 1.0}]
 
     return chem
 
