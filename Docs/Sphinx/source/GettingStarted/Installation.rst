@@ -98,6 +98,14 @@ The options are
      - Build with OpenMP threading (experimental, see :ref:`Chap:AdvancedConfig`).
    * - ``--no-native``
      - Leave out machine-specific optimization flags (``-march=native``).
+   * - ``--dims=2,3,rz``
+     - Dimensions that ``make install`` builds binaries for, any of ``2``, ``3`` and ``rz`` (default all three).
+       Each one adds to the build time.
+   * - ``--cxxflags="<flags>"``
+     - Extra C++ compiler flags for every build, development builds and ``make install`` alike, e.g.
+       ``--cxxflags="-g"``.
+       They are written as ``XTRACXXFLAGS``, which ``Chombo`` adds after the optimization flags, so a flag given here
+       takes precedence over the same flag there.
    * - ``--machine=<file>``
      - Use a ready-made configuration from :file:`Lib/Local` instead of searching, e.g.
        ``--machine=betzy/Make.defs.MPI.HDF5.GNU``.
@@ -105,7 +113,7 @@ The options are
      - Replace an existing configuration; the old one is kept as :file:`Make.defs.local.old`.
 
 ``./configure`` writes the configuration to :file:`Submodules/Chombo-3.3/lib/mk/Make.defs.local`, where the ``Chombo``
-build system reads it, and the prefix to :file:`config.mk`.
+build system reads it, and the prefix and the dimensions to install to :file:`config.mk`.
 Neither file is committed.
 The variables of :file:`Make.defs.local` are described in :ref:`Chap:AdvancedConfig`; the file may also be edited by
 hand.
@@ -319,12 +327,14 @@ The following variables control the installation:
 
 * ``PREFIX``: the directory to install into, from ``./configure --prefix`` or given on the command line
   (``make install PREFIX=<dir>``).
-* ``INSTALL_DIMS`` (default ``2 3 RZ``): the dimensions to build binaries for.
+* ``INSTALL_DIMS`` (default ``2 3 RZ``): the dimensions to build binaries for, from ``./configure --dims`` or given
+  on the command line (``make install INSTALL_DIMS="2 3"``).
 * ``PORTABLE_CXXOPTFLAGS`` (default ``-O3 -fno-math-errno``) and ``PORTABLE_FOPTFLAGS`` (default ``-O3``): the
   optimization flags of the portable build.
 
-``MPI``, ``USE_HDF`` and ``USE_PETSC`` come from the configuration; ``OPT`` and ``DEBUG`` default to ``HIGH`` and
-``FALSE``.
+``MPI``, ``USE_HDF``, ``USE_PETSC`` and the flags of ``--cxxflags`` come from the configuration; ``OPT`` and ``DEBUG``
+default to ``HIGH`` and ``FALSE``, and ``make install DEBUG=TRUE OPT=TRUE`` installs binaries with debug symbols and assertions (``OPT=HIGH``
+disables assertions).
 The installation has the layout
 
 .. code-block:: text

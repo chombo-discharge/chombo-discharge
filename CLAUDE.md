@@ -73,8 +73,9 @@ Worked examples of what these rules exist to prevent are collected in
 ## 1. Building the code
 
 chombo-discharge uses the Chombo GNU makefile build system. `./configure` writes the per-machine
-configuration (`Submodules/Chombo-3.3/lib/mk/Make.defs.local`: compilers, MPI, HDF5, LAPACK) and, with
-`--prefix`, the installation prefix (`config.mk`):
+configuration (`Submodules/Chombo-3.3/lib/mk/Make.defs.local`: compilers, MPI, HDF5, LAPACK, and
+`--cxxflags` as `XTRACXXFLAGS`) and what `make install` needs (`config.mk`: `--prefix`, and `--dims=2,3,rz`
+for the dimensions to install):
 
 ```bash
 ./configure --prefix=$HOME/opt/chombo-discharge    # --force replaces an existing configuration
