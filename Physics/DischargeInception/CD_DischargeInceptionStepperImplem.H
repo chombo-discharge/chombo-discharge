@@ -876,7 +876,7 @@ DischargeInceptionStepper<P>::readCheckpointData(CheckpointData& a_checkpoint, c
     pout() << "DischargeInceptionStepper::readCheckpointData" << endl;
   }
 
-  MayDay::Error("DischargeInceptionStepper::readCheckpointData -- restart not supported. Use Driver.restart=0");
+  MayDay::Error("DischargeInceptionStepper::readCheckpointData -- restart not supported. Use driver.restart = 0");
 }
 #endif
 
@@ -1779,7 +1779,7 @@ DischargeInceptionStepper<P>::advance(const Real a_dt)
     }
   }
   else {
-    MayDay::Error("DischargeInceptionStepper::advance -- must have 'DischargeInceptionStepper.mode = transient'");
+    MayDay::Error("DischargeInceptionStepper::advance -- must have stepper.mode = transient");
   }
 
   return a_dt;

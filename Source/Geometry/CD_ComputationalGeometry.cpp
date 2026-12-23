@@ -686,7 +686,7 @@ ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
   // physical ones only for a grid spacing that is the same in every direction.
   if (m_generator != Generator::PolyhedralShop && a_finestDx != a_finestDx[0] * RealVect::Unit) {
     MayDay::Error("ComputationalGeometry::buildGeometries - only the polyhedral generator supports a grid spacing "
-                  "that differs between directions (Driver.geometry_generation = polyhedral)");
+                  "that differs between directions (driver.geometry_generation = polyhedral)");
   }
 
   // Build the composite implicit functions and then the GeometryService* objects which can be passed to Chombo.

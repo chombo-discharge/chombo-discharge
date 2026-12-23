@@ -270,7 +270,7 @@ FieldStepper::advance(const Real a_dt)
     pout() << "FieldStepper::advance" << endl;
   }
 
-  MayDay::Error("FieldStepper::advance - calling this is an error. Please set Driver.max_steps = 0");
+  MayDay::Error("FieldStepper::advance - calling this is an error. Please set driver.max_steps = 0");
 
   return std::numeric_limits<Real>::max();
 }
