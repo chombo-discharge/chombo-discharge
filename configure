@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+
+# SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Configure chombo-discharge for this machine.
+
+Finds the compilers, MPI, HDF5, LAPACK and BLAS, checks that they compile and link, and writes the build configuration
+that every make in the source tree reads (Chombo's Make.defs.local), together with the installation prefix. After
+
+    ./configure --prefix=<directory>
+    make -j8 install
+
+the binaries, the discharge command and the case templates are in <directory>. Run ./configure --help for the options.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HOME = os.path.dirname(os.path.abspath(__file__))
+CHOMBO = os.path.join(HOME, "Submodules", "Chombo-3.3", "lib")
+MACHINES = os.path.join(HOME, "Lib", "Local")
+
+COMPILERS = {
+    "gnu": {
+        "cxx": ["g++"],
+        "fc": ["gfortran"],
+        "mpicxx": ["mpicxx", "mpic++", "mpiCC"],
+        "syslib": ["-ldl", "-lm", "-lgfortran"],
+        "lapack": [["-llapack", "-lblas"], ["-lopenblas"], ["-lflexiblas"]],
+        "native": "-march=native",
+        "openmp": "-fopenmp",
+    },
+    "intel": {
+        "cxx": ["icpx"],
+        "fc": ["ifx"],
+        "mpicxx": ["mpiicpx", "mpicxx"],
+        "syslib": ["-lstdc++", "-lifcore"],
+        "lapack": [["-qmkl=sequential"]],
+        "native": "-xHost",
+        "openmp": "-qopenmp",
+    },
+}
+
+
+def fail(message):
+    """Print a message and stop."""
+    sys.stdout.flush()
+    print("configure: error: " + message, file=sys.stderr)
+    sys.exit(1)
+
+
+def note(label, value):
+    """Print one line of the summary."""
+    print(f"  {label:<14} {value}")
+
+
+def which(names):
+    """Return the first of the commands that is on the PATH, or None."""
+    for name in names:
+        if shutil.which(name):
+            return name
+    return None
+
+
+def run(command):
+    """Run a command and return its standard output, or None if it fails."""
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError:
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def links(compiler, source, flags):
+    """Return True if the C++ source compiles and links with the compiler and flags."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "test.cpp")
+        with open(path, "w") as stream:
+            stream.write(source)
+        command = [compiler, path, "-o", os.path.join(tmp, "test")] + flags
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+        except OSError:
+            return False
+        return result.returncode == 0
+
+
+HDF5_TEST = "#include <hdf5.h>\nint main() { return H5open() < 0; }\n"
+LAPACK_TEST = 'extern "C" void dgesv_();\nint main() { dgesv_(); return 0; }\n'
+
+
+def split_flags(text):
+    """Split compiler flags into include flags and library flags."""
+    inc, lib = [], []
+    for token in text.split():
+        if token.startswith("-I") or token.startswith("-D"):
+            inc.append(token)
+        elif token.startswith("-L") or token.startswith("-l") or token.endswith((".a", ".so")):
+            lib.append(token)
+    return inc, lib
+
+
+def hdf5_candidates(parallel, directory):
+    """Yield (origin, include flags, library flags) for the places HDF5 may be."""
+    if directory:
+        yield directory, ["-I" + os.path.join(directory, "include")], ["-L" + os.path.join(directory, "lib"), "-lhdf5", "-lz"]
+        return
+
+    packages = ["hdf5-openmpi", "hdf5-mpich", "hdf5-mpi", "hdf5"] if parallel else ["hdf5-serial", "hdf5"]
+    for package in packages:
+        flags = run(["pkg-config", "--cflags", "--libs", package])
+        if flags:
+            inc, lib = split_flags(flags)
+            yield "pkg-config " + package, inc, lib + ["-lz"]
+
+    for variable in ["HDF5_DIR", "HDF5_ROOT", "HDF5_HOME", "EBROOTHDF5"]:
+        root = os.environ.get(variable)
+        if root:
+            yield "$" + variable, ["-I" + os.path.join(root, "include")], ["-L" + os.path.join(root, "lib"), "-lhdf5", "-lz"]
+
+    wrapper = "h5pcc" if parallel else "h5cc"
+    shown = run([wrapper, "-show"]) if shutil.which(wrapper) else None
+    if shown:
+        inc, lib = split_flags(" ".join(shown.split()[1:]))
+        yield wrapper, inc, lib
+
+
+def hdf5_version_flags(compiler, inc, lib):
+    """Return the flags that select the 1.10 API of an HDF5 newer than 1.10, which is the newest API Chombo uses."""
+    newer = "#include <hdf5.h>\n#if H5_VERS_MAJOR == 1 && H5_VERS_MINOR <= 10\n#error old\n#endif\nint main() { return 0; }\n"
+    return ["-DH5_USE_110_API"] if links(compiler, newer, inc + lib) else []
+
+
+def find_hdf5(compiler, parallel, directory):
+    """Find HDF5 flags that compile and link with the compiler; return (origin, inc, lib) or None."""
+    for origin, inc, lib in hdf5_candidates(parallel, directory):
+        if links(compiler, HDF5_TEST, inc + lib):
+            return origin, inc + hdf5_version_flags(compiler, inc, lib), lib
+    return None
+
+
+def find_lapack(compiler, family, given):
+    """Find LAPACK and BLAS flags that link with the compiler; return the flags or None."""
+    candidates = [given.split()] if given else COMPILERS[family]["lapack"]
+    for flags in candidates:
+        if links(compiler, LAPACK_TEST, flags):
+            return flags
+    return None
+
+
+def parse():
+    """Read the command line."""
+    parser = argparse.ArgumentParser(
+        prog="./configure",
+        description="Configure chombo-discharge for this machine. With no options, the GNU compilers are used, and MPI "
+        "and HDF5 are used when they are found.",
+    )
+    parser.add_argument("--prefix", help="directory that 'make install' installs into")
+    parser.add_argument("--compilers", choices=sorted(COMPILERS), default="gnu", help="compiler family (default gnu)")
+    parser.add_argument("--cxx", help="C++ compiler")
+    parser.add_argument("--fc", help="Fortran compiler")
+    parser.add_argument("--mpicxx", help="MPI C++ compiler wrapper")
+    parser.add_argument("--no-mpi", action="store_true", help="build without MPI")
+    parser.add_argument("--no-hdf5", action="store_true", help="build without HDF5 (no plot or checkpoint files)")
+    parser.add_argument("--hdf5-dir", help="HDF5 installation directory (with include/ and lib/)")
+    parser.add_argument("--lapack", help="LAPACK and BLAS link flags, e.g. '-lopenblas'")
+    parser.add_argument("--petsc", action="store_true", help="link to PETSc in $PETSC_DIR/$PETSC_ARCH")
+    parser.add_argument("--openmp", action="store_true", help="build with OpenMP threading (experimental)")
+    parser.add_argument("--no-native", action="store_true", help="no machine-specific optimization flags")
+    parser.add_argument(
+        "--machine",
+        help="use a ready-made configuration from Lib/Local instead of searching, e.g. betzy/Make.defs.MPI.HDF5.GNU",
+    )
+    parser.add_argument("--force", action="store_true", help="replace an existing configuration (kept as .old)")
+    parser.add_argument("--output", help=argparse.SUPPRESS)
+    return parser.parse_args()
+
+
+def configuration(args):
+    """Search the machine and return the lines of Make.defs.local."""
+    family = COMPILERS[args.compilers]
+    cxx = args.cxx or which(family["cxx"])
+    fc = args.fc or which(family["fc"])
+    if not cxx:
+        fail(f"no C++ compiler found (tried {', '.join(family['cxx'])}); give one with --cxx")
+    if not fc:
+        fail(f"no Fortran compiler found (tried {', '.join(family['fc'])}); give one with --fc")
+
+    mpicxx = None
+    if not args.no_mpi:
+        mpicxx = args.mpicxx or which(family["mpicxx"])
+        if args.mpicxx and not shutil.which(args.mpicxx):
+            fail(f"MPI compiler {args.mpicxx} not found")
+    compiler = mpicxx or cxx
+
+    if not links(compiler, "int main() { return 0; }\n", ["-std=c++17"]):
+        fail(f"{compiler} cannot compile C++17")
+
+    lapack = find_lapack(compiler, args.compilers, args.lapack)
+    if lapack is None:
+        fail("LAPACK and BLAS not found; install them (e.g. liblapack-dev libblas-dev) or give the flags with --lapack")
+
+    hdf5 = None
+    if not args.no_hdf5:
+        hdf5 = find_hdf5(compiler, mpicxx is not None, args.hdf5_dir)
+        if hdf5 is None and args.hdf5_dir:
+            fail(f"HDF5 in {args.hdf5_dir} does not compile and link with {compiler}")
+
+    # Chombo checks the serial HDF5 flags in every build, so an MPI build also gets serial flags: those of a serial
+    # HDF5 if there is one, otherwise the parallel ones.
+    serial = None
+    if hdf5 and mpicxx:
+        serial = find_hdf5(cxx, False, args.hdf5_dir) or hdf5
+
+    petsc = None
+    if args.petsc:
+        petsc = os.environ.get("PETSC_DIR")
+        if not petsc or not os.path.isdir(petsc):
+            fail("--petsc needs PETSC_DIR (and PETSC_ARCH) set to a PETSc installation")
+
+    optflags = ["-O3", "-fno-math-errno"] if args.compilers == "gnu" else ["-O3"]
+    if not args.no_native:
+        optflags.insert(1, family["native"])
+
+    lines = [
+        "# Written by ./configure; run ./configure again to change it, or edit it by hand.",
+        "# DIM, DEBUG and OPT given on the make command line take precedence.",
+        "",
+        "DIM            = 2",
+        "DEBUG          = FALSE",
+        "OPT            = HIGH",
+        "PRECISION      = DOUBLE",
+        "PROFILE        = FALSE",
+        f"CXX            = {cxx}",
+        f"FC             = {fc}",
+        f"MPI            = {'TRUE' if mpicxx else 'FALSE'}",
+    ]
+    if mpicxx:
+        lines.append(f"MPICXX         = {mpicxx}")
+    lines += [
+        "CXXSTD         = 17",
+        "USE_EB         = TRUE",
+        "USE_MF         = TRUE",
+        f"USE_MT         = {'FALSE' if args.openmp else 'TRUE'}",
+        "USE_TIMER      = FALSE",
+        f"OPENMPCC       = {'TRUE' if args.openmp else 'FALSE'}",
+        f"USE_HDF        = {'TRUE' if hdf5 else 'FALSE'}",
+    ]
+    if hdf5:
+        flags = [("HDF", serial), ("HDFMPI", hdf5)] if mpicxx else [("HDF", hdf5)]
+        for key, (_, inc, lib) in flags:
+            lines += [f"{key + 'INCFLAGS':<14} = {' '.join(inc)}", f"{key + 'LIBFLAGS':<14} = {' '.join(lib)}"]
+    lines.append(f"USE_PETSC      = {'TRUE' if petsc else 'FALSE'}")
+    if petsc:
+        lines += [f"PETSC_DIR      = {petsc}", f"PETSC_ARCH     = {os.environ.get('PETSC_ARCH', '')}"]
+    lines += [
+        f"cxxoptflags    = {' '.join(optflags)}",
+        f"foptflags      = {' '.join(optflags[:2] if not args.no_native else optflags[:1])}",
+        f"syslibflags    = {' '.join(lapack + family['syslib'])}",
+    ]
+
+    print("configure: found")
+    note("C++", cxx)
+    note("Fortran", fc)
+    note("MPI", mpicxx or "no")
+    note("HDF5", f"yes ({hdf5[0]})" if hdf5 else "no (no plot or checkpoint files)")
+    note("LAPACK/BLAS", " ".join(lapack))
+    note("PETSc", petsc or "no")
+    note("OpenMP", "yes (experimental)" if args.openmp else "no")
+    if hdf5 is None and not args.no_hdf5:
+        print("configure: warning: HDF5 not found, so runs write no plot or checkpoint files. Install it (e.g. "
+              "libhdf5-openmpi-dev) or give --hdf5-dir, or pass --no-hdf5 to silence this.")
+    return lines
+
+
+def main():
+    """Configure the source tree."""
+    args = parse()
+
+    if not os.path.isdir(os.path.join(CHOMBO, "mk")):
+        fail("the Chombo submodule is missing; run: git submodule update --init --recursive")
+    for tool in ["perl", "csh"]:
+        if not shutil.which(tool):
+            fail(f"Chombo's build needs {tool}; install it first")
+
+    target = args.output or os.path.join(CHOMBO, "mk", "Make.defs.local")
+    if os.path.exists(target) and not args.output and not args.force:
+        fail(f"{target} exists; pass --force to replace it (the old file is kept as Make.defs.local.old)")
+
+    if args.machine:
+        source = os.path.join(MACHINES, args.machine)
+        if not os.path.isfile(source):
+            fail(f"no configuration {args.machine} in Lib/Local")
+        with open(source) as stream:
+            text = stream.read()
+        print(f"configure: using Lib/Local/{args.machine}")
+    else:
+        text = "\n".join(configuration(args)) + "\n"
+
+    if os.path.exists(target) and not args.output:
+        shutil.copyfile(target, target + ".old")
+    with open(target, "w") as stream:
+        stream.write(text)
+    print(f"configure: wrote {target}")
+
+    if args.prefix:
+        prefix = os.path.abspath(os.path.expanduser(args.prefix))
+        with open(os.path.join(HOME, "config.mk"), "w") as stream:
+            stream.write(f"# Written by ./configure.\nPREFIX ?= {prefix}\n")
+        print(f"configure: 'make install' installs into {prefix}")
+        print(f"\nNext: make -j8 install, then add {os.path.join(prefix, 'bin')} to PATH.")
+    else:
+        print("\nNext: make -j8 install PREFIX=<directory>, or make -j8 for a development build.")
+
+
+if __name__ == "__main__":
+    main()
