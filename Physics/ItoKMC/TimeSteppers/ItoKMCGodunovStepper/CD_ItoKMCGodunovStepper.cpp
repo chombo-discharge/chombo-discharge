@@ -1025,7 +1025,7 @@ ItoKMCGodunovStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const
   // file but still try to regrid on restart.
   if (!m_canRegridOnRestart) {
     const std::string baseErr = "ItoKMCGodunovStepper::regrid -- can't regrid because";
-    const std::string err1    = "checkpoint file does not contain particles. Set Driver.initial_regrids=0";
+    const std::string err1    = "checkpoint file does not contain particles. Set driver.initial_regrids = 0";
 
     pout() << baseErr + err1 << endl;
 
