@@ -1,3 +1,13 @@
+# The source tree and Chombo default to this directory and the Chombo submodule, so a build from here needs no
+# environment variables. The sub-builds inherit both. ./configure writes the installation prefix to config.mk.
+ifndef DISCHARGE_HOME
+DISCHARGE_HOME := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+endif
+CHOMBO_HOME    ?= $(DISCHARGE_HOME)/Submodules/Chombo-3.3/lib
+export DISCHARGE_HOME CHOMBO_HOME
+
+-include $(DISCHARGE_HOME)/config.mk
+
 # This orchestrator drives BOTH the Chombo library build (the `chombo' target) and our own
 # Source/Physics builds. The payload-precision config token (see Lib/Definitions.make)
 # must be visible to every one of those sub-builds so all libraries share a single config string.
@@ -62,7 +72,7 @@ PORTABLE_CXXOPTFLAGS ?= -O3 -fno-math-errno
 PORTABLE_FOPTFLAGS   ?= -O3
 
 install:
-	@if [ -z "$(PREFIX)" ]; then echo "make install needs PREFIX=<directory>"; exit 1; fi
+	@if [ -z "$(PREFIX)" ]; then echo "make install needs PREFIX=<directory>, or ./configure --prefix=<directory>"; exit 1; fi
 	for dim in $(INSTALL_DIMS); do \
 	  env -u XTRACONFIG -u CD_CONFIG_PRECISION_DONE -u CD_RZ \
 	  $(MAKE) --directory=$(DISCHARGE_HOME)/Exec/Discharge DIM=$$dim PORTABLE=TRUE OPT=$(or $(OPT),HIGH) \

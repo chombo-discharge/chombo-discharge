@@ -97,3 +97,4 @@ Physics/*/Templates/*/
 Physics/*/Templates/run.log
 Physics/*/Templates/parameters.*.json
 Physics/*/Templates/report.txt
+/config.mk
