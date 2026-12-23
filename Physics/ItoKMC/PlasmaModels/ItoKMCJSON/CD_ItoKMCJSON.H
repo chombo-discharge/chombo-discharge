@@ -788,6 +788,15 @@ protected:
   throwParserError(const std::string& a_error) const noexcept;
 
   /**
+   * @brief Stop with a parser error if a species name is not letters, digits and underscores, not starting with a
+   * digit. Expressions refer to species by name, as in stepper.cdr.N2_plus.phi.
+   * @param[in] a_name  Species name.
+   * @param[in] a_error Start of the error message.
+   */
+  virtual void
+  checkSpeciesName(const std::string& a_name, const std::string& a_error) const noexcept;
+
+  /**
    * @brief Throw a parser warning
    *         @param[in] a_warning Warning
    */

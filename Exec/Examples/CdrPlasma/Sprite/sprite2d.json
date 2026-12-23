@@ -119,7 +119,7 @@
         },
         "plasma species": [
           {
-            "name": "TC+",
+            "name": "TC_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -134,7 +134,7 @@
             }
           },
           {
-            "name": "TC-",
+            "name": "TC_minus",
             "Z": -1,
             "mobile": false,
             "diffusive": false,
@@ -201,7 +201,7 @@
             }
           },
           {
-            "name": "N2+",
+            "name": "N2_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -220,7 +220,7 @@
             }
           },
           {
-            "name": "O2+",
+            "name": "O2_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -239,19 +239,19 @@
             }
           },
           {
-            "name": "O2-",
+            "name": "O2_minus",
             "Z": -1,
             "mobile": false,
             "diffusive": false
           },
           {
-            "name": "O-",
+            "name": "O_minus",
             "Z": -1,
             "mobile": false,
             "diffusive": false
           },
           {
-            "name": "1PN2",
+            "name": "N2_1P",
             "Z": 0,
             "mobile": false,
             "diffusive": false
@@ -297,7 +297,7 @@
         },
         "plasma reactions": [
           {
-            "reaction": "e + O2 -> e + e + O2+",
+            "reaction": "e + O2 -> e + e + O2_plus",
             "lookup": "table E/N",
             "description": "O2 ionization 12.06 eV",
             "file": "bolsig_air.dat",
@@ -316,7 +316,7 @@
             }
           },
           {
-            "reaction": "e + N2 -> e + e + N2+",
+            "reaction": "e + N2 -> e + e + N2_plus",
             "description": "N2 ionization 15.60 eV",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
@@ -335,7 +335,7 @@
             }
           },
           {
-            "reaction": "e + O2 -> O-",
+            "reaction": "e + O2 -> O_minus",
             "description": "O2 dissociative attachment",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
@@ -368,13 +368,13 @@
             }
           },
           {
-            "reaction": "TC+ -> ",
+            "reaction": "TC_plus -> ",
             "lookup": "constant",
             "rate": 1000.0
           },
           {
-            "reaction": "e + N2 -> e + 1PN2",
-            "description": "1PN2 excitation 7.35eV",
+            "reaction": "e + N2 -> e + N2_1P",
+            "description": "N2_1P excitation 7.35eV",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
             "header": "C14   N2    Excitation    7.35 eV",
@@ -389,7 +389,7 @@
         ],
         "photo reactions": [
           {
-            "reaction": "Y -> e + O2+"
+            "reaction": "Y -> e + O2_plus"
           }
         ],
         "domain reactions": [

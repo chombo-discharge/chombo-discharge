@@ -8,8 +8,8 @@ Plasma Sources Sci. Technol. 27 095002 (2018),
 in axisymmetric coordinates, with the Ito-KMC model.
 A positive streamer starts from a Gaussian seed of positive ions next to the upper electrode of a 1.25 cm plane-plane
 gap, with 15 kV/cm across the gap, and propagates towards the grounded lower electrode.
-The electrons are Ito particles, with the analytic transport coefficients of the paper for dry air, and the ions M+ and
-M- are immobile CDR species.
+The electrons are Ito particles, with the analytic transport coefficients of the paper for dry air, and the ions M_plus and
+M_minus are immobile CDR species.
 The setup is the same as in `Exec/Examples/CdrPlasma/Bagheri2018`.
 
 Case files:

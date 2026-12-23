@@ -60,11 +60,11 @@ between them:
 .. code-block:: json
 
    {
-     "surface species": [{ "id": "e(s)", "Z": -1, "initial density": 0.0 }],
+     "surface species": [{ "id": "e_s", "Z": -1, "initial density": 0.0 }],
      "surface reactions": [
-       { "reaction": "e(s) -> e", "rate": 1000.0 },
-       { "reaction": "e(s) -> e(d)", "rate": 1000.0 },
-       { "reaction": "e(d) -> e(s)" }
+       { "reaction": "e_s -> e", "rate": 1000.0 },
+       { "reaction": "e_s -> e_d", "rate": 1000.0 },
+       { "reaction": "e_d -> e_s" }
      ]
    }
 
@@ -87,7 +87,7 @@ axisymmetric coordinates, with the Ito-KMC model.
 The setup is the same as in the ``CdrPlasma`` version (see :ref:`Chap:ExamplesCdrPlasma`): a 1.25 cm plane-plane gap
 with 15 kV/cm, background ionization :math:`10^9\,\mathrm{m^{-3}}`, and a Gaussian seed of positive ions next to the
 upper electrode.
-The electrons are Ito particles, with the analytic transport coefficients of the paper for dry air, the ions M+ and M-
+The electrons are Ito particles, with the analytic transport coefficients of the paper for dry air, the ions M_plus and M_minus
 are immobile CDR species, and photoionization uses Monte Carlo photons with the absorption function of Zheleznyak.
 
 Only case 3 is included.

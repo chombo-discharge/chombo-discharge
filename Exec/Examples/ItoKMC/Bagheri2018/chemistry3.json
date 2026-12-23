@@ -111,7 +111,7 @@
       ]
     },
     {
-      "id": "M+",
+      "id": "M_plus",
       "Z": 1,
       "solver": "cdr",
       "mobile": false,
@@ -160,7 +160,7 @@
       ]
     },
     {
-      "id": "M-",
+      "id": "M_minus",
       "Z": -1,
       "solver": "cdr",
       "mobile": false,
@@ -169,14 +169,14 @@
   ],
   "plasma reactions": [
     {
-      "reaction": "e -> e + e + M+",
+      "reaction": "e -> e + e + M_plus",
       "description": "Impact ionization",
       "type": "alpha*v",
       "species": "e",
       "include_dt_calc": true
     },
     {
-      "reaction": "e -> M-",
+      "reaction": "e -> M_minus",
       "description": "Attachment",
       "type": "eta*v",
       "species": "e",
@@ -205,7 +205,7 @@
   ],
   "photoionization": [
     {
-      "reaction": "Y -> e + M+",
+      "reaction": "Y -> e + M_plus",
       "efficiency": 1.0
     }
   ]

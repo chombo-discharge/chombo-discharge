@@ -149,7 +149,7 @@
             }
           },
           {
-            "name": "N2+",
+            "name": "N2_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -169,7 +169,7 @@
             }
           },
           {
-            "name": "O2+",
+            "name": "O2_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -189,7 +189,7 @@
             }
           },
           {
-            "name": "O2-",
+            "name": "O2_minus",
             "Z": -1,
             "mobile": false,
             "diffusive": false,
@@ -199,7 +199,7 @@
             }
           },
           {
-            "name": "O-",
+            "name": "O_minus",
             "Z": -1,
             "mobile": false,
             "diffusive": false,
@@ -209,7 +209,7 @@
             }
           },
           {
-            "name": "O3-",
+            "name": "O3_minus",
             "Z": -1,
             "mobile": false,
             "diffusive": false,
@@ -219,7 +219,7 @@
             }
           },
           {
-            "name": "N4+",
+            "name": "N4_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -229,7 +229,7 @@
             }
           },
           {
-            "name": "O4+",
+            "name": "O4_plus",
             "Z": 1,
             "mobile": false,
             "diffusive": false,
@@ -289,7 +289,7 @@
         "plasma reactions": [
           {
             "description": "N2 ionization",
-            "reaction": "e + N2 -> e + e + N2+",
+            "reaction": "e + N2 -> e + e + N2_plus",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
             "header": "C25   N2    Ionization    15.60 eV",
@@ -308,7 +308,7 @@
           },
           {
             "description": "O2 ionization",
-            "reaction": "e + O2 -> e + e + O2+",
+            "reaction": "e + O2 -> e + e + O2_plus",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
             "header": "C42   O2    Ionization    12.06 eV",
@@ -326,7 +326,7 @@
           },
           {
             "description": "O2 three-body attachment",
-            "reaction": "e + O2 + O2 -> O2- + O2",
+            "reaction": "e + O2 + O2 -> O2_minus + O2",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
             "header": "C26   O2    Attachment",
@@ -341,7 +341,7 @@
           },
           {
             "description": "O2 dissociative attachment",
-            "reaction": "e + O2 -> O- + (O)",
+            "reaction": "e + O2 -> O_minus + (O)",
             "lookup": "table E/N",
             "file": "bolsig_air.dat",
             "header": "C27   O2    Attachment",
@@ -355,22 +355,22 @@
             "plot": false
           },
           {
-            "description": "O2- detachment (1)",
-            "reaction": "O2- + N2 -> O2 + N2 + e",
+            "description": "O2_minus detachment (1)",
+            "reaction": "O2_minus + N2 -> O2 + N2 + e",
             "lookup": "constant",
             "rate": 1.13e-25
           },
           {
-            "description": "O2- detachment (2)",
-            "reaction": "O2- + O2 -> O2 + O2 + e",
+            "description": "O2_minus detachment (2)",
+            "reaction": "O2_minus + O2 -> O2 + O2 + e",
             "lookup": "constant",
             "rate": 2.2e-24,
             "plot": false,
             "scale": 1.0
           },
           {
-            "description": "O- detachment (N2)",
-            "reaction": "O- + N2 -> e + (N2O)",
+            "description": "O_minus detachment (N2)",
+            "reaction": "O_minus + N2 -> e + (N2O)",
             "lookup": "functionEN expA",
             "c1": 1.16e-18,
             "c2": 48.9,
@@ -381,8 +381,8 @@
             "scale": 1.0
           },
           {
-            "description": "O- conversion to O2-",
-            "reaction": "O- + O2 -> O2- + (O)",
+            "description": "O_minus conversion to O2_minus",
+            "reaction": "O_minus + O2 -> O2_minus + (O)",
             "lookup": "functionEN expA",
             "c1": 6.96e-17,
             "c2": 198,
@@ -393,8 +393,8 @@
             "scale": 1.0
           },
           {
-            "description": "O- conversion to O3-",
-            "reaction": "O- + O2 + @ -> O3- + (@)",
+            "description": "O_minus conversion to O3_minus",
+            "reaction": "O_minus + O2 + @ -> O3_minus + (@)",
             "@": ["N2", "O2"],
             "lookup": "functionEN expA",
             "c1": 1.1e-42,
@@ -406,8 +406,8 @@
             "scale": 1.0
           },
           {
-            "description": "N2+ conversion to N4+",
-            "reaction": "N2+ + N2 + @ -> N4+ + (@)",
+            "description": "N2_plus conversion to N4_plus",
+            "reaction": "N2_plus + N2 + @ -> N4_plus + (@)",
             "@": ["N2", "O2"],
             "lookup": "constant",
             "rate": 5e-41,
@@ -415,16 +415,16 @@
             "scale": 1.0
           },
           {
-            "description": "N4+ conversion to O2+",
-            "reaction": "N4+ + O2 -> O2+ + N2 + N2",
+            "description": "N4_plus conversion to O2_plus",
+            "reaction": "N4_plus + O2 -> O2_plus + N2 + N2",
             "lookup": "constant",
             "rate": 2.5e-16,
             "plot": false,
             "scale": 1.0
           },
           {
-            "description": "O2+ conversion to O4+",
-            "reaction": "O2+ + O2 + @ -> O4+ + (@)",
+            "description": "O2_plus conversion to O4_plus",
+            "reaction": "O2_plus + O2 + @ -> O4_plus + (@)",
             "@": ["O2", "N2"],
             "lookup": "constant",
             "rate": 2.4e-42,
@@ -433,22 +433,22 @@
           },
           {
             "description": "electron-O4+ recombination",
-            "reaction": "e + O4+ -> O2 + O2",
+            "reaction": "e + O4_plus -> O2 + O2",
             "lookup": "functionT1T2 A",
             "c1": 1.4e-12,
             "c2": 0.5,
-            "T1": "O4+",
+            "T1": "O4_plus",
             "T2": "e",
             "plot": false,
             "scale": 1.0
           },
           {
             "description": "electron-N4+ recombination",
-            "reaction": "e + N4+ -> N2 + N2",
+            "reaction": "e + N4_plus -> N2 + N2",
             "lookup": "functionT1T2 A",
             "c1": 2e-12,
             "c2": 0.5,
-            "T1": "N4+",
+            "T1": "N4_plus",
             "T2": "e",
             "plot": false,
             "scale": 1.0
@@ -513,7 +513,7 @@
         ],
         "photo reactions": [
           {
-            "reaction": "Bourdon1 -> e + O2+",
+            "reaction": "Bourdon1 -> e + O2_plus",
             "scale": 1.0,
             "helmholtz": {
               "A": 0.000112,
@@ -522,7 +522,7 @@
             }
           },
           {
-            "reaction": "Bourdon2 -> e + O2+",
+            "reaction": "Bourdon2 -> e + O2_plus",
             "scale": 1.0,
             "helmholtz": {
               "A": 0.00287,
@@ -531,7 +531,7 @@
             }
           },
           {
-            "reaction": "Bourdon3 -> e + O2+",
+            "reaction": "Bourdon3 -> e + O2_plus",
             "scale": 1.0,
             "helmholtz": {
               "A": 0.275,

@@ -205,7 +205,7 @@
             ]
           },
           {
-            "id": "O2+",
+            "id": "O2_plus",
             "Z": 1,
             "solver": "ito",
             "mobile": true,
@@ -220,7 +220,7 @@
             }
           },
           {
-            "id": "O-",
+            "id": "O_minus",
             "Z": -1,
             "solver": "ito",
             "mobile": true,
@@ -235,7 +235,7 @@
             }
           },
           {
-            "id": "N2+",
+            "id": "N2_plus",
             "Z": 1,
             "solver": "ito",
             "mobile": true,
@@ -263,7 +263,7 @@
         ],
         "plasma reactions": [
           {
-            "reaction": "e + N2 -> e + e + N2+",
+            "reaction": "e + N2 -> e + e + N2_plus",
             "description": "Rate/N2 ionization",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -281,7 +281,7 @@
             "plot": true
           },
           {
-            "reaction": "e + O2 -> e + e + O2+",
+            "reaction": "e + O2 -> e + e + O2_plus",
             "description": "Rate/O2 ionization",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -299,7 +299,7 @@
             "plot": true
           },
           {
-            "reaction": "e + O2 -> O-",
+            "reaction": "e + O2 -> O_minus",
             "description": "Rate/O2 attachment",
             "type": "table vs E/N",
             "file": "bolsig_air.dat",
@@ -339,7 +339,7 @@
         ],
         "photoionization": [
           {
-            "reaction": "Y + (O2) -> e + O2+"
+            "reaction": "Y + (O2) -> e + O2_plus"
           }
         ],
         "dielectric emission": [
@@ -349,12 +349,12 @@
             "efficiencies": [0.01, 0.99]
           },
           {
-            "reaction": "N2+ -> @",
+            "reaction": "N2_plus -> @",
             "@": ["e", "(null)"],
             "efficiencies": [0.01, 0.99]
           },
           {
-            "reaction": "O2+ -> @",
+            "reaction": "O2_plus -> @",
             "@": ["e", "(null)"],
             "efficiencies": [0.01, 0.99]
           }

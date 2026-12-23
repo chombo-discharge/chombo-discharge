@@ -1016,7 +1016,7 @@ ________________
 Species are defined by an array of entries in a ``plasma species`` JSON field.
 Each species *must* specify the following fields
 
-* ``id`` (string) For setting the species name.
+* ``id`` (string) For setting the species name. The name is letters, digits and underscores, not starting with a digit, because expressions refer to it, as in ``stepper.cdr.N2_plus.phi``: write ``N2_plus`` for :math:`\text{N}_2^+` and ``O2_minus`` for :math:`\text{O}_2^-`.
 * ``Z`` (integer) For setting the species' charge number.
 * ``solver`` (string) For specifying whether or not the species is tracked by a CDR or Îto solver.
   Acceptable values are *cdr* and *ito*.
@@ -1040,8 +1040,8 @@ An example specification is
 	    "diffusive" : true  // Diffusive or not
 	},
 	{
-	    // Definition of O2+ plasma species.
-            "id": "O2+",            // Species ID
+	    // Definition of O2_plus plasma species.
+            "id": "O2_plus",            // Species ID
 	    "Z" : 1,                // Charge number
 	    "solver" : "cdr",       // CDR solver. 
 	    "mobile" : false,       // Not mobile.
@@ -1234,7 +1234,7 @@ For example:
     "plasma species" :
     [
        {
-          "id": "O2+",      // Species ID
+          "id": "O2_plus",      // Species ID
           "Z" : 1,          // Charge number
           "solver" : "ito", // Solver type. 
 	  "temperature": {  // Specify temperature
@@ -1255,7 +1255,7 @@ For example:
     "plasma species" :
     [
        {
-          "id": "O2+",           // Species ID
+          "id": "O2_plus",           // Species ID
           "Z" : 1,               // Charge number
           "solver" : "ito",      // Solver type. 
 	  "temperature": {       // Specify temperature
@@ -1301,7 +1301,7 @@ An example JSON specification that uses a BOLSIG+ output file for parsing the da
     "plasma species" :
     [
        {
-          "id": "O2+",                                // Species ID
+          "id": "O2_plus",                                // Species ID
           "Z" : 1,                                    // Charge number
           "solver" : "ito",                           // Solver type. 
           "mobile" : true,                            // Not mobile
@@ -1765,7 +1765,7 @@ For example:
 
    "plasma reactions": [
       {
-         "reaction": "e + N2 -> e + e + N2+"
+         "reaction": "e + N2 -> e + e + N2_plus"
       }
    ]
 
@@ -1784,7 +1784,7 @@ Note that the right-hand side can additionally contain photon species.
 The reaction string generally expects all species on each side of the reaction to be defined.
 It is, however, occasionally useful to include products which are *not* defined.
 For example, one may with to include the reaction :math:`\text{e} + \text{O}_2^+ \rightarrow \text{O} +\text{O}` but not actually track the species :math:`\text{O}`.
-The reaction string can then be defined as the string ``e + O2+ ->`` but as it might be difficult for users to actually remember the full reaction, we may also enter it as ``e + O2+ -> (O) + (O)``. 
+The reaction string can then be defined as the string ``e + O2_plus ->`` but as it might be difficult for users to actually remember the full reaction, we may also enter it as ``e + O2_plus -> (O) + (O)``. 
 
 Rate calculation
 ________________
@@ -1802,7 +1802,7 @@ A JSON specification is e.g.
 
    "plasma reactions": [
       {
-         "reaction": "e + N2 -> e + e + N2+", // Specify reaction
+         "reaction": "e + N2 -> e + e + N2_plus", // Specify reaction
 	 "type": "constant",                 // Reaction rate is constant
 	 "value": 1E-30                      // Reaction rate
       }
@@ -1928,7 +1928,7 @@ A complete JSON specification is
       "plasma reactions":
          [
 	    {
-	       "reaction": "e -> e + e + M+", // Reaction string
+	       "reaction": "e -> e + e + M_plus", // Reaction string
 	       "type": "alpha*v",             // Rate is alpha*v
 	       "species": "e"                 // Species for v
 	    }	
@@ -1968,7 +1968,7 @@ An example JSON specification is
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", // Reaction string
+	    "reaction": "e -> e + e + M_plus", // Reaction string
 	    "type": "alpha*v",             // Rate is alpha*v
 	    "species": "e",                // Species for v,
 	    "scale": 0.0                   // Scaling factor
@@ -2001,7 +2001,7 @@ An example JSON specification for a constant efficiency is:
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", 
+	    "reaction": "e -> e + e + M_plus", 
 	    "efficiency": 0.5              
 	}	
     ]
@@ -2016,7 +2016,7 @@ An example JSON specification for an efficiency computed versus :math:`E/N` is
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", 
+	    "reaction": "e -> e + e + M_plus", 
 	    "efficiency vs E/N": "efficiencies.dat"
 	}	
     ]
@@ -2044,7 +2044,7 @@ An example JSON specification for an efficiency computed versus :math:`E` is
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", 
+	    "reaction": "e -> e + e + M_plus", 
 	    "efficiency vs E": "efficiencies.dat"
 	}	
     ]
@@ -2137,7 +2137,7 @@ A JSON specification that includes this
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", // Reaction string
+	    "reaction": "e -> e + e + M_plus", // Reaction string
 	    "type": "alpha*v",             // Rate is alpha*v
 	    "species": "e",                // Species for v,
 	    "gradient correction": "e"     // Specify gradient correction using species "e"
@@ -2169,7 +2169,7 @@ For example, the specification
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", // Reaction string
+	    "reaction": "e -> e + e + M_plus", // Reaction string
 	    "type": "alpha*v",             // Rate is alpha*v
 	    "species": "e",                // Species for v,
 	    "gradient correction": "e",    // Specify gradient correction using species "e"
@@ -2207,7 +2207,7 @@ A JSON specification that includes these
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+",       // Reaction string
+	    "reaction": "e -> e + e + M_plus",       // Reaction string
 	    "type": "alpha*v",                   // Rate is alpha*v
 	    "species": "e",                      // Species for v,
 	    "plot": true,                        // Plot this reaction
@@ -2254,7 +2254,7 @@ To enable a time step calculation, specify the ``include_dt_calc`` flag in the r
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+",
+	    "reaction": "e -> e + e + M_plus",
 	    "type": "alpha*v",     
 	    "species": "e",        
 	    "include_dt_calc": true
@@ -2337,7 +2337,7 @@ An example photoionization specification is then
     "photoionization":
     [
 	{
-	    "reaction": "Y + O2 -> e + O2+"
+	    "reaction": "Y + O2 -> e + O2_plus"
 	}	
     ]
 
@@ -2361,7 +2361,7 @@ In this case we modify the above into
     "photoionization":
     [
 	{
-	    "reaction": "Y + O2 -> e + O2+",
+	    "reaction": "Y + O2 -> e + O2_plus",
 	    "efficiency": 0.1
 	},
 	{
@@ -2405,7 +2405,7 @@ An example JSON specification that enables secondary electron emission due to ph
    ]
 
 The ``reaction`` field specifies which reaction is triggered: The left hand side is the primary (outgoing) species and the right hand side must contain the secondary emissions.
-The left-hand side can consist of either photons (e.g., ``Y``) or particle (e.g., ``O2+``) species.
+The left-hand side can consist of either photons (e.g., ``Y``) or particle (e.g., ``O2_plus``) species.
 The efficiency field specifies the efficiency of the reaction.
 When multiple reactions are specified, we randomly sample the reaction according to a discrete distribution with probabilities
 
@@ -2474,6 +2474,7 @@ _______________
 Charged states bound to dielectric surfaces, such as trapped electrons or adsorbed ions, can be tracked as surface species.
 They are declared in a top-level ``surface species`` array, where each entry has an ``id``, a charge number ``Z``, and an optional ``initial density`` (in :math:`\text{m}^{-2}`, zero by default).
 Species ids must be unique across the background, plasma, photon, surface, and solid species.
+Plasma, photon, surface and solid species ids are letters, digits and underscores, not starting with a digit, such as ``e_s`` for a trapped electron.
 For example:
 
 .. code-block:: json
@@ -2481,11 +2482,11 @@ For example:
    "surface species":
    [
       {
-         "id": "e(s)",
+         "id": "e_s",
 	 "Z": -1
       },
       {
-         "id": "O2+(s)",
+         "id": "O2_plus_s",
 	 "Z": 1,
 	 "initial density": 1E10
       }
@@ -2511,11 +2512,11 @@ Neutralisation is written as a reaction that consumes a surface electron, and a 
    "dielectric emission":
    [
       {
-         "reaction": "O2+ + e(s) -> (null)",
+         "reaction": "O2_plus + e_s -> (null)",
 	 "efficiency": 1.0
       },
       {
-         "reaction": "O- -> e(s)",
+         "reaction": "O_minus -> e_s",
 	 "efficiency": 1.0
       }
    ]
@@ -2531,15 +2532,15 @@ Typical reactions are capture, neutralisation, and photodetachment:
    "dielectric emission":
    [
       {
-         "reaction": "e -> e(s)",
+         "reaction": "e -> e_s",
 	 "efficiency": 1.0
       },
       {
-         "reaction": "O2+ -> O2+(s)",
+         "reaction": "O2_plus -> O2_plus_s",
 	 "efficiency": 1.0
       },
       {
-         "reaction": "Y + e(s) -> e",
+         "reaction": "Y + e_s -> e",
 	 "efficiency": 0.01
       },
       {
@@ -2563,7 +2564,7 @@ Entries that involve solid species are described in :ref:`Chap:ItoKMCSolidSpecie
    "surface reactions":
    [
       {
-         "reaction": "e(s) -> e",
+         "reaction": "e_s -> e",
 	 "rate": 1E3
       }
    ]
@@ -2591,7 +2592,7 @@ For example:
    "solid species":
    [
       {
-         "id": "e(d)",
+         "id": "e_d",
 	 "Z": -1,
 	 "mobility": {"type": "constant", "value": 1E-10},
 	 "diffusion": {"type": "constant", "value": 0.0},
@@ -2619,11 +2620,11 @@ A solid species is injected from the surface by a ``surface reactions`` entry wi
    "surface reactions":
    [
       {
-         "reaction": "e(s) -> e(d)",
+         "reaction": "e_s -> e_d",
 	 "rate": 1E3
       },
       {
-         "reaction": "e(d) -> e(s)"
+         "reaction": "e_d -> e_s"
       }
    ]
 
@@ -2743,7 +2744,7 @@ In the example below, electrons that hit the glass are captured as surface elect
     "dielectric emission":
     [
 	{
-	    "reaction": "e -> e(s)",
+	    "reaction": "e -> e_s",
 	    "efficiency": 1.0,
 	    "surface": "glass"
 	}
@@ -2751,7 +2752,7 @@ In the example below, electrons that hit the glass are captured as surface elect
     "surface reactions":
     [
 	{
-	    "reaction": "e(s) -> e",
+	    "reaction": "e_s -> e",
 	    "rate": 1E8,
 	    "surface": "glass"
 	}
@@ -2827,7 +2828,7 @@ Simulations that fail to stabilize, i.e., where the field strength diverges, may
 
    "plasma reactions": [
       {
-         "reaction": "e + N2 -> e + e + N2+",
+         "reaction": "e + N2 -> e + e + N2_plus",
 	 "type": "constant",
 	 "value": 1E-12,
 	 "limit max k*dt" : 2.0

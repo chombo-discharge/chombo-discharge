@@ -718,7 +718,7 @@ Plasma species
 The list of plasma species is included by an array ``plasma species``.
 Each entry *must* have the entries
 
-* ``name`` (string) For identifying the species name.
+* ``name`` (string) For identifying the species name. The name is letters, digits and underscores, not starting with a digit, because expressions refer to it, as in ``stepper.cdr.N2_plus.phi``: write ``N2_plus`` for :math:`\text{N}_2^+` and ``O2_minus`` for :math:`\text{O}_2^-`.
 * ``Z`` (integer) Species charge number.
 
 and can have the entries
@@ -735,9 +735,9 @@ For example, a minimum version would look like
 
    {"plasma species":
      [
-       {"name": "N2+", "Z":  1, "mobile": false, "diffusive": false},
-       {"name": "O2+", "Z":  1, "mobile": false, "diffusive": false},
-       {"name": "O2-", "Z": -1, "mobile": false, "diffusive": false}
+       {"name": "N2_plus", "Z":  1, "mobile": false, "diffusive": false},
+       {"name": "O2_plus", "Z":  1, "mobile": false, "diffusive": false},
+       {"name": "O2_minus", "Z": -1, "mobile": false, "diffusive": false}
      ]
    }
 
@@ -910,7 +910,7 @@ The current implementation supports
 	 }
        },
        {
-         "name": "O2+",
+         "name": "O2_plus",
          "Z": 1,
 	 "mobile": true,
 	 "diffusive": true,
@@ -920,7 +920,7 @@ The current implementation supports
        }
      ]}
 
-  This will copy the particles from the species ``e`` to the species ``O2+``.
+  This will copy the particles from the species ``e`` to the species ``O2_plus``.
 
   .. warning::
 
@@ -937,7 +937,7 @@ For example, a species with complex initial data that combines density functions
    {"plasma species":
      [
        {
-         "name": "N2+",
+         "name": "N2_plus",
          "Z":  1,
 	 "mobile": false,
 	 "diffusive": false,
@@ -1218,7 +1218,7 @@ Photon species
 As for the plasma species, photon species (for including radiative transfer) are included by an array ``photon species``.
 For each species, the required fields are
 
-* ``name`` For setting the species name.
+* ``name`` For setting the species name, letters, digits and underscores as for the plasma species.
 * ``kappa`` For specifying the absorption coefficient. 
 
 Currently, ``kappa`` can be either
@@ -1401,7 +1401,7 @@ Reactions of the above type are handled by a JSON array ``plasma reactions``, wi
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "lookup": "constant",
 	 "rate": 1E-30
        }
@@ -1442,12 +1442,12 @@ For example, if we have a model which tracks the species :math:`e` and :math:`\t
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "lookup": "constant",
 	 "rate": 1E-30
        },     
        {
-         "reaction": "e + O2+ -> ",
+         "reaction": "e + O2_plus -> ",
 	 "lookup": "constant",
 	 "rate": 1E-30
        }
@@ -1468,7 +1468,7 @@ For example:
    {"plasma reactions":
      [
        {
-         "reaction": "N2+ + N2 + @ -> N4+ + @",
+         "reaction": "N2_plus + N2 + @ -> N4_plus + @",
 	 "@": ["N2", "O2"],
 	 "lookup": "constant",
 	 "rate": 1E-30
@@ -1494,7 +1494,7 @@ For example:
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "lookup": "constant",
 	 "rate": 1E-30
        }
@@ -1516,7 +1516,7 @@ Single-temperature rates
      {"plasma reactions":
        [
          {
-           "reaction": "e + M+ ->",
+           "reaction": "e + M_plus ->",
 	   "lookup": "functionT A",
 	   "T": "e",
 	   "c1": 1.138
@@ -1545,7 +1545,7 @@ Two-temperature rates
      {"plasma reactions":
        [
          {
-           "reaction": "e + O2 + O2 -> O2- + O2",
+           "reaction": "e + O2 + O2 -> O2_minus + O2",
 	   "lookup": "functionT1T2 A",
 	   "T1": "O2",
 	   "T2": "e",
@@ -1569,12 +1569,12 @@ For example, to include the reactions :math:`e \rightarrow e + e + M^+` and :mat
      {"plasma reactions":
        [
          {
-           "reaction": "e -> e + e + M+",
+           "reaction": "e -> e + e + M_plus",
 	   "lookup": "alpha*v",
 	   "species": "e"
          },
          {
-           "reaction": "e -> M-",
+           "reaction": "e -> M_minus",
 	   "lookup": "eta*v",
 	   "species": "e"
          }	 
@@ -1595,7 +1595,7 @@ For example:
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# O2 ionization (E/N, rate/N)",
@@ -1751,7 +1751,7 @@ It is possible to have ``CdrPlasmaJSON`` include the reaction rates in the HDF5 
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "plot": true,
 	 "lookup": "constant",
 	 "rate": 1E-30,
@@ -1844,7 +1844,7 @@ For example:
 
    {"photo reactions":
      [
-       {"reaction": "Y + O2 -> e + O2+"},
+       {"reaction": "Y + O2 -> e + O2_plus"},
      ]
    }
 
@@ -1885,7 +1885,7 @@ For example:
    {"photo reactions":
      [
        {
-         "reaction": "Y + O2 -> e + O2+",
+         "reaction": "Y + O2 -> e + O2_plus",
 	 "helmholtz": {
 	   "A": 1.1E-4,
 	   "lambda": 0.0415,
@@ -1906,7 +1906,7 @@ For example, to completely turn off the photoreaction above:
    {"photo reactions":
      [
        {
-         "reaction": "Y + O2 -> e + O2+",
+         "reaction": "Y + O2 -> e + O2_plus",
 	 "helmholtz": {
 	   "A": 1.1E-4,
 	   "lambda": 0.0415,
@@ -1947,7 +1947,7 @@ For example, the following specification will set secondary emission efficiencie
  {"electrode reactions":
    [
      { "reaction": "@ -> e",
-       "@": ["N2+", "O2+", "N4+", "O4+", "O2+N2"],
+       "@": ["N2_plus", "O2_plus", "N4_plus", "O4_plus"],
        "lookup": "constant",
        "value": 1E-4
      }
@@ -1955,7 +1955,7 @@ For example, the following specification will set secondary emission efficiencie
   "dielectric reactions":
    [
      { "reaction": "@ -> e",
-       "@": ["N2+", "O2+", "N4+", "O4+", "O2+N2"],
+       "@": ["N2_plus", "O2_plus", "N4_plus", "O4_plus"],
        "lookup": "constant",
        "value": 1E-3
      }
