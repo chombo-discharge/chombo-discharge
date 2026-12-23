@@ -73,7 +73,7 @@ def share_directory():
 
 def is_output(name):
     """Whether a file in a template directory is the output of running the template rather than part of it."""
-    return name in ("run.log", "report.txt") or name.startswith(("parameters.", "integrals.", "pout"))
+    return name in ("run.log", "report.txt") or name.startswith(("parameters.", "diagnostics.", "pout"))
 
 
 def case_dimension(case_file):

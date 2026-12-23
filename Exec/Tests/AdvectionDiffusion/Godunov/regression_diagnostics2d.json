@@ -46,7 +46,7 @@
       "refine_magn": 0.01
     }
   },
-  "integrals": {
+  "diagnostics": {
     "area": {
       "integrand": "1",
       "over": "surface"
@@ -68,6 +68,21 @@
     "mass": {
       "integrand": "stepper.cdr.phi",
       "over": "volume"
+    },
+    "phi_max": {
+      "value": "max_all(stepper.cdr.phi)"
+    },
+    "phi_max_at": {
+      "value": "argmax(stepper.cdr.phi)"
+    },
+    "vel_max": {
+      "value": "max_all(stepper.cdr.vel)"
+    },
+    "vel_y_min_at": {
+      "value": "argmin(stepper.cdr.vel.y)"
+    },
+    "time_ns": {
+      "value": "1e9 * t"
     }
   }
 }

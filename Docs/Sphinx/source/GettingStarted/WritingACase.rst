@@ -134,10 +134,10 @@ The ``ExpressionTagger`` refines and coarsens by conditions on expressions of th
 
 A cell is refined where the change of the density across a cell is larger than 0.01, and coarsened where it is smaller than 0.001.
 
-Derived variables and integrals
--------------------------------
+Derived variables and diagnostics
+---------------------------------
 
-The ``derived`` block adds variables to the plot files, and the ``integrals`` block writes integrals to :file:`integrals.<segment>.csv` for every plot file (see :ref:`Chap:DerivedVariables` and :ref:`Chap:Integrals`):
+The ``derived`` block adds variables to the plot files, and the ``diagnostics`` block writes integrals and other numbers to :file:`diagnostics.csv` for every plot file (see :ref:`Chap:DerivedVariables` and :ref:`Chap:Diagnostics`):
 
 .. code-block:: json
 
@@ -145,8 +145,10 @@ The ``derived`` block adds variables to the plot files, and the ``integrals`` bl
      "radius": "norm(pos)",
      "flux": "stepper.cdr.phi * stepper.cdr.vel"
    },
-   "integrals": {
-     "mass": { "integrand": "stepper.cdr.phi", "over": "volume" }
+   "diagnostics": {
+     "mass":     { "integrand": "stepper.cdr.phi", "over": "volume" },
+     "peak":     { "value": "max_all(stepper.cdr.phi)" },
+     "peak_at":  { "value": "argmax(stepper.cdr.phi)" }
    }
 
 Running it

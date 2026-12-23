@@ -50,7 +50,7 @@ PAGES = [
 
 # Top-level blocks of the case, in order.
 BLOCKS = ["version", "dim", "driver", "mesh", "geometry", "random", "voltage", "parameters", "app", "stepper",
-          "derived", "integrals"]
+          "derived", "diagnostics"]
 
 
 def heading(text, char):

@@ -14,7 +14,6 @@
 #define CD_DERIVEDVARIABLES_H
 
 // Std includes
-#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -36,9 +35,14 @@
  * @details The derived block of a case maps each name to an expression. An expression may use the variables that the
  * classes publish, by their full names (stepper.field.E), the derived variables before it, the mesh variables (pos, x,
  * y, z, t, dx, dx_max, dx_min, level, and n, the unit normal of the cut cells out of the gas and zero in other cells),
- * and the constants and parameters of the case. Four operators take the name of a published or derived variable rather
- * than an expression: grad of a scalar and div of a vector, computed with AmrMesh's cell-centred gradient, and max_all
- * and min_all of a scalar, over the valid cells of every level.
+ * and the constants and parameters of the case. Six operators take the name of a published or derived variable, or of a
+ * component of a vector variable (stepper.field.E.y), rather than an expression: grad of a scalar and div of a vector,
+ * computed with AmrMesh's cell-centred gradient; max_all and min_all, the largest and smallest value of a scalar, or of
+ * each component of a vector, over the valid cells of every level; and argmax and argmin, the cell centre where a
+ * scalar is largest or smallest.
+ *
+ * A value is an expression evaluated once per pass rather than in every cell. It may use the reductions (max_all,
+ * min_all, argmax, argmin), the time t, and the constants and parameters of the case.
  *
  * A pass evaluates every derived variable on the valid cells of each level, a box at a time, sets covered cells to 0,
  * and averages the results from finer to coarser levels. The variables an expression reads are filled once per pass
@@ -88,12 +92,31 @@ public:
   addHidden(const std::string& a_name, const std::string& a_text);
 
   /**
+   * @brief Add a value: an expression evaluated once per pass, after the derived variables and hidden expressions.
+   * @details The expression may use the reductions of any published, derived or hidden variable, the time t, and the
+   * constants and parameters, and is checked by check(). Its value is available through value() between evaluate() and
+   * clear().
+   * @param[in] a_name Name of the value: its path in the case, which messages about it use.
+   * @param[in] a_text The expression.
+   */
+  void
+  addValue(const std::string& a_name, const std::string& a_text);
+
+  /**
    * @brief Whether a derived variable or hidden expression is a scalar, as found by check().
    * @param[in] a_name Name of the variable.
    * @return True if check() found the variable to be a scalar.
    */
   bool
   isScalar(const std::string& a_name) const;
+
+  /**
+   * @brief Whether a derived variable, hidden expression or value is a vector, as found by check().
+   * @param[in] a_name Name of the variable.
+   * @return True if check() found the variable to be a vector.
+   */
+  bool
+  isVector(const std::string& a_name) const;
 
   /**
    * @brief Whether the case defines derived variables.
@@ -148,6 +171,14 @@ public:
   data(const std::string& a_name) const noexcept;
 
   /**
+   * @brief A value or reduction of the last evaluate(), or nullptr if the pass holds none.
+   * @param[in] a_name Name of the value, or the name a reduction stands for (max_all.stepper.field.E).
+   * @return One number for a scalar, and three for a vector, the third 0 in 2D.
+   */
+  const std::vector<Real>*
+  value(const std::string& a_name) const noexcept;
+
+  /**
    * @brief Release the data of the last evaluate().
    */
   void
@@ -180,9 +211,14 @@ protected:
   std::vector<std::pair<std::string, std::string>> m_expressions;
 
   /**
-   * @brief Whether each expression is plotted. Hidden expressions are not.
+   * @brief Whether each expression is plotted. Hidden expressions and values are not.
    */
   std::vector<bool> m_plotted;
+
+  /**
+   * @brief Whether each expression is a value, evaluated once per pass.
+   */
+  std::vector<bool> m_value;
 
   /**
    * @brief Shape of each derived variable, set by check().
@@ -190,9 +226,14 @@ protected:
   mutable std::vector<Shape> m_shapes;
 
   /**
-   * @brief The data of the current pass: inputs, stencils and derived variables, by name.
+   * @brief The data of the current pass: inputs, components, stencils and derived variables, by name.
    */
   std::vector<std::pair<std::string, EBAMRCellData>> m_data;
+
+  /**
+   * @brief The numbers of the current pass: reductions, by the names they stand for, and values.
+   */
+  std::vector<std::pair<std::string, std::vector<Real>>> m_values;
 
   /**
    * @brief The variables an expression may read, with their shapes: published, mesh and earlier derived variables.
@@ -214,20 +255,32 @@ protected:
 
   /**
    * @brief Replace the calls of the operators that take a variable name.
-   * @details Each stencil call becomes the name of a variable that holds its result, the operator and the operand
-   * joined by a dot, and each reduction its value, given by a_reduce. Stops the run if such an operator is called with
-   * anything but a name.
-   * @param[in]  a_name     Name of the derived variable, for the messages.
-   * @param[in]  a_text     The expression.
-   * @param[out] a_stencils The stencil calls, each once: the name standing for it, the operator and its operand.
-   * @param[in]  a_reduce   The value of a reduction, given the operator and the operand.
+   * @details Each call becomes the name of a variable that holds its result: the operator and the operand joined by a
+   * dot, which differs between operands, so that equal calls share one result. Stops the run if such an operator is
+   * called with anything but a name.
+   * @param[in]  a_path  Path of the expression, for the messages.
+   * @param[in]  a_text  The expression.
+   * @param[out] a_calls The calls, each once: the name standing for it, the operator and its operand.
    * @return The expression with the calls replaced.
    */
   static std::string
-  substitute(const std::string&                                                             a_name,
-             const std::string&                                                             a_text,
-             std::vector<std::pair<std::string, std::pair<std::string, std::string>>>&      a_stencils,
-             const std::function<Real(const std::string& a_op, const std::string& a_name)>& a_reduce);
+  substitute(const std::string&                                                        a_path,
+             const std::string&                                                        a_text,
+             std::vector<std::pair<std::string, std::pair<std::string, std::string>>>& a_calls);
+
+  /**
+   * @brief Shape of the result of an operator that takes a variable name, or an error if the operand does not suit it.
+   * @param[in] a_path      Path of the expression, for the messages.
+   * @param[in] a_op        The operator.
+   * @param[in] a_operand   The operand: a variable, or a component of a vector variable.
+   * @param[in] a_variables The variables the operand may name.
+   * @return The shape of the result.
+   */
+  static Shape
+  callShape(const std::string&                       a_path,
+            const std::string&                       a_op,
+            const std::string&                       a_operand,
+            const std::vector<Expression::Variable>& a_variables);
 
   /**
    * @brief Find the data of a name in the current pass.
@@ -252,6 +305,21 @@ protected:
        const std::string&            a_realm);
 
   /**
+   * @brief The data of the operand of an operator in the current pass: a variable, or a component of a vector variable,
+   * which is copied out of the vector once per pass. The z component of a 2D vector is 0.
+   * @param[in] a_variables The published variables.
+   * @param[in] a_name      The operand.
+   * @param[in] a_amr       The AMR mesh.
+   * @param[in] a_realm     Realm.
+   * @return The data.
+   */
+  EBAMRCellData&
+  operand(const VariableTable&          a_variables,
+          const std::string&            a_name,
+          const RefCountedPtr<AmrMesh>& a_amr,
+          const std::string&            a_realm);
+
+  /**
    * @brief The gradient of a scalar, or the divergence of a vector, in the current pass.
    * @param[in] a_op      grad or div.
    * @param[in] a_operand The data of the operand. Its ghost cells are filled.
@@ -266,14 +334,17 @@ protected:
           const std::string&            a_realm);
 
   /**
-   * @brief The largest or smallest value of a scalar over the valid cells that are not covered, on every level.
-   * @param[in] a_op      max_all or min_all.
+   * @brief A reduction over the valid cells that are not covered, on every level.
+   * @details max_all and min_all give the largest and smallest value of each component. argmax and argmin give the cell
+   * centre of the largest and smallest value of a scalar: of the first such cell, in the order of the levels from the
+   * coarsest and of the boxes, on the lowest rank that has it.
+   * @param[in] a_op      max_all, min_all, argmax or argmin.
    * @param[in] a_operand The data of the operand.
    * @param[in] a_amr     The AMR mesh.
    * @param[in] a_realm   Realm.
-   * @return The value.
+   * @return One number for the reduction of a scalar, and three for a vector or a position, the third 0 in 2D.
    */
-  static Real
+  static std::vector<Real>
   reduce(const std::string&            a_op,
          const EBAMRCellData&          a_operand,
          const RefCountedPtr<AmrMesh>& a_amr,

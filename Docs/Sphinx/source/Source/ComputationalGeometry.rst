@@ -172,7 +172,7 @@ The options of ``ComputationalGeometry`` are in the ``geometry`` block of the ca
 
 * ``file`` names the file, relative to the run directory, or is ``"regular"`` (the default) for a geometry without solid objects.
   Every MPI rank reads the file itself.
-* ``domain`` names a domain of the file; surface integrals use its surface groups (see :ref:`Chap:Integrals`).
+* ``domain`` names a domain of the file; surface integrals use its surface groups (see :ref:`Chap:Diagnostics`).
   A name the file does not define stops the run.
 * ``verbose`` makes every member function announce itself in ``pout``.
 * ``profile`` reports the levels and timings of the grid generation.

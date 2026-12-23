@@ -77,11 +77,11 @@ public:
   options();
 
   /**
-   * @brief Options of an integral: one entry of the integrals block of a case.
+   * @brief Options of a diagnostic: one entry of the diagnostics block of a case, an integral or a value.
    * @return The options.
    */
   static const Options&
-  integralOptions();
+  diagnosticOptions();
 
 protected:
   /**
@@ -222,20 +222,42 @@ protected:
   RefCountedPtr<DerivedVariables> m_derived;
 
   /**
-   * @brief Names of the integrals of the case, in the order of the case.
+   * @brief Names of the diagnostics of the case, in the order of the case.
    */
-  std::vector<std::string> m_integralNames;
+  std::vector<std::string> m_diagnosticNames;
 
   /**
-   * @brief Whether each integral is over the embedded boundary rather than the gas volume.
+   * @brief What each diagnostic is: "volume" or "surface" for an integral, and empty for a value.
    */
-  std::vector<bool> m_integralOverSurface;
+  std::vector<std::string> m_diagnosticOver;
 
   /**
    * @brief Surface group of geometry.domain that each surface integral is restricted to, or empty for the whole
    * embedded boundary.
    */
-  std::vector<std::string> m_integralGroups;
+  std::vector<std::string> m_diagnosticGroups;
+
+  /**
+   * @brief Simulation time between rows of the diagnostics file. When positive, a row is written at the first step
+   * that reaches or passes each multiple.
+   */
+  Real m_diagnosticsDt;
+
+  /**
+   * @brief Steps between rows of the diagnostics file, when m_diagnosticsDt is not positive. Zero or less writes a row
+   * with each plot file.
+   */
+  int m_diagnosticsInterval;
+
+  /**
+   * @brief Simulation time of the last row of the diagnostics file.
+   */
+  Real m_diagnosticsLastTime;
+
+  /**
+   * @brief Whether the diagnostics file of this run has been started: written afresh, or cut back to the restart step.
+   */
+  bool m_diagnosticsFileReady;
 
   /**
    * @brief The parameter table of the run, see Case::parameters(), as last recorded in the run log.
@@ -934,29 +956,55 @@ protected:
   publishedVariables() const;
 
   /**
-   * @brief Read the integrals block of the case, and add each integrand to the derived variables as a hidden
-   * expression.
+   * @brief Read the diagnostics block of the case, and add each integrand to the derived variables as a hidden
+   * expression and each value as a value.
    */
   void
-  parseIntegrals();
+  parseDiagnostics();
 
   /**
-   * @brief Check the integrals once the derived variables are checked.
+   * @brief Check the diagnostics once the derived variables are checked.
    * @details Stops the run if an integrand is not a scalar, or if a surface group is not a surface group of
    * geometry.domain.
    */
   void
-  checkIntegrals() const;
+  checkDiagnostics() const;
 
   /**
-   * @brief Integrate the integrands of the last evaluation of the derived variables, and append a row to
-   * integrals.\<segment\>.csv in the output directory.
-   * @details A volume integral sums value * volume fraction * cell volume over the valid cells that are not covered. A
-   * surface integral sums value * boundary area over the valid cut cells, restricted to the cut cells whose boundary
-   * centroid lies closest to the surface group when one is given.
+   * @brief Whether rows of the diagnostics file follow their own schedule rather than the plot files.
+   * @return True if the case has diagnostics and driver.diagnostics_dt or driver.diagnostics_interval is positive.
+   */
+  bool
+  diagnosticsScheduled() const noexcept;
+
+  /**
+   * @brief Prepare the plot-time data of the time stepper and the cell tagger, evaluate the derived variables, and
+   * append a row to the diagnostics file. No plot file is written.
    */
   void
-  writeIntegrals() const;
+  writeDiagnosticsRow();
+
+  /**
+   * @brief Compute the diagnostics from the last evaluation of the derived variables, and append a row to
+   * diagnostics.csv in the output directory.
+   * @details A volume integral sums value * volume fraction * cell volume over the valid cells that are not covered. A
+   * surface integral sums value * boundary area over the valid cut cells, restricted to the cut cells whose boundary
+   * centroid lies closest to the surface group when one is given. A value is written as it is, a vector as one column
+   * per component. The first row of a run starts the file, see startDiagnosticsFile().
+   */
+  void
+  writeDiagnostics();
+
+  /**
+   * @brief Start the diagnostics file of this run, on the master rank.
+   * @details A fresh run writes the file afresh. A restart keeps the rows up to the restart step and drops the rest,
+   * unless the columns changed: then the old file is renamed diagnostics.to_step_\<step\>.csv, after its last step,
+   * and a new file is started.
+   * @param[in] a_file   The diagnostics file.
+   * @param[in] a_header The header row.
+   */
+  void
+  startDiagnosticsFile(const std::string& a_file, const std::string& a_header) const;
 
   /**
    * @brief Read the case again, if its file changed.
