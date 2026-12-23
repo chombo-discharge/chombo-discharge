@@ -87,12 +87,8 @@ These directories have a :file:`main.cpp` and a :file:`GNUmakefile`, and are com
      - What :file:`main.cpp` adds
    * - :file:`BrownianWalker/ParticleMerge`
      - ``ParticleMergeStepper`` and ``ParticleMergeTagger``, which measure the super-particle merging of ``ItoSolver``.
-   * - :file:`CdrPlasma/Bagheri2018`
-     - A ``CdrPlasmaGodunovStepper`` that writes the streamer length, field, electron number and charge to a report.
    * - :file:`Electrostatics/DielectricVoid`
      - A ``FieldStepper`` that compares the solution with an exact solution after the solve.
-   * - :file:`ItoKMC/Bagheri2018`
-     - An ``ItoKMCGodunovStepper`` that writes the same report as the ``CdrPlasma`` version.
    * - :file:`KineticMonteCarlo/AirDischarge`
      - A standalone program that advances the ``ItoKMCJSON`` chemistry in a uniform field.
    * - :file:`KineticMonteCarlo/Schlogl`

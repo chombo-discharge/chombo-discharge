@@ -103,13 +103,14 @@ Unlike the paper, the chemistry adds a neutral Gaussian seed of electron-ion pai
 * Data files: :file:`chemistry3.json` (read through ``stepper.physics.chemistry_file``),
   :file:`bagheri2018_coefficients.dat` (transport table), :file:`make_chemistry.py` (writes both), and :file:`rod.ebg`
   (an optional rod electrode on the axis, added with ``geometry.file=rod.ebg``).
-* The example has its own program, which adds a stepper that writes the time, streamer length, largest field, number
-  of electrons and total charge to :file:`case3.dat`. The voltage is the case's ``voltage`` block:
+* Run with
 
   .. code-block:: bash
 
-     make -j8 DIM=RZ
-     mpirun -np 8 ./main2d.<config>.RZ.ex case3.json
+     discharge run case3.json -np 8
+
+* The case writes the same quantities as the ``CdrPlasma`` version to :file:`diagnostics.csv`, with the electrons
+  counted as the volume integral of their density ``stepper.ito.e.phi``.
 
 ComparisonCdrPlasma
 -------------------

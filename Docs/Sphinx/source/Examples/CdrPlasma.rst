@@ -48,23 +48,38 @@ dry air.
   case, and read the transport table :file:`bagheri2018_coefficients.dat`. The script :file:`make_chemistry.py` writes
   all four. :file:`rod.ebg` is an optional rod electrode on the axis.
 
-The example has its own program, which adds a stepper that writes the time, the streamer length, the largest field,
-the number of electrons and the total charge to a report, as in the figures of the paper.
-It is built for axisymmetric coordinates:
+* Run with
 
-.. code-block:: bash
+  .. code-block:: bash
 
-   make -j8 DIM=RZ
-   mpirun -np 8 ./main2d.<config>.RZ.ex case1.json
+     discharge run case1.json -np 8
 
-The voltage is the case's ``voltage`` block, the program reads the report settings from the ``app`` block, and the
-chemistry comes from a file:
+The cases write the quantities of the paper's figures to :file:`diagnostics.csv` every nanosecond (see
+:ref:`Chap:Diagnostics`): the time, the streamer length :math:`L = L_z - z_\mathrm{max}`, where :math:`z_\mathrm{max}`
+is the height of the largest field, the largest field, the number of electrons and the total charge, in the units of
+the paper:
+
+.. code-block:: json
+
+   "parameters": { "L_z": 0.0125 },
+   "derived": { "Emag": "norm(stepper.field.E)" },
+   "diagnostics": {
+     "t_ns":        { "value": "1e9 * t" },
+     "L_cm":        { "value": "100 * (L_z - argmax(Emag).y)" },
+     "E_max_kV_cm": { "value": "1e-5 * max_all(Emag)" },
+     "N_e":         { "integrand": "stepper.cdr.e.phi", "over": "volume" },
+     "Q_nC":        { "integrand": "1e9 * qe * (stepper.cdr.M_plus.phi - stepper.cdr.M_minus.phi - stepper.cdr.e.phi)",
+                      "over": "volume" }
+   }
+
+The rows are written at the first step at or after each nanosecond, which here is exactly on it, because
+``driver.output_dt`` makes the time steps land on every nanosecond.
+The voltage is the case's ``voltage`` block, and the chemistry comes from a file:
 
 .. code-block:: json
 
    {
      "voltage": { "kind": "constant", "value": 18750.0 },
-     "app": { "report_file": "case1.dat", "report_interval": 1e-09 },
      "stepper": {
        "physics": { "type": "CdrPlasmaJSON", "chemistry_file": "chemistry1.json" }
      }

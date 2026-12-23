@@ -8,6 +8,7 @@
   "driver": {
     "geometry_generation": "polyhedral",
     "output_dt": 1e-09,
+    "diagnostics_dt": 1e-09,
     "plot_interval": 100,
     "checkpoint_interval": -1,
     "regrid_interval": 5,
@@ -76,8 +77,29 @@
       "min_coarsen_level": 3
     }
   },
-  "app": {
-    "report_file": "case1.dat",
-    "report_interval": 1e-09
+  "parameters": {
+    "L_z": 0.0125
+  },
+  "derived": {
+    "Emag": "norm(stepper.field.E)"
+  },
+  "diagnostics": {
+    "t_ns": {
+      "value": "1e9 * t"
+    },
+    "L_cm": {
+      "value": "100 * (L_z - argmax(Emag).y)"
+    },
+    "E_max_kV_cm": {
+      "value": "1e-5 * max_all(Emag)"
+    },
+    "N_e": {
+      "integrand": "stepper.cdr.e.phi",
+      "over": "volume"
+    },
+    "Q_nC": {
+      "integrand": "1e9 * qe * (stepper.cdr.M_plus.phi - stepper.cdr.M_minus.phi - stepper.cdr.e.phi)",
+      "over": "volume"
+    }
   }
 }
