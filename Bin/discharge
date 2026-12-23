@@ -112,7 +112,7 @@ def binary(dim):
         if found:
             return max(found, key=os.path.getmtime)
 
-    fail("no binary for dim " + dim + ": install with 'make install', or build Exec/Discharge")
+    fail("no binary for dim " + dim + ": install it (./configure --dims, then make install), or build Exec/Discharge")
 
 
 def command_new(args):

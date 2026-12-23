@@ -174,12 +174,38 @@ def parse():
     parser.add_argument("--openmp", action="store_true", help="build with OpenMP threading (experimental)")
     parser.add_argument("--no-native", action="store_true", help="no machine-specific optimization flags")
     parser.add_argument(
+        "--dims", default="2,3,rz", help="dimensions that 'make install' builds: 2, 3 and/or rz (default 2,3,rz)"
+    )
+    parser.add_argument(
+        "--cxxflags",
+        help="extra C++ compiler flags for every build, e.g. '-g -DNDEBUG' (Chombo's XTRACXXFLAGS)",
+    )
+    parser.add_argument(
         "--machine",
         help="use a ready-made configuration from Lib/Local instead of searching, e.g. betzy/Make.defs.MPI.HDF5.GNU",
     )
     parser.add_argument("--force", action="store_true", help="replace an existing configuration (kept as .old)")
     parser.add_argument("--output", help=argparse.SUPPRESS)
-    return parser.parse_args()
+    # Flags begin with '-', which argparse takes for an option unless they are joined to the option by '='.
+    argv = sys.argv[1:]
+    for i in range(len(argv) - 1):
+        if argv[i] == "--cxxflags":
+            argv[i : i + 2] = ["--cxxflags=" + argv[i + 1], ""]
+
+    args = parser.parse_args([a for a in argv if a])
+
+    names = {"2": "2", "3": "3", "rz": "RZ"}
+    dims  = []
+
+    for dim in args.dims.lower().replace(" ", "").split(","):
+        if dim not in names:
+            fail(f"--dims takes 2, 3 and/or rz, separated by commas; got '{dim}'")
+        if names[dim] not in dims:
+            dims.append(names[dim])
+
+    args.dims = dims
+
+    return args
 
 
 def configuration(args):
@@ -265,6 +291,11 @@ def configuration(args):
         f"syslibflags    = {' '.join(lapack + family['syslib'])}",
     ]
 
+    if args.cxxflags:
+        if not links(compiler, "int main() { return 0; }\n", ["-std=c++17"] + args.cxxflags.split()):
+            fail(f"{compiler} rejects --cxxflags '{args.cxxflags}'")
+        lines.append(f"XTRACXXFLAGS   = {args.cxxflags}")
+
     print("configure: found")
     note("C++", cxx)
     note("Fortran", fc)
@@ -300,6 +331,8 @@ def main():
         with open(source) as stream:
             text = stream.read()
         print(f"configure: using Lib/Local/{args.machine}")
+        if args.cxxflags:
+            text += f"\n# Written by ./configure.\nXTRACXXFLAGS = {args.cxxflags}\n"
     else:
         text = "\n".join(configuration(args)) + "\n"
 
@@ -309,15 +342,25 @@ def main():
         stream.write(text)
     print(f"configure: wrote {target}")
 
-    if args.prefix:
-        prefix = os.path.abspath(os.path.expanduser(args.prefix))
-        with open(os.path.join(HOME, "config.mk"), "w") as stream:
-            stream.write(f"# Written by ./configure.\nPREFIX ?= {prefix}\n")
+    # config.mk holds what 'make install' needs, and is written afresh so that no earlier choice lingers.
+    config = ["# Written by ./configure.", f"INSTALL_DIMS ?= {' '.join(args.dims)}"]
+    prefix = os.path.abspath(os.path.expanduser(args.prefix)) if args.prefix else None
+    if prefix:
+        config.append(f"PREFIX ?= {prefix}")
+
+    where = os.path.dirname(os.path.abspath(args.output)) if args.output else HOME
+    with open(os.path.join(where, "config.mk"), "w") as stream:
+        stream.write("\n".join(config) + "\n")
+
+    print(f"configure: 'make install' builds {', '.join(args.dims)}")
+    if args.cxxflags:
+        print(f"configure: extra C++ flags {args.cxxflags}")
+
+    if prefix:
         print(f"configure: 'make install' installs into {prefix}")
         print(f"\nNext: make -j8 install, then add {os.path.join(prefix, 'bin')} to PATH.")
     else:
         print("\nNext: make -j8 install PREFIX=<directory>, or make -j8 for a development build.")
-
 
 if __name__ == "__main__":
     main()
