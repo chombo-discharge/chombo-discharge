@@ -10,16 +10,6 @@ version = 1
 # information is declared here in bulk instead.
 
 [[annotations]]
-path = "**/*.options"
-SPDX-FileCopyrightText = "2021-2026 SINTEF Energy Research"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-[[annotations]]
-path = "**/*.inputs"
-SPDX-FileCopyrightText = "2021-2026 SINTEF Energy Research"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-[[annotations]]
 path = "**/*.ebg"
 SPDX-FileCopyrightText = "2021-2026 SINTEF Energy Research"
 SPDX-License-Identifier = "GPL-3.0-or-later"

@@ -254,9 +254,6 @@ The following hooks are active (see ``.pre-commit-config.yaml``):
    * - ``codespell``
      - Spelling in source, docs, and physics files
      - Word exceptions are listed in ``.codespellignore``
-   * - ``format-input-files``
-     - Banner comment format in ``.inputs`` files
-     - Header must be a 100-character ``====`` rule followed by class name
    * - ``doxygen-check``
      - Runs ``doxygen Docs/doxygen.conf``
      - Fails on any warning (``WARN_AS_ERROR = FAIL_ON_WARNINGS``)
@@ -393,7 +390,7 @@ CheckDocs.py
 
 ``CheckDocs.py`` (at the repository root) cross-references your local changes against the
 Sphinx documentation.  It compares the current branch against ``main``, collects every
-modified ``.H``, ``.cpp``, ``.inputs`` and ``.md`` file, and then scans all
+modified ``.H``, ``.cpp``, ``.json`` and ``.md`` file, and then scans all
 RST files for ``.. literalinclude::`` directives that point to any of those files.
 
 Run it manually at any time:
