@@ -28,23 +28,15 @@ Data files:
 The electrodes are the domain boundaries, as in the paper. To add the rod electrode, run with
 `geometry.file=rod.ebg`.
 
-## Compiling
-
-The example has its own program, which adds a time stepper that writes the report below and applies the voltage
-`app.voltage` of the case file. Compile it in axisymmetric coordinates:
-
-```
-make -j8 DIM=RZ
-```
-
 ## Running
 
 ```
-mpirun -np 8 ./main2d.<config>.RZ.ex case1.json
+discharge run case1.json -np 8
 ```
 
 ## Output
 
-The program writes the time, the streamer length L, the largest field E_max, the number of electrons, and the total
-charge to `app.report_file` (`case1.dat`, `case2.dat`, `case3.dat`) every `app.report_interval`, as in the figures of
-the paper. Plot files are written to the `plt` folder.
+The `diagnostics` block of the case writes the quantities of the paper's figures to `diagnostics.csv` every
+nanosecond (`driver.diagnostics_dt`): the time in ns, the streamer length L = L_z - z_max in cm, where z_max is the
+height of the largest field, the largest field E_max in kV/cm, the number of electrons N_e, and the total charge Q in
+nC. Plot files are written to the `plt` folder.

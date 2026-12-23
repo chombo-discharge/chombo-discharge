@@ -46,9 +46,7 @@ make -j8 DIM=RZ
 A few examples add C++ code of their own and have a `main.cpp` and a `GNUmakefile`:
 
 * `BrownianWalker/ParticleMerge`
-* `CdrPlasma/Bagheri2018`
 * `Electrostatics/DielectricVoid`
-* `ItoKMC/Bagheri2018`
 * `KineticMonteCarlo/AirDischarge`
 * `KineticMonteCarlo/Schlogl`
 

@@ -42,23 +42,15 @@ It leaves the space charge unchanged and starts the avalanches near the axis.
 Without the pairs, the few background particles near the ion seed lie off the axis, so that the avalanches start as
 rings around it.
 
-## Compiling
-
-The example has its own program, which adds a time stepper that writes the report below and applies the voltage
-`app.voltage` of the case file. Compile it in axisymmetric coordinates:
-
-```
-make -j8 DIM=RZ
-```
-
 ## Running
 
 ```
-mpirun -np 8 ./main2d.<config>.RZ.ex case3.json
+discharge run case3.json -np 8
 ```
 
 ## Output
 
-The program writes the time, the streamer length L, the largest field E_max, the number of electrons, and the total
-charge to `case3.dat` every `app.report_interval`, as in the figures of the paper.
-Plot files are written to the `plt` folder.
+The `diagnostics` block of the case writes the quantities of the paper's figures to `diagnostics.csv` every
+nanosecond (`driver.diagnostics_dt`): the time in ns, the streamer length L = L_z - z_max in cm, where z_max is the
+height of the largest field, the largest field E_max in kV/cm, the number of electrons N_e, and the total charge Q in
+nC. Plot files are written to the `plt` folder.
