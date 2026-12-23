@@ -12,10 +12,8 @@
 
 // Std includes
 #include <algorithm>
-#include <iomanip>
 #include <limits>
 #include <regex>
-#include <sstream>
 
 // Chombo includes
 #include <BoxIterator.H>
@@ -28,7 +26,8 @@
 #include <CD_ParallelOps.H>
 #include <CD_NamespaceHeader.H>
 
-const std::vector<std::string> DerivedVariables::s_nameOperators = {"grad", "div", "max_all", "min_all"};
+const std::vector<std::string> DerivedVariables::s_nameOperators =
+  {"grad", "div", "max_all", "min_all", "argmax", "argmin"};
 
 const std::vector<std::string> DerivedVariables::s_meshVariables =
   {"pos", "x", "y", "z", "t", "dx", "dx_max", "dx_min", "level", "n"};
@@ -65,6 +64,7 @@ DerivedVariables::DerivedVariables(const Case::Json& a_block, const OperatorTabl
 
     m_expressions.emplace_back(name, value.get<std::string>());
     m_plotted.emplace_back(true);
+    m_value.emplace_back(false);
   }
 }
 
@@ -73,6 +73,16 @@ DerivedVariables::addHidden(const std::string& a_name, const std::string& a_text
 {
   m_expressions.emplace_back(a_name, a_text);
   m_plotted.emplace_back(false);
+  m_value.emplace_back(false);
+  m_shapes.clear();
+}
+
+void
+DerivedVariables::addValue(const std::string& a_name, const std::string& a_text)
+{
+  m_expressions.emplace_back(a_name, a_text);
+  m_plotted.emplace_back(false);
+  m_value.emplace_back(true);
   m_shapes.clear();
 }
 
@@ -82,6 +92,18 @@ DerivedVariables::isScalar(const std::string& a_name) const
   for (int i = 0; i < static_cast<int>(m_expressions.size()); i++) {
     if (m_expressions[i].first == a_name) {
       return i < static_cast<int>(m_shapes.size()) && m_shapes[i] == Shape::Scalar;
+    }
+  }
+
+  return false;
+}
+
+bool
+DerivedVariables::isVector(const std::string& a_name) const
+{
+  for (int i = 0; i < static_cast<int>(m_expressions.size()); i++) {
+    if (m_expressions[i].first == a_name) {
+      return i < static_cast<int>(m_shapes.size()) && m_shapes[i] == Shape::Vector;
     }
   }
 
@@ -147,13 +169,13 @@ DerivedVariables::variablesBefore(const VariableTable& a_variables, const int a_
 }
 
 std::string
-DerivedVariables::substitute(const std::string&                                                             a_name,
-                             const std::string&                                                             a_text,
-                             std::vector<std::pair<std::string, std::pair<std::string, std::string>>>&      a_stencils,
-                             const std::function<Real(const std::string& a_op, const std::string& a_name)>& a_reduce)
+DerivedVariables::substitute(const std::string&                                                        a_path,
+                             const std::string&                                                        a_text,
+                             std::vector<std::pair<std::string, std::pair<std::string, std::string>>>& a_calls)
 {
-  static const std::regex call(R"(\b(grad|div|max_all|min_all)\s*\(\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\))");
-  static const std::regex anyCall(R"(\b(grad|div|max_all|min_all)\s*\()");
+  static const std::regex call(
+    R"(\b(grad|div|max_all|min_all|argmax|argmin)\s*\(\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\))");
+  static const std::regex anyCall(R"(\b(grad|div|max_all|min_all|argmax|argmin)\s*\()");
 
   std::string ret;
   std::size_t last = 0;
@@ -166,32 +188,22 @@ DerivedVariables::substitute(const std::string&                                 
 
     ret += a_text.substr(last, static_cast<std::size_t>(match.position(0)) - last);
 
-    if (op == "grad" || op == "div") {
-      // The name holds a dot, which the name of a derived variable cannot, and differs between operands, so that equal
-      // calls share one result.
-      const std::string name = op + "." + operand;
+    // The name holds a dot, which the name of a derived variable cannot, and differs between operands, so that equal
+    // calls share one result.
+    const std::string name = op + "." + operand;
 
-      const bool known = std::find_if(
-                           a_stencils.begin(),
-                           a_stencils.end(),
-                           [&name](
-                             const std::pair<std::string, std::pair<std::string, std::string>>& a_stencil) -> bool {
-                             return a_stencil.first == name;
-                           }) != a_stencils.end();
+    const bool known = std::find_if(
+                         a_calls.begin(),
+                         a_calls.end(),
+                         [&name](const std::pair<std::string, std::pair<std::string, std::string>>& a_call) -> bool {
+                           return a_call.first == name;
+                         }) != a_calls.end();
 
-      if (!known) {
-        a_stencils.emplace_back(name, std::make_pair(op, operand));
-      }
-
-      ret += name;
+    if (!known) {
+      a_calls.emplace_back(name, std::make_pair(op, operand));
     }
-    else {
-      std::ostringstream value;
 
-      value << std::setprecision(std::numeric_limits<Real>::max_digits10) << a_reduce(op, operand);
-
-      ret += "(" + value.str() + ")";
-    }
+    ret += name;
 
     last = static_cast<std::size_t>(match.position(0) + match.length(0));
   }
@@ -199,12 +211,79 @@ DerivedVariables::substitute(const std::string&                                 
   ret += a_text.substr(last);
 
   if (std::regex_search(ret, anyCall)) {
-    MayDay::Error(("DerivedVariables - derived." + a_name +
-                   ": grad, div, max_all and min_all take the name of a variable, not an expression")
+    MayDay::Error(("DerivedVariables - " + a_path +
+                   ": grad, div, max_all, min_all, argmax and argmin take the name of a variable, not an expression")
                     .c_str());
   }
 
   return ret;
+}
+
+DerivedVariables::Shape
+DerivedVariables::callShape(const std::string&                       a_path,
+                            const std::string&                       a_op,
+                            const std::string&                       a_operand,
+                            const std::vector<Expression::Variable>& a_variables)
+{
+  const auto lookup = [&a_variables](const std::string& a_name) {
+    return std::find_if(a_variables.begin(), a_variables.end(), [&a_name](const Expression::Variable& a_variable) {
+      return a_variable.first == a_name;
+    });
+  };
+
+  // The operand is a variable, or a component of a vector variable.
+  std::string base  = a_operand;
+  auto        found = lookup(a_operand);
+  Shape       shape = Shape::Scalar;
+
+  if (found != a_variables.end()) {
+    shape = found->second;
+  }
+  else {
+    const std::size_t size        = a_operand.size();
+    const bool        isComponent = size > 2 && a_operand[size - 2] == '.' &&
+                             (a_operand.back() == 'x' || a_operand.back() == 'y' || a_operand.back() == 'z');
+
+    if (isComponent) {
+      base  = a_operand.substr(0, size - 2);
+      found = lookup(base);
+    }
+
+    if (found == a_variables.end() || (isComponent && found->second != Shape::Vector)) {
+      MayDay::Error(
+        ("DerivedVariables - " + a_path + ": " + a_op + " of the unknown variable '" + a_operand + "'").c_str());
+    }
+  }
+
+  if (std::find(s_meshVariables.begin(), s_meshVariables.end(), base) != s_meshVariables.end()) {
+    MayDay::Error(("DerivedVariables - " + a_path + ": " + a_op +
+                   " takes a published or derived variable, not the mesh variable '" + base + "'")
+                    .c_str());
+  }
+
+  // grad, argmax and argmin take a scalar, div a vector, and max_all and min_all either.
+  const bool wantsScalar = (a_op == "grad" || a_op == "argmax" || a_op == "argmin");
+  const bool wantsVector = (a_op == "div");
+
+  if ((wantsScalar && shape != Shape::Scalar) || (wantsVector && shape != Shape::Vector)) {
+    const std::string hint = (a_op == "argmax" || a_op == "argmin")
+                               ? " (use the norm of the vector in a derived variable, or a component such as " +
+                                   a_operand + ".x)"
+                               : "";
+
+    MayDay::Error(("DerivedVariables - " + a_path + ": " + a_op + " takes a " + (wantsVector ? "vector" : "scalar") +
+                   ", but '" + a_operand + "' is not one" + hint)
+                    .c_str());
+  }
+
+  if (a_op == "grad" || a_op == "argmax" || a_op == "argmin") {
+    return Shape::Vector;
+  }
+  if (a_op == "div") {
+    return Shape::Scalar;
+  }
+
+  return shape;
 }
 
 void
@@ -222,62 +301,39 @@ DerivedVariables::check(const VariableTable& a_variables) const
       MayDay::Error(("DerivedVariables - " + path + ": the name is taken by a published variable").c_str());
     }
 
-    std::vector<Expression::Variable> variables = this->variablesBefore(a_variables, i);
+    const std::vector<Expression::Variable> variables = this->variablesBefore(a_variables, i);
 
-    // The shape an operand must have, or an error.
-    const auto operand = [&variables, &path](const std::string& a_op, const std::string& a_operand) -> void {
-      const Shape wanted = (a_op == "div") ? Shape::Vector : Shape::Scalar;
+    std::vector<std::pair<std::string, std::pair<std::string, std::string>>> calls;
 
-      const auto it = std::find_if(variables.begin(),
-                                   variables.end(),
-                                   [&a_operand](const Expression::Variable& a_variable) -> bool {
-                                     return a_variable.first == a_operand;
-                                   });
+    const std::string text = DerivedVariables::substitute(path, m_expressions[i].second, calls);
 
-      const bool isMeshVariable = std::find(s_meshVariables.begin(), s_meshVariables.end(), a_operand) !=
-                                  s_meshVariables.end();
+    // A value is evaluated once, so it reads the time and the results of its calls, but no cell variables.
+    std::vector<Expression::Variable> bound = m_value[i] ? std::vector<Expression::Variable>{{"t", Shape::Scalar}}
+                                                         : variables;
 
-      if (it == variables.end()) {
-        MayDay::Error(
-          ("DerivedVariables - " + path + ": " + a_op + " of the unknown variable '" + a_operand + "'").c_str());
-      }
-      if (isMeshVariable) {
-        MayDay::Error(("DerivedVariables - " + path + ": " + a_op +
-                       " takes a published or derived variable, not the mesh variable '" + a_operand + "'")
+    for (const auto& [callName, call] : calls) {
+      const Shape shape = DerivedVariables::callShape(path, call.first, call.second, variables);
+
+      if (m_value[i] && (call.first == "grad" || call.first == "div")) {
+        MayDay::Error(("DerivedVariables - " + path + ": a value is a single number or vector, so it takes no " +
+                       call.first + "; use " + call.first + " in a derived variable and reduce that")
                         .c_str());
       }
-      if (it->second != wanted) {
-        MayDay::Error(("DerivedVariables - " + path + ": " + a_op + " takes a " +
-                       (wanted == Shape::Vector ? "vector" : "scalar") + ", but '" + a_operand + "' is not one")
-                        .c_str());
-      }
-    };
 
-    std::vector<std::pair<std::string, std::pair<std::string, std::string>>> stencils;
-
-    const std::string text = DerivedVariables::substitute(
-      name,
-      m_expressions[i].second,
-      stencils,
-      [&operand](const std::string& a_op, const std::string& a_operand) -> Real {
-        operand(a_op, a_operand);
-
-        return 0.0;
-      });
-
-    for (const auto& [stencilName, call] : stencils) {
-      operand(call.first, call.second);
-
-      variables.emplace_back(stencilName, call.first == "grad" ? Shape::Vector : Shape::Scalar);
+      bound.emplace_back(callName, shape);
     }
 
-    const std::string error = Expression::validate(text, m_operators, variables);
+    std::string error = Expression::validate(text, m_operators, bound);
 
     if (!(error.empty())) {
+      if (m_value[i]) {
+        error += " (a value uses variables only through max_all, min_all, argmax and argmin)";
+      }
+
       MayDay::Error(("DerivedVariables - " + path + ": " + error).c_str());
     }
 
-    m_shapes.emplace_back(Expression(text, m_operators, variables).shape());
+    m_shapes.emplace_back(Expression(text, m_operators, bound).shape());
   }
 }
 
@@ -350,10 +406,23 @@ DerivedVariables::data(const std::string& a_name) const noexcept
   return nullptr;
 }
 
+const std::vector<Real>*
+DerivedVariables::value(const std::string& a_name) const noexcept
+{
+  for (const auto& value : m_values) {
+    if (value.first == a_name) {
+      return &(value.second);
+    }
+  }
+
+  return nullptr;
+}
+
 void
 DerivedVariables::clear() noexcept
 {
   m_data.clear();
+  m_values.clear();
 }
 
 EBAMRCellData&
@@ -390,6 +459,47 @@ DerivedVariables::fill(const VariableTable&          a_variables,
   }
 
   m_data.emplace_back(a_name, data);
+
+  return m_data.back().second;
+}
+
+EBAMRCellData&
+DerivedVariables::operand(const VariableTable&          a_variables,
+                          const std::string&            a_name,
+                          const RefCountedPtr<AmrMesh>& a_amr,
+                          const std::string&            a_realm)
+{
+  CH_TIME("DerivedVariables::operand");
+
+  EBAMRCellData* existing = this->find(a_name);
+
+  if (existing != nullptr) {
+    return *existing;
+  }
+
+  const std::size_t size        = a_name.size();
+  const bool        isComponent = a_variables.find(a_name) == nullptr && size > 2 && a_name[size - 2] == '.' &&
+                           (a_name.back() == 'x' || a_name.back() == 'y' || a_name.back() == 'z');
+
+  if (!isComponent) {
+    return this->fill(a_variables, a_name, a_amr, a_realm);
+  }
+
+  // A copy of the vector's data refers to the same levels, and stays valid when the pass adds data.
+  const EBAMRCellData vector = this->fill(a_variables, a_name.substr(0, size - 2), a_amr, a_realm);
+  const int           comp   = a_name.back() - 'x';
+
+  EBAMRCellData component;
+
+  a_amr->allocate(component, a_realm, phase::gas, 1);
+
+  DataOps::setValue(component, 0.0);
+
+  if (comp < SpaceDim) {
+    DataOps::copy(component, vector, Interval(0, 0), Interval(comp, comp));
+  }
+
+  m_data.emplace_back(a_name, component);
 
   return m_data.back().second;
 }
@@ -487,7 +597,7 @@ DerivedVariables::stencil(const std::string&            a_op,
   return result;
 }
 
-Real
+std::vector<Real>
 DerivedVariables::reduce(const std::string&            a_op,
                          const EBAMRCellData&          a_operand,
                          const RefCountedPtr<AmrMesh>& a_amr,
@@ -495,20 +605,75 @@ DerivedVariables::reduce(const std::string&            a_op,
 {
   CH_TIME("DerivedVariables::reduce");
 
-  const bool isMax = (a_op == "max_all");
+  const AMRMask& mask   = a_amr->getValidCells(a_realm);
+  const RealVect probLo = a_amr->getProbLo();
 
-  Real ret = isMax ? -std::numeric_limits<Real>::max() : std::numeric_limits<Real>::max();
+  if (a_op == "max_all" || a_op == "min_all") {
+    const bool isMax   = (a_op == "max_all");
+    const int  numComp = a_operand[0]->nComp();
+
+    std::vector<Real> ret;
+
+    for (int comp = 0; comp < numComp; comp++) {
+      Real extremum = isMax ? -std::numeric_limits<Real>::max() : std::numeric_limits<Real>::max();
+
+      for (int lvl = 0; lvl <= a_amr->getFinestLevel(); lvl++) {
+        const DisjointBoxLayout& dbl  = a_amr->getGrids(a_realm)[lvl];
+        const DataIterator&      dit  = dbl.dataIterator();
+        const int                nbox = dit.size();
+
+        Real levelMax = -std::numeric_limits<Real>::max();
+        Real levelMin = std::numeric_limits<Real>::max();
+
+#pragma omp parallel for schedule(runtime) reduction(max : levelMax) reduction(min : levelMin)
+        for (int mybox = 0; mybox < nbox; mybox++) {
+          const DataIndex& din = dit[mybox];
+
+          const EBCellFAB&     fab     = (*a_operand[lvl])[din];
+          const EBISBox&       ebisbox = fab.getEBISBox();
+          const FArrayBox&     values  = fab.getFArrayBox();
+          const BaseFab<bool>& isValid = (*mask[lvl])[din];
+
+          for (BoxIterator bit(dbl[din]); bit.ok(); ++bit) {
+            const IntVect iv = bit();
+
+            if (isValid(iv) && !(ebisbox.isCovered(iv))) {
+              levelMax = std::max(levelMax, values(iv, comp));
+              levelMin = std::min(levelMin, values(iv, comp));
+            }
+          }
+        }
+
+        extremum = isMax ? std::max(extremum, levelMax) : std::min(extremum, levelMin);
+      }
+
+      ret.emplace_back(isMax ? ParallelOps::max(extremum) : ParallelOps::min(extremum));
+    }
+
+    if (numComp > 1 && SpaceDim == 2) {
+      ret.emplace_back(0.0);
+    }
+
+    return ret;
+  }
+
+  // argmax and argmin: the first cell of the extremum, in level and box order, so that threads do not change it.
+  const bool isMax = (a_op == "argmax");
+
+  Real     extremum = isMax ? -std::numeric_limits<Real>::max() : std::numeric_limits<Real>::max();
+  RealVect position = RealVect::Zero;
 
   for (int lvl = 0; lvl <= a_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl  = a_amr->getGrids(a_realm)[lvl];
     const DataIterator&      dit  = dbl.dataIterator();
     const int                nbox = dit.size();
-    const AMRMask&           mask = a_amr->getValidCells(a_realm);
+    const RealVect           dx   = a_amr->getDx()[lvl];
 
-    Real levelMax = -std::numeric_limits<Real>::max();
-    Real levelMin = std::numeric_limits<Real>::max();
+    std::vector<Real>     boxExtremum(nbox, extremum);
+    std::vector<RealVect> boxPosition(nbox, RealVect::Zero);
+    std::vector<bool>     boxFound(nbox, false);
 
-#pragma omp parallel for schedule(runtime) reduction(max : levelMax) reduction(min : levelMin)
+#pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
       const DataIndex& din = dit[mybox];
 
@@ -517,20 +682,41 @@ DerivedVariables::reduce(const std::string&            a_op,
       const FArrayBox&     values  = fab.getFArrayBox();
       const BaseFab<bool>& isValid = (*mask[lvl])[din];
 
+      Real    best  = isMax ? -std::numeric_limits<Real>::max() : std::numeric_limits<Real>::max();
+      IntVect where = IntVect::Zero;
+      bool    found = false;
+
       for (BoxIterator bit(dbl[din]); bit.ok(); ++bit) {
         const IntVect iv = bit();
 
         if (isValid(iv) && !(ebisbox.isCovered(iv))) {
-          levelMax = std::max(levelMax, values(iv, 0));
-          levelMin = std::min(levelMin, values(iv, 0));
+          const Real v = values(iv, 0);
+
+          if (!found || (isMax ? v > best : v < best)) {
+            best  = v;
+            where = iv;
+            found = true;
+          }
         }
       }
+
+      boxExtremum[mybox] = best;
+      boxPosition[mybox] = probLo + (RealVect(where) + 0.5 * RealVect::Unit) * dx;
+      boxFound[mybox]    = found;
     }
 
-    ret = isMax ? std::max(ret, levelMax) : std::min(ret, levelMin);
+    for (int mybox = 0; mybox < nbox; mybox++) {
+      if (boxFound[mybox] && (isMax ? boxExtremum[mybox] > extremum : boxExtremum[mybox] < extremum)) {
+        extremum = boxExtremum[mybox];
+        position = boxPosition[mybox];
+      }
+    }
   }
 
-  return isMax ? ParallelOps::max(ret) : ParallelOps::min(ret);
+  const std::pair<Real, RealVect> global = isMax ? ParallelOps::max(extremum, position)
+                                                 : ParallelOps::min(extremum, position);
+
+  return {global.second[0], global.second[1], SpaceDim == 3 ? global.second[SpaceDim - 1] : 0.0};
 }
 
 void
@@ -546,34 +732,79 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
   }
 
   m_data.clear();
+  m_values.clear();
 
   for (int i = 0; i < static_cast<int>(m_expressions.size()); i++) {
     const std::string& name = m_expressions[i].first;
+    const std::string  path = m_plotted[i] ? "derived." + name : name;
 
-    // Reductions become numbers, and stencils variables of their own.
-    std::vector<std::pair<std::string, std::pair<std::string, std::string>>> stencils;
+    // Stencils become variables of their own, and reductions numbers, each bound to the name its call stands for.
+    std::vector<std::pair<std::string, std::pair<std::string, std::string>>> calls;
 
-    const auto reduction = [this, &a_variables, &a_amr, &a_realm](const std::string& a_op,
-                                                                  const std::string& a_operand) -> Real {
-      return DerivedVariables::reduce(a_op, this->fill(a_variables, a_operand, a_amr, a_realm), a_amr, a_realm);
-    };
+    const std::string text = DerivedVariables::substitute(path, m_expressions[i].second, calls);
 
-    const std::string text = DerivedVariables::substitute(name, m_expressions[i].second, stencils, reduction);
+    const std::vector<Expression::Variable> before = this->variablesBefore(a_variables, i);
 
-    std::vector<Expression::Variable> variables = this->variablesBefore(a_variables, i);
+    std::vector<Expression::Variable> variables = m_value[i] ? std::vector<Expression::Variable>{{"t", Shape::Scalar}}
+                                                             : before;
 
-    for (const auto& [stencilName, call] : stencils) {
-      // A stencil that an earlier expression of the pass used is computed once.
-      if (this->find(stencilName) == nullptr) {
-        EBAMRCellData result = DerivedVariables::stencil(call.first,
-                                                         this->fill(a_variables, call.second, a_amr, a_realm),
-                                                         a_amr,
-                                                         a_realm);
+    for (const auto& [callName, call] : calls) {
+      const std::string& op = call.first;
 
-        m_data.emplace_back(stencilName, result);
+      // A call that an earlier expression of the pass made is computed once.
+      if (this->find(callName) == nullptr && this->value(callName) == nullptr) {
+        EBAMRCellData& data = this->operand(a_variables, call.second, a_amr, a_realm);
+
+        if (op == "grad" || op == "div") {
+          EBAMRCellData result = DerivedVariables::stencil(op, data, a_amr, a_realm);
+
+          m_data.emplace_back(callName, result);
+        }
+        else {
+          std::vector<Real> result = DerivedVariables::reduce(op, data, a_amr, a_realm);
+
+          m_values.emplace_back(callName, result);
+        }
       }
 
-      variables.emplace_back(stencilName, call.first == "grad" ? Shape::Vector : Shape::Scalar);
+      variables.emplace_back(callName, DerivedVariables::callShape(path, op, call.second, before));
+    }
+
+    // A value is evaluated once, from the time and its reductions.
+    if (m_value[i]) {
+      const Expression expression(text, m_operators, variables);
+
+      std::vector<Real> inputs;
+
+      for (const auto& variable : variables) {
+        if (variable.first == "t") {
+          inputs.emplace_back(a_time);
+        }
+        else {
+          const std::vector<Real>* reduced = this->value(variable.first);
+
+          inputs.insert(inputs.end(), reduced->begin(), reduced->end());
+        }
+      }
+
+      std::vector<const Real*> pointers;
+
+      for (const Real& input : inputs) {
+        pointers.emplace_back(&input);
+      }
+
+      std::vector<Real>  result(expression.shape() == Shape::Vector ? 3 : 1, 0.0);
+      std::vector<Real*> outputs;
+
+      for (Real& component : result) {
+        outputs.emplace_back(&component);
+      }
+
+      expression.evaluate(pointers.data(), outputs.data(), 1);
+
+      m_values.emplace_back(name, result);
+
+      continue;
     }
 
     // The expression reads only the variables it uses, in the order they are declared.
@@ -596,12 +827,13 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
                               return a_variable.first == "n";
                             }) != used.end();
 
-    // Fill the inputs before taking their addresses, since filling adds to the data of the pass.
+    // Fill the inputs before taking their addresses, since filling adds to the data of the pass. Reductions are
+    // numbers.
     for (const auto& variable : used) {
       const bool isMeshVariable = std::find(s_meshVariables.begin(), s_meshVariables.end(), variable.first) !=
                                   s_meshVariables.end();
 
-      if (!isMeshVariable) {
+      if (!isMeshVariable && this->value(variable.first) == nullptr) {
         this->fill(a_variables, variable.first, a_amr, a_realm);
       }
     }
@@ -707,6 +939,11 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
           }
           else if (variable == "n") {
             pointers.insert(pointers.end(), {normal[0].data(), normal[1].data(), normal[2].data()});
+          }
+          else if (const std::vector<Real>* reduced = this->value(variable)) {
+            for (const Real component : *reduced) {
+              pointers.emplace_back(constant(component));
+            }
           }
           else {
             const FArrayBox& input = (*(*inputs[j])[lvl])[din].getFArrayBox();

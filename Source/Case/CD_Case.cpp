@@ -516,11 +516,13 @@ Case::schema()
                             "Variables defined by expressions of the published variables, the mesh variables and the "
                             "constants and parameters, in order. They are written to the plot files."}};
 
-  properties["integrals"] = {{"type", "object"},
-                             {"additionalProperties", {{"type", "object"}}},
-                             {"description",
-                              "Integrals over the gas volume or the embedded boundary of scalar expressions, written "
-                              "to integrals.<segment>.csv for each plot file."}};
+  properties["diagnostics"] = {{"type", "object"},
+                               {"additionalProperties", {{"type", "object"}}},
+                               {"description",
+                                "Named columns of diagnostics.csv: integrals over the gas volume or the embedded "
+                                "boundary of scalar expressions, and values of reductions such as max_all and argmax. "
+                                "A row is written for each plot file, or as driver.diagnostics_dt or "
+                                "driver.diagnostics_interval give."}};
 
   Json schema = Json::object();
 

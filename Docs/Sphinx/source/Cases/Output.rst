@@ -88,7 +88,7 @@ Other files
 The output directory also holds
 
 * :file:`run.log`, the run log, and :file:`parameters.<s>.json`, the options of each run segment (see :ref:`Chap:RunSegments` and :ref:`Chap:ParameterTable`);
-* :file:`integrals.<s>.csv`, the integrals of each run segment, if the case has an ``integrals`` block (see :ref:`Chap:Integrals`).
+* :file:`diagnostics.csv`, the diagnostics of the run, if the case has a ``diagnostics`` block (see :ref:`Chap:Diagnostics`).
 
 .. _Chap:Visualization:
 

@@ -48,7 +48,7 @@ For example, the transport data of ``DischargeInception`` are functions of the f
 Expressions
 -----------
 
-Expressions are formulas in strings. They appear in function settings, derived variables, integrals and the conditions of the ``ExpressionTagger``.
+Expressions are formulas in strings. They appear in function settings, derived variables, diagnostics and the conditions of the ``ExpressionTagger``.
 The grammar, from the loosest binding to the tightest:
 
 .. list-table::
@@ -110,5 +110,5 @@ Variables of expressions
 Which variables an expression may use depends on where it is:
 
 * the ``voltage`` is a function of ``t``;
-* derived variables, integrals and tagger conditions use the published variables and the mesh variables, see :ref:`Chap:CaseVariables`;
+* derived variables, diagnostics and tagger conditions use the published variables and the mesh variables, see :ref:`Chap:CaseVariables`;
 * the model functions of a physics module use the variables that module documents.

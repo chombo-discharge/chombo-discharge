@@ -39,8 +39,8 @@ The top level holds the format version, the dimension, and one block per part of
      - The time stepper, with the blocks of its solvers, physics and cell tagger.
    * - ``derived``
      - Variables defined by expressions, written to the plot files, see :ref:`Chap:DerivedVariables`.
-   * - ``integrals``
-     - Integrals written for every plot file, see :ref:`Chap:Integrals`.
+   * - ``diagnostics``
+     - Integrals and other numbers written to :file:`diagnostics.csv`, see :ref:`Chap:Diagnostics`.
    * - ``app``
      - Options of a custom binary, which the binary declares itself (see :ref:`Chap:CustomBinary`).
 

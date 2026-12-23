@@ -62,6 +62,14 @@ Time stepping, output and regrids.
      - integer
      - ``50``
      - Steps between plot files; the last step always writes one. Zero or less writes no plot files, unless output\_dt is positive. Can be changed while running.
+   * - ``diagnostics_dt``
+     - number
+     - ``-1.0``
+     - Simulation time between rows of the diagnostics file. When positive, a row is written at the first step that reaches or passes each multiple of it; the time step is not changed, and diagnostics\_interval is not used. Unit: s. Can be changed while running.
+   * - ``diagnostics_interval``
+     - integer
+     - ``0``
+     - Steps between rows of the diagnostics file, when diagnostics\_dt is not positive: 1 writes a row every step. Zero or less writes a row with each plot file. Can be changed while running.
    * - ``checkpoint_interval``
      - integer
      - ``500``
@@ -526,10 +534,10 @@ Variables defined by expressions of the published variables, the mesh variables 
 
 The block is read as a whole by its owner; its keys are not part of the schema.
 
-``integrals``
--------------
+``diagnostics``
+---------------
 
-Integrals over the gas volume or the embedded boundary of scalar expressions, written to integrals.<segment>.csv for each plot file.
+Named columns of diagnostics.csv: integrals over the gas volume or the embedded boundary of scalar expressions, and values of reductions such as max\_all and argmax. A row is written for each plot file, or as driver.diagnostics\_dt or driver.diagnostics\_interval give.
 
 The block is read as a whole by its owner; its keys are not part of the schema.
 

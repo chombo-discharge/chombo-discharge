@@ -122,6 +122,11 @@ Driver::Driver(const RefCountedPtr<ComputationalGeometry>& a_computationalGeomet
 {
   CH_TIME("Driver::Driver");
 
+  m_diagnosticsDt        = -1.0;
+  m_diagnosticsInterval  = 0;
+  m_diagnosticsLastTime  = 0.0;
+  m_diagnosticsFileReady = false;
+
   this->setComputationalGeometry(a_computationalGeometry); // Set computational geometry
   this->setTimeStepper(a_timeStepper);                     // Set time stepper
   this->setAmr(a_amr);                                     // Set amr
@@ -874,6 +879,13 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     // for how long the simulation will run.
     m_wallClockStart = Timer::wallClock();
 
+    // Diagnostics on their own schedule start with a row for the initial state. A restart has that row already.
+    m_diagnosticsLastTime = m_time;
+
+    if (this->diagnosticsScheduled() && !m_restart) {
+      this->writeDiagnosticsRow();
+    }
+
     while (m_time < a_endTime && m_timeStep < a_maxSteps && !isLastStep && m_timeStepper->keepGoing()) {
       const int maxSimDepth = m_amr->getMaxSimulationDepth();
 
@@ -1035,6 +1047,28 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
       }
 #endif
 
+      // Diagnostics on their own schedule never change the time step: a row is written at the first step that reaches
+      // or passes each multiple of diagnostics_dt.
+      if (this->diagnosticsScheduled()) {
+        bool due = false;
+
+        if (m_diagnosticsDt > 0.0) {
+          const Real tolerance = 1.E-10 * m_diagnosticsDt;
+
+          due = std::floor((m_time + tolerance) / m_diagnosticsDt) >
+                std::floor((m_diagnosticsLastTime + tolerance) / m_diagnosticsDt);
+        }
+        else {
+          due = (m_timeStep % m_diagnosticsInterval == 0);
+        }
+
+        if (due) {
+          this->writeDiagnosticsRow();
+
+          m_diagnosticsLastTime = m_time;
+        }
+      }
+
       // Read the case again. Some parameters are allowed to change during runtime.
       const bool caseChanged = this->rereadCase();
 
@@ -1110,7 +1144,7 @@ Driver::setupAndRun()
   if (!(m_derived.isNull())) {
     m_derived->check(this->publishedVariables());
 
-    this->checkIntegrals();
+    this->checkDiagnostics();
   }
 
   // A check ends here: every class has read its block and the expressions are checked.
@@ -1326,6 +1360,20 @@ Driver::options()
                    "unless output_dt is positive")
               .defaultValue(50)
               .runtime()
+              .add(&Driver::m_diagnosticsDt,
+                   "diagnostics_dt",
+                   "Simulation time between rows of the diagnostics file. When positive, a row is written at the "
+                   "first step that reaches or passes each multiple of it; the time step is not changed, and "
+                   "diagnostics_interval is not used")
+              .defaultValue(-1.0)
+              .unit("s")
+              .runtime()
+              .add(&Driver::m_diagnosticsInterval,
+                   "diagnostics_interval",
+                   "Steps between rows of the diagnostics file, when diagnostics_dt is not positive: 1 writes a row "
+                   "every step. Zero or less writes a row with each plot file")
+              .defaultValue(0)
+              .runtime()
               .add(&Driver::m_checkpointInterval,
                    "checkpoint_interval",
                    "Steps between checkpoint files; the last step always writes one. Zero or less writes none, and "
@@ -1514,43 +1562,53 @@ Driver::parseOptions()
       new DerivedVariables(Case::active().value("derived"), BuildContext::makeOperators(Case::active().json())));
   }
 
-  this->parseIntegrals();
+  this->parseDiagnostics();
 }
 
 const Options&
-Driver::integralOptions()
+Driver::diagnosticOptions()
 {
-  static const Options table = Options("integral", "An integral over the gas volume or the embedded boundary")
+  static const Options table = Options("diagnostic",
+                                       "A column of the diagnostics file: an integral over the gas volume or the "
+                                       "embedded boundary (integrand and over), or a value")
                                  .add<std::string>("integrand", "Scalar expression to integrate")
+                                 .optional()
                                  .add<std::string>("over", "Domain of integration")
                                  .choices({"volume", "surface"})
+                                 .optional()
                                  .add<std::string>("surface_group",
                                                    "Surface group of geometry.domain that a surface integral is "
                                                    "restricted to. Without it, the whole embedded boundary")
+                                 .optional()
+                                 .add<std::string>("value",
+                                                   "Expression evaluated once per row, instead of an integral: "
+                                                   "the reductions max_all, min_all, argmax and argmin of variables, "
+                                                   "the time t, and the constants and parameters. A vector is "
+                                                   "written as one column per component")
                                  .optional();
 
   return table;
 }
 
 void
-Driver::parseIntegrals()
+Driver::parseDiagnostics()
 {
-  CH_TIME("Driver::parseIntegrals");
+  CH_TIME("Driver::parseDiagnostics");
 
-  m_integralNames.clear();
-  m_integralOverSurface.clear();
-  m_integralGroups.clear();
+  m_diagnosticNames.clear();
+  m_diagnosticOver.clear();
+  m_diagnosticGroups.clear();
 
-  if (!(Case::active().has("integrals"))) {
+  if (!(Case::active().has("diagnostics"))) {
     return;
   }
 
-  Case::active().markRead("integrals");
+  Case::active().markRead("diagnostics");
 
-  const Case::Json& integrals = Case::active().value("integrals");
+  const Case::Json& diagnostics = Case::active().value("diagnostics");
 
-  if (!(integrals.is_object())) {
-    MayDay::Error("Driver::parseIntegrals - integrals must be an object of named integrals");
+  if (!(diagnostics.is_object())) {
+    MayDay::Error("Driver::parseDiagnostics - diagnostics must be an object of named diagnostics");
   }
 
   if (m_derived.isNull()) {
@@ -1558,41 +1616,73 @@ Driver::parseIntegrals()
       new DerivedVariables(Case::Json::object(), BuildContext::makeOperators(Case::active().json())));
   }
 
-  for (const auto& [name, value] : integrals.items()) {
-    const Case::Json block = Case::active().block("integrals." + name, Driver::integralOptions(), "integral");
+  for (const auto& [name, value] : diagnostics.items()) {
+    const std::string path  = "diagnostics." + name;
+    const Case::Json  block = Case::active().block(path, Driver::diagnosticOptions(), "diagnostic");
 
-    const std::string over = Driver::integralOptions().value<std::string>(block, "over");
-
-    if (block.contains("surface_group") && over != "surface") {
-      MayDay::Error(("Driver::parseIntegrals - integrals." + name + ": surface_group needs over = surface").c_str());
+    if (!(OperatorTable::isValidName(name))) {
+      MayDay::Error(("Driver::parseDiagnostics - " + path +
+                     ": not a valid name: use letters, digits and _, not starting with a digit")
+                      .c_str());
     }
 
-    m_integralNames.emplace_back(name);
-    m_integralOverSurface.emplace_back(over == "surface");
-    m_integralGroups.emplace_back(block.contains("surface_group") ? block.at("surface_group").get<std::string>()
-                                                                  : std::string());
+    const bool isValue    = block.contains("value");
+    const bool isIntegral = block.contains("integrand") || block.contains("over");
 
-    m_derived->addHidden("integrals." + name, Driver::integralOptions().value<std::string>(block, "integrand"));
+    if (isValue == isIntegral) {
+      MayDay::Error(("Driver::parseDiagnostics - " + path + ": give either value, or integrand and over").c_str());
+    }
+
+    if (isValue) {
+      if (block.contains("surface_group")) {
+        MayDay::Error(("Driver::parseDiagnostics - " + path + ": surface_group belongs to a surface integral").c_str());
+      }
+
+      m_diagnosticNames.emplace_back(name);
+      m_diagnosticOver.emplace_back("");
+      m_diagnosticGroups.emplace_back("");
+
+      m_derived->addValue(path, Driver::diagnosticOptions().value<std::string>(block, "value"));
+
+      continue;
+    }
+
+    if (!(block.contains("integrand")) || !(block.contains("over"))) {
+      MayDay::Error(("Driver::parseDiagnostics - " + path + ": an integral needs both integrand and over").c_str());
+    }
+
+    const std::string over = Driver::diagnosticOptions().value<std::string>(block, "over");
+
+    if (block.contains("surface_group") && over != "surface") {
+      MayDay::Error(("Driver::parseDiagnostics - " + path + ": surface_group needs over = surface").c_str());
+    }
+
+    m_diagnosticNames.emplace_back(name);
+    m_diagnosticOver.emplace_back(over);
+    m_diagnosticGroups.emplace_back(block.contains("surface_group") ? block.at("surface_group").get<std::string>()
+                                                                    : std::string());
+
+    m_derived->addHidden(path, Driver::diagnosticOptions().value<std::string>(block, "integrand"));
   }
 }
 
 void
-Driver::checkIntegrals() const
+Driver::checkDiagnostics() const
 {
-  CH_TIME("Driver::checkIntegrals");
+  CH_TIME("Driver::checkDiagnostics");
 
-  for (int i = 0; i < static_cast<int>(m_integralNames.size()); i++) {
-    const std::string& name = m_integralNames[i];
+  for (int i = 0; i < static_cast<int>(m_diagnosticNames.size()); i++) {
+    const std::string path = "diagnostics." + m_diagnosticNames[i];
 
-    if (!(m_derived->isScalar("integrals." + name))) {
-      MayDay::Error(("Driver::checkIntegrals - the integrand of integrals." + name + " is not a scalar").c_str());
+    if (!(m_diagnosticOver[i].empty()) && !(m_derived->isScalar(path))) {
+      MayDay::Error(("Driver::checkDiagnostics - the integrand of " + path + " is not a scalar").c_str());
     }
 
-    if (!(m_integralGroups[i].empty())) {
+    if (!(m_diagnosticGroups[i].empty())) {
       const std::vector<std::string>& groups = m_computationalGeometry->getSurfaceGroups();
 
-      if (std::find(groups.begin(), groups.end(), m_integralGroups[i]) == groups.end()) {
-        MayDay::Error(("Driver::checkIntegrals - integrals." + name + ": '" + m_integralGroups[i] +
+      if (std::find(groups.begin(), groups.end(), m_diagnosticGroups[i]) == groups.end()) {
+        MayDay::Error(("Driver::checkDiagnostics - " + path + ": '" + m_diagnosticGroups[i] +
                        "' is not a surface group of geometry.domain")
                         .c_str());
       }
@@ -1600,30 +1690,81 @@ Driver::checkIntegrals() const
   }
 }
 
-void
-Driver::writeIntegrals() const
+bool
+Driver::diagnosticsScheduled() const noexcept
 {
-  CH_TIME("Driver::writeIntegrals");
+  return !(m_diagnosticNames.empty()) && (m_diagnosticsDt > 0.0 || m_diagnosticsInterval > 0);
+}
 
-  if (m_integralNames.empty()) {
+void
+Driver::writeDiagnosticsRow()
+{
+  CH_TIME("Driver::writeDiagnosticsRow");
+  if (m_verbosity > 2) {
+    pout() << "Driver::writeDiagnosticsRow" << endl;
+  }
+
+  // The plot-time data that published variables read. The post-plot hooks are not called: they write particle files.
+  m_timeStepper->prePlot();
+  if (!(m_cellTagger.isNull())) {
+    m_cellTagger->prePlot();
+  }
+
+  m_derived->evaluate(this->publishedVariables(), m_amr, m_realm, m_time);
+
+  this->writeDiagnostics();
+
+  m_derived->clear();
+}
+
+void
+Driver::writeDiagnostics()
+{
+  CH_TIME("Driver::writeDiagnostics");
+
+  if (m_diagnosticNames.empty()) {
     return;
   }
 
   const RealVect probLo = m_amr->getProbLo();
   const AMRMask& mask   = m_amr->getValidCells(m_realm);
 
-  std::vector<Real> integrals;
+  std::vector<std::string> columns;
+  std::vector<Real>        row;
 
-  for (int i = 0; i < static_cast<int>(m_integralNames.size()); i++) {
-    const EBAMRCellData& integrand = *(m_derived->data("integrals." + m_integralNames[i]));
+  for (int i = 0; i < static_cast<int>(m_diagnosticNames.size()); i++) {
+    const std::string& name = m_diagnosticNames[i];
+    const std::string  path = "diagnostics." + name;
 
-    const bool surface = m_integralOverSurface[i];
+    // A value is written as it is, a vector as one column per component.
+    if (m_diagnosticOver[i].empty()) {
+      const std::vector<Real>& value = *(m_derived->value(path));
+
+      if (m_derived->isVector(path)) {
+        const std::vector<std::string> components = VariableTable::vectorComponents();
+
+        for (int dir = 0; dir < SpaceDim; dir++) {
+          columns.emplace_back(name + "." + components[dir]);
+          row.emplace_back(value[dir]);
+        }
+      }
+      else {
+        columns.emplace_back(name);
+        row.emplace_back(value[0]);
+      }
+
+      continue;
+    }
+
+    const EBAMRCellData& integrand = *(m_derived->data(path));
+
+    const bool surface = (m_diagnosticOver[i] == "surface");
 
     const std::vector<std::string>& groups = m_computationalGeometry->getSurfaceGroups();
 
-    const int group = m_integralGroups[i].empty()
+    const int group = m_diagnosticGroups[i].empty()
                         ? -1
-                        : static_cast<int>(std::find(groups.begin(), groups.end(), m_integralGroups[i]) -
+                        : static_cast<int>(std::find(groups.begin(), groups.end(), m_diagnosticGroups[i]) -
                                            groups.begin());
 
     Real integral = 0.0;
@@ -1687,39 +1828,109 @@ Driver::writeIntegrals() const
       }
     }
 
-    integrals.emplace_back(ParallelOps::sum(integral));
+    columns.emplace_back(name);
+    row.emplace_back(ParallelOps::sum(integral));
   }
 
   if (procID() == 0) {
-    const std::string file  = m_outputDirectory + "/integrals." + std::to_string(m_runLog->getSegment()) + ".csv";
-    const bool        fresh = !(std::filesystem::exists(file));
+    const std::string file = m_outputDirectory + "/diagnostics.csv";
+
+    std::string header = "step,time";
+
+    for (const auto& column : columns) {
+      header += "," + column;
+    }
+
+    if (!m_diagnosticsFileReady) {
+      this->startDiagnosticsFile(file, header);
+    }
 
     std::ofstream stream(file, std::ios::app);
 
     if (!(stream.good())) {
-      MayDay::Warning(("Driver::writeIntegrals - could not write '" + file + "'").c_str());
+      MayDay::Warning(("Driver::writeDiagnostics - could not write '" + file + "'").c_str());
     }
     else {
       stream.precision(17);
 
-      if (fresh) {
-        stream << "step,time";
-
-        for (const auto& name : m_integralNames) {
-          stream << "," << name;
-        }
-
-        stream << "\n";
-      }
-
       stream << m_timeStep << "," << m_time;
 
-      for (const Real integral : integrals) {
-        stream << "," << integral;
+      for (const Real value : row) {
+        stream << "," << value;
       }
 
       stream << "\n";
     }
+  }
+
+  m_diagnosticsFileReady = true;
+}
+
+void
+Driver::startDiagnosticsFile(const std::string& a_file, const std::string& a_header) const
+{
+  CH_TIME("Driver::startDiagnosticsFile");
+
+  // The rows of the file that a restart keeps: those up to the restart step, if the columns did not change.
+  std::vector<std::string> kept;
+
+  if (m_restart && std::filesystem::exists(a_file)) {
+    std::ifstream            input(a_file);
+    std::string              line;
+    std::vector<std::string> rows;
+    std::string              oldHeader;
+
+    std::getline(input, oldHeader);
+
+    while (std::getline(input, line)) {
+      if (!(line.empty())) {
+        rows.emplace_back(line);
+      }
+    }
+
+    input.close();
+
+    const auto stepOf = [](const std::string& a_row) -> long {
+      return std::stol(a_row.substr(0, a_row.find(',')));
+    };
+
+    if (oldHeader == a_header) {
+      for (const auto& row : rows) {
+        if (stepOf(row) <= m_restartStep) {
+          kept.emplace_back(row);
+        }
+      }
+    }
+    else {
+      const long        lastStep = rows.empty() ? m_restartStep : stepOf(rows.back());
+      const std::string renamed  = m_outputDirectory + "/diagnostics.to_step_" + std::to_string(lastStep) + ".csv";
+
+      std::error_code error;
+
+      std::filesystem::rename(a_file, renamed, error);
+
+      if (error) {
+        MayDay::Warning(("Driver::startDiagnosticsFile - could not rename '" + a_file + "'").c_str());
+      }
+      else {
+        pout() << "Driver::startDiagnosticsFile - the diagnostics changed; the old file is now '" << renamed << "'"
+               << endl;
+      }
+    }
+  }
+
+  std::ofstream output(a_file, std::ios::trunc);
+
+  if (!(output.good())) {
+    MayDay::Warning(("Driver::startDiagnosticsFile - could not write '" + a_file + "'").c_str());
+
+    return;
+  }
+
+  output << a_header << "\n";
+
+  for (const auto& row : kept) {
+    output << row << "\n";
   }
 }
 
@@ -3607,7 +3818,9 @@ Driver::writePlotFile(const std::string& a_filename)
   }
 
   if (!(m_derived.isNull())) {
-    this->writeIntegrals();
+    if (!(this->diagnosticsScheduled())) {
+      this->writeDiagnostics();
+    }
 
     m_derived->clear();
   }

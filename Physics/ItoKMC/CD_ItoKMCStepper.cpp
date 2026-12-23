@@ -2046,15 +2046,22 @@ ItoKMCStepper::variables() const
     table.append(solverIt()->variables(), "rte." + solverIt()->getName());
   }
 
-  table
-    .add("conductivity", "S/m", Kind::Cell, Location::Cell::Center, {}, m_plotConductivity, mesh(m_conductivityCell));
+  // The conductivity and the current density are computed for the plot files only, so they cannot be read when they
+  // are not plotted.
+  table.add("conductivity",
+            "S/m",
+            Kind::Cell,
+            Location::Cell::Center,
+            {},
+            m_plotConductivity,
+            m_plotConductivity ? mesh(m_conductivityCell) : VariableTable::Plot());
   table.add("J",
             "A/m^2",
             Kind::Cell,
             Location::Cell::Center,
             VariableTable::vectorComponents(),
             m_plotCurrentDensity,
-            mesh(m_currentDensity));
+            m_plotCurrentDensity ? mesh(m_currentDensity) : VariableTable::Plot());
   table.add(
     "particles_per_patch",
     "1",

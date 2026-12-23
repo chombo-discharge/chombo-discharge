@@ -113,7 +113,7 @@ def main():
         for name in os.listdir(template):
             path = os.path.join(template, name)
 
-            if os.path.isfile(path) and name not in outputs and not name.startswith(("parameters.", "integrals.", "pout")):
+            if os.path.isfile(path) and name not in outputs and not name.startswith(("parameters.", "diagnostics.", "pout")):
                 shutil.copy2(path, target)
 
     # Libraries, makefiles and the custom-build template.
