@@ -72,19 +72,20 @@ Worked examples of what these rules exist to prevent are collected in
 
 ## 1. Building the code
 
-chombo-discharge uses the Chombo GNU makefile build system. Two environment variables must be
-set before any build:
+chombo-discharge uses the Chombo GNU makefile build system. `./configure` writes the per-machine
+configuration (`Submodules/Chombo-3.3/lib/mk/Make.defs.local`: compilers, MPI, HDF5, LAPACK) and, with
+`--prefix`, the installation prefix (`config.mk`):
+
+```bash
+./configure --prefix=$HOME/opt/chombo-discharge    # --force replaces an existing configuration
+make -j8 install
+```
+
+The top-level makefile needs no environment variables. Builds inside `Exec/` need `DISCHARGE_HOME`;
+`CHOMBO_HOME` defaults to the submodule:
 
 ```bash
 export DISCHARGE_HOME=/path/to/chombo-discharge
-export CHOMBO_HOME=/path/to/Chombo/lib
-```
-
-A per-machine `Make.defs.local` file in `Lib/Local/` controls compiler, MPI, HDF5, and
-optimisation flags. Copy the template and edit it for the local machine:
-
-```bash
-cp Lib/Local/Make.defs.local.template Lib/Local/Make.defs.<hostname>
 ```
 
 ### Building the core library
