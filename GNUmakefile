@@ -65,8 +65,9 @@ tracerparticle: discharge-source
 # configuration token .PORTABLE, so that they do not mix with a development build. Set the other build flags (MPI,
 # USE_HDF, USE_PETSC, ...) as for any build; OPT and DEBUG default to HIGH and FALSE.
 #
-# Each dimension is built by a make of its own, which computes its configuration afresh: the configuration this make
-# exports is removed from its environment.
+# Each dimension is built by makes of their own, which compute their configuration afresh: the configuration this make
+# exports is removed from their environment. The libraries are built before the binary, because the binary's make
+# would otherwise build the Chombo libraries twice at the same time, from its own rules and from its dependencies.
 INSTALL_DIMS         ?= 2 3 RZ
 PORTABLE_CXXOPTFLAGS ?= -O3 -fno-math-errno
 PORTABLE_FOPTFLAGS   ?= -O3
@@ -74,9 +75,12 @@ PORTABLE_FOPTFLAGS   ?= -O3
 install:
 	@if [ -z "$(PREFIX)" ]; then echo "make install needs PREFIX=<directory>, or ./configure --prefix=<directory>"; exit 1; fi
 	for dim in $(INSTALL_DIMS); do \
-	  env -u XTRACONFIG -u CD_CONFIG_PRECISION_DONE -u CD_RZ \
-	  $(MAKE) --directory=$(DISCHARGE_HOME)/Exec/Discharge DIM=$$dim PORTABLE=TRUE OPT=$(or $(OPT),HIGH) \
-	    DEBUG=$(or $(DEBUG),FALSE) cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" foptflags="$(PORTABLE_FOPTFLAGS)" main || exit 1; \
+	  for step in "$(DISCHARGE_HOME) discharge-lib" "$(DISCHARGE_HOME)/Exec/Discharge main"; do \
+	    set -- $$step; \
+	    env -u XTRACONFIG -u CD_CONFIG_PRECISION_DONE -u CD_RZ \
+	    $(MAKE) --directory=$$1 DIM=$$dim PORTABLE=TRUE OPT=$(or $(OPT),HIGH) DEBUG=$(or $(DEBUG),FALSE) \
+	      cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" foptflags="$(PORTABLE_FOPTFLAGS)" $$2 || exit 1; \
+	  done; \
 	done
 	python3 $(DISCHARGE_HOME)/Bin/install_tree.py --home $(DISCHARGE_HOME) --chombo $(CHOMBO_HOME) --prefix $(PREFIX) \
 	  --dims "$(INSTALL_DIMS)" --cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" --foptflags="$(PORTABLE_FOPTFLAGS)"
