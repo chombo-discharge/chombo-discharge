@@ -1,3 +1,7 @@
+# Chombo defaults to the submodule of the source tree.
+CHOMBO_HOME ?= $(DISCHARGE_HOME)/Submodules/Chombo-3.3/lib
+export CHOMBO_HOME
+
 # These are the names for the various chombo-discharge components. Because we build various components into libraries,
 # it makes sense to give the libraries a name through the makefile system. Here, SOURCE_LIB is the library name for the
 # the library compiled from $DISCHARGE_HOME/Source and so on.

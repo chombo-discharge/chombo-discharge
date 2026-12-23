@@ -28,168 +28,111 @@ Optional packages are
 * VisIt (`<https://visit-dav.github.io/visit-website>`_), which is used for visualization and analysis.
 
 
-Cloning ``chombo-discharge``
-----------------------------
+Quick install
+-------------
 
-``chombo-discharge`` is compiled using GNUmake.
-When compiling ``chombo-discharge``, the makefiles must be able to find both ``chombo-discharge`` and ``Chombo``.
-In our makefiles the paths to these are supplied through the environment variables
+On a Linux workstation, install the compilers and libraries, clone with the submodules, configure and install:
 
-* ``DISCHARGE_HOME``, pointing to the ``chombo-discharge`` root directory.
-* ``CHOMBO_HOME``, pointing to your ``Chombo`` library.
+.. code-block:: bash
 
-Note that ``DISCHARGE_HOME`` must point to the root folder in the ``chombo-discharge`` source code, while ``CHOMBO_HOME`` must point to the :file:`lib/` folder in your ``Chombo`` root directory.
-When cloning recursively with submodules, both ``Chombo`` and ``nlohmann/json`` will be placed in the :file:`Submodules` folder in ``$DISCHARGE_HOME``.
+   sudo apt install g++ gfortran csh perl libblas-dev liblapack-dev openmpi-bin libhdf5-openmpi-dev
 
-.. tip::
+   git clone --recursive https://github.com/chombo-discharge/chombo-discharge.git
+   cd chombo-discharge
+   ./configure --prefix=$HOME/opt/chombo-discharge
+   make -j8 install
 
-   To clone ``chombo-discharge`` directly to ``$DISCHARGE_HOME``, set the environment variables and clone (using ``--recursive`` to fetch submodules):
+   export PATH=$HOME/opt/chombo-discharge/bin:$PATH
 
-   .. code-block:: bash
-
-      export DISCHARGE_HOME=/home/foo/chombo-discharge
-      export CHOMBO_HOME=$DISCHARGE_HOME/Submodules/Chombo-3.3/lib
-
-      git clone --recursive git@github.com:chombo-discharge/chombo-discharge.git ${DISCHARGE_HOME}
-
-   Alternatively, if cloning using https:
-
-   .. code-block:: bash
-
-      export DISCHARGE_HOME=/home/foo/chombo-discharge
-      export CHOMBO_HOME=$DISCHARGE_HOME/Submodules/Chombo-3.3/lib
-
-      git clone --recursive https://github.com/chombo-discharge/chombo-discharge.git ${DISCHARGE_HOME}
-
-See :ref:`Chap:BuildConfig` below for how to supply ``Make.defs.local`` before building.
+``make install`` builds ``Chombo``, ``chombo-discharge`` and one binary per dimension (2D, 3D and axisymmetric), which
+takes a while the first time.
+After that, cases are set up and run with the ``discharge`` command and need no compilation; see :ref:`Chap:FirstCase`.
 
 .. _Chap:BuildConfig:
 
-Build configuration
--------------------
+Configuring
+-----------
 
-``chombo-discharge`` inherits the ``Chombo`` build system, which reads compiler settings,
-library paths, and build flags from a file called ``Make.defs.local``.
-This file must exist at:
-
-.. code-block:: text
-
-   $DISCHARGE_HOME/Submodules/Chombo-3.3/lib/mk/Make.defs.local
-
-For convenience, ``$DISCHARGE_HOME`` contains a symlink:
+``./configure`` finds the C++ and Fortran compilers, MPI, HDF5, LAPACK and BLAS, checks that each of them compiles and
+links, and prints what it found:
 
 .. code-block:: text
 
-   $DISCHARGE_HOME/Make.defs.local -> Submodules/Chombo-3.3/lib/mk/Make.defs.local
+   configure: found
+     C++            g++
+     Fortran        gfortran
+     MPI            mpicxx
+     HDF5           yes (pkg-config hdf5-openmpi)
+     LAPACK/BLAS    -llapack -lblas
+     PETSc          no
+     OpenMP         no
 
-You can therefore create and edit ``Make.defs.local`` directly from the repository root
-without navigating into the ``Chombo`` submodule.
-The file is gitignored and never committed — each machine keeps its own copy.
+It looks for HDF5 with ``pkg-config``, then in ``$HDF5_DIR``, ``$HDF5_ROOT``, ``$HDF5_HOME`` and ``$EBROOTHDF5`` (set
+by many cluster modules), then with the ``h5cc``/``h5pcc`` wrappers.
+An HDF5 newer than 1.10 is used through its 1.10 API (``-DH5_USE_110_API``), which is the newest API ``Chombo`` uses.
+Without HDF5 the build works, but runs write no plot or checkpoint files.
 
-Pre-made configuration files
-____________________________
-
-Several ready-to-use configuration files are provided in ``$DISCHARGE_HOME/Lib/Local``:
+The options are
 
 .. list-table::
    :header-rows: 1
-   :widths: 40 20 10 10
+   :widths: 30 70
 
-   * - File
-     - Compilers
-     - MPI
-     - HDF5
-   * - ``Make.defs.GNU``
-     - GCC
-     - No
-     - No
-   * - ``Make.defs.HDF5.GNU``
-     - GCC
-     - No
-     - Yes
-   * - ``Make.defs.MPI.GNU``
-     - GCC
-     - Yes
-     - No
-   * - ``Make.defs.MPI.HDF5.GNU``
-     - GCC
-     - Yes
-     - Yes
+   * - Option
+     - Meaning
+   * - ``--prefix=<dir>``
+     - Directory that ``make install`` installs into.
+   * - ``--compilers=gnu|intel``
+     - Compiler family (default ``gnu``): ``g++``/``gfortran``/``mpicxx``, or ``icpx``/``ifx``/``mpiicpx`` with MKL.
+   * - ``--cxx``, ``--fc``, ``--mpicxx``
+     - Compilers to use instead of those of the family.
+   * - ``--no-mpi``
+     - Build without MPI.
+   * - ``--no-hdf5``, ``--hdf5-dir=<dir>``
+     - Build without HDF5, or use the HDF5 in ``<dir>`` (with :file:`include` and :file:`lib`).
+   * - ``--lapack="<flags>"``
+     - LAPACK and BLAS link flags, e.g. ``--lapack=-lopenblas``.
+   * - ``--petsc``
+     - Link to the PETSc in ``$PETSC_DIR``/``$PETSC_ARCH``.
+   * - ``--openmp``
+     - Build with OpenMP threading (experimental, see :ref:`Chap:AdvancedConfig`).
+   * - ``--no-native``
+     - Leave out machine-specific optimization flags (``-march=native``).
+   * - ``--machine=<file>``
+     - Use a ready-made configuration from :file:`Lib/Local` instead of searching, e.g.
+       ``--machine=betzy/Make.defs.MPI.HDF5.GNU``.
+   * - ``--force``
+     - Replace an existing configuration; the old one is kept as :file:`Make.defs.local.old`.
 
-Copy the one that matches your setup via the symlink:
+``./configure`` writes the configuration to :file:`Submodules/Chombo-3.3/lib/mk/Make.defs.local`, where the ``Chombo``
+build system reads it, and the prefix to :file:`config.mk`.
+Neither file is committed.
+The variables of :file:`Make.defs.local` are described in :ref:`Chap:AdvancedConfig`; the file may also be edited by
+hand.
+
+On clusters, load the compiler, MPI and HDF5 modules before running ``./configure``, or use a ready-made configuration
+with ``--machine`` if :file:`Lib/Local` has one for the cluster.
+
+Development builds
+------------------
+
+``make`` in the source directory builds the libraries, and needs no environment variables:
 
 .. code-block:: bash
 
-   cp $DISCHARGE_HOME/Lib/Local/Make.defs.GNU $DISCHARGE_HOME/Make.defs.local
+   make -j8 discharge-lib            # 2D
+   make -j8 DIM=3 discharge-lib      # 3D
+   make -j8 DIM=RZ discharge-lib     # axisymmetric
 
-For a fully custom configuration, start from the annotated template instead:
+Building a test, an example or a custom binary inside the source tree (:file:`Exec`) needs ``DISCHARGE_HOME`` set to
+the source directory:
 
 .. code-block:: bash
 
-   cp $DISCHARGE_HOME/Lib/Local/Make.defs.local.template $DISCHARGE_HOME/Make.defs.local
+   export DISCHARGE_HOME=$HOME/chombo-discharge
 
-Then open ``$DISCHARGE_HOME/Make.defs.local`` and uncomment and set the variables you need.
-See :ref:`Chap:AdvancedConfig` for a description of the available variables.
-
-Quick start on a Linux workstation
-__________________________________
-
-The steps below install all required dependencies and compile ``chombo-discharge`` in 2D
-without MPI or HDF5.
-
-#. Install dependencies:
-
-   .. code-block:: bash
-
-      sudo apt install csh gfortran g++ libblas-dev liblapack-dev
-
-#. Optionally, install OpenMPI and HDF5:
-
-   .. code-block:: bash
-
-      sudo apt install libhdf5-dev libhdf5-openmpi-dev openmpi-bin
-
-   Serial and parallel HDF5 are normally installed in:
-
-   * ``/usr/lib/x86_64-linux-gnu/hdf5/serial/`` (serial)
-   * ``/usr/lib/x86_64-linux-gnu/hdf5/openmpi/`` (parallel, OpenMPI)
-
-#. Copy the desired configuration file:
-
-   * **Serial, no HDF5**:
-
-     .. code-block:: bash
-
-        cp $DISCHARGE_HOME/Lib/Local/Make.defs.GNU $DISCHARGE_HOME/Make.defs.local
-
-   * **Serial with HDF5**:
-
-     .. code-block:: bash
-
-        cp $DISCHARGE_HOME/Lib/Local/Make.defs.HDF5.GNU $DISCHARGE_HOME/Make.defs.local
-
-   * **MPI, no HDF5**:
-
-     .. code-block:: bash
-
-        cp $DISCHARGE_HOME/Lib/Local/Make.defs.MPI.GNU $DISCHARGE_HOME/Make.defs.local
-
-   * **MPI with HDF5**:
-
-     .. code-block:: bash
-
-        cp $DISCHARGE_HOME/Lib/Local/Make.defs.MPI.HDF5.GNU $DISCHARGE_HOME/Make.defs.local
-
-#. Compile:
-
-   .. code-block:: bash
-
-      cd $DISCHARGE_HOME
-      make -s -j4 discharge-lib
-
-   For a 3D build: ``make -s -j4 DIM=3 discharge-lib``.
-
-If successful, ``chombo-discharge`` libraries will appear in ``$DISCHARGE_HOME/Lib``.
+``CHOMBO_HOME`` defaults to the ``Chombo`` submodule, :file:`$DISCHARGE_HOME/Submodules/Chombo-3.3/lib`, and needs to
+be set only for another ``Chombo`` tree.
 
 .. _Chap:AdvancedConfig:
 
@@ -200,8 +143,8 @@ Full configuration
 
 .. important::
 
-   Compilers, libraries, and configuration options are defined in ``Make.defs.local``.
-   See :ref:`Chap:BuildConfig` for where this file lives and how to create it.
+   Compilers, libraries, and configuration options are defined in ``Make.defs.local``, which ``./configure`` writes
+   (see :ref:`Chap:BuildConfig`). This section describes its variables, for those who edit it by hand.
 
 .. _Chap:MainSettings:
 
@@ -306,7 +249,7 @@ It reaches only the columns a particle type declares through ``ParticleReal``. P
 the container-owned identity columns are unaffected and are always stored at their fixed widths, so
 particle *positions* remain double precision at either setting.
 
-Set it on the command line, or in ``Lib/Local/Make.defs.local``:
+Set it on the command line, or in ``Make.defs.local``:
 
 .. code-block:: bash
 
@@ -350,14 +293,12 @@ Corresponding debug flags are ``cxxdbgflags`` and ``fdbgflags``.
 
 The provided GNU configurations include ``-fno-math-errno`` in ``cxxoptflags``; this lets the compiler auto-vectorize loops that call ``sqrt``/``pow`` (it only drops the ``errno`` side-effect and does not change numerical results). The Intel configurations get the same effect via ``-Ofast``.
 
-Configuration on clusters
-_________________________
+Hand-written configurations
+___________________________
 
-Use one of the provided makefiles in ``$DISCHARGE_HOME/Lib/Local`` if one exists for your cluster
-(see ``$DISCHARGE_HOME/Lib/Local/betzy``, ``fram``, etc.).
-Otherwise, copy ``Make.defs.local.template`` and set the compilers, optimization flags, and HDF5 paths.
-
-On clusters, MPI and HDF5 are usually pre-installed but must be loaded as modules before compilation.
+:file:`Lib/Local/Make.defs.local.template` lists every variable with a comment.
+:file:`Lib/Local` also holds configurations for some clusters (:file:`betzy`, :file:`fram`), which
+``./configure --machine=<file>`` installs.
 
 .. _Chap:Install:
 
@@ -369,21 +310,21 @@ run cases and to build custom binaries, into a prefix:
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME
-   make install PREFIX=$HOME/opt/chombo-discharge MPI=TRUE USE_HDF=TRUE -j8
+   make -j8 install
 
 The libraries and binaries are built with ``PORTABLE=TRUE``, which gives them their own object directories (the
 ``.PORTABLE`` suffix) and compiler flags without ``-march=native``, so that the installation runs on other machines
 than the one that built it.
 The following variables control the installation:
 
-* ``PREFIX`` (required): the directory to install into.
+* ``PREFIX``: the directory to install into, from ``./configure --prefix`` or given on the command line
+  (``make install PREFIX=<dir>``).
 * ``INSTALL_DIMS`` (default ``2 3 RZ``): the dimensions to build binaries for.
 * ``PORTABLE_CXXOPTFLAGS`` (default ``-O3 -fno-math-errno``) and ``PORTABLE_FOPTFLAGS`` (default ``-O3``): the
   optimization flags of the portable build.
 
-``MPI``, ``USE_HDF``, ``USE_PETSC``, ``OPT`` and ``DEBUG`` are passed on to the build as usual; ``OPT`` and ``DEBUG``
-default to ``HIGH`` and ``FALSE``.
+``MPI``, ``USE_HDF`` and ``USE_PETSC`` come from the configuration; ``OPT`` and ``DEBUG`` default to ``HIGH`` and
+``FALSE``.
 The installation has the layout
 
 .. code-block:: text
@@ -463,7 +404,6 @@ If experiencing issues, try to remove the ``chombo-discharge`` installation firs
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME
    make pristine
 
 .. note::
