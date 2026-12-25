@@ -15,7 +15,8 @@ Test suite
 
 To make sure ``chombo-discharge`` compiles and runs as expected, we include a test suite that runs functional tests of many ``chombo-discharge`` components.
 The tests are defined in :file:`$DISCHARGE_HOME/Exec/Tests`, and are organized by application type.
-Most tests are case files run by the shared executable of :file:`$DISCHARGE_HOME/Exec/Discharge`, which ``--compile`` builds; a few tests still have a :file:`main.cpp` of their own.
+Most tests are case files run by the shared executable of :file:`$DISCHARGE_HOME/Exec/Discharge`, which ``--compile`` builds; a few tests have a :file:`main.cpp` of their own, typically to compare with an exact solution.
+Without ``--compare``, every test is a crash check: it must run to the end without failing.
 
 Running the test suite
 ______________________
@@ -27,7 +28,7 @@ To do a clean compile and run of all tests, navigate to ``$DISCHARGE_HOME/Exec/T
    python3 tests.py --compile --clean --silent --no_exec -cores X
 
 where ``X`` is the number of cores to use when compiling.
-By default, this will compile without MPI and HDF5 support.
+The build options that are not given (``-mpi``, ``-hdf``, ``-dim`` and so on) are taken from :file:`Make.defs.local`.
 
 
 Advanced configuration
@@ -50,7 +51,7 @@ The following options are available for running the various tests:
 * ``-debug <true/false>`` Build with debug symbols and assertions.
 * ``-opt <high/true/false>`` Optimization level.
 * ``-particle_precision <double/float>`` Particle payload precision, see :ref:`Chap:ParticlePrecision`.
-* ``-cores <number>`` Run with specified number of cores.
+* ``-cores <number>`` The number of cores, used both for ``make -j`` and for ``mpirun -np`` (default 2). Benchmarks and comparisons must use the same value, since the domain decomposition depends on it.
 * ``-exec_mpi <string>`` MPI run command (default ``mpirun``).
 * ``-suites <string>`` Run a specific application test suite.
 * ``-tests <string>`` Run a specific test.
@@ -137,7 +138,12 @@ This consists of the following steps:
 
       python3 tests.py --compile --clean --silent --compare -mpi=true -hdf=true -cores 8
 
-When running the tests this way, the output files are bit-wise compared and a warning is issued if the files do not exactly match. 
+When running the tests this way, the output files are bit-wise compared and a warning is issued if the files do not exactly match.
+
+.. note::
+
+   Benchmark files are not part of the repository; they are generated locally.
+   A test that fails to compile is not compared, so check that every test has benchmark and output files before trusting a clean comparison.
 
 .. _Chap:AutomatedTests:      
 
@@ -148,14 +154,15 @@ On `GitHub <https://github.com/chombo-discharge/chombo-discharge>`_, the test su
 In general, all tests must pass before a pull request can be merged.
 The test status can be observed either in the pull request, or at `<https://github.com/chombo-discharge/chombo-discharge/actions>`_.
 The automated tests run ``chombo-discharge`` with ``DEBUG=TRUE`` and ``OPT=FALSE`` in order to catch assertion errors or other places where the code might break.
-They usually take around 1 hour to complete.
 An ``Install`` job installs ``chombo-discharge`` with ``make install``, then checks every template and builds and checks a custom binary against the installation.
 
 The automated tests will clone, build, and run the ``chombo-discharge`` test suite for various configurations:
 
 * Parallel and serial.
-* With or without HDF5.
-* In 2D and 3D.
+* With or without HDF5 and OpenMP.
+* In 2D and 3D, and one axisymmetric configuration.
+
+The runs are crash checks; they do not compare with benchmark files.
 
 The tests are run with the following compiler suites:
 
@@ -201,7 +208,7 @@ There are two ways to run performance profiling of ``chombo-discharge``:
      ``Chombo``'s timers are not meant to be used with many time steps.
      For efficient use, it is best to use it for a single time step.
 
-* In-place profiling using the ``chombo-discharge`` ``Timer`` class (see `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classTimer.html>`_ for the C++ API).
+* In-place profiling using the ``chombo-discharge`` ``Timer`` class (see :doxy:`Timer <classTimer>` for the C++ API).
   
   Some classes in ``chombo-discharge`` use the ``Timer`` class, and can be used for run-time evaluations of function costs and load imbalance.
 

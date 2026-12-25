@@ -19,7 +19,8 @@ A variable has a name, a unit, a kind, the location in the cell where it is stor
 * The components are empty for a scalar, ``VariableTable::vectorComponents()`` (``x``, ``y`` and, in 3D, ``z``) for a vector, or labels of their own, such as species names.
 * A variable is plotted if its flag is set, usually from the ``plt_vars`` option of the object.
 
-An object that holds other objects publishes their variables under a prefix with ``append(table, prefix)``: a time stepper appends the tables of its solvers as ``field``, ``cdr.<species>`` and so on, and the ``Driver`` appends the time stepper's table under ``stepper`` and the cell tagger's under ``tagger``.
+An object that holds other objects publishes their variables under a prefix with ``append(table, prefix)``: a time stepper appends the tables of its solvers as ``field``, ``cdr.<species>`` and so on, and the ``Driver`` appends the time stepper's table under ``stepper``, the cell tagger's under ``tagger`` and its own (``tags``, ``ranks``, ``levelset``, ``loads``) under ``driver``.
+The ``ExpressionTagger`` sees only the variables under ``stepper``. :ref:`Chap:DesignOverview` shows the whole flow.
 The plot name of a component is the full name, followed by a dot and the component label for variables with components: ``stepper.field.E.x``.
 
 Solvers return their table from ``Solver::variables()``; time steppers and cell taggers return theirs from ``variables()`` as well, and the ``Driver`` writes the plot file from the combined table.

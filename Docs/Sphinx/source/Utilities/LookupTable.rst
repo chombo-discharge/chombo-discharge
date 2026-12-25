@@ -4,7 +4,8 @@ LookupTable1D
 *************
 
 ``LookupTable1D`` is a class for storing and interpolating structured data for lookup in one independent variable.
-It is used in order to easily retrieve input data that can be stored in table formats.
+It is used in order to easily retrieve input data that can be stored in table formats, such as transport coefficients as functions of the electric field.
+In a case file, the ``table`` kind of function setting builds one from a data file (see :ref:`Chap:CaseFunctions`); this page describes the C++ class.
 
 .. important::
 

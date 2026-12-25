@@ -83,7 +83,7 @@ Monte Carlo photons
 
 ``McPhoto`` photons are drawn in a random direction in three dimensions and fly in a straight line from :math:`(r, 0, z)`.
 Their path projects onto a curve in :math:`(r, z)`, and the domain and embedded boundaries are crossed where that curve crosses them.
-The crossings with the embedded boundaries are found by bisection, or with ``stepper.rte.*.intersection_alg`` set to ``"raycast"`` by marching along the straight line in steps of the distance to the boundary.
+The crossings with the embedded boundaries are found by marching along the straight line in steps of the distance to the boundary (``intersection_alg`` set to ``"raycast"``, the default), or by bisection (``"bisection"``).
 That distance, for a body of revolution, is the distance in :math:`(r, z)` from the projected point.
 In transient mode a photon carries its azimuthal velocity :math:`v_\theta` as well as :math:`(v_r, v_z)`.
 After each step it is placed at azimuth zero again, and its velocity is resolved along the new radial and azimuthal directions.
@@ -97,4 +97,4 @@ Axisymmetric plot and checkpoint files record the coordinate system, and a resta
 Limitations
 -----------
 
-* ``state`` redistribution in the convection-diffusion-reaction solvers is not supported. The default of ``which_redistribution`` is ``"state"``, so axisymmetric cases set it to ``"volume"`` in ``stepper.cdr["*"]``.
+* ``state`` redistribution in the convection-diffusion-reaction solvers (``which_redistribution``) is not supported, and stops the run.

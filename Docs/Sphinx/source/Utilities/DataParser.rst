@@ -5,6 +5,7 @@ Data parsing
 
 Routines for reading simple column data into :ref:`Chap:LookupTable` are available.
 This is typically used, e.g., when parsing transport coefficients or other types of data required by a computer simulation.
+In a case file, the ``table`` kind of function setting reads its data with these routines (see :ref:`Chap:CaseFunctions`), so a case needs no code to use tabulated data.
 
 .. tip::
 

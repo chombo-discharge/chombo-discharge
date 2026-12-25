@@ -37,7 +37,7 @@ The case file is JSON. Its top-level blocks are the parts of the simulation:
    {
      "version": 1,
      "dim": "2",
-     "driver":   { "max_steps": 100, "plot_interval": 5, "output_names": "simulation" },
+     "driver":   { "max_steps": 0, "plot_interval": 5, "output_names": "simulation" },
      "mesh":     { "lo_corner": [-1, -1, 0], "hi_corner": [1, 1, 0], "coarsest_domain": [64, 64, 0] },
      "geometry": { "file": "roddielectric2d.ebg" },
      "stepper": {
@@ -51,7 +51,7 @@ The case file is JSON. Its top-level blocks are the parts of the simulation:
    }
 
 * ``dim`` is the dimension the case is written for: ``"2"``, ``"3"``, or ``"RZ"`` for axisymmetric coordinates.
-* ``driver`` sets how many steps to run and when to write plot and checkpoint files.
+* ``driver`` sets how many steps to run and when to write plot and checkpoint files. ``FieldStepper`` solves once and takes no time steps, so ``max_steps`` is 0.
 * ``mesh`` sets the domain, the coarsest grid and the refinement.
 * ``geometry`` names the geometry file.
 * ``stepper`` chooses the time stepper by its ``type``, and holds its settings and the settings of its solvers.
@@ -86,7 +86,7 @@ Settings can be changed on the command line with their dotted paths:
 
 .. code-block:: bash
 
-   discharge run case.json -np 8 driver.max_steps=10 mesh.max_sim_depth=1
+   discharge run case.json -np 8 mesh.max_sim_depth=1 'mesh.coarsest_domain=[128,128,0]'
 
 The run writes into the output directory, by default the directory it runs in:
 

@@ -56,4 +56,4 @@ Every option of each time stepper is listed in :ref:`Chap:ReferenceTimeSteppers`
        See :ref:`Chap:GeometryModel`.
 
 The time stepper owns its solvers, whose classes the case chooses in the solver blocks of the stepper, such as ``stepper.field.type`` (:ref:`Chap:ReferenceSolvers`), and its cell tagger, ``stepper.tagger.type`` (:ref:`Chap:ReferenceCellTaggers`).
-New models are written in C++ and registered with a short :file:`main.cpp` built against the installed library (see :ref:`Chap:CustomBinary`).
+New models are written in C++ and registered with a short :file:`main.cpp` built against the installed library (see :ref:`Chap:CustomBinary`); :ref:`Chap:DesignOverview` shows where a module plugs into the library.

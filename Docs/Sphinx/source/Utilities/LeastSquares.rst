@@ -14,7 +14,7 @@ Given some position :math:`\mathbf{x}`, we expand the solution around a grid poi
 
 .. math::
 
-   f\left(\mathbf{x}_{\mathbf{i}}\right) = f\left(\mathbf{x}_{\mathbf{i}}\right) + \nabla f\left(\mathbf{x}\right) \cdot \left(\mathbf{x}_{\mathbf{i}} - \mathbf{x}\right) + \ldots + \mathcal{O}\left(\Delta x^{Q+1}\right).
+   f\left(\mathbf{x}_{\mathbf{i}}\right) = f\left(\mathbf{x}\right) + \nabla f\left(\mathbf{x}\right) \cdot \left(\mathbf{x}_{\mathbf{i}} - \mathbf{x}\right) + \ldots + \mathcal{O}\left(\Delta x^{Q+1}\right).
 
 Using multi-index notation this is written as
 
@@ -34,7 +34,7 @@ E.g., for :math:`Q = 1` in two dimensions:
 
    \begin{pmatrix}
    1 & (x_1 - x) & (y_1 - y) \\
-   1 & (x_2 - x) & (y_1 - y) \\
+   1 & (x_2 - x) & (y_2 - y) \\
    \vdots & \ddots & \vdots \\
    1 & (x_N - x) & (y_N - y) \\   
    \end{pmatrix}
@@ -67,8 +67,8 @@ where unknowns in :math:`\mathbf{u}` are the coefficients in the Taylor series, 
 Neighborhood algorithm
 ----------------------
 
-To avoid reaching over or around embedded boundaries, the neighborhood algorithms only include grid cells which can be reached by a *monotone* path.
-This path is defined by walking through neighboring grid cells without changing direction, see e.g. :numref:`MonotonePath`.
+The cells that enter a stencil are collected by the neighborhood algorithms in ``VofUtils``, with one of three connectivity rules: every cell in the neighborhood, every cell connected to the starting cell, or only the cells that can be reached by a *monotone* path.
+The monotone path avoids reaching over or around embedded boundaries: it walks through neighboring grid cells without changing direction, see e.g. :numref:`MonotonePath`.
 
 .. _MonotonePath:
 .. figure:: /_static/figures/MonotonePath.png
@@ -110,11 +110,13 @@ For weighted least squares the system is represented as
    \mathbf{W}\mathbf{A}\mathbf{u} = \mathbf{W}\mathbf{b},
 
 where :math:`\mathbf{W}` are the weights.
-Typically, the weights are some power of the Euclidean distance
+The weights are a power :math:`p` of the distance, normalized by the largest distance :math:`L` in the stencil,
 
 .. math::
 
-   w_{\mathbf{i}} = \frac{1}{\left|\mathbf{x}_{\mathbf{i}} - \mathbf{x}\right|^p}.
+   w_{\mathbf{i}} = \left(1 + \frac{\left|\mathbf{x}_{\mathbf{i}} - \mathbf{x}\right|}{L}\right)^{-p},
+
+and :math:`p = 0` gives an unweighted system.
 
 Pseudo-inverse
 --------------
@@ -172,9 +174,9 @@ E.g. if :math:`f\left(\mathbf{x}\right)` happens to be known, the system of equa
    =
    \begin{pmatrix}
    w_1f(\mathbf{x}_1) - w_1f(\mathbf{x})  \\
-   w_2f(\mathbf{x}_1) - w_2f(\mathbf{x})  \\   
+   w_2f(\mathbf{x}_2) - w_2f(\mathbf{x})  \\   
    \vdots \\
-   w_Nf(\mathbf{x}_1) - w_Nf(\mathbf{x})  \\      
+   w_Nf(\mathbf{x}_N) - w_Nf(\mathbf{x})  \\      
    \end{pmatrix}
 
 Again, following the benefits of lexicographical ordering it is straightforward to write an arbitrary order system of equations in the form :math:`\mathbf{W}\mathbf{A}\mathbf{u} = \mathbf{W}\mathbf{b}`, even with an arbitrary number of terms pruned from the Taylor series.

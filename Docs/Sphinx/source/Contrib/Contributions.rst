@@ -15,7 +15,7 @@ Coding conventions
 ------------------
 
 ``chombo-discharge`` follows a consistent set of coding conventions.
-A more detailed overview of the code structure is given in :ref:`Chap:CodeStandard`.
+How classes declare their options and are registered for cases is described in :ref:`Chap:CodeStandard`.
 
 Naming
 ......
@@ -242,9 +242,6 @@ The following hooks are active (see ``.pre-commit-config.yaml``):
    * - ``clang-format``
      - C++ source formatting
      - Enforces ``.clang-format`` style; fails if any diff is produced
-   * - ``clang-tidy``
-     - Static analysis of staged ``.cpp`` files
-     - Requires ``compile_commands.json``.
    * - ``cppcheck``
      - Lightweight static analysis of staged ``.cpp`` files
      - No compilation database required; checks for warnings, performance, and portability issues
@@ -284,7 +281,14 @@ To format all source files in the repository:
    find Source Physics Exec \( -name "*.H" -o -name "*.cpp" \) \
        -exec clang-format -i {} +
 
-Or rely on the pre-commit hook, which runs automatically on staged files.
+The ``clang-format`` installed on a machine is often another version than the one the hook pins, and versions format
+differently, so prefer the hook:
+
+.. code-block:: bash
+
+   pre-commit run clang-format --all-files
+
+It also runs automatically on staged files.
 
 clang-tidy
 ..........
@@ -327,16 +331,14 @@ Regenerate it whenever you add or remove source files, or change compiler flags.
 Running clang-tidy
 ..................
 
-**Via the pre-commit hook** (staged ``.cpp`` files only):
+**By hand**, on the files of interest:
 
 .. code-block:: bash
 
-   pre-commit run clang-tidy
+   clang-tidy -p . Source/MyModule/CD_MyClass.cpp
 
-The hook runs automatically on ``git commit``.  It passes only the staged ``.cpp``
-files in the four project directories to ``clang-tidy``.
+There is no pre-commit hook for ``clang-tidy``.
 Headers are analyzed transitively.
-No action is taken if no ``.cpp`` files are staged.
 
 **In the CI pipeline** (changed files in the pull request):
 
@@ -500,10 +502,13 @@ All jobs must pass before a pull request can be merged into ``main``.
      - Builds a compilation database with Bear, then runs ``cppcheck`` on only the ``.cpp`` files changed in the pull request; skipped if no ``.cpp`` files changed
    * - ``Linux-GNU``
      - Ubuntu
-     - Full 2D and 3D debug builds with GCC; depends on Formatting, REUSE, and Codespell
+     - Debug builds with GCC in 2D and 3D, with and without MPI, HDF5 and OpenMP, plus one axisymmetric build and two single-precision particle builds; builds the test suite and runs it; depends on Formatting, REUSE, and Codespell
    * - ``Linux-oneAPI``
      - Ubuntu
-     - Full 2D and 3D debug builds with Intel oneAPI; same dependencies as Linux-GNU
+     - Debug builds with Intel oneAPI in 2D and 3D, with and without MPI and OpenMP; builds and runs the test suite; same dependencies as Linux-GNU
+   * - ``Install``
+     - Ubuntu
+     - ``make install``, then checks every case template with the installed ``discharge`` command and builds a custom binary against the installation
    * - ``Build-documentation``
      - Ubuntu
      - ``CheckDocs.py``, then Doxygen HTML + Sphinx HTML
@@ -511,8 +516,8 @@ All jobs must pass before a pull request can be merged into ``main``.
      - —
      - Final gate job; all other jobs must succeed before this passes
 
-CI runs in 2-D without MPI and with ``DEBUG=TRUE`` so that all assertions are active.
-Executables are not run in CI; only compilation is checked.
+The builds use ``DEBUG=TRUE`` and ``OPT=FALSE``, so that all assertions are active.
+The test suite runs every test as a crash check; it does not compare the output with benchmark files (see :ref:`Chap:Testing`).
 
 Upon merging to ``main``, the documentation is rebuilt and deployed to
 `GitHub Pages <https://pages.github.com/>`_, keeping the online HTML, PDF, and doxygen

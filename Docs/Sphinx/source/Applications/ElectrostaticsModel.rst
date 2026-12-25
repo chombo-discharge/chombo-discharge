@@ -30,6 +30,7 @@ This is enforced by making the ``TimeStepper::advance`` method throw an error, w
 .. warning::
    
    To run the solver, one must set ``"max_steps": 0`` in the ``driver`` block.
+   The module does not read checkpoint files, so a case cannot be restarted.
 
 Setting the space charge
 ------------------------
@@ -124,10 +125,12 @@ Examples
 
 Some examples for this module are given in
 
-* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Armadillo`
-* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Mechshaft`
-* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/ProfiledSurface`  
-* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/DielectricVoid`, a gas void in a dielectric, which compares the potential, its gradient, and the gradient interpolated to the cell centroids with the exact solution
+* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Armadillo`, a single electrode read from a surface mesh.
+* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/MechShaft`, a grooved dielectric shaft through a live electrode.
+* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/ProfiledSurface`, a live electrode above a dielectric plate with a profiled surface.
+* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/GECReferenceCell`, the GEC reference cell.
+* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/PETSc`, the same profiled surface solved with ``FieldSolverAMG``.
+* :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/DielectricVoid`, a gas void in a dielectric, which compares the potential, its gradient, and the gradient interpolated to the cell centroids with the exact solution.
 
 
 Verification

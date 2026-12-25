@@ -97,7 +97,7 @@ The options are
    * - ``--openmp``
      - Build with OpenMP threading (experimental, see :ref:`Chap:AdvancedConfig`).
    * - ``--no-native``
-     - Leave out machine-specific optimization flags (``-march=native``).
+     - Leave out machine-specific optimization flags (``-march=native``, or ``-xHost`` for Intel).
    * - ``--dims=2,3,rz``
      - Dimensions that ``make install`` builds binaries for, any of ``2``, ``3`` and ``rz`` (default all three).
        Each one adds to the build time.
@@ -142,6 +142,18 @@ the source directory:
 ``CHOMBO_HOME`` defaults to the ``Chombo`` submodule, :file:`$DISCHARGE_HOME/Submodules/Chombo-3.3/lib`, and needs to
 be set only for another ``Chombo`` tree.
 
+The shared binaries that the ``discharge`` command uses in a source tree are built in :file:`Exec/Discharge`, one
+per dimension:
+
+.. code-block:: bash
+
+   cd $DISCHARGE_HOME/Exec/Discharge
+   make -j8 DIM=2
+   make -j8 DIM=3
+   make -j8 DIM=RZ
+
+Each build also builds the libraries it needs.
+
 .. _Chap:AdvancedConfig:
 
 Full configuration
@@ -161,7 +173,8 @@ _____________
 
 The main variables that the user needs to set are
 
-* ``DIM = 2/3`` — number of spatial dimensions (must be 2 or 3).
+* ``DIM = 2/3`` — number of spatial dimensions. ``DIM=RZ`` builds for axisymmetric coordinates; it must be given on the
+  ``make`` command line, not in ``Make.defs.local``.
 * ``DEBUG = TRUE/FALSE`` — enables or disables debugging flags and assertions.
   ``chombo-discharge`` runs substantially slower with ``DEBUG=TRUE``.
 * ``OPT = FALSE/TRUE/HIGH`` — optimization level.
@@ -191,7 +204,7 @@ MPI
 ___
 
 To enable MPI, set ``MPI = TRUE`` and set the ``MPICXX`` compiler.
-For GNU installations this is typically ``mpicxx`` or ``mpic++``; for Intel builds it is usually ``mpiicpc``.
+For GNU installations this is typically ``mpicxx`` or ``mpic++``; for Intel builds it is usually ``mpiicpx``.
 
 .. note::
 
@@ -294,7 +307,7 @@ Compiler flags are set through:
 LAPACK and BLAS are required. Typical values:
 
 * ``syslibflags = -llapack -lblas`` (GNU compilers)
-* ``syslibflags = -mkl=sequential`` (Intel compilers)
+* ``syslibflags = -qmkl=sequential`` (Intel compilers)
 
 The ``cxxoptflags`` and ``foptflags`` variables apply to optimized builds (``OPT=TRUE/HIGH``).
 Corresponding debug flags are ``cxxdbgflags`` and ``fdbgflags``.
@@ -354,17 +367,7 @@ The ``discharge`` command
 ``discharge`` starts, checks and runs cases.
 It picks the binary from the case's ``dim`` key, using the installed binaries beside it, or in a source tree the
 shared binaries in :file:`$DISCHARGE_HOME/Exec/Discharge`.
-
-.. code-block:: text
-
-   discharge new <module> <dir> [--cpp]       start a case directory from the template of a physics module
-   discharge check case.json [path=value ...] check a case without running it
-   discharge run case.json [path=value ...] [-np N]
-                                              run a case, with mpirun if -np is given
-   discharge schema [--dim 2|3|RZ]            write the schema of a case to standard output
-   discharge binary case.json                 print the binary that runs a case
-   discharge migrate case.json                bring a case up to the current case version
-
+Its commands are described in :ref:`Chap:Control`.
 For example, a new ``Electrostatics`` case is started, checked and run with
 
 .. code-block:: bash
@@ -377,27 +380,9 @@ For example, a new ``Electrostatics`` case is started, checked and run with
 Every physics module has a template in :file:`Physics/<module>/Templates`, which the test suite runs.
 ``check`` reads the case, applies the overrides, builds the geometry and the coarsest grids and validates every option, but
 takes no time steps and writes nothing; it reports every invalid option at once.
-On clusters, where job scripts usually launch binaries directly, ``binary`` gives the binary to launch:
-
-.. code-block:: bash
-
-   srun $(discharge binary case.json) run case.json
-
-Custom binaries
-_______________
 
 ``discharge new <module> <dir> --cpp`` also writes a :file:`main.cpp` that registers the module and a
-:file:`GNUmakefile` that builds it against the installation, without a source tree:
-
-.. code-block:: bash
-
-   discharge new Electrostatics mycase --cpp
-   cd mycase
-   make -j8
-   ./main2d.*.ex run case.json
-
-Further classes, e.g. a new time stepper, are added to :file:`main.cpp` and the makefile as for any
-``chombo-discharge`` application.
+:file:`GNUmakefile` that builds it against the installation, without a source tree; see :ref:`Chap:CustomBinary`.
 
 .. _Chap:TroubleShooting:
 
