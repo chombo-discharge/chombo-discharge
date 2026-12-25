@@ -511,7 +511,7 @@ The stepper builds its physics from ``stepper.physics`` and its solvers from ``s
            "plasma reactions": []
          }
        },
-       "tagger": {"type": "CdrPlasmaStreamerTagger"}
+       "tagger": {"type": "ExpressionTagger", "refine": [], "coarsen": []}
      }
    }
 
@@ -1974,8 +1974,7 @@ For example, the following specification will set secondary emission efficiencie
 Adaptive mesh refinement
 ========================
 
-The AMR functionality for ``CdrPlasmaStepper`` is implemented by subclassing ``CellTagger`` through a series of intermediate classes.
-Currently, we mostly use the ``CdrPlasmaStreamerTagger`` class for tagging cells based on the evaluation of the Townsend ionization coefficient as
+``CdrPlasmaStepper`` publishes the Townsend ionization and attachment coefficients as the variables ``stepper.alpha`` and ``stepper.eta``, and the cases refine with an ``ExpressionTagger`` (see :ref:`Chap:CaseTaggers`) on the criterion
 
 .. math::
 
@@ -1983,10 +1982,6 @@ Currently, we mostly use the ``CdrPlasmaStreamerTagger`` class for tagging cells
 
 where :math:`\epsilon` is a refinement threshold.
 A similar threshold is used when coarsening grid cells.
-
-.. tip::
-
-   See `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classPhysics_1_1CdrPlasma_1_1CdrPlasmaStreamerTagger.html>`_ for the C++ API for ``CdrPlasmaStreamerTagger``. 
 
 .. _Chap:CdrPlasmaNewProblem:
 

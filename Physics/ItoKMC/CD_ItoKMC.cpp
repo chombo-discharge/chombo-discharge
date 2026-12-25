@@ -19,7 +19,6 @@
 #include <CD_ItoKMCBackgroundEvaluator.H>
 #include <CD_ItoKMCGodunovStepper.H>
 #include <CD_ItoKMCJSON.H>
-#include <CD_ItoKMCStreamerTagger.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
@@ -81,18 +80,6 @@ Physics::ItoKMC::registerClasses()
 
                                 return stepper;
                               });
-
-  CellTagger::registry().add("ItoKMCStreamerTagger",
-                             &ItoKMCStreamerTagger::options(),
-                             [](BuildContext& a_context) -> CellTagger* {
-                               const RefCountedPtr<ItoKMCStepper> stepper(a_context.stepper());
-
-                               if (stepper.isNull()) {
-                                 MayDay::Error("ItoKMCStreamerTagger - the time stepper must be an ItoKMC stepper");
-                               }
-
-                               return new ItoKMCStreamerTagger(stepper->getPhysics(), stepper, a_context.amr());
-                             });
 }
 
 #include <CD_NamespaceFooter.H>

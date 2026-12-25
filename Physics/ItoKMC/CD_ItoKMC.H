@@ -24,11 +24,11 @@ namespace ItoKMC {
 
 /**
  * @brief Add the classes of the module to the registries.
- * @details Registers the time stepper ItoKMCGodunovStepper, the plasma physics ItoKMCJSON and the tagger
- * ItoKMCStreamerTagger. The stepper builds its physics from stepper.physics and takes its Ito, CDR, radiative
- * transfer and field solver types from stepper.ito, stepper.cdr, stepper.rte and stepper.field, and the case's
- * voltage as a function of t. ItoKMCJSON reads its chemistry from stepper.physics.chemistry, which holds the
- * content of a chemistry file, or from its chemistry file if the case gives none.
+ * @details Registers the time stepper ItoKMCGodunovStepper and the plasma physics ItoKMCJSON. The stepper builds its
+ * physics from stepper.physics and takes its Ito, CDR, radiative transfer and field solver types from stepper.ito,
+ * stepper.cdr, stepper.rte and stepper.field, and the case's voltage as a function of t. ItoKMCJSON reads its chemistry
+ * from stepper.physics.chemistry, which holds the content of a chemistry file, or from its chemistry file if the case
+ * gives none.
  */
 void
 registerClasses();

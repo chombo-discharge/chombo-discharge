@@ -81,15 +81,27 @@
     },
     "max_dt": 0.0001,
     "tagger": {
-      "type": "CdrPlasmaStreamerTagger",
-      "refine_alpha": 5.0,
-      "coarsen_alpha": 0.25,
-      "min_coarsen_level": 5,
+      "type": "ExpressionTagger",
       "ref_boxes": [
         {
           "lo": [-100000.0, -100000.0, 75000.0],
           "hi": [100000.0, 100000.0, 90000.0],
           "level": 1
+        }
+      ],
+      "refine": [
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 5.0
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.25,
+          "min_level": 5
         }
       ]
     },

@@ -8,7 +8,7 @@ It is the block ``stepper.tagger``, and its ``type`` chooses the class:
 
 * ``ExpressionTagger`` refines and coarsens by conditions written in the case (below);
 * ``RefinementBoxTagger`` only refines given boxes to given levels;
-* each physics module has taggers of its own, such as ``CdrPlasmaStreamerTagger`` and ``ItoKMCStreamerTagger``, with thresholds as options.
+* some physics modules have taggers of their own, such as ``AdvectionDiffusionTagger`` and ``DischargeInceptionTagger``.
 
 Every tagger and its options are listed in :ref:`Chap:ReferenceCellTaggers`.
 A case without ``stepper.tagger`` has no cell tagger, and refines only where the geometry asks for it (``driver.refine_electrodes``, ``driver.refine_dielectrics`` and ``driver.refine_angles``).
@@ -59,8 +59,33 @@ A condition is a scalar expression ``value`` with a threshold, ``above`` or ``be
 * ``name`` names the condition in messages.
 
 An expression may use the variables that the time stepper publishes (names that start with ``stepper``), the mesh variables, the operators ``grad``, ``div``, ``max_all`` and ``min_all``, and the functions, constants and parameters of the case (see :ref:`Chap:CaseVariables`).
-The derived variables of the case are not available to the tagger.
+Expressions may also use the derived variables of the case, which the tagger evaluates at every regrid; ``grad`` applies only to named fields, so the gradient of an expression such as ``norm(stepper.field.E)`` needs a derived variable.
 A condition such as ``norm(n) == 0`` restricts it to cells away from the embedded boundary.
 
 The conditions are evaluated on the primal realm, with the values the variables plot.
+
+Streamer discharges
+~~~~~~~~~~~~~~~~~~~
+
+The CdrPlasma and ItoKMC time steppers publish the Townsend ionization and attachment coefficients as ``stepper.alpha`` and ``stepper.eta`` (in 1/m), evaluated from the electric field in each cell.
+Streamer cases refine where the effective ionization length is under-resolved, and where the field varies strongly over a cell:
+
+.. code-block:: json
+
+   "stepper": {
+     "tagger": {
+       "type": "ExpressionTagger",
+       "refine": [
+         { "name": "refine_curvature",  "value": "norm(grad(Emag)) * dx_max / max(Emag, 1e-30)", "above": 0.1 },
+         { "name": "refine_ionization", "value": "(stepper.alpha - stepper.eta) * dx_max", "above": 1.0 }
+       ],
+       "coarsen": [
+         { "name": "coarsen_curvature",  "value": "norm(grad(Emag)) * dx_max / max(Emag, 1e-30)", "below": 0.1 },
+         { "name": "coarsen_ionization", "value": "(stepper.alpha - stepper.eta) * dx_max", "below": 0.2 }
+       ]
+     }
+   },
+   "derived": { "Emag": "norm(stepper.field.E)" }
+
+The field magnitude is a derived variable because ``grad`` applies only to named fields.
 ``verbosity`` and ``buffer`` can be changed while running (:ref:`Chap:RuntimeConfig`); the conditions cannot.

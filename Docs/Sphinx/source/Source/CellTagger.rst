@@ -86,7 +86,7 @@ These are the list ``ref_boxes`` in the ``stepper.tagger`` block, where each box
 .. code-block:: json
 
    "tagger": {
-     "type": "CdrPlasmaStreamerTagger",
+     "type": "ExpressionTagger",
      "ref_boxes": [
        { "lo": [-0.1, 0.0, 0.0], "hi": [0.1, 0.5, 0.0], "level": 2 }
      ]
@@ -140,7 +140,7 @@ Each condition has an expression, ``value``, which must be a scalar, and one of 
 It may also have a ``name``, which messages use and which must be unique, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``"max_level": -1``, the default, means every level).
 A cell is refined if any refine condition holds, and coarsened if every coarsen condition that is checked on its level holds and no refine condition does.
 Expressions use the variables the time stepper publishes, under ``stepper``, with the values they plot, and the mesh variables, operators, functions, constants and parameters of :ref:`Chap:DerivedVariables`.
-The derived variables of the case are not available to the tagger.
+Expressions may also use the derived variables of the case, which the tagger evaluates at every regrid; ``grad`` applies only to named fields, so the gradient of an expression such as ``norm(stepper.field.E)`` needs a derived variable.
 The values under a finer level are those of the coarser level itself, not averages of the finer cells.
 
 The mesh variable ``n`` is zero in cells that are not cut, so ``norm(n) == 0`` restricts a condition to regular cells.

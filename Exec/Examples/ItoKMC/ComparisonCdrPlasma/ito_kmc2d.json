@@ -366,11 +366,23 @@
       }
     },
     "tagger": {
-      "type": "ItoKMCStreamerTagger",
+      "type": "ExpressionTagger",
       "buffer": 4,
-      "refine_alpha": 0.5,
-      "coarsen_alpha": 0.1,
-      "min_coarsen_level": 5
+      "refine": [
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 0.5
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.1,
+          "min_level": 5
+        }
+      ]
     },
     "plot_particles": true
   }

@@ -20,7 +20,6 @@
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaImExSdcStepper.H>
 #include <CD_CdrPlasmaJSON.H>
-#include <CD_CdrPlasmaStreamerTagger.H>
 #include <CD_FieldSolver.H>
 #include <CD_RtLayout.H>
 #include <CD_NamespaceHeader.H>
@@ -100,19 +99,6 @@ Physics::CdrPlasma::registerClasses()
 
                                 return stepper;
                               });
-
-  CellTagger::registry().add(
-    "CdrPlasmaStreamerTagger",
-    &CdrPlasmaStreamerTagger::options(),
-    [](BuildContext& a_context) -> CellTagger* {
-      const RefCountedPtr<CdrPlasmaStepper> stepper(a_context.stepper());
-
-      if (stepper.isNull()) {
-        MayDay::Error("CdrPlasmaStreamerTagger - the time stepper must be a CdrPlasma stepper");
-      }
-
-      return new CdrPlasmaStreamerTagger(stepper->getPhysics(), stepper, a_context.amr(), a_context.geometry());
-    });
 }
 
 #include <CD_NamespaceFooter.H>

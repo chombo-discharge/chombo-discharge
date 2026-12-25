@@ -377,7 +377,7 @@ The difference between ``ItoKMCPhysics`` and its implementation ``ItoKMCJSON`` i
 An implementation of ``ItoKMCPhysics`` populates the species lists (``m_itoSpecies``, ``m_cdrSpecies``, ``m_rtSpecies``, and optionally the surface and solid species) and the reaction lists (``m_kmcReactions``, and optionally ``m_photoReactions`` and ``m_surfaceReactions``) in its constructor, and implements the following pure virtual functions:
 
 * ``getNeutralDensity``: the neutral density at a position.
-* ``computeAlpha`` and ``computeEta``: the Townsend ionization and attachment coefficients, used e.g. by cell taggers.
+* ``computeAlpha`` and ``computeEta``: the Townsend ionization and attachment coefficients, which the time stepper publishes as the variables ``stepper.alpha`` and ``stepper.eta`` for cell taggers.
 * ``computeMobilities`` and ``computeDiffusionCoefficients``: the mobilities and diffusion coefficients of the Îto and CDR species.
 * ``updateReactionRates``: the KMC rates of the reactions in a grid cell, given the field, position, particle numbers, densities and their gradients, time step, grid resolution and volume fraction.
 * ``secondaryEmissionEB`` and ``secondaryEmissionDomain``: the secondary particles emitted when particles reach the embedded boundary or the domain boundary.
@@ -600,7 +600,7 @@ A solver block without species is never read, and the run stops on it like on an
            "plasma reactions": []
          }
        },
-       "tagger": {"type": "ItoKMCStreamerTagger"}
+       "tagger": {"type": "ExpressionTagger", "refine": [], "coarsen": []}
      }
    }
 
