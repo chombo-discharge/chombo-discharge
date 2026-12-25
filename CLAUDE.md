@@ -402,6 +402,17 @@ python3 -m sphinx -W --keep-going -b html source build/html
 (Use `python3 -m sphinx`, not the bare `sphinx-build` executable — on at least one dev machine
 that name resolves to an unrelated, incompatible Sphinx install.)
 
+The docs use the Shibuya theme, with the versions CI pins. Build in a virtual environment holding
+exactly those:
+
+```bash
+python3 -m venv ~/docvenv
+~/docvenv/bin/pip install sphinx==9.1.1 shibuya==2026.7.12 sphinxcontrib-bibtex
+```
+
+Our colors, widths and landing-page parts live in `Docs/Sphinx/source/_static/my_theme.css`.
+Shibuya does not support the `singlehtml` builder; `html` and `latex` work.
+
 To fix drifted directives, don't fuzzy-match text across the reformat — clang-format joining
 two lines with no whitespace between them, duplicate content elsewhere in the file, and no way
 to confirm a match is unique all make that unreliable. Instead, track exact positions through
