@@ -27,6 +27,7 @@
 #include <CD_DataOps.H>
 #include <CD_Measure.H>
 #include <CD_OperatorTable.H>
+#include <CD_JsonChecks.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
@@ -213,90 +214,14 @@ ItoKMCJSON::checkKeys(const nlohmann::json&        a_object,
     pout() << m_className + "::checkKeys" << endl;
   }
 
-  if (!(a_object.is_object())) {
-    return;
-  }
+  for (const std::string& unknown : JsonChecks::unknownKeys(a_object, a_allowed, a_context)) {
+    const std::string message = m_className + "::checkKeys -- " + unknown;
 
-  // Edit distance between two keys, used for suggesting the key that the user probably meant.
-  auto editDistance = [](const std::string& a, const std::string& b) -> size_t {
-    std::vector<size_t> prev(b.size() + 1);
-    std::vector<size_t> cur(b.size() + 1);
-
-    for (size_t j = 0; j <= b.size(); j++) {
-      prev[j] = j;
+    if (m_abortOnUnknownKeys) {
+      this->throwParserError(message);
     }
-
-    for (size_t i = 1; i <= a.size(); i++) {
-      cur[0] = i;
-
-      for (size_t j = 1; j <= b.size(); j++) {
-        const size_t substitution = prev[j - 1] + ((a[i - 1] == b[j - 1]) ? 0 : 1);
-
-        cur[j] = std::min({prev[j] + 1, cur[j - 1] + 1, substitution});
-      }
-
-      std::swap(prev, cur);
-    }
-
-    return prev[b.size()];
-  };
-
-  // The words of a key in sorted order, so that e.g. 'E/N scale' and 'scale E/N' compare equal.
-  auto sortedWords = [](const std::string& a_key) -> std::vector<std::string> {
-    std::stringstream        ss(a_key);
-    std::string              word;
-    std::vector<std::string> words;
-
-    while (ss >> word) {
-      words.push_back(word);
-    }
-
-    std::sort(words.begin(), words.end());
-
-    return words;
-  };
-
-  for (const auto& entry : a_object.items()) {
-    const std::string& key = entry.key();
-
-    if (a_allowed.count(key) == 0) {
-
-      // A key is a likely misspelling of an allowed key if it has the same words in a different order, if one
-      // contains the other, or if the two are a couple of edits apart.
-      std::string suggestion;
-      size_t      bestDistance = std::numeric_limits<size_t>::max();
-
-      for (const auto& allowed : a_allowed) {
-        const size_t distance = editDistance(key, allowed);
-
-        const bool sameWords = sortedWords(key) == sortedWords(allowed);
-        const bool contained = allowed.find(key) != std::string::npos || key.find(allowed) != std::string::npos;
-        const bool closeEdit = distance <= 2;
-
-        if ((sameWords || contained || closeEdit) && distance < bestDistance) {
-          bestDistance = distance;
-          suggestion   = allowed;
-        }
-      }
-
-      std::string message = m_className + "::checkKeys -- unknown key '" + key + "' in '" + a_context + "'.";
-
-      if (!(suggestion.empty())) {
-        message += " Did you mean '" + suggestion + "'?";
-      }
-
-      message += " Allowed keys are:";
-
-      for (const auto& allowed : a_allowed) {
-        message += " '" + allowed + "'";
-      }
-
-      if (m_abortOnUnknownKeys) {
-        this->throwParserError(message);
-      }
-      else {
-        this->throwParserWarning(message);
-      }
+    else {
+      this->throwParserWarning(message);
     }
   }
 }

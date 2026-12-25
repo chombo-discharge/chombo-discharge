@@ -96,6 +96,16 @@ These stop the run, with the path of the key:
 
 All problems found are reported together. ``discharge check case.json`` runs these checks, generates the geometry and the coarsest grids, and stops before the first time step (see :ref:`Chap:Control`).
 
+A chemistry, inline in ``stepper.physics.chemistry`` or in a ``chemistry_file``, is checked by the plasma model that reads it, with the same rules.
+A key that the model does not read stops the run, with the path of the object, the allowed keys, and the key it most likely misspells.
+So does a value of the wrong type, such as a string where a number is expected, or ``2.5`` or ``true`` where an integer is expected.
+In ``ItoKMCJSON``, ``stepper.physics.unknown_keys = "warn"`` turns unknown chemistry keys into warnings.
+
+Nothing else in a case is accepted with a mere warning, with these exceptions:
+
+* a nonzero third component of a vector in a 2D or axisymmetric case is ignored, with a note in ``pout.0``;
+* while running, a changed case file is handled as described in :ref:`Chap:RuntimeConfig`.
+
 Command-line overrides
 ----------------------
 

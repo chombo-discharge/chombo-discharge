@@ -316,6 +316,26 @@ and closed with:
 #include <CD_NamespaceFooter.H>
 ```
 
+### Input settings
+
+Bad input stops the run before the first step. Never accept it with a warning, and never fall back to a default
+when a given value cannot be used.
+
+- **Every key a class reads is declared in its `Options` table** (`Source/Case/CD_Options.H`): type, default or
+  `optional()`, limits, `choices()`, and whether it may change while running. `Options` then rejects unknown keys,
+  wrong types, out-of-range values and unknown choices, and the key appears in the schema and the reference docs. Do
+  not read case JSON directly.
+- **JSON that a class parses itself** (a chemistry) goes through `Source/Case/CD_JsonChecks.H`:
+  `JsonChecks::unknownKeys` for the keys of every object it reads, and `JsonChecks::get<T>`/`JsonChecks::value<T>`
+  for every value. nlohmann's own `get<T>()` silently converts `2.5` to the integer `2` and `true` to the number
+  `1`. A parser that gains a key must also add it to the allowed set of its object.
+- **Errors name the path of the key** and, for unknown keys, the allowed keys and the likely misspelling.
+- **The only warnings:** a nonzero third vector component in 2D/RZ (ignored), and the run-time re-read of a changed
+  case file (a file that cannot be read, or a change to an option that cannot change while running, keeps the old
+  settings). `ItoKMCJSON.unknown_keys = warn` is an explicit opt-out. Do not add new ones.
+- New options get a default where a reasonable value exists without knowing the problem, and none otherwise. Never
+  add an option whose effect is to override other explicit settings.
+
 ---
 
 ## 4. Documentation style

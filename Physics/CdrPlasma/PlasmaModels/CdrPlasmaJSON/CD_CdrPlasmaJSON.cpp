@@ -30,6 +30,7 @@
 #include <CD_Units.H>
 #include <CD_Measure.H>
 #include <CD_OperatorTable.H>
+#include <CD_JsonChecks.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::CdrPlasma;
@@ -82,6 +83,20 @@ void
 CdrPlasmaJSON::parseChemistry()
 {
   CH_TIME("CdrPlasmaJSON::parseChemistry()");
+
+  checkKeys(m_json,
+            {"gas",
+             "plasma species",
+             "photon species",
+             "sigma",
+             "alpha",
+             "eta",
+             "plasma reactions",
+             "photo reactions",
+             "electrode reactions",
+             "dielectric reactions",
+             "domain reactions"},
+            "chemistry");
 
   // Parse initial data.
   this->initializeNeutralSpecies();
@@ -373,6 +388,22 @@ CdrPlasmaJSON::checkSpeciesName(const std::string& a_name, const std::string& a_
 }
 
 void
+CdrPlasmaJSON::checkKeys(const json& a_object, const std::set<std::string>& a_allowed, const std::string& a_context)
+{
+  const std::vector<std::string> unknown = JsonChecks::unknownKeys(a_object, a_allowed, a_context);
+
+  if (!(unknown.empty())) {
+    std::string error = "CdrPlasmaJSON::checkKeys --";
+
+    for (const std::string& message : unknown) {
+      error += " " + message;
+    }
+
+    throwParserError(error);
+  }
+}
+
+void
 CdrPlasmaJSON::throwParserWarning(const std::string& a_warning)
 {
   pout() << a_warning << endl;
@@ -595,7 +626,18 @@ CdrPlasmaJSON::initializeNeutralSpecies()
   const auto gasJSON = m_json["gas"];
 
   // Get the gas law, which defaults to an ideal gas.
-  const auto gasLaw = trim(gasJSON.value("law", std::string("ideal")));
+  const auto gasLaw = trim(JsonChecks::value<std::string>(gasJSON, "law", std::string("ideal"), "gas"));
+
+  std::set<std::string> gasKeys = {"law", "neutral species", "plot", "temperature", "pressure"};
+
+  if (gasLaw == "troposphere") {
+    gasKeys.insert({"molar mass", "gravity", "lapse rate"});
+  }
+  else if (gasLaw == "table") {
+    gasKeys.insert({"file", "height", "density", "molar mass", "min height", "max height", "res height"});
+  }
+
+  checkKeys(gasJSON, gasKeys, "gas");
 
   // For converting grams to kilograms
   constexpr Real g2kg = 1.E-3;
@@ -605,8 +647,8 @@ CdrPlasmaJSON::initializeNeutralSpecies()
 
     // Set the gas temperature, density, and pressure from the ideal gas law, by default at 300 K and 1 atm. No extra
     // parameters needed and no variation in space either.
-    const Real T0   = gasJSON.value("temperature", 300.0);
-    const Real P0   = gasJSON.value("pressure", 1.0);
+    const Real T0   = JsonChecks::value<Real>(gasJSON, "temperature", 300.0, "gas");
+    const Real P0   = JsonChecks::value<Real>(gasJSON, "pressure", 1.0, "gas");
     const Real P    = P0 * Units::atm2pascal;
     const Real Rho0 = (P * Units::Na) / (T0 * Units::R);
 
@@ -644,11 +686,11 @@ CdrPlasmaJSON::initializeNeutralSpecies()
         baseError + " and got troposphere gas law but field 'lapse rate' is missing");
     }
 
-    const Real T0   = gasJSON["temperature"].get<Real>();
-    const Real P0   = gasJSON["pressure"].get<Real>();
-    const Real g    = gasJSON["gravity"].get<Real>();
-    const Real L    = gasJSON["lapse rate"].get<Real>();
-    const Real M    = gasJSON["molar mass"].get<Real>();
+    const Real T0   = JsonChecks::get<Real>(gasJSON["temperature"], "gas/temperature");
+    const Real P0   = JsonChecks::get<Real>(gasJSON["pressure"], "gas/pressure");
+    const Real g    = JsonChecks::get<Real>(gasJSON["gravity"], "gas/gravity");
+    const Real L    = JsonChecks::get<Real>(gasJSON["lapse rate"], "gas/lapse rate");
+    const Real M    = JsonChecks::get<Real>(gasJSON["molar mass"], "gas/molar mass");
     const Real gMRL = (g * g2kg * M) / (Units::R * L);
     const Real P    = P0 * Units::atm2pascal;
 
@@ -708,21 +750,21 @@ CdrPlasmaJSON::initializeNeutralSpecies()
     }
 
     // Get the file name
-    const auto filename = trim(gasJSON["file"].get<std::string>());
+    const auto filename = trim(JsonChecks::get<std::string>(gasJSON["file"], "gas/file"));
 
     // Get columns where height, temperature, pressure, and density are specified.
-    const auto height = gasJSON["height"].get<int>();
-    const auto T      = gasJSON["temperature"].get<int>();
-    const auto P      = gasJSON["pressure"].get<int>();
-    const auto Rho    = gasJSON["density"].get<int>();
+    const auto height = JsonChecks::get<int>(gasJSON["height"], "gas/height");
+    const auto T      = JsonChecks::get<int>(gasJSON["temperature"], "gas/temperature");
+    const auto P      = JsonChecks::get<int>(gasJSON["pressure"], "gas/pressure");
+    const auto Rho    = JsonChecks::get<int>(gasJSON["density"], "gas/density");
 
     // Get molar mass
-    const auto M = gasJSON["molar mass"].get<Real>();
+    const auto M = JsonChecks::get<Real>(gasJSON["molar mass"], "gas/molar mass");
 
     // Get table format specifications.
-    const auto minHeight = gasJSON["min height"].get<Real>();
-    const auto maxHeight = gasJSON["max height"].get<Real>();
-    const auto resHeight = gasJSON["res height"].get<Real>();
+    const auto minHeight = JsonChecks::get<Real>(gasJSON["min height"], "gas/min height");
+    const auto maxHeight = JsonChecks::get<Real>(gasJSON["max height"], "gas/max height");
+    const auto resHeight = JsonChecks::get<Real>(gasJSON["res height"], "gas/res height");
 
     // It's an error if max height < min height
     if (maxHeight < minHeight) {
@@ -784,18 +826,23 @@ CdrPlasmaJSON::initializeNeutralSpecies()
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
         baseError + " in the array 'neutral species' the field 'name' is also required");
     }
+
+    checkKeys(species,
+              {"name", "molar fraction"},
+              "gas/neutral species/" + JsonChecks::get<std::string>(species["name"], "gas/neutral species/name"));
+
     if (!(species.contains("molar fraction"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
         baseError + " in the array 'neutral species' the field 'molar fraction' is also required");
     }
 
-    molarSum += species["molar fraction"].get<Real>();
+    molarSum += JsonChecks::get<Real>(species["molar fraction"], "molar fraction");
   }
 
   // Initialize the species. This will iterate through the neutral species in the JSON input file.
   for (const auto& species : gasJSON["neutral species"]) {
-    const std::string speciesName     = trim(species["name"].get<std::string>());
-    const Real        speciesFraction = species["molar fraction"].get<Real>() / molarSum;
+    const std::string speciesName     = trim(JsonChecks::get<std::string>(species["name"], "name"));
+    const Real        speciesFraction = JsonChecks::get<Real>(species["molar fraction"], "molar fraction") / molarSum;
 
     // Names can not contain the at letter.
     if (containsWildcard(speciesName)) {
@@ -838,7 +885,7 @@ CdrPlasmaJSON::initializeNeutralSpecies()
   // Figure out if we should plot the gas quantities
   m_plotGas = false;
   if (gasJSON.contains("plot")) {
-    m_plotGas = gasJSON["plot"].get<bool>();
+    m_plotGas = JsonChecks::get<bool>(gasJSON["plot"], "gas/plot");
   }
 }
 
@@ -868,10 +915,26 @@ CdrPlasmaJSON::initializePlasmaSpecies()
         baseError + "-- all entries in the  'plasma species' array must have field 'Z'");
     }
 
-    const auto name      = trim(species["name"].get<std::string>());
-    const auto Z         = species["Z"].get<int>();
-    const auto mobile    = species.value("mobile", false);
-    const auto diffusive = species.value("diffusive", false);
+    const auto name = trim(JsonChecks::get<std::string>(species["name"], "name"));
+
+    checkKeys(species,
+              {"name",
+               "Z",
+               "mobile",
+               "diffusive",
+               "mass",
+               "energy transport",
+               "initial energy",
+               "energy params",
+               "initial data",
+               "initial particles",
+               "mobility",
+               "diffusion",
+               "temperature"},
+              "plasma species/" + name);
+    const auto Z         = JsonChecks::get<int>(species["Z"], "plasma species/" + name + "/Z");
+    const auto mobile    = JsonChecks::value<bool>(species, "mobile", false, "plasma species/" + name);
+    const auto diffusive = JsonChecks::value<bool>(species, "diffusive", false, "plasma species/" + name);
 
     // Names are identifiers, so they contain no wildcards or brackets, and do not replicate former species names.
     checkSpeciesName(name, baseError);
@@ -911,7 +974,8 @@ CdrPlasmaJSON::initializePlasmaSpecies()
       const json& m = species["mass"];
 
       if (m.type() == json::value_t::string) {
-        const std::string str = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(m.get<std::string>());
+        const std::string str = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
+          JsonChecks::get<std::string>(m, "plasma species/" + name + "/mass"));
 
         if (str == "electron") {
           setIndexedEntry(m_cdrMasses, transportIdx, Units::me);
@@ -925,7 +989,7 @@ CdrPlasmaJSON::initializePlasmaSpecies()
         }
       }
       else {
-        setIndexedEntry(m_cdrMasses, transportIdx, m.get<Real>());
+        setIndexedEntry(m_cdrMasses, transportIdx, JsonChecks::get<Real>(m, "plasma species/" + name + "/mass"));
       }
     }
     else {
@@ -935,7 +999,8 @@ CdrPlasmaJSON::initializePlasmaSpecies()
     // Now check if we should augment this species with an energy transport model.
     bool energyTransport = false;
     if (species.contains("energy transport")) {
-      energyTransport = species["energy transport"].get<bool>();
+      energyTransport = JsonChecks::get<bool>(species["energy transport"],
+                                              "plasma species/" + name + "/energy transport");
 
       if (energyTransport) {
         if (!(species.contains("initial energy"))) {
@@ -953,9 +1018,12 @@ CdrPlasmaJSON::initializePlasmaSpecies()
 
         // Set the initial energy function. I could easily think of more complex ways of doing this, but for now we just
         // support a constant initial energy.
-        const Real initialEnergy = species["initial energy"].get<Real>();
+        const Real initialEnergy = JsonChecks::get<Real>(species["initial energy"],
+                                                         "plasma species/" + name + "/initial energy");
 
         const json& energyParams = species["energy params"];
+
+        checkKeys(energyParams, {"min", "max", "safety"}, "plasma species/" + name + "/energy params");
 
         if (!(energyParams.contains("min"))) {
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
@@ -970,9 +1038,12 @@ CdrPlasmaJSON::initializePlasmaSpecies()
             baseError + "and got 'energy params' but 'safety' is not specified");
         }
 
-        const Real minEnergy = energyParams["min"].get<Real>();
-        const Real maxEnergy = energyParams["max"].get<Real>();
-        const Real safety    = energyParams["safety"].get<Real>();
+        const Real minEnergy = JsonChecks::get<Real>(energyParams["min"],
+                                                     "plasma species/" + name + "/energy params/min");
+        const Real maxEnergy = JsonChecks::get<Real>(energyParams["max"],
+                                                     "plasma species/" + name + "/energy params/max");
+        const Real safety    = JsonChecks::get<Real>(energyParams["safety"],
+                                                  "plasma species/" + name + "/energy params/safety");
 
         auto initEnergy = [E = initialEnergy, f = initFunc](const RealVect& a_point, const Real a_time) -> Real {
           return E * f(a_point, a_time);
@@ -1023,7 +1094,7 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
     pout() << "CdrPlasmaJSON::parsePlasmaSpeciesInitialData()" << endl;
   }
 
-  const std::string species   = a_json["name"].get<std::string>();
+  const std::string species   = JsonChecks::get<std::string>(a_json["name"], "name");
   const std::string baseError = "CdrPlasmaJSON::parsePlasmaSpeciesInitialData for species '" + species + "' ";
 
   // This is the returned data function.
@@ -1035,6 +1106,10 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
   json initData;
   if (a_json.contains("initial data")) {
     initData = a_json["initial data"];
+
+    checkKeys(initData,
+              {"uniform", "gauss2", "gauss4", "height profile"},
+              "plasma species/" + species + "/initial data");
 
     // Uniform density
     Real uniformDensity = 0.0;
@@ -1048,7 +1123,7 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
 
     // Set the uniform density
     if (initData.contains("uniform")) {
-      uniformDensity = initData["uniform"].get<Real>();
+      uniformDensity = JsonChecks::get<Real>(initData["uniform"], "initial data/uniform");
     }
 
     // Add Gaussian seeds
@@ -1056,6 +1131,7 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
       const json& gauss2Array = initData["gauss2"];
 
       for (const auto& gauss2 : gauss2Array) {
+        checkKeys(gauss2, {"radius", "amplitude", "position"}, "plasma species/" + species + "/initial data/gauss2");
 
         // These fields are required
         if (!(gauss2.contains("radius"))) {
@@ -1072,11 +1148,11 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
         }
 
         // Get the parameters
-        const Real     radius    = gauss2["radius"].get<Real>();
-        const Real     amplitude = gauss2["amplitude"].get<Real>();
-        const RealVect center    = RealVect(D_DECL(gauss2["position"][0].get<Real>(),
-                                                gauss2["position"][1].get<Real>(),
-                                                gauss2["position"][2].get<Real>()));
+        const Real     radius    = JsonChecks::get<Real>(gauss2["radius"], "gauss2/radius");
+        const Real     amplitude = JsonChecks::get<Real>(gauss2["amplitude"], "gauss2/amplitude");
+        const RealVect center    = RealVect(D_DECL(JsonChecks::get<Real>(gauss2["position"][0], "gauss2/position/0"),
+                                                JsonChecks::get<Real>(gauss2["position"][1], "gauss2/position/1"),
+                                                JsonChecks::get<Real>(gauss2["position"][2], "gauss2/position/2")));
 
         // Add a Gaussian seed function
         const Real radius2 = 2 * radius * radius;
@@ -1096,6 +1172,7 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
       const json& gauss4Array = initData["gauss4"];
 
       for (const auto& gauss4 : gauss4Array) {
+        checkKeys(gauss4, {"radius", "amplitude", "position"}, "plasma species/" + species + "/initial data/gauss4");
 
         // These fields are required
         if (!(gauss4.contains("radius"))) {
@@ -1112,11 +1189,11 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
         }
 
         // Get the parameters
-        const Real     radius    = gauss4["radius"].get<Real>();
-        const Real     amplitude = gauss4["amplitude"].get<Real>();
-        const RealVect center    = RealVect(D_DECL(gauss4["position"][0].get<Real>(),
-                                                gauss4["position"][1].get<Real>(),
-                                                gauss4["position"][2].get<Real>()));
+        const Real     radius    = JsonChecks::get<Real>(gauss4["radius"], "gauss4/radius");
+        const Real     amplitude = JsonChecks::get<Real>(gauss4["amplitude"], "gauss4/amplitude");
+        const RealVect center    = RealVect(D_DECL(JsonChecks::get<Real>(gauss4["position"][0], "gauss4/position/0"),
+                                                JsonChecks::get<Real>(gauss4["position"][1], "gauss4/position/1"),
+                                                JsonChecks::get<Real>(gauss4["position"][2], "gauss4/position/2")));
 
         // Add a Gaussian seed function
         const Real radius4 = 2 * std::pow(radius, 4);
@@ -1134,6 +1211,11 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
 
     if (initData.contains("height profile")) {
       const json& heightProfileJSON = initData["height profile"];
+
+      checkKeys(
+        heightProfileJSON,
+        {"file", "height", "density", "min height", "max height", "res height", "scale height", "scale density"},
+        "plasma species/" + species + "/initial data/height profile");
 
       // These fields are required
       if (!(heightProfileJSON.contains("file"))) {
@@ -1162,24 +1244,24 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialData(const json& a_json) const
       }
 
       // Get the file name
-      const auto filename = trim(heightProfileJSON["file"].get<std::string>());
+      const auto filename = trim(JsonChecks::get<std::string>(heightProfileJSON["file"], "height profile/file"));
 
-      const auto heightColumn  = heightProfileJSON["height"].get<int>();
-      const auto densityColumn = heightProfileJSON["density"].get<int>();
+      const auto heightColumn  = JsonChecks::get<int>(heightProfileJSON["height"], "height profile/height");
+      const auto densityColumn = JsonChecks::get<int>(heightProfileJSON["density"], "height profile/density");
 
-      const auto minHeight = heightProfileJSON["min height"].get<Real>();
-      const auto maxHeight = heightProfileJSON["max height"].get<Real>();
-      const auto resHeight = heightProfileJSON["res height"].get<Real>();
+      const auto minHeight = JsonChecks::get<Real>(heightProfileJSON["min height"], "height profile/min height");
+      const auto maxHeight = JsonChecks::get<Real>(heightProfileJSON["max height"], "height profile/max height");
+      const auto resHeight = JsonChecks::get<Real>(heightProfileJSON["res height"], "height profile/res height");
 
       // Fetch a scaling factor if it exists.
       Real scaleX = 1.0;
       Real scaleY = 1.0;
 
       if (heightProfileJSON.contains("scale height")) {
-        scaleX = heightProfileJSON["scale height"].get<Real>();
+        scaleX = JsonChecks::get<Real>(heightProfileJSON["scale height"], "height profile/scale height");
       }
       if (heightProfileJSON.contains("scale density")) {
-        scaleY = heightProfileJSON["scale density"].get<Real>();
+        scaleY = JsonChecks::get<Real>(heightProfileJSON["scale density"], "height profile/scale density");
       }
 
       // Can't have max height < min height.
@@ -1251,7 +1333,7 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
 
   ParticleSoA<NoPayload> initParticles;
 
-  const std::string species   = a_json["name"].get<std::string>();
+  const std::string species   = JsonChecks::get<std::string>(a_json["name"], "name");
   const std::string baseError = "CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles for species '" + species + "' ";
 
   // JSON object for the initial data field.
@@ -1259,9 +1341,11 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
   if (a_json.contains("initial particles")) {
     initData = a_json["initial particles"];
 
+    checkKeys(initData, {"copy", "uniform", "sphere", "gaussian"}, "plasma species/" + species + "/initial particles");
+
     // Copy particles from another species
     if (initData.contains("copy")) {
-      const std::string copySpecies = initData["copy"].get<std::string>();
+      const std::string copySpecies = JsonChecks::get<std::string>(initData["copy"], "initial particles/copy");
 
       if (m_cdrSpeciesMap.find(copySpecies) == m_cdrSpeciesMap.end()) {
 
@@ -1279,6 +1363,8 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
     if (initData.contains("uniform")) {
       const json& uniformArray = initData["uniform"];
 
+      checkKeys(uniformArray, {"lo corner", "hi corner", "number", "weight"}, "plasma species/" + species + "/initial particles/uniform");
+
       if (!(uniformArray.contains("lo corner"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + ": Found 'uniform' in initial particles but 'lo corner' was not specified");
       }
@@ -1292,15 +1378,15 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + ": Found 'uniform' in initial particles but 'weight' was not specified");
       }
 
-      const RealVect loCorner = RealVect(D_DECL(uniformArray["lo corner"][0].get<Real>(),
-                                                uniformArray["lo corner"][1].get<Real>(),
-                                                uniformArray["lo corner"][2].get<Real>()));
-      const RealVect hiCorner = RealVect(D_DECL(uniformArray["hi corner"][0].get<Real>(),
-                                                uniformArray["hi corner"][1].get<Real>(),
-                                                uniformArray["hi corner"][2].get<Real>()));
+      const RealVect loCorner = RealVect(D_DECL(JsonChecks::get<Real>(uniformArray["lo corner"][0], "uniform/lo corner/0"),
+                                                JsonChecks::get<Real>(uniformArray["lo corner"][1], "uniform/lo corner/1"),
+                                                JsonChecks::get<Real>(uniformArray["lo corner"][2], "uniform/lo corner/2")));
+      const RealVect hiCorner = RealVect(D_DECL(JsonChecks::get<Real>(uniformArray["hi corner"][0], "uniform/hi corner/0"),
+                                                JsonChecks::get<Real>(uniformArray["hi corner"][1], "uniform/hi corner/1"),
+                                                JsonChecks::get<Real>(uniformArray["hi corner"][2], "uniform/hi corner/2")));
 
-      const long long numCompPart = uniformArray["number"].get<long long>();
-      const Real      weight      = uniformArray["weight"].get<Real>();
+      const long long numCompPart = JsonChecks::get<long long>(uniformArray["number"], "uniform/number");
+      const Real      weight      = JsonChecks::get<Real>(uniformArray["weight"], "uniform/weight");
 
       // Draw the particles and add them to initParticles
       if (numCompPart > 0) {
@@ -1318,6 +1404,8 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
     if (initData.contains("sphere")) {
       const json& uniformArray = initData["sphere"];
 
+      checkKeys(uniformArray, {"center", "radius", "number", "weight"}, "plasma species/" + species + "/initial particles/sphere");
+
       if (!(uniformArray.contains("center"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + ": Found 'sphere' in initial particles but 'center' was not specified");
       }
@@ -1331,13 +1419,13 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + ": Found 'sphere' in initial particles but 'weight' was not specified");
       }
 
-      const RealVect center = RealVect(D_DECL(uniformArray["center"][0].get<Real>(),
-                                              uniformArray["center"][1].get<Real>(),
-                                              uniformArray["center"][2].get<Real>()));
+      const RealVect center = RealVect(D_DECL(JsonChecks::get<Real>(uniformArray["center"][0], "sphere/center/0"),
+                                              JsonChecks::get<Real>(uniformArray["center"][1], "sphere/center/1"),
+                                              JsonChecks::get<Real>(uniformArray["center"][2], "sphere/center/2")));
 
-      const long long numCompPart = uniformArray["number"].get<long long>();
-      const Real      weight      = uniformArray["weight"].get<Real>();
-      const Real      radius      = uniformArray["radius"].get<Real>();
+      const long long numCompPart = JsonChecks::get<long long>(uniformArray["number"], "sphere/number");
+      const Real      weight      = JsonChecks::get<Real>(uniformArray["weight"], "sphere/weight");
+      const Real      radius      = JsonChecks::get<Real>(uniformArray["radius"], "sphere/radius");
 
       // Draw the particles and add them to initParticles
       if (numCompPart > 0) {
@@ -1355,6 +1443,8 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
     if (initData.contains("gaussian")) {
       const json& gaussianArray = initData["gaussian"];
 
+      checkKeys(gaussianArray, {"center", "radius", "number", "weight"}, "plasma species/" + species + "/initial particles/gaussian");
+
       if (!(gaussianArray.contains("center"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + ": Found 'gaussian' in initial particles but 'center' was not specified");
       }
@@ -1368,13 +1458,13 @@ CdrPlasmaJSON::parsePlasmaSpeciesInitialParticles(const json& a_json) const
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + ": Found 'gaussian' in initial particles but 'weight' was not specified");
       }
 
-      const RealVect center = RealVect(D_DECL(gaussianArray["center"][0].get<Real>(),
-                                              gaussianArray["center"][1].get<Real>(),
-                                              gaussianArray["center"][2].get<Real>()));
+      const RealVect center = RealVect(D_DECL(JsonChecks::get<Real>(gaussianArray["center"][0], "gaussian/center/0"),
+                                              JsonChecks::get<Real>(gaussianArray["center"][1], "gaussian/center/1"),
+                                              JsonChecks::get<Real>(gaussianArray["center"][2], "gaussian/center/2")));
 
-      const long long numCompPart = gaussianArray["number"].get<long long>();
-      const Real      weight      = gaussianArray["weight"].get<Real>();
-      const Real      radius      = gaussianArray["radius"].get<Real>();
+      const long long numCompPart = JsonChecks::get<long long>(gaussianArray["number"], "gaussian/number");
+      const Real      weight      = JsonChecks::get<Real>(gaussianArray["weight"], "gaussian/weight");
+      const Real      radius      = JsonChecks::get<Real>(gaussianArray["radius"], "gaussian/radius");
 
       // Draw the particles and add them to initParticles
       if (numCompPart > 0) {
@@ -1415,8 +1505,22 @@ CdrPlasmaJSON::initializePhotonSpecies()
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "-- every entry in 'photon species' must have field 'kappa'");
 }
 
-    const auto name  = trim(species["name"].get<std::string>());
-    const auto kappa = trim(species["kappa"].get<std::string>());
+    const auto name  = trim(JsonChecks::get<std::string>(species["name"], "name"));
+    const auto kappa = trim(JsonChecks::get<std::string>(species["kappa"], "photon species/" + name + "/kappa"));
+
+    std::set<std::string> photonKeys = {"name", "kappa"};
+
+    if (kappa == "constant") {
+      photonKeys.insert("value");
+    }
+    else if (kappa == "helmholtz") {
+      photonKeys.insert({"lambda", "neutral"});
+    }
+    else if (kappa == "stochastic A") {
+      photonKeys.insert({"f1", "f2", "chi min", "chi max", "neutral"});
+    }
+
+    checkKeys(species, photonKeys, "photon species/" + name);
 
     checkSpeciesName(name, baseError);
 
@@ -1445,7 +1549,7 @@ CdrPlasmaJSON::initializePhotonSpecies()
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " -- got 'constant' kappa but field 'value' is missing");
 }
 
-      const Real value = species["value"].get<Real>();
+      const Real value = JsonChecks::get<Real>(species["value"], "photon species/" + name + "/value");
 
       kappaFunction = [value](const RealVect&  /*a_position*/) {
         return value;
@@ -1468,8 +1572,8 @@ CdrPlasmaJSON::initializePhotonSpecies()
 }
 
       // Get lambda and the neutral species that we base the partial pressure upon.
-      const auto neutral = trim(species["neutral"].get<std::string>());
-      const auto lambda  = species["lambda"].get<Real>();
+      const auto neutral = trim(JsonChecks::get<std::string>(species["neutral"], "photon species/" + name + "/neutral"));
+      const auto lambda  = JsonChecks::get<Real>(species["lambda"], "photon species/" + name + "/lambda");
 
       // Make sure that the neutral is in the list of species.
       if (m_neutralSpeciesMap.find(neutral) == m_neutralSpeciesMap.end()) {
@@ -1512,11 +1616,11 @@ CdrPlasmaJSON::initializePhotonSpecies()
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " -- got 'stochastic A' but field 'neutral' is missing");
 }
 
-      const auto f1      = species["f1"].get<Real>();
-      const auto f2      = species["f2"].get<Real>();
-      const auto chi_min = species["chi min"].get<Real>();
-      const auto chi_max = species["chi max"].get<Real>();
-      const auto neutral = trim(species["neutral"].get<std::string>());
+      const auto f1      = JsonChecks::get<Real>(species["f1"], "photon species/" + name + "/f1");
+      const auto f2      = JsonChecks::get<Real>(species["f2"], "photon species/" + name + "/f2");
+      const auto chi_min = JsonChecks::get<Real>(species["chi min"], "photon species/" + name + "/chi min");
+      const auto chi_max = JsonChecks::get<Real>(species["chi max"], "photon species/" + name + "/chi max");
+      const auto neutral = trim(JsonChecks::get<std::string>(species["neutral"], "photon species/" + name + "/neutral"));
 
       // Make sure that the neutral is in the list of species.
       if (m_neutralSpeciesMap.find(neutral) == m_neutralSpeciesMap.end()) {
@@ -1572,8 +1676,10 @@ CdrPlasmaJSON::initializeSigma()
   };
 
   if (m_json.contains("sigma")) {
+    checkKeys(m_json["sigma"], {"initial density"}, "sigma");
+
     if (m_json["sigma"].contains("initial density")) {
-      const Real sigma = m_json["sigma"]["initial density"].get<Real>();
+      const Real sigma = JsonChecks::get<Real>(m_json["sigma"]["initial density"], "sigma/initial density");
 
       m_initialSigma = [sigma](const RealVect&  /*a_position*/, const Real  /*a_time*/) -> Real {
         return sigma;
@@ -1603,7 +1709,15 @@ CdrPlasmaJSON::parseAlpha()
     ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " field 'lookup' not specified");
   }
 
-  const std::string lookup = alpha["lookup"].get<std::string>();
+  const std::string lookup = JsonChecks::get<std::string>(alpha["lookup"], "alpha/lookup");
+
+  std::set<std::string> alphaKeys = {"lookup", "plot"};
+
+  if (lookup == "table E/N") {
+    alphaKeys.insert({"file", "header", "E/N", "alpha/N", "min E/N", "max E/N", "spacing", "points", "dump"});
+  }
+
+  checkKeys(alpha, alphaKeys, "alpha");
 
   // If we made it here we're good.
   if (lookup == "table E/N") {
@@ -1626,16 +1740,16 @@ CdrPlasmaJSON::parseAlpha()
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'max E/N' is missing");
 }
 
-    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha.value("spacing", std::string("exponential")));
-    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(alpha["header"].get<std::string>());
+    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(alpha["file"], "alpha/file"));
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(alpha, "spacing", std::string("exponential"), "alpha"));
+    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(alpha["header"], "alpha/header"));
     const std::string stopRead;
 
-    const int  xColumn   = alpha["E/N"].get<int>();
-    const int  yColumn   = alpha["alpha/N"].get<int>();
-    const int  numPoints = alpha.value("points", 1000);
-    const Real minEN     = alpha["min E/N"].get<Real>();
-    const Real maxEN     = alpha["max E/N"].get<Real>();
+    const int  xColumn   = JsonChecks::get<int>(alpha["E/N"], "alpha/E/N");
+    const int  yColumn   = JsonChecks::get<int>(alpha["alpha/N"], "alpha/alpha/N");
+    const int  numPoints = JsonChecks::value<int>(alpha, "points", 1000, "alpha");
+    const Real minEN     = JsonChecks::get<Real>(alpha["min E/N"], "alpha/min E/N");
+    const Real maxEN     = JsonChecks::get<Real>(alpha["max E/N"], "alpha/max E/N");
 
     // I can't have maxEN < minEN. Throw an error.
     if (maxEN < minEN) {
@@ -1675,7 +1789,7 @@ CdrPlasmaJSON::parseAlpha()
 
     // Check if we should dump the table to file so that users can debug.
     if (alpha.contains("dump")) {
-      const std::string dumpFile = alpha["dump"].get<std::string>();
+      const std::string dumpFile = JsonChecks::get<std::string>(alpha["dump"], "alpha/dump");
       m_alphaTableEN.writeStructuredData(dumpFile);
     }
 
@@ -1715,7 +1829,7 @@ CdrPlasmaJSON::parseAlpha()
   // Check if we should plot alpha.
   m_plotAlpha = false;
   if (alpha.contains("plot")) {
-    m_plotAlpha = alpha["plot"].get<bool>();
+    m_plotAlpha = JsonChecks::get<bool>(alpha["plot"], "alpha/plot");
   }
 }
 
@@ -1741,7 +1855,18 @@ CdrPlasmaJSON::parseEta()
   }
 
   // Get the lookup method.
-  const std::string lookup = eta["lookup"].get<std::string>();
+  const std::string lookup = JsonChecks::get<std::string>(eta["lookup"], "eta/lookup");
+
+  std::set<std::string> etaKeys = {"lookup", "plot"};
+
+  if (lookup == "table E/N") {
+    etaKeys.insert({"file", "header", "E/N", "eta/N", "min E/N", "max E/N", "spacing", "points", "dump"});
+  }
+  else if (lookup == "constant") {
+    etaKeys.insert("value");
+  }
+
+  checkKeys(eta, etaKeys, "eta");
 
   // If we made it here we're good.
   if(lookup == "constant") {
@@ -1749,7 +1874,7 @@ CdrPlasmaJSON::parseEta()
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'constant' but field 'value' is missing");
     }
 
-    m_etaConstant = eta["value"].get<Real>();
+    m_etaConstant = JsonChecks::get<Real>(eta["value"], "eta/value");
 
     m_etaLookup = LookupMethod::Constant;
   }
@@ -1773,16 +1898,16 @@ CdrPlasmaJSON::parseEta()
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'table E/N' but field 'max E/N' is missing");
     }
 
-    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta.value("spacing", std::string("exponential")));
-    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(eta["header"].get<std::string>());
+    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(eta["file"], "eta/file"));
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(eta, "spacing", std::string("exponential"), "eta"));
+    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(eta["header"], "eta/header"));
     const std::string stopRead;
 
-    const int  xColumn   = eta["E/N"].get<int>();
-    const int  yColumn   = eta["eta/N"].get<int>();
-    const int  numPoints = eta.value("points", 1000);
-    const Real minEN     = eta["min E/N"].get<Real>();
-    const Real maxEN     = eta["max E/N"].get<Real>();
+    const int  xColumn   = JsonChecks::get<int>(eta["E/N"], "eta/E/N");
+    const int  yColumn   = JsonChecks::get<int>(eta["eta/N"], "eta/eta/N");
+    const int  numPoints = JsonChecks::value<int>(eta, "points", 1000, "eta");
+    const Real minEN     = JsonChecks::get<Real>(eta["min E/N"], "eta/min E/N");
+    const Real maxEN     = JsonChecks::get<Real>(eta["max E/N"], "eta/max E/N");
 
     // Can't have maxEN < min EN
     if (maxEN < minEN) {
@@ -1822,7 +1947,7 @@ CdrPlasmaJSON::parseEta()
 
     // Check if we should dump the table to file so that users can debug.
     if (eta.contains("dump")) {
-      const std::string dumpFile = eta["dump"].get<std::string>();
+      const std::string dumpFile = JsonChecks::get<std::string>(eta["dump"], "eta/dump");
       m_etaTableEN.writeStructuredData(dumpFile);
     }
 
@@ -1871,7 +1996,7 @@ CdrPlasmaJSON::parseEta()
   // Check if we should plot eta.
   m_plotEta = false;
   if (eta.contains("plot")) {
-    m_plotEta = eta["plot"].get<bool>();
+    m_plotEta = JsonChecks::get<bool>(eta["plot"], "eta/plot");
   }
 }
 
@@ -1887,7 +2012,7 @@ CdrPlasmaJSON::parseMobilities()
 
   // Iterate through all tracked species.
   for (const auto& species : m_cdrSpeciesJSON) {
-    const std::string name = trim(species["name"].get<std::string>());
+    const std::string name = trim(JsonChecks::get<std::string>(species["name"], "name"));
     const int         idx  = m_cdrSpeciesMap.at(name);
 
     if (m_cdrSpecies[idx]->isMobile()) {
@@ -1899,7 +2024,24 @@ CdrPlasmaJSON::parseMobilities()
       const json& mobilityJSON = species["mobility"];
 
       // Get the mobility lookup method. This must either be a constant, a function, or a table. We parse these cases differently.
-      const std::string lookup = trim(mobilityJSON["lookup"].get<std::string>());
+      const std::string lookup = trim(JsonChecks::get<std::string>(mobilityJSON["lookup"], "mobility/lookup"));
+
+      std::set<std::string> keys = {"lookup"};
+
+      if (lookup == "constant") {
+        keys.insert("value");
+      }
+      else if (lookup == "table E/N") {
+        keys.insert({"file", "header", "spacing", "points", "scale", "dump", "E/N", "mu*N", "min E/N", "max E/N"});
+      }
+      else if (lookup == "table energy") {
+        keys.insert({"file", "header", "spacing", "points", "scale", "dump", "eV", "mu*N", "min energy", "max energy"});
+      }
+      else if (lookup == "functionEN A") {
+        keys.insert({"c1", "c2", "c3"});
+      }
+
+      checkKeys(mobilityJSON, keys, "plasma species/" + name + "/mobility");
 
       if (lookup == "constant") {
         // User specified a constant mobility. We look for a field 'value' in the JSON file and set the mobility from that. If the
@@ -1908,7 +2050,7 @@ CdrPlasmaJSON::parseMobilities()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got constant mobility but field 'value' was not specified");
 }
 
-        const Real value = mobilityJSON["value"].get<Real>();
+        const Real value = JsonChecks::get<Real>(mobilityJSON["value"], "mobility/value");
 
         setIndexedEntry(m_mobilityLookup, idx, LookupMethod::Constant);
         setIndexedEntry(m_mobilityConstants, idx, value);
@@ -1933,21 +2075,21 @@ CdrPlasmaJSON::parseMobilities()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated mobility but field 'max E/N' was not specified");
 }
 
-        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["file"].get<std::string>());
-        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON.value("spacing", std::string("exponential")));
+        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(mobilityJSON["file"], "mobility/file"));
+        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(mobilityJSON["header"], "mobility/header"));
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(mobilityJSON, "spacing", std::string("exponential"), "mobility"));
         const std::string stopRead;
 
-        const int  xColumn   = mobilityJSON["E/N"].get<int>();
-        const int  yColumn   = mobilityJSON["mu*N"].get<int>();
-        const int  numPoints = mobilityJSON.value("points", 1000);
-        const Real minEN     = mobilityJSON["min E/N"].get<Real>();
-        const Real maxEN     = mobilityJSON["max E/N"].get<Real>();
+        const int  xColumn   = JsonChecks::get<int>(mobilityJSON["E/N"], "mobility/E/N");
+        const int  yColumn   = JsonChecks::get<int>(mobilityJSON["mu*N"], "mobility/mu*N");
+        const int  numPoints = JsonChecks::value<int>(mobilityJSON, "points", 1000, "mobility");
+        const Real minEN     = JsonChecks::get<Real>(mobilityJSON["min E/N"], "mobility/min E/N");
+        const Real maxEN     = JsonChecks::get<Real>(mobilityJSON["max E/N"], "mobility/max E/N");
 
         // Check if we should scale the table.
         Real scale = 1.0;
         if (mobilityJSON.contains("scale")) {
-          scale = mobilityJSON["scale"].get<Real>();
+          scale = JsonChecks::get<Real>(mobilityJSON["scale"], "mobility/scale");
         }
 
         // Can't have maxEN < minEN
@@ -1990,7 +2132,7 @@ CdrPlasmaJSON::parseMobilities()
 
         // Check if we should dump the table to file so that users can debug.
         if (mobilityJSON.contains("dump")) {
-          const std::string dumpFile = mobilityJSON["dump"].get<std::string>();
+          const std::string dumpFile = JsonChecks::get<std::string>(mobilityJSON["dump"], "mobility/dump");
           mobilityTable.writeStructuredData(dumpFile);
         }
 
@@ -2020,21 +2162,21 @@ CdrPlasmaJSON::parseMobilities()
                                  "and got 'table energy' mobility but field 'max energy' was not specified");
 }
 
-        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["file"].get<std::string>());
-        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(mobilityJSON.value("spacing", std::string("exponential")));
+        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(mobilityJSON["file"], "mobility/file"));
+        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(mobilityJSON["header"], "mobility/header"));
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(mobilityJSON, "spacing", std::string("exponential"), "mobility"));
         const std::string stopRead;
 
-        const int  xColumn   = mobilityJSON["eV"].get<int>();
-        const int  yColumn   = mobilityJSON["mu*N"].get<int>();
-        const int  numPoints = mobilityJSON.value("points", 1000);
-        const Real minEnergy = mobilityJSON["min energy"].get<Real>();
-        const Real maxEnergy = mobilityJSON["max energy"].get<Real>();
+        const int  xColumn   = JsonChecks::get<int>(mobilityJSON["eV"], "mobility/eV");
+        const int  yColumn   = JsonChecks::get<int>(mobilityJSON["mu*N"], "mobility/mu*N");
+        const int  numPoints = JsonChecks::value<int>(mobilityJSON, "points", 1000, "mobility");
+        const Real minEnergy = JsonChecks::get<Real>(mobilityJSON["min energy"], "mobility/min energy");
+        const Real maxEnergy = JsonChecks::get<Real>(mobilityJSON["max energy"], "mobility/max energy");
 
         // Check if we should scale the table.
         Real scale = 1.0;
         if (mobilityJSON.contains("scale")) {
-          scale = mobilityJSON["scale"].get<Real>();
+          scale = JsonChecks::get<Real>(mobilityJSON["scale"], "mobility/scale");
         }
 
         // Can't have maximum energy < minimum energy
@@ -2077,7 +2219,7 @@ CdrPlasmaJSON::parseMobilities()
 
         // Check if we should dump the table to file so that users can debug.
         if (mobilityJSON.contains("dump")) {
-          const std::string dumpFile = mobilityJSON["dump"].get<std::string>();
+          const std::string dumpFile = JsonChecks::get<std::string>(mobilityJSON["dump"], "mobility/dump");
           mobilityTable.writeStructuredData(dumpFile);
         }
 
@@ -2101,9 +2243,9 @@ CdrPlasmaJSON::parseMobilities()
                                  " and got 'functionEN A' for the mobility but field 'c3' was not specified");
 }
 
-        const Real A = mobilityJSON["c1"].get<Real>();
-        const Real B = mobilityJSON["c2"].get<Real>();
-        const Real C = mobilityJSON["c3"].get<Real>();
+        const Real A = JsonChecks::get<Real>(mobilityJSON["c1"], "mobility/c1");
+        const Real B = JsonChecks::get<Real>(mobilityJSON["c2"], "mobility/c2");
+        const Real C = JsonChecks::get<Real>(mobilityJSON["c3"], "mobility/c3");
 
         func = [A, B, C](const Real a_E, const Real a_N) -> Real {
           return A * std::pow(a_E, B) / std::pow(a_N, C);
@@ -2206,7 +2348,7 @@ CdrPlasmaJSON::parseDiffusion()
 
   // Iterate through all tracked species.
   for (const auto& species : m_cdrSpeciesJSON) {
-    const std::string name = trim(species["name"].get<std::string>());
+    const std::string name = trim(JsonChecks::get<std::string>(species["name"], "name"));
     const int         idx  = m_cdrSpeciesMap.at(name);
 
     if (m_cdrSpecies[idx]->isDiffusive()) {
@@ -2218,7 +2360,24 @@ CdrPlasmaJSON::parseDiffusion()
       const json& diffusionJSON = species["diffusion"];
 
       // Get the mobility lookup method. This must either be a constant, a function, or a table. We parse these cases differently.
-      const std::string lookup = trim(diffusionJSON["lookup"].get<std::string>());
+      const std::string lookup = trim(JsonChecks::get<std::string>(diffusionJSON["lookup"], "diffusion/lookup"));
+
+      std::set<std::string> keys = {"lookup"};
+
+      if (lookup == "constant") {
+        keys.insert("value");
+      }
+      else if (lookup == "table E/N") {
+        keys.insert({"file", "header", "spacing", "points", "scale", "dump", "E/N", "D*N", "min E/N", "max E/N"});
+      }
+      else if (lookup == "table energy") {
+        keys.insert({"file", "header", "spacing", "points", "scale", "dump", "eV", "D*N", "min energy", "max energy"});
+      }
+      else if (lookup == "functionEN A") {
+        keys.insert({"c1", "c2", "c3"});
+      }
+
+      checkKeys(diffusionJSON, keys, "plasma species/" + name + "/diffusion");
 
       if (lookup == "constant") {
         // User specified a constant mobility. We look for a field 'value' in the JSON file and set the mobility from that. If the
@@ -2227,7 +2386,7 @@ CdrPlasmaJSON::parseDiffusion()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got constant diffusion but field 'value' was not specified");
 }
 
-        const Real value = diffusionJSON["value"].get<Real>();
+        const Real value = JsonChecks::get<Real>(diffusionJSON["value"], "diffusion/value");
 
         setIndexedEntry(m_diffusionLookup, idx, LookupMethod::Constant);
         setIndexedEntry(m_diffusionConstants, idx, value);
@@ -2252,16 +2411,16 @@ CdrPlasmaJSON::parseDiffusion()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got tabulated diffusion but field 'max E/N' was not specified");
 }
 
-        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["file"].get<std::string>());
-        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON.value("spacing", std::string("exponential")));
+        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(diffusionJSON["file"], "diffusion/file"));
+        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(diffusionJSON["header"], "diffusion/header"));
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(diffusionJSON, "spacing", std::string("exponential"), "diffusion"));
         const std::string stopRead;
 
-        const int  xColumn   = diffusionJSON["E/N"].get<int>();
-        const int  yColumn   = diffusionJSON["D*N"].get<int>();
-        const int  numPoints = diffusionJSON.value("points", 1000);
-        const Real minEN     = diffusionJSON["min E/N"].get<Real>();
-        const Real maxEN     = diffusionJSON["max E/N"].get<Real>();
+        const int  xColumn   = JsonChecks::get<int>(diffusionJSON["E/N"], "diffusion/E/N");
+        const int  yColumn   = JsonChecks::get<int>(diffusionJSON["D*N"], "diffusion/D*N");
+        const int  numPoints = JsonChecks::value<int>(diffusionJSON, "points", 1000, "diffusion");
+        const Real minEN     = JsonChecks::get<Real>(diffusionJSON["min E/N"], "diffusion/min E/N");
+        const Real maxEN     = JsonChecks::get<Real>(diffusionJSON["max E/N"], "diffusion/max E/N");
 
         // Can't have maxEN < minEN
         if (maxEN < minEN) {
@@ -2287,7 +2446,7 @@ CdrPlasmaJSON::parseDiffusion()
         // Check if we should scale the table.
         Real scale = 1.0;
         if (diffusionJSON.contains("scale")) {
-          scale = diffusionJSON["scale"].get<Real>();
+          scale = JsonChecks::get<Real>(diffusionJSON["scale"], "diffusion/scale");
         }
 
         // Figure out the table spacing
@@ -2309,7 +2468,7 @@ CdrPlasmaJSON::parseDiffusion()
 
         // Check if we should dump the table to file so that users can debug.
         if (diffusionJSON.contains("dump")) {
-          const std::string dumpFile = diffusionJSON["dump"].get<std::string>();
+          const std::string dumpFile = JsonChecks::get<std::string>(diffusionJSON["dump"], "diffusion/dump");
           diffusionTable.writeStructuredData(dumpFile);
         }
 
@@ -2339,16 +2498,16 @@ CdrPlasmaJSON::parseDiffusion()
                                  "and got 'table energy' for diffusion but field 'max energy' was not specified");
 }
 
-        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["file"].get<std::string>());
-        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(diffusionJSON.value("spacing", std::string("exponential")));
+        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(diffusionJSON["file"], "diffusion/file"));
+        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(diffusionJSON["header"], "diffusion/header"));
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(diffusionJSON, "spacing", std::string("exponential"), "diffusion"));
         const std::string stopRead;
 
-        const int  xColumn   = diffusionJSON["eV"].get<int>();
-        const int  yColumn   = diffusionJSON["D*N"].get<int>();
-        const int  numPoints = diffusionJSON.value("points", 1000);
-        const Real minEnergy = diffusionJSON["min energy"].get<Real>();
-        const Real maxEnergy = diffusionJSON["max energy"].get<Real>();
+        const int  xColumn   = JsonChecks::get<int>(diffusionJSON["eV"], "diffusion/eV");
+        const int  yColumn   = JsonChecks::get<int>(diffusionJSON["D*N"], "diffusion/D*N");
+        const int  numPoints = JsonChecks::value<int>(diffusionJSON, "points", 1000, "diffusion");
+        const Real minEnergy = JsonChecks::get<Real>(diffusionJSON["min energy"], "diffusion/min energy");
+        const Real maxEnergy = JsonChecks::get<Real>(diffusionJSON["max energy"], "diffusion/max energy");
 
         // Can't have maximum energy < minimum energy
         if (maxEnergy < minEnergy) {
@@ -2374,7 +2533,7 @@ CdrPlasmaJSON::parseDiffusion()
         // Check if we should scale the table.
         Real scale = 1.0;
         if (diffusionJSON.contains("scale")) {
-          scale = diffusionJSON["scale"].get<Real>();
+          scale = JsonChecks::get<Real>(diffusionJSON["scale"], "diffusion/scale");
         }
 
         // Figure out the table spacing
@@ -2396,7 +2555,7 @@ CdrPlasmaJSON::parseDiffusion()
 
         // Check if we should dump the table to file so that users can debug.
         if (diffusionJSON.contains("dump")) {
-          const std::string dumpFile = diffusionJSON["dump"].get<std::string>();
+          const std::string dumpFile = JsonChecks::get<std::string>(diffusionJSON["dump"], "diffusion/dump");
           diffusionTable.writeStructuredData(dumpFile);
         }
 
@@ -2419,9 +2578,9 @@ CdrPlasmaJSON::parseDiffusion()
                                  " and got 'functionEN A' for the diffusion but field 'c3' was not specified");
 }
 
-        const Real A = diffusionJSON["c1"].get<Real>();
-        const Real B = diffusionJSON["c2"].get<Real>();
-        const Real C = diffusionJSON["c3"].get<Real>();
+        const Real A = JsonChecks::get<Real>(diffusionJSON["c1"], "diffusion/c1");
+        const Real B = JsonChecks::get<Real>(diffusionJSON["c2"], "diffusion/c2");
+        const Real C = JsonChecks::get<Real>(diffusionJSON["c3"], "diffusion/c3");
 
         func = [A, B, C](const Real a_E, const Real a_N) -> Real {
           return A * std::pow(a_E, B) / std::pow(a_N, C);
@@ -2491,7 +2650,7 @@ CdrPlasmaJSON::parseTemperatures()
 
   // Go through each species and check if the temperature was specified.
   for (const auto& species : m_cdrSpeciesJSON) {
-    const std::string name = trim(species["name"].get<std::string>());
+    const std::string name = trim(JsonChecks::get<std::string>(species["name"], "name"));
     const int         idx  = m_cdrSpeciesMap.at(name);
 
     // If temperature is not specified -- we use the background gas temperature.
@@ -2510,13 +2669,24 @@ CdrPlasmaJSON::parseTemperatures()
 }
 
       // Figure out the lookup method.
-      const std::string lookup = trim(S["lookup"].get<std::string>());
+      const std::string lookup = trim(JsonChecks::get<std::string>(S["lookup"], "temperature/lookup"));
+
+      std::set<std::string> keys = {"lookup"};
+
+      if (lookup == "constant") {
+        keys.insert("value");
+      }
+      else if (lookup == "table E/N") {
+        keys.insert({"file", "header", "spacing", "points", "scale", "dump", "E/N", "eV", "min E/N", "max E/N"});
+      }
+
+      checkKeys(S, keys, "plasma species/" + name + "/temperature");
       if (lookup == "constant") {
         if (!(S.contains("value"))) {
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "was specified as 'constant' but field 'value' is missing");
 }
 
-        const Real value = S["value"].get<Real>();
+        const Real value = JsonChecks::get<Real>(S["value"], "temperature/value");
 
         // Create a function which returns a constant value everywhere.
         setIndexedEntry(m_temperatureLookup, idx, LookupMethod::FunctionX);
@@ -2544,16 +2714,16 @@ CdrPlasmaJSON::parseTemperatures()
           ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "was specified as 'table E/N' but field 'max E/N' is missing");
 }
 
-        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S["file"].get<std::string>());
-        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S["header"].get<std::string>());
-        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(S.value("spacing", std::string("exponential")));
+        const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(S["file"], "temperature/file"));
+        const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(S["header"], "temperature/header"));
+        const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(S, "spacing", std::string("exponential"), "temperature"));
         const std::string stopRead;
 
-        const int  xColumn   = S["E/N"].get<int>();
-        const int  yColumn   = S["eV"].get<int>();
-        const int  numPoints = static_cast<int>(S.value("points", 1000.0));
-        const Real minEN     = S["min E/N"].get<Real>();
-        const Real maxEN     = S["max E/N"].get<Real>();
+        const int  xColumn   = JsonChecks::get<int>(S["E/N"], "temperature/E/N");
+        const int  yColumn   = JsonChecks::get<int>(S["eV"], "temperature/eV");
+        const int  numPoints = JsonChecks::value<int>(S, "points", 1000, "temperature");
+        const Real minEN     = JsonChecks::get<Real>(S["min E/N"], "temperature/min E/N");
+        const Real maxEN     = JsonChecks::get<Real>(S["max E/N"], "temperature/max E/N");
 
         // Can't have maxEN < minEN
         if (maxEN < minEN) {
@@ -2568,7 +2738,7 @@ CdrPlasmaJSON::parseTemperatures()
         // Check if we should scale the table.
         Real scale = 1.0;
         if (S.contains("scale")) {
-          scale = S["scale"].get<Real>();
+          scale = JsonChecks::get<Real>(S["scale"], "temperature/scale");
         }
 
         // Read the table and format it. We happen to know that this function reads data into the appropriate columns. So if
@@ -2604,7 +2774,7 @@ CdrPlasmaJSON::parseTemperatures()
 
         // Check if we should dump the table to file so that users can debug.
         if (S.contains("dump")) {
-          const std::string dumpFile = S["dump"].get<std::string>();
+          const std::string dumpFile = JsonChecks::get<std::string>(S["dump"], "temperature/dump");
           temperatureTable.writeStructuredData(dumpFile);
         }
 
@@ -2636,7 +2806,7 @@ CdrPlasmaJSON::parsePlasmaReactions()
                              "CdrPlasmaJSON::parsePlasmaReactions -- field 'lookup' is missing from one of the reactions");
 }
 
-    const std::string reaction = trim(R["reaction"].get<std::string>());
+    const std::string reaction = trim(JsonChecks::get<std::string>(R["reaction"], "reaction"));
 
     // Parse the reaction string to figure out the species involved in the reaction. Note that this CAN involve the species
     // wildcard @, in which case we need need to build a superset of reaction strings that we parse. We do that below.
@@ -2716,7 +2886,7 @@ CdrPlasmaJSON::parseReactionWildcards(const std::vector<std::string>& a_reactant
   std::list<std::tuple<std::string, std::vector<std::string>, std::vector<std::string>>> reactionSets;
 
   // This is the reaction name.
-  const std::string reaction  = a_R["reaction"].get<std::string>();
+  const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
   const std::string baseError = "CdrPlasmaJSON::parseReactionWildcards for reaction '" + reaction + "'";
 
   // Check if reaction string had a wildcard '@'. If it did we replace the wildcard with the corresponding species. This means that we need to
@@ -2729,7 +2899,7 @@ CdrPlasmaJSON::parseReactionWildcards(const std::vector<std::string>& a_reactant
     }
 
     // Get the wildcards array.
-    const std::vector<std::string> wildcards = a_R["@"].get<std::vector<std::string>>();
+    const std::vector<std::string> wildcards = JsonChecks::get<std::vector<std::string>>(a_R["@"], "@");
 
     // Go through the wildcards and replace appropriately.
     for (const auto& w : wildcards) {
@@ -2938,9 +3108,44 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
   }
 
   // These MUST exist because they are checked for in parsePlasmaReactions().
-  const std::string reaction  = trim(a_R["reaction"].get<std::string>());
-  const std::string lookup    = trim(a_R["lookup"].get<std::string>());
+  const std::string reaction  = trim(JsonChecks::get<std::string>(a_R["reaction"], "reaction"));
+  const std::string lookup    = trim(JsonChecks::get<std::string>(a_R["lookup"], "lookup"));
   const std::string baseError = "CdrPlasmaJSON::parsePlasmaReactionRate for reaction '" + reaction + "' ";
+
+  std::set<std::string> keys = {"reaction",
+                                "lookup",
+                                "@",
+                                "scale",
+                                "quenching pressure",
+                                "photoionization",
+                                "plot",
+                                "description",
+                                "soloviev",
+                                "energy losses"};
+
+  if (lookup == "constant") {
+    keys.insert("rate");
+  }
+  else if (lookup == "alpha*v" || lookup == "eta*v") {
+    keys.insert("species");
+  }
+  else if (lookup == "functionT A") {
+    keys.insert({"T", "c1", "c2"});
+  }
+  else if (lookup == "functionT1T2 A") {
+    keys.insert({"T1", "T2", "c1", "c2"});
+  }
+  else if (lookup == "table E/N") {
+    keys.insert({"file", "header", "spacing", "points", "dump", "E/N", "rate", "min E/N", "max E/N"});
+  }
+  else if (lookup == "table energy") {
+    keys.insert({"file", "header", "spacing", "points", "dump", "species", "eV", "rate", "min energy", "max energy"});
+  }
+  else if (lookup == "functionEN expA") {
+    keys.insert({"c1", "c2", "c3", "c4", "c5"});
+  }
+
+  checkKeys(a_R, keys, "plasma reactions/" + reaction);
 
   // Figure out how we compute the reaction rate for this reaction.
   if (lookup == "constant") {
@@ -2950,7 +3155,7 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " and got 'constant' but did not get 'rate'");
     }
 
-    const Real k = a_R["rate"].get<Real>();
+    const Real k = JsonChecks::get<Real>(a_R["rate"], "rate");
 
     /// Add the rate and lookup method.
     setIndexedEntry(m_plasmaReactionLookup, a_reactionIndex, LookupMethod::Constant);
@@ -2961,7 +3166,7 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'alpha*v' but field 'species' was not found");
     }
 
-    const std::string species = trim(a_R["species"].get<std::string>());
+    const std::string species = trim(JsonChecks::get<std::string>(a_R["species"], "species"));
 
     if (!(this->isPlasmaSpecies(species))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(std::string{baseError}.append("and got 'alpha*v' but species '").append(species).append("' is not a plasma species"));
@@ -2975,7 +3180,7 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'eta*v' but field 'species' was not found");
 }
 
-    const std::string species = trim(a_R["species"].get<std::string>());
+    const std::string species = trim(JsonChecks::get<std::string>(a_R["species"], "species"));
 
     if (!(this->isPlasmaSpecies(species))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(std::string{baseError}.append("and got 'eta*v' but species '").append(species).append("' is not a plasma species"));
@@ -2995,7 +3200,7 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'functionT A' but field 'c2' was not found");
     }        
 
-    const std::string speciesT = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["T"].get<std::string>());
+    const std::string speciesT = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(a_R["T"], "T"));
 
     const bool isPlasmaT = this->isPlasmaSpecies(speciesT);
     const bool isNeutralT = this->isNeutralSpecies(speciesT);
@@ -3004,8 +3209,8 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(std::string{baseError}.append("and got ''functionT' but do not know species '").append(speciesT));
     }
 
-    const Real c1 = a_R["c1"].get<Real>();
-    const Real c2 = a_R["c2"].get<Real>();
+    const Real c1 = JsonChecks::get<Real>(a_R["c1"], "c1");
+    const Real c2 = JsonChecks::get<Real>(a_R["c2"], "c2");
 
     FunctionT functionT = [=](const Real a_T) -> Real {
       return c1 * std::pow(a_T, c2);
@@ -3034,8 +3239,8 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'functionT1T2 A' but field 'c2' was not found");
     }
 
-    const std::string speciesT1 = trim(a_R["T1"].get<std::string>());
-    const std::string speciesT2 = trim(a_R["T2"].get<std::string>());
+    const std::string speciesT1 = trim(JsonChecks::get<std::string>(a_R["T1"], "T1"));
+    const std::string speciesT2 = trim(JsonChecks::get<std::string>(a_R["T2"], "T2"));
 
     const bool isPlasmaT1 = this->isPlasmaSpecies(speciesT1);
     const bool isPlasmaT2 = this->isPlasmaSpecies(speciesT2);
@@ -3065,8 +3270,8 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       secondIndex = m_cdrSpeciesMap.at(speciesT2);
     }
 
-    const Real c1 = a_R["c1"].get<Real>();
-    const Real c2 = a_R["c2"].get<Real>();
+    const Real c1 = JsonChecks::get<Real>(a_R["c1"], "c1");
+    const Real c2 = JsonChecks::get<Real>(a_R["c2"], "c2");
 
     FunctionTT functionT1T2 = [=](const Real a_T1, const Real a_T2) -> Real {
       return c1 * std::pow(a_T1 / a_T2, c2);
@@ -3095,16 +3300,16 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table E/N' but field 'max E/N' was not found");
     }
 
-    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R.value("spacing", std::string("exponential")));
-    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["header"].get<std::string>());
+    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(a_R["file"], "file"));
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(a_R, "spacing", std::string("exponential"), "reaction"));
+    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(a_R["header"], "header"));
     const std::string stopRead;
 
-    const int  xColumn   = a_R["E/N"].get<int>();
-    const int  yColumn   = a_R["rate"].get<int>();
-    const int  numPoints = a_R.value("points", 1000);
-    const Real minEN     = a_R["min E/N"].get<Real>();
-    const Real maxEN     = a_R["max E/N"].get<Real>();
+    const int  xColumn   = JsonChecks::get<int>(a_R["E/N"], "E/N");
+    const int  yColumn   = JsonChecks::get<int>(a_R["rate"], "rate");
+    const int  numPoints = JsonChecks::value<int>(a_R, "points", 1000, "reaction");
+    const Real minEN     = JsonChecks::get<Real>(a_R["min E/N"], "min E/N");
+    const Real maxEN     = JsonChecks::get<Real>(a_R["max E/N"], "max E/N");
 
     // It's an error if max E/N < min E/N
     if (maxEN < minEN) {
@@ -3145,7 +3350,7 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
 
     // Check if we should dump the table to file so that users can debug.
     if (a_R.contains("dump")) {
-      const std::string dumpFile = a_R["dump"].get<std::string>();
+      const std::string dumpFile = JsonChecks::get<std::string>(a_R["dump"], "dump");
       reactionTable.writeStructuredData(dumpFile);
     }
 
@@ -3176,17 +3381,17 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + "and got 'table energy' but field 'species' was not found");
 }
 
-    const std::string species   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["species"].get<std::string>());
-    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["file"].get<std::string>());
-    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R.value("spacing", std::string("exponential")));
-    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(a_R["header"].get<std::string>());
+    const std::string species   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(a_R["species"], "species"));
+    const std::string filename  = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(a_R["file"], "file"));
+    const std::string spacing   = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::value<std::string>(a_R, "spacing", std::string("exponential"), "reaction"));
+    const std::string startRead = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(JsonChecks::get<std::string>(a_R["header"], "header"));
     const std::string stopRead;
 
-    const int  xColumn   = a_R["eV"].get<int>();
-    const int  yColumn   = a_R["rate"].get<int>();
-    const int  numPoints = a_R.value("points", 1000);
-    const Real minEnergy = a_R["min energy"].get<Real>();
-    const Real maxEnergy = a_R["max energy"].get<Real>();
+    const int  xColumn   = JsonChecks::get<int>(a_R["eV"], "eV");
+    const int  yColumn   = JsonChecks::get<int>(a_R["rate"], "rate");
+    const int  numPoints = JsonChecks::value<int>(a_R, "points", 1000, "reaction");
+    const Real minEnergy = JsonChecks::get<Real>(a_R["min energy"], "min energy");
+    const Real maxEnergy = JsonChecks::get<Real>(a_R["max energy"], "max energy");
 
     // It's an error if max energy < min energy
     if (maxEnergy < minEnergy) {
@@ -3227,7 +3432,7 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
 
     // Check if we should dump the table to file so that users can debug.
     if (a_R.contains("dump")) {
-      const std::string dumpFile = a_R["dump"].get<std::string>();
+      const std::string dumpFile = JsonChecks::get<std::string>(a_R["dump"], "dump");
       reactionTable.writeStructuredData(dumpFile);
     }
 
@@ -3261,11 +3466,11 @@ CdrPlasmaJSON::parsePlasmaReactionRate(const int a_reactionIndex, const json& a_
 }
 
     // Get the constants
-    const Real c1 = a_R["c1"].get<Real>();
-    const Real c2 = a_R["c2"].get<Real>();
-    const Real c3 = a_R["c3"].get<Real>();
-    const Real c4 = a_R["c4"].get<Real>();
-    const Real c5 = a_R["c5"].get<Real>();
+    const Real c1 = JsonChecks::get<Real>(a_R["c1"], "c1");
+    const Real c2 = JsonChecks::get<Real>(a_R["c2"], "c2");
+    const Real c3 = JsonChecks::get<Real>(a_R["c3"], "c3");
+    const Real c4 = JsonChecks::get<Real>(a_R["c4"], "c4");
+    const Real c5 = JsonChecks::get<Real>(a_R["c5"], "c5");
 
     auto func = [c1, c2, c3, c4, c5](const Real a_E, const Real a_N) -> Real {
       return c1 * exp(-std::pow(c2 / (c3 + c4 * (a_E / (Units::Td * a_N))), c5));
@@ -3311,7 +3516,7 @@ CdrPlasmaJSON::parsePlasmaReactionScaling(const int a_index, const json& a_R)
   // clang-format on
 
   // This is the reaction name. We need it for debugging.
-  const std::string reaction  = a_R["reaction"].get<std::string>();
+  const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
   const std::string baseError = "CdrPlasmaJSON::parsePlasmaReactionScaling for reaction '" + reaction + "' ";
 
   // Scaling factor for reaction.
@@ -3333,18 +3538,20 @@ CdrPlasmaJSON::parsePlasmaReactionScaling(const int a_index, const json& a_R)
 
   // Get the scaling factor.
   if (a_R.contains("scale")) {
-    scale = a_R["scale"].get<Real>();
+    scale = JsonChecks::get<Real>(a_R["scale"], "scale");
   }
 
   if (a_R.contains("quenching pressure")) {
     doPressureQuenching = true;
 
-    pq = a_R["quenching pressure"].get<Real>();
+    pq = JsonChecks::get<Real>(a_R["quenching pressure"], "quenching pressure");
   }
 
   // Parse the photoionization field.
   if (a_R.contains("photoionization")) {
     const json& photoi = a_R["photoionization"];
+
+    checkKeys(photoi, {"kr", "kp", "kq/N", "photoi eff", "excite eff"}, reaction + "/photoionization");
 
     // These fields are required.
     if (!(photoi.contains("kr"))) {
@@ -3368,11 +3575,11 @@ CdrPlasmaJSON::parsePlasmaReactionScaling(const int a_index, const json& a_R)
         baseError + "got 'photoionization' but field 'excite eff' is missing");
     }
 
-    kr        = photoi["kr"].get<Real>();
-    kp        = photoi["kp"].get<Real>();
-    kqN       = photoi["kq/N"].get<Real>();
-    photoiEff = photoi["photoi eff"].get<Real>();
-    exciteEff = photoi["excite eff"].get<Real>();
+    kr        = JsonChecks::get<Real>(photoi["kr"], "photoionization/kr");
+    kp        = JsonChecks::get<Real>(photoi["kp"], "photoionization/kp");
+    kqN       = JsonChecks::get<Real>(photoi["kq/N"], "photoionization/kq/N");
+    photoiEff = JsonChecks::get<Real>(photoi["photoi eff"], "photoionization/photoi eff");
+    exciteEff = JsonChecks::get<Real>(photoi["excite eff"], "photoionization/excite eff");
 
     doPhotoIonization = true;
   }
@@ -3423,7 +3630,7 @@ CdrPlasmaJSON::parsePlasmaReactionPlot(const int a_reactionIndex, const json& a_
   bool plot = false;
 
   if (a_R.contains("plot")) {
-    plot = a_R["plot"].get<bool>();
+    plot = JsonChecks::get<bool>(a_R["plot"], "plot");
   }
 
   m_plasmaReactionPlot.emplace(a_reactionIndex, plot);
@@ -3438,12 +3645,12 @@ CdrPlasmaJSON::parsePlasmaReactionDescription(const int a_reactionIndex, const j
   }
 
   // Reaction name.
-  const std::string reactionString = a_R["reaction"].get<std::string>();
+  const std::string reactionString = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
 
   // Determine if the reaction had a field "description". If it did, we will use that description in I/O files
   std::string description;
   if (a_R.contains("description")) {
-    description = a_R["description"].get<std::string>();
+    description = JsonChecks::get<std::string>(a_R["description"], "description");
   }
   else {
     description = reactionString;
@@ -3469,10 +3676,12 @@ CdrPlasmaJSON::parsePlasmaReactionSoloviev(const int a_reactionIndex, const json
   // models.
   if (a_R.contains("soloviev")) {
 
-    const std::string reaction  = a_R["reaction"].get<std::string>();
+    const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
     const std::string baseError = "CdrPlasmaJSON::parsePlasmaReactionSoloviev for '" + reaction + "' ";
 
     const json& solo = a_R["soloviev"];
+
+    checkKeys(solo, {"correction", "species"}, reaction + "/soloviev");
 
     if (!solo.contains("correction")) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
@@ -3483,8 +3692,8 @@ CdrPlasmaJSON::parsePlasmaReactionSoloviev(const int a_reactionIndex, const json
                                                                            "but did not find field 'species'");
     }
 
-    const auto correct = solo["correction"].get<bool>();
-    const auto species = solo["species"].get<std::string>();
+    const auto correct = JsonChecks::get<bool>(solo["correction"], "soloviev/correction");
+    const auto species = JsonChecks::get<std::string>(solo["species"], "soloviev/species");
 
     if (correct) {
       if (!isPlasmaSpecies(species)) {
@@ -3533,10 +3742,11 @@ CdrPlasmaJSON::parsePlasmaReactionEnergyLosses(const int a_reactionIndex, const 
   // models.
   if (a_R.contains("energy losses")) {
 
-    const std::string reaction  = a_R["reaction"].get<std::string>();
+    const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
     const std::string baseError = "CdrPlasmaJSON::parsePlasmaReactionEnergyLosses for '" + reaction + "' ";
 
     for (const auto& energyLoss : a_R["energy losses"]) {
+      checkKeys(energyLoss, {"species", "eV"}, reaction + "/energy losses");
 
       if (!energyLoss.contains("species")) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
@@ -3548,7 +3758,7 @@ CdrPlasmaJSON::parsePlasmaReactionEnergyLosses(const int a_reactionIndex, const 
 
       // Get the species name (string) and associated energy loss.
       const std::string speciesName = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        energyLoss["species"].get<std::string>());
+        JsonChecks::get<std::string>(energyLoss["species"], "energy losses/species"));
 
       // It's an error if the species name is not in the list of plasma species, or if the user has specified an energy
       // solver as a plasma species.
@@ -3581,7 +3791,7 @@ CdrPlasmaJSON::parsePlasmaReactionEnergyLosses(const int a_reactionIndex, const 
       const auto& j = energyLoss["eV"];
       if (j.type() == json::value_t::string) {
         const std::string str = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-          energyLoss["eV"].get<std::string>());
+          JsonChecks::get<std::string>(energyLoss["eV"], "energy losses/eV"));
 
         if (str == "+mean" || str == "+avg") {
           lossMethod = ReactiveEnergyLoss::AddMean;
@@ -3607,7 +3817,7 @@ CdrPlasmaJSON::parsePlasmaReactionEnergyLosses(const int a_reactionIndex, const 
       else {
         lossMethod = ReactiveEnergyLoss::External;
 
-        loss = energyLoss["eV"].get<Real>();
+        loss = JsonChecks::get<Real>(energyLoss["eV"], "energy losses/eV");
       }
 
       // Append energy losses to the list of losses, but ONLY if there is a corresponding energy solver for the
@@ -3649,7 +3859,9 @@ CdrPlasmaJSON::parsePhotoReactions()
         "CdrPlasmaJSON::parsePhotoReactions -- field 'reaction' is missing from one of the reactions");
     }
 
-    const std::string reaction = trim(R["reaction"].get<std::string>());
+    const std::string reaction = trim(JsonChecks::get<std::string>(R["reaction"], "reaction"));
+
+    checkKeys(R, {"reaction", "scale", "helmholtz", "energy losses"}, "photo reactions/" + reaction);
 
     std::vector<std::string> reactants;
     std::vector<std::string> products;
@@ -3722,7 +3934,7 @@ CdrPlasmaJSON::parsePhotoReactionScaling(const int a_reactionIndex, const json& 
   // clang-format on
 
   // This is the reaction name. We need it for debugging.
-  const std::string reaction  = a_R["reaction"].get<std::string>();
+  const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
   const std::string baseError = "CdrPlasmaJSON::parsePhotoReactionScaling for reaction '" + reaction + "' ";
 
   // Regular scale
@@ -3733,11 +3945,13 @@ CdrPlasmaJSON::parsePhotoReactionScaling(const int a_reactionIndex, const json& 
   bool doHelmholtz     = false;
 
   if (a_R.contains("scale")) {
-    scale = a_R["scale"].get<Real>();
+    scale = JsonChecks::get<Real>(a_R["scale"], "scale");
   }
 
   if (a_R.contains("helmholtz")) {
     const json& helm = a_R["helmholtz"];
+
+    checkKeys(helm, {"A", "lambda", "species"}, reaction + "/helmholtz");
 
     if (!(helm.contains("A"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
@@ -3752,9 +3966,9 @@ CdrPlasmaJSON::parsePhotoReactionScaling(const int a_reactionIndex, const json& 
         baseError + " and got 'helmholtz' kappa but field 'neutral' is missing");
     }
 
-    const auto A       = helm["A"].get<Real>();
-    const auto lambda  = helm["lambda"].get<Real>();
-    const auto neutral = helm["species"].get<std::string>();
+    const auto A       = JsonChecks::get<Real>(helm["A"], "helmholtz/A");
+    const auto lambda  = JsonChecks::get<Real>(helm["lambda"], "helmholtz/lambda");
+    const auto neutral = JsonChecks::get<std::string>(helm["species"], "helmholtz/species");
 
     // Get the specified species and it's molar fraction.
     // Make sure that it's a neutral species.
@@ -3806,10 +4020,11 @@ CdrPlasmaJSON::parsePhotoReactionEnergyLosses(const int a_reactionIndex, const j
   // models.
   if (a_R.contains("energy losses")) {
 
-    const std::string reaction  = a_R["reaction"].get<std::string>();
+    const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
     const std::string baseError = "CdrPlasmaJSON::parsePhotoReactionEnergyLosses for '" + reaction + "' ";
 
     for (const auto& energyLoss : a_R["energy losses"]) {
+      checkKeys(energyLoss, {"species", "eV"}, reaction + "/energy losses");
 
       if (!energyLoss.contains("species")) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
@@ -3821,8 +4036,8 @@ CdrPlasmaJSON::parsePhotoReactionEnergyLosses(const int a_reactionIndex, const j
 
       // Get the species name (string) and associated energy loss.
       const std::string speciesName = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        energyLoss["species"].get<std::string>());
-      const Real loss = energyLoss["eV"].get<Real>();
+        JsonChecks::get<std::string>(energyLoss["species"], "energy losses/species"));
+      const Real loss = JsonChecks::get<Real>(energyLoss["eV"], "energy losses/eV");
 
       // It's an error if the species name is not in the list of plasma species.
       if (!(this->isPlasmaSpecies(speciesName))) {
@@ -3892,7 +4107,11 @@ CdrPlasmaJSON::parseElectrodeReactions()
           baseError + "- found 'electrode reactions' but field 'reaction' was not specified");
       }
       const std::string reaction = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        electrodeReaction["reaction"].get<std::string>());
+        JsonChecks::get<std::string>(electrodeReaction["reaction"], "reaction"));
+
+      checkKeys(electrodeReaction,
+                {"reaction", "@", "lookup", "value", "scale", "energy losses"},
+                "electrode reactions/" + reaction);
 
       // Parse the reaction string so we get a list of reactants and products
       std::vector<std::string> reactants;
@@ -3986,7 +4205,7 @@ CdrPlasmaJSON::parseElectrodeReactionRate(const int a_reactionIndex, const json&
   }
 
   // This is the reaction string -- we happen to know that, if we make it to this code, it exists.
-  const std::string reaction = trim(a_reactionJSON["reaction"].get<std::string>());
+  const std::string reaction = trim(JsonChecks::get<std::string>(a_reactionJSON["reaction"], "reaction"));
 
   // Create a basic error message for error handling.
   const std::string baseError = "CdrPlasmaJSON::parseElectrodeReactionRate for reaction '" + reaction + "' ";
@@ -3999,7 +4218,7 @@ CdrPlasmaJSON::parseElectrodeReactionRate(const int a_reactionIndex, const json&
 
   // Get the lookup method
   const std::string lookup = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-    a_reactionJSON["lookup"].get<std::string>());
+    JsonChecks::get<std::string>(a_reactionJSON["lookup"], "lookup"));
 
   // Now go through the various rate-computation methods and populated the
   // relevant data holders.
@@ -4011,7 +4230,7 @@ CdrPlasmaJSON::parseElectrodeReactionRate(const int a_reactionIndex, const json&
         baseError + " and got 'constant' lookup but field 'value' is missing");
     }
 
-    const Real rate = a_reactionJSON["value"].get<Real>();
+    const Real rate = JsonChecks::get<Real>(a_reactionJSON["value"], "value");
 
     // Add the constant reaction rate to the appropriate data holder.
     m_electrodeReactionLookup.emplace(a_reactionIndex, LookupMethod::Constant);
@@ -4033,7 +4252,7 @@ CdrPlasmaJSON::parseElectrodeReactionScaling(const int a_reactionIndex, const js
 
   Real scale = 1.0;
   if (a_reactionJSON.contains("scale")) {
-    scale = a_reactionJSON["scale"].get<Real>();
+    scale = JsonChecks::get<Real>(a_reactionJSON["scale"], "scale");
   }
 
   // Create a function = scale everywhere. Extensions to scaling of more generic types of surface
@@ -4060,10 +4279,11 @@ CdrPlasmaJSON::parseElectrodeReactionEnergyLosses(const int a_reactionIndex, con
   // models.
   if (a_R.contains("energy losses")) {
 
-    const std::string reaction  = a_R["reaction"].get<std::string>();
+    const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
     const std::string baseError = "CdrPlasmaJSON::parseElectrodeReactionEnergyLosses for '" + reaction + "' ";
 
     for (const auto& energyLoss : a_R["energy losses"]) {
+      checkKeys(energyLoss, {"species", "eV"}, reaction + "/energy losses");
 
       if (!energyLoss.contains("species")) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
@@ -4075,8 +4295,8 @@ CdrPlasmaJSON::parseElectrodeReactionEnergyLosses(const int a_reactionIndex, con
 
       // Get the species name (string) and associated energy loss.
       const std::string speciesName = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        energyLoss["species"].get<std::string>());
-      const Real loss = energyLoss["eV"].get<Real>();
+        JsonChecks::get<std::string>(energyLoss["species"], "energy losses/species"));
+      const Real loss = JsonChecks::get<Real>(energyLoss["eV"], "energy losses/eV");
 
       // It's an error if the species name is not in the list of plasma species.
       if (!(this->isPlasmaSpecies(speciesName))) {
@@ -4146,7 +4366,11 @@ CdrPlasmaJSON::parseDielectricReactions()
           baseError + "- found 'dielectric reactions' but field 'reaction' was not specified");
       }
       const std::string reaction = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        dielectricReaction["reaction"].get<std::string>());
+        JsonChecks::get<std::string>(dielectricReaction["reaction"], "reaction"));
+
+      checkKeys(dielectricReaction,
+                {"reaction", "@", "lookup", "value", "scale", "energy losses"},
+                "dielectric reactions/" + reaction);
 
       // Parse the reaction string so we get a list of reactants and products
       std::vector<std::string> reactants;
@@ -4240,7 +4464,7 @@ CdrPlasmaJSON::parseDielectricReactionRate(const int a_reactionIndex, const json
   }
 
   // This is the reaction string -- we happen to know that, if we make it to this code, it exists.
-  const std::string reaction = trim(a_reactionJSON["reaction"].get<std::string>());
+  const std::string reaction = trim(JsonChecks::get<std::string>(a_reactionJSON["reaction"], "reaction"));
 
   // Create a basic error message for error handling.
   const std::string baseError = "CdrPlasmaJSON::parseDielectricReactionRate for reaction '" + reaction + "' ";
@@ -4253,7 +4477,7 @@ CdrPlasmaJSON::parseDielectricReactionRate(const int a_reactionIndex, const json
 
   // Get the lookup method
   const std::string lookup = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-    a_reactionJSON["lookup"].get<std::string>());
+    JsonChecks::get<std::string>(a_reactionJSON["lookup"], "lookup"));
 
   // Now go through the various rate-computation methods and populated the
   // relevant data holders.
@@ -4265,7 +4489,7 @@ CdrPlasmaJSON::parseDielectricReactionRate(const int a_reactionIndex, const json
         baseError + " and got 'constant' lookup but field 'value' is missing");
     }
 
-    const Real rate = a_reactionJSON["value"].get<Real>();
+    const Real rate = JsonChecks::get<Real>(a_reactionJSON["value"], "value");
 
     // Add the constant reaction rate to the appropriate data holder.
     m_dielectricReactionLookup.emplace(a_reactionIndex, LookupMethod::Constant);
@@ -4287,7 +4511,7 @@ CdrPlasmaJSON::parseDielectricReactionScaling(const int a_reactionIndex, const j
 
   Real scale = 1.0;
   if (a_reactionJSON.contains("scale")) {
-    scale = a_reactionJSON["scale"].get<Real>();
+    scale = JsonChecks::get<Real>(a_reactionJSON["scale"], "scale");
   }
 
   // Create a function = scale everywhere. Extensions to scaling of more generic types of surface
@@ -4351,8 +4575,10 @@ CdrPlasmaJSON::parseDomainReactions()
 
       // Get the reaction string and sides
       const std::string reaction = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        domainReaction["reaction"].get<std::string>());
-      const std::vector<std::string> sides = domainReaction["side"].get<std::vector<std::string>>();
+        JsonChecks::get<std::string>(domainReaction["reaction"], "reaction"));
+
+      checkKeys(domainReaction, {"reaction", "@", "lookup", "value", "scale", "side"}, "domain reactions/" + reaction);
+      const std::vector<std::string> sides = JsonChecks::get<std::vector<std::string>>(domainReaction["side"], "side");
 
       // Parse the reaction string so we get a list of reactants and products
       std::vector<std::string> reactants;
@@ -4471,7 +4697,7 @@ CdrPlasmaJSON::parseDomainReactionRate(const int                       a_reactio
 
   // This is the reaction string -- it exists if we make it to this code (we know this based on tests earlier in the
   // code)
-  const std::string reaction = trim(a_reactionJSON["reaction"].get<std::string>());
+  const std::string reaction = trim(JsonChecks::get<std::string>(a_reactionJSON["reaction"], "reaction"));
 
   // Create a basic error message for error handling
   const std::string baseError = "CdrPlasmaJSON::parseDomainReactionRate for reaction '" + reaction + "' ";
@@ -4484,7 +4710,7 @@ CdrPlasmaJSON::parseDomainReactionRate(const int                       a_reactio
 
   // Get the lookup method
   const std::string lookup = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-    a_reactionJSON["lookup"].get<std::string>());
+    JsonChecks::get<std::string>(a_reactionJSON["lookup"], "lookup"));
 
   // Now go through the various rate-computation methods and fill the relevant containers
   if (lookup == "constant") {
@@ -4494,7 +4720,7 @@ CdrPlasmaJSON::parseDomainReactionRate(const int                       a_reactio
         baseError + " and got 'constant' lookup but field 'value' is missing");
     }
 
-    const Real rate = a_reactionJSON["value"].get<Real>();
+    const Real rate = JsonChecks::get<Real>(a_reactionJSON["value"], "value");
 
     for (std::string curSide : a_sides) {
       // Create an int, Side::LoHiSide pair of dir, side for the m_domainReactionLookup- and
@@ -4527,7 +4753,7 @@ CdrPlasmaJSON::parseDomainReactionScaling(const int                       a_reac
 
   Real scale = 1.0;
   if (a_reactionJSON.contains("scale")) {
-    scale = a_reactionJSON["scale"].get<Real>();
+    scale = JsonChecks::get<Real>(a_reactionJSON["scale"], "scale");
   }
 
   // Create a function = scale everywhere. Extensions to scaling of more generic types of surface
@@ -4595,10 +4821,11 @@ CdrPlasmaJSON::parseDielectricReactionEnergyLosses(const int a_reactionIndex, co
   // models.
   if (a_R.contains("energy losses")) {
 
-    const std::string reaction  = a_R["reaction"].get<std::string>();
+    const std::string reaction  = JsonChecks::get<std::string>(a_R["reaction"], "reaction");
     const std::string baseError = "CdrPlasmaJSON::parseDielectricReactionEnergyLosses for '" + reaction + "' ";
 
     for (const auto& energyLoss : a_R["energy losses"]) {
+      checkKeys(energyLoss, {"species", "eV"}, reaction + "/energy losses");
 
       if (!energyLoss.contains("species")) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError +
@@ -4610,8 +4837,8 @@ CdrPlasmaJSON::parseDielectricReactionEnergyLosses(const int a_reactionIndex, co
 
       // Get the species name (string) and associated energy loss.
       const std::string speciesName = ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::trim(
-        energyLoss["species"].get<std::string>());
-      const Real loss = energyLoss["eV"].get<Real>();
+        JsonChecks::get<std::string>(energyLoss["species"], "energy losses/species"));
+      const Real loss = JsonChecks::get<Real>(energyLoss["eV"], "energy losses/eV");
 
       // It's an error if the species name is not in the list of plasma species.
       if (!(this->isPlasmaSpecies(speciesName))) {
