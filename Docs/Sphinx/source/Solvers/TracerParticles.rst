@@ -28,15 +28,9 @@ Such particles are useful, for example, for numerical integration along field li
 TracerParticleSolver
 --------------------
 
-The tracer particle solver is templated as
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 40-41
-   :dedent: 0
-
+The tracer particle solver is the class template :doxy:`TracerParticleSolver\<P\> <classTracerParticleSolver>`, declared in :doxy:`CD_TracerParticleSolver.H <CD__TracerParticleSolver_8H>`,
 where ``P`` is the payload type used for the solver.
-The particles are stored Struct-of-Arrays in a ``ParticleContainer``: the position and weight are
+The particles are stored Struct-of-Arrays in a :doxy:`ParticleContainer <classParticleContainer>`: the position and weight are
 container-owned columns, while ``P`` declares the *extra* payload columns. The template constraints on
 ``P`` are
 
@@ -48,21 +42,16 @@ However, we also define a plug-and-play payload for the tracer-particle stepper,
 
 .. note::
 
-   The ``TracerParticleSolver<P>`` API is available at `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classTracerParticleSolver.html>`_.
+   The ``TracerParticleSolver<P>`` API is available at :doxy:`TracerParticleSolver <classTracerParticleSolver>`.
 
 .. _Chap:TracerParticle:
 
 TracerParticle
 --------------
 
-``TracerParticle`` is the plug-and-play payload used by the tracer-particle stepper. It declares the
-interpolated velocity together with Runge-Kutta stage scratch, all as per-component SoA columns:
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticle.H
-   :language: c++
-   :lines: 27-58
-   :dedent: 0
-
+:doxy:`TracerParticle <structTracerParticle>` is the plug-and-play payload used by the tracer-particle stepper.
+It declares the interpolated velocity together with Runge-Kutta stage scratch, all as per-component SoA columns, and its
+columns are listed in :doxy:`ParticleTraits\<TracerParticle\> <structParticleTraits_3_01TracerParticle_01_4>`.
 The velocity columns ``D_DECL(v_x, v_y, v_z)`` are the ones required by the solver; the remaining columns hold
 intermediate Runge-Kutta integration state. Weight and position are container-owned and are therefore *not*
 payload members.
@@ -70,55 +59,31 @@ payload members.
 Initialization
 --------------
 
-To initialize the solver, one can use the full constructor
+To initialize the solver, one can use the full constructor, which takes references to :ref:`Chap:AmrMesh` and the computational geometry:
 
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 62-67
-   :dedent: 2
+.. code-block:: c++
+
+   TracerParticleSolver<TracerParticle> solver(amrMesh, compGeom);
 
 Getting the particles
 ---------------------
 
-To obtain the solver particles, simply call
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 321-333
-   :dedent: 2
-
+To obtain the solver particles, simply call ``getParticles()``.
 This returns the ``ParticleContainer<P>`` holding the particles. 
 
 Setting :math:`\mathbf{v}`
 --------------------------
 
-To set the velocity field on the mesh, use
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 173-178
-   :dedent: 2
-
+To set the velocity field on the mesh, use ``setVelocity(const EBAMRCellData& a_velocityField)``.
 This will associate the input velocity ``a_velocityField`` with :math:`\mathbf{v}`.
 
 Interpolating velocities
 ------------------------
 
-To compute :math:`\mathbf{V} = \mathbf{v}\left(\mathbf{X}\right)` for all particles that reside in the solver, use
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 226-230
-   :dedent: 2
-
+To compute :math:`\mathbf{V} = \mathbf{v}\left(\mathbf{X}\right)` for all particles that reside in the solver, use ``interpolateVelocities()``.
 This will interpolate the velocities to the particle positions using the user-defined interpolation method (see :ref:`Chap:TracerInputOptions`).
 
-If desirable, one can also interpolate a scalar field defined on the mesh onto the particle weight by calling
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 219-224
-   :dedent: 2
+If desirable, one can also interpolate a scalar field defined on the mesh onto the particle weight by calling ``interpolateWeight(const EBAMRCellData& a_scalar)``.
 
 The interpolation function is set by the user, see :ref:`Chap:TracerInputOptions`.
 See :ref:`Chap:ParticleMesh` for further details.
@@ -126,13 +91,7 @@ See :ref:`Chap:ParticleMesh` for further details.
 Deposit particles
 -----------------
 
-To deposit the particles, call
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolver.H
-   :language: c++
-   :lines: 212-217
-   :dedent: 2
-
+To deposit the particles, call ``deposit(EBAMRCellData& a_phi)``.
 This will deposit the particle weights onto the input data holder.
 
 The deposition function is set by the user, see :ref:`Chap:TracerInputOptions`.
@@ -144,11 +103,5 @@ Options
 -------
 
 The options of the tracer particle solver are set in its block of the case file, which is ``stepper.tracer`` in the ``TracerParticle`` and ``DischargeInception`` time steppers.
-They are listed with their defaults in :ref:`Chap:ReferenceTracerParticleSolver`, and declared below.
-
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticleSolverImplem.H
-   :language: c++
-   :start-at: TracerParticleSolver<P>::options()
-   :end-at: return table;
-   :caption: List of configuration options for ``TracerParticleSolver<P>``.
-	     All options can be changed while running.
+They are listed with their defaults and descriptions in :ref:`Chap:ReferenceTracerParticleSolver`.
+All options can be changed while running.

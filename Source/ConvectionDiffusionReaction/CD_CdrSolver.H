@@ -188,8 +188,8 @@ public:
    * @param[in]  a_phi              Cell-centered state
    * @param[in]  a_extrapDt         Time step to extrapolate the face states over. Pass the full time step of
    * the update: the face reconstruction is phi + 0.5*(1 - v*a_extrapDt/dx)*slope, so the argument enters as
-   * twice the time actually extrapolated over, and the full step is what centres the flux at the half step.
-   * Pass 0.0 to disable time-centring, which is what callers running their own multi-stage integration want.
+   * twice the time actually extrapolated over, and the full step is what centers the flux at the half step.
+   * Pass 0.0 to disable time-centering, which is what callers running their own multi-stage integration want.
    * Only affects the advective term; for CdrCTU it also scales the transverse (CTU) correction.
    * @param[in]  a_dt               Time step of the update that the result is used in, phi^{n+1} = phi^n - a_dt*divJ,
    * with phi^n = a_phi. The cut-cell stabilization can depend on it (see EBRedistribution), so the result must only be
@@ -216,8 +216,8 @@ public:
    * @param[in]  a_phi              Cell-centered state
    * @param[in]  a_extrapDt         Time step to extrapolate the face states over. Pass the full time step of
    * the update: the face reconstruction is phi + 0.5*(1 - v*a_extrapDt/dx)*slope, so the argument enters as
-   * twice the time actually extrapolated over, and the full step is what centres the flux at the half step.
-   * Pass 0.0 to disable time-centring, which is what callers running their own multi-stage integration want.
+   * twice the time actually extrapolated over, and the full step is what centers the flux at the half step.
+   * Pass 0.0 to disable time-centering, which is what callers running their own multi-stage integration want.
    * Only affects the advective term; for CdrCTU it also scales the transverse (CTU) correction.
    * @param[in]  a_dt               Time step of the update that the result is used in, phi^{n+1} = phi^n - a_dt*divF,
    * with phi^n = a_phi. The cut-cell stabilization can depend on it (see EBRedistribution), so the result must only be

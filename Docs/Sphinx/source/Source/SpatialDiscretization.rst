@@ -216,7 +216,7 @@ The polyhedral method instead reconstructs a surface explicitly and *defines* th
 
 The surface is built from two sets of values that no cell owns alone.
 The implicit function is evaluated at the cell corners, which the :math:`2^D` cells meeting at a node share, and the parameter at which it changes sign is found on each cell edge, which the four cells meeting along it share.
-Two neighbouring cells therefore reconstruct the same surface bit for bit rather than to within a tolerance, which is what makes a face aperture agree when it is computed from either side.
+Two neighboring cells therefore reconstruct the same surface bit for bit rather than to within a tolerance, which is what makes a face aperture agree when it is computed from either side.
 From these, each cell face contributes the fluid part of that face, closed off by a straight chord between its crossings, and the interface contributes triangles spanning the loop those crossings form.
 Together they bound a closed polyhedron, and the volume fraction, the centroids, the apertures and the boundary area are exact integrals of it.
 
@@ -272,7 +272,7 @@ The boundary centroid weights the pieces of the interface in a cell by their phy
 
 Positions relative to a cell, such as the boundary centroid, stay in the unit cell.
 A test of which side of the EB such a position lies on uses the normal of the same plane in the unit cell, with components :math:`n_d\Delta x_d`, normalized (``Location::unitCellNormal``).
-This includes the selection of neighbours for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.
+This includes the selection of neighbors for least squares stencils, the merging of small cells in state redistribution, and the drawing of random positions in cut-cells.
 
 The elliptic operators use the spacing of each direction in the regular stencils and on the domain faces, and the boundary area divided by :math:`\Delta x` on the EB.
 Physical areas of the EB, for example for surface charge and currents, are the stored boundary area times :math:`\Delta y\Delta z` in 3D and :math:`\Delta y` in 2D.
@@ -286,7 +286,7 @@ A cut-cell is meant to hold one sheet of interface, and the fluid on one side of
 A feature thinner than a cell breaks that: a plate through the middle of a cell, or two wires passing through it, puts two sheets into one cell, and the corner values and edge crossings carry too little to say what the feature is.
 ``Chombo`` makes such a cell a single volume covering two disconnected pieces of fluid, which lets fluid pass straight through a barrier that should stop it.
 The polyhedral method fills the cell instead, on any level where no finer level describes it, which keeps the cell single-valued and keeps the barrier a barrier.
-A regular neighbour of a filled cell is kept as a cut-cell holding the whole of itself, as ``Chombo`` does next to a covered cell.
+A regular neighbor of a filled cell is kept as a cut-cell holding the whole of itself, as ``Chombo`` does next to a covered cell.
 Such features resolve themselves once the mesh is fine enough to see them, so refinement is the remedy and filling is what happens where there is none left.
 
 A second case needs no filling.
@@ -387,7 +387,7 @@ Given two normal vectors :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the c
 
 where :math:`\theta_c` is a threshold angle for grid refinement, ``driver.refine_angles``.
 
-The geometry itself is resolved by the same test: when it is generated, a box holding the surface is split into finer boxes where neighbouring normals turn by more than the angle.
+The geometry itself is resolved by the same test: when it is generated, a box holding the surface is split into finer boxes where neighboring normals turn by more than the angle.
 With a negative ``geometry.refine_angles`` it uses ``driver.refine_angles``, so the geometry is resolved where the Driver refines.
 A positive value gives it its own angle:
 

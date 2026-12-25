@@ -29,7 +29,7 @@ Conventions
   A domain that starts at :math:`r = 0` has the symmetry axis as its low :math:`r` boundary.
   A domain that starts at :math:`r > 0` is hollow.
 * Geometries are bodies of revolution about the axis.
-  The implicit functions are evaluated in :math:`(r, z)`, e.g. a sphere centred on the axis is a circle centred at :math:`(0, z_0)`.
+  The implicit functions are evaluated in :math:`(r, z)`, e.g. a sphere centered on the axis is a circle centered at :math:`(0, z_0)`.
 * The embedded boundary is generated with ``driver.geometry_generation`` set to ``"polyhedral"``, which computes the cut-cell volumes, areas and centroids with the radius as a weight.
   The other geometry generators are refused.
 
@@ -69,7 +69,7 @@ All the cut-cell deposition methods are available, including ``mirror``.
 The mirror image is reflected across the embedded boundary in :math:`(r, z)`, and its weight is multiplied by :math:`r'/r`, the ratio of the image radius to the particle radius, because the volume element is :math:`2\pi r\,dr\,dz`.
 
 Particles that are drawn in a region, e.g. as initial data, are uniform in the three-dimensional volume of that region.
-A box in :math:`(r, z)` is the body of revolution of the box, and a sphere or a Gaussian blob centred at :math:`(r_0, z_0)` is the three-dimensional one centred at :math:`(r_0, 0, z_0)`.
+A box in :math:`(r, z)` is the body of revolution of the box, and a sphere or a Gaussian blob centered at :math:`(r_0, z_0)` is the three-dimensional one centered at :math:`(r_0, 0, z_0)`.
 
 .. note::
 

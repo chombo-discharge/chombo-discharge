@@ -31,7 +31,7 @@ namespace RadiativeTransfer {
  * @brief TimeStepper for advancing a single radiative transfer species on an AMR mesh.
  * @details Supports both Monte Carlo photon transport and Eddington/Helmholtz continuum
  * approximations through the common RtSolver interface. The constructor names the RtSolver
- * class to use. A source term modelled as a Gaussian blob is applied to the
+ * class to use. A source term modeled as a Gaussian blob is applied to the
  * solver at initialization and after every regrid; the shape is set via the input script.
  */
 class RadiativeTransferStepper : public TimeStepper
@@ -188,7 +188,7 @@ protected:
   Real m_blobRadius;
 
   /**
-   * @brief Centre of the Gaussian source term.
+   * @brief Center of the Gaussian source term.
    */
   RealVect m_blobCenter;
 

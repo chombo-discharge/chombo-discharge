@@ -132,7 +132,7 @@ ItoSolver::options()
                 "How computational particles are merged and split to reach particles_per_cell: 'kd_cell' "
                 "(one kd tree per cell), 'kd_patch' (one kd tree per patch; leaves may straddle cell faces), "
                 "'kd_amr' (a kd tree across patches, with the boundary tier kd_amr_boundary), 'nn_amr' "
-                "(nearest-neighbour pair merging), 'reinitialize' (redraw the particles of each cell from its "
+                "(nearest-neighbor pair merging), 'reinitialize' (redraw the particles of each cell from its "
                 "weight), 'external' (a merger set in code) or 'none'")
               .defaultValue(std::string("kd_patch"))
               .choices({"kd_cell", "kd_patch", "kd_amr", "nn_amr", "reinitialize", "external", "none"})
@@ -162,7 +162,7 @@ ItoSolver::options()
               .runtime()
               .add<std::string>(
                 "kd_placement",
-                "Position of the particle a kd leaf is merged into: 'centroid' (the weighted centre of mass, "
+                "Position of the particle a kd leaf is merged into: 'centroid' (the weighted center of mass, "
                 "which it conserves), 'sample' (one of the leaf's particles, drawn by weight) or 'random' "
                 "(uniform in the leaf's bounding box; centroid in cut cells)")
               .defaultValue(std::string("sample"))
@@ -180,13 +180,13 @@ ItoSolver::options()
                 "kd_amr_boundary",
                 "Only for merge_method 'kd_amr': how leaves that touch particles owned by other patches are "
                 "resolved. 'carve' removes the contested particles from the tree; 'nn' merges them with the "
-                "nearest-neighbour pair merge, which reads the nn_* options")
+                "nearest-neighbor pair merge, which reads the nn_* options")
               .defaultValue(std::string("carve"))
               .choices({"carve", "nn"})
               .runtime()
               .add<std::string>(
                 "nn_search",
-                "Only for merge_method 'nn_amr': neighbour search, 'tree' (kd tree), 'hash' (cell hash) or "
+                "Only for merge_method 'nn_amr': neighbor search, 'tree' (kd tree), 'hash' (cell hash) or "
                 "'onecell' (only the particle's own and adjacent cells; ignores nn_max_cell_dist)")
               .defaultValue(std::string("tree"))
               .choices({"tree", "hash", "onecell"})
@@ -199,7 +199,7 @@ ItoSolver::options()
               .runtime()
               .add<int>(
                 "nn_fallback",
-                "Only for nn_amr and kd_amr_boundary 'nn': number of additional neighbour candidates tried when the "
+                "Only for nn_amr and kd_amr_boundary 'nn': number of additional neighbor candidates tried when the "
                 "nearest one is unavailable. Larger values merge more particles per round at a higher cost")
               .defaultValue(3)
               .minimum(0)
@@ -279,7 +279,7 @@ ItoSolver::options()
               .runtime()
               .add<bool>("irr_ngp_interp",
                          "Interpolate mesh fields to particles in cut cells with the nearest grid point instead of the "
-                         "deposition stencil, so that no value from a covered neighbour is used")
+                         "deposition stencil, so that no value from a covered neighbor is used")
               .defaultValue(true)
               .runtime()
               .add<std::string>(
@@ -302,7 +302,7 @@ ItoSolver::options()
                 "Deposition in cut cells: 'native' (as on the regular grid; a cut cell holds kappa n), 'ngp' "
                 "(the whole cloud in the particle's own cut cell), 'mirror' (even extension about the EB; a cut "
                 "cell holds n), or 'redistribute' or 'redistribute_blended' (the cut-cell excess is moved to "
-                "neighbouring cells)")
+                "neighboring cells)")
               .defaultValue(std::string("mirror"))
               .choices({"native", "ngp", "mirror", "redistribute", "redistribute_blended"})
               .add<std::string>(
@@ -847,7 +847,7 @@ ItoSolver::registerOperators()
     // nn_max_cell_dist-driven width. mergeKDCarve() likewise bounds a mergeable leaf's
     // own extent at a fixed one cell width, which the width-1 fill here already matches exactly:
     // buildKDQuotaLeaves() can never see a particle farther away than this fill provides, so a
-    // looser leaf bound could not be honoured even if one existed. Registered unconditionally here, same as
+    // looser leaf bound could not be honored even if one existed. Registered unconditionally here, same as
     // the two calls above -- a no-op given the width-1 registration already present for
     // nn_search = onecell, kept explicit so this doesn't silently depend on that other registration
     // continuing to exist.
@@ -3767,7 +3767,7 @@ ItoSolver::mergeLite(ParticleContainer<ItoMergeParticle>&          a_particles,
     return;
   }
 
-    // ---- cell-based: per-level target honoured, never splits ----
+    // ---- cell-based: per-level target honored, never splits ----
   case ParticleManagement::ParticleMergeMethod::KdCell: {
     this->mergeKDCell(a_particles, a_particlesPerCell);
 
@@ -4451,7 +4451,7 @@ ItoSolver::mergeNnPairSearch(ParticleContainer<ItoMergeParticle>& merge, const V
   // other rank's, without asking anyone. The scheme: give rank r the disjoint id block
   // [r * rankStride, (r+1) * rankStride) and hand out ids sequentially within it. Different ranks live in
   // different blocks, so their ids are automatically unique with zero coordination. Ids only need to be
-  // unique WITHIN one round (they are a per-round labelling, not a persistent identity), so nextID is
+  // unique WITHIN one round (they are a per-round labeling, not a persistent identity), so nextID is
   // reset to rankBase at the top of every drain round below. The same allocator also renumbers the
   // existing valid particles at the start of each round, so a particle and its ghosts share one id.
   //
@@ -4497,7 +4497,7 @@ ItoSolver::mergeNnPairSearch(ParticleContainer<ItoMergeParticle>& merge, const V
 
       const int nbox = dit.size();
 
-      // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelising the
+      // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelizing the
       // box loop would race on it and mint duplicate ids.
       for (int mybox = 0; mybox < nbox; mybox++) {
         ParticleSoA<ItoMergeParticle>& leaf = merge[lvl][dit[mybox]];
@@ -4642,7 +4642,7 @@ ItoSolver::mergeNnPairOneCell(ParticleContainer<ItoMergeParticle>& merge, const 
 
       const int nbox = dit.size();
 
-      // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelising the
+      // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelizing the
       // box loop would race on it and mint duplicate ids.
       for (int mybox = 0; mybox < nbox; mybox++) {
         ParticleSoA<ItoMergeParticle>& leaf = merge[lvl][dit[mybox]];
@@ -4804,7 +4804,7 @@ ItoSolver::mergeKDSkinNn(ParticleContainer<ItoMergeParticle>& merge, const Vecto
 
       const int nbox = dit.size();
 
-      // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelising
+      // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelizing
       // the box loop would race on it and mint duplicate ids.
       for (int mybox = 0; mybox < nbox; mybox++) {
         ParticleSoA<ItoMergeParticle>& leaf = merge[lvl][dit[mybox]];
@@ -4854,14 +4854,14 @@ ItoSolver::mergeKDSkinNn(ParticleContainer<ItoMergeParticle>& merge, const Vecto
   // 4. Per-cell budget for the skin tier. The interior superparticles are invisible to the nn tier
   // (they live in the other container) but still occupy their cells, so each one reserves a slot.
   // Ghosts are counted too, and deliberately: the nn tier consults the occupancy of cells owned by
-  // a NEIGHBOURING patch when it judges a cross-patch pair, and a width-1 fill is exactly the reach
+  // a NEIGHBORING patch when it judges a cross-patch pair, and a width-1 fill is exactly the reach
   // over which it can do so. Without this the budget would be right locally and wrong at the seam.
   ParticleManagement::NNCellBudget cellBudget(numParticlesPerCellThresh);
 
   fillWidthOneGhosts(interior);
 
   // One reservation per DISTINCT particle. A single interior super-particle is resident in its own
-  // patch and simultaneously a ghost in every neighbouring patch this rank also owns, so booking it
+  // patch and simultaneously a ghost in every neighboring patch this rank also owns, so booking it
   // once per occurrence would reserve its cell several times over and starve the skin tier. The nn
   // tier collapses the same way when it builds its live per-cell count (see gatherMergeParticles()),
   // and the two counts have to agree or the budget is measured against the wrong denominator.
@@ -4954,7 +4954,7 @@ ItoSolver::mergeKDSkinNn(ParticleContainer<ItoMergeParticle>& merge, const Vecto
   // 6. Fold the interior results back in. Both containers share a layout and neither tier moved a
   // particle between patches, so this is a per-patch concatenation with no exchange. Ids may collide
   // between the two containers -- renumber() restarts this rank's block every round and the interior
-  // ids were minted before that -- which is harmless: ids are a per-round labelling consumed by the
+  // ids were minted before that -- which is harmless: ids are a per-round labeling consumed by the
   // merge tiers, both of which are finished, and nothing downstream identifies a particle by id.
   for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
     const DisjointBoxLayout& dbl = m_amr->getGrids(m_realm)[lvl];
@@ -5076,7 +5076,7 @@ ItoSolver::mergeKDImpl(ParticleContainer<ItoMergeParticle>& merge,
 
     const int nbox = dit.size();
 
-    // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelising
+    // Serial (no omp): allocateID() hands out ids from a single shared counter, so parallelizing
     // the box loop would race on it and mint duplicate ids.
     for (int mybox = 0; mybox < nbox; mybox++) {
       ParticleSoA<ItoMergeParticle>& leaf = merge[lvl][dit[mybox]];

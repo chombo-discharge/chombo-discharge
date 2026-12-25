@@ -4826,7 +4826,7 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
 
   // Update basic reaction rates.
   const Real E = a_E.vectorLength();
-  // The volume of the cell, the ring at the cell's radius in an axisymmetric build. The position is the cell centre in
+  // The volume of the cell, the ring at the cell's radius in an axisymmetric build. The position is the cell center in
   // regular cells.
   const Real V = Measure::cellVolume(a_pos, a_dx);
 

@@ -53,7 +53,7 @@ RadiativeTransferStepper::options()
               .add<Real>("blob_radius", "Standard deviation R of the Gaussian source exp(-|x-x0|^2/(2R^2))")
               .defaultValue(0.05)
               .unit("m")
-              .add<RealVect>("blob_center", "Centre x0 of the Gaussian source")
+              .add<RealVect>("blob_center", "Center x0 of the Gaussian source")
               .unit("m")
               .object("rte", "Options of the radiative transfer solver; its type selects EddingtonSP1 or McPhoto");
 

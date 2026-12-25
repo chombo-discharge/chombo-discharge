@@ -22,7 +22,7 @@ Data files:
 * `bagheri2018_coefficients.dat`: the transport table that the chemistry file reads.
 * `make_chemistry.py`: writes the transport table and the chemistry file.
 * `rod.ebg`: an optional rod electrode, 1 mm across, that reaches from the upper electrode down to one radius
-  (0.5 mm) above the centre of the seed.
+  (0.5 mm) above the center of the seed.
 
 Only case 3 of the paper is included: background ionization 1e9 m^-3, and photoionization with Monte Carlo photons and
 the absorption function of Zheleznyak.

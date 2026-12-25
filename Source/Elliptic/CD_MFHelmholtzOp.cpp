@@ -574,7 +574,7 @@ MFHelmholtzOp::dotProductMaskedLocal(Real&                           a_sumKappaX
     const BaseFab<bool>& mask = a_mask[din];
 
     // The cell mask is shared across phases. Masked cells (covered by a finer level) are kept in the volume
-    // normalisation but excluded from the numerator -- matching Chombo's MultilevelLinearOp convention.
+    // normalization but excluded from the numerator -- matching Chombo's MultilevelLinearOp convention.
     for (int i = 0; i < lhs.numPhases(); i++) {
       const EBCellFAB& X = a_lhs[din].getPhase(i);
       const EBCellFAB& Y = a_rhs[din].getPhase(i);

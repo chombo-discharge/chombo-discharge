@@ -215,12 +215,16 @@ Note when the semi-implicit scheme is used, it is not necessary to restrict the 
 Solver configuration
 ____________________
 
-``CdrPlasmaGodunovStepper`` contains several options that can be configured when running the solver, which are listed below:
+:doxy:`CdrPlasmaGodunovStepper <classPhysics_1_1CdrPlasma_1_1CdrPlasmaGodunovStepper>` has the options that every CDR plasma stepper has (time step limits, CFL number, relaxation time, and the solver blocks), together with its own:
 
-.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.cpp
-   :language: c++
-   :start-at: CdrPlasmaGodunovStepper::options()
-   :end-at: return table;
+* ``diffusion``, ``diffusion_thresh`` and ``diffusion_order``: the treatment of diffusion described above, and the order of its time integration (1 is forward or backward Euler, 2 is Heun for explicit diffusion and Crank-Nicolson for implicit diffusion; the stepper as a whole stays first order because of the splitting).
+* ``field_coupling`` and ``advection``: the field coupling and the advection integrator described above.
+* ``floor_cdr``: set negative densities to zero after each substep, which keeps densities physical at the cost of adding mass.
+* ``use_regrid_slopes``: with semi-implicit field coupling, interpolate the stored conductivity and space charge to new grids with limited slopes or piecewise constant.
+* ``filter_rho`` and ``filter_compensate``: with semi-implicit field coupling, the number of smoothing passes over the space charge before the field solve, which damps grid-scale noise (e.g., from discrete photons), and an optional pass that restores the long-wavelength amplitude.
+* ``debug`` and ``profile``: print the mass added by flooring, and a timing breakdown of every step.
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceCdrPlasmaGodunovStepper`.
 
 .. _Chap:SISDC:
 
@@ -437,19 +441,25 @@ For this reason we also provide an implementation layer :ref:`Chap:CdrPlasmaJSON
 Complete API
 ------------
 
-The full API for the ``CdrPlasmaPhysics`` class is given below:
+The full API for the class is found in :doxy:`CdrPlasmaPhysics <classPhysics_1_1CdrPlasma_1_1CdrPlasmaPhysics>`.
+An implementation must provide the following pure virtual functions:
 
-.. raw:: html
+* ``computeAlpha`` and ``computeEta``: the Townsend ionization and attachment coefficients, used e.g. by cell taggers.
+* ``advanceReactionNetwork``: the CDR and RTE source terms over a time interval.
+* ``computeCdrDriftVelocities`` and ``computeCdrDiffusionCoefficients``: the drift velocities and diffusion coefficients of the CDR species.
+* ``computeCdrElectrodeFluxes``, ``computeCdrDielectricFluxes`` and ``computeCdrDomainFluxes``: the fluxes of the CDR species on electrode and dielectric surfaces and through the domain boundaries.
+* ``initialSigma``: the initial surface charge density on dielectric surfaces.
 
-   <details>
-   <summary><a>Show/hide full 0D interface</a></summary>
+It can also override ``parseRuntimeOptions``, ``getNumberOfPlotVariables``, ``getPlotVariableNames`` and ``getPlotVariables`` to read options during a run and to add its own plot variables.
+For example, the attachment coefficient of a model with a constant value reads
 
-.. literalinclude:: ../../../../Physics/CdrPlasma/CD_CdrPlasmaPhysics.H
-   :language: c++   
+.. code-block:: c++
 
-.. raw:: html
-
-   </details><br>   
+   Real
+   MyPhysics::computeEta(const Real a_E, const RealVect& a_position) const noexcept
+   {
+     return 1.E3;
+   }
 
 .. _Chap:CdrPlasmaJSON:
 

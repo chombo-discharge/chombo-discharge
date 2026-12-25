@@ -5705,7 +5705,7 @@ CdrPlasmaJSON::advanceReactionNetwork(Vector<Real>&           a_cdrSources,
   // If using stochastic photons -- then we need to run Poisson sampling of the photons.
   if (m_discretePhotons) {
     // Grid cell volume. In an axisymmetric build it is that of the ring at the cell's radius; the position is the cell
-    // centre in regular cells.
+    // center in regular cells.
     const Real vol = Measure::cellVolume(a_pos, a_dx);
 
     for (auto& S : rteSources) {

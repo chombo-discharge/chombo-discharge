@@ -37,8 +37,8 @@
  * y, z, t, dx, dx_max, dx_min, level, and n, the unit normal of the cut cells out of the gas and zero in other cells),
  * and the constants and parameters of the case. Six operators take the name of a published or derived variable, or of a
  * component of a vector variable (stepper.field.E.y), rather than an expression: grad of a scalar and div of a vector,
- * computed with AmrMesh's cell-centred gradient; max_all and min_all, the largest and smallest value of a scalar, or of
- * each component of a vector, over the valid cells of every level; and argmax and argmin, the cell centre where a
+ * computed with AmrMesh's cell-centered gradient; max_all and min_all, the largest and smallest value of a scalar, or
+ * of each component of a vector, over the valid cells of every level; and argmax and argmin, the cell center where a
  * scalar is largest or smallest.
  *
  * A value is an expression evaluated once per pass rather than in every cell. It may use the reductions (max_all,
@@ -47,7 +47,7 @@
  * A pass evaluates every derived variable on the valid cells of each level, a box at a time, sets covered cells to 0,
  * and averages the results from finer to coarser levels. The variables an expression reads are filled once per pass
  * and kept until clear(); nothing is kept from one pass to the next. Derived variables are evaluated on the gas phase
- * of one realm, at cell centres, from the values the variables plot.
+ * of one realm, at cell centers, from the values the variables plot.
  */
 class DerivedVariables
 {
@@ -336,7 +336,7 @@ protected:
   /**
    * @brief A reduction over the valid cells that are not covered, on every level.
    * @details max_all and min_all give the largest and smallest value of each component. argmax and argmin give the cell
-   * centre of the largest and smallest value of a scalar: of the first such cell, in the order of the levels from the
+   * center of the largest and smallest value of a scalar: of the first such cell, in the order of the levels from the
    * coarsest and of the boxes, on the lowest rank that has it.
    * @param[in] a_op      max_all, min_all, argmax or argmin.
    * @param[in] a_operand The data of the operand.

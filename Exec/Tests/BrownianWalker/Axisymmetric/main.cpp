@@ -42,7 +42,7 @@ check(const bool a_condition, const std::string& a_what)
 }
 
 /**
- * @details The walkers start in a blob centred on the axis, with each Cartesian component of the starting point drawn
+ * @details The walkers start in a blob centered on the axis, with each Cartesian component of the starting point drawn
  * from a normal distribution with the variance sigma^2. Diffusion adds 2 D t to each. With r^2 = x^2 + y^2 the exact
  * moments at the time t are
  *
@@ -81,7 +81,7 @@ main(int argc, char* argv[])
   const Real              stopTime  = dischargeCase->value("driver.stop_time").get<Real>();
   const Real              tolerance = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
-  check(v[0] == 0.0, "the blob must be centred on the axis");
+  check(v[0] == 0.0, "the blob must be centered on the axis");
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
@@ -239,7 +239,7 @@ main(int argc, char* argv[])
 
     check(densityError <= 1.E-2, name + " deposit of a uniform density is not uniform");
 
-    // The field E = (r, z) at the cell centres must interpolate exactly, also next to the axis where the stencil reads
+    // The field E = (r, z) at the cell centers must interpolate exactly, also next to the axis where the stencil reads
     // the mirrored cells.
     EBAMRCellData field;
 

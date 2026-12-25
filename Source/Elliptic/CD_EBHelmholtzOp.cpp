@@ -851,7 +851,7 @@ EBHelmholtzOp::dotProductMaskedLocal(Real&                           a_sumKappaX
 
     const EBISBox& ebisbox = X.getEBISBox();
 
-    // Cells masked out (covered by a finer level) are kept in the volume normalisation but excluded from the
+    // Cells masked out (covered by a finer level) are kept in the volume normalization but excluded from the
     // numerator -- this matches Chombo's MultilevelLinearOp, which zeroes covered data before the per-level dot.
     auto regularKernel = [&](const IntVect& iv) -> void {
       if (ebisbox.isRegular(iv)) {

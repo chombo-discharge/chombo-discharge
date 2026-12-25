@@ -87,8 +87,8 @@ protected:
 
   /**
    * @brief Compute the electric field and its gradient magnitude.
-   * @param[out] a_E     Cell-centred electric field vector.
-   * @param[out] a_gradE Cell-centred gradient of |E|.
+   * @param[out] a_E     Cell-centered electric field vector.
+   * @param[out] a_gradE Cell-centered gradient of |E|.
    */
   virtual void
   computeElectricField(EBAMRCellData& a_E, EBAMRCellData& a_gradE) const noexcept;

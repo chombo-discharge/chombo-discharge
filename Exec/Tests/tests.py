@@ -31,7 +31,7 @@ parser.add_argument('-petsc',      help="Compile with PETSC",     type=str, defa
 parser.add_argument('-hdf',        help="Use HDF5 or not",        type=str, default=None,  required=False)
 parser.add_argument('-openmp',     help="Use OpenMP or not",      type=str, default=None,  required=False)
 parser.add_argument('-debug',      help="Build with debug symbols (DEBUG=TRUE/FALSE)", type=str, default=None, required=False)
-parser.add_argument('-opt',        help="Optimisation level (OPT=HIGH/FALSE)",         type=str, default=None, required=False)
+parser.add_argument('-opt',        help="Optimization level (OPT=HIGH/FALSE)",         type=str, default=None, required=False)
 parser.add_argument('-particle_precision', help="Particle payload precision (PARTICLE_PRECISION=DOUBLE/FLOAT)", type=str, default=None, required=False)
 parser.add_argument('-dim',        help="Test dimensionality (2, 3, or RZ for axisymmetric)", type=str, default=None, choices=['2', '3', 'RZ'], required=False)
 parser.add_argument('-tolerance',  help="Tolerance for --compare, relative to the largest value of each variable (default: exact)", type=float, default=None, required=False)

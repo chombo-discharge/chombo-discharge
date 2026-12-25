@@ -469,7 +469,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``blend_conservation``
      - boolean
      - ``true``
-     - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighbouring cells. Not used with state redistribution. Can be changed while running. Advanced.
+     - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighboring cells. Not used with state redistribution. Can be changed while running. Advanced.
    * - ``which_redistribution``
      - string
      - ``volume``
@@ -633,7 +633,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``blend_conservation``
      - boolean
      - ``true``
-     - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighbouring cells. Not used with state redistribution. Can be changed while running. Advanced.
+     - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighboring cells. Not used with state redistribution. Can be changed while running. Advanced.
    * - ``which_redistribution``
      - string
      - ``volume``
@@ -769,7 +769,7 @@ The Ito particle solver of each species.
    * - ``merge_method``
      - string
      - ``kd_patch``
-     - How computational particles are merged and split to reach particles\_per\_cell: 'kd\_cell' (one kd tree per cell), 'kd\_patch' (one kd tree per patch; leaves may straddle cell faces), 'kd\_amr' (a kd tree across patches, with the boundary tier kd\_amr\_boundary), 'nn\_amr' (nearest-neighbour pair merging), 'reinitialize' (redraw the particles of each cell from its weight), 'external' (a merger set in code) or 'none'. One of ``kd_cell``, ``kd_patch``, ``kd_amr``, ``nn_amr``, ``reinitialize``, ``external``, ``none``. Can be changed while running.
+     - How computational particles are merged and split to reach particles\_per\_cell: 'kd\_cell' (one kd tree per cell), 'kd\_patch' (one kd tree per patch; leaves may straddle cell faces), 'kd\_amr' (a kd tree across patches, with the boundary tier kd\_amr\_boundary), 'nn\_amr' (nearest-neighbor pair merging), 'reinitialize' (redraw the particles of each cell from its weight), 'external' (a merger set in code) or 'none'. One of ``kd_cell``, ``kd_patch``, ``kd_amr``, ``nn_amr``, ``reinitialize``, ``external``, ``none``. Can be changed while running.
    * - ``regrid_superparticles``
      - string
      - ``solver``
@@ -785,7 +785,7 @@ The Ito particle solver of each species.
    * - ``kd_placement``
      - string
      - ``sample``
-     - Position of the particle a kd leaf is merged into: 'centroid' (the weighted centre of mass, which it conserves), 'sample' (one of the leaf's particles, drawn by weight) or 'random' (uniform in the leaf's bounding box; centroid in cut cells). One of ``centroid``, ``sample``, ``random``. Can be changed while running.
+     - Position of the particle a kd leaf is merged into: 'centroid' (the weighted center of mass, which it conserves), 'sample' (one of the leaf's particles, drawn by weight) or 'random' (uniform in the leaf's bounding box; centroid in cut cells). One of ``centroid``, ``sample``, ``random``. Can be changed while running.
    * - ``split_placement``
      - string
      - ``jitter``
@@ -793,11 +793,11 @@ The Ito particle solver of each species.
    * - ``kd_amr_boundary``
      - string
      - ``carve``
-     - Only for merge\_method 'kd\_amr': how leaves that touch particles owned by other patches are resolved. 'carve' removes the contested particles from the tree; 'nn' merges them with the nearest-neighbour pair merge, which reads the nn\_\* options. One of ``carve``, ``nn``. Can be changed while running.
+     - Only for merge\_method 'kd\_amr': how leaves that touch particles owned by other patches are resolved. 'carve' removes the contested particles from the tree; 'nn' merges them with the nearest-neighbor pair merge, which reads the nn\_\* options. One of ``carve``, ``nn``. Can be changed while running.
    * - ``nn_search``
      - string
      - ``tree``
-     - Only for merge\_method 'nn\_amr': neighbour search, 'tree' (kd tree), 'hash' (cell hash) or 'onecell' (only the particle's own and adjacent cells; ignores nn\_max\_cell\_dist). One of ``tree``, ``hash``, ``onecell``. Can be changed while running.
+     - Only for merge\_method 'nn\_amr': neighbor search, 'tree' (kd tree), 'hash' (cell hash) or 'onecell' (only the particle's own and adjacent cells; ignores nn\_max\_cell\_dist). One of ``tree``, ``hash``, ``onecell``. Can be changed while running.
    * - ``nn_iterate``
      - boolean
      - ``true``
@@ -805,7 +805,7 @@ The Ito particle solver of each species.
    * - ``nn_fallback``
      - integer
      - ``3``
-     - Only for nn\_amr and kd\_amr\_boundary 'nn': number of additional neighbour candidates tried when the nearest one is unavailable. Larger values merge more particles per round at a higher cost. At least ``0.0``. Can be changed while running.
+     - Only for nn\_amr and kd\_amr\_boundary 'nn': number of additional neighbor candidates tried when the nearest one is unavailable. Larger values merge more particles per round at a higher cost. At least ``0.0``. Can be changed while running.
    * - ``nn_max_cell_dist``
      - integer
      - ``1``
@@ -845,7 +845,7 @@ The Ito particle solver of each species.
    * - ``irr_ngp_interp``
      - boolean
      - ``true``
-     - Interpolate mesh fields to particles in cut cells with the nearest grid point instead of the deposition stencil, so that no value from a covered neighbour is used. Can be changed while running.
+     - Interpolate mesh fields to particles in cut cells with the nearest grid point instead of the deposition stencil, so that no value from a covered neighbor is used. Can be changed while running.
    * - ``mobility_interp``
      - string
      - ``direct``
@@ -857,7 +857,7 @@ The Ito particle solver of each species.
    * - ``deposition_irreg``
      - string
      - ``mirror``
-     - Deposition in cut cells: 'native' (as on the regular grid; a cut cell holds kappa n), 'ngp' (the whole cloud in the particle's own cut cell), 'mirror' (even extension about the EB; a cut cell holds n), or 'redistribute' or 'redistribute\_blended' (the cut-cell excess is moved to neighbouring cells). One of ``native``, ``ngp``, ``mirror``, ``redistribute``, ``redistribute_blended``.
+     - Deposition in cut cells: 'native' (as on the regular grid; a cut cell holds kappa n), 'ngp' (the whole cloud in the particle's own cut cell), 'mirror' (even extension about the EB; a cut cell holds n), or 'redistribute' or 'redistribute\_blended' (the cut-cell excess is moved to neighboring cells). One of ``native``, ``ngp``, ``mirror``, ``redistribute``, ``redistribute_blended``.
    * - ``deposition_cf``
      - string
      - ``transition``
@@ -1061,7 +1061,7 @@ The radiative transfer solver of each species.
    * - ``deposition_irreg``
      - string
      - ``native``
-     - Deposition of photons absorbed in cut cells: 'native' (as on the regular grid), 'ngp' (the whole cloud in the photon's own cell), or 'redistribute' or 'redistribute\_blended' (the excess mass is moved to neighbouring cells, the latter with the blended divergence). One of ``native``, ``ngp``, ``redistribute``, ``redistribute_blended``. Can be changed while running.
+     - Deposition of photons absorbed in cut cells: 'native' (as on the regular grid), 'ngp' (the whole cloud in the photon's own cell), or 'redistribute' or 'redistribute\_blended' (the excess mass is moved to neighboring cells, the latter with the blended divergence). One of ``native``, ``ngp``, ``redistribute``, ``redistribute_blended``. Can be changed while running.
    * - ``transparent_eb``
      - boolean
      - ``false``

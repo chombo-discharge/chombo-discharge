@@ -1386,7 +1386,7 @@ EddingtonSP1::setupMultigrid()
   // Init solver. This instantiates all the operators in AMRMultiGrid so we can just call "solve"
   m_multigridSolver->init(phi, rhs, finestLevel, 0);
 
-  // Define the outer-Krylov adapter if requested (reuses the just-initialised multigrid solver as preconditioner).
+  // Define the outer-Krylov adapter if requested (reuses the just-initialized multigrid solver as preconditioner).
   if (m_krylovSettings.usesKrylov()) {
     m_multigridSolver->setBottomSolver(finestLevel, 0);
 

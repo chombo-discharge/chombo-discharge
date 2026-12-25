@@ -223,7 +223,7 @@ The AMR mesh.
    * - ``box_sorting``
      - string
      - ``morton``
-     - Order of the boxes before they are distributed to ranks: along a Morton or Hilbert space-filling curve, which keeps neighbouring boxes on the same rank, lexicographic ('std'), random ('shuffle') or as generated ('none'). One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running; takes effect at the next regrid. Advanced.
+     - Order of the boxes before they are distributed to ranks: along a Morton or Hilbert space-filling curve, which keeps neighboring boxes on the same rank, lexicographic ('std'), random ('shuffle') or as generated ('none'). One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``min_block_size``
      - integer
      - ``8``
@@ -275,11 +275,11 @@ The AMR mesh.
    * - ``centroid_interp``
      - string
      - ``minmod``
-     - How cell-centred data is interpolated to the centroids of cut cells, for plot files: 'constant', 'linear', 'taylor', 'lsq', 'pwl', or a limited reconstruction 'minmod', 'monotonized\_central' or 'superbee', which create no new extrema. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
+     - How cell-centered data is interpolated to the centroids of cut cells, for plot files: 'constant', 'linear', 'taylor', 'lsq', 'pwl', or a limited reconstruction 'minmod', 'monotonized\_central' or 'superbee', which create no new extrema. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
    * - ``eb_interp``
      - string
      - ``minmod``
-     - How cell-centred data is interpolated to the centroids of the cut-cell boundaries, for boundary fluxes. The same choices as centroid\_interp. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
+     - How cell-centered data is interpolated to the centroids of the cut-cell boundaries, for boundary fluxes. The same choices as centroid\_interp. One of ``constant``, ``linear``, ``taylor``, ``lsq``, ``pwl``, ``minmod``, ``monotonized_central``, ``superbee``. Advanced.
    * - ``srd_order``
      - integer
      - ``2``
@@ -287,7 +287,7 @@ The AMR mesh.
    * - ``srd_target_volfrac``
      - number
      - ``0.5``
-     - State redistribution merges every cut cell whose volume fraction is below this with its neighbours until the merged volume reaches it. At least ``0.0``. At most ``1.0``. Advanced.
+     - State redistribution merges every cut cell whose volume fraction is below this with its neighbors until the merged volume reaches it. At least ``0.0``. At most ``1.0``. Advanced.
    * - ``mirror_band_radius``
      - integer
      - ``2``
@@ -389,7 +389,7 @@ The geometry.
    * - ``refine_angles``
      - number
      - ``-1.0``
-     - With the polyhedral geometry generator, resolve the geometry finer where the surface normal turns by more than this angle between neighbouring cells. Negative uses driver.refine\_angles. Unit: degree.
+     - With the polyhedral geometry generator, resolve the geometry finer where the surface normal turns by more than this angle between neighboring cells. Negative uses driver.refine\_angles. Unit: degree.
    * - ``tag_boxes``
      - list of objects
      - ``[]``

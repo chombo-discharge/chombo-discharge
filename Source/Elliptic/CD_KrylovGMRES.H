@@ -122,7 +122,7 @@ public:
 
   /**
    * @brief Solve a_op(a_phi) = a_rhs (homogeneous operator) with restarted GMRES(m_restart).
-   * @param[in,out] a_phi Solution (in: initial guess; out: solution). Warm starts are honoured.
+   * @param[in,out] a_phi Solution (in: initial guess; out: solution). Warm starts are honored.
    * @param[in]     a_rhs Right-hand side.
    * @return True if converged (m_exitStatus == 1).
    */

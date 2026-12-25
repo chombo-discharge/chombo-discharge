@@ -12,18 +12,20 @@ The primary purpose of the ``Driver`` class is to
    
 The constructor for this class is
 
-.. literalinclude:: ../../../../Source/Driver/CD_Driver.H
-   :lines: 48-58
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
 
-Here, the ``Driver`` class takes as input a user-provided geometry ``a_computationalGeometry``, a user-provided physics module ``a_timestepper``, and the AMR infrastructure ``a_amrMesh``.
+   Driver(const RefCountedPtr<ComputationalGeometry>& a_computationalGeometry,
+          const RefCountedPtr<TimeStepper>&           a_timeStepper,
+          const RefCountedPtr<AmrMesh>&               a_amrMesh,
+          const RefCountedPtr<CellTagger>&            a_cellTagger = RefCountedPtr<CellTagger>(nullptr));
+
+Here, the ``Driver`` class takes as input a user-provided geometry ``a_computationalGeometry``, a user-provided physics module ``a_timeStepper``, and the AMR infrastructure ``a_amrMesh``.
 The ``Driver`` class does not *require* an instance of :ref:`Chap:CellTagger`, which is responsible for flagging cells for refinement.
-If users decide to omit a cell tagger as in the above constructor, regridding functionality is completely turned off and only the initially generated grids will be used throughout the entire simulation.
+If users omit the cell tagger (the last argument defaults to a null pointer), regridding by solution tags is turned off, and the grids only follow the geometric refinement.
 
 .. tip::
    
-   Here is the `Driver C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classDriver.html>`_.
+   Here is the :doxy:`Driver C++ API <classDriver>`, declared in :doxy:`CD_Driver.H <CD__Driver_8H>`.
 
 .. warning::
 
@@ -170,13 +172,18 @@ The options of the ``Driver`` class are set in the ``driver`` block of the case 
      "regrid_interval": 5
    }
 
-The options are declared in ``Driver::options()`` and listed with their defaults in :ref:`Chap:ReferenceCase`:
+Every option is listed with its default and description in :ref:`Chap:ReferenceCase`.
+They fall into a few groups:
 
-.. literalinclude:: ../../../../Source/Driver/CD_Driver.cpp
-   :language: c++
-   :start-at: Driver::options()
-   :end-at: return table;
-   :caption: Options of the ``Driver`` class (the ``driver`` block).
+* **Stopping**: ``stop_time`` and ``max_steps`` (the run stops at whichever comes first), and ``start_time`` for a fresh run.
+* **Plot and diagnostics output**: ``plot_interval`` or ``output_dt``, ``diagnostics_interval`` or ``diagnostics_dt``, ``max_plot_depth``, ``num_plot_ghost``, ``plt_vars`` (the ``Driver``'s own plot variables: tags, MPI rank, level set and loads), ``output_directory`` and ``output_names``.
+* **Checkpoints and restarts**: ``checkpoint_interval``, ``restart`` (the step to restart from) and ``superseded`` (what happens to output of earlier runs that lies after the restart step).
+* **Regrids**: ``regrid_interval``, ``initial_regrids``, ``do_init_load_balance`` and ``allow_coarsening``.
+* **Geometric refinement**: ``refine_electrodes``, ``refine_dielectrics``, ``refine_angles`` and ``grow_geo_tags``.
+* **Geometry generation**: ``geometry_generation`` (``chombo-discharge``, ``chombo`` or ``polyhedral``), ``geometry_scan_level`` and ``geometry_only``, which builds the geometry and grids, writes them to a plot file and stops.
+* **Diagnostics of the run itself**: ``verbosity``, ``profile``, ``write_memory``, ``write_loads``, ``write_regrid_files`` and ``write_restart_files``.
+
+Options described there as "can be changed while running" take effect while the simulation runs; the geometric refinement options take effect at the next regrid.
 
 The ``output_directory`` holds the plot and checkpoint files, the run log and the ``pout.*`` files of every run segment (see :ref:`Chap:RunSegments`). Particle plot files are written to :file:`particles/` in the directory in which the executable was run.
 

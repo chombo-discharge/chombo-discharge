@@ -300,7 +300,7 @@ layer and is tied to :math:`\Delta t` and :math:`\Delta x` rather than to :math:
 The endpoint crossing test is also only :math:`O(\sqrt{\Delta t})` accurate for an absorbing wall
 :cite:`Peters2002`, so the loss it produces does not converge under time-step refinement.
 Suppressing the diffusive wall loss entirely is therefore closer to the truth than resolving it badly: the physical
-effect is invisible on the grid, and the alternative is an artefact several times larger standing in for it.
+effect is invisible on the grid, and the alternative is an artifact several times larger standing in for it.
 
 .. warning::
 
@@ -370,21 +370,34 @@ This interface consists of the following main functionalities:
 ItoKMCPhysics
 -------------
 
-The complete C++ interface specification is given below.
+The complete C++ interface specification is found in :doxy:`ItoKMCPhysics <classPhysics_1_1ItoKMC_1_1ItoKMCPhysics>`.
 Because the interface is fairly extensive, ``chombo-discharge`` also supplies a JSON-based implementation called ``ItoKMCJSON`` (see :ref:`Chap:ItoKMCJSON`) for defining these things through file input.
 The difference between ``ItoKMCPhysics`` and its implementation ``ItoKMCJSON`` is that the JSON-based implementation class only implements a subset of potential features supported by ``ItoKMCPhysics``.
 
-.. raw:: html
+An implementation of ``ItoKMCPhysics`` populates the species lists (``m_itoSpecies``, ``m_cdrSpecies``, ``m_rtSpecies``, and optionally the surface and solid species) and the reaction lists (``m_kmcReactions``, and optionally ``m_photoReactions`` and ``m_surfaceReactions``) in its constructor, and implements the following pure virtual functions:
 
-   <details>
-   <summary><a>Show/hide full 0D interface</a></summary>
+* ``getNeutralDensity``: the neutral density at a position.
+* ``computeAlpha`` and ``computeEta``: the Townsend ionization and attachment coefficients, used e.g. by cell taggers.
+* ``computeMobilities`` and ``computeDiffusionCoefficients``: the mobilities and diffusion coefficients of the Îto and CDR species.
+* ``updateReactionRates``: the KMC rates of the reactions in a grid cell, given the field, position, particle numbers, densities and their gradients, time step, grid resolution and volume fraction.
+* ``secondaryEmissionEB`` and ``secondaryEmissionDomain``: the secondary particles emitted when particles reach the embedded boundary or the domain boundary.
+* ``physicsOptions``: the table of options of the ``physics`` block.
 
-.. literalinclude:: ../../../../Physics/ItoKMC/CD_ItoKMCPhysics.H
-   :language: c++   
+Further virtual functions have default implementations that can be overridden, e.g. ``initialSigma`` for the initial surface charge, ``surfaceEmissionEB`` and ``surfaceSolidExchangeEB`` for surface and solid species, ``computeSolidMobilities`` and ``computeSolidDiffusionCoefficients`` for solid species, ``parseRuntimeOptions``, and ``getPlotVariableNames``/``getPlotVariables`` for extra plot variables.
+The rates are set in ``updateReactionRates`` through the signature
 
-.. raw:: html
+.. code-block:: c++
 
-   </details><br>   
+   void
+   updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>& a_kmcReactions,
+                       const RealVect                                   a_E,
+                       const RealVect                                   a_pos,
+                       const Vector<FPR>&                               a_numParticles,
+                       const Vector<Real>&                              a_phi,
+                       const Vector<RealVect>&                          a_gradPhi,
+                       const Real                                       a_dt,
+                       const RealVect&                                  a_dx,
+                       const Real                                       a_kappa) const noexcept override;
 
 Species definitions
 -------------------
@@ -2277,7 +2290,7 @@ If specifying ``downstream``, one must also include a species specifier (which m
 Without the ``particle placement`` field, new particles are placed randomly (``random``).
 
 The ``parent`` method draws one of the particles that were already in the cell, with probability proportional to its weight, and puts the new particle on top of it.
-This is the placement that introduces no sub-grid transport of its own: unlike ``random`` it does not scatter the new weight across the cell, and unlike ``centroid`` it does not pull the new weight towards the cell centre.
+This is the placement that introduces no sub-grid transport of its own: unlike ``random`` it does not scatter the new weight across the cell, and unlike ``centroid`` it does not pull the new weight towards the cell center.
 Both of those act as numerical transport terms whose magnitude is set by the grid resolution rather than by the physics.
 If the cell holds no particles of the species in question -- which happens for photoionization products -- ``parent`` falls back to ``random``.
 It also falls back to ``random`` for CDR reaction products, which have no parents at all -- see :ref:`Chap:ItoKMCCdrProducts`.
@@ -2758,7 +2771,7 @@ In the example below, electrons that hit the glass are captured as surface elect
 	}
     ]
 
-The test :file:`$DISCHARGE_HOME/Exec/Tests/ItoKMC/Materials` runs this on two touching slabs of glass and polymer.
+For example, in a geometry with two touching dielectric slabs, one of glass and one of polymer, electrons that hit the glass slab are captured and desorb again, while electrons that hit the polymer slab are absorbed.
 
 .. _Chap:ItoKMCWarnings:
 		

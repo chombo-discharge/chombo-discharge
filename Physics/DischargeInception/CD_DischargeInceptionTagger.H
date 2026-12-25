@@ -48,7 +48,7 @@ public:
   /**
    * @brief Full constructor.
    * @param[in] a_amrMesh       AMR mesh.
-   * @param[in] a_electricField Pointer to the cell-centred electric field data (not owned).
+   * @param[in] a_electricField Pointer to the cell-centered electric field data (not owned).
    * @param[in] a_alphaEff      Net effective ionization coefficient as a function of field magnitude E and position x.
    * @param[in] a_phase         Phase (gas/solid) on which the tagger operates.
    */

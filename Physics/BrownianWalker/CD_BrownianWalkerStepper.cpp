@@ -849,7 +849,7 @@ BrownianWalkerStepper::loadBalanceBoxesMesh(Vector<Vector<int>>&             a_p
 
       // We will have at most this many particles per grid cell after the merge. This kernel does that.
       // The target is the solver's (ItoSolver.particles_per_cell), read with the same per-level clamp
-      // the merge itself uses -- this loop is already per level, so a per-level target is honoured.
+      // the merge itself uses -- this loop is already per level, so a per-level target is honored.
       const Vector<int>& ppcPerLevel = m_solver->getParticlesPerCell();
       const int          ppc         = (lvl < ppcPerLevel.size()) ? ppcPerLevel[lvl] : ppcPerLevel.back();
 

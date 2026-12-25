@@ -39,7 +39,7 @@
  * the stencil is over PETSc rows of the cell's phase. phi is cell-centered.
  *
  * The stencil is a weighted least-squares fit at the EB face centroid, with phi_B known, over the cells in a
- * neighbourhood of the cut cell on its own level, within a radius equal to the order:
+ * neighborhood of the cut cell on its own level, within a radius equal to the order:
  *
  * - Cells that are PETSc rows are used as they are.
  * - Coarse-fine ghost cells are used as well, and are replaced by their interpolation stencils from the
@@ -48,8 +48,8 @@
  *   that radius.
  * - Cells covered by the next finer level are replaced by the finer cells under them that are PETSc rows.
  *
- * Every cell of the neighbourhood enters the fit, as in FieldSolverGMG. The search tries the half-circle, quadrant and
- * radius neighbourhoods, each from the order down to 1. A fit is accepted only if w_B > 0, i.e. if the normal
+ * Every cell of the neighborhood enters the fit, as in FieldSolverGMG. The search tries the half-circle, quadrant and
+ * radius neighborhoods, each from the order down to 1. A fit is accepted only if w_B > 0, i.e. if the normal
  * derivative increases with the boundary value, as in FieldSolverGMG. If no fit is accepted, or if a cut cell has no EB
  * normal, the cell has no flux through its EB face: its stencil is empty with w_B = 0. The stencils are computed once,
  * in define, and contain neither the b-coefficient nor the face area.
@@ -221,7 +221,7 @@ protected:
 
   /**
    * @brief Compute the one-sided normal derivative at the EB face of a cut cell.
-   * @details Runs the neighbourhood and order search described for the class. If no stencil is found, w_B = 0 and the
+   * @details Runs the neighborhood and order search described for the class. If no stencil is found, w_B = 0 and the
    * stencil is empty.
    * @param[out] a_boundaryWeight Weight w_B of the boundary value phi_B
    * @param[out] a_stencil        Stencil over PETSc rows of the cell's phase
@@ -239,17 +239,17 @@ protected:
                                  const VolIndex&  a_vof) const noexcept;
 
   /**
-   * @brief Try to compute the one-sided normal derivative at the EB face of a cut cell, for one neighbourhood and one
+   * @brief Try to compute the one-sided normal derivative at the EB face of a cut cell, for one neighborhood and one
    * order.
-   * @details Gathers the cells of the neighbourhood as described for the class, and fits them by least squares.
+   * @details Gathers the cells of the neighborhood as described for the class, and fits them by least squares.
    * @param[out] a_boundaryWeight Weight w_B of the boundary value phi_B
    * @param[out] a_stencil        Stencil over PETSc rows of the cell's phase
    * @param[in]  a_phase          Phase
    * @param[in]  a_level          Grid level
    * @param[in]  a_din            Grid index on the level
    * @param[in]  a_vof            Cut cell
-   * @param[in]  a_neighborhood   Neighbourhood of the cut cell to take cells from
-   * @param[in]  a_order          Order of the fit. Also the radius of the neighbourhood.
+   * @param[in]  a_neighborhood   Neighborhood of the cut cell to take cells from
+   * @param[in]  a_order          Order of the fit. Also the radius of the neighborhood.
    * @return True if there were enough cells for the fit, it succeeded and w_B > 0, in which case a_boundaryWeight and
    * a_stencil are set.
    */

@@ -271,7 +271,7 @@ protected:
 
   /**
    * @brief Number of cells along the scan line that can be passed over without evaluating the implicit function.
-   * @details A signed distance function changes by at most the distance travelled, so a cell centre closer than
+   * @details A signed distance function changes by at most the distance traveled, so a cell center closer than
    * a_slack to the last evaluated point cannot cross the regular/covered threshold. Returns zero unless the
    * distance skip is enabled, because implicit functions that are not signed distance functions (noise-displaced
    * surfaces, for example) can change faster than that.

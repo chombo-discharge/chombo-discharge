@@ -44,14 +44,14 @@ check(const bool a_condition, const std::string& a_what)
 
 /**
  * @brief The exact solution of the stationary SP1 equation kappa Psi - div(grad(Psi)/(3 kappa)) = eta/c in free space,
- * for the Gaussian source eta = A exp(-R^2/(2 sigma^2)) centred on the axis.
+ * for the Gaussian source eta = A exp(-R^2/(2 sigma^2)) centered on the axis.
  * @details With lambda^2 = 3 kappa^2 the equation is the screened Poisson equation lap(Psi) - lambda^2 Psi = -3 kappa
  * eta/c, whose solution for a normalized Gaussian of width sigma is
  *
  *   u(R) = exp(lambda^2 sigma^2/2) / (8 pi R) * [exp(-lambda R) erfc((lambda sigma^2 - R)/(sqrt(2) sigma))
  *                                              - exp(lambda R) erfc((lambda sigma^2 + R)/(sqrt(2) sigma))].
  *
- * @param[in] a_R     Distance from the centre of the source.
+ * @param[in] a_R     Distance from the center of the source.
  * @param[in] a_kappa Absorption coefficient.
  * @param[in] a_amp   Source amplitude A.
  * @param[in] a_sigma Source width.
@@ -64,7 +64,7 @@ exactPsi(const Real a_R, const Real a_kappa, const Real a_amp, const Real a_sigm
   const Real s2     = std::sqrt(2.0) * a_sigma;
   const Real scale  = 3.0 * a_kappa * a_amp / Units::c * std::pow(2.0 * Units::pi * a_sigma * a_sigma, 1.5);
 
-  // the limit R -> 0, which the cell centres never reach exactly but may come close to
+  // the limit R -> 0, which the cell centers never reach exactly but may come close to
   const Real R = std::max(a_R, 1.E-12);
 
   const Real u = std::exp(0.5 * lambda * lambda * a_sigma * a_sigma) / (8.0 * Units::pi * R) *
@@ -79,7 +79,7 @@ exactPsi(const Real a_R, const Real a_kappa, const Real a_amp, const Real a_sigm
  * bodies of revolution.
  * @param[in] a_amr  The mesh.
  * @param[in] a_phi  The solution.
- * @param[in] a_ctr  z-coordinate of the source centre.
+ * @param[in] a_ctr  z-coordinate of the source center.
  * @param[in] a_kap  Absorption coefficient.
  * @param[in] a_amp  Source amplitude.
  * @param[in] a_sig  Source width.
@@ -155,7 +155,7 @@ main(int argc, char* argv[])
   const RealVect v        = RadiativeTransferStepper::options().value<RealVect>(stepperBlock, "blob_center");
   const Real     minOrder = applicationOptions().value<Real>(applicationBlock(), "min_order");
 
-  check(v[0] == 0.0, "the source must be centred on the axis");
+  check(v[0] == 0.0, "the source must be centered on the axis");
 
   const Case::Json& cells = dischargeCase->value("mesh.coarsest_domain");
 

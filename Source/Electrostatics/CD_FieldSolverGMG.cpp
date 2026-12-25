@@ -1117,7 +1117,7 @@ FieldSolverGMG::setupMultigrid()
   m_multigridSolver->init(phi, rhs, finestLevel, 0);
 
   // If an outer Krylov solver is requested, set the bottom solver once (AMRVCycle needs it) and define the adapter
-  // that exposes the V-cycle as a preconditioner. Reuses the just-initialised multigrid solver and its operators.
+  // that exposes the V-cycle as a preconditioner. Reuses the just-initialized multigrid solver and its operators.
   if (m_krylovSettings.usesKrylov()) {
     m_multigridSolver->setBottomSolver(finestLevel, 0);
 

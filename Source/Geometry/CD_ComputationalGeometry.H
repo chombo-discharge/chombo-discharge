@@ -704,7 +704,7 @@ protected:
   std::vector<std::pair<RealBox, int>> m_tagBoxes;
 
   /**
-   * @brief Angle, in degrees, between neighbouring normals above which an irregular box is split.
+   * @brief Angle, in degrees, between neighboring normals above which an irregular box is split.
    * @details The angle the grids are built or were read with: m_inputRefineAngle if that is set, otherwise the angle
    * the Driver tags with.
    */
@@ -893,7 +893,7 @@ protected:
    * @param[in] a_amrDomains       Domains of the AMR levels, from the coarsest to a_stopDomain.
    * @param[in] a_probLo           Lower-left corner of the domain.
    * @param[in] a_startDx          Grid spacing on a_startDomain in each direction.
-   * @param[in] a_refineAngle      Angle, in degrees, between neighbouring normals above which a box is split.
+   * @param[in] a_refineAngle      Angle, in degrees, between neighboring normals above which a box is split.
    * @param[in] a_maxGhostEB       Ghost cells a box is grown by when it is classified.
    * @param[in] a_minBlockSize     Tile size.
    * @param[in] a_maxBlockSize     Super-tile size.
@@ -1039,7 +1039,7 @@ protected:
    * - A phase carrying no implicit function is regular everywhere.
    * - Irregular as soon as two nodes disagree under isFluid, since some cell of the grown region is then cut in
    *   the sense the shop reconstructs cut cells. That is exact whatever the implicit function does away from its
-   *   zero set, unlike ScanShop's cell-centre test against half a diagonal, which assumes a distance function and
+   *   zero set, unlike ScanShop's cell-center test against half a diagonal, which assumes a distance function and
    *   is defeated by a smooth union growing faster than one.
    * - Regular or covered by the verdict every node shares, on the stop level or where the nearest node value
    *   exceeds a cell width. Nothing finer describes the stop level, so the rule below would cost tiles and buy
@@ -1111,7 +1111,7 @@ protected:
   fallsApartWhenCut(const Box& a_box, const int a_level, const phase::which_phase a_phase) const;
 
   /**
-   * @brief Whether the interface turns by more than m_refineAngle between neighbouring cut cells of a box.
+   * @brief Whether the interface turns by more than m_refineAngle between neighboring cut cells of a box.
    * @details No index space exists at this point; the cut cells are reconstructed from the implicit function
    * on the level, as the polyhedral shop reconstructs them, and the normal of each is that of its interface
    * polygon. That normal depends on the edge roots alone, so it is a property of the zero set: the implicit
@@ -1122,8 +1122,8 @@ protected:
    *   grown = grow(box, 1) & domain
    *   node values over grown, once per node; edge crossings bisected once and shared
    *   for each cell in grown: if it is cut and closes, n(cell) = polygon normal
-   *   for each cut cell in the box and each cut neighbour in its 3^D block:
-   *     angle > m_refineAngle: Interior if the neighbour is in the box, Ring if in the grown ring;
+   *   for each cut cell in the box and each cut neighbor in its 3^D block:
+   *     angle > m_refineAngle: Interior if the neighbor is in the box, Ring if in the grown ring;
    *     normals facing (dot < 0): Medial
    *   the first pair inside the box decides; a ring pair decides only if the box has none of its own
    *
@@ -1204,8 +1204,8 @@ protected:
    * @param[in] a_level   Level the cell is on.
    * @param[in] a_phase   Phase whose implicit function is tested.
    * @param[in] a_refined Whether each cell around a_cell is covered by the level above; its box contains every
-   * face neighbour of a_cell inside the domain.
-   * @return True if some face of a_cell toward a refined neighbour is pierced at its middle.
+   * face neighbor of a_cell inside the domain.
+   * @return True if some face of a_cell toward a refined neighbor is pierced at its middle.
    */
   bool
   piercedSeamFace(const IntVect&           a_cell,
@@ -1316,15 +1316,15 @@ protected:
    * of that face: the coarse chord then has no crossing to match the two the children have, and the two
    * descriptions cannot be reconciled. Such a cell is tagged so that the level above covers it too.
    *
-   * Only the cells on the coarse side of a level boundary are examined -- a cell whose neighbours are all at its
+   * Only the cells on the coarse side of a level boundary are examined -- a cell whose neighbors are all at its
    * own level takes its chords from the same nodes they do, and a cell the level above already covers is not on
    * the coarse side of anything. That is a shell around the tiled region rather than its volume, so the test is
    * cheap however deep the levels go.
    *
-   * Face neighbours are the whole test, even though the four cells meeting along a doubly crossed edge can
+   * Face neighbors are the whole test, even though the four cells meeting along a doubly crossed edge can
    * include one that meets the refined region along that edge alone. Of the other three, the two sharing a face
    * with the refined one carry the same edge and are tagged on this pass, and once they are refined the fourth
-   * has a refined face neighbour and is taken on the next, which is what the repeated passes are for.
+   * has a refined face neighbor and is taken on the next, which is what the repeated passes are for.
    *
    * A face toward the level above that is pierced at its middle (piercedSeamFace) is tagged for the same reason:
    * the level above describes an opening there that the cell cannot match.

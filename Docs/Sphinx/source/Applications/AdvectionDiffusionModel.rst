@@ -12,16 +12,16 @@ The equation of motion is
 
 The full implementation for this model consists of the following classes:
 
-* ``AdvectionDiffusionStepper``, which implements :ref:`Chap:TimeStepper`.
-* ``AdvectionDiffusionSpecies``, which implements :ref:`Chap:CdrSpecies`, and thus parses the initial condition into the problem.
-* ``AdvectionDiffusionTagger``, which implements :ref:`Chap:CellTagger` and flags cells for refinement and coarsening.
+* :doxy:`AdvectionDiffusionStepper <classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionStepper>`, which implements :ref:`Chap:TimeStepper`.
+* :doxy:`AdvectionDiffusionSpecies <classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionSpecies>`, which implements :ref:`Chap:CdrSpecies`, and thus parses the initial condition into the problem.
+* :doxy:`AdvectionDiffusionTagger <classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionTagger>`, which implements :ref:`Chap:CellTagger` and flags cells for refinement and coarsening.
 
 This module only uses :ref:`Chap:CdrSolver`.
 
 .. tip::
    
    The source code for this problem is found in :file:`$DISCHARGE_HOME/Physics/AdvectionDiffusion`.
-   See `AdvectionDiffusionStepper <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionStepper.html>`_ for the C++ API for this time stepper.
+   See :doxy:`AdvectionDiffusionStepper <classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionStepper>` for the C++ API for this time stepper.
 
 Time stepping
 -------------
@@ -29,11 +29,11 @@ Time stepping
 Two time stepping algorithms are supported:
 
 #. A second-order Runge-Kutta method (Heun's method).
-#. An implicit-explicit method (IMEX) which uses corner-transport upwind (CTU, see :ref:`Chap:CdrCTU`) and a Crank-Nicholson diffusion solve.
+#. An implicit-explicit method (IMEX) which uses corner-transport upwind (CTU, see :ref:`Chap:CdrCTU`) and a Crank-Nicolson diffusion solve.
 
    .. important::
 
-      The Crank-Nicholson method is known to be marginally stable.
+      The Crank-Nicolson method is known to be marginally stable.
 
 See :ref:`Chap:AdvectionDiffusionOptions` to see how to select between these two algorithms.
 
@@ -69,7 +69,7 @@ We seek the update
    
    \frac{\phi^{k+1} - \phi^k}{\Delta t} - \frac{1}{2}\left[\nabla\left(D\nabla\phi^k\right) + \nabla\left(D\nabla\phi^{k+1}\right)\right] = -\nabla\cdot\mathbf{v}\phi^{k+1/2},
 
-which is a Crank-Nicholson discretization of the diffusion equation with a source term centered on :math:`k+1/2`.
+which is a Crank-Nicolson discretization of the diffusion equation with a source term centered on :math:`k+1/2`.
 We use the :ref:`Chap:CdrCTU` for obtaining the edge states :math:`\phi^{k+1/2}` and then complete the update by solving the corresponding Helmholtz equation
 
 .. math::
@@ -110,10 +110,9 @@ ____________
 
 For a more general way of specifying initial data, ``AdvectionDiffusionStepper`` has a public member function
 
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
-   :language: c++
-   :dedent: 2
-   :lines: 155-160
+.. code-block:: c++
+
+   void setInitialData(const std::function<Real(const RealVect& a_position)>& a_initData) noexcept;
 
 In a case file, ``stepper.initial_data`` sets the initial data as a function setting of the position ``pos``, e.g.
 
@@ -137,7 +136,7 @@ The default velocity field for this class is
    v_y &=  r\omega\cos\theta, \\
    v_z &= 0,
 
-where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{x}{y}`.
+where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{y}{x}`.
 I.e. the flow field is a circulation around the Cartesian grid origin.
 
 To adjust the velocity field through :math:`\omega`, set ``stepper.omega``.
@@ -147,10 +146,9 @@ ____________
 
 For a more general way of setting a user-specified velocity, ``AdvectionDiffusionStepper`` has a public member function
 
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
-   :language: c++
-   :dedent: 2
-   :lines: 162-167
+.. code-block:: c++
+
+   void setVelocity(const std::function<RealVect(const RealVect& a_position)>& a_velocity) noexcept;
 
 In a case file, ``stepper.velocity`` sets the velocity, a vector, as a function setting of the position ``pos``, e.g.
 
@@ -175,10 +173,9 @@ ____________
 
 For a more general way of setting the diffusion coefficient, ``AdvectionDiffusionStepper`` has a public member function
 
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
-   :language: c++
-   :dedent: 2
-   :lines: 169-174
+.. code-block:: c++
+
+   void setDiffusionCoefficient(const std::function<Real(const RealVect& a_position)>& a_diffusion) noexcept;
 
 In a case file, ``stepper.diffusion_coefficient`` sets the diffusion coefficient as a function setting of the position ``pos``, e.g.
 
@@ -228,12 +225,16 @@ Solver configuration
 --------------------
 
 The ``AdvectionDiffusionStepper`` and ``AdvectionDiffusionTagger`` classes are configured in the ``stepper`` block (with ``"type": "AdvectionDiffusion"``) and the ``stepper.tagger`` block (with ``"type": "AdvectionDiffusionTagger"``) of the case file.
-The configuration options for ``AdvectionDiffusionStepper`` are given below:
+The main choices in the ``stepper`` block are:
 
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :language: c++
-   :start-at: AdvectionDiffusionStepper::options()
-   :end-at: return table;
+* ``integrator``: the time integrator, either ``"heun"`` or ``"imex"`` (the default).
+* ``cfl``: the time step as a fraction of the stability limit, which for ``heun`` is the combined advection-diffusion limit and for ``imex`` the advective limit only.
+* ``advection`` and ``diffusion``: switch the advective and diffusive terms on or off (they cannot both be off, and ``imex`` needs advection).
+* ``min_dt`` and ``max_dt``: bounds on the time step.
+* ``diffco``, ``omega`` and ``blob_amplitude``, ``blob_radius``, ``blob_center``: the defaults described above, used when ``diffusion_coefficient``, ``velocity`` or ``initial_data`` are not given.
+* ``cdr`` and ``tagger``: the options of the CDR solver and the cell tagger.
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceAdvectionDiffusion` and :ref:`Chap:ReferenceAdvectionDiffusionTagger`.
 
 Examples
 --------

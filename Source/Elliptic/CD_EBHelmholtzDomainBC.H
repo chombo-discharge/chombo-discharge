@@ -127,7 +127,7 @@ public:
    * higher-order or centroid-based flux) this value must change with it.
    *
    * How to choose it: read off the coefficient of phi_i in getFaceFlux(). For the shipped discretizations:
-   *   - Dirichlet -> 2. The boundary value sits half a cell from the cell centre, so the one-sided difference
+   *   - Dirichlet -> 2. The boundary value sits half a cell from the cell center, so the one-sided difference
    *     (phi_b - phi_i)/(dx/2) carries a factor of 2 on phi_i.
    *   - Neumann   -> 0. The flux is prescribed independently of phi_i, so it does not feed the diagonal.
    *

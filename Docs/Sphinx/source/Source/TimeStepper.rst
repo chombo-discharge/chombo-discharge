@@ -10,16 +10,29 @@ Because ``TimeStepper`` and not :ref:`Chap:Driver` owns the solvers as class mem
 
 .. tip::
 
-   Here is the `TimeStepper C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classTimeStepper.html>`_
+   The full interface is documented on the :doxy:`TimeStepper <classTimeStepper>` page of the C++ API, declared in :doxy:`CD_TimeStepper.H <CD__TimeStepper_8H>`.
 
 Basic functions
 ===============
 
 There are numerous functions that must be implemented and coordinated in order to provide a full-fledged ``TimeStepper`` for various problems.
-Below, we include the current header file for ``TimeStepper``.
+The pure virtual functions, which every ``TimeStepper`` implements, are
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++   
+.. code-block:: c++
+
+   void setupSolvers() override;
+   void registerRealms() override;
+   void initialData() override;
+   void postInitialize() override;
+   void postCheckpointSetup() override;
+   Real computeDt() override;
+   Real advance(Real a_dt) override;
+   void printStepReport() override;
+   void regrid(int a_lmin, int a_oldFinestLevel, int a_newFinestLevel) override;
+   void postRegrid() override;
+
+The remaining virtual functions (``solvers``, ``allocate``, ``registerOperators``, the checkpoint and plot routines, ``synchronizeSolverTimes``, ``preRegrid``, and the load-balancing routines) have defaults, which are described below.
+The :ref:`Chap:AdvectionDiffusionModel` is a complete, small implementation, see :doxy:`AdvectionDiffusionStepper <classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionStepper>`, and is used as the running example on this page.
 
 Setup routines
 ==============
@@ -55,13 +68,18 @@ This routine is called *prior* to creating grids, so it is not possible to alloc
 The rationale for this design is that :ref:`Chap:AmrMesh` must know relatively early which part of the AMR infrastructure that will be instantiated, so the solvers are created before allocating the grids.
 It is still quite possible to parse lots of data into the solvers, e.g., setting input variables.
 
-To provide an example, the code snippet below shows the implementation of this routine for the ``TimeStepper`` implementation for the :ref:`Chap:AdvectionDiffusionModel`:
+In the :ref:`Chap:AdvectionDiffusionModel`, for example, ``setupSolvers`` creates the species (initial data, and whether it advects and diffuses), hands it to the advection-diffusion solver, and gives the solver its options, phase, realm, :ref:`Chap:AmrMesh` and :ref:`Chap:ComputationalGeometry`.
+A typical solver setup looks like
 
 .. _List:AdvectionDiffusionStepperSetupSolvers:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``setupSolvers`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 209-234
+.. code-block:: c++
+
+   m_solver->setSpecies(m_species);
+   m_solver->parseOptions();
+   m_solver->setPhase(m_phase);
+   m_solver->setAmr(m_amr);
+   m_solver->setComputationalGeometry(m_computationalGeometry);
+   m_solver->setRealm(m_realm);
 
 solvers
 -------
@@ -69,13 +87,16 @@ solvers
 ``solvers`` lists the solvers of the ``TimeStepper``, each with the instance name that its variables are published under.
 The defaults of ``allocate``, ``registerOperators``, ``writeCheckpointData``, ``readCheckpointData``, ``variables``, ``synchronizeSolverTimes`` and ``preRegrid`` act on these solvers, in the order of the list, so a ``TimeStepper`` whose versions of these routines only forward to its solvers does not implement them.
 The list is only complete after ``setupSolvers``.
-For the :ref:`Chap:AdvectionDiffusionModel`, it is
+The :ref:`Chap:AdvectionDiffusionModel` has a single solver, published as ``cdr``:
 
 .. _List:AdvectionDiffusionStepperSolvers:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``solvers`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 236-248
+.. code-block:: c++
+
+   std::vector<std::pair<std::string, Solver*>>
+   AdvectionDiffusionStepper::solvers() const
+   {
+     return {{"cdr", &(*m_solver)}};
+   }
 
 .. _Chap:RegisterOperators:
 
@@ -98,28 +119,18 @@ More commonly, ``chombo-discharge`` solvers will contain a routine that register
 A valid ``TimeStepper`` implementation *must* register all required operators in the function ``registerOperators()``, but this is usually done by letting the solvers register what they need.
 Failure to do so will issue a run-time error.
 Solvers will typically allocate a subset of these operators, but for multiphysics code that use both fluid and particles, most of these will be in use.
-The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, lets each solver register what it needs:
-
 .. _List:AdvectionDiffusionStepperRegister:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``registerOperators`` routine.
-   :language: c++
-   :lines: 215-223
+
+The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, calls ``registerOperators`` on each solver in the ``solvers`` list, so that each solver registers what it needs.
 
 allocate
 --------
 
 ``allocate`` is used for allocating particle and mesh data that is required during simulations. 
 This step is done *after* the grids have been initialized by :ref:`Chap:AmrMesh` *and* during regrids.
-The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
-
 .. _List:AdvectionDiffusionStepperAllocate:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``allocate`` routine.
-   :language: c++
-   :lines: 205-213
 
-In the above snippet, ``TimeStepper`` only calls the solver allocation functions (solvers generally know how to allocate their own internal data).
+The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, only calls ``allocate`` on each solver in the ``solvers`` list (solvers generally know how to allocate their own internal data).
 For more complex problems this routine will probably allocate additional data that only lives within ``TimeStepper`` (and not the solvers). 
 
 initialData
@@ -128,17 +139,11 @@ initialData
 ``initialData`` is called by :ref:`Chap:Driver` setup routines after the ``allocate`` step, and has responsibility of setting up the problem with initial data.
 This can occasionally be simple, or for coupled problems it might be highly complex.
 For discharge problems, this can involve filling the solvers with initial densities, and solving the Poisson equation for obtaining the electric field.
-A simpler example is again given by :ref:`Chap:AdvectionDiffusionModel`:
-
 .. _List:AdvectionDiffusionStepperInitialData:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``initialData`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 261-281
 
-The above code defers the initialization of the density in the advection-diffusion-reaction solver to the actual solver implementation.
+A simpler example is again given by :ref:`Chap:AdvectionDiffusionModel`, which defers the initialization of the density to the advection-diffusion solver, which fills it from the species' initial data.
 Here, one could equally well have fetched the density directly from the solver and set it to something else by simply iterating through the grid cells (or setting it through other means).
-In addition, source terms are set to zero, as are boundary fluxes. 
+In addition, the source term and the boundary flux on the embedded boundary are set to zero, and the solver is given its diffusion coefficient and velocity.
 
 postInitialize
 --------------
@@ -172,10 +177,10 @@ variables
 ``variables`` returns the variables that ``TimeStepper`` publishes, its solvers' variables included, in the order they are plotted.
 The function signature is
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 205-211
-   :dedent: 2
+.. code-block:: c++
+
+   virtual VariableTable
+   variables() const;
 
 Each variable has a name, a unit, the kind of data it is stored as, where in the cell it is stored, the names of its components in plot files, whether it is plotted, and a function that writes it to one level of a plot file.
 The :ref:`Chap:Driver` uses the table to allocate the plot data, to name its components, and to fill it level by level, so a variable's plot function must write as many components as it has plot names.
@@ -183,10 +188,17 @@ Solvers publish their own tables, which a ``TimeStepper`` adds to its table with
 The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, publishes the variables of each solver under its instance name:
 
 .. _List:AdvectionDiffusionStepperVariables:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``variables`` routine.
-   :language: c++
-   :lines: 249-261
+.. code-block:: c++
+
+   VariableTable table;
+
+   for (const auto& solver : this->solvers()) {
+     table.append(solver.second->variables(), solver.first);
+   }
+
+   return table;
+
+See :doxy:`VariableTable <classVariableTable>` for the entries of the table.
 
 .. tip::
 
@@ -202,19 +214,17 @@ The data is declared in a ``CheckpointData`` object, under a name per variable, 
 ``Driver`` then writes all declared data (see :ref:`Chap:RestartingSimulations`).
 The function signature is
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 180-189
-   :dedent: 2
+.. code-block:: c++
 
+   virtual void
+   writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const;
+
+See :doxy:`CheckpointData <classCheckpointData>` for how data is declared.
 Usually, the solvers know themselves what data to put in the checkpoint files and these routines are then pretty simple.
-The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
 
 .. _List:AdvectionDiffusionStepperWriteChkData:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``writeCheckpointData`` routine.
-   :language: c++
-   :lines: 225-235
+
+The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, calls ``writeCheckpointLevel`` on each solver in the ``solvers`` list.
 
 When implementing the function, it is important to add any data that is required when restarting the simulation.
 It is also beneficial to *not* add data that is not required since this will just lead to larger files.
@@ -232,19 +242,16 @@ readCheckpointData
 The data is declared with ``readVariable`` and ``readParticles``, under the names that ``writeCheckpointData`` used, and ``Driver`` then reads it.
 The data is read on a level-by-level basis, with a function signature
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 193-202
-   :dedent: 2
+.. code-block:: c++
+
+   virtual void
+   readCheckpointData(CheckpointData& a_checkpoint, int a_lvl);
 
 Solvers will normally already know what data to read into their data members.
-The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
 
 .. _List:AdvectionDiffusionStepperReadChkData:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``readCheckpointData`` routine.
-   :language: c++
-   :lines: 237-247
+
+The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, calls ``readCheckpointLevel`` on each solver in the ``solvers`` list.
 
 Advance routines
 ================
@@ -260,17 +267,12 @@ We have chosen to call this a trial time step because
 
 The calculation of a time step can be quite involved, depending on the application being implemented.
 Moreover, many ``TimeStepper`` implementations will provide hooks for swapping algorithms, and in this case the time step might be limited differently.
-For the :ref:`Chap:AdvectionDiffusionModel` the implementation is as follows:
-
 .. _List:AdvectionDiffusionStepperComputeDt:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``computeDt`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 302-355
 
-In the code above, ``TimeStepper`` supports both fully explicit advection-diffusion advances as well as split-step advances with implicit diffusion.
-Depending on how the user chooses to run the code, the time step is therefore computed differently.
-At the bottom of the above code, hard limits on the time step are also enforced.
+The :ref:`Chap:AdvectionDiffusionModel` is an example.
+It supports both fully explicit advection-diffusion advances (Heun's method) and advances with explicit advection and implicit diffusion (IMEX).
+Depending on how the user chooses to run the code, the time step is therefore computed differently: from the advection-diffusion limit for the explicit method and from the advective limit alone when diffusion is implicit.
+The step is finally clamped between user-specified minimum and maximum time steps.
 
 advance
 -------
@@ -278,10 +280,10 @@ advance
 The ``advance`` method has responsibility for advancing physics module one time step, and is called by ``Driver``.
 The function signature is
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 285-292
-   :dedent: 2
+.. code-block:: c++
+
+   virtual Real
+   advance(Real a_dt) = 0;
 
 As mentioned in the documentation for this method, the function takes a trial time step ``a_dt`` which is the physical time step.
 This time step is the one computed by ``computeDt``.
@@ -291,14 +293,23 @@ The implementation of the ``advance`` method is usually the most time-consuming 
 For simpler problems this routine is relatively straightforward to implement, however, also in a way that involves AMR and cut-cells.
 
 .. _List:AdvectionDiffusionStepperAdvance:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``advance`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 357-451
 
-In the above code we have included the part of the ``advance`` routine that executes Heun's method for advancing the scalar.
-This code also fetches temporaries from the ``AmrMesh`` scratch pool for the coefficients and the intermediate state, and enforces boundary conditions, all of which include AMR.
-At the way out of the routine the solution is coarsened and the ghost cells are updated, and the trial time step (``a_dt``) is returned.
+The :ref:`Chap:AdvectionDiffusionModel` advances the scalar with Heun's method or with the IMEX method, using temporaries fetched from the :ref:`Chap:AmrMesh` scratch pool for the intermediate states.
+The core of Heun's method reads
+
+.. code-block:: c++
+
+   m_solver->computeDivJ(k1, state, 0.0, a_dt, conservativeOnly, addEbFlux, addDomainFlux);
+   DataOps::copy(yp, state);
+   DataOps::incr(yp, k1, -a_dt);
+
+   m_solver->computeDivJ(k2, yp, 0.0, a_dt, conservativeOnly, addEbFlux, addDomainFlux);
+   DataOps::incr(state, k1, -0.5 * a_dt);
+   DataOps::incr(state, k2, -0.5 * a_dt);
+
+Here, the solver computes the divergence of the flux, including the boundary conditions, on all levels and across the cut cells.
+At the end of ``advance`` the solution is coarsened and its ghost cells are updated, and the trial time step (``a_dt``) is returned.
+See :doxy:`AdvectionDiffusionStepper <classPhysics_1_1AdvectionDiffusion_1_1AdvectionDiffusionStepper>` for the full description.
 
 synchronizeSolverTimes
 ----------------------
@@ -306,13 +317,10 @@ synchronizeSolverTimes
 ``synchronizeSolverTimes`` is called after the ``advance`` method and is used to update the simulation time for all solvers.
 Again, this routine exists because there is often a physical time to be tracked by the solvers (e.g., enforcement of time-dependent voltage applications).
 This routine simply ensures that ``TimeStepper`` and all solvers that ``TimeStepper`` owns see the same physical time, number of steps, and time step sizes.
-The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, is
-
 .. _List:AdvectionDiffusionStepperSync:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``synchronizeSolverTimes`` routine.
-   :language: c++
-   :lines: 263-275
+
+The default, which the :ref:`Chap:AdvectionDiffusionModel` uses, stores the step, time and time step in ``TimeStepper`` and calls ``setTime`` on each solver in the ``solvers`` list.
+A ``TimeStepper`` that overrides it should do the same for its own solvers.
 
 printStepReport
 ---------------
@@ -333,10 +341,10 @@ Returning ``dt = 0.0`` from ``computeDt`` instead makes :ref:`Chap:Driver` treat
 and write a crash file instead of clean output.
 The function signature is
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 348-355
-   :dedent: 2
+.. code-block:: c++
+
+   bool
+   keepGoing() const;
 
 Regrid routines
 ===============
@@ -350,13 +358,9 @@ preRegrid
 
 ``preRegrid`` should perform any necessary pre-regrid operations that are necessary in order to call the ``regrid``.
 This will virtually always include caching the old-grid simulation state, both for the solvers and also for internal data in ``TimeStepper`` 
-Solvers usually know how to do this, and in some cases this function can be deceptively simple, as illustrated by the default, which the :ref:`Chap:AdvectionDiffusionModel` uses:
-
 .. _List:AdvectionDiffusionStepperPreRegrid:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of the ``preRegrid`` routine.
-   :language: c++
-   :lines: 277-285
+
+Solvers usually know how to do this, and in some cases this function can be deceptively simple, as illustrated by the default, which the :ref:`Chap:AdvectionDiffusionModel` uses: it calls ``preRegrid`` on each solver in the ``solvers`` list.
 
 Other implementations of ``TimeStepper`` may have substantially more complicated ``preRegrid`` routines.
 
@@ -365,14 +369,16 @@ regrid
 
 ``regrid`` is the function that performs an actual regrid operation.
 At the time when ``regrid`` is called, the old grids are already destroyed and are only available through the cached data.
-Solvers are usually implemented with their own regrid routine, and if the only things that need to be regridded are the solvers, the implementation of this routine can be comparatively simple, as illustrated below for the :ref:`Chap:AdvectionDiffusionModel`:
-
 .. _List:AdvectionDiffusionStepperRegrid:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``regrid`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 453-472
 
+Solvers are usually implemented with their own regrid routine, and if the only things that need to be regridded are the solvers, the implementation of this routine can be comparatively simple.
+The :ref:`Chap:AdvectionDiffusionModel`, for example, regrids its solver and then sets the source term, boundary flux, diffusion coefficient and velocity on the new grids:
+
+.. code-block:: c++
+
+   m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
+   m_solver->setSource(0.0);
+   m_solver->setEbFlux(0.0);
 
 For other ``TimeStepper`` implementations this routine can become much more complex.
 The :ref:`Chap:ItoKMC`, for example, will regrid not only solver data but also internal mesh and particle data, recompute conductivities, deposit particles, handle superparticles, and prepare the simulation state for the next time step.
@@ -404,10 +410,10 @@ loadBalanceThisRealm
 
 The function signature for this function is
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 357-364
-   :dedent: 2
+.. code-block:: c++
+
+   virtual bool
+   loadBalanceThisRealm(const std::string& a_realm) const;
 
 This function must return true if the input :ref:`Chap:Realm` (``a_realm``) should be load balanced.
 
@@ -416,20 +422,22 @@ loadBalanceBoxes
 
 If ``loadBalanceThisRealm`` returns true, the following function is responsible for actually regenerating the grids:
 
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
-   :language: c++
-   :lines: 366-386
-   :dedent: 2
+.. code-block:: c++
+
+   virtual void
+   loadBalanceBoxes(Vector<Vector<int>>&             a_procs,
+                    Vector<Vector<Box>>&             a_boxes,
+                    const std::string&               a_realm,
+                    const Vector<DisjointBoxLayout>& a_grids,
+                    int                              a_lmin,
+                    int                              a_finestLevel);
 
 This is called if ``loadBalanceThisRealm`` evaluates to true, and in this case the ``TimeStepper`` should compute a new set of rank ownership for the input grid boxes.
 Observe that ``loadBalanceBoxes`` occurs for the entire AMR hierarchy, where the outer vector of ``a_procs`` and ``a_boxes`` is the grid level, and the inner vectors describe the ownership of each box.
-The default implementation of this function ensures that when we load balance a level, we account for the accumulated load on coarser levels (see :ref:`TimeStepperloadBalanceBoxes`).
+The default implementation of this function ensures that when we load balance a level, we account for the accumulated load on coarser levels (see :ref:`the default <TimeStepperloadBalanceBoxes>`).
 
 .. _TimeStepperloadBalanceBoxes:
-.. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.cpp
-   :caption: Default implementation of ``loadBalanceBoxes``.
-   :language: c++
-   :lines: 107-137
 
-In the above, we use the ``Loads`` class to hold the computational load for each rank, and on each level we compute the load for each patch to be equal to the number of grid cells in the patch.
-This is later load balanced in ``LoadBalancing::makeBalance``, which is a routine that ensures that when we assign boxes on some grid level :math:`l`, we account for loads already assigned on coarser grid levels.
+The default takes the load of a patch to be its number of grid cells, and assigns the patches to ranks with :doxy:`LoadBalancing <classLoadBalancing>`, carrying the per-rank loads (a :doxy:`Loads <classLoads>` object) from coarser to finer levels.
+An implementation that load balances with other loads typically computes a load per patch on each level and calls ``LoadBalancing::makeBalance`` in the same way.
+If it does, ``getCheckpointLoads`` should return the same loads, since :ref:`Chap:Driver` uses those for load-balanced restarts.

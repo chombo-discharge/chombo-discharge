@@ -73,7 +73,7 @@ Advances one advection-diffusion equation.
    * - ``blob_center``
      - list of 3 numbers
      - ``[0.0, 0.25, 0.0]``
-     - Centre x0 of the initial blob. Unit: m.
+     - Center x0 of the initial blob. Unit: m.
    * - ``cdr``
      - block
      - required
@@ -237,7 +237,7 @@ Advances the CDR plasma equations with a Godunov splitting.
    * - ``source_comp``
      - list of number or string or booleans
      - ``["interp"]``
-     - How densities enter the reaction terms. ["interp"] uses cell-centred densities, interpolated to cut-cell centroids. ["upwind", p] uses, for the first plasma species only, an upwind density weighted by face velocity to the power p, which can stabilize the electron drift-ionization coupling. Can be changed while running.
+     - How densities enter the reaction terms. ["interp"] uses cell-centered densities, interpolated to cut-cell centroids. ["upwind", p] uses, for the first plasma species only, an upwind density weighted by face velocity to the power p, which can stabilize the electron drift-ionization coupling. Can be changed while running.
    * - ``physics``
      - block
      - required
@@ -357,7 +357,7 @@ Advances the CDR plasma equations with implicit-explicit spectral deferred corre
    * - ``source_comp``
      - list of number or string or booleans
      - ``["interp"]``
-     - How densities enter the reaction terms. ["interp"] uses cell-centred densities, interpolated to cut-cell centroids. ["upwind", p] uses, for the first plasma species only, an upwind density weighted by face velocity to the power p, which can stabilize the electron drift-ionization coupling. Can be changed while running.
+     - How densities enter the reaction terms. ["interp"] uses cell-centered densities, interpolated to cut-cell centroids. ["upwind", p] uses, for the first plasma species only, an upwind density weighted by face velocity to the power p, which can stabilize the electron drift-ionization coupling. Can be changed while running.
    * - ``physics``
      - block
      - required
@@ -669,7 +669,7 @@ Solves the Poisson equation once.
    * - ``box_sorting``
      - string
      - ``morton``
-     - Order of the boxes before they are distributed, when load\_balance is true: morton or hilbert keep neighbouring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``.
+     - Order of the boxes before they are distributed, when load\_balance is true: morton or hilbert keep neighboring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``.
    * - ``realm``
      - string
      - ``primal``
@@ -785,7 +785,7 @@ Advances the ItoKMC equations with a Godunov splitting.
    * - ``box_sorting``
      - string
      - ``morton``
-     - Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves (morton, hilbert) keep neighbouring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
+     - Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves (morton, hilbert) keep neighboring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
    * - ``load_indices``
      - list of integers
      - ``[-1]``
@@ -929,7 +929,7 @@ Advances the ItoKMC equations with a Godunov splitting.
    * - ``reactive_E_centering``
      - number
      - ``0.5``
-     - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centred field. At least ``0.0``. At most ``1.0``. Can be changed while running.
+     - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centered field. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``plot_particles``
      - boolean
      - ``false``
@@ -1001,7 +1001,7 @@ Evolves the background ionization until the field settles.
    * - ``box_sorting``
      - string
      - ``morton``
-     - Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves (morton, hilbert) keep neighbouring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
+     - Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves (morton, hilbert) keep neighboring boxes on the same rank. One of ``none``, ``std``, ``shuffle``, ``morton``, ``hilbert``. Can be changed while running.
    * - ``load_indices``
      - list of integers
      - ``[-1]``
@@ -1145,7 +1145,7 @@ Evolves the background ionization until the field settles.
    * - ``reactive_E_centering``
      - number
      - ``0.5``
-     - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centred field. At least ``0.0``. At most ``1.0``. Can be changed while running.
+     - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centered field. At least ``0.0``. At most ``1.0``. Can be changed while running.
    * - ``plot_particles``
      - boolean
      - ``false``
@@ -1269,7 +1269,7 @@ Solves the radiative transfer equation.
    * - ``blob_center``
      - list of 3 numbers
      - required
-     - Centre x0 of the Gaussian source. Unit: m.
+     - Center x0 of the Gaussian source. Unit: m.
    * - ``rte``
      - block
      - required

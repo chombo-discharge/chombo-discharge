@@ -269,7 +269,7 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
     const DataIterator&      dit    = dbl.dataIterator();
     const int                nbox   = dit.size();
 
-    // The boundary area is stored in units of the area of an x-face, or of an r-face at the cell centre in an
+    // The boundary area is stored in units of the area of an x-face, or of an r-face at the cell center in an
     // axisymmetric build, see Measure::ebArea.
     const RealVect dx = m_dx[lvl];
 

@@ -1007,7 +1007,7 @@ AmrMesh::options()
               .atRegrid()
               .add<std::string>("box_sorting",
                                 "Order of the boxes before they are distributed to ranks: along a Morton or Hilbert "
-                                "space-filling curve, which keeps neighbouring boxes on the same rank, lexicographic "
+                                "space-filling curve, which keeps neighboring boxes on the same rank, lexicographic "
                                 "('std'), random ('shuffle') or as generated ('none')")
               .defaultValue(std::string("morton"))
               .choices({"none", "std", "shuffle", "morton", "hilbert"})
@@ -1082,14 +1082,14 @@ AmrMesh::options()
               .atRegrid()
               .advanced()
               .add<std::string>("centroid_interp",
-                                "How cell-centred data is interpolated to the centroids of cut cells, for plot files: "
+                                "How cell-centered data is interpolated to the centroids of cut cells, for plot files: "
                                 "'constant', 'linear', 'taylor', 'lsq', 'pwl', or a limited reconstruction 'minmod', "
                                 "'monotonized_central' or 'superbee', which create no new extrema")
               .defaultValue(std::string("minmod"))
               .choices({"constant", "linear", "taylor", "lsq", "pwl", "minmod", "monotonized_central", "superbee"})
               .advanced()
               .add<std::string>("eb_interp",
-                                "How cell-centred data is interpolated to the centroids of the cut-cell boundaries, "
+                                "How cell-centered data is interpolated to the centroids of the cut-cell boundaries, "
                                 "for boundary fluxes. The same choices as centroid_interp")
               .defaultValue(std::string("minmod"))
               .choices({"constant", "linear", "taylor", "lsq", "pwl", "minmod", "monotonized_central", "superbee"})
@@ -1103,7 +1103,7 @@ AmrMesh::options()
               .advanced()
               .add<Real>("srd_target_volfrac",
                          "State redistribution merges every cut cell whose volume fraction is below this with its "
-                         "neighbours until the merged volume reaches it")
+                         "neighbors until the merged volume reaches it")
               .defaultValue(0.5)
               .minimum(0.0)
               .maximum(1.0)
@@ -3223,7 +3223,7 @@ AmrMesh::sanityCheck() const
   // The number of ghost cells must be strictly smaller than the blocking factor. Because every grid box
   // is a union of min_block_size-aligned tiles, two non-abutting same-level boxes are always >=
   // min_block_size apart; with num_ghost < min_block_size a box's ghost region can therefore only reach
-  // its ABUTTING neighbours. The particle ghost-target build (and Chombo's own halo/exchange machinery)
+  // its ABUTTING neighbors. The particle ghost-target build (and Chombo's own halo/exchange machinery)
   // relies on this, so it is a live requirement -- enforced in optimized builds too, not a CH_assert.
   if (m_numGhostCells >= m_minBlockSize) {
     const std::string msg = "AmrMesh::sanityCheck -- num_ghost = " + std::to_string(m_numGhostCells) +

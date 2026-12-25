@@ -198,7 +198,7 @@ Driver::variables() const
     };
   };
 
-  // The ranks and loads have one component per realm, labelled by the realm.
+  // The ranks and loads have one component per realm, labeled by the realm.
   std::vector<std::string> realmNames;
 
   for (const auto& realm : m_amr->getRealms()) {

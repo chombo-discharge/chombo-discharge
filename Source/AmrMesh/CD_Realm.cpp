@@ -1634,10 +1634,10 @@ Realm::defineParticleGhostMaskSameLevel(LayoutData<ParticleGhostMask>& a_mask,
     pout() << "Realm::defineParticleGhostMaskSameLevel" << endl;
   }
 
-  // A same-level neighbour N contributes a target to this box's cells that lie within a_ghost of N, i.e.
+  // A same-level neighbor N contributes a target to this box's cells that lie within a_ghost of N, i.e.
   // grow(N, a_ghost) & box. NeighborIterator yields the abutting boxes (never self), so the whole build
   // is box-local: each box fills its own CSR with no cross-box writes. Two passes per box (count, pack).
-  // Thread-safe over boxes: distinct boxes write disjoint LayoutData storage, all neighbour lookups are
+  // Thread-safe over boxes: distinct boxes write disjoint LayoutData storage, all neighbor lookups are
   // read-only, and NeighborIterator (mutable cursor) is declared per iteration so it is thread-private.
   const DataIterator& dit  = a_dbl.dataIterator();
   const int           nbox = dit.size();
@@ -1722,7 +1722,7 @@ Realm::defineParticleGhostMaskFineToCoar(LayoutData<ParticleGhostMask>& a_mask,
     a_mask[din].define(a_thisLayout[din]);
 
     // Ring = the VALID coarse cells surrounding this footprint box: reach OUT to grownBox, then remove the
-    // footprint box itself and its abutting footprint neighbours (internal seams).
+    // footprint box itself and its abutting footprint neighbors (internal seams).
     DenseIntVectSet ring(grownBox, true);
     ring -= coFiBox;
 

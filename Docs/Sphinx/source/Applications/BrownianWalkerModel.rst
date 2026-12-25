@@ -82,12 +82,16 @@ Solver configuration
 --------------------
 
 The ``BrownianWalkerStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "BrownianWalker"``.
-Its options are listed with their defaults in :ref:`Chap:ReferenceBrownianWalker`, and declared below:
+Its options are listed with their defaults in :ref:`Chap:ReferenceBrownianWalker`, and are declared in ``BrownianWalkerStepper::baseOptions`` (see :doxy:`BrownianWalkerStepper <classPhysics_1_1BrownianWalker_1_1BrownianWalkerStepper>`).
+The main choices are:
 
-.. literalinclude:: ../../../../Physics/BrownianWalker/CD_BrownianWalkerStepper.cpp
-   :language: c++
-   :start-at: BrownianWalkerStepper::baseOptions(
-   :end-at: .object("tagger", "The cell tagger")
+* ``ito`` and ``tagger``: the Ito solver and the (optional) cell tagger.
+* ``advection`` and ``diffusion``: whether the particles drift and diffuse.
+* ``velocity_field``: ``"rotational"`` (rotation about the :math:`z`-axis with angular velocity ``omega``) or ``"constant"`` (the velocity ``constant_velocity``), and ``diffco``, the diffusion coefficient.
+* ``num_particles``, ``blob_radius`` and ``blob_center``: the initial particles, drawn from a Gaussian blob.
+* ``cfl``: the CFL number of the time step.
+* ``load_balance`` and ``which_balance``: load balancing of the solver's realm, with loads estimated from the mesh or the particles.
+* ``realm``, ``verify_conservation`` and ``verbosity``: the solver realm, a check that the particle weight is conserved, and diagnostic output.
 
 Setting ``"plot_particles": true`` in ``stepper`` will additionally write the bulk particles to an H5Part file on every plot step.
 

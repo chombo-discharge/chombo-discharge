@@ -220,7 +220,7 @@ public:
 
   /**
    * @brief Define the state redistribution, if the operator is registered.
-   * @details Called after regridOperators, with the cell masks of the realm. The neighbourhoods depend on all levels,
+   * @details Called after regridOperators, with the cell masks of the realm. The neighborhoods depend on all levels,
    * so the operator is rebuilt on every regrid.
    * @param[in] a_coveredByFiner  Cells covered by the finer level, with EBStateRedistribution::s_numGhost ghost cells.
    * Not used if the operator is not registered.
@@ -1220,9 +1220,9 @@ protected:
   /**
    * @brief Build the per-band-cell surface data used by mirrored cut-cell deposition.
    * @details Runs three passes over each level: seed the cut cells with a boundary centroid and normal, fit the
-   * shape operator over the 5^D neighbourhood, then extend the result outwards to the band by Euclidean-nearest
+   * shape operator over the 5^D neighborhood, then extend the result outwards to the band by Euclidean-nearest
    * assignment. An exchange separates each pass from the next, and the ORDER MATTERS -- passes B and C read their
-   * neighbours from the FIELD rather than from EBISBox, which is what makes a cut cell no box on this level owns
+   * neighbors from the FIELD rather than from EBISBox, which is what makes a cut cell no box on this level owns
    * read back as Status::None instead of silently contributing stale geometry. See the implementation.
    * @details The seed geometry comes from EBISBox by default. It can instead be taken from the implicit function --
    * normal from the gradient, centroid by one Newton step onto phi = 0 -- which is roughly four orders of magnitude

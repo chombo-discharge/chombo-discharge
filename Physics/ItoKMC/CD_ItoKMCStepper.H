@@ -353,7 +353,7 @@ protected:
   {
     /**
      * @brief Add the production directly into the cell that produced it.
-     * @details NGP by construction, and the behaviour of the code before the products could become particles.
+     * @details NGP by construction, and the behavior of the code before the products could become particles.
      */
     Mesh,
 

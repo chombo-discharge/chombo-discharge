@@ -23,7 +23,7 @@ namespace ItoKMC {
 /**
  * @brief CellTagger for the ItoKMC module that refines on the ionization coefficient and field curvature.
  * @details Refinement is triggered when @f$ \alpha \cdot \Delta x @f$ exceeds a user-specified threshold or
- * when the normalised curvature of |E| exceeds another threshold. Coarsening uses the same fields with
+ * when the normalized curvature of |E| exceeds another threshold. Coarsening uses the same fields with
  * separate (lower) thresholds.
  */
 class ItoKMCStreamerTagger : public ItoKMCFieldTagger
@@ -105,7 +105,7 @@ protected:
    * @param[in] a_gradE    grad(|E|) at this cell.
    * @param[in] a_minGradE Minimum |grad(|E|)| over the domain.
    * @param[in] a_maxGradE Maximum |grad(|E|)| over the domain.
-   * @return Per-cell tagging fields [normalised curvature, normalised alpha*dx].
+   * @return Per-cell tagging fields [normalized curvature, normalized alpha*dx].
    */
   virtual Vector<Real>
   computeTagFields(const RealVect& a_pos,

@@ -4,15 +4,11 @@ Mesh ODE
 ========
 
 The ``MeshODEStepper`` module is designed to illustrate the usage of a :ref:`Chap:MeshODESolver`.
-This model has no functionality for cell-refinement based on the solutions, so refinement is limited to the geometric refinement methods supplied by :ref:`Chap:Driver`.
+This model has no module-specific cell tagger, so refinement comes from the geometric refinement methods supplied by :ref:`Chap:Driver` or from the generic taggers set in ``stepper.tagger`` (see :ref:`Chap:CaseTaggers`).
 
-The main class implements :ref:`Chap:TimeStepper`:
-
-.. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.H
-   :language: c++
-   :lines: 35-46
-
+The main class is :doxy:`MeshODEStepper <classPhysics_1_1MeshODE_1_1MeshODEStepper>`, which implements :ref:`Chap:TimeStepper` and advances a system of :math:`N` coupled ODEs :math:`\partial_t\mathbf{y} = \mathbf{f}(\mathbf{y}, t)` in every cell.
 The option ``components`` sets the number of variables :math:`N` that are stored on the mesh.
+In code, the initial data and the right-hand side can be replaced with ``setInitialData`` and ``setRightHandSide`` before the solvers are set up.
 
 Example problem
 ---------------
@@ -61,12 +57,15 @@ Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:
 Solver configuration
 --------------------
 
-The ``MeshODEStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "MeshODEStepper"``. Its options are listed below
+The ``MeshODEStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "MeshODEStepper"``.
+Its options are:
 
-.. literalinclude:: ../../../../Physics/MeshODE/CD_MeshODEStepper.cpp
-   :language: c++
-   :start-at: MeshODEStepper::options()
-   :end-at: return table;
+* ``dt``: the fixed time step (required).
+* ``integration``: the time integrator, ``"euler"`` (first order) or ``"rk2"`` (Heun's method, second order, the default).
+* ``components``: the number of coupled ODEs per cell.
+* ``init_phi`` and ``frequency``: the default initial value and the frequency :math:`f` of the default right-hand side, used when ``initial_data`` and ``rhs`` are not given.
+* ``initial_data`` and ``rhs``: one function setting per component, as above.
+* ``ode``: the options of the ODE solver.
+* ``verbosity``: the amount of diagnostic output from the stepper.
 
-
-	      
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceMeshODEStepper`.

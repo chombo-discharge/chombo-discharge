@@ -940,7 +940,7 @@ DischargeInceptionStepper<P>::variables() const
   }
   }
 
-  // The components are labelled by their names without the class prefix.
+  // The components are labeled by their names without the class prefix.
   const std::string        prefix = "DischargeInceptionStepper/";
   std::vector<std::string> components;
 

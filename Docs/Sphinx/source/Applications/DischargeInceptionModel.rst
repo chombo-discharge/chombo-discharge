@@ -59,12 +59,17 @@ The discharge inception model can be run in two modes:
 Implementation
 --------------
 
-The discharge inception model is implemented in :file:`$DISCHARGE_HOME/Physics/DischargeInception` as
+The discharge inception model is implemented in :file:`$DISCHARGE_HOME/Physics/DischargeInception` as the class :doxy:`DischargeInceptionStepper <classPhysics_1_1DischargeInception_1_1DischargeInceptionStepper>`:
 
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
-   :language: c++
-   :lines: 76-96
-	   
+.. code-block:: c++
+
+   template <typename P = DischargeInceptionParticle>
+   class DischargeInceptionStepper : public TimeStepper
+   {
+   public:
+     DischargeInceptionStepper(const std::string& a_fieldSolver, const std::string& a_cdrSolver);
+   };
+
 The template parameter ``P`` is the tracer particle type (see :ref:`Chap:TracerParticleSolver`) used for reconstructing the inception integral.
 The constructor takes the names of the field solver (see :ref:`Chap:FieldSolver`) used when computing the electric field, and of the convection-diffusion-reaction solver (see :ref:`Chap:CdrSolver`) used when resolving negative ion transport, e.g. ``"FieldSolverGMG"`` and ``"CdrCTU"``.
 
@@ -206,12 +211,25 @@ The input to the discharge inception model are:
 
 The input data to the discharge inception model is done by passing in C++-functions to the class.
 These functions are mainly in the forms of an ``std::function``, so the user can pass in function pointers or lambdas for configuring the behavior of the model.
-The relevant user API for setting the above variables are listed below.
+The relevant member functions of :doxy:`DischargeInceptionStepper <classPhysics_1_1DischargeInception_1_1DischargeInceptionStepper>` are:
 
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
-   :language: c++
-   :lines: 292-389
-   :dedent: 2
+* ``setAlpha`` and ``setEta``: the Townsend ionization and attachment coefficients.
+* ``setBackgroundRate``: the background ionization rate (in units of 1/m\ :sup:`3` s).
+* ``setDetachmentRate``: the detachment rate :math:`k` (in units of 1/s) of negative ions, such that :math:`dn_e/dt = k n_-`.
+* ``setFieldEmission``: the field emission current density.
+* ``setSecondaryEmission``: the secondary emission coefficient :math:`\gamma`.
+* ``setIonMobility`` and ``setIonDiffusion``: the negative ion mobility and diffusion coefficient, as functions of the field magnitude.
+* ``setIonDensity``: the initial negative ion density, as a function of position.
+* ``setVoltageCurve``: the voltage curve, as a function of time (transient mode).
+* ``setRho`` and ``setSigma``: the space and surface charge, as functions of position.
+
+The coefficients from ``setAlpha`` to ``setSecondaryEmission`` are functions of the field magnitude (in SI units) and the position, e.g.
+
+.. code-block:: c++
+
+   stepper->setAlpha([](const Real& E, const RealVect& x) -> Real {
+     return 1.E5 * exp(-2.E7 / E);
+   });
 
 .. tip::
 
@@ -487,14 +505,18 @@ The user can control refinement buffers and criterion through the following opti
 Solver configuration
 ====================
 
-The ``DischargeInceptionStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "DischargeInceptionStepper"``. Its options are given below.
+The ``DischargeInceptionStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "DischargeInceptionStepper"``.
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceDischargeInceptionStepper`.
+The main choices are:
 
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepperImplem.H
-   :language: c++
-   :start-at: DischargeInceptionStepper<P>::options()
-   :end-at: return table;
+* ``mode``: ``"stationary"`` (the default) or ``"transient"``.
+* ``K_inception``: the value of the inception integral at which a streamer incepts, and ``eval_townsend`` to also evaluate the Townsend criterion.
+* ``rel_step_dU``, ``step_dK`` and ``limit_max_K``: the voltage sweep in stationary mode.
+* ``inception_alg`` and ``full_integration``: the integration rule for the inception integral along field lines (``"euler"`` or ``"trapz"``), and whether to integrate along the whole field line or stop where the integral reaches ``K_inception``.
+* ``min_phys_dx``, ``max_phys_dx``, ``min_grid_dx``, ``max_grid_dx``, ``alpha_dx``, ``grad_alpha_dx`` and ``townsend_grid_dx``: the step lengths along field lines.
+* ``transport_alg``, ``ion_transport``, ``cfl``, ``first_dt``, ``min_dt``, ``max_dt``, ``max_dt_growth`` and ``voltage_eps``: the ion transport and the time step in transient mode.
+* ``output_file``: the file the inception voltages (stationary mode) or the time series of :math:`K` and :math:`T` (transient mode) are written to.
 
-In the above options, the user can select the integration algorithms, the mode, and where to place the output file (which contains, e.g., the values of the ionization integral). 
 The user can also include the following data in the HDF5 output files, by listing them in the ``plt_vars`` option, e.g. ``"plt_vars": ["field", "K", "Uinc"]``:
 
 * ``field``    - Potential, field, and charge distributions.
@@ -504,6 +526,7 @@ The user can also include the following data in the HDF5 output files, by listin
 * ``alpha``    - Effective ionization coefficient.
 * ``eta``      - Eta coefficient.  
 * ``bg_rate``  - Background ionization rate.
+* ``detachment`` - Detachment rate.
 * ``emission`` - Field emission.
 * ``poisson``  - Poisson solver.
 * ``tracer``   - Tracer particle solver.

@@ -430,7 +430,7 @@ reportLevel(const Stats&    a_pre,
   }
 
   // Strongest sub-cell Fourier mode, over every direction. A centroid placement drives the particles
-  // onto a lattice of leaf centres, which shows up here as a large amplitude at k = ppc^(1/D).
+  // onto a lattice of leaf centers, which shows up here as a large amplitude at k = ppc^(1/D).
   double bestZ = 0.0;
   int    bestK = 0;
   int    bestD = 0;

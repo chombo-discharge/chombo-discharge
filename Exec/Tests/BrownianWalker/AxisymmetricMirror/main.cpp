@@ -43,7 +43,7 @@ check(const bool a_condition, const std::string& a_what)
 
 /**
  * @brief Deposit a uniform particle density around an electrode on the axis, with mirrored cut-cell deposition.
- * @details The electrode is a sphere centred on the axis, or a rod along the axis. The particles are drawn uniformly
+ * @details The electrode is a sphere centered on the axis, or a rod along the axis. The particles are drawn uniformly
  * in the three-dimensional volume of the domain, i.e. with r distributed as sqrt(u), and those inside the electrode
  * are removed. The density in the gas is then n0 = N*w/(pi*R^2*H). Native deposition leaves kappa*n0 in a cut cell,
  * and mirror deposition n0. The test checks the mean of phi/n0 over the cut cells, and the mean over regular cells

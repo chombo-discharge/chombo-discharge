@@ -45,6 +45,13 @@ repos:
           - "--error-exitcode=1"
 
 
+      - id: check-docs
+        name: No literalinclude in the Sphinx pages
+        entry: python3 CheckDocs.py
+        language: system
+        pass_filenames: false
+        files: ^Docs/Sphinx/source/.*\.rst$
+
       - id: doxygen-check
         name: Check doxygen documentation (warnings as errors)
         entry: doxygen Docs/doxygen.conf

@@ -1,52 +1,43 @@
-import os
-import subprocess
+# SPDX-FileCopyrightText: 2021-2026 SINTEF Energy Research
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""
+Fail if any Sphinx page uses a literalinclude directive.
+
+Excerpts cut from the source by line number go stale without a warning when the source changes. The pages link to the
+Doxygen pages of the classes they describe instead, and show short hand-written snippets where code helps.
+"""
+
 import re
+import sys
 from pathlib import Path
 
-def get_changed_files(base_branch="main"):
-    """Get list of changed .cpp, .H, .json and .md files compared to base branch."""
-    result = subprocess.run(
-        ["git", "diff", "--name-only", base_branch],
-        capture_output=True,
-        text=True,
-        check=True
-    )
-    files = [line.strip() for line in result.stdout.splitlines() if line.strip()]
-    exts = (".cpp", ".H", ".json", ".md")
-    return [str(Path(f).resolve()) for f in files if f.endswith(exts)]
 
-def find_literalincludes(rst_dir, changed_files):
-    """Search .rst files for literalinclude directives referencing changed files."""
-    includes_found = []
+def find_literalincludes(rst_dir):
+    """ Every literalinclude directive in the .rst files under rst_dir, as (file, line number, text). """
+    found = []
 
-    for rst_path in Path(rst_dir).rglob("*.rst"):
+    for rst_path in sorted(Path(rst_dir).rglob("*.rst")):
         with open(rst_path, encoding="utf-8") as f:
             for lineno, line in enumerate(f, start=1):
-                match = re.match(r"\s*\.\.\s+literalinclude::\s+(.*)", line)
-                if match:
-                    included_file = match.group(1).strip()
-                    # Resolve relative path from rst file location
-                    included_path = (rst_path.parent / included_file).resolve()
-                    if str(included_path) in changed_files:
-                        includes_found.append(
-                            (rst_path, lineno, included_file, included_path)
-                        )
-    return includes_found
+                if re.match(r"\s*\.\.\s+literalinclude::", line):
+                    found.append((rst_path, lineno, line.strip()))
+
+    return found
+
 
 if __name__ == "__main__":
-    base_branch = "main"
-    rst_dir = "Docs/Sphinx/source"
+    rst_dir = Path(__file__).resolve().parent / "Docs" / "Sphinx" / "source"
 
-    changed_files = get_changed_files(base_branch)
-    if not changed_files:
-        print(f"No changed .cpp, .H, .json or .md files compared to {base_branch}")
-        exit(0)
-
-    includes = find_literalincludes(rst_dir, changed_files)
+    includes = find_literalincludes(rst_dir)
 
     if includes:
-        print("Found literalincludes referencing changed files:\n")
-        for rst_file, line, included, resolved in includes:
-            print(f"{rst_file}:{line} -> includes '{included}' (resolved: {resolved})")
-    else:
-        print("No literalinclude directives reference changed files.")
+        print("literalinclude is banned in Docs/Sphinx/source: link the Doxygen page instead (the :doxy: role).\n")
+
+        for rst_file, line, text in includes:
+            print(f"{rst_file}:{line}: {text}")
+
+        sys.exit(1)
+
+    print("No literalinclude directives in Docs/Sphinx/source.")
