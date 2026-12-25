@@ -654,8 +654,12 @@ for test in config.sections():
                         # restart_exact, they are also compared with the plot
                         # files of the same steps in the run above, which did
                         # not restart, up to restart_relative if it is set.
+                        # A build without HDF5 writes no checkpoints, so it
+                        # has no restart to check.
                         # --------------------------------------------------
-                        if restart_check is not None:
+                        if restart_check is not None and str(args.hdf).upper() == "FALSE":
+                            print("\t Restart check skipped: built without HDF5")
+                        elif restart_check is not None:
                             restart_output = output + "_restart"
                             suffix         = ".check%07d.%sd.hdf5" % (restart_check, file_dim(dim))
 
