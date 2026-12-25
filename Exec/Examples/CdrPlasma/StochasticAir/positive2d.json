@@ -501,9 +501,23 @@
       }
     },
     "tagger": {
-      "type": "CdrPlasmaStreamerTagger",
+      "type": "ExpressionTagger",
       "buffer": 8,
-      "min_coarsen_level": 5
+      "refine": [
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 1.0
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.2,
+          "min_level": 5
+        }
+      ]
     }
   }
 }

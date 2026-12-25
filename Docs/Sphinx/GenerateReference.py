@@ -38,8 +38,7 @@ PAGES = [
     ("PlasmaModels", "Plasma models", "The classes that ``stepper.physics.type`` selects. The chemistry they read is "
      "described in the chapters of the CdrPlasma and ItoKMC models.", ["CdrPlasmaJSON", "ItoKMCJSON"]),
     ("CellTaggers", "Cell taggers", "The classes that ``stepper.tagger.type`` selects.", [
-        "ExpressionTagger", "RefinementBoxTagger", "AdvectionDiffusionTagger",
-        "CdrPlasmaStreamerTagger", "DischargeInceptionTagger", "ItoKMCStreamerTagger"
+        "ExpressionTagger", "RefinementBoxTagger", "AdvectionDiffusionTagger", "DischargeInceptionTagger"
     ]),
     ("Solvers", "Solvers", "The classes that the ``type`` of a solver block of the time stepper selects, such as "
      "``stepper.field.type`` or ``stepper.cdr.type``.", [

@@ -32,10 +32,10 @@
  * @details The block holds two lists of conditions, refine and coarsen. A condition is an expression, value, with a
  * threshold, above or below, and the levels it is checked on. A cell is refined if any refine condition holds, and
  * coarsened if every coarsen condition holds and no refine condition does. Expressions use the variables the time
- * stepper publishes, under stepper, and the mesh variables, operators, functions, constants and parameters of derived
- * variables, see DerivedVariables. The tag boxes restrict the conditions; the refinement boxes refine as for every
- * tagger. The conditions are evaluated on the primal realm, with the values the variables plot, so the time stepper's
- * prePlot() and postPlot() run around each evaluation.
+ * stepper publishes, under stepper, the derived variables of the case, and the mesh variables, operators, functions,
+ * constants and parameters of derived variables, see DerivedVariables. The tag boxes restrict the conditions; the
+ * refinement boxes refine as for every tagger. The conditions are evaluated on the primal realm, with the values the
+ * variables plot, so the time stepper's prePlot() and postPlot() run around each evaluation.
  */
 class ExpressionTagger : public CellTagger
 {

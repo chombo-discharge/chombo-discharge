@@ -6,8 +6,8 @@ CdrPlasma
 The examples in :file:`Exec/Examples/CdrPlasma` are fluid models of streamer discharges, using the ``CdrPlasma``
 module described in :ref:`Chap:CdrPlasmaModel`.
 All of them use ``CdrPlasmaGodunovStepper`` with ``FieldSolverGMG`` for the field, ``CdrCTU`` for the plasma species,
-``CdrPlasmaJSON`` for the plasma chemistry (see :ref:`Chap:CdrPlasmaJSON`) and ``CdrPlasmaStreamerTagger`` for
-refinement.
+``CdrPlasmaJSON`` for the plasma chemistry (see :ref:`Chap:CdrPlasmaJSON`) and an ``ExpressionTagger`` on the
+Townsend coefficients for refinement (see :ref:`Chap:CaseTaggers`).
 They differ in the geometry, the chemistry and the radiative transfer solver: ``EddingtonSP1`` gives a deterministic
 Helmholtz reconstruction of the photoionization, and ``McPhoto`` with discrete photons a stochastic one.
 
@@ -23,7 +23,11 @@ The solvers are chosen by ``type`` in the stepper block, and the chemistry is ei
        "cdr": { "type": "CdrCTU" },
        "rte": { "type": "EddingtonSP1" },
        "physics": { "type": "CdrPlasmaJSON", "integrator": "explicit_midpoint", "chemistry": {} },
-       "tagger": { "type": "CdrPlasmaStreamerTagger", "refine_alpha": 1.0, "coarsen_alpha": 0.2 }
+      "tagger": {
+         "type": "ExpressionTagger",
+         "refine": [{ "name": "ionization", "value": "(stepper.alpha - stepper.eta) * dx_max", "above": 1.0 }],
+         "coarsen": [{ "name": "ionization", "value": "(stepper.alpha - stepper.eta) * dx_max", "below": 0.2 }]
+       }
      }
    }
 
@@ -184,7 +188,7 @@ starts in addition to its field-based criteria:
          }
        },
        "tagger": {
-         "type": "CdrPlasmaStreamerTagger",
+         "type": "ExpressionTagger",
          "ref_boxes": [{ "lo": [-100000.0, 70000.0, 0.0], "hi": [100000.0, 85000.0, 0.0], "level": 4 }]
        }
      }

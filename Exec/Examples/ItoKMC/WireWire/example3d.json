@@ -341,9 +341,22 @@
       }
     },
     "tagger": {
-      "type": "ItoKMCStreamerTagger",
-      "coarsen_alpha": 0.1,
-      "min_coarsen_level": 4
+      "type": "ExpressionTagger",
+      "refine": [
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 1.0
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.1,
+          "min_level": 4
+        }
+      ]
     }
   }
 }

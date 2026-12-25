@@ -529,9 +529,34 @@
       }
     },
     "tagger": {
-      "type": "CdrPlasmaStreamerTagger",
-      "refine_curvature": 100.0,
-      "coarsen_curvature": 100.0
+      "type": "ExpressionTagger",
+      "refine": [
+        {
+          "name": "refine_curvature",
+          "value": "norm(grad(Emag)) * dx_max / max(Emag, 1e-30)",
+          "above": 100.0
+        },
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 1.0
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_curvature",
+          "value": "norm(grad(Emag)) * dx_max / max(Emag, 1e-30)",
+          "below": 100.0
+        },
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.2
+        }
+      ]
     }
+  },
+  "derived": {
+    "Emag": "norm(stepper.field.E)"
   }
 }

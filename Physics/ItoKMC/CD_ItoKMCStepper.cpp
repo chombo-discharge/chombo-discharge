@@ -2073,6 +2073,28 @@ ItoKMCStepper::variables() const
       this->writeNumberOfParticlesPerPatch(a_output, a_comp, a_outputRealm, a_level);
     });
 
+  // The Townsend coefficients are computed from the field when read, e.g. by an ExpressionTagger, and not plotted.
+  table.add(
+    "alpha",
+    "1/m",
+    Kind::Cell,
+    Location::Cell::Center,
+    {},
+    false,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeTownsendCoefficient(a_output, a_comp, a_outputRealm, a_level, true);
+    });
+  table.add(
+    "eta",
+    "1/m",
+    Kind::Cell,
+    Location::Cell::Center,
+    {},
+    false,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeTownsendCoefficient(a_output, a_comp, a_outputRealm, a_level, false);
+    });
+
   // The physics variables are computed per cell before plotting.
   if (m_physics->getNumberOfPlotVariables() > 0) {
     Vector<std::string> physicsNames = m_physics->getPlotVariableNames();
@@ -2087,6 +2109,58 @@ ItoKMCStepper::variables() const
   }
 
   return table;
+}
+
+void
+ItoKMCStepper::writeTownsendCoefficient(LevelData<EBCellFAB>& a_output,
+                                        int&                  a_comp,
+                                        const std::string&    a_outputRealm,
+                                        const int             a_level,
+                                        const bool            a_ionization) const noexcept
+{
+  CH_TIME("ItoKMCStepper::writeTownsendCoefficient");
+  if (m_verbosity > 5) {
+    pout() << "ItoKMCStepper::writeTownsendCoefficient" << endl;
+  }
+
+  CH_assert(a_level >= 0);
+  CH_assert(a_level <= m_amr->getFinestLevel());
+
+  Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_fluidRealm,
+                                                                   m_plasmaPhase,
+                                                                   a_level,
+                                                                   1,
+                                                                   m_amr->getNumberOfGhostCells());
+
+  const EBAMRCellData&     electricField = m_electricFieldFluid;
+  const DisjointBoxLayout& dbl           = m_amr->getGrids(m_fluidRealm)[a_level];
+  const DataIterator&      dit           = dbl.dataIterator();
+  const RealVect           dx            = m_amr->getDx()[a_level];
+  const RealVect           probLo        = m_amr->getProbLo();
+  const int                nbox          = dit.size();
+
+#pragma omp parallel for schedule(runtime)
+  for (int mybox = 0; mybox < nbox; mybox++) {
+    const DataIndex& din = dit[mybox];
+
+    FArrayBox&       coefficient = (*scratch)[din].getFArrayBox();
+    const FArrayBox& E           = (*electricField[a_level])[din].getFArrayBox();
+
+    auto kernel = [&](const IntVect& iv) -> void {
+      const RealVect pos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
+      const Real     e   = RealVect(D_DECL(E(iv, 0), E(iv, 1), E(iv, 2))).vectorLength();
+
+      coefficient(iv, 0) = a_ionization ? m_physics->computeAlpha(e, pos) : m_physics->computeEta(e, pos);
+    };
+
+    BoxLoops::loop(dbl[din], kernel);
+  }
+
+  DataOps::setCoveredValue(scratch, *m_amr->getCoveredCells(m_fluidRealm, m_plasmaPhase)[a_level], 0.0);
+
+  m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_fluidRealm, Interval(a_comp, a_comp), Interval(0, 0));
+
+  a_comp++;
 }
 
 void

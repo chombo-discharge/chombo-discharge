@@ -26,7 +26,7 @@
 #include <CD_CdrPlasmaJSON.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_CdrPlasmaGodunovStepper.H>
-#include <CD_CdrPlasmaStreamerTagger.H>
+#include <CD_ExpressionTagger.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::CdrPlasma;
@@ -180,8 +180,7 @@ main(int argc, char* argv[])
     // Set up physics
     RefCountedPtr<CdrPlasmaPhysics> physics     = RefCountedPtr<CdrPlasmaPhysics>(new CdrPlasmaJSON());
     RefCountedPtr<CdrPlasmaStepper> timestepper = RefCountedPtr<CdrPlasmaStepper>(new CdrPlasmaGodunovStepper(physics));
-    RefCountedPtr<CellTagger>       tagger      = RefCountedPtr<CellTagger>(
-      new CdrPlasmaStreamerTagger(physics, timestepper, amr, compgeom));
+    RefCountedPtr<CellTagger>       tagger      = RefCountedPtr<CellTagger>(new ExpressionTagger(amr, timestepper));
 
     // Create solver factories
     auto poi_fact = new FieldSolverFactory<FieldSolverGMG>();

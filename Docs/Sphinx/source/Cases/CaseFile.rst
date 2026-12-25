@@ -61,7 +61,7 @@ The roles are the time stepper and the blocks inside it:
      "cdr":     { "type": "CdrCTU", "*": { "plt_vars": ["phi", "vel"] } },
      "rte":     { "type": "EddingtonSP1", "*": { } },
      "physics": { "...": "the plasma model, see the CdrPlasma documentation" },
-     "tagger":  { "type": "CdrPlasmaStreamerTagger", "refine_curvature": 0.1 }
+     "tagger":  { "type": "ExpressionTagger", "refine": [], "coarsen": [] }
    }
 
 Which roles a time stepper has, and which classes may fill them, is listed with the time stepper in :ref:`Chap:ReferenceTimeSteppers`.

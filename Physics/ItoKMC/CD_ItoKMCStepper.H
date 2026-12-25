@@ -957,6 +957,23 @@ protected:
                            const Real                      a_tolerance) noexcept;
 
   /**
+   * @brief Write the Townsend ionization or attachment coefficient to output, computed per cell from the field.
+   * @details The coefficient is evaluated by the plasma model at the cell center, from the magnitude of the
+   * cell-centered electric field. Covered cells are zero.
+   * @param[in,out] a_output      Output data holder.
+   * @param[in,out] a_comp        Component in a_output to write to. Incremented by one.
+   * @param[in]     a_outputRealm Realm where a_output lives.
+   * @param[in]     a_level       Grid level.
+   * @param[in]     a_ionization  If true, write the ionization coefficient, otherwise the attachment coefficient.
+   */
+  virtual void
+  writeTownsendCoefficient(LevelData<EBCellFAB>& a_output,
+                           int&                  a_comp,
+                           const std::string&    a_outputRealm,
+                           const int             a_level,
+                           const bool            a_ionization) const noexcept;
+
+  /**
    * @brief Write data to output. Convenience function.
    * @param[in,out] a_output Output data holder.
    * @param[in]    a_data   Data to write.

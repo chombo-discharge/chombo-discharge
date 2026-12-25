@@ -86,8 +86,11 @@ ExpressionTagger::parseOptions()
   this->parseTagBoxes();
   this->parseRefinementBoxes();
 
+  // The conditions may use the derived variables of the case, which the tagger evaluates itself at every regrid.
+  const Case::Json derived = Case::active().has("derived") ? Case::active().value("derived") : Case::Json::object();
+
   m_expressions = RefCountedPtr<DerivedVariables>(
-    new DerivedVariables(Case::Json::object(), BuildContext::makeOperators(Case::active().json())));
+    new DerivedVariables(derived, BuildContext::makeOperators(Case::active().json())));
 
   m_refine.clear();
   m_names.clear();

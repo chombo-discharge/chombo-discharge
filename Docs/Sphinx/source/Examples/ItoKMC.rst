@@ -7,7 +7,7 @@ The examples in :file:`Exec/Examples/ItoKMC` are particle models of discharges, 
 in :ref:`Chap:ItoKMC`.
 They use ``ItoKMCGodunovStepper`` with ``FieldSolverGMG`` for the field, ``ItoSolver`` for the particle species,
 ``McPhoto`` for the ionizing photons, ``ItoKMCJSON`` for the plasma chemistry (see :ref:`Chap:ItoKMCJSON`), and
-``ItoKMCStreamerTagger`` for refinement.
+an ``ExpressionTagger`` on the Townsend coefficients for refinement (see :ref:`Chap:CaseTaggers`).
 The reactions are advanced with kinetic Monte Carlo, with the algorithm set by ``stepper.physics.algorithm``.
 Species can be Ito particles or CDR densities, chosen per species by its ``solver`` in the chemistry; cases with CDR
 species also have a ``CdrCTU`` block in ``stepper.cdr``.
@@ -22,7 +22,11 @@ species also have a ``CdrCTU`` block in ``stepper.cdr``.
        "cdr": { "type": "CdrCTU" },
        "rte": { "type": "McPhoto" },
        "physics": { "type": "ItoKMCJSON", "algorithm": "hybrid_midpoint", "chemistry": {} },
-       "tagger": { "type": "ItoKMCStreamerTagger", "refine_alpha": 0.8, "coarsen_alpha": 0.1 }
+      "tagger": {
+         "type": "ExpressionTagger",
+         "refine": [{ "name": "ionization", "value": "(stepper.alpha - stepper.eta) * dx_max", "above": 0.8 }],
+         "coarsen": [{ "name": "ionization", "value": "(stepper.alpha - stepper.eta) * dx_max", "below": 0.1 }]
+       }
      }
    }
 
