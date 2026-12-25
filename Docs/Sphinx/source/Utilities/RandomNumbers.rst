@@ -42,7 +42,7 @@ _________________________
 
 Pre-defined distributions exist for the most common operations:
 
-* ``Random::getPoisson<T>(a_mean)`` draws an integer of type ``T`` from a Poisson distribution with mean ``a_mean``.
+* ``Random::getPoisson<T>(a_mean)`` draws an integer of type ``T`` from a Poisson distribution with mean ``a_mean``. For means of 250 and larger it draws from the normal approximation and rounds to the nearest non-negative integer.
 * ``Random::getBinomial<T>(a_N, a_p)`` draws an integer from a binomial distribution with ``a_N`` trials and success probability ``a_p``.
 * ``Random::getUniformReal01()`` and ``Random::getUniformReal11()`` draw uniform numbers on :math:`[0,1]` and :math:`[-1,1]`.
 * ``Random::getNormal01()`` draws from a normal distribution with zero mean and unit variance.
@@ -71,4 +71,5 @@ The default seed is 0.
 Every MPI rank and OpenMP thread adds its own index to the seed, so the random numbers depend on the number of ranks and threads.
 If the seed is negative, a seed is drawn from the system clock and written to ``pout``, so that the run can be repeated by setting that seed.
 If running with MPI, this seed is obtained by only one of the MPI ranks and broadcast to all the other ranks, which then add their own index to it.
+A restart seeds the generator again, so a restarted run does not continue the random sequence of the run it restarts from.
 

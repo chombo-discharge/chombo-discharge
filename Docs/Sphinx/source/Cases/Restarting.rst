@@ -3,7 +3,7 @@
 Restarting simulations
 ======================
 
-Restarting simulations is done in exactly the same way as running simulations, although the user must set the ``driver.restart`` parameter.
+A simulation is restarted by running its case again with ``driver.restart`` set to the step of a checkpoint file.
 For example,
 
 .. code-block:: bash
@@ -12,13 +12,9 @@ For example,
 
 will restart from step 10.
 
-Specifying anything but an integer is an error.
-When a simulation is restarted, ``chombo-discharge`` will look for a checkpoint file with the ``driver.output_names`` variable and the specified restart step.
-It will look for this file in the subfolder :file:`/chk` relative to the execution directory.
-
-If the restart file is not found, restarting will not work and ``chombo-discharge`` will abort.
-You must therefore ensure that your executable can locate this file.
-This also implies that you cannot change the ``driver.output_names`` or ``driver.output_directory`` variables during restarts, unless you also change the name of your checkpoint file and move it to a new directory.
+The checkpoint file is :file:`chk/<output_names>.check<step>.<dim>d.hdf5` in the output directory (``driver.output_directory``), where ``<output_names>`` is ``driver.output_names``.
+If it is not found, the run aborts.
+``driver.output_names`` and ``driver.output_directory`` can therefore only be changed for a restart if the checkpoint file is renamed and moved with them.
 
 .. note::
 
@@ -29,12 +25,10 @@ Checkpoint file format
 
 The solvers and time steppers declare the data they checkpoint, and ``Driver`` writes it with the mesh variables of a level as one multi-component data set per realm and phase, and every particle set as a data set of its own.
 This makes far fewer HDF5 operations per checkpoint file than one data set per variable.
-
-A restart reads either this format or the older one, in which every mesh variable and every particle set is a data set of its own; the file header tells which.
-The exception is ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC`` alone wrote batched data sets, with names that start with ``ItoKMC::``: they cannot be restarted.
+A restart also reads files in which every mesh variable and every particle set is a data set of its own; the file header tells which format a file has.
 
 A restart stops with an error that names the variable or particle set if the checkpoint file lacks one that the simulation reads.
-This happens, for example, when ``stepper.ito.*.checkpointing`` is changed between ``particles`` and ``numbers``, when a species is added, or when the file was written by a version that did not checkpoint the variable.
+This happens, for example, when ``stepper.ito.*.checkpointing`` is changed between ``particles`` and ``numbers``, or when a species is added.
 
 .. _Chap:RunSegments:
 
@@ -49,7 +43,7 @@ The output directory holds the run log :file:`run.log`, to which every launch ap
 Each line is one JSON object with a ``record`` field and the ``segment`` it belongs to:
 
 * ``segment_start``: the wall-clock time, the git description of the executable, the executable, the case, the number of MPI ranks and OpenMP threads, and for a restart the checkpoint file with its step and time and the parent segment.
-  The parent is ``null`` if the checkpoint file was written by a version that did not record segments.
+  The parent is ``null`` if the checkpoint file records no segment.
 * ``file``: a plot file (``kind`` is ``plot``) or checkpoint file (``kind`` is ``checkpoint``) that the segment wrote, with its step and time.
 * ``regrid``: a regrid, with the step, the time and the finest level.
 * ``superseded``: the outputs of earlier segments that the segment superseded (see below).
@@ -128,4 +122,4 @@ The restart aborts if
 * the domain, its lower corner, the grid spacing or ``mesh.max_eb_depth`` differ from those the file was written with, since the stored geometry does not fit another index space;
 * the case asks for more EB ghost cells than the file was written with.
 
-A checkpoint written without a graph file, by an older version or by another geometry generator, is restarted with the geometry generated from the case, as before.
+A checkpoint written without a graph file, for example by another geometry generator, is restarted with the geometry generated from the case.

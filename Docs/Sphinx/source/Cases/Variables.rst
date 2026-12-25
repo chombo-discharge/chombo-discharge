@@ -31,8 +31,8 @@ These are the variables of the plot files, and the variables that derived variab
      - A variable of the physics model, named by the model, such as ``stepper.physics.Townsend ionization coefficient``.
    * - ``tagger.<name>``
      - A variable of the cell tagger.
-   * - ``driver.levelset``, ``driver.ranks``, ``driver.loads``
-     - The level-set functions, and the MPI ranks and computational loads of each realm.
+   * - ``driver.levelset``, ``driver.ranks``, ``driver.loads``, ``driver.tags``
+     - The level-set functions, the MPI ranks and computational loads of each realm, and the tagged cells.
 
 A solver of a single species, such as the CDR solver of ``AdvectionDiffusion``, has no species name in the path: ``stepper.cdr.phi``.
 

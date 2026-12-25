@@ -70,12 +70,12 @@ where ``<config>`` encodes the build options.
 Cases that use ``FieldSolverAMG`` need binaries built with ``USE_PETSC=TRUE``.
 
 Plot files are written to the :file:`plt` folder of the example directory when ``chombo-discharge`` is built with
-HDF5, and the progress of a run can be followed in the :file:`pout.*` files (see :ref:`Chap:pout`).
+HDF5, and the progress of a run can be followed in :file:`pout/segment_<s>/pout.<rank>` (see :ref:`Chap:pout`).
 
 Examples with their own program
 -------------------------------
 
-Six examples add C++ code of their own, such as a time stepper that writes a report, or a program that does not use
+Four examples add C++ code of their own, such as a time stepper that writes a report, or a program that does not use
 the ``Driver`` at all.
 These directories have a :file:`main.cpp` and a :file:`GNUmakefile`, and are compiled in place:
 

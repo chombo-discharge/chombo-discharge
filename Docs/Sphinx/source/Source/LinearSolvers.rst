@@ -3,423 +3,206 @@
 Linear solvers
 ==============
 
+The elliptic and parabolic solves (the field solve in :ref:`Chap:Electrostatics`, implicit diffusion in :ref:`Chap:CDR`, and the Eddington solve in :ref:`Chap:RadiativeTransfer`) share one cut-cell discretization of the Helmholtz equation and one AMR multigrid solver.
+The code is in :file:`Source/Elliptic`.
+
 .. _Chap:Helmholtz:
 
 Helmholtz equation
 ------------------
 
-The Helmholtz equation is represented by
+The equation is
 
 .. math::
 
-   \alpha a\left(\mathbf{x}\right)\Phi + \beta\nabla\cdot\left[b\left(\mathbf{x}\right)\nabla\Phi\right] = \rho
-   
-where :math:`\alpha` and :math:`\beta` are constants and :math:`a\left(\mathbf{x}\right)` and :math:`b\left(\mathbf{x}\right)` are spatially dependent and piecewise smooth.
+   \alpha a\left(\mathbf{x}\right)\Phi + \beta\nabla\cdot\left[b\left(\mathbf{x}\right)\nabla\Phi\right] = \rho,
 
-To solve the Helmholtz equation, it is solved in the form
+with constants :math:`\alpha, \beta` and piecewise smooth coefficients :math:`a` (on cell centers) and :math:`b` (on faces and on the embedded boundary, EB).
+:math:`\Phi` is stored at cell centers, which can lie inside the EB, so it is an extended state that need not satisfy a discrete maximum principle.
+To avoid the small-cell problem, the solvers solve the volume-weighted system :math:`\kappa L\Phi = \kappa\rho`, where :math:`\kappa` is the volume fraction; this is why the field and Eddington solvers multiply their right-hand sides by :math:`\kappa` (``kappa_source``, ``kappa_scale``).
 
-.. math::
-
-   \kappa L\Phi = \kappa\rho,
-
-where :math:`L` is the Helmholtz operator above.
-The preconditioning by the volume fraction :math:`\kappa` is done in order to avoid the small-cell problem encountered in finite-volume discretizations on EB grids.
-
-Discretization and fluxes
-_________________________
-
-The Helmholtz equation is solved by assuming that :math:`\Phi` lies on the cell-center.
-The :math:`b\left(\mathbf{x}\right)`-coefficient is defined on face centers and EB faces, while :math:`a\left(\mathbf{x}\right)` is defined on cell centers. 
-In the general case the cell center might lie inside the embedded boundary, and the cell-centered discretization relies on the concept of an extended state.
-Thus, :math:`\Phi` does not satisfy a discrete maximum principle.
+The operator is a finite-volume divergence of fluxes on face centroids (:numref:`Fig:HelmholtzFluxes`).
+The fluxes are second-order centered differences on face centers, e.g. :math:`F_3 = \beta b_{i,j+1/2}\left(\Phi_{i,j+1} - \Phi_{i,j}\right)/\Delta x`, interpolated to the face centroids in cut cells.
+The flux through the EB comes from the boundary condition.
+:doxy:`EBHelmholtzOp <classEBHelmholtzOp>` implements the single-phase operator and :doxy:`MFHelmholtzOp <classMFHelmholtzOp>` the multiphase one.
 
 .. _Fig:HelmholtzFluxes:
 .. figure:: /_static/figures/CutCell.png
    :width: 40%
    :align: center
 
-   Location of fluxes for finite volume discretization.
-
-The finite volume update requires fluxes on the face centroids rather than the centers.
-These are constructed by first computing the fluxes to second order on the face centers, and then interpolating them to the face centroids.
-For example, the flux :math:`F_3` in the figure above is
-
-.. math::
-
-   F_3 = \beta b_{i,j+1/2}\frac{\Phi_{i,j+1} - \Phi_{i,j}}{\Delta x}.
-
-
-The other fluxes, such as :math:`F_2` requires interpolation of face-centered fluxes to the face centroids.
+   Location of the fluxes in a cut cell.
 
 Boundary conditions
-___________________
+-------------------
 
-The finite volume discretization of the Helmholtz equation requires fluxes through the EB and domain faces. 
-Below, we discuss how these are implemented.
-
-.. note::
-
-   ``chombo-discharge`` supports spatially dependent boundary conditions
+All boundary conditions can vary in space.
 
 Neumann
-^^^^^^^
-Neumann boundary conditions are straightforward since the flux through the EB or domain faces are specified directly.
-I.e., the fluxes :math:`F_{\textrm{EB}}` and :math:`F_{\textrm{D}}` are directly specified in :numref:`Fig:HelmholtzFluxes`.
+_______
+
+The flux through the EB or domain face, :math:`F_{\textrm{EB}}` or :math:`F_{\textrm{D}}` in :numref:`Fig:HelmholtzFluxes`, is given directly.
 
 .. _Chap:LinearSolverDirichletBC:
 
 Dirichlet
-^^^^^^^^^
+_________
 
-Dirichlet boundary conditions are more involved since only the value at the boundary is prescribed, but the finite volume discretization requires a flux. 
-On the domain boundaries where there is no EB the fluxes are face-centered and we therefore use finite differencing for obtaining a second order accurate approximation to the flux at the boundary.
-If the EB intersects the domain side, we interpolate face-centered fluxes to face centroids.
+On domain faces the flux is a second-order one-sided difference.
+On the EB the normal derivative is reconstructed from a weighted least-squares fit of a polynomial through the boundary value and nearby cells (see :ref:`Chap:LeastSquares`), which gives the stencil
 
-On the embedded boundaries the flux is more complicated to compute, and requires us to compute an approximation to the normal gradient :math:`\partial_n\Phi` at the boundary.
-Our approach is to approximate this flux by expanding the solution as a polynomial using a specified number of grid cells.
-By using more grid cells than there are unknowns in the Taylor series, we formulate an over-determined system of equations up to some specified order.
-As a first approximation we include only those cells in the quadrant or half-space defined by the normal vector, see :numref:`Fig:GradientReconstruction`. 
-If we can not find enough equations, several fallback options are in place to ensure that we obtain a sufficient number of equations.
+.. _Eq:DirichletElliptic:
+.. math::
+
+   \frac{\partial\Phi}{\partial n} = w_{\textrm{B}}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i}}\Phi_{\mathbf{i}}.
+
+The cells are first taken from the quadrant, then the half-space, on the fluid side of the boundary normal (:numref:`Fig:GradientReconstruction`), with lower orders as fallbacks.
+A stencil is only accepted if :math:`w_{\textrm{B}} > 0`: where the geometry is poorly resolved, e.g. on coarse multigrid levels, the cells can lie nearly in the plane of the boundary and give :math:`w_{\textrm{B}} \leq 0`.
+If no stencil is accepted, the cell has no flux through its EB face.
+The solvers expose the order and the distance weighting of the fit as options (e.g. ``gmg_bc_order`` and ``gmg_bc_weight``).
 
 .. _Fig:GradientReconstruction:
 .. figure:: /_static/figures/GradientReconstruction.png
    :width: 40%
    :align: center
 
-   Examples of neighborhoods (quadrant and half-space) used for gradient reconstruction on the EB. 
+   Neighborhoods (quadrant and half-space) for the gradient reconstruction on the EB.
 
-Once the cells used for the gradient reconstruction have been obtained, we use weighted least squares to compute the approximation to the derivative to specified order (for details, see :ref:`Chap:LeastSquares`). 
-The result of the least squares computation is represented as a stencil:
-
-.. _Eq:DirichletElliptic:
-.. math::
-
-   \frac{\partial\Phi}{\partial n} = w_{\textrm{B}}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i}}\Phi_{\mathbf{i}},
-
-where :math:`\Phi_{\textrm{B}}` is the value on the boundary, the :math:`w` are weights for grid points :math:`\mathbf{i}`, and the sum runs over cells in the domain.
-
-A stencil is only accepted if :math:`w_{\textrm{B}} > 0`, i.e. if the normal derivative increases with the boundary value.
-Where the geometry is poorly resolved, e.g. on coarse multigrid levels, the cells of a neighborhood can lie nearly in the plane of the boundary, and the least squares fit can then give :math:`w_{\textrm{B}} \leq 0`.
-Such a stencil is rejected, and the next neighborhood or a lower order is tried.
-If no stencil is accepted, there is no flux through the EB face of the cell.
-On the interface between two phases, this also keeps :math:`b_1w_{\textrm{B},1} + b_2w_{\textrm{B},2}` positive, which the boundary value is divided by (see :ref:`Chap:JumpCondition`).
-
-Note that the gradient reconstruction can end up requiring more than one ghost cell layer near the embedded boundaries.
-For example, :numref:`Fig:StencilRegion` shows a typical stencil region which is built when using second order gradient reconstruction on the EB.
-In this case the gradient reconstruction requires a stencil with a radius of 2, but as the cut-cell lies on the refinement boundary the stencil reaches into two layers of ghost cells.
-For the same reason, gradient reconstruction near the cut-cells might require interpolation of corner ghost cells on refinement boundaries. 
+The EB stencils reach farther than the regular stencil.
+Near a refinement boundary they need more than one layer of ghost cells, including corner ghost cells (:numref:`Fig:StencilRegion`); an order :math:`p` reconstruction on electrodes needs ``mesh.num_ghost`` and ``mesh.eb_ghost`` of at least :math:`p`.
 
 .. _Fig:StencilRegion:
 .. figure:: /_static/figures/StencilRegion.png
    :width: 40%
    :align: center
 
-   Example of the region of a second order stencil for the Laplacian operator with second order gradient reconstruction on the embedded boundary.
-
-Here, we rely on multigrid interpolation (see :ref:`Chap:MultigridInterpolation`) to fill the required number of ghost cells.
+   Region of a second-order stencil with second-order gradient reconstruction on the EB, next to a refinement boundary.
 
 Robin
-^^^^^
+_____
 
-Robin boundary conditions are in the form
-
-.. math::
-
-   A\Phi + B\partial_n\Phi = C,
-
-where :math:`A`, :math:`B`, and :math:`C` are constants, and :math:`\mathbf{n}` points into the computational domain.
-This boundary condition is enforced through the flux
-
-.. math::
-
-   \partial_n\Phi = \frac{1}{B}\left(C - A\Phi\right),
-
-which requires an evaluation of :math:`\Phi` on the domain boundaries and the EB.
-
-For domain boundaries we extrapolate the cell-centered solution to the domain edge, using standard first order finite differencing.
-
-On the embedded boundary, we approximate :math:`\Phi\left(\mathbf{x}_{\text{EB}}\right)` by linearly interpolating the solution with a least squares fit, using cells which can be reached with a monotone path of radius one around the EB face (see :ref:`Chap:LeastSquares` for details).
-The Robin boundary condition takes the form
-
-.. math::
-
-   \partial_n\Phi = \frac{C}{B} - \frac{A}{B}\sum_{\mathbf{i}} w_{\mathbf{i}}\Phi_{\mathbf{i}}.
-   
-Currently, we include the data in the cut-cell itself in the interpolation (and thus also use unweighted least squares to avoid forming an ill-conditioned system).
-
-.. _Chap:MultigridInterpolation:
-
-Multigrid ghost cell interpolation
-__________________________________
-
-With AMR, multigrid requires ghost cells on the refinement boundary.
-The interior stencils for the Helmholtz operator have a radius of one and thus only require a single layer of ghost cells (and no corner ghost cells).
-These ghost cells are filled using a finite-difference stencil, see :numref:`Fig:MultigridInterpolation`.
-
-.. _Fig:MultigridInterpolation:
-.. figure:: /_static/figures/MultigridInterpolation.png
-   :width: 40%
-   :align: center
-
-   Standard finite-difference stencil for ghost cell interpolation (open circle).
-   We first interpolate the coarse-grid cells to the centerline (diamond).
-   The coarse-grid interpolation is then used together with the fine-grid cells (filled circles) for interpolation to the ghost cell (open circle). 
-
-Embedded boundaries introduce many pathologies for multigrid:
-
-1. Cut-cell stencils may have a large radius (see :numref:`Fig:StencilRegion`) and thus require more ghost cell layers.
-2. The EBs cut the grid in arbitrary ways, leading to multiple pathologies regarding cell availability. 
-
-The pathologies mean that standard finite differencing fails near the EB, mandating a more general approach.
-Our way of handling ghost cell interpolation near EBs is to reconstruct the solution (to specified order) in the ghost cells, using the available cells around the ghost cell (see :ref:`Chap:LeastSquares` for details). 
-As per conventional wisdom regarding multigrid interpolation, this reconstruction does *not* use coarse-level grid cells that are covered by the fine level.
-
-Figure :numref:`Fig:EBMultigridInterpolation` shows a typical interpolation stencil for the stencil in :numref:`Fig:StencilRegion`.
-Here, the open circle indicates the ghost cell to be interpolated, and we interpolate the solution in this cell using neighboring grid cells (closed circles).
-For this particular case there are 10 nearby grid cells available, which is sufficient for second order interpolation (which requires at least 6 cells in 2D). 
-   
-.. _Fig:EBMultigridInterpolation:
-.. figure:: /_static/figures/EBMultigridInterpolation.png
-   :width: 40%
-   :align: center
-
-   Multigrid interpolation for refinement boundaries away from and close to an embedded boundary.
-
-.. note::
-
-   ``chombo-discharge`` implements a fairly general ghost cell interpolation scheme near the EB. The ghost cell values can be reconstructed to specified order (and with specified least squares weights).
-
-Relaxation methods
-__________________
-
-The Helmholtz equation is solved using multigrid, with various smoothers available on each grid level.
-The currently supported smoothers are:
-
-1. Standard point Jacobi relaxation.
-2. Red-black Gauss-Seidel relaxation in which the relaxation pattern follows that of a checkerboard.
-3. Multi-colored Gauss-Seidel relaxation in which the relaxation pattern follows quadrants in 2D and octants in 3D.
-4. Chebyshev polynomial relaxation (see :ref:`Chap:ChebyshevSmoother` below).
-5. Restricted additive Schwarz (a block smoother, see :ref:`Chap:SchwarzSmoother` below).
-
-Users can select between the various smoothers in solvers that use multigrid.
-
-.. tip::
-
-   Red-black Gauss-Seidel usually provides the best convergence rates.
-   The multi-colored kernels are twice as expensive as red-black Gauss-Seidel relaxation in 2D, and four times as expensive in 3D, and tend to only marginally improve convergence rates.
-
-.. _Chap:ChebyshevSmoother:
-
-Chebyshev smoother
-__________________
-
-The Chebyshev smoother is a polynomial (Chebyshev-Richardson) relaxation method that targets a prescribed window of the operator spectrum.
-A single invocation applies :math:`k` Richardson steps
-
-.. math::
-
-   \phi \leftarrow \phi + \omega_i D^{-1}\left(\rho - L\phi\right), \quad i = 0,1,\ldots,k-1,
-
-where :math:`D` is the operator diagonal and the step sizes :math:`\omega_i` are the reciprocals of the Chebyshev nodes on the eigenvalue window :math:`[\lambda_{\textrm{max}}/r,\,\lambda_{\textrm{max}}]`.
-Here :math:`k` is the polynomial *degree* (``order``) and :math:`r` is the *eigenvalue ratio* (``eig_ratio``), both supplied by the user.
-The upper bound :math:`\lambda_{\textrm{max}}` is estimated automatically from a Gershgorin bound on the Jacobi-preconditioned operator :math:`D^{-1}A`, and is therefore consistent with the operator coefficients (it equals :math:`2` for a pure Laplacian and is smaller when the :math:`\alpha`-term is present).
-
-The Chebyshev smoother is selected through the smoother specification, e.g.
-
-.. code-block:: json
-
-   "field": { "type": "FieldSolverGMG", "gmg_smoother": ["chebyshev", 3, 4.0] }
-
-in the ``stepper`` block, which selects polynomial degree :math:`k = 3` and eigenvalue ratio :math:`r = 4.0`.
-The same syntax is used by the other solvers that expose a ``gmg_smoother`` option.
-
-.. tip::
-
-   A single Chebyshev invocation performs ``order`` operator applications, so ``"gmg_smoother": ["chebyshev", 3, 4.0]`` with four pre/post smoothings costs roughly as much per V-cycle as twelve red-black smoothings.
-   The Chebyshev smoother is most useful with inexpensive (low-order) embedded-boundary stencils, where it reduces the number of V-cycles relative to Gauss-Seidel; with high-order boundary stencils Gauss-Seidel typically matches it at lower cost.
-
-.. _Chap:SchwarzSmoother:
-
-Restricted additive Schwarz smoother
-____________________________________
-
-The restricted additive Schwarz smoother is a *block* smoother whose blocks are the disjoint grid patches.
-Each outer invocation fills the ghost cells once and then performs a number of red-black Gauss-Seidel sweeps on every patch *with the ghost cells held frozen* (a Dirichlet, inexact local solve).
-Across patches the iteration is additive (block Jacobi), and since the blocks are disjoint the update is automatically restricted to the valid region; no additive damping is required.
-
-The smoother is selected through the smoother specification, with the number of inner (frozen-ghost) sweeps as an argument, e.g.
-
-.. code-block:: json
-
-   "field": { "type": "FieldSolverGMG", "gmg_smoother": ["ras", 2] }
-
-which performs two inner sweeps per outer relaxation.
-The same syntax works for the other solvers that expose ``gmg_smoother`` (e.g. ``CdrCTU``, ``CdrGodunov``, ``EddingtonSP1``).
-
-.. tip::
-
-   The key property of this smoother is that it amortises the halo exchange (and, for the multiphase operator, the jump-boundary update) over the inner sweeps: it performs only one exchange per outer relaxation rather than one per color.
-   On communication-bound problems it therefore reaches a given multigrid convergence rate with fewer halo exchanges than point relaxation, even though it performs more operator applications per cycle.
-   Over-solving each block (a large inner-sweep count) is counter-productive, because the additive coupling then over-commits to stale neighbor data; two inner sweeps is a good default.
-
-
-Multiphase Helmholtz equation
------------------------------
-
-``chombo-discharge`` also supports a *multiphase version* where data exists on both sides of the embedded boundary.
-The most common case is that involving discontinuous coefficients across the EB, e.g. for
-
-.. math::
-
-   \beta\nabla\cdot\left[b\left(\mathbf{x}\right)\nabla\Phi\left(\mathbf{x}\right)\right] = \rho.
-
-where :math:`b\left(\mathbf{x}\right)` is only piecewise constant.
-This is the natural boundary condition on a dielectric surface, for example.
+:math:`A\Phi + B\partial_n\Phi = C`, with :math:`\mathbf{n}` pointing into the domain, is imposed through the flux :math:`\partial_n\Phi = (C - A\Phi)/B`.
+On domain faces :math:`\Phi` is extrapolated to the face to first order; on the EB it is a least-squares fit of the cells around the EB face, the cut cell included.
+The Larsen condition of the Eddington solver is a Robin condition.
 
 .. _Chap:JumpCondition:
 
-Jump conditions
-_______________
+Multiphase problems and jump conditions
+_______________________________________
 
-For the case of discontinuous coefficients there is a jump condition on the interface between two materials:
+The multiphase operator holds data on both sides of a gas-dielectric surface, with :math:`b` discontinuous across it.
+On the surface it enforces
 
 .. math::
    :label: jump_condition
 
    b_1\partial_{n_1}\Phi + b_2\partial_{n_2}\Phi = \sigma,
 
-where :math:`b_1` and :math:`b_2` are the Helmholtz equation coefficients on each side of the interface, and :math:`n_1 = -n_2` are the normal vectors pointing away from the interface in each phase.
-The jump factor is :math:`\sigma`, and can be thought of as the surface charge density on the dielectric.
-
-
-
-Discretization
-______________
-
-To incorporate the jump condition in the Helmholtz discretization, we use a gradient reconstruction to obtain an approximation of :math:`\Phi` on the boundary, using :eq:`jump_condition`.
-We then use this value to impose a Dirichlet boundary condition during multigrid relaxation.
-Recalling the gradient reconstruction :math:`\frac{\partial\Phi}{\partial n} = w_{\textrm{B}}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i}}\Phi_{\mathbf{i}}`, the matching condition (see :numref:`Fig:JumpCondition`) can be written as
+where :math:`\mathbf{n}_1 = -\mathbf{n}_2` point away from the surface into each phase and :math:`\sigma` is, for the field solve, the surface charge divided by :math:`\epsilon_0`.
+With the gradient stencils of each side (which only use cells of their own phase, since :math:`\Phi` is not differentiable across the surface), this reads
 
 .. math::
 
-   b_1\left[w_{\textrm{B},1}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i},1}\Phi_{\mathbf{i},1}\right] + b_2\left[w_{\textrm{B},2}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i},2}\Phi_{\mathbf{i},2}\right] = \sigma.
+   b_1\left[w_{\textrm{B},1}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i},1}\Phi_{\mathbf{i},1}\right] + b_2\left[w_{\textrm{B},2}\Phi_{\textrm{B}} + \sum_{\mathbf{i}} w_{\mathbf{i},2}\Phi_{\mathbf{i},2}\right] = \sigma,
 
-This equation can be solved for the boundary value :math:`\Phi_{\textrm{B}}`, which can then be used to compute the finite-volume fluxes into the cut-cells.
+which is solved for the surface value :math:`\Phi_{\textrm{B}}` (the stencil acceptance keeps :math:`b_1w_{\textrm{B},1} + b_2w_{\textrm{B},2}` positive).
+:math:`\Phi_{\textrm{B}}` then acts as a Dirichlet value for the fluxes into the cut cells on both sides, and is updated during relaxation.
 
 .. _Fig:JumpCondition:
 .. figure:: /_static/figures/JumpCondition.png
    :width: 40%
    :align: center
 
-   Example of cells and stencils that are involved in discretizing the jump condition. Open and filled circles indicate cells in separate phases.
+   Cells and stencils in the jump condition. Open and filled circles are cells in different phases.
 
-.. note::
+.. _Chap:MultigridInterpolation:
 
-   For discontinuous coefficients the gradient reconstruction on one side of the EB does not reach into the other (since the solution is not differentiable across the EB).
+Ghost cells on refinement boundaries
+------------------------------------
 
-AMRMultiGrid
-------------
+Away from the EB, the single layer of ghost cells that the regular stencil needs is filled with the usual finite-difference interpolation: the coarse cells are interpolated to the line through the fine ghost cells, and that value is combined with the fine cells (:numref:`Fig:MultigridInterpolation`).
 
-``AMRMultiGrid`` is the ``Chombo`` implementation of the Martin-Cartwright multigrid algorithm.
-It takes an "operator factory" as an argument, and the factory can generate objects (i.e., operators) that encapsulate the discretization on each AMR level.
+.. _Fig:MultigridInterpolation:
+.. figure:: /_static/figures/MultigridInterpolation.png
+   :width: 40%
+   :align: center
 
-``chombo-discharge`` uses its own elliptic operators, and the user can use either of:
+   Finite-difference ghost cell interpolation. Coarse cells are interpolated to the centerline (diamond), which is combined with the fine cells (filled circles) to give the ghost cell (open circle).
 
-1. ``EBHelmholtzOpFactory`` for single-phase problems.
-2. ``MFHelmholtzOpFactory`` for multi-phase problems.
+Near the EB, cells are missing in arbitrary patterns and the EB stencils need more ghost layers.
+There, each ghost cell is reconstructed by a least-squares polynomial fit of the available fine and coarse cells around it, not using coarse cells covered by the fine level (:numref:`Fig:EBMultigridInterpolation`).
+The order, number of ghost layers and distance weighting are ``mesh.mg_interp_order``, ``mesh.mg_interp_radius`` and ``mesh.mg_interp_weight``.
 
-The source code for these are located in :file:`$DISCHARGE_HOME/Source/Elliptic`.
+.. _Fig:EBMultigridInterpolation:
+.. figure:: /_static/figures/EBMultigridInterpolation.png
+   :width: 40%
+   :align: center
 
-Bottom solvers
-______________
+   Ghost cell interpolation away from and close to an embedded boundary.
 
-Chombo provides (at least) three bottom solvers which can be used with ``AMRMultiGrid``.
+Multigrid
+---------
 
-1. A regular smoother (e.g., point Jacobi).
-2. A biconjugate gradient stabilized method (BiCGStab)
-3. A generalized minimal residual method (GMRES).
+The operators are solved with Chombo's ``AMRMultiGrid``, the Martin-Cartwright AMR multigrid algorithm, which coarsens the solution, and the geometry with it, over a hierarchy of levels and relaxes on each.
+The coarsest grid level is coarsened by factors of two until its shortest side has fewer than ``2*gmg_min_cells`` cells, and the problem on the coarsest multigrid level is solved by the bottom solver ``gmg_bottom_solver``: ``["simple", N]`` (:math:`N` relaxations), ``["bicgstab"]`` or ``["gmres"]``.
+On coarsened levels the geometry is poorly resolved; first-order EB stencils there (``gmg_reduce_order`` in the field solvers) make multigrid more robust without changing the solution on the finest cells.
 
-The user can select between these for the various solvers that use multigrid.
-Typically, smoothers tend to work sufficiently well if one can coarsen sufficiently far, although improved convergence rates can occasionally be achieved by using a conjugate gradient solver.
-In each case, a simple smoother with a specified number of relaxations is applied as a preconditioner for the bottom solver.
+``gmg_smoother`` selects the relaxation:
 
-.. note::
+* ``["jacobi"]``: point Jacobi.
+* ``["red_black"]``: red-black Gauss-Seidel.
+* ``["multi_color"]``: Gauss-Seidel over the quadrants (octants in 3D) of each :math:`2^D` block of cells. It costs two (four in 3D) red-black sweeps and rarely converges much faster.
+* ``["chebyshev", k, r]``: Chebyshev polynomial relaxation, below.
+* ``["ras", n]``: restricted additive Schwarz, below.
 
-   The *bottom solver* (``gmg_bottom_solver``) is the coarse-grid solver applied at the bottom of each V-cycle. It is unrelated to the top-level ``solver`` keyword described next, which selects whether the V-cycle is used stand-alone or as a preconditioner for an outer Krylov method.
+``gmg_relax_factor`` damps the smoother updates.
+
+.. _Chap:ChebyshevSmoother:
+
+Chebyshev smoother
+__________________
+
+One application does :math:`k` Richardson steps :math:`\phi \leftarrow \phi + \omega_i D^{-1}\left(\rho - L\phi\right)`, where :math:`D` is the operator diagonal and :math:`\omega_i` are the reciprocals of the Chebyshev nodes on :math:`[\lambda_{\textrm{max}}/r, \lambda_{\textrm{max}}]`.
+:math:`\lambda_{\textrm{max}}` is the Gershgorin bound of :math:`D^{-1}L` (2 for a pure Laplacian).
+Each application costs :math:`k` operator applications; the smoother pays off mostly with low-order EB stencils.
+
+.. _Chap:SchwarzSmoother:
+
+Restricted additive Schwarz smoother
+____________________________________
+
+The blocks are the grid patches.
+One application fills the ghost cells once and then does :math:`n` red-black sweeps on every patch with the ghost cells frozen.
+It exchanges ghost cells (and, in the multiphase operator, updates the jump condition) once per :math:`n` sweeps, which helps on communication-bound problems; a large :math:`n` over-solves each block against stale neighbor data.
 
 .. _Chap:KrylovMultigrid:
 
-Krylov-accelerated multigrid
-____________________________
+Krylov solvers
+--------------
 
-With ``"solver": ["gmg"]`` the Helmholtz equation is solved by stand-alone multigrid V-cycling, which is the cheapest option and the right choice whenever it converges well.
-On hard problems, however, the V-cycle convergence rate can degrade or stall: strong coefficient contrast (e.g. high-permittivity dielectrics), awkward cut-cell geometry, deep AMR hierarchies, or nearly indefinite operators can all make multigrid converge slowly, *hang* (see ``gmg_exit_hang``), or exhaust ``gmg_max_iter``.
-In these cases the multigrid cycle can instead be used as a *preconditioner* for an outer Krylov method, which removes the slowly-converging error modes that the smoother and coarse-grid correction cannot, and converges robustly where stand-alone multigrid does not:
+The option ``solver`` is a list of solvers tried in order until one converges:
 
-.. code-block:: json
+* ``gmg``: stand-alone multigrid cycles, the cheapest when they converge well.
+* ``gmres``: restarted GMRES (restart length ``krylov_restart``), right-preconditioned by ``krylov_vcycles`` multigrid cycles. Robust; its memory grows with the restart length.
+* ``bicgstab``: BiCGStab preconditioned by multigrid cycles. Small, fixed memory, but it can break down on poorly conditioned problems.
 
-   "field": { "type": "FieldSolverGMG", "solver": ["gmres"] }
-
-(or ``["bicgstab"]``).
-
-``chombo-discharge`` ships its own GMRES and BiCGStab implementations for this purpose (in :file:`$DISCHARGE_HOME/Source/Elliptic`); these are *not* the Chombo bottom solvers of the same name.
-Both act directly on the AMR hierarchy: the matrix-vector product is the composite Helmholtz operator, and the preconditioner is the multigrid cycle, supplied through a thin adapter (``AMRMultigridKrylovOp``). The cycle type is deferred to the multigrid configuration (``gmg_cycle``) and is normally a V-cycle for efficiency.
-The solve is carried out in residual-correction form, so inhomogeneous boundary conditions and dielectric jump/surface-charge contributions are handled correctly, and a non-zero initial guess (warm start) is honored.
-The multigrid preconditioner is configured exactly as for stand-alone multigrid (``gmg_smoother``, ``gmg_pre_smooth``, ``gmg_cycle``, ``gmg_bottom_solver``, ...); only the outer wrapper changes.
-The same ``solver`` keyword is available on ``FieldSolverGMG`` (multiphase) and on the single-phase solvers ``CdrCTU``, ``CdrGodunov``, and ``EddingtonSP1``.
-
-The two methods implement:
-
-* **GMRES** (``gmres``) -- a restarted, right-preconditioned generalized minimal residual method, :math:`\textrm{GMRES}(m)` with :math:`m =` ``krylov_restart``.
-  It builds an orthonormal Krylov basis by Arnoldi iteration (classical Gram-Schmidt with reorthogonalization) and chooses, at each step, the correction that minimizes the residual over the current subspace; every ``krylov_restart`` iterations the basis is discarded and the iteration restarts from the current solution.
-  It is robust and is the recommended default.
-  Its memory cost grows with ``krylov_restart`` (it stores roughly ``krylov_restart`` AMR-sized vectors), which can be significant on large grids.
-* **BiCGStab** (``bicgstab``) -- a stabilized biconjugate-gradient method built on short recurrences.
-  It uses a small, fixed amount of work storage independent of the iteration count, so it is cheaper in memory than GMRES and is often competitive in iteration count.
-  Its recurrences can, however, *break down* (a near-zero inner product) on poorly-conditioned or strongly non-symmetric problems; the implementation restarts a bounded number of times on breakdown, but GMRES is the safer choice when robustness matters.
-
-``solver`` is a list, and a list of several solvers is a *fallback chain* of any length (e.g. ``["gmg", "bicgstab", "gmres"]``): the listed solvers are attempted in order and the first that converges wins. Each attempt warm-starts from the previous attempt's result *only if* that result reduced the residual below the chain's initial residual; otherwise it falls back to the initial-residual solution, so a diverged attempt never pollutes the next solver's initial guess. The idiomatic choice is
-
-.. code-block:: json
-
-   "field": { "type": "FieldSolverGMG", "solver": ["gmg", "gmres"] }
-
-which runs cheap stand-alone multigrid and only pays for GMRES on the (hopefully rare) steps where multigrid fails to converge -- giving the speed of multigrid with the robustness of a Krylov method.
-
-When the chain begins with ``gmg`` and multigrid fails *persistently* (e.g. a fixed, hard field operator that the V-cycle cannot crack), retrying it first on every solve wastes a full failed V-cycle batch each time before the fallback even starts.
-``krylov_retry_interval`` governs this: after a multigrid failure the chain *latches* onto the Krylov solver and skips multigrid, re-probing it only every ``krylov_retry_interval`` solves and releasing the latch as soon as a re-probe converges.
-The default ``1`` retries multigrid on every solve (no latching); a large value approaches "switch to the Krylov solver and stay there".
-``krylov_reprobe_iters`` adds an optional *adaptive* trigger on top: while latched, if the Krylov solver converges in that many iterations or fewer the preconditioner is evidently strong, so multigrid is re-probed on the next solve without waiting for the full interval.
-The latch is counted in solves and is deliberately independent of regridding, so it behaves sensibly even when regrids are far more frequent than the desired re-probe cadence; the latch *release* (a re-probe that converges) is reported at ``gmg_verbosity >= 1``.
-
-.. tip::
-
-   Reach for the Krylov solvers when stand-alone multigrid is the bottleneck: if ``gmg_verbosity > 0`` shows the V-cycle hanging, hitting ``gmg_max_iter``, or converging at a poor rate that you cannot fix by adjusting the smoother, cycle type, or coarsening, switch to ``["gmres"]`` (or the ``["gmg", "gmres"]`` fallback chain).
-   Conversely, if pure multigrid already converges in a handful of V-cycles there is nothing to gain -- the outer Krylov iteration only adds cost.
-
-.. tip::
-
-   ``gmres`` is robust and the recommended default; raise ``krylov_restart`` if it stagnates (at the cost of memory) or lower it to save memory.
-   ``bicgstab`` uses a small, fixed amount of work storage but can break down on poorly-conditioned problems.
-   ``krylov_vcycles`` controls how many multigrid cycles make up one preconditioner application (usually 1); the cycle *type* is deferred to the multigrid configuration via ``gmg_cycle`` (V- or W-cycles), and should normally be a V-cycle for efficiency.
-
-The ``solver`` key and the ``krylov_*`` keys have defaults, which differ between the solvers; see :ref:`Chap:ReferenceSolvers`.
+The Krylov solvers are ``chombo-discharge``'s own (:doxy:`KrylovGMRES <classKrylovGMRES>`, :doxy:`KrylovBiCGStab <classKrylovBiCGStab>`), not Chombo's bottom solvers.
+They act on the whole AMR hierarchy with the composite operator, in residual-correction form, so boundary and jump terms are handled correctly and warm starts are kept.
+They help where stand-alone multigrid stalls, e.g. with strong coefficient contrast, awkward cut cells or deep hierarchies.
+Each attempt in a chain starts from the previous attempt's result if that reduced the residual, and from the initial guess otherwise.
+When a chain that starts with ``gmg`` falls back, multigrid is skipped on the following solves and tried again every ``krylov_retry_interval`` solves, or on the next solve if the Krylov solver converged within ``krylov_reprobe_iters`` iterations.
 
 .. note::
 
-   The Krylov convergence history is computed from a threaded floating-point reduction (the AMR inner product), so the printed residuals -- and the solution at a finite tolerance -- vary slightly from run to run. This is expected for parallel Krylov solvers; run single-threaded for bit-reproducibility.
+   The inner products of the Krylov solvers are threaded reductions, so the residual histories, and the solution at a finite tolerance, vary slightly from run to run. Run single-threaded for bit-reproducibility.
 
 .. _Chap:MultigridTuning:
 
-Tuning multigrid performance
-____________________________
+Options
+-------
 
-Multigrid coarsens the solution (and the geometry with it) over a hierarchy of grid levels and smooths the solution on each level.
-A number of factors influence its performance; often the most critical are the radius of the cut-cell stencils and how far multigrid is allowed to coarsen.
-Convergence is further improved by increasing the number of smoothings per level (up to a point) and by the choice of smoother and bottom solver.
-
-The ``EBHelmholtzOp`` and ``MFHelmholtzOp`` operators are configured by the options of the solver that uses them, in the solver's block of the case file: ``stepper.field`` for ``FieldSolverGMG``, ``stepper.rte["*"]`` for ``EddingtonSP1``, and ``stepper.cdr["*"]`` for ``CdrGodunov`` and ``CdrCTU``.
-The ``gmg_`` stem is shared across the solvers, but not every solver has every option below; :ref:`Chap:ReferenceSolvers` lists the options and defaults of each.
+The options belong to the block of the solver that uses them: ``stepper.field`` for the field solvers, and the ``"*"`` blocks of ``stepper.cdr`` and ``stepper.rte``.
+Which options each solver has, and their defaults, differ; see :ref:`Chap:ReferenceSolvers`.
 For example:
 
 .. code-block:: json
@@ -427,88 +210,22 @@ For example:
    "stepper": {
      "field": {
        "type": "FieldSolverGMG",
+       "solver": ["gmg", "gmres"],
+       "gmg_smoother": ["red_black"],
        "gmg_pre_smooth": 4,
        "gmg_post_smooth": 4,
        "gmg_exit_tol": 1e-8,
-       "gmg_bottom_solver": ["simple", 32],
-       "gmg_smoother": ["red_black"]
+       "gmg_bottom_solver": ["simple", 32]
      }
    }
 
-The options are:
+* ``gmg_exit_tol``: multigrid stops when the residual :math:`|L\Phi - \rho|` is below this fraction of the residual of :math:`\Phi = 0`. ``krylov_eps`` is the same for the Krylov solvers.
+* ``gmg_max_iter``, ``gmg_min_iter``: the largest and smallest number of multigrid cycles; at the largest, the solve counts as failed and the next solver of the chain is tried.
+* ``gmg_exit_hang``: the solve counts as stalled if a cycle reduces the residual by less than this fraction, :math:`r^{k+1} \geq (1-h)r^k`.
+* ``gmg_pre_smooth``, ``gmg_post_smooth``, ``gmg_bott_smooth``: relaxations per level before and after the coarse correction, and before the bottom solve.
+* ``gmg_cycle``: ``vcycle``, or ``wcycle``, which does more coarse-level work per cycle.
+* ``gmg_coarse_fine_fluxes``: ``reflux`` (correct the coarse fluxes on refinement boundaries afterwards) or ``coarsen`` (average the fine fluxes onto them). The two give the same result.
+* ``gmg_verbosity``: above 0, the multigrid residuals, a summary line per Krylov solve (relative residual, absolute residual, iterations, exit status) and every fallback; 4 and above, the Krylov residual histories.
 
-* ``gmg_verbosity``.
-  Controls the multigrid verbosity; a value :math:`> 0` prints multigrid convergence information.
-* ``gmg_bottom_verbosity``.
-  Controls the bottom-solver verbosity; a value :math:`> 0` prints bottom-solver convergence information (the detail depends on the bottom solver in use).
-* ``gmg_pre_smooth``.
-  Controls the number of relaxations on each level during multigrid downsweeps.
-* ``gmg_post_smooth``.
-  Controls the number of relaxations on each level during multigrid upsweeps.
-* ``gmg_bott_smooth``.
-  Controls the number of relaxations before entering the bottom solve.
-* ``gmg_min_iter``.
-  Sets the minimum number of multigrid cycles to perform, regardless of the residual.
-* ``gmg_max_iter``.
-  Sets the maximum number of V-cycles before declaring convergence failure.
-* ``gmg_exit_tol``.
-  Sets the exit tolerance for multigrid.
-  Multigrid exits if :math:`r < \lambda r_0`, where :math:`\lambda` is the specified tolerance, :math:`r = |L\Phi - \rho|` is the residual, and :math:`r_0` is the residual for :math:`\Phi = 0`.
-* ``gmg_exit_hang``.
-  Sets the minimum permitted reduction in the convergence rate before aborting.
-  Letting :math:`r^k` be the residual after :math:`k` multigrid cycles, multigrid will abort if :math:`r^{k+1} \geq (1-h)r^k`, where :math:`h` is the hang factor.
-* ``gmg_min_cells``.
-  Sets how far multigrid coarsens: the coarsest grid level is coarsened by factors of two until its shortest side has fewer than twice this many cells.
-  With ``"gmg_min_cells": 16`` the coarsest multigrid level has between 16 and 31 cells on its shortest side.
-  It cannot be changed while running.
-* ``gmg_bc_order``.
-  Sets the polynomial order (and stencil radius) for least-squares gradient reconstruction on embedded boundaries.
-* ``gmg_bc_weight``.
-  Sets the least-squares stencil weighting factor for gradient reconstruction on EBs.
-  See :ref:`Chap:LeastSquares` for details.
-* ``gmg_jump_order``.
-  Sets the stencil order for least-squares gradient reconstruction at dielectric interfaces (multiphase problems only).
-* ``gmg_jump_weight``.
-  Sets the least-squares stencil weighting factor for gradient reconstruction at dielectric interfaces.
-  See :ref:`Chap:LeastSquares` for details.
-* ``gmg_bottom_solver``.
-  Sets the bottom solver type: ``["bicgstab"]``, ``["gmres"]``, or ``["simple", N]`` where ``N`` is the number of smoothings.
-* ``gmg_cycle``.
-  Sets the multigrid cycle type: ``vcycle`` or ``wcycle``.
-  W-cycles do more coarse-grid work per cycle and can help when V-cycle convergence rates degrade, but are substantially more expensive per cycle in deep AMR hierarchies.
-* ``gmg_smoother``.
-  Sets the multigrid smoother, a list: ``["jacobi"]``, ``["red_black"]``, ``["multi_color"]``, ``["chebyshev", order, eig_ratio]`` (see :ref:`Chap:ChebyshevSmoother`), or ``["ras", sweeps]`` (see :ref:`Chap:SchwarzSmoother`).
-* ``gmg_relax_factor``.
-  Sets the overall relaxation damping factor applied to each smoother update, at most 2.
-* ``gmg_coarse_fine_fluxes``.
-  How the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` or ``coarsen``.
-  With ``reflux``, the coarse- and fine-level fluxes are computed separately and a reflux correction is applied.
-  With ``coarsen``, the coarse-level fluxes on refinement boundaries are filled by conservatively averaging the fine-level fluxes, which are themselves computed from the composite (CF-interpolated) solution.
-  The two formulations are mathematically equivalent; neither is more accurate than the other.
-  Default is ``reflux``.
-* ``solver``.
-  Selects the top-level solver: ``gmg`` (stand-alone multigrid), ``gmres``, or ``bicgstab``. The latter two use the multigrid cycle as a preconditioner. The value is a list, and several entries form a fallback chain tried in order, e.g. ``["gmg", "gmres"]`` (see :ref:`Chap:KrylovMultigrid`).
-* ``krylov_eps``.
-  Relative residual tolerance for the outer Krylov solver (``gmres``/``bicgstab``).
-* ``krylov_max_iter``.
-  Maximum number of outer Krylov iterations.
-* ``krylov_restart``.
-  GMRES restart length (ignored for ``bicgstab``).
-* ``krylov_vcycles``.
-  Number of multigrid cycles applied per Krylov preconditioner application. The cycle type is deferred to the multigrid configuration via ``gmg_cycle`` and should normally be a V-cycle for efficiency.
-* ``krylov_retry_interval``.
-  For a ``gmg ...`` fallback chain: when stand-alone multigrid fails and the chain latches onto the Krylov solver, re-probe multigrid every this many solves (see :ref:`Chap:KrylovMultigrid`). The value ``1`` retries multigrid first on every solve; the default differs between solvers and is listed in the reference. Larger values skip the wasted multigrid attempt while it keeps failing.
-* ``krylov_reprobe_iters``.
-  Adaptive early re-probe: while latched onto the Krylov fallback, re-probe multigrid on the next solve whenever the Krylov solver converged in this many iterations or fewer (a strong preconditioner suggests multigrid alone may now succeed). Defaults to ``0`` (disabled, only ``krylov_retry_interval`` applies).
-
-.. warning::
-
-   When ``gmg_bottom_solver`` is set to a regular smoother you must also specify the number of smoothings, e.g.
-   ``"gmg_bottom_solver": ["simple", 64]``. Using ``simple`` without a count is a run-time error.
-
-The outer Krylov solver reuses the ``gmg_verbosity`` setting (there is no separate ``krylov_verbosity``). With ``gmg_verbosity >= 1`` a one-line convergence summary is printed for each Krylov solve (the relative residual ``rel.res``, the absolute residual ``|r|``, the zero-residual ``|r_zero|``, the iteration count, and the exit status), and a message is printed whenever a fallback chain switches solver; the per-iteration residual history from the GMRES/BiCGStab solvers is printed at ``gmg_verbosity >= 4``. The printed residuals are *relative* residuals -- the true residual normalized by the zero-residual ``||rhs - L(0)||`` -- so progress is on a common, solver-independent scale that is directly comparable to the convergence tolerance ``krylov_eps``.
-
-.. note::
-
-   These options belong to the block of the solver that uses them (``stepper.field``, ``stepper.rte["*"]``, ``stepper.cdr["*"]``), and can be overridden on the command line, e.g. ``stepper.field.gmg_exit_tol=1e-8``.
-   Refer to the individual solver documentation for the block of each solver.
+The stencil radius of the EB conditions and how far multigrid coarsens usually matter most for convergence.
+Options can be overridden on the command line, e.g. ``stepper.field.gmg_exit_tol=1e-8``.

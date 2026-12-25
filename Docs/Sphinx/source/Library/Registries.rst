@@ -25,10 +25,14 @@ Every role has one:
      - the Ito solvers, ``stepper.ito``
    * - ``RtSolver::registry()``
      - the radiative transfer solvers, ``stepper.rte``
+   * - ``CdrPlasmaPhysics::registry()``, ``ItoKMCPhysics::registry()``
+     - the plasma model of the ``CdrPlasma`` and ``ItoKMC`` time steppers, ``stepper.physics``
 
 Registration is explicit: classes are added by a call in the program before the case is read, never by static initializers.
 Each physics module has a function ``Physics::<Module>::registerClasses()`` that adds its time steppers, taggers and physics models, and the shared binary calls all of them.
-The library adds its own solvers and the ``RefinementBoxTagger`` and ``ExpressionTagger``.
+The library adds its own solvers and the ``RefinementBoxTagger`` and ``ExpressionTagger`` when their registries are first used.
+The solver registries are fixed by the library (they are ``const``); the registries of time steppers, cell taggers and plasma models take classes of your own.
+The factories of time steppers, cell taggers and plasma models receive a ``BuildContext`` (below); solvers are built without arguments.
 
 Adding a class
 --------------
@@ -59,7 +63,7 @@ A class whose constructor needs something other than the registry's arguments is
 The build context
 -----------------
 
-Factories of time steppers and cell taggers receive a ``BuildContext`` (:file:`Source/Driver/CD_BuildContext.H`), which gives them what the case and the run provide:
+Factories of time steppers, cell taggers and plasma models receive a ``BuildContext`` (:file:`Source/Driver/CD_BuildContext.H`), which gives them what the case and the run provide:
 
 * ``block(path)``, ``hasBlock(path)``, ``has(path)``, ``value(path)`` and ``type(path)`` read the case;
 * ``voltage()`` is the applied voltage as a function of time, from the case's ``voltage``; the field solver reads it itself with ``caseVoltage``;
@@ -88,7 +92,7 @@ A class of your own is built into a custom binary (see :ref:`Chap:CustomBinary`)
      ChomboDischarge::finalize();
    }
 
-``runCase()`` (:file:`Source/Driver/CD_RunCase.H`) builds the geometry, the ``AmrMesh``, the time stepper and the cell tagger from the registries, and runs the ``Driver``.
+``runCase()`` (:file:`Source/Driver/CD_RunCase.H`) builds the geometry, the ``AmrMesh``, the time stepper and the cell tagger from the registries, and runs the ``Driver`` (see :ref:`Chap:RunTime`).
 The schema of the custom binary includes the options of the classes it registers.
 
 Options of the binary itself

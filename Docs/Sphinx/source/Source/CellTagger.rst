@@ -1,131 +1,104 @@
 .. _Chap:CellTagger:
 
 CellTagger
-===========
+==========
 
-The ``CellTagger`` class is responsible for flagging grid cells for refinement or coarsening, and is thus the main class that determines what the grids look like.
-By default, ``CellTagger`` does not actually flag anything for refinement, so if the user wants to implement a new refinement or coarsening routine, one must do so by writing a new derived class from ``CellTagger``.
-The ``CellTagger`` parent class is a stand-alone class - it does not have a view of :ref:`Chap:AmrMesh`, :ref:`Chap:Driver`, or :ref:`Chap:TimeStepper` and the user is responsible for providing ``CellTagger`` with these dependencies.
+``CellTagger`` is the abstract class that flags cells for refinement and coarsening, and so decides, together with the geometric refinement of the :ref:`Chap:Driver`, what the grids look like.
+A case chooses its tagger with ``stepper.tagger.type``; without a ``stepper.tagger`` block there is no tagger, and the grids only follow the geometry.
+How to configure the taggers from a case is described in :ref:`Chap:CaseTaggers`, and every tagger and its options are listed in :ref:`Chap:ReferenceCellTaggers`.
+This page describes the class itself, for writing a new tagger.
 
 .. tip::
 
    Here is the :doxy:`CellTagger C++ API <classCellTagger>`, declared in :doxy:`CD_CellTagger.H <CD__CellTagger_8H>`.
 
-Refinement flags live in a data holder called ``EBAMRTags``, which is a typedef:
+The library provides two taggers, which tag on the primal realm:
+
+* :doxy:`ExpressionTagger <classExpressionTagger>` refines and coarsens by conditions written as expressions in the case (see :ref:`Chap:ExpressionTagger`).
+* :doxy:`RefinementBoxTagger <classRefinementBoxTagger>` only refines given boxes to given levels.
+
+Physics modules add their own, e.g. ``AdvectionDiffusionTagger`` and ``DischargeInceptionTagger``.
+
+Tags
+----
+
+Refinement flags are held in ``EBAMRTags``:
 
 .. code-block:: c++
 
-   typedef Vector<RefCountedPtr<LayoutData<DenseIntVectSet> > > EBAMRTags;
+   using EBAMRTags = Vector<RefCountedPtr<LayoutData<DenseIntVectSet>>>;
 
-See :ref:`Chap:Basics` for an explanation of how the individual template arguments work.
-Briefly, the outer vector in ``EBAMRTags`` indicates the grid level, whereas ``LayoutData`` is a data holder on each grid level and indexes the grid patches.
-That is, ``LayoutData<DenseIntVectSet>`` is a distribution of ``DenseIntVectSet`` on a level, whereas ``DenseIntVectSet`` is a data holder that stores the refinement flags on a grid patch.
-For performance reasons, ``DenseIntVectSet`` only stores refinement cells on a per-patch basis.
-It is not possible to add a grid cell to a ``DenseIntVectSet`` if it falls outside the grid patch.
-Note that ``EBAMRTags`` is *not* set up for communication, and so it is not possible to fill ghost cell regions from other patches.
-The refinement flags themselves are owned by :ref:`Chap:Driver`, and are used to generate new grids that cover all the cell tags.
+The vector runs over the levels, the ``LayoutData`` over the boxes of a level that the rank owns, and the ``DenseIntVectSet`` holds the flagged cells of one box (see :ref:`Chap:Basics`).
+A ``DenseIntVectSet`` is a boolean mask over its box, so a tagger can only flag cells in the boxes its rank owns, and the tags have no ghost cells.
+The tags are owned by the :ref:`Chap:Driver`, which keeps them from one regrid to the next, so a tagger adds the cells to refine and removes the cells to coarsen.
+Before the grids are made, the :ref:`Chap:Driver` copies the tags into an ``IntVectSet`` per level, which may extend beyond the boxes, and grows them by the tagger's ``buffer``.
 
-Implementing a new ``CellTagger``
----------------------------------
+Writing a tagger
+----------------
 
-.. _CellTaggerPureFunctions:
-
-To implement a new ``CellTagger``, three pure virtual functions must be implemented:
+A tagger implements three pure virtual functions:
 
 .. code-block:: c++
 
-   void regrid() override;
    void parseOptions() override;
    bool tagCells(EBAMRTags& a_tags) override;
+   void regrid() override;
 
-``CellTagger`` also has virtual functions with defaults that a tagger may override: ``preRegrid``, ``parseRuntimeOptions``, ``prePlot`` and ``variables``.
-Below, we discuss the pure functions in turn:
+``parseOptions``
+   Reads the tagger's ``stepper.tagger`` block.
+   It is called by the :ref:`Chap:Driver` when the tagger is set.
+   A tagger defines its options table by starting from ``CellTagger::baseOptions``, which declares the options that every tagger has: ``verbosity``, ``buffer``, ``tag_boxes`` and ``ref_boxes``.
 
-regrid
-______
+``tagCells``
+   Adds the cells to refine to ``a_tags`` and removes the cells to coarsen, on every level.
+   It returns false if the tags did not change, which lets the :ref:`Chap:Driver` skip the regrid; returning true when nothing changed forces a full regrid.
+   Taggers use ``insideTagBox`` to respect the ``tag_boxes`` and ``getManualRefinementLevel`` to apply the ``ref_boxes``.
 
-``regrid`` is called by :ref:`Chap:Driver` during regrids.
-The existence of this routine is due to the common usage pattern where ``CellTagger`` holds some auxiliary mesh (or particle) data that is used when evaluating refinement and coarsening criteria.
-This routine should reallocate this  storage during regrids.
+``regrid``
+   Reallocates any mesh or particle data that the tagger keeps for evaluating its criteria.
+   It is called after the time stepper has been regridded.
 
-tagCells
-________
+The virtual functions ``preRegrid``, ``parseRuntimeOptions`` (called after every step, for criteria that may change while running), ``prePlot`` and ``variables`` have defaults.
+``variables`` returns the tagger's plot variables in a :doxy:`VariableTable <classVariableTable>`, as for the :ref:`Chap:TimeStepper`; the default publishes none.
 
-When the regrid routine enters, the ``CellTagger`` will be asked to generate the refinement flags through the ``tagCells`` function.
-This routine should add cells that will be refined, and remove cells that will be coarsened.
-The return value of this function is a boolean that should return ``false`` if no new tags were found.
-While it is possible to skip this test, we note that returning ``true`` also when no new refinement regions were found will trigger a full regrid.
-
-parseOptions
-____________
-
-``parseOptions`` is called by :ref:`Chap:Driver` when setting the ``CellTagger``.
-This routine should parse options into the ``CellTagger`` subclass. The options are read from the ``stepper.tagger`` block of the case file.
-Note that it is also useful to overwrite the function ``parseRuntimeOptions`` if one needs run-time configuration of the refinement criteria.
-
-Plot data
-_________
-
-It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is the same as the plot file interface in :ref:`Chap:TimeStepper`.
-The function below must then be overridden:
+A tagger is made available to cases by adding it to the ``CellTagger`` registry, with its options table and a factory that builds it from a :doxy:`BuildContext <classBuildContext>`.
+The time stepper is already built when the tagger is, so the factory can take its solvers from ``a_context.stepper()``:
 
 .. code-block:: c++
 
-   VariableTable
-   variables() const override;
+   CellTagger::registry().add(
+     "AdvectionDiffusionTagger",
+     &AdvectionDiffusionTagger::options(),
+     [](BuildContext& a_context) -> CellTagger* {
+       const auto* stepper = dynamic_cast<const AdvectionDiffusionStepper*>(&(*a_context.stepper()));
 
-It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
-The default implementation publishes no variables.
+       return new AdvectionDiffusionTagger(stepper->getSolver(), a_context.amr());
+     });
 
-Manual refinement and restriction
----------------------------------
+.. _CellTaggerOptions:
 
-The user can add manual refinement by specifying Cartesian spatial regions to be refined down to some grid level, by specifying the physical corners and the refinement level.
-These are the list ``ref_boxes`` in the ``stepper.tagger`` block, where each box has the corners ``lo`` and ``hi`` and the ``level`` it is refined to:
+Options of every tagger
+-----------------------
+
+* ``buffer`` grows the tags by this many cells before the grids are made.
+* ``tag_boxes`` is a list of boxes (corners ``lo`` and ``hi``) outside which the tagger's own criteria tag nothing; without boxes they tag everywhere.
+* ``ref_boxes`` is a list of boxes (corners ``lo`` and ``hi``, and a ``level``) that are refined to the given level whatever the criteria; the ``tag_boxes`` do not restrict them.
 
 .. code-block:: json
 
    "tagger": {
-     "type": "ExpressionTagger",
+     "type": "RefinementBoxTagger",
      "ref_boxes": [
        { "lo": [-0.1, 0.0, 0.0], "hi": [0.1, 0.5, 0.0], "level": 2 }
      ]
    }
-
-.. _CellTaggerOptions:
-
-Every cell tagger has the options ``verbosity``, ``buffer`` (see below), ``tag_boxes`` and ``ref_boxes``, in addition to its own; they are listed for each tagger in :ref:`Chap:ReferenceCellTaggers`.
-A tagger defines its options by starting from ``CellTagger::baseOptions``, which declares these common ones.
-
-It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions with the list ``tag_boxes``, whose boxes have the corners ``lo`` and ``hi``.
-The tagger's own criteria then only tag cells inside the boxes; the refinement boxes are not restricted by them.
-If no boxes are defined, tagging is allowed everywhere.
-
-Adding a buffer
----------------
-
-By default, each MPI rank can only tag grid cells where it owns data, which has been enforced due to performance and communication reasons.
-Under the hood, the ``DenseIntVectSet`` is an array of boolean values on a patch which is very fast and simple to communicate with MPI. 
-Adding a grid cell for refinement which lies outside the patch will lead to memory corruptions.
-Frequently, however, it is necessary to add *buffer regions* to ensure that an area-of-interest around the tagged region is also refined.
-This is done by growing the final generated tags by ``buffer`` cells, an option of the ``stepper.tagger`` block (see :ref:`the common options <CellTaggerOptions>`).
-Just before passing the flags into ``AmrMesh`` grid generation routines, the tagged cells are put into a different data holder (``IntVectSet``), and this data holder *can* contain cells that are outside the patch boundaries.
-
-
-
-
-
-
-
-
 
 .. _Chap:ExpressionTagger:
 
 Expression tagger
 -----------------
 
-``ExpressionTagger`` refines and coarsens cells by conditions on expressions, so that a case can set its refinement criteria without C++.
-Its block holds two lists of conditions:
+``ExpressionTagger`` refines and coarsens by two lists of conditions, ``refine`` and ``coarsen``, each a scalar expression with a threshold:
 
 .. code-block:: json
 
@@ -136,25 +109,6 @@ Its block holds two lists of conditions:
      "coarsen": [ { "value": "norm(stepper.field.E) * dx_max / max_all(stepper.field.phi)", "below": 0.01, "min_level": 1 } ]
    }
 
-Each condition has an expression, ``value``, which must be a scalar, and one of ``above`` and ``below``.
-It may also have a ``name``, which messages use and which must be unique, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``"max_level": -1``, the default, means every level).
-A cell is refined if any refine condition holds, and coarsened if every coarsen condition that is checked on its level holds and no refine condition does.
-Expressions use the variables the time stepper publishes, under ``stepper``, with the values they plot, and the mesh variables, operators, functions, constants and parameters of :ref:`Chap:DerivedVariables`.
-Expressions may also use the derived variables of the case, which the tagger evaluates at every regrid; ``grad`` applies only to named fields, so the gradient of an expression such as ``norm(stepper.field.E)`` needs a derived variable.
-The values under a finer level are those of the coarser level itself, not averages of the finer cells.
-
-The mesh variable ``n`` is zero in cells that are not cut, so ``norm(n) == 0`` restricts a condition to regular cells.
-For example, this tagger gives the same tags as ``AdvectionDiffusionTagger`` with ``"refine_curv": 0.25`` and ``"refine_magn": 0.01``:
-
-.. code-block:: json
-
-   "tagger": {
-     "type": "ExpressionTagger",
-     "refine":  [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01", "above": 0.5 } ],
-     "coarsen": [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01", "below": 0.5 } ]
-   }
-
-Adding ``&& norm(n) == 0`` to both expressions restricts the tags to regular cells.
-
-The tag boxes restrict the conditions, the refinement boxes refine as for every tagger, and the buffer grows the tags.
-The conditions are evaluated on the primal realm each time the cells are tagged, between the time stepper's ``prePlot()`` and ``postPlot()``.
+A cell is refined if any refine condition holds, and coarsened if every coarsen condition checked on its level holds and no refine condition does.
+The expressions are evaluated on the primal realm, from the variables the time stepper publishes, between its ``prePlot()`` and ``postPlot()``.
+The conditions, the variables they may use and examples are described in :ref:`Chap:CaseTaggers`.

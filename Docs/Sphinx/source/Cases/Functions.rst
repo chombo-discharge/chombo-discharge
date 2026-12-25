@@ -34,7 +34,10 @@ It is an object, and its ``kind`` chooses the function:
    * ``header``: the data start after the line that equals this text.
    * ``scale``: factors the two columns are multiplied by.
    * ``range``: rows whose scaled abscissa lies outside this range are dropped.
-   * ``spacing`` and ``points``: the table is resampled at this many points, with ``uniform`` or ``exponential`` spacing.
+   * ``spacing`` and ``points``: the table is resampled at this many points (default 1000), with ``uniform`` (the default) or ``exponential`` spacing.
+   * ``dump``: a file to which the resampled table is written, for checking it.
+
+   Lines that start with ``#`` or ``/`` are comments.
 
    The numbers of ``scale`` and ``range`` may be expressions of the constants and parameters, such as ``"N * 1E-21"``.
    Outside the table, the value at its nearest end is used.

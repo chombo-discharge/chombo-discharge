@@ -59,6 +59,14 @@ Glossary
    solver
       A class that solves one kind of equation, such as the field solver or the CDR solvers.
 
+   plasma model
+      The class that holds the species, reactions and transport data of a plasma, chosen by ``stepper.physics.type``.
+      See :ref:`Chap:ReferencePlasmaModels`.
+
+   registry
+      The list of classes that can take a role, by name; the ``type`` of the block picks one.
+      See :ref:`Chap:LibraryRegistries`.
+
    cell tagger
       The class that marks the cells to refine and coarsen, chosen by ``stepper.tagger.type``.
 
@@ -67,7 +75,7 @@ Glossary
       The options of the solvers of all species are under ``"*"`` in their block.
 
    level
-      One of the grids of the adaptive mesh. Level 0 is the coarsest; each finer level refines parts of the one before it.
+      One of the grids of the adaptive mesh. Level 0 is the coarsest; each finer level refines parts of the next coarser level.
 
    realm
       A set of grids with its own load balance. Most cases use one realm, ``primal``.
@@ -75,6 +83,10 @@ Glossary
 
    run segment
       One launch of a simulation in an output directory, numbered from 0.
+      See :ref:`Chap:RunSegments`.
+
+   run log
+      The file :file:`run.log` in the output directory, to which every run segment appends what it did.
       See :ref:`Chap:RunSegments`.
 
    ``.ebg`` file

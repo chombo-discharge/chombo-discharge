@@ -3,30 +3,19 @@
 AmrMesh
 =======
 
-``AmrMesh`` handles virtually the entire AMR and cut-cell infrastructure in ``chombo-discharge``, and has the following responsibility:
+``AmrMesh`` holds the AMR and cut-cell infrastructure of a simulation.
+It
 
-#. Generate grids from a set of cell tags (potentially more than one set of grids).
-#. Load balance the grids if necessary.
-#. Instantiate the cut-cell information on grids.
-#. Provide a mask which tells the user if a cell is covered by a finer grid.
-#. Generate operators that are required for handling AMR data, e.g.,
-   
-   * Ghost cell interpolators.
-   * Coarsening operators.
-   * Stencils for interpolation and extrapolation near the embedded boundaries.
-   * Fine-to-coarse grid interpolators.
-   * Infrastructure for particle-mesh operators.
-   * ... and many others.
+#. generates the grids from the cell tags, and assigns their boxes to MPI ranks,
+#. holds the cut-cell geometry on the grids,
+#. keeps one :ref:`Chap:Realm` per registered realm name, each with the same boxes but its own rank assignment,
+#. builds the registered operators of each realm: ghost-cell interpolation, coarsening, coarse-to-fine interpolation, interpolation to centroids, cut-cell redistribution, gradients, particle-mesh operators and more,
+#. allocates mesh data (cell, face and EB centered) and particle containers on a realm, and lends out temporaries (see `Temporaries`_).
 
-In addition to these, ``AmrMesh`` contains functions for actually allocating data with user-defined centering (e.g., cell, face, EB) on a specified :ref:`Chap:Realm`.
-It also has responsibility for allocating particle containers.
+``AmrMesh`` does not discretize equations; that is left to the solvers.
+Some of its operators do have a discretization, e.g. the gradient with its least squares stencils near the embedded boundary, but they are generic operations on mesh and particle data.
 
-One thing that ``AmrMesh`` is *not*, is a numerical discretization holder for PDEs, which is a responsibility that is generally deferred to solvers.
-In some cases ``AmrMesh`` certainly holds operators that have an underlying discretization, e.g., gradient operators which have a specific discretization based on least squares reconstruction around the embedded boundaries.
-But in virtually all cases one should simply think of these operators as AMR operators that handle specific types of common data operations on mesh and particle data. 
-
-``AmrMesh`` is an integral part of ``chombo-discharge``, and users will never have the need to modify it unless they are implementing something entirely new.
-The behavior of :ref:`Chap:AmrMesh` is set by the ``mesh`` block of the case file.
+``AmrMesh`` is built by the executable from the ``mesh`` block of the case file (see :ref:`Chap:Driver`), and is handed to the time stepper, the solvers and the cell tagger, which reach the grids and operators only through it.
 
 .. tip::
 
@@ -60,8 +49,7 @@ Every option is listed with its default and description in :ref:`Chap:ReferenceC
 * Mirror deposition of particles near the cut cells: ``mirror_band_radius``, ``mirror_cond_tol``, ``mirror_crease_tol``, ``mirror_max_jacobian`` and ``mirror_min_denom``, which normally do not need adjusting.
 * Diagnostics: ``verbosity``, and the sub-blocks ``realm`` and ``phase_realm``, which set the verbosity and profiling of the realms (see :ref:`Chap:Realm`).
 
-For users, modifying the behavior of ``AmrMesh`` is comparatively easy.
-The most commonly adjusted grid parameters are the specification of the physical domain, the maximum number of AMR levels that are permitted, and how grids are generated.
+The options most often adjusted are the physical domain, the number of levels, and how grids are generated.
 
 Coarse-grid decomposition
 -------------------------
@@ -91,14 +79,15 @@ The block sizes must satisfy a few requirements, which are checked at run time:
 * ``mesh.min_block_size`` must be a multiple of every refinement ratio in ``mesh.ref_rat`` (so refined boxes coarsen cleanly), which in particular requires ``min_block_size`` :math:`\geq` the refinement ratio.
 * ``mesh.max_block_size`` must be greater than or equal to ``mesh.min_block_size`` and an integer multiple of it.
 * ``mesh.coarsest_domain`` must be a multiple of ``mesh.min_block_size`` in every direction.
+* ``mesh.min_block_size`` must be larger than ``mesh.num_ghost``.
 
 There is no lower bound of 8 on the box sizes; e.g. ``"min_block_size": 4`` with ``"max_block_size": 4`` is permitted (with factor-2 refinement).
 
-The flag ``mesh.max_ebis_box`` indicates essentially the blocking factor when generating the cut-cell information at the start of a simulation.
-It may happen for very large simulations that one has to increase the box size (e.g., to 32) in order to trim grid metadata.
+The cut-cell geometry is generated on grids of its own.
+With the polyhedral generator their boxes are set by ``mesh.eb_min_block_size`` and ``mesh.eb_max_block_size``; with the ``chombo`` and ``chombo-discharge`` generators ``mesh.max_ebis_box`` is the largest such box.
+Very large simulations may need larger geometry boxes to trim the geometry metadata.
 
-``mesh.ref_rat`` determines the refinement ratio between grid levels, and factors of 2 and 4 are supported.
-We want to point out that mixed refinement factors are supported.
+``mesh.ref_rat`` lists the refinement ratio between each level and the next finer one; ratios of 2 and 4 are supported, and may be mixed.
 
 Two depths bound the grid levels:
 
@@ -114,29 +103,27 @@ Two depths bound the grid levels:
    If the finer of ``mesh.max_eb_depth`` and ``mesh.max_sim_depth`` is greater than the number of refinement ratios specified in ``mesh.ref_rat``, ``chombo-discharge`` will automatically fill in the remaining refinement ratios (padding with the last entry). I.e., one obtains factor 2 refinement everywhere if ``mesh.ref_rat`` is ``[2]``.
 
 Two gridding algorithms are supported, called Tiled mesh refinement and the classical Berger-Rigoutsos refinement algorithm.
-These are discussed in :ref:`Chap:MeshGeneration`, and the user can specify which one to use by setting ``mesh.grid_algorithm`` accordingly.
-In general, the tiled algorithm is exceedingly more performant at larger scales.
+These are discussed in :ref:`Chap:MeshGeneration`, and ``mesh.grid_algorithm`` (``tiled``, the default, or ``br``) chooses between them.
+The tiled algorithm is much faster at large scales.
+After the boxes are made, they are ordered by ``mesh.box_sorting`` (a Morton curve by default) and assigned to ranks by their number of cells; a time stepper can reassign them per realm (see :ref:`Chap:TimeStepper`).
 
 Ghost cells
 -----------
 
-It is normally not necessary to adjust the number of ghost cells in ``chombo-discharge`` simulations since most discretizations require at most 2 ghost cells.
-Substantial efforts have been made to avoid increasing the required number of ghost cells.
-Regardless, the number of ghost cells can be adjusted by setting ``mesh.num_ghost`` to a specified value.
-A companion parameter is ``mesh.eb_ghost``, which specifies the maximum number of ghost cells that are used when computing the cut-cell discretization.
+The discretizations need at most 2 ghost cells, the default of ``mesh.num_ghost``, so it rarely needs adjusting.
+``mesh.eb_ghost`` is the number of ghost cells of the cut-cell geometry data, which the cut-cell stencils reach into.
 
 .. warning::
    
    One must always have ``mesh.eb_ghost`` :math:`\geq` ``mesh.num_ghost``, because mesh data with ``num_ghost`` ghost cells is defined on geometry data with ``eb_ghost`` ghost cells; the run stops at setup otherwise.
 
-Finally, it is possible to evaluate implicit functions on the mesh (e.g., for figuring out how far a cell is from a boundary).
-It can be useful to include a larger ghost region in these data holders, which is adjusted by ``mesh.lsf_ghost``.
+``mesh.lsf_ghost`` is the number of ghost cells of the level-set (distance) data that ``AmrMesh`` evaluates on the mesh.
 
 Multigrid interpolation
 -----------------------
 
-Multigrid interpolation is done using least squares reconstruction, as discussed in :ref:`Chap:MultigridInterpolation`.
-The user can set the order, radius, and least squares weighting for this interpolation by setting ``mesh.mg_interp_order``, ``mesh.mg_interp_radius``, and ``mesh.mg_interp_weight``.
+Ghost cells across refinement boundaries in the multigrid solvers are filled by least squares reconstruction, see :ref:`Chap:MultigridInterpolation`.
+``mesh.mg_interp_order``, ``mesh.mg_interp_radius`` and ``mesh.mg_interp_weight`` set its order, radius and weighting.
 ``mesh.mg_interp_radius`` is the number of ghost cells the interpolation fills, so it must be at most ``mesh.num_ghost``; the run stops at setup otherwise.
 
 Cut-cell redistribution
@@ -152,9 +139,8 @@ The state redistribution is configured by:
 Interpolation near the EB
 -------------------------
 
-Most data in ``chombo-discharge`` is cell-centered, although data can be interpolated or extrapolated to cell centroids and EB centroids.
-The interpolation type is done by setting ``mesh.centroid_interp`` and ``mesh.eb_interp`` accordingly.
-The following options are supported:
+Most data is cell-centered, and is interpolated to the cut-cell centroids for plot files (``mesh.centroid_interp``) and to the EB centroids for boundary fluxes (``mesh.eb_interp``).
+Both take one of
 
 #. ``constant`` i.e., use the cell centered value.
 #. ``linear``, using bi/tri-linear interpolation.
@@ -165,7 +151,7 @@ The following options are supported:
 #. ``superbee``, using a superbee slope limiter.
 #. ``monotonized_central``, using a van Leer slope limiter.
 
-Typically, one can just leave this option at ``minmod``.
+The default, ``minmod``, rarely needs changing.
 
 Temporaries
 -----------

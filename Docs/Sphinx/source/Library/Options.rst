@@ -43,12 +43,14 @@ The modifiers after ``add`` apply to the option added last:
 * ``choices({...})``: the allowed values of a string.
 * ``optional()``: the option may be left out without a default; the class checks whether it is there.
 * ``runtime()``: the option may be changed while running (see :ref:`Chap:RuntimeConfig`).
+* ``atRegrid()``: as ``runtime()``, for an option whose change takes effect at the next regrid.
 * ``advanced()``: forms show the option apart from the others.
 * ``unit("s")``: the unit, for forms and documentation.
 
 The types of options are ``bool``, ``int``, ``Real``, ``std::string``, ``std::vector`` of these, ``RealVect`` and ``IntVect``.
 A ``RealVect`` or ``IntVect`` has three components in every dimension, and the third is ignored in 2D.
 ``add`` can also bind an option to a member (``add(&MyClass::m_cfl, "cfl", ...)``), so that the table reads the block into the members of an object.
+``setDefault(key, value)`` changes the default of an option added earlier, for tables that start from a group of options shared with other tables.
 
 Other kinds of entries describe nested content:
 
@@ -76,14 +78,15 @@ A block of a role that holds species is read from its ``"*"`` key.
 ``value`` gives the value of an option, or its default if the block leaves it out.
 The case records which blocks were read: a block that no class reads stops the run before the first time step.
 
-Solvers and cell taggers read their blocks through their base classes: they are given the path of their block (``Solver::setCasePath``), read it with ``readCaseBlock``, and get values with ``option<T>(key)``.
+Solvers and cell taggers read their blocks through their base classes, with ``readCaseBlock`` and then ``option<T>(key)``.
+Each solver base class reads the block of its role (``stepper.field``, ``stepper.cdr``, ...); ``Solver::setCasePath`` changes the path.
 
 Options that change while running
 ---------------------------------
 
-After every time step, the case file is read again if it changed, and the ``Driver`` calls ``parseRuntimeOptions()`` on itself, the ``AmrMesh``, the time stepper and the cell tagger; the time stepper passes it on to its solvers.
-A class reads the options it marked ``runtime()`` again in that function.
-The ``AmrMesh`` and the solvers report in :file:`pout.0` a changed option that is not marked ``runtime()``; the change has no effect.
+After every time step, the case file is read again if it changed (see :ref:`Chap:RunTime`), and the ``Driver`` calls ``parseRuntimeOptions()`` on itself, the ``AmrMesh``, the time stepper and the cell tagger; time steppers pass it on to their solvers.
+A class reads the options it marked ``runtime()`` or ``atRegrid()`` again in that function, with ``Options::readRuntime`` for a table bound to members.
+The ``Driver``, the ``AmrMesh`` and the solvers report in :file:`pout.0` a changed option that is not so marked, and keep its previous value.
 
 The schema
 ----------

@@ -11,17 +11,18 @@ It is the block ``stepper.tagger``, and its ``type`` chooses the class:
 * some physics modules have taggers of their own, such as ``AdvectionDiffusionTagger`` and ``DischargeInceptionTagger``.
 
 Every tagger and its options are listed in :ref:`Chap:ReferenceCellTaggers`.
+The time steppers that take a ``tagger`` block are ``FieldStepper``, ``AdvectionDiffusion``, ``BrownianWalker``, ``CdrPlasma``, ``DischargeInception`` and ``ItoKMC``; the others refine only by the geometry.
 A case without ``stepper.tagger`` has no cell tagger, and refines only where the geometry asks for it (``driver.refine_electrodes``, ``driver.refine_dielectrics`` and ``driver.refine_angles``).
 How often the grids are rebuilt is ``driver.regrid_interval``.
 
 Options of every tagger
 -----------------------
 
-Every tagger has these options:
+Every tagger has these options, except that ``RefinementBoxTagger`` has no ``tag_boxes``:
 
-* ``buffer``: grow the tagged cells by this many cells.
-* ``tag_boxes``: boxes outside which the tagger tags no cells. Without boxes it tags everywhere.
-* ``ref_boxes``: boxes refined to a given level, whatever the conditions.
+* ``buffer``: grow the tagged cells by this many cells (0 by default).
+* ``tag_boxes``: boxes, each with corners ``lo`` and ``hi``, outside which the tagger's own criteria tag no cells. Without boxes it tags everywhere.
+* ``ref_boxes``: boxes, each with corners ``lo`` and ``hi`` and a ``level``, refined to at least that level whatever the criteria say. ``RefinementBoxTagger`` needs at least one.
 
 .. code-block:: json
 
@@ -58,7 +59,7 @@ A condition is a scalar expression ``value`` with a threshold, ``above`` or ``be
 * Tags persist from one regrid to the next unless a ``coarsen`` condition removes them. Covered cells, and cells outside the ``tag_boxes``, are never coarsened.
 * ``name`` names the condition in messages.
 
-An expression may use the variables that the time stepper publishes (names that start with ``stepper``), the mesh variables, the operators ``grad``, ``div``, ``max_all`` and ``min_all``, and the functions, constants and parameters of the case (see :ref:`Chap:CaseVariables`).
+An expression may use the variables that the time stepper publishes (names that start with ``stepper``), the mesh variables, the operators ``grad``, ``div``, ``max_all``, ``min_all``, ``argmax`` and ``argmin``, and the functions, constants and parameters of the case (see :ref:`Chap:CaseVariables`).
 Expressions may also use the derived variables of the case, which the tagger evaluates at every regrid; ``grad`` applies only to named fields, so the gradient of an expression such as ``norm(stepper.field.E)`` needs a derived variable.
 A condition such as ``norm(n) == 0`` restricts it to cells away from the embedded boundary.
 

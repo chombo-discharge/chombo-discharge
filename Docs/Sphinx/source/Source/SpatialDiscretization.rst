@@ -118,7 +118,7 @@ EBGeometry
 
 While functions like :math:`R - \left|\mathbf{x}\right|` are quick to compute, a polygon surface may consist of hundreds of thousands of primitives (e.g., triangles).
 Generating signed distance function from polygon tessellations is quite involved as it requires computing the signed distance to the closest feature, which can be a planar polygon (e.g., a triangle), edge, or a vertex. 
-``chombo-discharge`` supports such functions through the `EBGeometry <https://github.com/rmrsk/EBGeometry>`_ package.
+``chombo-discharge`` supports such functions through the `EBGeometry <https://github.com/EBGeometry/EBGeometry>`_ package.
 
 .. warning::
 
@@ -128,7 +128,7 @@ Searching through all features (faces, edge, vertices) is unacceptably slow, and
 The bounding volume hierarchy is top-down constructed, using a root bounding volume (typically a cube) that encloses all triangles.
 Using heuristics, the root bounding volume is then subdivided into two separate bounding volumes that contain roughly half of the primitives each.
 The process is then recursed downwards until specified recursion criteria are met.
-Additional details are provided in the `EBGeometry documentation <https://rmrsk.github.io/EBGeometry/>`_.
+Additional details are provided in the `EBGeometry documentation <https://ebgeometry.github.io/EBGeometry/>`_.
 
 .. figure:: /_static/figures/Armadillo.png
    :width: 50%
@@ -141,6 +141,15 @@ Additional details are provided in the `EBGeometry documentation <https://rmrsk.
 Geometry generation
 ___________________
 
+``driver.geometry_generation`` chooses one of three generators:
+
+* ``polyhedral`` (the default) locates the cut cells by pruning with the distance function and computes their moments from a reconstructed polyhedron (`Polyhedral moments`_).
+  It is the only generator for axisymmetric builds, grid spacings that differ between directions, and ``mesh.max_sim_depth`` finer than ``mesh.max_eb_depth``.
+* ``chombo-discharge`` locates the cut cells by pruning (`chombo-discharge pruning`_) and computes their moments as ``Chombo`` does.
+* ``chombo`` is ``Chombo``'s own serial generator (`Chombo approach`_), kept for testing.
+
+The two pruning generators start on the level set by ``driver.geometry_scan_level``.
+
 ``Chombo`` approach
 ^^^^^^^^^^^^^^^^^^^
 
@@ -152,9 +161,8 @@ However, as :math:`N` becomes large, say :math:`N=10^5`, geometric queries of th
 ``chombo-discharge`` pruning
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``chombo-discharge`` has made modifications to the geometry generation routines in ``Chombo``, resolving a few bugs and, most importantly, using the signed distance function for load balancing the geometry generation step.
-This modification to ``Chombo`` yields a reduction of the original :math:`\mathcal{O}\left(N^3\right)` scaling in ``Chombo`` grid generation to an :math:`\mathcal{O}\left(N^2\right)` scaling in ``chombo-discharge``.
-Typically, we find that this makes geometry generation computationally trivial for geometries consisting of relatively small object surface areas.
+``chombo-discharge`` uses the signed distance function to find the regions that hold cut cells before computing any of them, and to distribute that work among the ranks.
+This reduces the :math:`\mathcal{O}\left(N^3\right)` cost of the ``Chombo`` approach to :math:`\mathcal{O}\left(N^2\right)`, proportional to the surface area rather than the volume.
 
 To understand this process, note that the SDF satisfies the Eikonal equation
 
@@ -188,29 +196,14 @@ Once all the grid patches that contain cut-cells have been found, these patches 
    Red-colored grid patches are grid patches entirely contained inside the EB.
    Green-colored grid patches are entirely outside the EB, while blue-colored grid patches contain cut-cells.
 
-The above load balancing strategy is very simple, and it reduces the original :math:`O(N^3)` complexity in 3D to :math:`O(N^2)` complexity, while in 2D the complexity is reduced from :math:`O(N^2)` to :math:`O(N)`.
-The strategy works for all SDFs although, strictly speaking, an SDF is not fundamentally needed.
-If a well-behaved Taylor series can be found for an implicit function, the bounds on the series can also be used to infer the location of the cut-cells, and the same algorithm can be used.
-For example, generating compound objects with CSG are typically sufficiently well behaved (provided that the components are SDFs). 
-However, implicit functions like :math:`d\left(\mathbf{x}\right) = R^2 - \mathbf{x}\cdot\mathbf{x}` must be used with caution.
-
-..
-   When polygonal surfaces are involved the above process might lead to load imbalance if the input grids to :ref:`Chap:EBGeometry` do not produce well-balanced bounding volume hierarchies (which is often the case).
-   In this case it might be beneficial to shuffle the cut-cell boxes among the ranks by setting ``geometry.scan.box_sorting`` to ``"shuffle"``, which will normally lead to well-balanced cut-cell grid generation.
-   Other options are ``"morton"`` and ``"std"``.
-   The default behavior is to use a Morton space-filling curve for organizing the cut-cell patches among the ranks. 
+The pruning works for every function that does not overstate the distance to the surface, which holds for signed distance functions and, near the surface, for CSG compounds of them.
+Functions like :math:`d\left(\mathbf{x}\right) = R^2 - \mathbf{x}\cdot\mathbf{x}`, which overstate it, can prune away cut cells.
 
 Polyhedral moments
 ^^^^^^^^^^^^^^^^^^
 
-The two approaches above concern *where* cut-cells are located.
-A separate question is what the discrete moments of a cut-cell actually are, and ``chombo-discharge`` offers a second answer to it.
-The polyhedral method is the default; Chombo's moments are selected by
-
-.. code-block:: json
-
-   "driver": { "geometry_generation": "chombo-discharge" }
-
+The approaches above concern *where* the cut cells are.
+The polyhedral generator also changes what the moments of a cut cell are.
 ``Chombo`` computes the moments of a cut-cell by integrating the implicit function over the cell, which makes the face apertures third-order accurate.
 It never forms a surface: the moments are the primary object, and there is no geometry behind them from which they could be recomputed.
 The polyhedral method instead reconstructs a surface explicitly and *defines* the moments to be its integrals.
@@ -240,14 +233,11 @@ More importantly for what this is intended to support, the eight cells of a subd
 
 Almost everything else is left as ``Chombo`` has it: the graph, and the classification of every cell the surface enters as a single sheet.
 The exception is a cell the surface enters as more than one sheet, described below, so a run with ``polyhedral`` has the same cut-cell topology as one without it except in those cells.
-A cell whose reconstructed polyhedron fails to close aborts the run rather than being silently approximated.
-No geometry tested so far has produced one, and while the generator is being developed a cell it cannot close is an edge case worth seeing rather than one worth approximating around.
-There is deliberately no case option for this, so that relaxing it is an edit to ``ComputationalGeometry`` rather than something a run can do by accident.
+A cell whose reconstructed polyhedron fails to close stops the run rather than being approximated.
 
 .. note::
 
-   Output from ``polyhedral`` is not comparable with output from the other methods on curved geometry, by design.
-   Benchmark files must be regenerated rather than compared across the switch.
+   On curved geometry, results from ``polyhedral`` differ from those of the other generators, since the moments differ.
 
 Grid spacing per direction
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -277,8 +267,6 @@ This includes the selection of neighbors for least squares stencils, the merging
 
 The elliptic operators use the spacing of each direction in the regular stencils and on the domain faces, and the boundary area divided by :math:`\Delta x` on the EB.
 Physical areas of the EB, for example for surface charge and currents, are the stored boundary area times :math:`\Delta y\Delta z` in 3D and :math:`\Delta y` in 2D.
-The test ``Exec/Tests/Electrostatics/Anisotropic`` solves for the potential in a coaxial cable with a dielectric on a grid whose spacing differs between directions, and requires the error against the exact solution to converge at an order of at least 1.8.
-The suites also run a number of tests on a grid with twice the spacing in :math:`y` (the tests named ``*Stretched2d``), covering advection and diffusion, radiative transfer, particles, and the CdrPlasma, ItoKMC and DischargeInception modules.
 
 One sheet to a cell
 ~~~~~~~~~~~~~~~~~~~
@@ -379,14 +367,14 @@ __________________________
 
 The first two cases are covered by the :ref:`Chap:Driver` class in ``chombo-discharge``.
 In the first case :ref:`Chap:Driver` refines the embedded boundaries to the levels set by ``driver.refine_electrodes`` and ``driver.refine_dielectrics``. 
-In the second case, the :ref:`Chap:Driver` class will visit every cut-cell and check if the normal vectors in neighboring cut-cell deviate by more than a specified threshold angle. 
-Given two normal vectors :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the cell is refined if
+In the second case, the :ref:`Chap:Driver` visits every cut cell and compares its normal with those of the cut cells within two cells of it.
+Given two unit normals :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the cell is refined if
 
 .. math::
 
-   \mathbf{n}\cdot\mathbf{n}^\prime \geq \cos\theta_c,
+   \mathbf{n}\cdot\mathbf{n}^\prime < \cos\theta_c,
 
-where :math:`\theta_c` is a threshold angle for grid refinement, ``driver.refine_angles``.
+where :math:`\theta_c` is the threshold angle ``driver.refine_angles`` (30 degrees by default).
 
 The geometry itself is resolved by the same test: when it is generated, a box holding the surface is split into finer boxes where neighboring normals turn by more than the angle.
 The geometry has its own angle, ``geometry.refine_angles``, which is 5 degrees unless the case sets it:

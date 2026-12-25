@@ -3,7 +3,7 @@
 Advection-diffusion model
 =========================
 
-The advection-diffusion model simply advects a scalar quantity with EB and AMR.
+The advection-diffusion model advects and diffuses a single scalar quantity with EB and AMR.
 The equation of motion is
 
 .. math::
@@ -29,7 +29,8 @@ Time stepping
 Two time stepping algorithms are supported:
 
 #. A second-order Runge-Kutta method (Heun's method).
-#. An implicit-explicit method (IMEX) which uses corner-transport upwind (CTU, see :ref:`Chap:CdrCTU`) and a Crank-Nicolson diffusion solve.
+#. An implicit-explicit method (IMEX) which uses explicit upwind advection with time-centered face states (see :ref:`Chap:CdrCTU` and :ref:`Chap:CdrGodunov`) and a Crank-Nicolson diffusion solve.
+   With diffusion switched off, the IMEX advance is a single explicit advective update.
 
    .. important::
 
@@ -76,11 +77,11 @@ We use the :ref:`Chap:CdrCTU` for obtaining the edge states :math:`\phi^{k+1/2}`
 
    \phi^{k+1} - \frac{\Delta t}{2}\nabla\left(D\nabla\phi^{k+1}\right) = \phi^k - \Delta t\nabla\cdot\mathbf{v}\phi^{k+1/2} + \frac{\Delta t}{2}\nabla\left(D\nabla\phi^k\right).
 
-In this case the time step limitation is
+In this case the time step limitation is the advective one,
 
 .. math::
 
-   \Delta t \leq \frac{\Delta x}{\sum_i\left|v_i\right|}.
+   \Delta t \leq \min_i\frac{\Delta x}{\left|v_i\right|}.
 
 .. warning::
 
@@ -103,7 +104,7 @@ By default, the initial data for this problem is given by a super-Gaussian blob
    \phi\left(\mathbf{x},t=0\right) = \phi_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^4}{2R^4}\right),
 
 where :math:`\phi_0` is an amplitude, :math:`\mathbf{x}_0` is the blob center and :math:`R` is the blob radius.
-These are set by the options ``stepper.blob_amplitude``, ``stepper.blob_radius`` and ``stepper.blob_center``.
+These are set by the options ``stepper.blob_amplitude``, ``stepper.blob_radius`` and ``stepper.blob_center`` (by default 1, 0.05 m and :math:`(0, 0.25, 0)` m).
 
 Custom value
 ____________
@@ -139,7 +140,7 @@ The default velocity field for this class is
 where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{y}{x}`.
 I.e. the flow field is a circulation around the Cartesian grid origin.
 
-To adjust the velocity field through :math:`\omega`, set ``stepper.omega``.
+To adjust the velocity field through :math:`\omega` (1/s by default), set ``stepper.omega``.
 
 Custom value
 ____________
@@ -165,7 +166,7 @@ Diffusion coefficient
 Default behavior
 ________________
 
-The default diffusion coefficient for this problem is set to a constant.
+The default diffusion coefficient for this problem is a constant, :math:`10^{-3}\,\textrm{m}^2/\textrm{s}`.
 To adjust it, set ``stepper.diffco``.
 
 Custom value
@@ -201,11 +202,11 @@ The cell refinement is based on two criteria:
 #. The local curvature :math:`\left|\nabla\phi\right|\Delta x/\phi`.
 
 We refine if the curvature is above some threshold :math:`\epsilon_1` *and* the amplitude is above some threshold :math:`\epsilon_2`.
-These can be adjusted through ``refine_curv`` (0.25 by default) and ``refine_magn`` in ``stepper.tagger``.
+These are set through ``refine_curv`` (0.25 by default) and ``refine_magn`` (no default, so a case must give it) in ``stepper.tagger``.
 Both regular and cut cells are tagged.
 The options every tagger has (``buffer``, ``tag_boxes`` and ``ref_boxes``, see :ref:`Chap:CellTagger`) also apply.
 
-By default, every cell that fails to meet the above two criteria is coarsened.
+Cells that are not tagged are coarsened at the next regrid.
 
 Setting up a new problem
 ------------------------
