@@ -8,7 +8,7 @@ Lay out an installation of chombo-discharge, after 'make install' has built the 
 
 The installation is
 
-  <prefix>/bin/discharge, convert_inputs.py      the command line
+  <prefix>/bin/discharge                         the command line
   <prefix>/bin/discharge2d.ex, discharge3d.ex, dischargerz.ex
                                                  the binaries that run cases, one per dimension that was built
   <prefix>/share/chombo-discharge/               the DISCHARGE_HOME of custom builds: headers of Source, Physics and
@@ -90,10 +90,9 @@ def main():
         binaries[dim] = os.path.join(bindir, name)
         shutil.copy2(max(found, key=os.path.getmtime), binaries[dim])
 
-    for name in ("discharge", "convert_inputs.py"):
-        shutil.copy2(os.path.join(home, "Bin", name), os.path.join(bindir, name))
-        mode = os.stat(os.path.join(bindir, name)).st_mode
-        os.chmod(os.path.join(bindir, name), mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    command = os.path.join(bindir, "discharge")
+    shutil.copy2(os.path.join(home, "Bin", "discharge"), command)
+    os.chmod(command, os.stat(command).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
     # Headers.
     copy_headers(os.path.join(home, "Source"), os.path.join(share, "Source"))

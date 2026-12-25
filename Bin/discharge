@@ -13,7 +13,6 @@ The chombo-discharge command line.
                                          run a case, with mpirun if -np is given
   discharge schema [--dim 2|3|RZ]        write the schema of a case to standard output
   discharge binary case.json             print the binary that runs a case
-  discharge convert <args>               convert a ParmParse input file into a case, see convert_inputs.py
   discharge migrate case.json            bring a case up to the current case version
 
 The binaries are discharge2d.ex, discharge3d.ex and dischargerz.ex beside this script, as `make install' places them.
@@ -178,15 +177,6 @@ def command_binary(args):
     print(binary(case_dimension(args.case)))
 
 
-def command_convert(args):
-    converter = os.path.join(HERE, "convert_inputs.py")
-
-    if not os.path.isfile(converter):
-        fail("cannot find convert_inputs.py beside this script")
-
-    sys.exit(subprocess.call([sys.executable, converter] + args.arguments))
-
-
 def command_migrate(args):
     try:
         with open(args.case) as stream:
@@ -230,10 +220,6 @@ def main():
     which = commands.add_parser("binary", help="print the binary that runs a case")
     which.add_argument("case")
     which.set_defaults(handler=command_binary)
-
-    convert = commands.add_parser("convert", help="convert a ParmParse input file into a case")
-    convert.add_argument("arguments", nargs=argparse.REMAINDER, help="arguments of convert_inputs.py")
-    convert.set_defaults(handler=command_convert)
 
     migrate = commands.add_parser("migrate", help="bring a case up to the current case version")
     migrate.add_argument("case")

@@ -58,7 +58,7 @@ main(int argc, char* argv[])
 
   ChomboDischarge::initialize(argc, argv);
 
-  // Read input file
+  // The application block of the case
   const Case::Json app = applicationBlock();
 
   // Seed the RNG

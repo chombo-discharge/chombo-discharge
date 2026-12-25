@@ -644,10 +644,9 @@ for test in config.sections():
 
                     def driver_options(output_names, restart_step):
                         """
-                        The Driver options that tests.py sets on the command line: as ParmParse keys for an input file,
-                        and as paths into the case for a case file.
+                        The Driver options that tests.py sets on the command line, as paths into the case.
                         """
-                        driver   = " driver." if inputFile.endswith(".json") else " Driver."
+                        driver   = " driver."
                         options  = driver + "output_names="        + str(output_names)
                         options += driver + "plot_interval="       + str(nplot)
                         options += driver + "checkpoint_interval=" + str(nplot)

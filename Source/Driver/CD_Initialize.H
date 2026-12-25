@@ -25,18 +25,10 @@
 #include <petsc.h>
 #endif
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_Case.H>
 #include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
-
-/**
- * @brief Empty ParmParse table, for the Chombo classes that query ParmParse for settings of their own.
- */
-extern ParmParse* dischargeParser;
 
 /**
  * @brief The case the run reads, or nullptr before initialize().

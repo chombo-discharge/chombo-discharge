@@ -157,10 +157,3 @@ Versions
 
 The ``version`` key states the format of the case.
 When the format changes, ``discharge migrate case.json`` brings a case to the current version.
-
-Cases from input files
-----------------------
-
-Older versions of ``chombo-discharge`` read ParmParse input files (``.inputs``) and separate chemistry files.
-``discharge convert`` converts an input file into a case and reports what needs attention.
-A chemistry file is not converted: its contents go, as they are, into ``stepper.physics.chemistry`` of the case. It passes its arguments to :file:`convert_inputs.py`, which is installed beside ``discharge``; ``convert_inputs.py --help`` lists them.

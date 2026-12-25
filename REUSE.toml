@@ -4,10 +4,8 @@
 
 version = 1
 
-# ParmParse option files and Chombo input files are plain-text configuration
-# files. Adding SPDX comment headers to them causes duplication when setup
-# scripts merge or template-expand these files, so their copyright and license
-# information is declared here in bulk instead.
+# Files that cannot carry an SPDX comment header, or that are copied and
+# expanded by scripts, have their copyright and license declared here in bulk.
 
 [[annotations]]
 path = "**/*.ebg"

@@ -292,7 +292,7 @@ Interpolating particle velocities for ``ItoSolver`` is done by interpolating the
 
 There is, however, some freedom in choosing how the mobility coefficient is calculated, which is discussed below.
 In either case, there is some interpolation from a mesh-based variable onto the particle position :math:`\mathbf{X}`.
-This interpolation method is always parsed from an options file, and is usually an NGP or CIC scheme.
+The interpolation method is a setting of the solver in the case, usually an NGP or CIC scheme.
 
 .. important::
 
