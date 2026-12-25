@@ -11,15 +11,15 @@ The electrostatics model solves
 
 subject to the constraints and boundary conditions given in :ref:`Chap:FieldSolver`.
 
-There is currently no :ref:`Chap:CellTagger` implementation for this module, so AMR support is restricted to refinement based on geometric criteria.
+There is no module-specific :ref:`Chap:CellTagger` for this module, so grid refinement comes from the geometric criteria or from the generic taggers set in ``stepper.tagger`` (see :ref:`Chap:CaseTaggers`).
 The full implementation for this model consists only of the following class:
 
-* ``FieldStepper``, which implements :ref:`Chap:TimeStepper`.
+* :doxy:`FieldStepper <classPhysics_1_1Electrostatics_1_1FieldStepper>`, which implements :ref:`Chap:TimeStepper`.
 
 .. tip::
 
    The source for this module is found in :file:`$DISCHARGE_HOME/Physics/Electrostatics`.
-   The C++ API is found `here <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classPhysics_1_1Electrostatics_1_1FieldStepper.html>`_.
+   The C++ API is found in :doxy:`FieldStepper <classPhysics_1_1Electrostatics_1_1FieldStepper>`.
 
 Time stepping
 -------------
@@ -42,7 +42,7 @@ A Gaussian
 
    \rho\left(\mathbf{x}\right) = \rho_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^2}{2R^2}\right),
 
-with amplitude :math:`\rho_0 = 10^{-6}\,\textrm{C/m}^3`, centre :math:`\mathbf{x}_0 = 0` and :math:`2R^2 = 0.01\,\textrm{m}^2` reads
+with amplitude :math:`\rho_0 = 10^{-6}\,\textrm{C/m}^3`, center :math:`\mathbf{x}_0 = 0` and :math:`2R^2 = 0.01\,\textrm{m}^2` reads
 
 .. code-block:: json
 
@@ -50,12 +50,11 @@ with amplitude :math:`\rho_0 = 10^{-6}\,\textrm{C/m}^3`, centre :math:`\mathbf{x
      "rho": {"kind": "expression", "expr": "1E-6 * exp(-dot(pos, pos) / 0.01)"}
    }
 
-In code, ``FieldStepper`` has a public member function
+In code, ``FieldStepper`` has a public member function which sets the space charge (in C/m\ :sup:`3`) in one phase:
 
-.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
-   :language: c++
-   :lines: 208-214
-   :dedent: 2
+.. code-block:: c++
+
+   void setRho(const std::function<Real(const RealVect& a_pos)>& a_rho, const phase::which_phase a_phase) noexcept;
 
 Setting the surface charge
 --------------------------
@@ -69,12 +68,11 @@ In a case file, ``stepper.sigma`` sets the surface charge as a function setting 
      "sigma": {"kind": "constant", "value": 1E-10}
    }
 
-In code, ``FieldStepper`` has a public member function
+In code, ``FieldStepper`` has a public member function which sets the surface charge density (in C/m\ :sup:`2`):
 
-.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
-   :language: c++
-   :lines: 216-221
-   :dedent: 2
+.. code-block:: c++
+
+   void setSigma(const std::function<Real(const RealVect& a_pos)>& a_sigma) noexcept;
 
 Setting the voltage
 -------------------
@@ -93,13 +91,17 @@ sets it as a function setting of the time ``t``:
 Solver configuration
 --------------------
 
-The ``FieldStepper`` has relatively few configuration options.
-The configuration options for ``FieldStepper`` are given below:
+The ``FieldStepper`` has relatively few configuration options, all in the ``stepper`` block:
 
-.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.cpp
-   :language: c++
-   :start-at: FieldStepper::options()
-   :end-at: return table;
+* ``field``: the field solver, whose ``type`` (``FieldSolverGMG``, ``FieldSolverMG`` or ``FieldSolverAMG``) selects the method.
+* ``surface``: the solver holding the surface charge on dielectric surfaces (optional).
+* ``tagger``: an optional cell tagger.
+* ``rho`` and ``sigma``: the space and surface charge, described above (zero if absent).
+* ``load_balance`` and ``box_sorting``: distribute the boxes over the ranks by the estimated cost of the field solve instead of by cell count, and the order of the boxes before they are distributed.
+* ``realm``: the grid realm of the field solver.
+* ``verbosity``: the amount of diagnostic output from the stepper.
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceFieldStepper`.
 
 .. important::
 

@@ -3810,7 +3810,7 @@ CdrPlasmaStepper::baseOptions(const std::string& a_name, const std::string& a_de
     .runtime()
     .tokens(
       "source_comp",
-      "How densities enter the reaction terms. [\"interp\"] uses cell-centred densities, interpolated to cut-cell "
+      "How densities enter the reaction terms. [\"interp\"] uses cell-centered densities, interpolated to cut-cell "
       "centroids. [\"upwind\", p] uses, for the first plasma species only, an upwind density weighted by face "
       "velocity to the power p, which can stabilize the electron drift-ionization coupling")
     .defaultValue(std::vector<std::string>{"interp"})

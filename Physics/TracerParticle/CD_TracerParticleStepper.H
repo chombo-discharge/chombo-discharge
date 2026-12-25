@@ -225,7 +225,7 @@ protected:
   RefCountedPtr<TracerParticleSolver<P>> m_solver;
 
   /**
-   * @brief Cell-centred velocity field used to advect particles.
+   * @brief Cell-centered velocity field used to advect particles.
    */
   EBAMRCellData m_velocity;
 

@@ -2,7 +2,7 @@
 
 ## 0. Working agreement — git, pull requests, and code design (read first)
 
-These rules override anything else in this file and any default tooling behaviour.
+These rules override anything else in this file and any default tooling behavior.
 
 - **Never perform outward-facing or history-affecting git/GitHub actions without first asking
   the user and receiving explicit permission.** This includes, but is not limited to: creating
@@ -108,11 +108,11 @@ Common make flags (append to any of the above):
 |------|--------|-------|
 | `DIM` | `2`, `3` | Spatial dimension (default 2) |
 | `DEBUG` | `TRUE`, `FALSE` | Enables assertions and debug symbols |
-| `OPT` | `HIGH`, `FALSE` | Optimisation level |
+| `OPT` | `HIGH`, `FALSE` | Optimization level |
 | `MPI` | `TRUE`, `FALSE` | Build with MPI |
 | `USE_HDF` | `TRUE`, `FALSE` | Build with HDF5 I/O |
 
-Example: 3-D MPI optimised build:
+Example: 3-D MPI optimized build:
 
 ```bash
 make -j$(nproc) DIM=3 MPI=TRUE OPT=HIGH
@@ -376,7 +376,7 @@ For implementation files `@brief` must read `"Implementation of <header>.H"`:
   line, clang-format treats the block interior as opaque text and can neither detect nor repair
   indentation drift (e.g. from a namespace that used to nest more deeply).
 - Every function — public, protected, or private — must have at minimum a `@brief`.
-- Expand into `@brief` + `@details` where the behaviour is non-obvious.
+- Expand into `@brief` + `@details` where the behavior is non-obvious.
 - Document **all** parameters with `@param[in]`, `@param[out]`, or `@param[in,out]`.
   The direction tag is mandatory; `@param[inout]` is **invalid** — use `@param[in,out]`.
 - Document return values with `@return`.
@@ -400,19 +400,49 @@ block manually.
 **Do not** add SPDX comment headers to `.json` case files — `REUSE.toml` covers them via glob
 patterns.
 
-### Sphinx `literalinclude` line references
+### What goes in the Sphinx pages, and what goes in the headers
 
-`Docs/Sphinx/source/*.rst` files pull excerpts from C++ source via `.. literalinclude::` with
-an absolute `:lines: N-M` (optionally several comma-separated ranges), an optional `:dedent: N`,
-and an optional `:emphasize-lines:` (a position *relative* to the rendered excerpt). None of
-these survive a reformat of the referenced source unscathed: a mass reformat that shifts line
-counts or indentation silently invalidates them. Some drift is loud (`sphinx-build -W`
-warnings: bad dedent, an unparsable excerpt); some is **silent** — a still-valid-looking but
-wrong excerpt, with no warning at all.
+The two documentation systems have different readers, and each kind of content has one home. When text is in the
+wrong one, move it (never just delete it): a trimmed Sphinx passage's substance goes into the header comment at the
+code it describes, unless it is already there.
 
-`pre-commit run --all-files` does **not** catch this — the `sphinx-build` hook is
-`stages: [manual]`. After any change that reformats `Source`/`Physics`/`Exec` C++
-files, explicitly rebuild the docs and check for new warnings:
+**The Sphinx pages (`Docs/Sphinx/source/`) are a user guide.**
+- They explain concepts (what something is and why it exists), how to set up and run cases, how to write physics
+  against the library, and how to choose between options.
+- Library pages say which classes and functions to use for what, with a `:doxy:` link to their Doxygen page
+  (`` :doxy:`TimeStepper <classTimeStepper>` ``), and the choices a user makes. Short hand-written snippets
+  (`.. code-block::`) are fine where code helps; anything longer belongs in an example and its page.
+- No implementation details: no internal helper classes, data layouts, step-by-step algorithms, or which member
+  calls which.
+- No measured numbers (timings, speed-ups, memory). Explain a choice in words: which is faster, and why.
+  Specified limits of the API stay.
+
+**The Doxygen and in-file comments serve users on top and maintainers below.**
+- `@brief`, `@param`, `@return` state the contract a user relies on.
+- `@details` carries what a maintainer needs: the algorithm, invariants and the reasons for the design, in words.
+- Plain `//` comments inside a function explain the code next to them.
+
+### Rules for the docs
+
+- **`literalinclude` is banned in `Docs/Sphinx/source/`.** Excerpts cut by line number go stale silently when the
+  source changes. Link the Doxygen page with the `:doxy:` role instead, after checking that the target exists: build
+  Doxygen (`doxygen Docs/doxygen.conf`) and look for the file under `Docs/doxygen/html/` (namespaced classes are
+  mangled, e.g. `classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON`). The `check-docs` hook (`CheckDocs.py`) enforces the
+  ban; it is a floor, not a replacement for reading the pages.
+- **American English** everywhere: docs, comments, option descriptions, commit messages and pull requests (color,
+  center, behavior, neighbor, gray, modeling, labeled). Code identifiers are left as they are.
+- **No history** in the docs or comments: no "formerly", "used to", "replaces the old"; state what is true now.
+- **Docs change in the same PR as the code.** A change of a documented behavior, option or class updates the
+  `.rst` pages too.
+- **Point users to examples, not tests.** To show how something is used, cite an `Exec/Examples` case that has a
+  page in the docs, or describe it inline. `Exec/Tests` are for checking behavior; cite them only in the
+  contributor pages.
+- **Audit the docs of every PR before it leaves draft**, with the `docs-audit` skill
+  (`.claude/skills/docs-audit/SKILL.md`), even if not asked.
+
+### Building the docs
+
+The `sphinx-build` pre-commit hook is `stages: [manual]`, so build by hand after changing pages or headers:
 
 ```bash
 cd Docs/Sphinx
@@ -433,32 +463,6 @@ python3 -m venv ~/docvenv
 Our colors, widths and landing-page parts live in `Docs/Sphinx/source/_static/my_theme.css`.
 Shibuya does not support the `singlehtml` builder; `html` and `latex` work.
 
-To fix drifted directives, don't fuzzy-match text across the reformat — clang-format joining
-two lines with no whitespace between them, duplicate content elsewhere in the file, and no way
-to confirm a match is unique all make that unreliable. Instead, track exact positions through
-the reformat itself:
-
-1. In a **pristine pre-reformat copy** of the tree, insert unique marker comments
-   (`// LITINC_BEGIN_<id>` / `// LITINC_END_<id>`) at the exact line boundaries each
-   directive's `:lines:` (and each `:emphasize-lines:` sub-range, mapped to absolute line
-   numbers by walking the `:lines:` ranges cumulatively) currently captures. When a file needs
-   several marker pairs, insert them via one globally-sorted list of insertion actions
-   (descending by target position) — pairing insertions independently breaks on nested or
-   overlapping ranges.
-2. Run the *exact* same reformatting pipeline (same tool versions, same settings, same scripts)
-   over this marked copy.
-3. Grep for each marker's new line number, then translate marked-tree line numbers back to
-   real (unmarked) line numbers by counting marker lines that precede a given point *in the
-   same file* — not by using a marker's own line number ± 1 directly, which undercounts once
-   multiple markers stack up near each other.
-4. Recompute `:lines:`/`:dedent:`/`:emphasize-lines:` purely from marker positions and patch
-   the real `.rst` files.
-
-Verify by re-rendering the old and new excerpts (dedent applied, comment decoration stripped)
-and comparing at the **word** level, not the line level — `ReflowComments` legitimately
-rewraps a single long line into several, which a line-by-line comparison flags as a false
-mismatch.
-
 ---
 
 ## 5. Pre-commit and CI
@@ -477,9 +481,9 @@ pre-commit run --all-files  # run all hooks on every file
 |------|----------------|
 | `clang-format` | C++ formatting (`.clang-format` config) |
 | `clang-tidy` | Static analysis (requires `compile_commands.json`; skipped in CI) |
-| `reuse` | REUSE/SPDX licence compliance |
+| `reuse` | REUSE/SPDX license compliance |
 | `codespell` | Spelling in `Source/`, `Docs/`, `Exec/`, `Physics/` |
-| `check-literalincludes` | Validates all `.. literalinclude::` paths in RST files |
+| `check-docs` | `CheckDocs.py`: fails if any `.. literalinclude::` is left in `Docs/Sphinx/source` |
 | `doxygen-check` | Runs `doxygen Docs/doxygen.conf`; fails if warnings remain |
 
 ### CI jobs (`.github/workflows/CI.yml`)
@@ -491,7 +495,7 @@ pre-commit run --all-files  # run all hooks on every file
 | `Codespell` | Ubuntu | `codespell` spelling check |
 | `Linux-GNU` | Ubuntu | Full 2-D build with GCC (needs Formatting + REUSE + Codespell) |
 | `Linux-oneAPI` | Ubuntu | Full 2-D build with Intel oneAPI (same dependencies) |
-| `Build-documentation` | Ubuntu | Doxygen HTML + Sphinx HTML; literalinclude validation |
+| `Build-documentation` | Ubuntu | `CheckDocs.py`, Doxygen HTML, Sphinx HTML and PDF |
 | `CI-passed` | — | Final gate job that all others must satisfy |
 
 ### Codespell ignore list (`.codespellignore`)

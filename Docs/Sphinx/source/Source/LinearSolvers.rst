@@ -258,9 +258,9 @@ The same syntax works for the other solvers that expose ``gmg_smoother`` (e.g. `
 
 .. tip::
 
-   The key property of this smoother is that it amortises the halo exchange (and, for the multiphase operator, the jump-boundary update) over the inner sweeps: it performs only one exchange per outer relaxation rather than one per colour.
+   The key property of this smoother is that it amortises the halo exchange (and, for the multiphase operator, the jump-boundary update) over the inner sweeps: it performs only one exchange per outer relaxation rather than one per color.
    On communication-bound problems it therefore reaches a given multigrid convergence rate with fewer halo exchanges than point relaxation, even though it performs more operator applications per cycle.
-   Over-solving each block (a large inner-sweep count) is counter-productive, because the additive coupling then over-commits to stale neighbour data; two inner sweeps is a good default.
+   Over-solving each block (a large inner-sweep count) is counter-productive, because the additive coupling then over-commits to stale neighbor data; two inner sweeps is a good default.
 
 
 Multiphase Helmholtz equation
@@ -364,7 +364,7 @@ In these cases the multigrid cycle can instead be used as a *preconditioner* for
 
 ``chombo-discharge`` ships its own GMRES and BiCGStab implementations for this purpose (in :file:`$DISCHARGE_HOME/Source/Elliptic`); these are *not* the Chombo bottom solvers of the same name.
 Both act directly on the AMR hierarchy: the matrix-vector product is the composite Helmholtz operator, and the preconditioner is the multigrid cycle, supplied through a thin adapter (``AMRMultigridKrylovOp``). The cycle type is deferred to the multigrid configuration (``gmg_cycle``) and is normally a V-cycle for efficiency.
-The solve is carried out in residual-correction form, so inhomogeneous boundary conditions and dielectric jump/surface-charge contributions are handled correctly, and a non-zero initial guess (warm start) is honoured.
+The solve is carried out in residual-correction form, so inhomogeneous boundary conditions and dielectric jump/surface-charge contributions are handled correctly, and a non-zero initial guess (warm start) is honored.
 The multigrid preconditioner is configured exactly as for stand-alone multigrid (``gmg_smoother``, ``gmg_pre_smooth``, ``gmg_cycle``, ``gmg_bottom_solver``, ...); only the outer wrapper changes.
 The same ``solver`` keyword is available on ``FieldSolverGMG`` (multiphase) and on the single-phase solvers ``CdrCTU``, ``CdrGodunov``, and ``EddingtonSP1``.
 

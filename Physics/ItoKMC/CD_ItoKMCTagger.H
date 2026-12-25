@@ -109,7 +109,7 @@ public:
 
   /**
    * @brief Get the tagging fields (mutable reference).
-   * @return Reference to the vector of cell-centred tagging fields on the Primal realm.
+   * @return Reference to the vector of cell-centered tagging fields on the Primal realm.
    */
   virtual Vector<EBAMRCellData>&
   getTagFields() noexcept;

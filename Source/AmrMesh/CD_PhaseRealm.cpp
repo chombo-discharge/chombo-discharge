@@ -1496,7 +1496,7 @@ PhaseRealm::defineStateRedistribution(const Vector<RefCountedPtr<LevelData<BaseF
     pout() << "PhaseRealm::defineStateRedistribution" << endl;
   }
 
-  // The neighbourhoods depend on all levels, so the operator is rebuilt on every regrid.
+  // The neighborhoods depend on all levels, so the operator is rebuilt on every regrid.
   m_stateRedistribution = RefCountedPtr<EBStateRedistribution>();
 
   if (this->queryOperator(s_eb_state_redist)) {
@@ -1605,13 +1605,13 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
   // in world coordinates. Three passes per level, with an exchange between them:
   //
   //   Pass A -- seed each cut cell of the valid box with its centroid and normal, marked Planar.
-  //   Pass B -- fit S_c by least squares over the 5^D neighbourhood, upgrading the cell to Fitted. Skipped when
+  //   Pass B -- fit S_c by least squares over the 5^D neighborhood, upgrading the cell to Fitted. Skipped when
   //             PhaseRealm.mirror_curvature_correction is false, which leaves S_c zero and a plane mirror.
   //   Pass C -- extend the record outwards to the band, taking it from the Euclidean-nearest cut cell.
   //
   // Two things are load-bearing and easy to undo by accident. The pass order relative to the exchanges: pass C must
   // extend before the data is exchanged, or a band cell at a patch edge is assigned a cut cell that is not its
-  // nearest and no later exchange can repair it. And passes B and C read their neighbours from the FIELD rather than
+  // nearest and no later exchange can repair it. And passes B and C read their neighbors from the FIELD rather than
   // from EBISBox, so a cut cell this level does not own reads back as Status::None instead of contributing geometry
   // the level has no data for.
 
@@ -1804,7 +1804,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
     m_mirrorSurfaceData[lvl]->exchange();
 
     // ---------------------------------------------------------------------------------------------------------
-    // Pass B -- fit the shape operator over the 5^D neighbourhood of each cut cell.
+    // Pass B -- fit the shape operator over the 5^D neighborhood of each cut cell.
     // ---------------------------------------------------------------------------------------------------------
     if (m_mirrorCurvatureCorrection) {
 
@@ -1879,7 +1879,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
 #endif
           }
 
-          // Least-squares fit: minimize sum_j |v_j - S u_j|^2 over the neighbours' tangential displacement u_j and
+          // Least-squares fit: minimize sum_j |v_j - S u_j|^2 over the neighbors' tangential displacement u_j and
           // tangential normal-difference v_j.
           constexpr int T = MirrorDeposition::numTangents;
 
@@ -1947,7 +1947,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
             fitTooFewNeighbours++;
           }
           else {
-            // Condition test on A, normalized so the threshold is dimensionless. A healthy neighbour count is not
+            // Condition test on A, normalized so the threshold is dimensionless. A healthy neighbor count is not
             // sufficient -- collinear cut cells, as on a ridge or a fin, leave A near-singular.
             const Real scale = 1.0 / (numUsable * dxMin * dxMin);
 
@@ -2242,7 +2242,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
     }
 
     pout() << "PhaseRealm::defineMirrorSurfaceData - curvature fit: " << fitOk << " ok, " << fitTooFewNeighbours
-           << " too few neighbours, " << fitIllConditioned << " ill-conditioned, " << fitCrease << " crease; "
+           << " too few neighbors, " << fitIllConditioned << " ill-conditioned, " << fitCrease << " crease; "
            << bandNoCutCell << " band cells found no cut cell" << endl;
   }
 }

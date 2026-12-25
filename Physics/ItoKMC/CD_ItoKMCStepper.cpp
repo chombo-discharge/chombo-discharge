@@ -218,7 +218,7 @@ ItoKMCStepper::baseOptions(const std::string& a_name, const std::string& a_descr
     .runtime()
     .add<std::string>("box_sorting",
                       "Order of the boxes before they are assigned to ranks in load balancing. Space-filling curves "
-                      "(morton, hilbert) keep neighbouring boxes on the same rank")
+                      "(morton, hilbert) keep neighboring boxes on the same rank")
     .choices({"none", "std", "shuffle", "morton", "hilbert"})
     .defaultValue(std::string("morton"))
     .runtime()

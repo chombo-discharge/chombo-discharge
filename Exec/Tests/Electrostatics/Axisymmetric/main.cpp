@@ -1,5 +1,5 @@
 // The potential between concentric spheres with a dielectric shell, in axisymmetric (r, z) coordinates. The
-// geometry, coaxial2d.ebg, is made of circles centred at the origin, which in (r, z) are spheres. The inner
+// geometry, coaxial2d.ebg, is made of circles centered at the origin, which in (r, z) are spheres. The inner
 // electrode (radius a) is at potential one, the outer electrode (radius b) is grounded, and a dielectric with
 // relative permittivity eps fills the space between the inner electrode and the radius c. With R the distance from
 // the origin the exact potential is

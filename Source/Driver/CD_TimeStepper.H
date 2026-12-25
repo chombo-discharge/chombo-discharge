@@ -375,7 +375,10 @@ public:
    * implementation uses volume-based loads for the grid patches. If the user wants to load balance boxes on a realm,
    * this routine must be overwritten and he should compute loads for the various patches in a_grids and call
    * LoadBalancing::makeBalance on each level. It is up to the user/programmer to decide if load balancing should be
-   * done independently on each level, or if loads per MPI rank are accumulated across levels.
+   * done independently on each level, or if loads per MPI rank are accumulated across levels. The default takes the
+   * load of a box to be its number of cells and accumulates the per-rank loads (one Loads object) across levels, from
+   * coarsest to finest, so that the boxes on a level are assigned with the loads already given to each rank on coarser
+   * levels taken into account.
    */
   virtual void
   loadBalanceBoxes(Vector<Vector<int>>&             a_procs,

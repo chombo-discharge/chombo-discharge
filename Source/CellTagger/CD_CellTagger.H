@@ -29,9 +29,9 @@
  * @details This is a pure class that users must implemented in order to enable refinement/coarsening of grid cells.
  * This class will require implementing at least three functions, one for parsing options, one for regridding, and one
  * which flags/removes cell for refinement. This class can also provide data to plot files, in which case the user must
- * overwrite getNumberOfPlotVariables() and writePlotData(). A supporting utility for CellTagger is that the parent
- * class provides functionality for restricting cell refinement to specified regions in space. This can be used to prune
- * tags where it is (heuristically) known that cell refinement is unnecessary.
+ * override variables(). A supporting utility for CellTagger is that the parent class provides functionality for
+ * restricting cell refinement to specified regions in space. This can be used to prune tags where it is
+ * (heuristically) known that cell refinement is unnecessary.
  */
 class CellTagger
 {

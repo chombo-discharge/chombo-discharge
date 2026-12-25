@@ -239,7 +239,7 @@ ItoKMCGodunovStepper::godunovOptions(const std::string& a_name, const std::strin
     .runtime()
     .add<Real>("reactive_E_centering",
                "Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 "
-               "the field at the end, 0.5 the time-centred field")
+               "the field at the end, 0.5 the time-centered field")
     .defaultValue(0.5)
     .minimum(0.0)
     .maximum(1.0)
@@ -1830,7 +1830,7 @@ ItoKMCGodunovStepper::computeSemiImplicitRho() noexcept
         // The cut-cell strategy is a literal here, and must stay one: this deposits onto phase::solid, whose
         // ebisbox.normal() points into the SOLID. Routing a solver's own setting here would mirror across the
         // same embedded boundary with the fluid side swapped, pushing particles that were deliberately placed
-        // inside the dielectric back out into the gas. NGP reproduces the historical behaviour exactly.
+        // inside the dielectric back out into the gas. NGP reproduces the historical behavior exactly.
         //
         // No zeroing first -- the deposition resets its target itself.
         (this->m_amr)
@@ -2424,7 +2424,7 @@ ItoKMCGodunovStepper::diffuseParticlesEulerMaruyama(
 
         // Second pass, trajectories: mirror the particle's own displacement about the boundary. Zero is
         // unambiguous -- a displacement that crossed cannot reflect to exactly no displacement, so it is the
-        // routine reporting that it could not place the particle back in the fluid, and cancelling the hop is
+        // routine reporting that it could not place the particle back in the fluid, and canceling the hop is
         // always safe from a position known to be there.
         for (std::size_t k = 0; k < hopCrossings.size(); k++) {
           const std::size_t i    = hopCrossings[k];
@@ -2491,12 +2491,12 @@ ItoKMCGodunovStepper::diffuseParticlesEulerMaruyama(
                                                                                   : "rho^dagger deposits";
 
     pout() << this->m_name + "::diffuseParticlesEulerMaruyama - "
-           << ((m_diffusiveDeposit == DiffusiveDeposit::Cancel) ? "cancelled " : "reflected ") << numCrossings << " of "
+           << ((m_diffusiveDeposit == DiffusiveDeposit::Cancel) ? "canceled " : "reflected ") << numCrossings << " of "
            << numTotalTested << " " << what << " (" << (100.0 * numCrossings) / numTotalTested
            << "%) that would have crossed the EB";
 
     if (m_diffusiveDeposit != DiffusiveDeposit::Cancel) {
-      pout() << "; " << numReflectFailed << " could not be reflected into the fluid and were cancelled";
+      pout() << "; " << numReflectFailed << " could not be reflected into the fluid and were canceled";
     }
 
     pout() << endl;

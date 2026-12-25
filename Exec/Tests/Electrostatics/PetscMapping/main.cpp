@@ -96,7 +96,7 @@ testCompress()
  * @details Aborts on the first failure.
  * - PetscStencil::compress sorts the rows and merges duplicates, and every stencil from PetscGrid is compressed.
  * - The Chombo -> PETSc -> Chombo round trip reproduces every row exactly.
- * - Ghost cells that overlap a neighbouring box hold the global row of that box's cell.
+ * - Ghost cells that overlap a neighboring box hold the global row of that box's cell.
  * - PetscGrid::getPetscStencilWithFinerLevel finds the level l+1 rows under a covered level l cell: their average
  *   equals the conservative average.
  * - Every coarse-fine ghost cell that the multigrid interpolator fills: its stencil from
@@ -129,7 +129,7 @@ runTests(const AmrMesh& a_amr, const std::string& a_realm)
   fillRandom(phi);
 
   // Make the data on each phase consistent with a composite solution: covered cells hold the conservative average
-  // and ghost cells overlapping neighbouring boxes hold their values.
+  // and ghost cells overlapping neighboring boxes hold their values.
   for (int iphase = 0; iphase < numPhases; iphase++) {
     EBAMRCellData phiPhase = a_amr.alias(phase::which_phase(iphase), phi);
 
@@ -184,7 +184,7 @@ runTests(const AmrMesh& a_amr, const std::string& a_realm)
     }
   }
 
-  // 2. Ghost cells overlapping neighbouring boxes hold the neighbour's global row.
+  // 2. Ghost cells overlapping neighboring boxes hold the neighbor's global row.
   long long numNeighborGhosts = 0;
 
   for (int lvl = 0; lvl <= finestLevel; lvl++) {
@@ -200,7 +200,7 @@ runTests(const AmrMesh& a_amr, const std::string& a_realm)
 
           if (!box.contains(bit()) && row >= 0) {
             if (data(bit(), 0) != xAllArr[row]) {
-              MayDay::Abort("PetscMapping -- ghost cell does not hold the global row of the neighbouring cell");
+              MayDay::Abort("PetscMapping -- ghost cell does not hold the global row of the neighboring cell");
             }
 
             numNeighborGhosts++;
@@ -369,7 +369,7 @@ runTests(const AmrMesh& a_amr, const std::string& a_realm)
   maxCFError        = ParallelOps::max(maxCFError);
 
   pout() << "PetscMapping -- round trip: " << numRoundTrip << " rows" << endl;
-  pout() << "PetscMapping -- neighbour ghost cells: " << numNeighborGhosts << endl;
+  pout() << "PetscMapping -- neighbor ghost cells: " << numNeighborGhosts << endl;
   pout() << "PetscMapping -- covered cells: " << numCovered << endl;
   pout() << "PetscMapping -- coarse-fine ghost cells: " << numCFGhosts << ", max error = " << maxCFError << endl;
 

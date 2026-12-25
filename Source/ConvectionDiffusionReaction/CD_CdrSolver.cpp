@@ -2052,7 +2052,7 @@ CdrSolver::computeDiffusionDt()
 
         // Regular-cell mask (1 in regular cells, 0 elsewhere) used in place of a per-cell out-of-line
         // EBISBox::isRegular query. NOTE: unlike the advection/source dt routines we cannot fold the
-        // singly-cut cells into the regular box loop here, because this kernel reads the neighbouring
+        // singly-cut cells into the regular box loop here, because this kernel reads the neighboring
         // FACE diffusion coefficients (iv and iv+BASISV(dir)); for a cut cell some of those faces are
         // covered and must be skipped by visiting only the faces of the cut cell in the irregular kernel. So the
         // regular loop stays strictly regular and the irregular kernel keeps iterating ALL cut-cells.
@@ -2166,7 +2166,7 @@ CdrSolver::computeAdvectionDiffusionDt()
 
         // Single-valued data + regular-cell mask (replaces the per-cell out-of-line EBISBox::isRegular query).
         // As in computeDiffusionDt the regular loop stays strictly regular and the irregular kernel keeps ALL
-        // cut-cells: the diffusion part reads neighbouring FACE coefficients, some of which are covered for a
+        // cut-cells: the diffusion part reads neighboring FACE coefficients, some of which are covered for a
         // cut cell and must be skipped by visiting only the faces of the cut cell.
         const BaseFab<Real>& veloReg     = velo.getSingleValuedFAB();
         const BaseFab<Real>& regularMask = (*m_amr->getRegularCells(m_realm, m_phase)[lvl])[din].getSingleValuedFAB();
@@ -2805,7 +2805,7 @@ CdrSolver::baseOptions(const std::string& a_name)
     .runtime()
     .add<bool>("blend_conservation",
                "With volume or no redistribution, use the hybrid divergence in cut cells, which blends the "
-               "conservative divergence with a volume-weighted average over the neighbouring cells. Not used with "
+               "conservative divergence with a volume-weighted average over the neighboring cells. Not used with "
                "state redistribution")
     .defaultValue(true)
     .runtime()

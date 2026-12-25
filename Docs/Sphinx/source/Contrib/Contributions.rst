@@ -58,7 +58,7 @@ Header guards must be fully uppercased, matching the filename with dots replaced
 Include ordering
 ................
 
-Group includes into labelled sections in the following order:
+Group includes into labeled sections in the following order:
 
 .. code-block:: c++
 
@@ -128,16 +128,16 @@ block, containing ``@file``, ``@brief``, and ``@author``:
 .. code-block:: c++
 
    /**
-     @file   CD_MyClass.H
-     @brief  Declaration of MyClass.
-     @author Robert Marskar
-   */
+    * @file   CD_MyClass.H
+    * @brief  Declaration of MyClass.
+    * @author Robert Marskar
+    */
 
 For ``.cpp`` files the ``@brief`` must read ``"Implementation of CD_MyClass.H"``.
 
 .. important::
 
-   All Doxygen comment blocks **must** use the ``/**`` opening delimiter.
+   All Doxygen comment blocks **must** use the ``/**`` opening delimiter, and every line of a multi-line block starts with ``*`` followed by one space.
 
 Function documentation
 ......................
@@ -154,12 +154,12 @@ Non-void functions must have a ``@return`` tag.
 .. code-block:: c++
 
    /**
-     @brief Solve the system on a single level.
-     @param[in,out] a_phi    Solution data; initial guess on entry.
-     @param[in]     a_rhs    Right-hand side data.
-     @param[in]     a_level  AMR level index.
-     @return Residual norm after the solve.
-   */
+    * @brief Solve the system on a single level.
+    * @param[in,out] a_phi    Solution data; initial guess on entry.
+    * @param[in]     a_rhs    Right-hand side data.
+    * @param[in]     a_level  AMR level index.
+    * @return Residual norm after the solve.
+    */
    Real
    solve(LevelData<EBCellFAB>& a_phi,
          const LevelData<EBCellFAB>& a_rhs,
@@ -168,14 +168,14 @@ Non-void functions must have a ``@return`` tag.
 Hiding implementation details
 .............................
 
-Template specialisations, explicit instantiations, and other implementation artefacts in
+Template specializations, explicit instantiations, and other implementation artifacts in
 ``.cpp`` files that should not appear in the API reference must be wrapped with:
 
 .. code-block:: c++
 
    /// @cond DOXYGEN_SKIP
    template <>
-   void MyClass::specialised<2>() { ... }
+   void MyClass::specialized<2>() { ... }
    /// @endcond
 
 HDF5-guarded functions
@@ -190,10 +190,10 @@ the next visible symbol when ``CH_USE_HDF5`` is not defined, producing spurious 
    // Correct — comment is inside the guard
    #ifdef CH_USE_HDF5
    /**
-     @brief Write checkpoint data.
-     @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-     @param[in]     a_level      Grid level.
-   */
+    * @brief Write checkpoint data.
+    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
+    * @param[in]     a_level      Grid level.
+    */
    virtual void
    writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const;
    #endif
@@ -249,7 +249,7 @@ The following hooks are active (see ``.pre-commit-config.yaml``):
      - Lightweight static analysis of staged ``.cpp`` files
      - No compilation database required; checks for warnings, performance, and portability issues
    * - ``reuse``
-     - REUSE/SPDX licence compliance
+     - REUSE/SPDX license compliance
      - Runs ``reuse lint`` on the whole repo
    * - ``codespell``
      - Spelling in source, docs, and physics files
@@ -257,6 +257,9 @@ The following hooks are active (see ``.pre-commit-config.yaml``):
    * - ``doxygen-check``
      - Runs ``doxygen Docs/doxygen.conf``
      - Fails on any warning (``WARN_AS_ERROR = FAIL_ON_WARNINGS``)
+   * - ``check-docs``
+     - Runs ``CheckDocs.py`` on the Sphinx pages
+     - Fails if a page uses the banned excerpt directive (see below)
    * - ``sphinx-build``
      - Builds the HTML documentation; fails on any warning or error
      - **Manual stage only** — not triggered on commit; invoke explicitly (see below)
@@ -293,7 +296,7 @@ The active check families target C++14: ``bugprone-*``, ``clang-analyzer-*``,
 ``use-nullptr``, ``use-override``), ``performance-*``, and ``readability-*``,
 with noisy or inapplicable checks disabled.
 Only ``.cpp`` files under ``Source/``, ``Physics/``, and ``Exec/``
-are analysed directly; headers are checked transitively.
+are analyzed directly; headers are checked transitively.
 
 Generating ``compile_commands.json``
 .....................................
@@ -314,7 +317,7 @@ Regenerate it whenever you add or remove source files, or change compiler flags.
 
 .. note::
 
-   The compilation database must cover the files you want to analyse.
+   The compilation database must cover the files you want to analyze.
    If you are working on a single physics module, build that module explicitly:
 
    .. code-block:: bash
@@ -332,7 +335,7 @@ Running clang-tidy
 
 The hook runs automatically on ``git commit``.  It passes only the staged ``.cpp``
 files in the four project directories to ``clang-tidy``.
-Headers are analysed transitively.
+Headers are analyzed transitively.
 No action is taken if no ``.cpp`` files are staged.
 
 **In the CI pipeline** (changed files in the pull request):
@@ -388,28 +391,23 @@ pull request.
 CheckDocs.py
 ............
 
-``CheckDocs.py`` (at the repository root) cross-references your local changes against the
-Sphinx documentation.  It compares the current branch against ``main``, collects every
-modified ``.H``, ``.cpp``, ``.json`` and ``.md`` file, and then scans all
-RST files for ``.. literalinclude::`` directives that point to any of those files.
-
-Run it manually at any time:
+``CheckDocs.py`` (at the repository root) fails if any page under ``Docs/Sphinx/source`` still uses the
+``literalinclude`` directive, and prints the file and line of each one.
+Excerpts cut from the source by line number go stale without a warning when the source changes, so the pages link
+the Doxygen page of a class or file with the ``:doxy:`` role instead, and show short hand-written
+``.. code-block::`` snippets where code helps.
+The script runs as the ``check-docs`` pre-commit hook and in the CI ``Build-documentation`` job, and can be run by
+hand:
 
 .. code-block:: bash
 
    python3 CheckDocs.py
 
-Example output when a changed file is included in the docs:
-
-.. code-block:: text
-
-   Found literalincludes referencing changed files:
-
-   Docs/Sphinx/source/Base/MyPage.rst:42 -> includes '../../Source/MyModule/CD_MyClass.H'
-
-The hook **always passes** — it never blocks a commit.  Its purpose is to remind you to
-review the listed documentation pages and check that the included code excerpts still render
-correctly after your changes.
+It only catches the banned directive.
+The rest of the documentation rules (what belongs in the Sphinx pages and what in the header comments, American
+English, no history, examples rather than tests) are in section 4 of ``CLAUDE.md`` at the repository root, and the
+``docs-audit`` skill (``.claude/skills/docs-audit/SKILL.md``) is the checklist for auditing the docs of a pull
+request.
 
 Submitting a pull request
 -------------------------
@@ -508,7 +506,7 @@ All jobs must pass before a pull request can be merged into ``main``.
      - Full 2D and 3D debug builds with Intel oneAPI; same dependencies as Linux-GNU
    * - ``Build-documentation``
      - Ubuntu
-     - Doxygen HTML + Sphinx HTML; validates all ``.. literalinclude::`` paths
+     - ``CheckDocs.py``, then Doxygen HTML + Sphinx HTML
    * - ``CI-passed``
      - —
      - Final gate job; all other jobs must succeed before this passes
@@ -524,6 +522,6 @@ Bug reports
 -----------
 
 ``chombo-discharge`` is probably not bug-free.
-If you encounter unexpected behaviour, please open an issue at
+If you encounter unexpected behavior, please open an issue at
 `github.com/chombo-discharge/chombo-discharge/issues <https://github.com/chombo-discharge/chombo-discharge/issues>`_.
 Include a minimal reproducible example (case file and build flags) where possible.

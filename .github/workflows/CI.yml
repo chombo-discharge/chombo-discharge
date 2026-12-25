@@ -430,6 +430,10 @@ jobs:
         run: |
           python3 -m pip install sphinx==9.1.1 shibuya==2026.7.12 sphinxcontrib-bibtex
 
+      - name: No literalinclude in the Sphinx pages
+        run: |
+          python3 CheckDocs.py
+
       - name: Build doxygen
         run: |
           doxygen Docs/doxygen.conf

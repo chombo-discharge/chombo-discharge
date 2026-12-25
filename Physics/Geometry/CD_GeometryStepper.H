@@ -22,13 +22,13 @@
 namespace Physics {
 
 /**
- * @brief Namespace for encapsulating the Geometry module — functionality for visualising geometries without any
+ * @brief Namespace for encapsulating the Geometry module — functionality for visualizing geometries without any
  * physics.
  */
 namespace Geometry {
 
 /**
- * @brief Minimal TimeStepper that performs no physics, intended for geometry development and visualisation.
+ * @brief Minimal TimeStepper that performs no physics, intended for geometry development and visualization.
  * @details All lifecycle methods are no-ops. The intended use is to set `Driver.geometry_only=true`
  * in the input script, which causes Driver to write a single plot file of the computational geometry
  * and then exit. This makes it easy to inspect and tune complex EB geometries without building a

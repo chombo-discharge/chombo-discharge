@@ -13,7 +13,7 @@
 Mandatory:
 
 - [ ] I have run the test suite and made sure that it passed.
-- [ ] I have run CheckDocs.py and fixed potentially broken literalincludes.
+- [ ] I have audited the documentation of my changes (the docs-audit skill, or by hand).
 - [ ] I have added all relevant user documentation to Sphinx.
 - [ ] I have added all relevant APIs to the doxygen documentation.
 - [ ] I have added appropriate labels to this PR.

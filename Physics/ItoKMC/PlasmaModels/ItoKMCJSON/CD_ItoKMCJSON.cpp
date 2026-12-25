@@ -4852,7 +4852,7 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
   // The reaction volume that the higher-order propensities divide by: the cell volume, or the ring at the cell's radius
   // in an axisymmetric build, scaled by the volume fraction. The volume fraction is floored at m_minReactionKappa
   // because the particle count in a sliver cell does not shrink with its volume fraction, and dividing by a near-zero
-  // volume would make the propensities arbitrarily large. The position is the cell centre in regular cells.
+  // volume would make the propensities arbitrarily large. The position is the cell center in regular cells.
   const Real V = std::max(a_kappa, m_minReactionKappa) * Measure::cellVolume(a_pos, a_dx);
 
   for (int i = 0; i < a_kmcReactions.size(); i++) {

@@ -184,7 +184,7 @@ McPhoto::options()
       .add<std::string>("deposition_irreg",
                         "Deposition of photons absorbed in cut cells: 'native' (as on the regular grid), 'ngp' (the "
                         "whole cloud in the photon's own cell), or 'redistribute' or 'redistribute_blended' (the "
-                        "excess mass is moved to neighbouring cells, the latter with the blended divergence)")
+                        "excess mass is moved to neighboring cells, the latter with the blended divergence)")
       .defaultValue(std::string("native"))
       .choices({"native", "ngp", "redistribute", "redistribute_blended"})
       .runtime()

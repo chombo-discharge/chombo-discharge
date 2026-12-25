@@ -99,11 +99,11 @@ public:
    * from the coarse grid. The coarse data is fetched into an internal buffer on the coarsened fine grids, so
    * a_phiCoar's own ghost cells are not read and need not be valid.
    * @note This routine does not exchange, and on return a_phiFine's ghost cells are not consistent. Two
-   * separate things are left to the caller. First, the ghost cells that are covered by a neighbouring patch on
+   * separate things are left to the caller. First, the ghost cells that are covered by a neighboring patch on
    * the fine level are not part of the coarse-fine region and are never filled here. Second, some of those
    * cells are actively overwritten with interpolated values, because the interpolated region is stored as the
    * bounding box of the coarse-fine ghost cells rather than as the cell set itself, and that box spans
-   * neighbour-owned cells whenever the set is not rectangular. The caller must therefore exchange a_phiFine
+   * neighbor-owned cells whenever the set is not rectangular. The caller must therefore exchange a_phiFine
    * before anything reads its ghost cells.
    * @param[in,out] a_phiFine    Fine phi
    * @param[in]     a_phiCoar    Coarse phi

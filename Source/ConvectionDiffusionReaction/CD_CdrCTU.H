@@ -243,7 +243,7 @@ protected:
 
   /**
    * @brief If true, the EB is an inflow boundary where the flow leaves it. The slope of a cut cell without a face on
-   * one side uses the EB inflow state as the neighbour on that side, and the state on an outgoing face of a cut cell
+   * one side uses the EB inflow state as the neighbor on that side, and the state on an outgoing face of a cut cell
    * accounts for the fluid that enters through the EB during the time step of the update. See CdrCTU::ebInflowState.
    */
   bool m_ebInflowState;

@@ -37,7 +37,7 @@ FieldStepper::options()
               .add<std::string>(
                 "box_sorting",
                 "Order of the boxes before they are distributed, when load_balance is true: morton or hilbert "
-                "keep neighbouring boxes on the same rank")
+                "keep neighboring boxes on the same rank")
               .choices({"none", "std", "shuffle", "morton", "hilbert"})
               .defaultValue(std::string("morton"))
               .add<std::string>(

@@ -804,7 +804,7 @@ ItoKMCPhysics::drawNewParticlePosition(const bool      a_hasParent,
     // Ionization happens at the electrons, so put the new particle on top of one of the particles that were
     // already there, drawn with probability proportional to the parent weight. This is the placement that
     // introduces no sub-grid transport of its own: it neither scatters the new weight across the cell (which
-    // acts as a numerical diffusion) nor pulls it towards the cell centre (which acts as a drag on the front).
+    // acts as a numerical diffusion) nor pulls it towards the cell center (which acts as a drag on the front).
     // The inherited position is by construction on the fluid side of the EB, so no cut-cell test is needed.
     //
     // Falls back to a random position when there is nothing to inherit from, e.g. photoionization products

@@ -120,7 +120,7 @@ struct Settings
  * is wasteful when the failure is persistent (e.g. a fixed, hard field operator). This policy latches onto
  * the Krylov fallback after a GMG failure and only re-probes GMG every ``retryInterval`` solves, reclaiming
  * multigrid's speed whenever the problem becomes tractable again. ``retryInterval == 1`` reproduces the
- * memoryless "always retry GMG first" behaviour; a large value approaches a permanent latch. Optionally,
+ * memoryless "always retry GMG first" behavior; a large value approaches a permanent latch. Optionally,
  * ``reprobeIters`` arms an *adaptive* early re-probe: if the Krylov fallback converges in very few iterations
  * the preconditioner is clearly strong, so GMG alone is likely to succeed and is re-probed on the next solve
  * without waiting for ``retryInterval``.
@@ -131,7 +131,7 @@ struct Settings
 struct FallbackPolicy
 {
   /**
-   * @brief Re-probe GMG every this many solves while latched. Clamped to >= 1; 1 reproduces always-retry behaviour.
+   * @brief Re-probe GMG every this many solves while latched. Clamped to >= 1; 1 reproduces always-retry behavior.
    */
   int retryInterval = 1;
 
@@ -253,7 +253,7 @@ protected:
 /**
  * @brief Map a solver-type string to the corresponding enum.
  * @details Pure string-to-enum conversion; the host solver is responsible for reading its options. Aborts on an
- *          unrecognised string.
+ *          unrecognized string.
  * @param[in] a_str One of 'gmg', 'gmres', or 'bicgstab'.
  * @return The corresponding SolverType.
  */
@@ -365,7 +365,7 @@ solverTypeName(const SolverType a_type)
  * (lazily defined) custom solvers and the work vectors across all subsequent solves, so there is no per-solve
  * work-vector allocation. solve() runs in residual-correction form so the inhomogeneous boundary/jump contribution
  * enters only through the initial residual r0 = rhs - L(phi); the matvec and preconditioner are applied with
- * homogeneous boundary conditions, and warm starts are honoured.
+ * homogeneous boundary conditions, and warm starts are honored.
  * @note T is the FAB type (EBCellFAB or MFCellFAB).
  */
 template <class T>

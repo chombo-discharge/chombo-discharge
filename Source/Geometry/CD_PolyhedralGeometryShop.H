@@ -68,7 +68,7 @@ public:
    * @details A cell whose fluid falls into more than one piece when it is cut for a refinement cannot be
    * carried single valued at that ratio, and there is no reformulation of the interior that avoids it: the
    * only representation guaranteed to keep every descendant single valued is a planar interface, and a planar
-   * interface cannot meet the face chords a cell shares with its neighbours. So the cell is a choice rather
+   * interface cannot meet the face chords a cell shares with its neighbors. So the cell is a choice rather
    * than a bug, and the choice belongs to whoever set up the run.
    */
   enum class UnresolvedAction
@@ -318,7 +318,7 @@ public:
   /**
    * @brief Check that the interface triangles form a surface that is closed except on the domain boundary.
    * @details A triangle edge can be shared only by cells that touch, so every edge of a cell's interface must be
-   * used exactly twice among the interface triangles of the cell and of its 3^D neighbourhood: on the cell's own
+   * used exactly twice among the interface triangles of the cell and of its 3^D neighborhood: on the cell's own
    * level through the ghost surfaces the graph holds, and across a level boundary through the finer cells behind a
    * face the finer level describes, reconstructed for the purpose. An edge in the domain boundary is used once, an
    * edge in a face the coarser level describes is checked from that side, and an edge in a face onto a cell the graph
@@ -327,7 +327,7 @@ public:
    * sharing a face with a covered one stops the run as well: the four nodes of that face belong to both cells and
    * cannot be fluid for one and solid for the other, so the pair can only come from a classification that disagrees
    * with itself, and there would be no cut cell to carry the interface between them. A filled cell is covered whatever
-   * its nodes read, which is why the graph keeps a neighbour of one as a cut cell holding the whole of itself rather
+   * its nodes read, which is why the graph keeps a neighbor of one as a cut cell holding the whole of itself rather
    * than a regular one; the test is what says it did. That test is dimension-independent and runs on every graph,
    * including the cells beyond the tiles, which is where the edge of the tiled region meets what no tile carries.
    * Switched by PolyhedralGeometryShop.sanity_check, on by default in a build that keeps its assertions. Requires
@@ -592,7 +592,7 @@ public:
   testFill() const;
 
   /**
-   * @brief Check the links between every two neighbouring levels of the geometry, filled onto the coarser level's boxes
+   * @brief Check the links between every two neighboring levels of the geometry, filled onto the coarser level's boxes
    * in octants with the ranks shuffled and onto the same boxes refined.
    * @details For every coarse cell the finer level's boxes lie over, the pieces coarsePieces finds among its children
    * in the finer layout must be its VoFs' links to the finer level, in number and in order. A coarse cut cell outside
@@ -1040,7 +1040,7 @@ protected:
    * @brief Stitch a cut cell's body to the finer level and to the covered cells around it.
    * @details Every refined edge takes its crossing from the half the finer level put it in, which rewrites a_surface.
    * The body is then defined from it -- as the whole cell where every corner is fluid -- every face onto a refined
-   * neighbour is replaced by the chords of the children on that face, after the check that no coarse edge on it is
+   * neighbor is replaced by the chords of the children on that face, after the check that no coarse edge on it is
    * crossed twice at the finer spacing, and the interface is closed again, which also recomputes the moments. A face
    * onto a filled cell (a_filled) is closed instead, through CutCellBody::snapFace, and the footprint it gives up
    * becomes interface lying in the plane of that face. Every face so changed is recorded, in the order it was changed,
@@ -1218,7 +1218,7 @@ protected:
    * and whether the stitch rewrote it; a face two cut cells of the level share is written once, by the cell on its low
    * side, on whichever rank holds it. The two kinds share one point mesh, told apart by a field
    * holding s_cellNode or s_faceNode, and a field reads s_noValue on the kind it does not belong to. An edge is written
-   * from a cell node to the centroid of each of its open faces, so that the edges of two neighbouring cut cells meet in
+   * from a cell node to the centroid of each of its open faces, so that the edges of two neighboring cut cells meet in
    * the face between them, and a face onto a regular cell, another level or the domain boundary ends in a half; it
    * carries the face's fields too. Two XDMF descriptions are written next to the file, a_fileName followed by
    * _nodes.xmf with the nodes as points and a_fileName followed by _edges.xmf with the edges as segments, since a
@@ -1272,7 +1272,7 @@ protected:
   /**
    * @brief Weight of a finer cell in the sums that make up the coarser cell holding it.
    * @details One in Cartesian coordinates, where every finer cell is the same fraction of the coarser one. In an
-   * axisymmetric build (CD_RZ) a volume or a z-face of the finer cell is weighted by its centre radius over the
+   * axisymmetric build (CD_RZ) a volume or a z-face of the finer cell is weighted by its center radius over the
    * coarser cell's, r_f / r_c: the finer cell's moments are fractions of its own r-weighted measures, and the coarser
    * cell's of its own. An r-face lies at one radius for the finer and coarser cells alike and is weighted by one.
    * @param[in] a_child  The finer cell, by a refinement ratio of two.
@@ -1284,7 +1284,7 @@ protected:
   childWeight(const IntVect& a_child, const IntVect& a_parent, const RealVect& a_dx) const noexcept;
 
   /**
-   * @brief The r-weighted centroid of a whole cell, relative to the cell centre and in units of the cell.
+   * @brief The r-weighted centroid of a whole cell, relative to the cell center and in units of the cell.
    * @details Zero in Cartesian coordinates. In an axisymmetric build (CD_RZ) it is (1 / (12 r_c / dr), 0): the outer
    * half of a cell has more volume than the inner half. A z-face's r-weighted centroid is shifted by the same amount in
    * r. EBData stores volume and face centroids relative to this shift, so that a regular cell or face has the centroid
@@ -1442,10 +1442,10 @@ private:
   /**
    * @brief Make each regular cell beside a multi-valued one a cut cell of volume one.
    * @details Chombo's coarsening reads the face of a regular cell as leading to the first VoF of the cell across, so a
-   * regular cell's face into any other VoF of a multi-valued neighbour is lost. EBISLevel::fixRegularNextToMultiValued
+   * regular cell's face into any other VoF of a multi-valued neighbor is lost. EBISLevel::fixRegularNextToMultiValued
    * makes such cells full cut cells and divides the face evenly among the VoFs across; here each face into a VoF across
    * is the face that VoF holds toward the cell, with its aperture and centroid. The nodes of a cell must be contiguous,
-   * and a cell at the region's edge sees only the neighbours inside it. A cell made cut is linked to all of its
+   * and a cell at the region's edge sees only the neighbors inside it. A cell made cut is linked to all of its
    * children, at cell index 0, as a regular cell is; its link to the coarser level is left unset.
    * @param[in,out] a_flags  Regular (1), cut (0) or covered (-1) for the region's cells. The cells made cut are set to
    * 0.
@@ -1466,7 +1466,7 @@ private:
    * @brief Write the index space of each cell of a region as numbers, summed over the cell's VoFs: the number of VoFs,
    * the volume fraction, the first moment of volume and the aperture of every face.
    * @details Component 0 is the number of VoFs, 1 the volume fraction, 2 to 1 + SpaceDim the first moment about the
-   * cell centre in units of the cell, and 2 + SpaceDim + 2 * dir + side the aperture on that side. A regular cell reads
+   * cell center in units of the cell, and 2 + SpaceDim + 2 * dir + side the aperture on that side. A regular cell reads
    * as a single VoF of volume one with every face open, so a full cut cell reads the same.
    * @param[in,out] a_signature At least s_signatureComps components over the region.
    * @param[in]     a_graph     The graph.

@@ -191,7 +191,7 @@ ComputationalGeometry::options()
               .advanced()
               .add<Real>("refine_angles",
                          "With the polyhedral geometry generator, resolve the geometry finer where the surface normal "
-                         "turns by more than this angle between neighbouring cells. Negative uses driver.refine_angles")
+                         "turns by more than this angle between neighboring cells. Negative uses driver.refine_angles")
               .defaultValue(-1.0)
               .unit("degree")
               .list("tag_boxes",
@@ -991,7 +991,7 @@ ComputationalGeometry::generateGrids(const ProblemDomain&         a_startDomain,
   //      classifyBox).
   //   1. Upward, to the stop level: a box regular or covered in both phases refines whole with its tags. A box
   //      irregular in some phase is split into classified pieces if, in any such phase, the implicit function's
-  //      normal turns by more than m_refineAngle between neighbouring cells near the surface; otherwise it is a
+  //      normal turns by more than m_refineAngle between neighboring cells near the surface; otherwise it is a
   //      leaf and nothing is built above it (buildFinerLevels, exceedsCurvature).
   //   2. Tiles, once: the boxes irregular in either phase on every level are tiled by TiledMeshRefine into a
   //      properly nested set (makeTiles). The graph of each level is built on them.
@@ -3013,12 +3013,12 @@ ComputationalGeometry::tagUnresolvedSeams(Vector<IntVectSet>& a_tags) const
           continue;
         }
 
-        // Only the coarse side of a level boundary: a cell whose neighbours are all at its own level describes
-        // its faces with the same nodes they do. Face neighbours are the whole test, even though a doubly
+        // Only the coarse side of a level boundary: a cell whose neighbors are all at its own level describes
+        // its faces with the same nodes they do. Face neighbors are the whole test, even though a doubly
         // crossed edge is shared by the four cells meeting along it and one of those can meet the refined
         // region along that edge alone. Of the other three, the two that share a face with the refined one are
         // tested here, carry the same edge, and are therefore tagged; once they are refined the fourth has a
-        // refined face neighbour and is taken on the next pass, which is what the passes are for.
+        // refined face neighbor and is taken on the next pass, which is what the passes are for.
         bool onSeam = false;
 
         for (int dir = 0; dir < SpaceDim && !onSeam; dir++) {

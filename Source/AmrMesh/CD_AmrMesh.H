@@ -2425,7 +2425,7 @@ public:
   getStateRedistribution(const std::string& a_realm, const phase::which_phase a_phase) const;
 
   /**
-   * @brief Add the mass of each cut cell to its neighbouring cells.
+   * @brief Add the mass of each cut cell to its neighboring cells.
    * @details Used e.g. for the mass that a hybrid particle deposition does not keep in a cut cell. The mass of a cut
    * cell on level l is added to cells on levels l-1, l and l+1, with the weights of the mass redistribution stencils
    * (getMassRedistributionOp). a_phi is a density, so the mass is added as mass per unit volume.
@@ -2696,8 +2696,8 @@ protected:
 
   /**
    * @brief Mirror deposition: smallest permitted eigenvalue ratio of U^T U in the shape-operator fit.
-   * @details Rejects a neighbourhood whose usable cut cells are nearly collinear in the tangent plane -- a ridge, a
-   * fin, or a cylinder whose cut cells run along its axis. The neighbour count alone is necessary but not sufficient.
+   * @details Rejects a neighborhood whose usable cut cells are nearly collinear in the tangent plane -- a ridge, a
+   * fin, or a cylinder whose cut cells run along its axis. The neighbor count alone is necessary but not sufficient.
    */
   Real m_mirrorConditionTolerance;
 

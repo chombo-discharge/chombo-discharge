@@ -88,8 +88,8 @@ enum SpeciesType
  * @brief Abstract base class coupling Kinetic Monte Carlo chemistry to Ito/CDR plasma solvers.
  * @details Subclasses must implement `updateReactionRates()`, `computeMobilities()`,
  * `computeDiffusionCoefficients()`, `secondaryEmissionEB()`, `secondaryEmissionDomain()`, `computeAlpha()`,
- * `computeEta()`, and `getNeutralDensity()`. The reaction network is specified by populating `m_kmcReactions` and
- * (optionally) `m_photoReactions` and `m_surfaceReactions` in the subclass constructor.
+ * `computeEta()`, `getNeutralDensity()`, and `physicsOptions()`. The reaction network is specified by populating
+ * `m_kmcReactions` and (optionally) `m_photoReactions` and `m_surfaceReactions` in the subclass constructor.
  */
 class ItoKMCPhysics
 {
@@ -362,9 +362,8 @@ public:
 
   /**
    * @brief Compute the Ito solver mobilities.
-   * @details Fills a caller-owned buffer rather than returning one. This is called once per grid cell, so a
-   * returned Vector<Real> was a heap allocation and a free per cell -- pure overhead, and (with Chombo memory
-   * tracking compiled in) a pair of counter updates on top. The caller hoists one buffer per patch instead.
+   * @details Fills a caller-owned buffer rather than returning one. This is called once per grid cell, and returning a
+   * Vector<Real> would allocate and free memory per cell; the caller keeps one buffer per patch instead.
    *
    * Implementations must size a_mobilities to the number of plasma species and fill every entry; a species
    * that is not mobile should be given zero rather than skipped, so the indexing stays dense.

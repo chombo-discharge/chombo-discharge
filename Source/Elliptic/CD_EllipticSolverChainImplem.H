@@ -137,7 +137,7 @@ KrylovSolver<T>::solve(Vec&             a_phi,
 
   // The preconditioner drives AMRMultiGrid::AMRVCycle directly, which needs the solver's *intermediate* multigrid
   // depths. AMRMultiGrid sets these up in init() and tears them down in revert(); the host solvers revert() after
-  // every solve (and the stand-alone GMG path re-init()s every solve), so we re-initialise here -- once per field
+  // every solve (and the stand-alone GMG path re-init()s every solve), so we re-initialize here -- once per field
   // solve, exactly as the GMG path does.
   m_mg->init(a_phi, a_rhs, m_lmax, m_lbase);
   m_mg->setBottomSolver(m_lmax, m_lbase);

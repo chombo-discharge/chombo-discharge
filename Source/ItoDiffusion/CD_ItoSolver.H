@@ -1338,7 +1338,7 @@ protected:
   ParticleManagement::KDAmrBoundary m_kdAmrBoundary = ParticleManagement::KDAmrBoundary::Carve;
 
   /**
-   * @brief nn_amr: which spatial index the neighbour search is backed by.
+   * @brief nn_amr: which spatial index the neighbor search is backed by.
    * @details ItoSolver.nn_search.
    */
   ParticleManagement::NNSearch m_nnSearch = ParticleManagement::NNSearch::Tree;
@@ -1352,7 +1352,7 @@ protected:
    * (ItoKMCStepper.merge_interval); it no longer owns *what to merge to*.
    *
    * Per-level, for compatibility with the ItoKMCStepper key it replaces. Only the cell-based methods
-   * honour it per level; the whole-container methods use one crowding threshold for the whole
+   * honor it per level; the whole-container methods use one crowding threshold for the whole
    * hierarchy and read entry 0, so parseParticleMerger() aborts on a non-uniform vector rather than
    * silently truncating it.
    */
@@ -1374,7 +1374,7 @@ protected:
    * @brief nn_amr: iterate the local trivial tier to convergence within each round.
    * @details Forwarded to ParticleManagement::mergeNearestNeighborsTree()/mergeNearestNeighborsOneCell()/
    * mergeNearestNeighborsHash(). Also read by kd_amr with kd_amr_boundary = nn, whose skin tier is a
-   * nearest-neighbour merge.
+   * nearest-neighbor merge.
    */
   bool m_nnIterate = true;
 
@@ -1772,7 +1772,7 @@ protected:
    * ItoSolver.kd_placement picks where a leaf's particle goes: at the leaf's weighted centroid, at
    * one of the leaf's own particles drawn with probability proportional to weight, or at a uniformly
    * random point in the leaf's bounding box. The centroid keeps a leaf's mean position and discards its
-   * spread, so repeated merges contract the sub-cell distribution onto a lattice of leaf centres; the
+   * spread, so repeated merges contract the sub-cell distribution onto a lattice of leaf centers; the
    * other two placements avoid that, and sampling additionally inherits a position that one of the
    * original particles occupied.
    * @param[in,out] a_particles        Particles to merge.
@@ -1785,7 +1785,7 @@ protected:
    * @brief Cell-based merge: redistribute each cell's physical particles into near-equal integer
    * weights at random cell positions.
    * @details All output particles carry the same weight-averaged energy. Requires integer weights.
-   * Honours the per-level target.
+   * Honors the per-level target.
    * @param[in,out] a_particles        Reduced-particle container to repartition.
    * @param[in]     a_particlesPerCell Target particle count per cell (per-level).
    */
@@ -1793,7 +1793,7 @@ protected:
   mergeReinitialize(ParticleContainer<ItoMergeParticle>& a_particles, const Vector<int>& a_particlesPerCell);
 
   /**
-   * @brief Whole-container merge: distributed nearest-neighbour pair merge -- shared implementation
+   * @brief Whole-container merge: distributed nearest-neighbor pair merge -- shared implementation
    * behind nn_search = tree and nn_search = hash.
    * @details Whole-container, cross-patch/cross-rank AMR merge. Identical in every respect between the
    * two backends (callbacks, id allocation, drain loop); only the
@@ -1812,9 +1812,9 @@ protected:
   mergeNnPairSearch(ParticleContainer<ItoMergeParticle>& merge, const Vector<int>& a_particlesPerCell);
 
   /**
-   * @brief Whole-container merge: distributed nearest-neighbour pair merge, per-cell PointCloudBVH search.
+   * @brief Whole-container merge: distributed nearest-neighbor pair merge, per-cell PointCloudBVH search.
    * @details As mergeNnPairSearch(), but the merge distance is structurally fixed at Chebyshev cell
-   * distance 1 (own cell and Moore-adjacent neighbours only), so nn_max_cell_dist is not honoured
+   * distance 1 (own cell and Moore-adjacent neighbors only), so nn_max_cell_dist is not honored
    * by this method. Requires a width-1 particle ghost mask registered on this realm. Drains over-full
    * cells only; mergeLite() splits afterwards.
    * @param[in,out] merge              Reduced-particle container to repartition.
@@ -1824,14 +1824,19 @@ protected:
   mergeNnPairOneCell(ParticleContainer<ItoMergeParticle>& merge, const Vector<int>& a_particlesPerCell);
 
   /**
-   * @brief Whole-container merge: kd-tree with a nearest-neighbour skin (kd_amr_boundary = nn).
+   * @brief Whole-container merge: kd-tree with a nearest-neighbor skin (kd_amr_boundary = nn).
    * @details Same tree build and per-cell quota as mergeKDImpl(), but the boundary tier is the
-   * nearest-neighbour pair merge instead of the carve arbitration. The particles are split across two
+   * nearest-neighbor pair merge instead of the carve arbitration. The particles are split across two
    * containers: ParticleManagement::mergeKDInterior() commits every leaf holding no ghost into one, and
    * what is left -- the contested skin -- is drained from the other by
    * ParticleManagement::mergeNearestNeighborsOneCell(), whose search radius is fixed at Chebyshev cell
    * distance 1 and so matches the width-1 halo exactly. The skin tier drains each cell to what remains
    * of its target after the interior results are counted against it, so the two tiers share one budget.
+   * These reservations are counted over ghosts as well as local particles, because the nearest-neighbor
+   * tier consults the occupancy of cells owned by a neighboring patch when it judges a cross-patch pair.
+   * A skin particle and an interior super-particle live in different containers and can never merge with
+   * each other, so a cell holding interior results plus one leftover skin particle finishes one particle
+   * above target; this is a residual of the same class as the carve's, not a conservation error.
    * Fills a width-1 particle ghost mask itself, which must be registered on this realm. Tuned by
    * nn_iterate/nn_fallback/nn_max_rounds, shared with nn_amr; nn_max_cell_dist does not apply. Drains over-full cells
    * only; mergeLite() splits afterwards.

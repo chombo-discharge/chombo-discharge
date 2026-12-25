@@ -88,7 +88,7 @@ KrylovBiCGStab<T>::solve(Vector<LevelData<T>*>& a_phi, const Vector<LevelData<T>
   m_exitStatus = -1;
 
   // Initialize the (homogeneous) residual r = rhs - A*phi and the BiCGStab state. The correction is accumulated in
-  // m_e and added to a_phi at the very end, so warm starts (a_phi != 0) are honoured.
+  // m_e and added to a_phi at the very end, so warm starts (a_phi != 0) are honored.
   auto computeResidual = [&]() -> void {
     op.applyOp(m_r, a_phi, true);        // r = A*phi
     op.axby(m_r, a_rhs, m_r, 1.0, -1.0); // r = rhs - A*phi

@@ -26,15 +26,31 @@ The columns fall into two groups:
 * **Container-owned columns**, present for every particle type: the position (``SpaceDim`` scalar columns), the ``weight``, and the bookkeeping ``particleID``/``rankID``. These are *not* declared by the user.
 * **Payload columns**, supplied by the user as a plain struct ``P`` whose data members become extra columns.
 
-The payload is described by a ``ParticleTraits<P>`` specialization that lists the payload columns as a tuple of member pointers (and, optionally, an ``h5Columns`` subset that restricts which columns are written to HDF5 checkpoints).
-A representative payload (the tracer-particle velocity + Runge-Kutta scratch) looks like
+The payload is described by a :doxy:`ParticleTraits <structParticleTraits>` specialization that lists the payload columns as a tuple of member pointers (and, optionally, an ``h5Columns`` subset that restricts which columns are written to HDF5 checkpoints).
+A payload holding an energy and a velocity looks like
 
-.. literalinclude:: ../../../../Source/TracerParticles/CD_TracerParticle.H
-   :lines: 20-81
-   :language: c++
+.. code-block:: c++
+
+   struct MyPayload
+   {
+     ParticleReal energy = 0.0;
+     ParticleReal vx     = 0.0;
+     ParticleReal vy     = 0.0;
+   #if CH_SPACEDIM == 3
+     ParticleReal vz = 0.0;
+   #endif
+   };
+
+   template <>
+   struct ParticleTraits<MyPayload>
+   {
+     static constexpr auto columns = std::make_tuple(&MyPayload::energy,
+                                                     D_DECL(&MyPayload::vx, &MyPayload::vy, &MyPayload::vz));
+   };
 
 Per-component vectors are declared as individual scalar columns (there is no ``RealVect`` column type); the ``D_DECL`` macro expands to the ``SpaceDim`` components.
-The empty payload ``NoPayload`` is provided for particles that only need position and weight.
+The payloads of the library's own particle types, e.g. :doxy:`TracerParticle <structTracerParticle>` and :doxy:`ItoParticle <structItoParticle>`, follow the same pattern.
+The empty payload :doxy:`NoPayload <structNoPayload>` is provided for particles that only need position and weight.
 
 The most common ``ParticleSoA<P, Traits>`` member functions are:
 
@@ -64,7 +80,7 @@ A typical loop over the particles in a leaf uses an integer index and column acc
 
 .. tip::
 
-   The ``ParticleSoA`` C++ API is found at `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classParticleSoA.html>`_.
+   The full API is documented in :doxy:`ParticleSoA <classParticleSoA>`.
 
 Checkpoint and HDF5 export
 __________________________
@@ -111,17 +127,18 @@ Basic usage
 -----------
 
 Here, we give some examples of basic usage of ``ParticleContainer``.
-For the full API, see the ``ParticleContainer`` C++ API `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classParticleContainer.html>`_.
+For the full API, see :doxy:`ParticleContainer <classParticleContainer>`.
 
 Getting the particles
 _____________________
 
-To get the per-level holders from a ``ParticleContainer<P, Traits>`` one can call ``getParticles()``:
+To get the per-level holders from a ``ParticleContainer<P, Traits>`` one can call ``getParticles()``, which returns a reference to the ``AMRParticlesSoA<P, Traits>`` holding the particles:
 
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 320-328
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
+
+   ParticleContainer<P> myParticleContainer;
+
+   AMRParticlesSoA<P>& particles = myParticleContainer.getParticles();
 
 Alternatively, one can fetch the distributed leaves of a specified grid level with ``operator[]``:
 
@@ -181,9 +198,8 @@ The particles in a leaf can be sorted by cell by calling ``ParticleContainer<P>:
 
    myParticleContainer.organizeParticlesByCell();
 
-Internally this performs a counting sort of each leaf's columns into Fortran (x-fastest) cell order and builds a compressed-sparse-row (CSR) offset array.
+This reorders each leaf's columns in place into Fortran (x-fastest) cell order; the particles are not moved into a separate structure.
 After the sort, the particles of cell ``c`` occupy the contiguous index range ``[cellStart(c), cellStart(c+1))``.
-Unlike the AoS-era per-cell containers, the cell-sort does not move the particles into a separate structure -- it merely reorders the SoA columns in place.
 
 The relevant ``ParticleSoA<P, Traits>`` query functions are ``isSorted()``, ``numCells()``, ``cellStart(c)``, ``particlesInCell(c)``, and ``cellRange(c)`` (which returns the ``{begin, end}`` index pair).
 Iteration over cell-sorted particles visits the cells in Fortran order (matching the CSR cell index) and then the contiguous index range of each cell:
@@ -237,10 +253,11 @@ Allocating particles
 
 :ref:`Chap:AmrMesh` has a simple function for allocating a ``ParticleContainer<P, Traits>``:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 216-226
-   :dedent: 2
-   :language: c++
+.. code-block:: c++
+
+   template <typename P, typename Traits>
+   void
+   allocate(ParticleContainer<P, Traits>& a_container, const std::string& a_realm) const;
 
 which will allocate the container on the realm ``a_realm``.
 
@@ -250,36 +267,23 @@ Particle mapping
 ----------------
 
 Particles that move off their original grid patch must be remapped in order to ensure that they are assigned to the correct grid.
-The remapping function for ``ParticleContainer<P, Traits>`` is
+The remapping function for ``ParticleContainer<P, Traits>`` is ``remap()``, which sends every particle to the patch, level and MPI rank that owns its cell.
+It is simply used as follows:
 
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 587-597
-   :language: c++
-   :dedent: 2
-
-This is simply used as follows:
-
-.. code-block::
+.. code-block:: c++
 
    ParticleContainer<P> myParticles;
 
    myParticles.remap();
 
-During remapping, the following steps are performed for each MPI rank:
-
-#. Collect all valid particles from this rank.
-#. Map each particle to its destination in the AMR hierarchy (level, grid index, and owning MPI rank).
-#. Append the particles that stay on this rank to their destination leaf.
-#. Scatter the particles that move to another rank with MPI.
-#. Assign the scattered particles on each receiving rank.
+Remapping preserves the particle IDs, invalidates any cell sort, and drops any ghost particles.
 
 Cells are half-open, so a position exactly on a high domain face maps to a cell outside the domain.
 Before a particle is dropped, a position on a domain face, or within :math:`10^{-6}` of a finest-level cell of one, is therefore moved :math:`10^{-6}` of a finest-level cell inside the domain and mapped again.
 Particles whose cell is still owned by no patch on any level (off-domain) are dropped and counted.
 
-The point-to-patch mapping in step 2 maps the position to a ``min_block_size`` tile by integer division and looks it up in a per-level hash map.
-This is :math:`\mathcal{O}(1)` and works also when the grids contain variable-sized (anisotropic) boxes (see :ref:`Chap:MeshGeneration`), because every box is registered under each ``min_block_size`` tile it covers.
-The same mapping is exposed on the ``Realm`` class through ``Realm::getLevelAndBox`` (see :ref:`Chap:RealmHashGrid`) for non-particle users; the container aliases the realm's hash grid rather than building its own.
+Finding the patch that owns a position is a constant-time lookup, also when the grids contain variable-sized (anisotropic) boxes (see :ref:`Chap:MeshGeneration`).
+The same mapping is available to non-particle code through ``Realm::getLevelAndBox`` (see :ref:`Chap:RealmHashGrid`).
 
 Regridding
 ----------
@@ -287,21 +291,13 @@ Regridding
 As with mesh data, ``ParticleContainer<P, Traits>`` requires storing the old-grid particles before assigning them on the new grids.
 This is done as follows:
 
-1. *Before* creating the new grids, each MPI rank caches its current particles by calling
-
-   .. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-      :lines: 599-606
-      :language: c++
-      :dedent: 2
-
+1. *Before* creating the new grids, each MPI rank caches its current particles by calling ``preRegrid()``.
    This snapshots the particles off their current grids.
 
-2. When ``ParticleContainer<P, Traits>`` regrids, the cached particles are redistributed onto the new layout by calling the regrid function:
+2. When ``ParticleContainer<P, Traits>`` regrids, the cached particles are redistributed onto the new layout by calling ``regrid``, which takes the new grids, problem domains, resolutions, refinement ratios, blocking factor, the realm's tile maps, and the new finest level.
+   Particle positions and IDs are unchanged; each particle is sent to the patch that owns its cell on the new grids.
 
-   .. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-      :lines: 608-631
-      :language: c++
-      :dedent: 2
+In practice the regrid is done by :ref:`Chap:AmrMesh` and the solvers, so user code rarely calls these functions directly.
 
 .. warning::
 
@@ -320,29 +316,18 @@ This functionality is unlikely to be used directly by users of chombo-discharge,
 When *masked particles* are used, the user provides a boolean mask over the AMR hierarchy and obtains the subset of particles that live in regions where the mask evaluates to true.
 This functionality is for example used for some of the particle deposition methods in ``chombo-discharge`` where we deposit particles that live near the refinement boundary with special deposition functions.
 
-To fill the masked particles, ``ParticleContainer<P, Traits>`` has member functions for copying the particles into internal data containers which the user can later fetch.
-The function signature for this is
+To fill the masked particles, ``ParticleContainer<P, Traits>`` has member functions for copying the particles into internal data containers which the user can later fetch:
 
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 737-738
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
+
+   void
+   copyMaskParticles(const Vector<RefCountedPtr<LevelData<BaseFab<bool>>>>& a_mask);
 
 The argument ``a_mask`` holds a bool at each cell in the AMR hierarchy.
-Particles that live in cells where ``a_mask`` is true will be copied to an internal holder which can be retrieved through
-
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 340-348
-   :language: c++
-   :dedent: 2
-
-In the above functions the mask particles are *copied*, and the original particles are left untouched.
-After the user is done with the particles, they should be released through
-
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 790-794
-   :language: c++
-   :dedent: 2
+Particles that live in cells where ``a_mask`` is true will be copied to an internal holder which is retrieved through ``getMaskParticles()``, which returns an ``AMRParticlesSoA<P, Traits>``.
+The mask particles are *copied*, and the original particles are left untouched.
+After the user is done with the particles, they should be released through ``clearMaskParticles()``.
+The variant ``transferMaskParticles`` *moves* the particles instead, and ``returnMaskParticles()`` puts them back where they came from.
 
 An example pseudocode for working with masked particles is given below:
 
@@ -366,17 +351,17 @@ Ghost particles
 ---------------
 
 ``ParticleContainer<P, Traits>`` can populate each patch with a halo of *ghost particles*: transient, non-owned copies of particles that live in an adjacent region and overlap the patch's ghosted/grown box.
-Ghosts let per-patch code (e.g. short-range interactions or custom deposition) see the relevant neighbour particles in place.
+Ghosts let per-patch code (e.g. short-range interactions or custom deposition) see the relevant neighbor particles in place.
 A copy can come from three directions relative to the receiving patch, and the direction is recorded on each particle:
 
-* **Same level** -- a neighbouring patch on the same AMR level (``GhostType::SameLevel``).
+* **Same level** -- a neighboring patch on the same AMR level (``GhostType::SameLevel``).
 * **Coarse-to-fine** -- the next-coarser level (``GhostType::Coarse``).
 * **Fine-to-coarse** -- the next-finer level (``GhostType::Fine``).
 
 The copies are appended into the **same** ``ParticleSoA`` leaf as the valid particles and marked in place through the mandatory 1-byte ``GhostType`` column, queried with ``ParticleSoA::isGhost(i)`` (and ``ghost(i)``).
 Ghosts are *transient*: they exist only between a ``fillGhostParticles`` and the next ``clearGhostParticles`` / ``remap`` / ``regrid``, and are never routed or counted as owned particles (``getNumberOfValidParticlesLocal()`` excludes them).
 
-:numref:`Fig:ParticleGhost` illustrates the three scatter directions for a single fine patch and its coarse/same-level neighbours.
+:numref:`Fig:ParticleGhost` illustrates the three scatter directions for a single fine patch and its coarse/same-level neighbors.
 
 .. _Fig:ParticleGhost:
 .. figure:: /_static/figures/ParticleGhost.png
@@ -388,24 +373,19 @@ Ghosts are *transient*: they exist only between a ``fillGhostParticles`` and the
 Ghost masks
 ___________
 
-The scatter is driven by **prebuilt masks** rather than a per-fill geometric search.
-For each source cell a mask lists the destination boxes (grid index and receiving rank) whose ghost region the cell reaches, stored as a compact per-box CSR table (``ParticleGhostMask``).
-There is one mask per direction, and the collection type is
-
-.. literalinclude:: ../../../../Source/AmrMesh/CD_ParticleGhostMask.H
-   :lines: 210
-   :language: c++
+The copies are routed by **prebuilt masks** rather than a geometric search at every fill.
+For each source cell a mask (:doxy:`ParticleGhostMask <classParticleGhostMask>`) lists the destination patches whose ghost region the cell reaches.
+There is one mask per direction, held over the AMR hierarchy as an ``AMRParticleGhostMask`` (see :doxy:`CD_ParticleGhostMask.H <CD__ParticleGhostMask_8H>`).
 
 The masks live on the :ref:`Chap:Realm` and are rebuilt at every regrid.
 Downstream code must first *register* the ghost width(s) it needs; only registered widths are built.
-The ghost width is a **minimum**, measured in *destination* cells:
+The ghost width is a **minimum**, measured in *destination* cells, and is registered with
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1957-1958
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
 
-and the per-direction masks for a registered width are then fetched with
+   amr->registerParticleGhostMask(realm, width);
+
+The per-direction masks for a registered width are then fetched with
 
 .. code-block:: c++
 
@@ -417,21 +397,14 @@ For a direction that should not scatter, pass ``AmrMesh::getTrivialParticleGhost
 
 .. note::
 
-   Because coarse particles are stored per *coarse* cell but the coarse-to-fine ghost width is measured in *fine* cells, a whole boundary coarse cell would over-communicate by up to the refinement ratio.
-   The coarse-to-fine mask therefore stores, per target, an *acceptance box* (the fine box's ghost region), and the scatter keeps a coarse particle only if its fine cell lands in that box -- pruning the transfer to the exact fine shell.
-   Same-level and fine-to-coarse transfers are already exact and carry no acceptance box.
+   The coarse-to-fine ghost width is measured in *fine* cells, and only the coarse particles that lie within that width of the fine patch are copied, not every particle in the coarse cells that the width touches.
 
 Filling ghosts
 ______________
 
-With the three masks in hand, the ghost particles are filled with
-
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 659-662
-   :language: c++
-   :dedent: 2
-
-``fillGhostParticles`` first clears any existing halo, then for every valid particle scatters a copy (same-rank directly, cross-rank via MPI) into each destination leaf listed by the masks, tagging it with the receiver-view ``GhostType`` and keeping the source's ``particleID``.
+With the three masks in hand, the ghost particles are filled with ``fillGhostParticles``, which takes the same-level, coarse-to-fine and fine-to-coarse masks in that order.
+It first clears any existing halo, then copies every valid particle into each destination patch listed by the masks, tagging the copy with its ``GhostType`` as seen from the receiving patch and keeping the source's ``particleID``.
+Particle ghost masks do not support periodic domains.
 A typical call, having registered ``width`` during ``registerRealms``/setup, is
 
 .. code-block:: c++
@@ -444,16 +417,11 @@ A typical call, having registered ``width`` during ``registerRealms``/setup, is
 
    particles.fillGhostParticles(same, c2f, f2c);   // pass getTrivialParticleGhostMask() to skip a direction
 
-The halo can be dropped at any time with
-
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleContainer.H
-   :lines: 685-686
-   :language: c++
-   :dedent: 2
+The halo can be dropped at any time with ``clearGhostParticles()``, and the ghosts of a single direction with ``clearGhostParticles(GhostType)``.
 
 .. tip::
 
-   The full ghost/mask C++ API is documented at `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classParticleContainer.html>`_ and `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classParticleGhostMask.html>`_.
+   The full ghost/mask API is documented in :doxy:`ParticleContainer <classParticleContainer>` and :doxy:`AmrMesh <classAmrMesh>`.
 
 .. _Chap:ParticleEB:
 
@@ -516,7 +484,7 @@ _____________________
 
 It is occasionally useful to catch particles that hit an EB or crossed a domain side.
 Provided that the payload stores the *previous* position of the particle (one scalar column per component), one can compute the intersection point between the particle trajectory and the EB or domain sides.
-Currently, :ref:`Chap:AmrMesh` supports two methods for computing this
+:ref:`Chap:AmrMesh` supports two methods for computing this
 
 * Using a bisection algorithm with a user-specified step.
 * Using a ray-casting algorithm.
@@ -526,12 +494,20 @@ The ray-casting algorithm will check if the particle can move from :math:`\mathb
 This step is selected from the signed distance from the particle position to the EB such that it uses a large step if the particle is far away from the EB.
 Conversely, if the particle is close to the EB a small step will be used.
 
-The algorithms that intersect the particles are part of :ref:`Chap:AmrMesh`, and the ray-casting variant is called as follows:
+The algorithms that intersect the particles are part of :ref:`Chap:AmrMesh`, as ``AmrMesh::intersectParticlesRaycastIF`` and ``AmrMesh::intersectParticlesBisectIF``.
+The ray-casting variant has the signature
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1302-1311
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
+
+   template <auto... OldPosition, typename P, typename Traits>
+   void
+   intersectParticlesRaycastIF(ParticleContainer<P, Traits>&                                    a_activeParticles,
+                               ParticleContainer<P, Traits>&                                    a_ebParticles,
+                               ParticleContainer<P, Traits>&                                    a_domainParticles,
+                               const phase::which_phase                                         a_phase,
+                               const Real                                                       a_tolerance,
+                               const bool                                                       a_deleteParticles,
+                               const std::function<void(ParticleSoA<P, Traits>&, std::size_t)>& a_nonDeletionModifier) const noexcept;
 
 The container-owned position holds the trajectory end point, while the start point is read from the payload columns selected by the ``OldPosition`` member-pointer pack (``SpaceDim`` members, one per component).
 The intersected particles are put into the EB-intersected particles (``a_ebParticles``) and domain-intersected particles (``a_domainParticles``).
@@ -541,7 +517,6 @@ The final argument lets the user supply a callback ``(ParticleSoA&, std::size_t)
 
 Both the bisection and ray-casting algorithm have weaknesses.
 The bisection algorithm requires a user-supplied step in order to operate efficiently, while the ray-casting algorithm is very slow when the particle is close to the EB and moves tangentially along it.
-Future versions of ``chombo-discharge`` will likely include more sophisticated algorithms.
 
 .. tip::
 
@@ -563,24 +538,24 @@ ___________________
 
 To deposit the particle weight on the mesh, the user can call ``AmrMesh::depositWeight``:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1068-1076
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
+
+   template <typename P, typename Traits>
+   void
+   depositWeight(EBAMRCellData&                      a_meshData,
+                 const std::string&                  a_realm,
+                 const phase::which_phase&           a_phase,
+                 const ParticleContainer<P, Traits>& a_particles,
+                 const DepositionType                a_depositionType,
+                 const CoarseFineDeposition          a_coarseFineDeposition,
+                 const IrregularDeposition           a_irregularDeposition);
 
 The input arguments are the output mesh data holder (must have exactly one component), the realm and phase where the particles live, the SoA particle container (``a_particles``), the deposition method, the coarse-fine handling, and the cut-cell strategy.
-The last argument is discussed in :ref:`Chap:IrregularDeposition`.
+The input argument ``a_depositionType`` indicates the deposition method, while ``a_coarseFineDeposition`` selects deposition modifications near refinement boundaries.
+These are discussed below, and the last argument is discussed in :ref:`Chap:IrregularDeposition`.
 
 To deposit a *derived* per-particle quantity (e.g. weight times a payload column), use ``AmrMesh::depositGathered`` with a gatherer callback, or ``AmrMesh::depositParticles<Members...>`` to deposit one or more payload columns directly.
-Surface (EB) deposition of the weight column onto an ``EBAMRIVData`` is available through an overload of ``AmrMesh::depositParticles``:
-
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1049-1054
-   :language: c++
-   :dedent: 2
-
-The input argument ``a_depositionType`` indicates the deposition method, while ``a_coarseFineDeposition`` selects deposition modifications near refinement boundaries.
-These are discussed below.
+Surface (EB) deposition of the weight column onto an ``EBAMRIVData`` is available through an overload of ``AmrMesh::depositParticles`` that takes the surface data, the realm, the phase and the particle container.
 
 Base deposition
 ^^^^^^^^^^^^^^^
@@ -625,7 +600,7 @@ For the coarse-grid particles the following processes then occur:
    Example regions containing coarse-grid particles that deposit with custom deposition rules.
 
 
-The following coarse-fine deposition methods are currently supported:
+The following coarse-fine deposition methods are supported:
 
 
 * ``CoarseFineDeposition::Interp``
@@ -645,7 +620,7 @@ The following coarse-fine deposition methods are currently supported:
   However, rather than using the original deposition scheme, these particles are deposited with an NGP scheme.
 
 * ``CoarseFineDeposition::Transition``
-  This is a method that was developed in order to minimize spurious gradients in the density across the EB.
+  This method minimizes spurious gradients in the density across the refinement boundary.
   This method operates by extracting the coarse-grid particles that live around the refinement zone (within some radius), and *depositing them with the fine-grid particle width*.
 
 
@@ -674,9 +649,9 @@ The input argument ``a_irregularDeposition`` selects what, if anything, is done 
 * ``IrregularDeposition::NGP`` -- put the particle's entire cloud in its own cell when that cell is cut, so that mass is never deposited into covered grid cells.
   This is motivated by applications that require hard mass conservation.
 * ``IrregularDeposition::Mirror`` -- even extension of the density about the embedded boundary, obtained by depositing each particle's cloud *and* the cloud of its image reflected across the boundary.
-  Under this option **a cut cell holds** :math:`n`, **not** :math:`\kappa n`, which is a change of meaning that consumers of :math:`\phi` must opt into knowingly.
+  Under this option **a cut cell holds** :math:`n`, **not** :math:`\kappa n`, which consumers of :math:`\phi` must take into account.
   Incompatible with ``DepositionType::NGP``.
-* ``IrregularDeposition::Redistribute`` -- hybrid divergence, with the cut-cell mass excess :math:`(1-\kappa)` redistributed to the neighbouring cells.
+* ``IrregularDeposition::Redistribute`` -- hybrid divergence, with the cut-cell mass excess :math:`(1-\kappa)` redistributed to the neighboring cells.
 * ``IrregularDeposition::RedistributeBlended`` -- as above, but the conservative divergence is first blended with the non-conservative one.
 
 These are mutually exclusive answers to a single question, which is why they are one selector rather than a set of independent flags.
@@ -689,10 +664,18 @@ ______________________
 
 To interpolate mesh data onto a payload column, the user can call ``AmrMesh::interpolateParticles``:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1164-1171
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
+
+   template <auto... Members, typename P, typename Traits>
+   void
+   interpolateParticles(ParticleContainer<P, Traits>& a_particles,
+                        const std::string&            a_realm,
+                        const phase::which_phase&     a_phase,
+                        const EBAMRCellData&          a_meshField,
+                        const DepositionType          a_interpType,
+                        const bool                    a_forceIrregNGP) const;
+
+Here, ``a_interpType`` is the interpolation kernel, and ``a_forceIrregNGP`` forces NGP interpolation in cut cells.
 
 The template parameter ``Members`` is a pack of payload member pointers selecting the target column(s): a single scalar column, or ``SpaceDim`` columns for a vector quantity.
 For example, to interpolate a vector velocity stored as ``vx``/``vy``/``vz`` payload columns,
@@ -720,26 +703,34 @@ Particle visualization
    Particle visualization is currently a work in progress with limited functionality.
 
 Simple particle visualization can be performed by writing ``H5Part`` compatible files which can be read by VisIt.
-This is done through the function ``writeH5Part`` in the ``DischargeIO`` namespace, with the following signature:
+This is done through the function ``writeH5Part`` in the :doxy:`DischargeIO <namespaceDischargeIO>` namespace, with the following signature:
 
-.. literalinclude:: ../../../../Source/Utilities/CD_DischargeIO.H
-   :lines: 228-233
-   :language: c++
+.. code-block:: c++
+
+   template <typename P, typename Traits>
+   void
+   writeH5Part(std::string                         a_filename,
+               const ParticleContainer<P, Traits>& a_particles,
+               RealVect                            a_shift,
+               Real                                a_time) noexcept;
 
 This routine permits particles to be written (in parallel, when using MPI) into a file readable by VisIt.
 The container-owned ``id``, position, and ``weight`` are always written automatically.
 Which *payload* columns are exported is declared once, per particle type, through an optional ``h5PartColumns`` member of the ``ParticleTraits`` specialization.
-This descriptor co-locates each dataset name with the payload member pointer(s) it selects, so there is no positional coupling between names and accessors, and internal scratch columns are simply left out (opt-in).
-For example, ``ParticleTraits<ItoParticle>`` declares
+This descriptor pairs each dataset name with the payload member pointer(s) it selects, and columns that are not listed (e.g. internal scratch columns) are not written.
+For example, the payload of the previous section could declare
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoParticle.H
-   :lines: 81-90
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
+
+   static constexpr auto h5PartColumns = std::make_tuple(
+     H5Part::Scalar{"energy", &MyPayload::energy},
+     H5Part::Vector{"v", D_DECL(&MyPayload::vx, &MyPayload::vy, &MyPayload::vz)});
+
+inside its ``ParticleTraits`` specialization (see :doxy:`H5Part <namespaceH5Part>`).
 
 Each ``H5Part::Scalar`` descriptor becomes one dataset; each ``H5Part::Vector`` descriptor is written as ``name-x``/``name-y``/``name-z``.
 If a particle type declares no ``h5PartColumns`` (or an empty one), only ``id``, position, and ``weight`` are written.
-The argument ``a_shift`` will simply shift the particle positions in the output HDF5 file.
+The argument ``a_shift`` is subtracted from the particle positions in the output file.
 
 .. _Chap:SuperParticles:
 
@@ -753,23 +744,30 @@ Often, merging or splitting of particles is required.
   Each factory accepts user-supplied lambdas for the particle-type-specific gather, reduce, and scatter steps, so the same algorithm can be reused with any ``ParticleSoA`` payload type.
   These are ``kd_cell`` and ``reinitialize``.
 * **Whole-hierarchy mergers** operate collectively across the entire AMR hierarchy rather than one cell at a time.
-  None is a per-cell factory, and all are distributed and MPI-safe.
+  All of them are distributed and MPI-safe.
   These are ``kd_patch``, ``kd_amr`` and ``nn_amr``.
 
-The recommended pattern for the per-cell family is to cell-sort the leaf, extract a cell's particles into a small scratch ``ParticleSoA``, merge/split them, and rebuild the leaf.
-``ParticleSoA<P>::extractCell`` performs the per-cell extraction
+In :ref:`Chap:ItoSolver` the merger is selected with the option ``merge_method``, and the options that tune each merger are described in :ref:`Chap:ItoDiffusion`.
+The per-cell merger factories are found in :doxy:`CD_ParticleManagement.H <CD__ParticleManagement_8H>`, and the whole-hierarchy mergers in :doxy:`CD_KDParticleMerge.H <CD__KDParticleMerge_8H>` and :doxy:`CD_NearestNeighborParticleMerge.H <CD__NearestNeighborParticleMerge_8H>`.
 
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleSoA.H
-   :lines: 1555-1577
-   :dedent: 2
-   :language: c++
+The recommended pattern for the per-cell family is to cell-sort the leaf, extract a cell's particles into a small scratch ``ParticleSoA`` with ``ParticleSoA::extractCell``, merge/split them, append the result to an output ``ParticleSoA``, and finally replace the leaf with ``swap``:
 
-and the merged result is accumulated into an output ``ParticleSoA`` (via ``append``) which finally replaces the leaf with ``swap``.
-A complete worked example is ``ItoSolver::makeSuperparticles`` in :file:`$DISCHARGE_HOME/Source/ItoDiffusion/CD_ItoSolver.cpp`.
+.. code-block:: c++
 
-.. tip::
+   ParticleSoA<P> scratch;
+   ParticleSoA<P> merged;
 
-   The source code for all per-cell merger factories is in :file:`$DISCHARGE_HOME/Source/Particle/CD_ParticleManagement.H`.
+   for (std::size_t c = 0; c < leaf.numCells(); c++) {
+     leaf.extractCell(c, scratch);
+
+     // ... merge/split the particles in scratch ...
+
+     merged.append(scratch);
+   }
+
+   leaf.swap(merged);
+
+A complete worked example is ``ItoSolver::makeSuperparticles`` in :doxy:`CD_ItoSolver.cpp <CD__ItoSolver_8cpp>`.
 
 kd-trees
 ________
@@ -792,36 +790,21 @@ What distinguishes the kd-based mergers from one another is the rule used to cho
 * ``kd_cell`` builds one tree **per cell**. ``stepper.ito.*.kd_partition`` chooses the split rule: ``weight`` splits so the two halves carry as nearly equal *weight* as possible, ``count`` so they hold as nearly equal a particle *count* as possible, and ``hybrid`` takes one then the other by node size.
 * ``kd_patch`` and ``kd_amr`` build one tree **per patch**, splitting at the count or weight median and stopping on a live per-cell quota.
 
-Per-cell kd-merges
-__________________
-
-The per-cell partitioner ``buildKDCellLeaves`` operates on a lightweight AoS particle type (``ParticleManagement::MergeParticle``) carrying the position and weight as data members, plus an opaque payload holding any quantities to be preserved across a merge.
-It recursively bisects the input particles into spatially coherent leaves whose weights are as equal as possible -- at each bisection the two halves differ by at most one physical particle.
-It returns the leaf particle ranges directly; the tree is built in a flat, reusable scratch buffer rather than as linked node objects.
-
-.. note::
-
-   ``ParticleManagement::detail::buildKDCellLeaves`` (in :file:`$DISCHARGE_HOME/Source/Particle/CD_ParticleManagement.H`) lives in the internal ``detail`` namespace -- it implements the partitioning but is not part of the public interface and is not meant to be called directly.
-   The public entry point is the ``makeKDCellMerger`` factory (see :ref:`below <kd-tree-merging>`), which wraps it.
-
-.. warning::
-
-   Under the ``weight`` partition ``buildKDCellLeaves`` will usually split particles to ensure that the weight in the two subsets are the same (thus creating new particles); the ``count`` partition never does.
-   In this case any other members in the particle type are copied over into the new particles.
-
 .. _kd-tree-merging:
 
 Per-cell kd merging (``kd_cell``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_________________________________
 
-``ParticleManagement::makeKDCellMerger`` wraps ``buildKDCellLeaves`` into a ``ParticleMerger`` functor.
+``ParticleManagement::makeKDCellMerger`` builds a ``ParticleMerger`` functor that partitions the particles of one cell with a kd-tree and reduces each leaf to one particle.
 The caller provides three lambdas:
 
-* A *gather* function that packs one SoA slot into a ``MergeParticle``.
+* A *gather* function that packs one SoA slot into a ``ParticleManagement::MergeParticle``, which carries the position and weight plus an opaque payload holding any quantities to be preserved across a merge.
 * A *reconcile* function (``BinaryParticleReconcile``) that propagates payload fields to both daughter particles when the median particle is split across a kd boundary.
-* A *scatter-leaf* function that receives the raw ``[first, last)`` pointer range of one leaf and appends exactly one merged particle to the SoA.
+* A *scatter-leaf* function that receives the ``[first, last)`` range of one leaf and appends exactly one merged particle to the SoA.
 
-Since the weight in the leaves of the tree differ by at most one, the resulting computational particles also have weights that differ by at most one, as shown in :numref:`Fig:SuperKD`.
+Under the ``weight`` partition the tree usually splits particles so that the weights in the two subsets are the same, which creates new particles; the ``count`` partition never does.
+When a particle is split, its other payload members are copied into both pieces.
+Since the weights in the leaves of the tree then differ by at most one physical particle, the resulting computational particles also have weights that differ by at most one, as shown in :numref:`Fig:SuperKD`.
 
 .. _Fig:SuperKD:
 .. figure:: /_static/figures/SuperKD.png
@@ -832,186 +815,111 @@ Since the weight in the leaves of the tree differ by at most one, the resulting 
    Left: Original particles with weights between 1 and 100.
    Right: Merged particles.
 
-``stepper.ito.*.kd_placement`` chooses what the scatter-leaf does with a finished leaf.
-With ``centroid`` it computes the weight-averaged position and energy over all particles in the leaf.
-Particle weights need not be integers, but the ``weight`` partition may create new particles at the kd boundaries (see warning above), so the total computational-particle count may exceed the target by a small amount during the build before being reduced. The ``count`` partition divides no particle and so never overshoots.
+``stepper.ito.*.kd_placement`` chooses where the merged particle of a leaf is placed:
 
-With ``sample`` the merged particle is placed at one of the leaf's own particles, drawn with probability proportional to weight.
-The centroid keeps the leaf's mean position and discards its spread, so it is a contraction on the particle positions -- repeated merges drive the sub-cell distribution onto the fixed points of that map, which form a regular sub-cell lattice, identical in every grid cell and therefore coherent across the whole domain.
-A weight-proportional draw from a partition of a sample is itself a sample of the same distribution, so no lattice forms and no sub-cell spread is lost.
-The per-leaf centre of mass is then conserved in expectation rather than exactly; the total weight, the per-cell density and the weight equalization are all unaffected.
-No spatial information is discarded: the merged particle inherits a position that one of the original particles actually occupied, which also means it can never be placed inside an embedded boundary.
+* ``centroid`` places it at the weight-averaged position of the leaf, and the energy is weight-averaged likewise.
+  The centroid keeps the leaf's mean position and discards its spread, so repeated merges drive the sub-cell distribution onto a regular lattice that is the same in every grid cell.
+* ``sample`` places it at one of the leaf's own particles, drawn with probability proportional to weight.
+  This preserves the particle distribution, so no lattice forms, and the merged particle can never be placed inside an embedded boundary.
+  The center of mass of the leaf is conserved in expectation rather than exactly; the total weight, the per-cell density and the weight equalization are unaffected.
+* ``random`` places it at a uniformly random point in the leaf's bounding box, falling back to the centroid in cut cells.
+  This also avoids the lattice, but the bounding box of a leaf is not the leaf, so the distribution it draws from is not quite the one the particles came from.
 
-With ``random`` the merged particle is placed at a uniformly random point in the leaf's bounding box, falling back to the centroid in cut cells so that it stays inside the embedded boundary.
-This also avoids the lattice, but the bounding box of a leaf is not the leaf, so the distribution it draws from is not quite the one the particles came from.
-
-Reinitialization algorithms
-___________________________
-
-Reinitialization algorithms discard some or all of the spatial information within a cell and redraw particle positions rather than collapsing each group onto its centroid.
-This avoids accumulating merged particles at a cluster of centroid positions, at the cost of discarding fine-scale spatial information.
+Particle weights need not be integers.
 
 Reinitialization (``reinitialize``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+___________________________________
 
-``ParticleManagement::makeReinitializeMerger`` discards *all* spatial information and rebuilds the cell from scratch.
+``ParticleManagement::makeReinitializeMerger`` discards *all* spatial information within a cell and redraws the particle positions, rather than collapsing groups of particles onto their centroids:
 
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleManagement.H
-   :language: c++
-   :lines: 355-359
+.. code-block:: c++
 
-The returned functor proceeds as follows:
+   template <class Context, class P, class Traits = ParticleTraits<P>>
+   ParticleMerger<P, Traits>
+   makeReinitializeMerger(std::function<std::pair<long long, Context>(const ParticleSoA<P, Traits>&)>      a_aggregate,
+                          std::function<void(ParticleSoA<P, Traits>&, const RealVect&, long long, const Context&)> a_emit,
+                          std::function<RealVect()>                                                        a_probLo);
 
-1. Calls *aggregate* once on the input SoA to obtain the total physical-particle count and a caller-defined context (e.g. the weight-averaged energy).
-2. Passes the physical count to ``partitionParticleWeights``, which divides it into at most ``ppc`` integer weights differing by at most one.
-3. For each weight, draws a random position in the cell via ``Random::randomPosition`` (cut-cell aware) and calls *emit* to append the new particle.
+The *aggregate* function returns the total number of physical particles in the cell together with a caller-defined context (e.g. the weight-averaged energy).
+The physical particles are divided into at most the target number of integer weights that differ by at most one, and *emit* is called once per weight to append a particle at a random position in the cell (cut-cell aware).
+The function ``a_probLo`` supplies the lower corner of the domain, and is called at every merge so that it can be created before the mesh is set up.
 
 All output particles share the same aggregated context, so per-particle information (e.g. individual energies) is lost.
 This method requires that particle weights are (close to) integers.
 
-.. tip::
-
-   ``makeReinitializeMerger`` captures ``probLo`` at parse time.
-   The cell-centre position is computed internally as ``probLo + dx * (gridIndex + 0.5)``, so no grid pointer needs to be retained in the returned functor.
-
-Nearest-neighbour algorithms
-____________________________
-
-Nearest-neighbour algorithms merge each particle with a spatially close partner rather than with everything in its cell.
-
 .. _nn-pair-merging:
 
-``nn_amr`` is a distributed, MPI-safe merge that operates collectively across the whole AMR hierarchy.
-Its three ``stepper.ito.*.nn_search`` backends share the same propose/judge/verdict protocol and differ only in how merge candidates are found.
-Each *round* proceeds as follows:
+Nearest-neighbor merging (``nn_amr``)
+_____________________________________
 
-#. Ghost particles are refilled (fresh, exactly once per round) so that a particle's nearest neighbour may be one owned by another patch or rank.
-#. Every particle's nearest neighbour is located, and pairs lying entirely within one patch are merged immediately (the *trivial tier*).
-#. Pairs that straddle a patch or rank boundary are resolved through a single cross-patch propose/judge/verdict exchange, so both owners agree on exactly one merge and no particle is merged twice.
+``nn_amr`` merges each particle in an over-full cell with a spatially close partner rather than with everything in its cell.
+It operates collectively across the whole AMR hierarchy, and a particle's nearest neighbor may be owned by another patch or MPI rank: ghost particles (see :ref:`Chap:GhostParticles`) make these visible, and the owners agree on every cross-patch merge so that no particle is merged twice.
 
-Because a round merges *pairs*, one round only roughly halves an over-full cell's surplus above the target, so a call repeats the round until no round merges anything -- or until ``nn_max_rounds`` rounds have run, whichever comes first. A cell far above the target is therefore not necessarily drained by a single call, and in a running simulation the merge relies on being invoked once per time step -- and on particle motion between invocations -- for further convergence.
-Merged particles need globally unique ids that cannot collide across ranks or rounds, so the caller supplies an id allocator (a rank-namespaced counter suffices).
+Because each pass merges *pairs*, one pass only roughly halves a cell's surplus above the target, so a call repeats the pass until nothing more merges, or until ``nn_max_rounds`` passes have run.
+A cell far above the target is therefore not necessarily drained by a single call; in a running simulation the merge relies on being called once per time step, and on particle motion between calls, for further convergence.
+Merged particles need globally unique IDs, so the caller supplies an ID allocator (a rank-namespaced counter suffices).
+
+``stepper.ito.*.nn_search`` selects how merge candidates are found:
+
+* ``tree`` (``ParticleManagement::mergeNearestNeighborsTree``) searches one bounding volume hierarchy per patch.
+* ``hash`` (``ParticleManagement::mergeNearestNeighborsHash``) searches one uniform spatial hash grid per patch, with the same behavior and options as ``tree``.
+* ``onecell`` (``ParticleManagement::mergeNearestNeighborsOneCell``) builds one bounding volume hierarchy per occupied cell, and searches only a particle's own cell and its adjacent cells, so its merge distance is fixed at one cell.
 
 .. important::
 
-   All three backends require a particle ghost mask (width-1 for ``onecell``; width equal to the configured merge distance, or 1, for ``tree``/``hash``), which is only built during a regrid.
-   The mask must therefore be registered *before* the grids are (re)built -- registering it late leaves it empty and the neighbour search will not see cross-patch particles.
+   All three backends require a particle ghost mask (width 1 for ``onecell``; width equal to the configured merge distance, or 1, for ``tree``/``hash``), which is only built during a regrid.
+   The mask must therefore be registered *before* the grids are (re)built -- registering it late leaves it empty and the neighbor search will not see cross-patch particles.
    ``ItoSolver`` registers the mask unconditionally, so ``"merge_method": "nn_amr"`` works whether it is the per-step method or only the regrid-time one.
 
-In ``ItoSolver`` the behaviour is tuned through ``nn_iterate`` (repeat the local trivial-tier merges within a round until no further local pairs remain), ``nn_fallback`` (how many additional candidate neighbours to consider when the nearest is unavailable), ``nn_max_rounds`` (cap the number of rounds a single call may run, so the cost stays bounded rather than running to full convergence), and, for ``"nn_search": "tree"``/``hash`` only, ``nn_max_cell_dist`` (cap the neighbour search radius in cells; ``onecell``'s search radius is fixed at 1 and does not read this).
+In ``ItoSolver`` the behavior is tuned through ``nn_iterate`` (repeat the merges that need no communication within a pass until no more pairs remain), ``nn_fallback`` (how many additional candidate neighbors to consider when the nearest is unavailable), ``nn_max_rounds`` (cap the number of passes a single call may run, so the cost stays bounded), and, for ``tree``/``hash`` only, ``nn_max_cell_dist`` (cap the neighbor search radius in cells).
 
-Whole-patch BVH search (``"nn_search": "tree"``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Whole-patch kd-merges (``kd_patch`` and ``kd_amr``)
+___________________________________________________
 
-``"nn_search": "tree"`` is implemented as ``ParticleManagement::mergeNearestNeighborsTree`` in :file:`$DISCHARGE_HOME/Source/Particle/CD_NearestNeighborParticleMerge.H`, and searches for candidates via one whole-patch ``PointCloudBVH`` per patch.
+``kd_patch`` and ``kd_amr`` are distributed, MPI-safe merges that build one kd-tree per patch, with the same tree build and the same per-cell quota; they differ only in how patch boundaries are treated.
 
-Per-cell BVH search (``"nn_search": "onecell"``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``"nn_search": "onecell"`` is implemented as ``ParticleManagement::mergeNearestNeighborsOneCell`` in the same file, and instead builds one ``PointCloudBVH`` per occupied grid cell.
-A query only ever searches its own cell and its Moore-adjacent neighbours, so its merge distance is structurally fixed at Chebyshev cell distance 1.
-
-Whole-patch hash-grid search (``"nn_search": "hash"``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``"nn_search": "hash"`` is implemented as ``ParticleManagement::mergeNearestNeighborsHash`` in the same file -- identical algorithm and tunables to ``tree``, but searches via one whole-patch ``PointCloudHashGrid`` (a uniform spatial hash grid) per patch instead of a ``PointCloudBVH``.
-Both point-cloud types expose an identical query interface, and the two entry points share one generic implementation selected via a template parameter over the point-cloud type.
-
-Whole-patch kd-merges
-_____________________
-
-``kd_patch`` and ``kd_amr`` are not built around pairwise nearest-neighbour matching at all.
-Both are distributed, MPI-safe whole-container merges declared in :file:`$DISCHARGE_HOME/Source/Particle/CD_KDParticleMerge.H`, and both use the same tree build and the same per-cell quota; they differ only in how patch boundaries are treated.
-
-Each patch's particles are split purely by position into a kd-tree, never snapped to the grid, since particles near a cell face must be able to merge across it.
-The longest axis is bisected at the *count median* -- the plane putting half the node's particles on either side -- while the node is still larger than the ``stepper.ito.*.kd_partition`` crossover, and at the *weight median* -- half the node's particle weight on either side -- once it is smaller.
-Above that scale a split's job is to apportion leaves between cells, which is a question about counts; below it there is little left to apportion and the weight median drives the resulting super-particles toward equal weight.
-
-Splitting is governed by a **live per-cell quota**.
-Every group becomes exactly one super-particle, placed at its weighted centroid, so the number of groups centred in a cell is that cell's post-merge population; that count is tracked while splitting, and a split that would push a cell past the target is refused.
-Groups are split heaviest-first, because the quota is claimed first-come-first-served: ordering by particle count instead lets light groups take a cell's slots before a heavy group is considered, stranding the heavy one whole as a single very heavy super-particle.
-
-The quota constrains only those groups that can actually merge.
-A group whose largest per-axis extent exceeds one cell width is left untouched, so its members survive individually; it therefore costs its cell its full member count rather than one particle, and the quota does not block splitting it further.
-A cell can consequently finish slightly above target when a group is both too wide to merge and in a cell already at quota, since either choice overshoots.
-This extent bound is applied only as a filter on the finished partition; it never drives the splitting itself.
-
-Particles in cells at or below target are excluded from the partition and emitted as singletons.
-A singleton never merges (the merge threshold is two members), so an under-populated cell cannot be drained by a neighbour's merge.
-
-Unlike ``nn_amr`` there is no iteration, fallback or max-cell-distance equivalent, since there is no drain loop and the per-cell quota alone governs how far splitting goes.
-The maximum extent of a mergeable group is fixed at one cell width rather than exposed as an option: it is a physical bound rather than a dial, and it matches the hardcoded width-1 ghost halo.
-One option applies to both algorithms:
+The tree splits a patch's particles purely by position and is not snapped to the grid, so particles near a cell face can merge across it.
+Each node is bisected along its longest axis at the *count median* while it is larger than the ``kd_partition`` crossover, and at the *weight median* once it is smaller.
+Each leaf becomes one merged particle, and a split that would push a cell past the target number of particles is refused.
+Groups wider than one cell are not merged, and particles in cells at or below the target are left as they are, so a cell can finish slightly above the target but is never drained by a neighbor's merge.
+There are no iteration or fallback options, since the per-cell quota alone governs how far splitting goes.
+The options are
 
 * ``stepper.ito.*.kd_partition`` -- the split rule, given as the group size at or below which the split plane switches from the count median to the weight median. ``weight`` and ``count`` are the two limits of that rule; ``hybrid`` puts the crossover at ``stepper.ito.*.kd_hybrid_leaf_dx`` cell widths.
 * ``stepper.ito.*.split_placement`` -- where the pieces of a split particle go: at the parent (``center``), jittered by the local interparticle spacing (``jitter``), or uniformly in the owning cell (``cell``). ``center`` leaves the pieces co-located, which costs distinct positions without costing weight uniformity.
 * ``stepper.ito.*.kd_placement`` -- where each group's merged particle is placed: at the group's weighted ``centroid``, at a weight-proportional ``sample`` of its own members, or at a ``random`` point in its bounding box. Because these groups are not snapped to the grid, any of the three (the centroid included) may put the particle in a different cell from the one the per-cell quota counted the group in.
 
-.. _kd-tree-carve-merging:
-
-Carved patch boundaries (``"kd_amr_boundary": "carve"``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``"kd_amr_boundary": "carve"`` is implemented as ``ParticleManagement::mergeKDCarve``.
-It builds the tree over each patch's local *plus ghost* particles, and then classifies every group in one of three ways:
-
-* *Interior* -- none of its members' cells are exposed to any neighbouring patch or level, and it holds no ghost member. Such a group merges immediately, with zero communication.
-* *Unmergeable* -- the group's largest per-axis extent exceeds one cell width, so merging it would combine particles more than a cell apart. Left untouched.
-* *Boundary* -- otherwise. Such a group becomes a candidate "box" for the carve step.
-
-The boundary/carve step ("z-buffer carve") resolves every contested particle in a single, fixed, non-iterative protocol.
-Each box is keyed by ``(AABB volume, anchor particle id)``, compared so that the tightest box wins a contested particle (the anchor id is a deterministic tiebreak, since volume alone is not a strict total order).
-Because a box's membership can be whittled down by losing individual particles to other, unrelated competing boxes, a box that nominally wins one particle is not guaranteed to end up with enough survivors to actually commit a merge -- so the protocol runs in three rounds rather than two:
-
-#. Claims are routed to each particle's owner.
-#. Each owner replies with the nominal winner.
-#. Once a box's final, post-contest membership and validity are known, it tells each surviving foreign member's owner to actually delete it.
-
-Only this last step authorizes a deletion; a box's participants are never removed on the strength of the nominal result in step 2 alone, since that could otherwise delete a particle whose "winning" box turns out not to commit.
-
-A patch only ever sees its own particles plus a width-1 ghost halo, so a group can only ever list members drawn from that halo, and claims therefore only ever travel to a patch's direct neighbours -- the exchange is bounded and fixed-shape, not a drain loop, regardless of the third round.
-This also matches the leaf-extent bound exactly: a mergeable group is at most one cell across, and the halo supplies precisely that reach.
-
-.. important::
-
-   ``kd_amr`` requires a width-1 particle ghost mask, registered unconditionally by ``ItoSolver`` (the same requirement and registration timing as ``nn_amr`` -- see above).
-
 Patch-local merging (``kd_patch``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``kd_patch`` is implemented as ``ParticleManagement::mergeKDPatch``.
-It selects the same tree build and per-cell quota without the boundary tier: no ghost halo is filled, and every group within the extent bound merges immediately regardless of boundary exposure.
-No particle is ever contested, so there is no claim/verdict/commit exchange and no communication at all.
-
+``kd_patch`` (``ParticleManagement::mergeKDPatch``) merges every group within one patch immediately, with no communication.
 Each patch therefore reduces only the particles it owns.
-This is cheaper than ``kd_amr`` and free of communication, at the cost of no coordination across a patch boundary: a cell straddled by two patches is reduced by each of them independently.
+This is cheaper than ``kd_amr``, at the cost of no coordination across a patch boundary: a cell straddled by two patches is reduced by each of them independently.
 
 .. warning::
 
    The caller must *not* fill a ghost halo before calling ``kd_patch``.
    A ghost particle reaching the merge would be merged locally while its true owner merges it too, double-counting its weight.
 
-Nearest-neighbour skin (``"kd_amr_boundary": "nn"``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. _kd-tree-carve-merging:
 
-``"kd_amr_boundary": "nn"`` keeps the tree build and per-cell quota but replaces the carve with the nearest-neighbour pair merge, splitting the particles across two containers so that neither tier can merge what the other already did.
+Carved patch boundaries (``"kd_amr_boundary": "carve"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-First, ``ParticleManagement::mergeKDInterior`` commits every group that holds **no ghost** into a separate container, and removes its members from the working one.
-Holding no ghost is the whole safety condition, and it costs no communication to check: every member of such a group is resident in this patch, and any other patch that draws one of them into a group of its own necessarily sees it as a ghost, which disqualifies that group there by the same test.
-No two patches can therefore commit the same particle.
-Note this is a *weaker* condition than the carve's -- boundary exposure is not consulted at all, so an exposed but uncontested group merges here rather than going to arbitration, which is what makes the skin smaller.
+With ``"kd_amr_boundary": "carve"`` (``ParticleManagement::mergeKDCarve``), each patch builds its tree over its own particles *plus* its ghost particles.
+Groups that are not exposed to any neighboring patch or level merge immediately, with no communication.
+Groups at a patch boundary compete for their particles with the groups of the neighboring patches, and each contested particle goes to the tightest group.
+This is resolved in a fixed number of exchanges with the direct neighbors, not in an iterative loop.
 
-What remains in the working container is the skin: groups holding a ghost, plus groups too wide to collapse.
-It is drained by ``ParticleManagement::mergeNearestNeighborsOneCell`` (see :ref:`above <nn-pair-merging>`), whose search radius is fixed at Chebyshev cell distance 1 and so matches the width-1 halo and the one-cell extent bound exactly.
-The skin tier drains each cell not to the full target but to what is *left* of it: every interior super-particle reserves a slot in the cell it landed in, so the two tiers share one budget.
-Reservations are counted over ghosts as well as local particles, because the nearest-neighbour tier consults the occupancy of cells owned by a neighbouring patch when it judges a cross-patch pair.
+Nearest-neighbor skin (``"kd_amr_boundary": "nn"``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Finally the interior container is folded back in, and under-full cells are brought up to the target in the usual way.
+With ``"kd_amr_boundary": "nn"``, every group that holds no ghost particle is merged immediately (``ParticleManagement::mergeKDInterior``), with no communication.
+The remainder -- the *skin* of groups that hold a ghost, plus groups too wide to merge -- is then drained by the nearest-neighbor pair merge with the ``onecell`` search (see :ref:`above <nn-pair-merging>`), and under-full cells are brought up to the target in the usual way.
+The two stages share one per-cell budget.
+Because a skin particle never merges with an interior result, a cell can finish one particle above the target.
+This option is tuned by ``nn_iterate``, ``nn_fallback`` and ``nn_max_rounds``, shared with ``nn_amr``; ``nn_max_cell_dist`` does not apply.
 
 .. important::
 
-   It requires a width-1 particle ghost mask, exactly as the carve does.
-   It is tuned by ``nn_iterate``, ``nn_fallback`` and ``nn_max_rounds``, shared with ``nn_amr``; ``nn_max_cell_dist`` does not apply, since the skin tier's radius is structurally fixed at 1.
-
-Because a skin particle and an interior super-particle live in different containers, they can never merge with each other.
-A cell holding interior results plus a single leftover skin particle therefore finishes one particle above the target -- the same class of residual as the carve's, and not a conservation error.
+   ``kd_amr`` requires a width-1 particle ghost mask with either boundary treatment, registered unconditionally by ``ItoSolver`` (the same requirement and registration timing as ``nn_amr`` -- see above).

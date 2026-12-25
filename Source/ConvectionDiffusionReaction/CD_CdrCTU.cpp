@@ -481,7 +481,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
     // Computation box for the regular kernel. We need slopes outside the grid patch, so grow the box by one, but leave
     // out the cells on the domain boundaries in direction dir, which the boundary kernels below handle. Cells on the
-    // domain boundaries in the other directions have both neighbours in direction dir and get the regular slope.
+    // domain boundaries in the other directions have both neighbors in direction dir and get the regular slope.
     Box interiorCells = grow(a_cellBox, 1);
     interiorCells &= grow(domainBox, -BASISV(dir));
 
@@ -614,7 +614,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
         dwr = dwl;
       }
 
-      // Where the flow leaves the EB, the neighbour on the side that the EB closes (no face, and not the domain
+      // Where the flow leaves the EB, the neighbor on the side that the EB closes (no face, and not the domain
       // boundary) is the EB inflow state, one cell away, instead of a copy of the difference on the other side.
       const bool closedLeft = (neighborsLeft.size() == 0) && !onLoSide;
       const bool closedRigh = (neighborsRigh.size() == 0) && !onHiSide;
@@ -762,7 +762,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     //
     //    (dt/dx)^2 * |v_t| * |v_s| * (phi - phi_t - phi_s + phi_ts)/3,
     //
-    // with t and s the transverse directions and phi_t, phi_s, phi_ts the upwind neighbours in t, in s, and across the
+    // with t and s the transverse directions and phi_t, phi_s, phi_ts the upwind neighbors in t, in s, and across the
     // corner. Summed over the three face directions, it completes the update to the product of one-dimensional upwind
     // updates. Without it the update is unstable for Courant numbers above 1/2 in all three directions.
     auto regularCornerTerm = [&](const IntVect& a_cell) -> Real {
@@ -821,7 +821,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return graphFaces;
     };
 
-    // The upwind neighbour of a cut cell in a direction, if it is reached through a single face inside the domain.
+    // The upwind neighbor of a cut cell in a direction, if it is reached through a single face inside the domain.
     auto upwindNeighbour =
       [&](VolIndex& a_neighbour, const VolIndex& a_vof, const int a_dir, const Real a_vel) -> bool {
       const Side::LoHiSide side = (a_vel > 0.0) ? Side::Lo : Side::Hi;
@@ -842,7 +842,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return true;
     };
 
-    // The corner term in cut cells. It is left out where the upwind neighbours cannot be reached.
+    // The corner term in cut cells. It is left out where the upwind neighbors cannot be reached.
     auto irregularCornerTerm = [&](const VolIndex& a_vof) -> Real {
       Real term = 0.0;
 
@@ -869,7 +869,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     };
 
     // The upwind difference of a regular cell in a transverse direction. Cells outside the domain have no state, so
-    // the difference is zero where the upwind neighbour lies outside it.
+    // the difference is zero where the upwind neighbor lies outside it.
     auto transverseSlope = [&](const IntVect& a_cell, const int a_transverseDir) -> Real {
       const Real    vel        = regCellVel(a_cell, a_transverseDir);
       const IntVect upwindCell = (vel > 0.0) ? a_cell - BASISV(a_transverseDir) : a_cell + BASISV(a_transverseDir);

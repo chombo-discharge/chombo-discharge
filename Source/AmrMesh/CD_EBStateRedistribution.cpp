@@ -269,7 +269,7 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
   LevelData<BaseFab<int>>& connected    = *m_connected[a_level];
   LayoutData<bool>&        activeBox    = *m_activeBox[a_level];
 
-  // Find the neighbours that the small cells merge with.
+  // Find the neighbors that the small cells merge with.
 #pragma omp parallel for schedule(runtime)
   for (int mybox = 0; mybox < nbox; mybox++) {
     const DataIndex& din     = dit[mybox];
@@ -296,7 +296,7 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
 
       if (type(iv) == s_valid && k > 0.0 && k < m_targetVolFrac) {
 
-        // The neighbourhood reaches one cell and the slopes two cells. The cells that they use must be single-valued.
+        // The neighborhood reaches one cell and the slopes two cells. The cells that they use must be single-valued.
         const Box block = grow(Box(iv, iv), s_numGhost) & periodicDomain;
 
         for (BoxIterator bit(block); bit.ok(); ++bit) {
@@ -329,8 +329,8 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
 
   tracker.exchange();
 
-  // The number of neighbourhoods that each cell is in, and alpha_1 of the merged neighbourhoods. This includes the
-  // first layer of ghost cells, which can be in the neighbourhoods of valid cells but have no owner on this level.
+  // The number of neighborhoods that each cell is in, and alpha_1 of the merged neighborhoods. This includes the
+  // first layer of ghost cells, which can be in the neighborhoods of valid cells but have no owner on this level.
 #pragma omp parallel for schedule(runtime)
   for (int mybox = 0; mybox < nbox; mybox++) {
     const DataIndex& din = dit[mybox];
@@ -433,7 +433,7 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
 
   alpha.exchange();
 
-  // Volumes and centroids of the neighbourhoods, the connected neighbours of the merged cells, and the boxes where the
+  // Volumes and centroids of the neighborhoods, the connected neighbors of the merged cells, and the boxes where the
   // redistribution changes the state.
 #pragma omp parallel for schedule(runtime)
   for (int mybox = 0; mybox < nbox; mybox++) {
@@ -498,7 +498,7 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
             centHat(iv, dir) = c[dir] / vol(iv, 0);
           }
 
-          // The neighbours in the 3^D block that are connected to this cell, for the slopes. Cells that stand in for
+          // The neighbors in the 3^D block that are connected to this cell, for the slopes. Cells that stand in for
           // another level are included.
           const Vector<VolIndex> neighbours = VofUtils::getVofsInRadius(VolIndex(iv, 0),
                                                                         ebisbox,
@@ -529,7 +529,7 @@ EBStateRedistribution::defineLevel(const int a_level) noexcept
   nbhdVol.exchange();
   nbhdCentroid.exchange();
 
-  // Ghost cells are in no merged neighbourhood, so their neighbourhood centroid is the cell centroid.
+  // Ghost cells are in no merged neighborhood, so their neighborhood centroid is the cell centroid.
   if (a_level > 0) {
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
@@ -580,7 +580,7 @@ EBStateRedistribution::mergeNeighbours(std::vector<IntVect>& a_offsets,
     return volumeFraction(a_ebisbox, a_domain, a_cell);
   };
 
-  // Whether a cell can be in the neighbourhood: a valid cell, or a cell that stands in for another level.
+  // Whether a cell can be in the neighborhood: a valid cell, or a cell that stands in for another level.
   auto isUsable = [&](const IntVect& a_cell) -> bool {
     return cellType(a_coveredByFiner, a_coarseFineGhost, a_domain, a_cell) != s_outside;
   };
@@ -629,10 +629,10 @@ EBStateRedistribution::mergeNeighbours(std::vector<IntVect>& a_offsets,
   mergeDirs.insert(mergeDirs.end(), blockedDirs.begin(), blockedDirs.end());
 
   if (mergeDirs.size() == 0) {
-    MayDay::Abort("EBStateRedistribution::mergeNeighbours -- a small cell has no neighbour inside the domain");
+    MayDay::Abort("EBStateRedistribution::mergeNeighbours -- a small cell has no neighbor inside the domain");
   }
 
-  // If the first neighbour is covered, the cell instead merges with the cardinal neighbours with the largest volume
+  // If the first neighbor is covered, the cell instead merges with the cardinal neighbors with the largest volume
   // fractions, as in AMReX: for each direction the side with the larger volume fraction, and the directions in order of
   // decreasing volume fraction. The remaining directions follow in the order above.
   const IntVect firstOffset = mergeDirs[0].second * BASISV(mergeDirs[0].first);
@@ -665,7 +665,7 @@ EBStateRedistribution::mergeNeighbours(std::vector<IntVect>& a_offsets,
                      });
 
     if (byVolFrac.size() == 0) {
-      MayDay::Abort("EBStateRedistribution::mergeNeighbours -- all cardinal neighbours of a small cell are covered");
+      MayDay::Abort("EBStateRedistribution::mergeNeighbours -- all cardinal neighbors of a small cell are covered");
     }
 
     for (const auto& d : mergeDirs) {
@@ -735,7 +735,7 @@ EBStateRedistribution::mergeNeighbours(std::vector<IntVect>& a_offsets,
     }
   }
 
-  // Next to a domain boundary the neighbourhood can be smaller than the target. Elsewhere that is an error.
+  // Next to a domain boundary the neighborhood can be smaller than the target. Elsewhere that is an error.
   for (int dir = 0; dir < SpaceDim; dir++) {
     if (!openLo[dir] || !openHi[dir]) {
       limited = true;
@@ -776,7 +776,7 @@ EBStateRedistribution::computeSlope(const IntVect&       a_iv,
     return x;
   };
 
-  // If the connected neighbourhood centroids span less than half a cell in a direction, the stencil is widened to two
+  // If the connected neighborhood centroids span less than half a cell in a direction, the stencil is widened to two
   // cells in that direction, as in AMReX.
   IntVect width = IntVect::Unit;
 
@@ -802,7 +802,7 @@ EBStateRedistribution::computeSlope(const IntVect&       a_iv,
     }
   }
 
-  // Least-squares fit of the neighbourhood averages at the neighbourhood centroids, through the average of this cell.
+  // Least-squares fit of the neighborhood averages at the neighborhood centroids, through the average of this cell.
   Real AtA[SpaceDim][SpaceDim];
   Real Atb[SpaceDim];
 
@@ -823,7 +823,7 @@ EBStateRedistribution::computeSlope(const IntVect&       a_iv,
       continue;
     }
 
-    // The 3^D stencil uses the connected neighbours; the widened stencil the cells that are not covered by the EB.
+    // The 3^D stencil uses the connected neighbors; the widened stencil the cells that are not covered by the EB.
     const bool use = grown ? (cellType(a_coveredByFiner, a_coarseFineGhost, a_domain, a_iv + o) != s_outside &&
                               volumeFraction(a_ebisbox, a_domain, a_iv + o) > 0.0)
                            : static_cast<bool>(a_connected & (1 << offsetIndex(o)));
@@ -882,8 +882,8 @@ EBStateRedistribution::computeSlope(const IntVect&       a_iv,
     slope[row] = sum / AtA[row][row];
   }
 
-  // Limit the slope so that its values at the centroids of the connected neighbours lie between the averages of this
-  // cell and of that neighbour, as AMReX does (amrex_calc_centroid_limiter).
+  // Limit the slope so that its values at the centroids of the connected neighbors lie between the averages of this
+  // cell and of that neighbor, as AMReX does (amrex_calc_centroid_limiter).
   const Real q = a_average(a_iv, 0);
 
   RealVect limiter = RealVect::Unit;
@@ -1041,7 +1041,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
     LevelData<FArrayBox>& average = *m_nbhdAverage[lvl];
     LevelData<FArrayBox>& slopes  = *m_slopes[lvl];
 
-    // The neighbourhood averages of the provisional state. Outside the merged neighbourhoods the average is U itself.
+    // The neighborhood averages of the provisional state. Outside the merged neighborhoods the average is U itself.
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
       const DataIndex& din = dit[mybox];
@@ -1089,7 +1089,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
 
     average.exchange();
 
-    // Ghost cells are in no merged neighbourhood, so their neighbourhood average is U.
+    // Ghost cells are in no merged neighborhood, so their neighborhood average is U.
     if (lvl > 0) {
 #pragma omp parallel for schedule(runtime)
       for (int mybox = 0; mybox < nbox; mybox++) {
@@ -1117,7 +1117,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
       }
     }
 
-    // Limited slopes of the merged neighbourhoods.
+    // Limited slopes of the merged neighborhoods.
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
       const DataIndex& din = dit[mybox];
@@ -1152,12 +1152,12 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
 
     slopes.exchange();
 
-    // The corrections on refinement boundaries. The update of a neighbourhood i is split into transfers between pairs
+    // The corrections on refinement boundaries. The update of a neighborhood i is split into transfers between pairs
     // of its cells: the cell at offset b from i gives the cell at offset a
     //
     //    kappa_a*w_a * kappa_b*w_b / V_i * (U_b - U_a + s_i.(x_a - x_b)),
     //
-    // where w is the weight of the cell in the neighbourhood and s_i the slope. Transfers from valid cells to covered
+    // where w is the weight of the cell in the neighborhood and s_i the slope. Transfers from valid cells to covered
     // cells are given to the fine cells under the covered cells, and transfers from valid cells to ghost cells to the
     // coarse cells under the ghost cells. The transfers are gathered on the cells that receive them.
     const int  refToCoar = (lvl > 0) ? m_refinementRatios[lvl - 1] : 1;
@@ -1196,12 +1196,12 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
           return cellType(covered, cfGhost, domain, a_iv);
         };
 
-        // Weight of the cell at offset a_o in the neighbourhood of a_i.
+        // Weight of the cell at offset a_o in the neighborhood of a_i.
         auto weight = [&](const IntVect& a_i, const IntVect& a_o) -> Real {
           return (a_o == IntVect::Zero) ? alp(a_i, 0) : alp(a_i, 1) / nrs(a_i + a_o, 0);
         };
 
-        // Mass that the cell at offset a_from gives the cell at offset a_to in the neighbourhood of a_i.
+        // Mass that the cell at offset a_from gives the cell at offset a_to in the neighborhood of a_i.
         auto transfer = [&](const IntVect& a_i, const IntVect& a_from, const IntVect& a_to) -> Real {
           const IntVect from = a_i + a_from;
           const IntVect to   = a_i + a_to;
@@ -1209,7 +1209,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
           const Real kappaFrom = kappa(from);
           const Real kappaTo   = kappa(to);
 
-          // Cells covered by the EB are in no neighbourhood.
+          // Cells covered by the EB are in no neighborhood.
           if (kappaFrom <= 0.0 || kappaTo <= 0.0) {
             return 0.0;
           }
@@ -1226,7 +1226,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
           return kappaTo * weight(a_i, a_to) * kappaFrom * weight(a_i, a_from) * dq / vol(a_i, 0);
         };
 
-        // Whether the cell at offset index a_idx from a_i is in the neighbourhood of a_i.
+        // Whether the cell at offset index a_idx from a_i is in the neighborhood of a_i.
         auto isMember = [&](const IntVect& a_i, const int a_idx) -> bool {
           for (int n = 1; n <= track(a_i, 0); n++) {
             if (track(a_i, n) == a_idx) {
@@ -1265,7 +1265,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
 
         BoxLoops::loop(box, coveredKernel);
 
-        // Transfers from the valid cells to the ghost cells, from the neighbourhoods of the cells in this box, given to
+        // Transfers from the valid cells to the ghost cells, from the neighborhoods of the cells in this box, given to
         // the coarse cells under the ghost cells.
         if (lvl > 0) {
           FArrayBox& ghostMass = (*m_ghostMass[lvl])[din];
@@ -1300,7 +1300,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
       }
     }
 
-    // The new state, and from it the right-hand side R = (phi - phi^{n+1})/dt. Cells outside the merged neighbourhoods
+    // The new state, and from it the right-hand side R = (phi - phi^{n+1})/dt. Cells outside the merged neighborhoods
     // keep R = D.
 #pragma omp parallel for schedule(runtime)
     for (int mybox = 0; mybox < nbox; mybox++) {
@@ -1331,7 +1331,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
         return cellType(covered, cfGhost, domain, a_iv);
       };
 
-      // Value of the reconstruction of the neighbourhood of a_i at the centroid of the cell at offset a_o from a_i.
+      // Value of the reconstruction of the neighborhood of a_i at the centroid of the cell at offset a_o from a_i.
       auto reconstruct = [&](const IntVect& a_i, const IntVect& a_o) -> Real {
         const RealVect c = cellCentroid(geometry, domain, a_i + a_o);
 
@@ -1375,7 +1375,7 @@ EBStateRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& 
           }
         }
         else if (k < 0.0) {
-          // Multi-valued cell, which is in no merged neighbourhood: R = D in each of its VoFs.
+          // Multi-valued cell, which is in no merged neighborhood: R = D in each of its VoFs.
           const Vector<VolIndex> vofs = geometry.getVoFs(iv);
 
           for (int i = 0; i < vofs.size(); i++) {
@@ -1500,7 +1500,7 @@ EBStateRedistribution::synchronize(EBAMRCellData& a_divG, const Real a_dt) noexc
   }
 
   // A cell with volume fraction kappa takes the fraction kappa of its correction M, which changes the state by M/kappa
-  // * kappa = M. The rest is redistributed to its neighbours.
+  // * kappa = M. The rest is redistributed to its neighbors.
   for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
     const DisjointBoxLayout& dbl  = m_eblg[lvl]->getDBL();
     const DataIterator&      dit  = dbl.dataIterator();

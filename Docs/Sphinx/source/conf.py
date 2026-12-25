@@ -294,7 +294,9 @@ texinfo_documents = [
 # If true, do not generate a @detailmenu in the "Top" node's menu.
 #texinfo_no_detailmenu = False
 
-extlinks = {'doxy': ('../doxygen/html/%s.html', None) }
+# :doxy:`TimeStepper <classTimeStepper>` links the Doxygen page of a class, file or namespace by its Doxygen file name
+# (without .html). The URL is absolute so that the link also works in the PDF and in local builds.
+extlinks = {'doxy': ('https://chombo-discharge.github.io/chombo-discharge/doxygen/html/%s.html', '%s')}
 
 # Our CSS on top of the theme's (my_theme.css): colors, widths and the landing page's parts.
 def setup(app):

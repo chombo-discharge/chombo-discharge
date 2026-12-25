@@ -98,7 +98,7 @@ applicationOptions()
                                  .add<Real>("blob_radius",
                                             "Radius of the blob of the conservation and converging tests")
                                  .optional()
-                                 .add<std::vector<Real>>("blob_center", "Centre of the blob of the conservation test")
+                                 .add<std::vector<Real>>("blob_center", "Center of the blob of the conservation test")
                                  .optional()
                                  .add<int>("steps", "Number of steps of the conservation test")
                                  .optional()
@@ -114,7 +114,7 @@ applicationOptions()
                                  .optional()
                                  .add<Real>("axial_velocity", "Axial velocity of the converging test")
                                  .optional()
-                                 .add<Real>("blob_center_z", "Axial centre of the blob of the converging test")
+                                 .add<Real>("blob_center_z", "Axial center of the blob of the converging test")
                                  .optional();
 
   return table;
@@ -122,7 +122,7 @@ applicationOptions()
 
 /**
  * @brief Advect and diffuse a blob around a sphere that crosses the axis, with closed domain walls and an EB that lets
- * nothing through. The velocity is a rotation about the sphere's centre, tangent to the sphere. The total mass must not
+ * nothing through. The velocity is a rotation about the sphere's center, tangent to the sphere. The total mass must not
  * change by more than a tolerance relative to the initial mass.
  */
 void
@@ -244,7 +244,7 @@ diffusion()
 /**
  * @brief Advect a blob that is even in r with the converging velocity v = (-c r, w), without diffusion, and compare
  * with the exact solution n(r, z, t) = exp(2ct) n0(r exp(ct), z - wt). Reports the ratio of the computed to the exact
- * density in the cells next to the axis, where an axis artefact would show, and checks that the axis column is no
+ * density in the cells next to the axis, where an axis artifact would show, and checks that the axis column is no
  * further from the exact solution than the fourth column.
  */
 void
@@ -288,7 +288,7 @@ converging()
   const DisjointBoxLayout& dbl    = amr->getGrids(Realm::Primal)[0];
   const EBAMRCellData&     phi    = solver->getPhi();
 
-  // The ratio computed/exact in the first columns, in the row closest to the blob centre, and the largest ratio of
+  // The ratio computed/exact in the first columns, in the row closest to the blob center, and the largest ratio of
   // the axis column to the fourth column over the rows where the blob is.
   const int numCols = 6;
   const int row     = static_cast<int>(std::floor((blobCenter + axialVelocity * time - probLo[1]) / dx[1]));
@@ -326,7 +326,7 @@ converging()
   worstAxisExcess = ParallelOps::max(worstAxisExcess);
 
   pout() << "Axisymmetric: converging flow, dx = " << dx << ", time = " << time << endl;
-  pout() << "Axisymmetric: computed/exact in columns 0.." << numCols - 1 << " at the blob centre:";
+  pout() << "Axisymmetric: computed/exact in columns 0.." << numCols - 1 << " at the blob center:";
   for (int i = 0; i < numCols; i++) {
     pout() << " " << ratio[i];
   }

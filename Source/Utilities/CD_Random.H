@@ -33,9 +33,9 @@
 
 /**
  * @brief Class for encapsulating random number generation. This class is MPI and OpenMP safe.
- * @details The user can specify a seed 's' where each MPI rank will initialize their RNG with seed 's + procID()'. Note
- * that unless the user specifies Random.seed = &lt;number&gt; in the input script, the RNG will use a seed of '0 +
- * procID()' for the various ranks. If the user specifies a &lt;number&gt; less than 0, a random seed will be used.
+ * @details The seed 's' is the seed key of the random block of the case file (default 0). Each MPI rank and OpenMP
+ * thread initializes its RNG with 's' plus its own index. If 's' is negative, rank 0 draws a seed from the system
+ * clock, broadcasts it to the other ranks and writes it to pout, and each rank and thread then adds its index to it.
  */
 class Random
 {

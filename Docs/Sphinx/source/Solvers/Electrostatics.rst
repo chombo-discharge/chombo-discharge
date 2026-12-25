@@ -24,7 +24,7 @@ The relative permittivity is :math:`\epsilon_r = \epsilon_r\left(\mathbf{x}\righ
 FieldSolver
 -----------
 
-``FieldSolver`` is an abstract class for electrostatic solves in an EB context and contains most routines required for setting up and solving electrostatic problems.
+:doxy:`FieldSolver <classFieldSolver>` is an abstract class for electrostatic solves in an EB context and contains most routines required for setting up and solving electrostatic problems.
 ``FieldSolver`` can solve over three phases, gas, dielectric, and electrode, and thus it uses ``MFAMRCellData`` functionality where data is defined over multiple phases (see :ref:`Chap:MeshData`).
 
 Note that in order to separate the electrostatic solver interface from the implementation, ``FieldSolver`` is a pure class without knowledge of numerical discretizations.
@@ -34,7 +34,7 @@ It is the default field solver of the time steppers in :file:`/Physics`.
 
 .. tip::
    
-   See the `FieldSolver C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classFieldSolver.html>`_ for the complete interface.
+   See the :doxy:`FieldSolver C++ API <classFieldSolver>` for the complete interface.
 
 On gas-dielectric interfaces we enforce an extra equation
 
@@ -67,13 +67,12 @@ Setting the voltage
 
 The function signature for setting the voltage on various parts is
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolver.H
-   :language: c++
-   :lines: 401-408
-   :dedent: 2
+.. code-block:: c++
+
+   void setVoltage(std::function<Real(const Real a_time)> a_voltage);
 
 This allows setting a time-dependent voltage on electrodes and domain boundaries.
-As shown above, one can easily use ``std::function<Real(const Real)>`` or lambdas to set the voltage.
+One can easily use ``std::function<Real(const Real)>`` or lambdas to set the voltage.
 It is relatively straightforward to turn tabulated data (see :ref:`Chap:LookupTable`) into lambda functions.
 A simple example that returns a linearly varying voltage is given below:
 
@@ -81,7 +80,7 @@ A simple example that returns a linearly varying voltage is given below:
 
    FieldSolver* fieldSolver;
    
-   Real myVoltage = [] (const Real a_time) -> Real {
+   auto myVoltage = [] (const Real a_time) -> Real {
       return 1.0*a_time;
    };
 
@@ -356,11 +355,11 @@ where :math:`V_i` is the voltage on electrode :math:`i`.
 It is possible to interact with this function directly, going through all electrodes and setting the electrode to be spatially and temporally varying.
 The member function that does this is
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolver.H
-   :language: c++
-   :lines: 423-429
-   :dedent: 2
+.. code-block:: c++
 
+   void setElectrodeDirichletFunction(const int a_electrode, const ElectrostaticEbBc::BcFunction& a_function);
+
+where the electrode index follows the order of the electrodes in :ref:`Chap:ComputationalGeometry`.
 Here, the type ``ElectrostaticEbBc::BcFunction`` is just an alias of ``std::function<Real(const RealVect a_position, const Real a_time)>``.
 The voltage on an electrode :math:`i` could thus be set as
 
@@ -409,19 +408,23 @@ The electrostatic solver in ``chombo-discharge`` has a lot of supporting functio
 Solving for the potential.
 This is encapsulated by the pure member function
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolver.H
-   :language: c++
-   :lines: 124-134
-   :dedent: 2
+.. code-block:: c++
 
-where ``a_phi`` is the resulting potential that was computed with the space charge density ``a_rho``, and surface charge density ``a_sigma``.
+   virtual bool solve(MFAMRCellData&       a_phi,
+                      const MFAMRCellData& a_rho,
+                      const EBAMRIVData&   a_sigma,
+                      const bool           a_zerophi) = 0;
+
+where ``a_phi`` is the resulting potential that was computed with the space charge density ``a_rho``, and surface charge density ``a_sigma`` (defined on the gas phase).
+If ``a_zerophi`` is true, the initial guess is set to zero.
+The function returns true if the solver converged.
    
 .. _Chap:FieldSolverGMG:   
 
 FieldSolverGMG
 --------------------
 
-``FieldSolverGMG`` implements a multigrid routine for solving :eq:`Poisson`.
+:doxy:`FieldSolverGMG <classFieldSolverGMG>` implements a multigrid routine for solving :eq:`Poisson`.
 
 The discretization used by ``FieldSolverGMG`` is described in :ref:`Chap:LinearSolvers`.
 The underlying solver type is a Helmholtz solver, but ``FieldSolverGMG`` considers only the Laplacian term.
@@ -445,13 +448,7 @@ They are set in the block of the field solver, which is ``stepper.field`` in eve
      }
    }
 
-The options are listed with their defaults in :ref:`Chap:ReferenceFieldSolverGMG`, and are declared below
-
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverGMG.cpp
-   :language: c++
-   :start-at: FieldSolverGMG::options()
-   :end-at: return table;
-   :caption: Options of the ``FieldSolverGMG`` class.
+The options are listed with their defaults and descriptions in :ref:`Chap:ReferenceFieldSolverGMG`.
 
 The output options, and most multigrid options, can be changed while running (see :ref:`Chap:RuntimeConfig`). The multigrid options take effect at the next regrid, when the solver is set up again. :ref:`Chap:ReferenceFieldSolverGMG` says which options can be changed, and when the change takes effect.
 
@@ -466,7 +463,7 @@ See :ref:`Chap:PoissonDielectricBC` for additional details.
 
 .. note::
    
-   Currently, we only solve the dielectric jump condition on gas-dielectric interfaces and dielectric-dielectric interfaces are not supported.
+   We only solve the dielectric jump condition on gas-dielectric interfaces and dielectric-dielectric interfaces are not supported.
    If you want to use numerical mock-ups of dielectric-dielectric interfaces, you can change :math:`\epsilon_r` inside a dielectric, but note that the dielectric boundary condition :math:`\partial_{n_1}\Phi + \partial_{n_2}\Phi = \sigma/\epsilon_0` is *not* solved in this case.
 
 Algorithmic adjustments
@@ -526,8 +523,8 @@ To use the other format (in which one of the fluxes is specified), use
 FieldSolverAMG
 --------------
 
-``FieldSolverAMG`` solves the same problem as ``FieldSolverGMG``, but assembles it as one PETSc matrix over all AMR levels and both phases, and solves it with a PETSc Krylov solver preconditioned by algebraic multigrid (GAMG by default).
-It requires a build with ``USE_PETSC = TRUE`` (see :ref:`Chap:Installation`), and is chosen like any other ``FieldSolver``, with ``"type": "FieldSolverAMG"`` in ``stepper.field``; ``Exec/Examples/Electrostatics/PETSc`` is an example. In builds without PETSc the type is not available.
+:doxy:`FieldSolverAMG <classFieldSolverAMG>` solves the same problem as ``FieldSolverGMG``, but assembles it as one PETSc matrix over all AMR levels and both phases, and solves it with a PETSc Krylov solver preconditioned by algebraic multigrid (GAMG by default).
+It requires a build with ``USE_PETSC = TRUE`` (see :ref:`Chap:Installation`), and is chosen like any other ``FieldSolver``, with ``"type": "FieldSolverAMG"`` in ``stepper.field``; the PETSc example in :ref:`Chap:ExamplesElectrostatics` uses it. In builds without PETSc the type is not available.
 
 When to use it
 ______________
@@ -540,23 +537,16 @@ Discretization
 ______________
 
 The discretization is that of ``FieldSolverGMG`` (see :ref:`Chap:LinearSolvers`): a cell-centered finite-volume scheme, weighted by the volume fraction, with face fluxes interpolated to the face centroids on cut cells, least-squares stencils for the normal derivative on the embedded boundary, and the natural or saturation-charge condition on the interface between the gas and the dielectrics.
-The embedded-boundary stencils use the same neighbourhoods and least-squares fits as those of ``FieldSolverGMG``, but are built from PETSc rows only (cells on the same level, coarse-fine ghost cells through their interpolation stencils, and cells on the next finer level in place of cells covered by it), and use one order and one weight (``eb_order``, ``eb_weight``) for both electrodes and interfaces.
+The embedded-boundary stencils use the same neighborhoods and least-squares fits as those of ``FieldSolverGMG``, and use one order and one weight (``eb_order``, ``eb_weight``) for both electrodes and interfaces.
 With the same order and weight, the two solvers agree to the solver tolerance.
 
-The rows of the matrix are volume-weighted: the kappa-weighted divergence of each cell is multiplied by :math:`(\Delta x_l/\Delta x_0)^D` on level :math:`l`, and the right-hand side carries the same weights.
-This does not change the solution, but without it the row scale grows by :math:`r^2` per level (:math:`r` the refinement ratio), and a flux through a refinement boundary enters the fine and the coarse row with weights that differ by the volume ratio.
-Algebraic multigrid, which assumes a nearly symmetric matrix, converges much more slowly on such a matrix; in ``Exec/Examples/Electrostatics/PETSc`` the weighting cut the number of GMRES iterations by a factor of about three.
-The matrix is still not symmetric: the coarse-fine interpolation stencils and the embedded-boundary stencils are one-sided.
+The rows of the matrix are volume-weighted, so that the rows of finer levels are not scaled up relative to coarser levels; this does not change the solution, but makes the matrix better suited to algebraic multigrid.
+The right-hand side carries the same weights, and the solver tolerances apply to the weighted system.
 
 Solver configuration
 ____________________
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverAMG.cpp
-   :language: c++
-   :start-at: FieldSolverAMG::options()
-   :end-at: return table;
-   :caption: Options of the ``FieldSolverAMG`` class.
-
+``FieldSolverAMG`` takes the options common to all field solvers, the algebraic multigrid options of ``FieldSolverMG`` (listed with their defaults in :ref:`Chap:ReferenceFieldSolverMG`), and ``eb_order`` (default 1) and ``eb_weight`` (default 2).
 The domain boundary conditions (``bc.<coord>.<side>``), ``jump_bc``, ``kappa_source`` and ``plt_vars`` are as for ``FieldSolverGMG``.
 The remaining options configure PETSc:
 
@@ -565,7 +555,7 @@ The remaining options configure PETSc:
 * ``petsc_verbosity`` controls the output of the solve. At 1 and above the residual is printed at every Krylov iteration, in the norm the KSP tests convergence on and relative to its first iteration. At 2 and above the true residual :math:`b - Ax`, relative to :math:`b`, is printed too, at the cost of computing it every iteration. At 3 and above the solver and the preconditioner (e.g. the levels of the algebraic multigrid hierarchy) are printed to standard output after each solve.
 * ``pc_type`` is the PETSc preconditioner. With ``"jump_bc": "saturation_charge"`` it is applied to each phase separately, see below.
 * ``amg_smoother_ksp``, ``amg_smoother_pc`` and ``amg_smoother_its`` set the smoother on each level of a multigrid preconditioner. The default, Chebyshev with SOR, is more robust than PETSc's default (Chebyshev with Jacobi) for the rows of small cut cells.
-* ``gamg_threshold`` and ``gamg_aggressive_coarsening`` control how GAMG builds its coarse levels; other preconditioners ignore them. GAMG groups each unknown with its strongly connected neighbours, and each group becomes one unknown on the next coarser level. Connections weaker than ``gamg_threshold``, relative to the diagonal, are not followed when forming the groups (a negative value follows all of them). A threshold of 0.01--0.02 keeps groups from forming across the weak couplings of small cut cells and refinement boundaries, which speeds up convergence, at the cost of smaller groups and thus more memory in the hierarchy; larger values can make the setup very expensive. ``gamg_aggressive_coarsening`` is the number of levels, from the finest, that are coarsened aggressively, i.e. grouped over neighbours of neighbours. This makes the hierarchy much smaller but each coarse level cruder, so the solve takes more iterations.
+* ``gamg_threshold`` and ``gamg_aggressive_coarsening`` control how GAMG builds its coarse levels; other preconditioners ignore them. GAMG groups each unknown with its strongly connected neighbors, and each group becomes one unknown on the next coarser level. Connections weaker than ``gamg_threshold``, relative to the diagonal, are not followed when forming the groups (a negative value follows all of them). A threshold of 0.01--0.02 keeps groups from forming across the weak couplings of small cut cells and refinement boundaries, which speeds up convergence, at the cost of smaller groups and thus more memory in the hierarchy; larger values can make the setup very expensive. ``gamg_aggressive_coarsening`` is the number of levels, from the finest, that are coarsened aggressively, i.e. grouped over neighbors of neighbors. This makes the hierarchy much smaller but each coarse level cruder, so the solve takes more iterations.
 * ``eb_order`` and ``eb_weight`` are the order and the least-squares weight of the embedded-boundary stencils. ``eb_order`` must not exceed ``mesh.mg_interp_radius``.
 
 With the saturation charge, the gas side of the interface has no flux, so no gas row of the matrix depends on a dielectric row.
@@ -610,7 +600,7 @@ ___________
 FieldSolverMG
 -------------
 
-``FieldSolverMG`` solves :eq:`Poisson` with geometric multigrid, as ``FieldSolverGMG`` does, and repeats the solve with algebraic multigrid, as ``FieldSolverAMG`` does, when geometric multigrid fails to converge.
+:doxy:`FieldSolverMG <classFieldSolverMG>` solves :eq:`Poisson` with geometric multigrid, as ``FieldSolverGMG`` does, and repeats the solve with algebraic multigrid, as ``FieldSolverAMG`` does, when geometric multigrid fails to converge.
 It is chosen like any other ``FieldSolver``, with ``"type": "FieldSolverMG"`` in ``stepper.field``.
 The algebraic multigrid fallback requires a build with ``USE_PETSC = TRUE`` (see :ref:`Chap:Installation`).
 Without PETSc, ``FieldSolverMG`` solves with geometric multigrid only.
@@ -641,11 +631,7 @@ Geometric and algebraic multigrid assemble the operator differently, so a solve 
 Solver configuration
 ____________________
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverMG.cpp
-   :language: c++
-   :start-at: FieldSolverMG::options()
-   :end-at: return table;
-   :caption: Options of the ``FieldSolverMG`` class.
+The options of ``FieldSolverMG`` are listed with their defaults and descriptions in :ref:`Chap:ReferenceFieldSolverMG`.
 
 The domain boundary conditions (``bc.<coord>.<side>``), ``jump_bc``, ``kappa_source``, ``plt_vars`` and ``use_regrid_slopes`` are as for ``FieldSolverGMG``.
 The remaining options are:
@@ -758,7 +744,7 @@ Limitations
 
 .. warning::
 
-   There is currently a bug where having a dielectric interface align *completely* with a grid face will cause the cell to be identified as an electrode EB.
+   There is a known bug where having a dielectric interface align *completely* with a grid face will cause the cell to be identified as an electrode EB.
    This bug is due to the way ``Chombo`` handles cut-cells that align completely with a grid face.
    In this case the cell with volume fraction :math:`\kappa = 1` will be identified as an irregular cell.
    For the opposite phase (i.e., viewing the grids from inside the boundary) the situation is opposite and thus the two "matching cells" can appear in different grid patches.

@@ -10,26 +10,19 @@ The ``MeshODESolver`` implements a solver for
    \frac{\partial \vec{\phi}}{\partial t} = \vec{S},
 
 where :math:`\vec{\phi}` represents :math:`N` unknowns on the mesh, and :math:`\vec{S}` is the corresponding source term.
-The class is declared as
-
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 27-31
-   :dedent: 0
-
+The class is :doxy:`MeshODESolver <classMeshODESolver>`, declared in :doxy:`CD_MeshODESolver.H <CD__MeshODESolver_8H>`.
 ``MeshODESolver`` is designed to store :math:`N` variables in each grid cell, without any cell-to-cell coupling.
 The number of variables is set when the solver is constructed.
-To instantiate the solver, use the full constructor with reference to :ref:`Chap:AmrMesh`:
+To instantiate the solver, use the full constructor, which takes a reference to :ref:`Chap:AmrMesh` and the number of variables:
 
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 55-60
-   :dedent: 2
+.. code-block:: c++
+
+   MeshODESolver solver(amrMesh, numComponents);
 
 .. tip::
    
    Source code for the ``MeshODESolver`` resides in :file:`Source/MeshODESolver`.
-   See `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classMeshODESolver.html>`_ for the full C++ API.
+   See :doxy:`MeshODESolver <classMeshODESolver>` for the full C++ API.
 
 Setting :math:`\vec{\phi}`
 --------------------------
@@ -37,27 +30,22 @@ Setting :math:`\vec{\phi}`
 Mesh-based
 __________
 
-To set :math:`\vec{\phi}`, one can fetch the :math:`N` mesh components from
-
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 159-165
-   :dedent: 2
-
-This will return the data holder that holds the cell centered data :math:`\vec{\phi}` which the user can iterate through.
+To set :math:`\vec{\phi}`, one can fetch the :math:`N` mesh components with ``getPhi()``, which returns an ``EBAMRCellData&``.
+This is the data holder that holds the cell centered data :math:`\vec{\phi}` which the user can iterate through.
 See :ref:`Chap:MeshData` for examples.
 
 Analytic function
 _________________
 
-One can set :math:`\vec{\phi}(\mathbf{x}) = \vec{f}\left(\mathbf{x}\right)` through the following functions:
+One can set :math:`\vec{\phi}(\mathbf{x}) = \vec{f}\left(\mathbf{x}\right)` through the two versions of ``setPhi``:
 
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 121-134
-   :dedent: 2
+.. code-block:: c++
 
-These differ only in that the first function sets a specific component, whereas the second version sets all :math:`N` components. 
+   void setPhi(const std::function<Real(const RealVect& a_pos)>& a_phiFunc, size_t a_comp);
+   void setPhi(const MeshODESolver::PhiFunction& a_phiFunc);
+
+These differ only in that the first function sets a specific component, whereas the second version sets all :math:`N` components.
+``PhiFunction`` is a ``std::function<void(const RealVect& a_position, Real* a_y)>`` which writes one value per variable.
 
 Setting :math:`\vec{S}`
 -----------------------
@@ -65,13 +53,7 @@ Setting :math:`\vec{S}`
 Mesh-based
 __________
 
-For a general method of setting the source term one can fetch :math:`\vec{S}` through
-
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 173-178
-   :dedent: 2
-
+For a general method of setting the source term one can fetch :math:`\vec{S}` through ``getRHS()``.
 This returns a reference to :math:`\vec{S}` which the user can iterate through and set the value in each cell.
 See :ref:`Chap:MeshData` for explicit examples.
 
@@ -80,20 +62,20 @@ ___________________
 
 The source term can also be set on a component-by-component basis using
 
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 136-142
-   :dedent: 2
+.. code-block:: c++
+
+   void setRHS(const std::function<Real(const RealVect& a_pos)>& a_srcFunc, size_t a_comp);
 
 As a function of :math:`\vec{\phi}`
 ___________________________________
 
 In order to compute the source term :math:`\vec{S}` as a function of :math:`\vec{\phi}`, ``MeshODESolver`` has a function
 
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 34-37,144-149
-   :dedent: 2
+.. code-block:: c++
+
+   using RHSFunction = std::function<void(const Real* a_y, const Real a_time, Real* a_f)>;
+
+   void computeRHS(const RHSFunction& a_rhsFunction);
 
 which computes the source term :math:`\vec{S}` as a function
 
@@ -116,23 +98,12 @@ An example which sets :math:`\vec{S} = \vec{\phi}` is given below
 Regridding
 ----------
 
-When regridding the ``MeshODESolver``, one must first ensure that the mesh data on the old mesh is stored before calling the regrid function:
-
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 187-194
-   :dedent: 2
-
-This must be done *before* :ref:`Chap:AmrMesh` creates the new grids.
+When regridding the ``MeshODESolver``, one must first ensure that the mesh data on the old mesh is stored before calling the regrid function.
+This is done by ``preRegrid(lbase, oldFinestLevel)``, which must be called *before* :ref:`Chap:AmrMesh` creates the new grids.
 This will store :math:`\vec{\phi}` on the old mesh.
-After :ref:`Chap:AmrMesh` has generated the new grids, :math:`\vec{\phi}` can be interpolated onto the new grids by calling
+After :ref:`Chap:AmrMesh` has generated the new grids, :math:`\vec{\phi}` can be interpolated onto the new grids by calling ``regrid(lmin, oldFinestLevel, newFinestLevel)``.
 
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.H
-   :language: c++
-   :lines: 196-204
-   :dedent: 2
-
-Users can also choose to turn on/off slope limiters when putting the solution on the new mesh.
+Users can also choose to turn on/off slope limiters when putting the solution on the new mesh, with the option ``use_regrid_slopes``.
 
 .. important::
    
@@ -143,14 +114,8 @@ Options
 -------
 
 The options of ``MeshODESolver`` are set in its block of the case file, which is ``stepper.ode`` in the ``MeshODE`` time stepper.
-They are listed with their defaults in :ref:`Chap:ReferenceMeshODESolver`, and declared below
-
-.. literalinclude:: ../../../../Source/MeshODESolver/CD_MeshODESolver.cpp
-   :language: c++
-   :start-at: MeshODESolver::options()
-   :end-at: return table;
-   :caption: Options of the ``MeshODESolver`` class.
-	     All options can be changed while running.
+They are listed with their defaults and descriptions in :ref:`Chap:ReferenceMeshODESolver`.
+All options can be changed while running.
 
 I/O
 ---

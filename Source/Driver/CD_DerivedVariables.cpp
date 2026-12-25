@@ -552,7 +552,7 @@ DerivedVariables::stencil(const std::string&            a_op,
       }
     }
 
-    // In axisymmetric coordinates the divergence has the term v_r/r. Cell centres lie off the axis.
+    // In axisymmetric coordinates the divergence has the term v_r/r. Cell centers lie off the axis.
     if (Measure::axisymmetric) {
       for (int lvl = 0; lvl <= a_amr->getFinestLevel(); lvl++) {
         const DataIterator& dit  = a_amr->getGrids(a_realm)[lvl].dataIterator();
@@ -865,7 +865,7 @@ DerivedVariables::evaluate(const VariableTable&          a_variables,
         const Box box = output.box();
         const int n   = box.numPts();
 
-        // The cell centres of the box, in the order of the data.
+        // The cell centers of the box, in the order of the data.
         std::vector<std::vector<Real>> position(3, std::vector<Real>(n, 0.0));
 
         int cell = 0;

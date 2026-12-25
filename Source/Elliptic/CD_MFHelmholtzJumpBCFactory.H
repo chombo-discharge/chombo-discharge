@@ -91,7 +91,7 @@ protected:
   int m_domainDropOrder;
 
   /**
-   * @brief Special flag for signalling MFHelmholtzJumpBC that it should drop the stencil order to 1 if
+   * @brief Special flag for signaling MFHelmholtzJumpBC that it should drop the stencil order to 1 if
    * the cut-cell is a coarsened cell
    */
   bool m_dropOrder;

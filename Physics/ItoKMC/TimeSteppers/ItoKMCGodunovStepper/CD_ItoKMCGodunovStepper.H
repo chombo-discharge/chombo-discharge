@@ -421,7 +421,7 @@ protected:
    * and no search is ever started from a point sitting on the surface.
    * @details Reflection can fail to place the particle in the fluid -- at a concave corner, or in a feature thinner
    * than the hop, the mirrored point is inside the solid again. A second reflection is attempted, and if that also
-   * fails the hop is cancelled, which is always safe because the pre-hop position is known to be in the fluid.
+   * fails the hop is canceled, which is always safe because the pre-hop position is known to be in the fluid.
    * @note Whether a hop passing clean THROUGH thin geometry is caught is decided by the intersection routine and not
    * here. Bisection marches the path in intervals of a_bisectStep and sees such a feature only when it is thicker
    * than one interval; the caller's endpoint sign test never sees one at all. Sphere-tracing the particle would cover

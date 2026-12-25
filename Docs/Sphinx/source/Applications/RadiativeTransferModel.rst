@@ -13,7 +13,7 @@ The solver is chosen in the case file, with the ``type`` of ``stepper.rte`` (``E
 
 The model consists of the following implementation files:
 
-* :file:`CD_RadiativeTransferStepper.H` which implements :ref:`Chap:TimeStepper`. 
+* :file:`CD_RadiativeTransferStepper.H` which implements :ref:`Chap:TimeStepper` (see :doxy:`RadiativeTransferStepper <classPhysics_1_1RadiativeTransfer_1_1RadiativeTransferStepper>`).
 * :file:`CD_RadiativeTransferSpecies.H` which implements the necessary transport conditions through :ref:`Chap:RtSpecies`. 
 
 .. note::
@@ -39,12 +39,16 @@ Solver configuration
 --------------------
 
 The ``RadiativeTransferStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "RadiativeTransferStepper"``.
-Its options are given below.
+Its options are:
 
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.cpp
-   :language: c++
-   :start-at: RadiativeTransferStepper::options()
-   :end-at: return table;
+* ``rte``: the radiative transfer solver, whose ``type`` selects ``EddingtonSP1`` or ``McPhoto``.
+* ``dt``: the fixed time step. It sets the implicit step of a time-dependent ``EddingtonSP1`` solver and the photon flight time of a non-instantaneous ``McPhoto`` solver; for stationary solvers it only sets the output cadence.
+* ``kappa``: the absorption coefficient, i.e. the inverse of the photon mean free path.
+* ``blob_amplitude``, ``blob_radius`` and ``blob_center``: the source strength :math:`\eta_0`, radius :math:`R` and center :math:`\mathbf{x}_0` of the Gaussian source.
+* ``realm``: the grid realm the solver lives on.
+* ``verbosity``: the amount of diagnostic output from the stepper.
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceRadiativeTransferStepper`.
 
 Setting up a new problem
 ------------------------

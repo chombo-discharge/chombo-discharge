@@ -30,7 +30,7 @@ The behavior of :ref:`Chap:AmrMesh` is set by the ``mesh`` block of the case fil
 
 .. tip::
 
-   Here is the `AmrMesh C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classAmrMesh.html>`_
+   Here is the :doxy:`AmrMesh C++ API <classAmrMesh>`, declared in :doxy:`CD_AmrMesh.H <CD__AmrMesh_8H>`.
 
 Class options
 -------------
@@ -49,16 +49,19 @@ The options of ``AmrMesh`` are set in the ``mesh`` block of the case file, for e
      "max_block_size": 16
    }
 
-The options are declared in ``AmrMesh::options()``, and are listed with their defaults in :ref:`Chap:ReferenceCase`:
+Every option is listed with its default and description in :ref:`Chap:ReferenceCase`, and the sections below explain them by topic:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.cpp
-   :language: c++
-   :start-at: AmrMesh::options()
-   :end-at: return table;
-   :caption: Options of the ``AmrMesh`` class (the ``mesh`` block).
+* The domain and the coarsest grid: ``lo_corner``, ``hi_corner`` and ``coarsest_domain`` (see `Coarse-grid decomposition`_).
+* The levels and how grids are generated: ``max_eb_depth``, ``max_sim_depth``, ``ref_rat``, ``grid_algorithm``, ``box_sorting``, ``fill_ratio``, ``buffer_size``, ``min_block_size``, ``max_block_size``, ``max_ebis_box``, ``eb_min_block_size`` and ``eb_max_block_size`` (see `Domain decomposition`_ and :ref:`Chap:MeshGeneration`).
+* Ghost cells: ``num_ghost``, ``eb_ghost`` and ``lsf_ghost`` (see `Ghost cells`_).
+* Multigrid interpolation: ``mg_interp_order``, ``mg_interp_radius`` and ``mg_interp_weight`` (see `Multigrid interpolation`_).
+* Cut-cell redistribution: ``srd_order`` and ``srd_target_volfrac`` (see `Cut-cell redistribution`_).
+* Interpolation to centroids: ``centroid_interp`` and ``eb_interp`` (see `Interpolation near the EB`_).
+* Mirror deposition of particles near the cut cells: ``mirror_band_radius``, ``mirror_cond_tol``, ``mirror_crease_tol``, ``mirror_max_jacobian`` and ``mirror_min_denom``, which normally do not need adjusting.
+* Diagnostics: ``verbosity``, and the sub-blocks ``realm`` and ``phase_realm``, which set the verbosity and profiling of the realms (see :ref:`Chap:Realm`).
 
 For users, modifying the behavior of ``AmrMesh`` is comparatively easy.
-We have listed the most commonly adjusted grid parameters above, which include the specification of the physical domain, the maximum number of AMR levels that are permitted, as well as how grids are generated.
+The most commonly adjusted grid parameters are the specification of the physical domain, the maximum number of AMR levels that are permitted, and how grids are generated.
 
 Coarse-grid decomposition
 -------------------------
@@ -108,7 +111,7 @@ Two depths bound the grid levels:
 
 .. tip::
 
-   If the deeper of ``mesh.max_eb_depth`` and ``mesh.max_sim_depth`` is greater than the number of refinement ratios specified in ``mesh.ref_rat``, ``chombo-discharge`` will automatically fill in the remaining refinement ratios (padding with the last entry). I.e., one obtains factor 2 refinement everywhere if ``mesh.ref_rat`` is ``[2]``.
+   If the finer of ``mesh.max_eb_depth`` and ``mesh.max_sim_depth`` is greater than the number of refinement ratios specified in ``mesh.ref_rat``, ``chombo-discharge`` will automatically fill in the remaining refinement ratios (padding with the last entry). I.e., one obtains factor 2 refinement everywhere if ``mesh.ref_rat`` is ``[2]``.
 
 Two gridding algorithms are supported, called Tiled mesh refinement and the classical Berger-Rigoutsos refinement algorithm.
 These are discussed in :ref:`Chap:MeshGeneration`, and the user can specify which one to use by setting ``mesh.grid_algorithm`` accordingly.
@@ -151,7 +154,7 @@ Interpolation near the EB
 
 Most data in ``chombo-discharge`` is cell-centered, although data can be interpolated or extrapolated to cell centroids and EB centroids.
 The interpolation type is done by setting ``mesh.centroid_interp`` and ``mesh.eb_interp`` accordingly.
-Currently, we support the following options:
+The following options are supported:
 
 #. ``constant`` i.e., use the cell centered value.
 #. ``linear``, using bi/tri-linear interpolation.

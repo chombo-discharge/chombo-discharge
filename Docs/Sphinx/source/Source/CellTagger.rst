@@ -9,7 +9,7 @@ The ``CellTagger`` parent class is a stand-alone class - it does not have a view
 
 .. tip::
 
-   Here is the `CellTagger C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCellTagger.html>`_
+   Here is the :doxy:`CellTagger C++ API <classCellTagger>`, declared in :doxy:`CD_CellTagger.H <CD__CellTagger_8H>`.
 
 Refinement flags live in a data holder called ``EBAMRTags``, which is a typedef:
 
@@ -25,21 +25,21 @@ It is not possible to add a grid cell to a ``DenseIntVectSet`` if it falls outsi
 Note that ``EBAMRTags`` is *not* set up for communication, and so it is not possible to fill ghost cell regions from other patches.
 The refinement flags themselves are owned by :ref:`Chap:Driver`, and are used to generate new grids that cover all the cell tags.
 
-A part of the current C++ header file for ``CellTagger`` is included below, where we highlight the functions that must be implemented in order to create a new refinement method.
-
-.. _CellTaggerPureFunctions:
-.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
-   :language: c++
-   :dedent: 2
-   :caption: Header file for ``CellTagger``.
-   :lines: 64-77,86-97
-   :emphasize-lines: 6-7,13-14,25-26
-
 Implementing a new ``CellTagger``
 ---------------------------------
 
-To implement a new ``CellTagger``, the pure functions listed in :numref:`CellTaggerPureFunctions` must be implemented.
-Below, we discuss these in turn:
+.. _CellTaggerPureFunctions:
+
+To implement a new ``CellTagger``, three pure virtual functions must be implemented:
+
+.. code-block:: c++
+
+   void regrid() override;
+   void parseOptions() override;
+   bool tagCells(EBAMRTags& a_tags) override;
+
+``CellTagger`` also has virtual functions with defaults that a tagger may override: ``preRegrid``, ``parseRuntimeOptions``, ``prePlot`` and ``variables``.
+Below, we discuss the pure functions in turn:
 
 regrid
 ______
@@ -51,7 +51,7 @@ This routine should reallocate this  storage during regrids.
 tagCells
 ________
 
-When the regrid routine enters, the ``CellTagger`` will be asked to generate the refinement flags through the ``tagCells`` function in :numref:`CellTaggerPureFunctions`. 
+When the regrid routine enters, the ``CellTagger`` will be asked to generate the refinement flags through the ``tagCells`` function.
 This routine should add cells that will be refined, and remove cells that will be coarsened.
 The return value of this function is a boolean that should return ``false`` if no new tags were found.
 While it is possible to skip this test, we note that returning ``true`` also when no new refinement regions were found will trigger a full regrid.
@@ -69,10 +69,10 @@ _________
 It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is the same as the plot file interface in :ref:`Chap:TimeStepper`.
 The function below must then be overridden:
 
-.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
-   :language: c++
-   :lines: 105-111
-   :dedent: 2
+.. code-block:: c++
+
+   VariableTable
+   variables() const override;
 
 It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
 The default implementation publishes no variables.
@@ -92,17 +92,13 @@ These are the list ``ref_boxes`` in the ``stepper.tagger`` block, where each box
      ]
    }
 
-The options common to all cell taggers are given in :numref:`CellTaggerOptions`.
-
 .. _CellTaggerOptions:
-.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.cpp
-   :language: c++
-   :start-at: CellTagger::baseOptions(
-   :end-at: .list("ref_boxes"
-   :caption: Options common to all cell taggers, including the manual refinement boxes and the buffer.
+
+Every cell tagger has the options ``verbosity``, ``buffer`` (see below), ``tag_boxes`` and ``ref_boxes``, in addition to its own; they are listed for each tagger in :ref:`Chap:ReferenceCellTaggers`.
+A tagger defines its options by starting from ``CellTagger::baseOptions``, which declares these common ones.
 
 It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions with the list ``tag_boxes``, whose boxes have the corners ``lo`` and ``hi``.
-Tagging is then only allowed inside the boxes.
+The tagger's own criteria then only tag cells inside the boxes; the refinement boxes are not restricted by them.
 If no boxes are defined, tagging is allowed everywhere.
 
 Adding a buffer
@@ -112,8 +108,8 @@ By default, each MPI rank can only tag grid cells where it owns data, which has 
 Under the hood, the ``DenseIntVectSet`` is an array of boolean values on a patch which is very fast and simple to communicate with MPI. 
 Adding a grid cell for refinement which lies outside the patch will lead to memory corruptions.
 Frequently, however, it is necessary to add *buffer regions* to ensure that an area-of-interest around the tagged region is also refined.
-This is done by growing the final generated tags by ``buffer`` cells, an option of the ``stepper.tagger`` block (see :numref:`CellTaggerOptions`).
-Just before passing the flags into ``AmrMesh`` grid generation routines, the tagged cells are put into a different data holder (``IntVectSet``), and this data holder *can* contain cells that are outside the patch boundaries.		     
+This is done by growing the final generated tags by ``buffer`` cells, an option of the ``stepper.tagger`` block (see :ref:`the common options <CellTaggerOptions>`).
+Just before passing the flags into ``AmrMesh`` grid generation routines, the tagged cells are put into a different data holder (``IntVectSet``), and this data holder *can* contain cells that are outside the patch boundaries.
 
 
 

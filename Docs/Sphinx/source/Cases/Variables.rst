@@ -56,7 +56,7 @@ Derived variables, integrands and tagger conditions may also use these variables
    * - Name
      - Value
    * - ``pos``
-     - The cell centre, a vector. In RZ, ``pos.x`` is the radius and ``pos.y`` the axial coordinate.
+     - The cell center, a vector. In RZ, ``pos.x`` is the radius and ``pos.y`` the axial coordinate.
    * - ``x``, ``y``, ``z``
      - The components of ``pos``.
    * - ``t``
@@ -94,16 +94,16 @@ An expression may use
 
 Six operators take the name of a published or derived variable, or of one component of a vector variable such as ``stepper.field.E.y``, not an expression:
 
-* ``grad(phi)``, the gradient of a scalar, computed with the cell-centred gradient of ``AmrMesh`` after the ghost cells of ``phi`` are filled;
+* ``grad(phi)``, the gradient of a scalar, computed with the cell-centered gradient of ``AmrMesh`` after the ghost cells of ``phi`` are filled;
 * ``div(v)``, the divergence of a vector, as the sum of the gradients of its components, with the term :math:`v_r/r` in axisymmetric coordinates;
 * ``max_all(phi)`` and ``min_all(phi)``, the largest and smallest value over the valid cells of every level that are not covered: a number for a scalar, and for a vector a vector of the largest or smallest value of each component, which may come from different cells;
-* ``argmax(phi)`` and ``argmin(phi)``, the position of the cell centre where a scalar is largest or smallest, as ``pos`` gives it. Ties go to the first such cell, counting the levels from the coarsest and the boxes in order, on the lowest MPI rank that has one. They take a scalar; for a vector, take its norm in a derived variable, or one component.
+* ``argmax(phi)`` and ``argmin(phi)``, the position of the cell center where a scalar is largest or smallest, as ``pos`` gives it. Ties go to the first such cell, counting the levels from the coarsest and the boxes in order, on the lowest MPI rank that has one. They take a scalar; for a vector, take its norm in a derived variable, or one component.
 
 The results of ``max_all``, ``min_all``, ``argmax`` and ``argmin`` are the same in every cell, so ``norm(pos - argmax(phi)) < 1e-3`` is true near the maximum of ``phi``.
 
 A derived name may not contain dots. A vector derived variable is written as ``<name>.x``, ``<name>.y`` and ``<name>.z``.
 
-Derived variables are evaluated at cell centres on the gas phase, for each plot file, on the valid cells of every level.
+Derived variables are evaluated at cell centers on the gas phase, for each plot file, on the valid cells of every level.
 Covered cells are 0, and the values are averaged from finer to coarser levels, weighted by volume fraction.
 Each variable an expression reads is filled once per plot file; nothing is kept from one plot file to the next.
 In a cell with several volumes, the volumes are not evaluated separately.

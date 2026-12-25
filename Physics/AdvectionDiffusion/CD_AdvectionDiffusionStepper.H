@@ -123,6 +123,12 @@ public:
 
   /**
    * @brief Advance the solution by one time step using the selected integrator.
+   * @details Heun's method computes k1 = div(J) of the state, the intermediate state yp = state - dt*k1, k2 = div(J)
+   * of yp, and the final state state - dt*(k1 + k2)/2. The IMEX method computes the explicit advective divergence,
+   * scales it by the volume fraction, and uses it as the source of a Crank-Nicolson diffusion solve; without diffusion
+   * it is a forward Euler advection step. The intermediate states are fetched from the AmrMesh scratch pool. At the
+   * end, the state is coarsened conservatively and its ghost cells are interpolated. With debug enabled, rank 0 prints
+   * the relative change in mass over the step.
    * @param[in] a_dt Time step size in seconds.
    * @return The time step actually used (equal to a_dt).
    */

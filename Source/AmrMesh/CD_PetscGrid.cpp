@@ -707,7 +707,7 @@ PetscGrid::definePetscRows() noexcept
   }
 
   // The rows installed above are local to this rank. Offset them to global rows, then fill ghost cells so that they
-  // hold the global rows of neighbouring boxes, including boxes owned by other ranks.
+  // hold the global rows of neighboring boxes, including boxes owned by other ranks.
   for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
     const DisjointBoxLayout& dbl  = m_levelGrids[lvl]->getGrids();
     const DataIterator&      dit  = dbl.dataIterator();
