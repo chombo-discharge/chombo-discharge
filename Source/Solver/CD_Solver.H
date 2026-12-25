@@ -131,6 +131,7 @@ public:
   virtual void
   regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) = 0;
 
+#ifdef CH_USE_HDF5
   /**
    * @brief Declare the data that the solver writes to a level of a checkpoint file.
    * @param[in,out] a_checkpoint Data of the level.
@@ -146,6 +147,7 @@ public:
    */
   virtual void
   readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) = 0;
+#endif
 
   /**
    * @brief The variables the solver publishes.
