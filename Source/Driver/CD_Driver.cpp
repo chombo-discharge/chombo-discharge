@@ -1330,7 +1330,7 @@ Driver::options()
                 "a cell spacing that differs between directions, and for simulation levels finer than "
                 "mesh.max_eb_depth), 'chombo-discharge' (Chombo's moments, generated in parallel), or "
                 "'chombo' (Chombo's own serial generator, for testing)")
-              .defaultValue(std::string("chombo-discharge"))
+              .defaultValue(std::string("polyhedral"))
               .choices({"chombo-discharge", "chombo", "polyhedral"})
               .add<int>(
                 "geometry_scan_level",
@@ -1505,8 +1505,8 @@ Driver::options()
               .add<Real>(
                 "refine_angles",
                 "Refine cut cells whose normal differs by more than this angle from that of a nearby cut "
-                "cell, i.e. refine curved surfaces. 180 or more refines none by curvature. With polyhedral "
-                "geometry it also decides where the geometry is resolved, unless geometry.refine_angles is set")
+                "cell, i.e. refine curved surfaces. 180 or more refines none by curvature. Where the polyhedral "
+                "geometry is resolved is geometry.refine_angles")
               .defaultValue(30.0)
               .minimum(0.0)
               .unit("degree")
@@ -2756,7 +2756,6 @@ Driver::buildGeometryGrids(const ProblemDomain& a_startDomain)
                                      amrDomains,
                                      m_amr->getProbLo(),
                                      startDx,
-                                     m_refineAngle,
                                      m_amr->getNumberOfEbGhostCells(),
                                      m_amr->getEbMinBlockSize(),
                                      m_amr->getEbMaxBlockSize());

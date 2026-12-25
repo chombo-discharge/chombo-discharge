@@ -44,7 +44,7 @@ Time stepping, output and regrids.
      - Write the time spent in each part of every regrid, plot file and checkpoint file to pout. Advanced.
    * - ``geometry_generation``
      - string
-     - ``chombo-discharge``
+     - ``polyhedral``
      - The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for a cell spacing that differs between directions, and for simulation levels finer than mesh.max\_eb\_depth), 'chombo-discharge' (Chombo's moments, generated in parallel), or 'chombo' (Chombo's own serial generator, for testing). One of ``chombo-discharge``, ``chombo``, ``polyhedral``.
    * - ``geometry_scan_level``
      - integer
@@ -157,7 +157,7 @@ Time stepping, output and regrids.
    * - ``refine_angles``
      - number
      - ``30.0``
-     - Refine cut cells whose normal differs by more than this angle from that of a nearby cut cell, i.e. refine curved surfaces. 180 or more refines none by curvature. With polyhedral geometry it also decides where the geometry is resolved, unless geometry.refine\_angles is set. At least ``0.0``. Unit: degree. Can be changed while running; takes effect at the next regrid.
+     - Refine cut cells whose normal differs by more than this angle from that of a nearby cut cell, i.e. refine curved surfaces. 180 or more refines none by curvature. Where the polyhedral geometry is resolved is geometry.refine\_angles. At least ``0.0``. Unit: degree. Can be changed while running; takes effect at the next regrid.
    * - ``refine_electrodes``
      - integer
      - ``0``
@@ -388,8 +388,8 @@ The geometry.
      - With the polyhedral geometry generator, write the boxes of every geometry level and the time spent making them to pout. Advanced.
    * - ``refine_angles``
      - number
-     - ``-1.0``
-     - With the polyhedral geometry generator, resolve the geometry finer where the surface normal turns by more than this angle between neighboring cells. Negative uses driver.refine\_angles. Unit: degree.
+     - ``5.0``
+     - With the polyhedral geometry generator, resolve the geometry finer where the surface normal turns by more than this angle between neighboring cells. Independent of driver.refine\_angles, which refines the AMR grids. At least ``0.0``. Unit: degree.
    * - ``tag_boxes``
      - list of objects
      - ``[]``

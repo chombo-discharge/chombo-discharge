@@ -112,13 +112,13 @@ Values given on the command line take precedence over the case file, so changing
 Restarting with polyhedral geometry
 -----------------------------------
 
-With ``driver.geometry_generation = polyhedral``, a simulation that writes checkpoints (``driver.checkpoint_interval > 0``) also writes the geometry, once, to :file:`chk/<output_names>.graph.<dim>d.hdf5`.
+With ``driver.geometry_generation = polyhedral``, the default, a simulation that writes checkpoints (``driver.checkpoint_interval > 0``) also writes the geometry, once, to :file:`chk/<output_names>.graph.<dim>d.hdf5`.
 The file holds the grids the geometry was generated on and, for every cell the implicit function was evaluated in, what it gave: the cell and face states and the surface of every cut cell.
 Every checkpoint records the file, relative to its own directory, together with an identifier the file carries.
 Any simulation that generates its geometry -- a new one, or a restart from a checkpoint without a graph file -- writes a new graph file and replaces one of the same name.
 
 A restart reads the geometry from that file instead of generating it, so the simulation continues on exactly the geometry it was checkpointed with, on any number of MPI ranks.
-The settings the geometry was generated with -- the refinement angle (``geometry.refine_angles``, or ``driver.refine_angles``), ``driver.refine_electrodes``, ``driver.refine_dielectrics``, and the EB tile sizes and ghost cells -- are then taken from the file for the geometry, and each one that differs in the case is reported in :file:`pout.0`.
+The settings the geometry was generated with -- the refinement angle (``geometry.refine_angles``), ``driver.refine_electrodes``, ``driver.refine_dielectrics``, and the EB tile sizes and ghost cells -- are then taken from the file for the geometry, and each one that differs in the case is reported in :file:`pout.0`.
 The grid tags still use the values in the case, since they may change during a run; only the geometry is fixed by the file.
 The restart aborts if
 

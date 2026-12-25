@@ -265,7 +265,6 @@ public:
    * refine some cut cell of it, read as an AMR level.
    * @param[in] a_probLo       Lower-left corner of the domain.
    * @param[in] a_startDx      Grid spacing on a_startDomain in each direction.
-   * @param[in] a_refineAngle  Driver's tag angle, in degrees; boxes split by it unless refine_angle is set.
    * @param[in] a_maxGhostEB   Ghost cells a box is grown by when it is classified. At most half the tile size.
    * @param[in] a_minBlockSize Tile the grids are built with, from AmrMesh.eb_min_block_size.
    * @param[in] a_maxBlockSize Super-tile the boxes are cut to, a whole number of a_minBlockSize, from
@@ -282,7 +281,6 @@ public:
             const Vector<ProblemDomain>& a_amrDomains,
             const RealVect&              a_probLo,
             const RealVect&              a_startDx,
-            const Real                   a_refineAngle,
             const int                    a_maxGhostEB,
             const int                    a_minBlockSize,
             const int                    a_maxBlockSize);
@@ -705,15 +703,13 @@ protected:
 
   /**
    * @brief Angle, in degrees, between neighboring normals above which an irregular box is split.
-   * @details The angle the grids are built or were read with: m_inputRefineAngle if that is set, otherwise the angle
-   * the Driver tags with.
+   * @details The angle the grids are built or were read with: m_inputRefineAngle, or the angle stored in the graph
+   * file.
    */
   Real m_refineAngle;
 
   /**
    * @brief Angle, in degrees, the grids are built with, from ComputationalGeometry.refine_angles.
-   * @details Optional. Negative, the default, means the grids are built with the angle the Driver tags with,
-   * Driver.refine_angles.
    */
   Real m_inputRefineAngle;
 
