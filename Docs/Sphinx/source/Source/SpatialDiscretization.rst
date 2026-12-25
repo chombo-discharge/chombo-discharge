@@ -204,11 +204,12 @@ Polyhedral moments
 ^^^^^^^^^^^^^^^^^^
 
 The two approaches above concern *where* cut-cells are located.
-A separate question is what the discrete moments of a cut-cell actually are, and ``chombo-discharge`` offers a second answer to it, selected by
+A separate question is what the discrete moments of a cut-cell actually are, and ``chombo-discharge`` offers a second answer to it.
+The polyhedral method is the default; Chombo's moments are selected by
 
 .. code-block:: json
 
-   "driver": { "geometry_generation": "polyhedral" }
+   "driver": { "geometry_generation": "chombo-discharge" }
 
 ``Chombo`` computes the moments of a cut-cell by integrating the implicit function over the cell, which makes the face apertures third-order accurate.
 It never forms a surface: the moments are the primary object, and there is no geometry behind them from which they could be recomputed.
@@ -388,19 +389,18 @@ Given two normal vectors :math:`\mathbf{n}` and :math:`\mathbf{n}^\prime`, the c
 where :math:`\theta_c` is a threshold angle for grid refinement, ``driver.refine_angles``.
 
 The geometry itself is resolved by the same test: when it is generated, a box holding the surface is split into finer boxes where neighboring normals turn by more than the angle.
-With a negative ``geometry.refine_angles`` it uses ``driver.refine_angles``, so the geometry is resolved where the Driver refines.
-A positive value gives it its own angle:
+The geometry has its own angle, ``geometry.refine_angles``, which is 5 degrees unless the case sets it:
 
 .. code-block:: json
 
    "geometry": { "refine_angles": 45.0 }
 
-The angle is in degrees.
+The angle is in degrees, and does not depend on ``driver.refine_angles``.
 
 A larger angle than the Driver's makes the geometry cheaper to generate.
 Where the Driver then refines further than the geometry was resolved, the finer cells are cut from the coarser cells' polyhedra rather than from the implicit function.
 The surface there is therefore no more accurate than on the level where the geometry stopped, and cutting the cells costs time when the grids are made.
-A smaller angle resolves the geometry where the Driver does not refine, which costs time and memory and gains nothing.
+A smaller angle, such as the default, resolves the geometry finer than the Driver refines, which costs time and memory when the geometry is generated.
 
 Multi-valued cells are refined as well.
 Where, and how far, these geometric tags refine can be restricted with boxes in physical space, each with a depth:

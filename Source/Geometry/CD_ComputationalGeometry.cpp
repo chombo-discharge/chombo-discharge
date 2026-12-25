@@ -65,7 +65,7 @@ ComputationalGeometry::ComputationalGeometry()
     m_probLo(RealVect::Zero),
     m_eps0(1.0),
     m_refineAngle(0.0),
-    m_inputRefineAngle(-1.0),
+    m_inputRefineAngle(5.0),
     m_maxGhostEB(0),
     m_startLevel(0),
     m_stopLevel(0),
@@ -189,10 +189,13 @@ ComputationalGeometry::options()
                          "spent making them to pout")
               .defaultValue(false)
               .advanced()
-              .add<Real>("refine_angles",
-                         "With the polyhedral geometry generator, resolve the geometry finer where the surface normal "
-                         "turns by more than this angle between neighboring cells. Negative uses driver.refine_angles")
-              .defaultValue(-1.0)
+              .add<Real>(
+                "refine_angles",
+                "With the polyhedral geometry generator, resolve the geometry finer where the surface normal "
+                "turns by more than this angle between neighboring cells. Independent of driver.refine_angles, "
+                "which refines the AMR grids")
+              .defaultValue(5.0)
+              .minimum(0.0)
               .unit("degree")
               .list("tag_boxes",
                     ComputationalGeometry::tagBoxOptions(),
@@ -827,7 +830,6 @@ ComputationalGeometry::makeGrids(const ProblemDomain&         a_startDomain,
                                  const Vector<ProblemDomain>& a_amrDomains,
                                  const RealVect&              a_probLo,
                                  const RealVect&              a_startDx,
-                                 const Real                   a_refineAngle,
                                  const int                    a_maxGhostEB,
                                  const int                    a_minBlockSize,
                                  const int                    a_maxBlockSize)
@@ -837,8 +839,7 @@ ComputationalGeometry::makeGrids(const ProblemDomain&         a_startDomain,
     pout() << "ComputationalGeometry::makeGrids" << endl;
   }
 
-  // The grids are split by the geometry's own angle if it has one, otherwise by the angle the Driver tags with.
-  const Real refineAngle = (m_inputRefineAngle >= 0.0) ? m_inputRefineAngle : a_refineAngle;
+  const Real refineAngle = m_inputRefineAngle;
 
   if (m_readGraph) {
     this->readGrids(a_startDomain,
@@ -1415,9 +1416,7 @@ ComputationalGeometry::readGrids(const ProblemDomain& a_startDomain,
     return ss.str();
   };
 
-  report("the refinement angle (ComputationalGeometry.refine_angles, otherwise Driver.refine_angles)",
-         str(m_refineAngle),
-         str(a_refineAngle));
+  report("the refinement angle (ComputationalGeometry.refine_angles)", str(m_refineAngle), str(a_refineAngle));
   report("the number of EB ghost cells", str(m_maxGhostEB), str(a_maxGhostEB));
   report("AmrMesh.eb_min_block_size", str(m_minBlockSize), str(a_minBlockSize));
   report("AmrMesh.eb_max_block_size", str(m_maxBlockSize), str(a_maxBlockSize));
@@ -2847,7 +2846,7 @@ ComputationalGeometry::exceedsCurvature(const Box& a_box, const int a_level, con
     }
   }
 
-  // The angle the grids are built with: ComputationalGeometry.refine_angles if set, otherwise Driver.refine_angles.
+  // The angle the grids are built with, ComputationalGeometry.refine_angles.
   const Real cosThreshold = std::cos(m_refineAngle * Units::pi / 180.0);
 
   SplitReason ring = SplitReason::None;

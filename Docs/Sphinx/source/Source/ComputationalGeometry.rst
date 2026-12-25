@@ -189,7 +189,7 @@ The options of ``ComputationalGeometry`` are in the ``geometry`` block of the ca
   A name the file does not define stops the run.
 * ``verbose`` makes every member function announce itself in ``pout``.
 * ``profile`` reports the levels and timings of the grid generation.
-* ``refine_angles`` splits irregular boxes whose normals differ by more than this angle; a negative value uses ``driver.refine_angles``.
+* ``refine_angles`` splits irregular boxes whose normals differ by more than this angle, 5 degrees by default.
 * ``tag_boxes`` is a list of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
 * ``polyhedral`` and ``scan`` hold the options of the polyhedral generator and of the ``chombo-discharge`` generator, chosen by ``driver.geometry_generation``.
 
