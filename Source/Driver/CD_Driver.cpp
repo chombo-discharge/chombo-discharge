@@ -1135,13 +1135,14 @@ Driver::setupAndRun()
 
   this->setup(dischargeInputFile, m_initialRegrids, m_restart, restartFile);
 
-  // Every class has read its block by now, so a block that nothing read is a mistake in the case.
-  if (dischargeCase != nullptr) {
+  // Every class has read its block by now, so a block that nothing read is a mistake in the case. Generating only the
+  // geometry builds no time stepper, so its blocks are unread and its variables unpublished, and neither is checked.
+  if (dischargeCase != nullptr && !m_geometryOnly) {
     dischargeCase->checkUnread();
   }
 
   // The expressions of the derived variables can be checked once every class publishes its variables.
-  if (!(m_derived.isNull())) {
+  if (!(m_derived.isNull()) && !m_geometryOnly) {
     m_derived->check(this->publishedVariables());
 
     this->checkDiagnostics();
