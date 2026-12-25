@@ -424,11 +424,11 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/pip
-          key: docs-pip-py3.12-sphinx5.0.0-rtd-bibtex
+          key: docs-pip-py3.12-sphinx9.1.1-shibuya2026.7.12-bibtex
 
       - name: Install Python dependencies
         run: |
-          python3 -m pip install sphinx==5.0.0 sphinx_rtd_theme sphinxcontrib-bibtex
+          python3 -m pip install sphinx==9.1.1 shibuya==2026.7.12 sphinxcontrib-bibtex
 
       - name: Build doxygen
         run: |
