@@ -343,7 +343,6 @@ The installation has the layout
    <prefix>/bin/discharge2d.ex               the binaries for 2D, 3D and axisymmetric cases
    <prefix>/bin/discharge3d.ex
    <prefix>/bin/dischargerz.ex
-   <prefix>/bin/convert_inputs.py
    <prefix>/share/chombo-discharge/          headers, libraries and makefiles of chombo-discharge and Chombo,
                                              the case templates and the case schemas
 
@@ -364,7 +363,6 @@ shared binaries in :file:`$DISCHARGE_HOME/Exec/Discharge`.
                                               run a case, with mpirun if -np is given
    discharge schema [--dim 2|3|RZ]            write the schema of a case to standard output
    discharge binary case.json                 print the binary that runs a case
-   discharge convert <args>                   convert a ParmParse input file into a case
    discharge migrate case.json                bring a case up to the current case version
 
 For example, a new ``Electrostatics`` case is started, checked and run with

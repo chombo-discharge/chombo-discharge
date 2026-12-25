@@ -53,10 +53,9 @@
 std::string dischargeInputFile;
 
 const Options* dischargeApplicationOptions = nullptr;
-ParmParse*     dischargeParser;
-Case*          dischargeCase       = nullptr;
-int            dischargeRunSegment = -1;
-bool           dischargeCheckOnly  = false;
+Case*          dischargeCase               = nullptr;
+int            dischargeRunSegment         = -1;
+bool           dischargeCheckOnly          = false;
 std::string    dischargeCheckDirectory;
 
 namespace {
@@ -174,9 +173,6 @@ initialize(int argc, char* argv[])
 
     std::exit(0);
   }
-
-  // Some Chombo classes query ParmParse for settings of their own. They find an empty table, and take their defaults.
-  dischargeParser = new ParmParse(0, nullptr, nullptr, nullptr);
 
   // 'run' and 'check' name what the launch does with the case that follows. Without them, the case is run.
   int first = 1;
@@ -366,7 +362,6 @@ finalize()
 {
   Case::setActive(nullptr);
 
-  delete dischargeParser;
   delete dischargeCase;
 
   dischargeCase = nullptr;

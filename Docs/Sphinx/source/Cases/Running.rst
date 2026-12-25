@@ -44,8 +44,6 @@ The ``discharge`` command
      - Writes the schema of a dimension.
    * - ``discharge binary case.json``
      - Prints the binary that runs a case.
-   * - ``discharge convert ...``
-     - Converts a ParmParse input file into a case.
    * - ``discharge migrate case.json``
      - Brings a case up to the current case version.
 

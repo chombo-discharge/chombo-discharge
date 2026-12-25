@@ -526,4 +526,4 @@ Bug reports
 ``chombo-discharge`` is probably not bug-free.
 If you encounter unexpected behaviour, please open an issue at
 `github.com/chombo-discharge/chombo-discharge/issues <https://github.com/chombo-discharge/chombo-discharge/issues>`_.
-Include a minimal reproducible example (inputs file and build flags) where possible.
+Include a minimal reproducible example (case file and build flags) where possible.
