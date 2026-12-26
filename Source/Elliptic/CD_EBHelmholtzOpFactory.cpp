@@ -14,7 +14,6 @@
 #include <sstream>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <BaseIVFactory.H>
 #include <CH_Timer.H>
 #include <EBCellFactory.H>
@@ -314,15 +313,6 @@ EBHelmholtzOpFactory::MGnewOp(const ProblemDomain& a_fineDomain, int a_depth, bo
   CH_TIME("EBHelmholtzOpFactory::MGnewOp(ProblemDomain, int, bool)");
 
   EBHelmholtzOp* mgOp = nullptr;
-
-  // First, check if multigrid should be turned off completely.
-  ParmParse pp;
-  bool      turnOffMG = false;
-  pp.query("turn_off_multigrid", turnOffMG);
-  if (turnOffMG) {
-    pout() << "turning off multigrid for EBHelmholtzOpFactory because 'turn_off_multigrid' = true" << endl;
-    return mgOp;
-  }
 
   // Find the AMR level corresponding to a coarsen of a_fineDomain by a factor 2^a_depth. This will issue a run-time
   // error if the domain is not found!

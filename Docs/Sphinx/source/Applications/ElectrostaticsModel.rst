@@ -50,8 +50,16 @@ For a more general way of specifying the space charge, ``FieldStepper`` has a pu
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
-   :lines: 240-246
+   :lines: 208-214
    :dedent: 2
+
+In a case file, ``stepper.rho`` sets the space charge in both phases as a function setting of the position ``pos``:
+
+.. code-block:: json
+
+   {
+     "rho": {"kind": "expression", "expr": "1E-6 * exp(-dot(pos, pos) / 0.01)"}
+   }
 
 Setting the surface charge
 --------------------------
@@ -61,8 +69,22 @@ For a more general way of specifying the surface charge, ``FieldStepper`` has a 
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
-   :lines: 248-253
+   :lines: 216-221
    :dedent: 2
+
+In a case file, ``stepper.sigma`` sets the surface charge as a function setting of the position ``pos``.
+
+Setting the voltage
+-------------------
+
+The applied voltage is 1 unless it is set. In a case file, the top-level ``voltage`` sets it as a function setting of
+the time ``t``:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 10E3}
+   }
 
 .. _Chap:FieldStepperConfiguration: 
 
@@ -72,8 +94,10 @@ Solver configuration
 The ``FieldStepper`` has relatively few configuration options, which are mostly limited to setting the space and surface charge.
 The configuration options for ``FieldStepper`` are given below:
 
-.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.cpp
+   :language: c++
+   :start-at: FieldStepper::options()
+   :end-at: return table;
 
 .. important::
 

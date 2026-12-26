@@ -24,6 +24,7 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_Initialize.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -61,7 +62,24 @@ public:
   void
   setupAndRun();
 
+  /**
+   * @brief The options of the Driver, which form the driver block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
 protected:
+  /**
+   * @brief The driver block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief If true, plot files carry the lower-left corner of the domain in their header.
+   */
+  bool m_useProbLo;
+
   /**
    * @brief Index space
    */
@@ -91,18 +109,6 @@ protected:
    * @brief Input file
    */
   std::string m_inputFile;
-
-  /**
-   * @brief True if m_inputFileContents holds the input file as it was when the ParmParse table was last built from it.
-   * @details Only used on rank 0.
-   */
-  bool m_hasInputFileContents;
-
-  /**
-   * @brief Contents of the input file when the ParmParse table was last built from it.
-   * @details Only used on rank 0.
-   */
-  std::string m_inputFileContents;
 
   /**
    * @brief Name of realm where Driver allocates his data. This is always Realm::Primal.
@@ -765,6 +771,13 @@ protected:
   coarsenTags(EBAMRTags& a_cellTags) const noexcept;
 
   /**
+   * @brief The variables Driver publishes: the cell tags, the ranks and loads of each realm, and the level-sets.
+   * @return The variables.
+   */
+  VariableTable
+  variables() const;
+
+  /**
    * @brief Get number of plot variables
    * @return Returns the number of internal plot variables that Driver will write to file.
    */
@@ -838,12 +851,10 @@ protected:
   getFinestTagLevel(const EBAMRTags& a_cellTags) const;
 
   /**
-   * @brief Rebuild the ParmParse table from the input file and the command line, if the input file changed.
-   * @details The input file counts as changed if its contents differ from those the table was last built from. Rank 0
-   * reads the file and broadcasts the result, so all ranks rebuild the table together.
+   * @brief Read the case again, if its file changed.
    */
   void
-  rebuildParmParse();
+  rereadCase();
 };
 
 #include <CD_NamespaceFooter.H>

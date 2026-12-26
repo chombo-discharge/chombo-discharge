@@ -13,11 +13,11 @@ To compile:
 
 To run with MPI:
 
-```mpirun -np <num_proc> program2d.*ex convergence2d.inputs```
+```mpirun -np <num_proc> program2d.*ex convergence2d.json```
 
 # Output
 
 The output shows the Linf/L1/L2 errors. 
 To get the output in a plot-friendly form, re-route the standard output to a file, e.g.
 
-```mpirun -np <num_proc> program2d.*ex convergence2d.inputs >& convergence.dat```
+```mpirun -np <num_proc> program2d.*ex convergence2d.json >& convergence.dat```
