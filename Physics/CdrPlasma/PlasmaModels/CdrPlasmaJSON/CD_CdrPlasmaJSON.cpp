@@ -591,7 +591,7 @@ CdrPlasmaJSON::initializeNeutralSpecies()
 
     // Density is rho = P*Na/(T*R)
     m_gasDensity = [&p = this->m_gasPressure, &T = this->m_gasTemperature](const RealVect& a_position) -> Real {
-      return (p(a_position) * Units::atm2pascal * Units::Na) / (T(a_position) * Units::R);
+      return (p(a_position) * Units::Na) / (T(a_position) * Units::R);
     };
   }
   else if (gasLaw == "table") {
