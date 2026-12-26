@@ -1290,7 +1290,7 @@ protected:
    * @param[in] a_gradPhi Density gradients for plasma species.
    * @param[in] a_dt      Time step
    * @param[in] a_dx      Grid resolution in each direction
-   * @param[in] a_kappa   Cut-cell volume fraction
+   * @param[in] a_kappa   Cut-cell volume fraction. Higher-order propensities divide by the fluid volume of the cell.
    */
   virtual void
   updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>& a_kmcReactions,
