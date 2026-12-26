@@ -15,7 +15,7 @@ In a case file, ``GeometryStepper`` is selected by its type and takes no other s
    "stepper": {"type": "GeometryStepper"}
 
 With ``"max_steps": 0`` in the ``driver`` block, the run builds the geometry and the grids, writes one plot file and stops.
-The driver variables that the plot file holds are chosen by ``driver.plt_vars``; ``"levelset"`` shows the level-set functions of the gas and solid phases and ``"mpi_rank"`` the rank that owns each box.
+The driver variables that the plot file holds are chosen by ``driver.plt_vars``; ``"levelset"`` shows the level-set functions of the gas and solid phases and ``"ranks"`` the rank that owns each box.
 The refinement comes from ``driver.refine_electrodes``, ``driver.refine_dielectrics`` and ``driver.refine_angles``.
 
 .. tip::
