@@ -1,0 +1,45 @@
+# ====================================================================================================
+# Driver class options
+# ====================================================================================================
+Driver.max_steps               = 10
+Driver.stop_time               = 1E-9
+Driver.plot_interval           = 5
+Driver.plt_vars                = 0         ## The input files' way of saying none
+Driver.output_names            = sample
+Driver.write_restart_files     = false
+Driver.max_steps               = 20        ## A key defined twice keeps its last value
+
+# ====================================================================================================
+# AmrMesh class options
+# ====================================================================================================
+AmrMesh.lo_corner     = -1 -1
+AmrMesh.hi_corner     = 1 1
+AmrMesh.ref_rat       = 2 2 4
+Realm.verbosity       = 2
+
+# ====================================================================================================
+# ComputationalGeometry class options
+# ====================================================================================================
+ComputationalGeometry.file                = coaxial.ebg
+ComputationalGeometry.param.radius        = 1E-3
+ComputationalGeometry.param.offsets       = 1 2.5 three
+ComputationalGeometry.num_tag_boxes       = 1
+ComputationalGeometry.tag_box1_lo         = -1 -1
+ComputationalGeometry.tag_box1_hi         = 1 1
+ComputationalGeometry.tag_box1_depth      = 2
+ComputationalGeometry.tag_box2_depth      = 3              ## Not counted by num_tag_boxes
+PolyhedralGeometryShop.max_refinement     = 2
+ScanShop.box_sorting                      = std
+
+# ====================================================================================================
+# Stepper, solver and application options
+# ====================================================================================================
+ItoKMCGodunovStepper.max_dt     = 0.1
+ItoKMCGodunovStepper.min_dt     = 1.e-12
+ItoKMCGodunovStepper.cfl        = 0.8
+FieldSolverMG.gmg_exit_tol      = 1.0E-10
+FieldSolverMG.ksp_rtol          = 1E-6
+CdrCTU.limit_slopes             = true
+CdrCTU.bc.x.lo                  = data 0.0
+ItoKMCStreamerTagger.buffer     = 2
+ItoKMC.potential                = -1.5E3

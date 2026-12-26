@@ -106,35 +106,51 @@ ItoKMCTagger<S>::setPhase(const phase::which_phase a_phase) noexcept
 }
 
 template <typename S>
-int
-ItoKMCTagger<S>::getNumberOfPlotVariables() const noexcept
+VariableTable
+ItoKMCTagger<S>::variables() const
 {
-  CH_TIME("ItoKMCTagger::getNumberOfPlotVariables");
+  CH_TIME("ItoKMCTagger::variables");
   if (m_verbosity > 5) {
-    pout() << m_name + "::getNumberOfPlotVariables" << endl;
+    pout() << m_name + "::variables" << endl;
   }
 
-  return m_plotData ? m_numTagFields : 0;
-}
+  std::vector<std::string> names;
 
-template <typename S>
-Vector<std::string>
-ItoKMCTagger<S>::getPlotVariableNames() const noexcept
-{
-  CH_TIME("ItoKMCTagger::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::getPlotVariableNames" << endl;
+  for (int i = 0; i < m_numTagFields; i++) {
+    names.emplace_back("Tag field-" + std::to_string(i));
   }
 
-  Vector<std::string> plotVars;
+  VariableTable table;
 
-  if (m_plotData) {
-    for (int i = 0; i < m_numTagFields; i++) {
-      plotVars.push_back("Tag field-" + std::to_string(i));
-    }
-  }
+  // The tag fields are computed together and copied to the plot data, with zero in the covered cells.
+  table.add(
+    "tag_fields",
+    "",
+    VariableTable::Kind::Cell,
+    Location::Cell::Center,
+    names,
+    m_plotData,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      CH_assert(m_isDefined);
 
-  return plotVars;
+      this->computeTagFields();
+
+      for (int i = 0; i < m_numTagFields; i++) {
+        const EBAMRCellData& tagField = m_tagFields[i];
+
+        const Interval srcInterv(0, 0);
+        const Interval dstInterv(a_comp, a_comp);
+
+        m_amr
+          ->copyData(a_output, *tagField[a_level], a_level, a_outputRealm, tagField.getRealm(), dstInterv, srcInterv);
+
+        DataOps::setCoveredValue(a_output, *m_amr->getCoveredCells(a_outputRealm, m_phase)[a_level], a_comp, 0.0);
+
+        a_comp++;
+      }
+    });
+
+  return table;
 }
 
 template <typename S>
@@ -149,38 +165,6 @@ ItoKMCTagger<S>::getTagFields() noexcept
   CH_assert(m_isDefined);
 
   return m_tagFields;
-}
-
-template <typename S>
-void
-ItoKMCTagger<S>::writePlotData(LevelData<EBCellFAB>& a_output,
-                               int&                  a_icomp,
-                               const std::string&    a_outputRealm,
-                               const int             a_level) const noexcept
-{
-  CH_TIME("ItoKMCTagger::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::writePlotData" << endl;
-  }
-
-  CH_assert(m_isDefined);
-
-  if (m_plotData) {
-    this->computeTagFields();
-
-    for (int i = 0; i < m_numTagFields; i++) {
-      const EBAMRCellData& tagField = m_tagFields[i];
-
-      const Interval srcInterv(0, 0);
-      const Interval dstInterv(a_icomp, a_icomp);
-
-      m_amr->copyData(a_output, *tagField[a_level], a_level, a_outputRealm, tagField.getRealm(), dstInterv, srcInterv);
-
-      DataOps::setCoveredValue(a_output, *m_amr->getCoveredCells(a_outputRealm, m_phase)[a_level], a_icomp, 0.0);
-
-      a_icomp++;
-    }
-  }
 }
 
 template <typename S>

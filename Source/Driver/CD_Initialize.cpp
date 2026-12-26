@@ -14,12 +14,14 @@
 #if defined(CH_MPI) || defined(CH_USE_PETSC)
 #include <mpi.h>
 #endif
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
 #include <unistd.h>
+#include <vector>
 
 // Chombo includes
 #include <parstream.H>
@@ -29,10 +31,19 @@
 // Our includes
 #include <CD_Initialize.H>
 #include <CD_DischargeIO.H>
+#include <CD_Driver.H>
+#include <CD_Random.H>
+#include <CD_FieldSolverGMG.H>
+#include <CD_FieldSolverMG.H>
+#ifdef CH_USE_PETSC
+#include <CD_FieldSolverAMG.H>
+#endif
+#include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
 std::string dischargeInputFile;
 ParmParse*  dischargeParser;
+Case*       dischargeCase = nullptr;
 
 #if defined(CH_USE_PETSC)
 PetscErrorCode
@@ -59,9 +70,60 @@ initialize(int argc, char* argv[])
 #endif
 #endif
 
+  // A file ending in .json is a case: the remaining arguments are overrides of the form path=value, and the case is
+  // flattened into ParmParse's table for the classes that read ParmParse. Any other file is a ParmParse input file.
+  const std::string jsonSuffix = ".json";
+
+  // 'schema' writes the schema of a case for this build to standard output, and ends the run.
+  if (argc >= 2 && std::string(argv[1]) == "schema") {
+    if (procID() == 0) {
+      Case::Json schema = Case::schema();
+
+      schema["properties"]["driver"]   = Driver::options().schema();
+      schema["properties"]["mesh"]     = AmrMesh::options().schema();
+      schema["properties"]["random"]   = Random::options().schema();
+      schema["properties"]["geometry"] = ComputationalGeometry::options().schema();
+
+      // Blocks whose class is chosen by their 'type' key, such as stepper.field, are described by the schema of each
+      // class.
+      std::vector<const Options*> typedTables = {&FieldSolverGMG::options(), &FieldSolverMG::options()};
+#ifdef CH_USE_PETSC
+      typedTables.push_back(&FieldSolverAMG::options());
+#endif
+
+      for (const Options* table : typedTables) {
+        Case::Json def = table->schema();
+
+        def["properties"]["type"] = {{"const", table->name()}, {"description", "The class of the block."}};
+
+        schema["$defs"][table->name()] = def;
+      }
+
+      std::cout << schema.dump(2) << std::endl;
+    }
+
+#if defined(CH_USE_PETSC)
+    PetscFinalize();
+#elif defined(CH_MPI)
+    MPI_Finalize();
+#endif
+
+    std::exit(0);
+  }
+
   if (argc >= 2) {
     dischargeInputFile = argv[1];
-    dischargeParser    = new ParmParse(argc - 2, argv + 2, nullptr, argv[1]);
+
+    if (dischargeInputFile.size() > jsonSuffix.size() &&
+        dischargeInputFile.compare(dischargeInputFile.size() - jsonSuffix.size(), jsonSuffix.size(), jsonSuffix) == 0) {
+      dischargeCase   = new Case(dischargeInputFile, std::vector<std::string>(argv + 2, argv + argc));
+      dischargeParser = new ParmParse(0, nullptr, nullptr, nullptr);
+
+      ParmParseBridge::define(*dischargeCase);
+    }
+    else {
+      dischargeParser = new ParmParse(argc - 2, argv + 2, nullptr, argv[1]);
+    }
   }
   else {
     dischargeInputFile = "<No file provided>";
@@ -154,6 +216,9 @@ int
 finalize()
 {
   delete dischargeParser;
+  delete dischargeCase;
+
+  dischargeCase = nullptr;
 
   CH_TIMER_REPORT();
 

@@ -20,6 +20,7 @@
 // Our includes
 #include <CD_Timer.H>
 #include <CD_BoxSorting.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -60,6 +61,13 @@ public:
    * @brief Destructor (does nothing)
    */
   ~ScanShop() override;
+
+  /**
+   * @brief The options of the generator, which form the geometry.scan block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Disallow copy construction.

@@ -238,7 +238,7 @@ Allocating particles
 :ref:`Chap:AmrMesh` has a simple function for allocating a ``ParticleContainer<P, Traits>``:
 
 .. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 215-225
+   :lines: 216-226
    :dedent: 2
    :language: c++
 
@@ -401,7 +401,7 @@ Downstream code must first *register* the ghost width(s) it needs; only register
 The ghost width is a **minimum**, measured in *destination* cells:
 
 .. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1949-1950
+   :lines: 1957-1958
    :language: c++
    :dedent: 2
 
@@ -529,7 +529,7 @@ Conversely, if the particle is close to the EB a small step will be used.
 The algorithms that intersect the particles are part of :ref:`Chap:AmrMesh`, and the ray-casting variant is called as follows:
 
 .. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1294-1303
+   :lines: 1302-1311
    :language: c++
    :dedent: 2
 
@@ -564,7 +564,7 @@ ___________________
 To deposit the particle weight on the mesh, the user can call ``AmrMesh::depositWeight``:
 
 .. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1060-1068
+   :lines: 1068-1076
    :language: c++
    :dedent: 2
 
@@ -575,7 +575,7 @@ To deposit a *derived* per-particle quantity (e.g. weight times a payload column
 Surface (EB) deposition of the weight column onto an ``EBAMRIVData`` is available through an overload of ``AmrMesh::depositParticles``:
 
 .. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1041-1046
+   :lines: 1049-1054
    :language: c++
    :dedent: 2
 
@@ -690,7 +690,7 @@ ______________________
 To interpolate mesh data onto a payload column, the user can call ``AmrMesh::interpolateParticles``:
 
 .. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1156-1163
+   :lines: 1164-1171
    :language: c++
    :dedent: 2
 
@@ -723,7 +723,7 @@ Simple particle visualization can be performed by writing ``H5Part`` compatible 
 This is done through the function ``writeH5Part`` in the ``DischargeIO`` namespace, with the following signature:
 
 .. literalinclude:: ../../../../Source/Utilities/CD_DischargeIO.H
-   :lines: 203-208
+   :lines: 207-212
    :language: c++
 
 This routine permits particles to be written (in parallel, when using MPI) into a file readable by VisIt.

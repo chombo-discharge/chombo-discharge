@@ -53,6 +53,21 @@ public:
   FieldSolverMG();
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
+   * @brief Add the PETSc algebraic multigrid options to a table.
+   * @details These are added in builds without PETSc too, so that the options do not depend on the build.
+   * @param[in,out] a_table The table.
+   */
+  static void
+  addAlgebraicMultigridOptions(Options& a_table);
+
+  /**
    * @brief Disallowed copy constructor.
    * @param[in] a_other Other solver
    */

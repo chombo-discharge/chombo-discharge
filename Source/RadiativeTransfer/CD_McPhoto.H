@@ -346,19 +346,6 @@ public:
   virtual void
   writePlotFile() override;
 
-  /**
-   * @brief Write plot data
-   * @param[in,out] a_output       Output data holder
-   * @param[in,out] a_comp         Starting component where we begin to write data to a_output
-   * @param[in]     a_outputRealm  Realm where a_output belongs
-   * @param[in]     a_level        Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_comp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const noexcept override;
-
 #ifdef CH_USE_HDF5
   /**
    * @brief Write checkpoint data into handle
@@ -380,18 +367,12 @@ public:
 #endif
 
   /**
-   * @brief Get output plot names
-   * @return Returns a list of plot variable names.
+   * @brief The variables this solver publishes: the isotropic photon density, the source term, and the photons of each
+   * list deposited on the mesh.
+   * @return The variables.
    */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Get number of output variables
-   * @return Returns number of plot variables that will be written to file in writePlotData
-   */
-  virtual int
-  getNumberOfPlotVariables() const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Count number of photons in particle list

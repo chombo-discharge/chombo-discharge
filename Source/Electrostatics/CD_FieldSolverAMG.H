@@ -51,6 +51,13 @@ public:
   FieldSolverAMG();
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Disallowed copy constructor.
    * @param[in] a_other Other solver
    */
