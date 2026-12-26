@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_RadiativeTransferSpecies.H>
@@ -20,22 +19,15 @@
 
 using namespace Physics::RadiativeTransfer;
 
-RadiativeTransferSpecies::RadiativeTransferSpecies()
+RadiativeTransferSpecies::RadiativeTransferSpecies(const Real a_kappa)
 {
   CH_TIME("RadiativeTransferSpecies::RadiativeTransferSpecies");
 
-  // This stuff sets the name and a constnat kappa taken from the input script
   m_name = "RadiativeTransferSpecies";
 
-  // Set constant kappa.
-  ParmParse pp("RadiativeTransferStepper");
-
-  Real kappa;
-  pp.get("kappa", kappa);
-
   // Set the spatially varying absorption coefficient to a constant.
-  m_kappa = [kappa](const RealVect& /*a_pos*/) -> Real {
-    return kappa;
+  m_kappa = [a_kappa](const RealVect& /*a_pos*/) -> Real {
+    return a_kappa;
   };
 }
 

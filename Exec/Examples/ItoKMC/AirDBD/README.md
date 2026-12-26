@@ -1,36 +1,30 @@
 ## Exec/Examples/ItoKMC/AirDBD
 
-This example runs a model of 2D and 3D streamer discharges over a dielectric surface.
-the input scripts and plasma chemistry are defined in
+This example runs a model of 2D and 3D streamer discharges over a dielectric surface: a live wheel electrode above a
+dielectric box (`profile.ebg`). It uses the Ito-KMC model, with surface and solid species on the dielectric.
+For an explanation of the chemistry parameters, see the
+[chombo-discharge documentation](https://chombo-discharge.github.io/chombo-discharge/Applications/ItoKMC.html#json-0d-chemistry-interface).
 
-* Plasma chemistry: air_chemistry.json
-* Input files: example.inputs
+Case files:
 
-This model uses an Ito-KMC model.
-For a further explanation to the parameters in the chemistry file, see the [chombo-discharge documentation](https://chombo-discharge.github.io/chombo-discharge/Applications/ItoKMC.html#json-0d-chemistry-interface).
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
 
-# Compilation
+Data files:
 
-To compile:
+* `bolsig_air.dat`: transport data for air, computed with BOLSIG+.
+* `N2_molar_fraction.dat`: the molar fraction of N2.
+* `initial_particles.dat`: the initial particles.
+* `chemistry.json`: the plasma chemistry, with comments. The case files hold the same chemistry in
+  `stepper.physics.chemistry` and do not read this file.
+* `energy_sharing.json`: a different chemistry, which no case reads.
 
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=2 program```
+To run:
 
-or in 3D
+```
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
+```
 
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=3 program```
-
-# Running the example
-
-To run with MPI:
-
-```mpirun -np <num_proc> program2d.*ex example.inputs
-
-or in 3D
-
-```mpirun -np <num_proc> program3d.*ex example.inputs
-
-The user can select between different algorithms and initial conditions in the input script and chemistry file. 
-
-# Output
-
-Output is given to HDF5 files in the plt folder.
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
+The algorithms and initial conditions are set in the case files. Output is written to HDF5 files in the `plt` folder.
