@@ -80,7 +80,7 @@ FieldSolverMG::options()
       .runtime()
       .advanced();
 
-    EllipticSolverChain::addOptions(ret, "gmg_", {"bicgstab", "gmres"}, 10);
+    EllipticSolverChain::addOptions(ret, "", {"bicgstab", "gmres"}, 10);
     FieldSolverGMG::addMultigridOptions(ret);
 
     FieldSolverMG::addAlgebraicMultigridOptions(ret);
@@ -199,7 +199,7 @@ FieldSolverMG::parseSolverSettings()
   m_gmg->m_caseBlock    = m_caseBlock;
 
   m_gmg->parseMultigridSettings();
-  m_gmg->parseKrylovSettings("gmg_");
+  m_gmg->parseKrylovSettings("");
   m_gmg->parseKappaSource();
 
   m_gmg->m_multigridBcOrder    = m_bcOrder;

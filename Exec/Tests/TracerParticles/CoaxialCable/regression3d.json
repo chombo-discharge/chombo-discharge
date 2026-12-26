@@ -32,6 +32,6 @@
       "plot_velocity": true,
       "volume_scale": false
     },
-    "integration": "rk2"
+    "integrator": "heun"
   }
 }

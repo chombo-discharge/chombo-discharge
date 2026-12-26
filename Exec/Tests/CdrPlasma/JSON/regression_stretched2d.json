@@ -6,12 +6,12 @@
     "value": 20000.0
   },
   "driver": {
-    "geometry_generation": "polyhedral",
+    "geometry_generator": "polyhedral",
     "plot_interval": 10,
     "checkpoint_interval": 10,
     "regrid_interval": 5,
     "initial_regrids": 4,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 15.0
   },
   "mesh": {
@@ -38,10 +38,10 @@
       "gmg_min_iter": 5,
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -63,7 +63,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "max_dt": 1e-11,
     "physics": {

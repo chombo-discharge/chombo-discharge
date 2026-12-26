@@ -5,7 +5,7 @@
     "plot_interval": 10,
     "checkpoint_interval": 100,
     "initial_regrids": 4,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 15.0
   },
   "mesh": {

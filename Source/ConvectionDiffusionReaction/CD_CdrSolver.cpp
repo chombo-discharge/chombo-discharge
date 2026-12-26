@@ -2790,7 +2790,7 @@ CdrSolver::baseOptions(const std::string& a_name)
   table.add<int>("verbosity", "Amount of diagnostic output from the solver; above 5 every call is traced")
     .defaultValue(-1)
     .runtime()
-    .add<std::vector<std::string>>("plt_vars",
+    .add<std::vector<std::string>>("plot_vars",
                                    "Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile "
                                    "species only), 'dco' (diffusion coefficient, diffusive species only), 'src' "
                                    "(source term) and 'ebflux' (flux through the embedded boundary)")
@@ -2933,7 +2933,7 @@ CdrSolver::parsePlotVariables()
   m_plotSource               = false;
   m_plotEbFlux               = false;
 
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
 
   const int num = static_cast<int>(str.size());
 

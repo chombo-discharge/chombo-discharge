@@ -8,8 +8,8 @@
     "checkpoint_interval": -1,
     "initial_regrids": 2,
     "max_steps": 1000,
-    "output_names": "RadialOutflow2d",
-    "plt_vars": [],
+    "output_name": "RadialOutflow2d",
+    "plot_vars": [],
     "allow_coarsening": false,
     "grow_geo_tags": 0,
     "refine_angles": 180.0

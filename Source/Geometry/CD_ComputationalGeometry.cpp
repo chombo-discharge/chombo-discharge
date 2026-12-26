@@ -83,7 +83,7 @@ ComputationalGeometry::ComputationalGeometry()
   const Options&   options = ComputationalGeometry::options();
   const Case::Json block   = Case::active().block("geometry", options, "ComputationalGeometry");
 
-  m_verbose          = options.value<bool>(block, "verbose");
+  m_verbose          = options.value<int>(block, "verbosity") > 0;
   m_inputRefineAngle = options.value<Real>(block, "refine_angles");
   m_profile          = options.value<bool>(block, "profile");
 
@@ -181,8 +181,9 @@ ComputationalGeometry::options()
                 "passed as written, a number or boolean as JSON writes it, and a list as its elements "
                 "separated by spaces")
               .defaultValue(Case::Json::object())
-              .add<bool>("verbose", "Write the name of every member function of the geometry to pout as it runs")
-              .defaultValue(false)
+              .add<int>("verbosity",
+                        "Above 0, write the name of every member function of the geometry to pout as it runs")
+              .defaultValue(-1)
               .advanced()
               .add<bool>("profile",
                          "With the polyhedral geometry generator, write the boxes of every geometry level and the time "
@@ -689,7 +690,7 @@ ComputationalGeometry::buildGeometries(const ProblemDomain& a_finestDomain,
   // physical ones only for a grid spacing that is the same in every direction.
   if (m_generator != Generator::PolyhedralShop && a_finestDx != a_finestDx[0] * RealVect::Unit) {
     MayDay::Error("ComputationalGeometry::buildGeometries - only the polyhedral generator supports a grid spacing "
-                  "that differs between directions (driver.geometry_generation = polyhedral)");
+                  "that differs between directions (driver.geometry_generator = polyhedral)");
   }
 
   // Build the composite implicit functions and then the GeometryService* objects which can be passed to Chombo.

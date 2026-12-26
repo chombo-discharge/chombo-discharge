@@ -76,7 +76,7 @@ ScanShop::ScanShop(const BaseIF&        a_localGeom,
 const Options&
 ScanShop::options()
 {
-  static const Options table = Options("scan", "Options of the chombo-discharge geometry generator")
+  static const Options table = Options("scan", "Options of the scan geometry generator")
                                  .add<bool>("profile",
                                             "Write the time spent in each step of the chombo-discharge geometry "
                                             "generation to pout and to ScanShopReport.dat")

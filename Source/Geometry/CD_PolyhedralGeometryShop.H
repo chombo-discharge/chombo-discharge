@@ -974,7 +974,7 @@ protected:
 
   /**
    * @brief Whether the member functions that run once per level or per phase announce themselves in pout.
-   * PolyhedralGeometryShop.verbose, off by default. The functions that run per cell never announce themselves.
+   * geometry.polyhedral.verbosity above 0, off by default. The functions that run per cell never announce themselves.
    */
   bool m_verbose;
 

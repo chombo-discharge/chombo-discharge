@@ -41,11 +41,11 @@ ItoKMCBackgroundEvaluator::ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics
   this->parseOptions();
 
   // Parse BackgroundEvaluator-specific options
-  m_maxFieldExitCrit   = this->option<Real>("max_field_exit_crit");
-  m_relFieldExitCrit   = this->option<Real>("rel_field_exit_crit");
+  m_maxFieldExitCrit   = this->option<Real>("max_field_growth");
+  m_relFieldExitCrit   = this->option<Real>("rel_field_growth");
   m_opticalSolver      = this->caseBlock().contains("optical_solver") ? this->option<std::string>("optical_solver")
                                                                       : std::string("");
-  m_maxInitialTimeStep = this->option<Real>("max_initial_time_step");
+  m_maxInitialTimeStep = this->option<Real>("max_first_dt");
 }
 
 const Options&
@@ -54,11 +54,11 @@ ItoKMCBackgroundEvaluator::options()
   static const Options
     table = ItoKMCGodunovStepper::godunovOptions("ItoKMCBackgroundEvaluator",
                                                  "Evolves the background ionization until the field settles")
-              .add<Real>("max_field_exit_crit",
+              .add<Real>("max_field_growth",
                          "Stop when the largest field has grown by more than this fraction of the largest background "
                          "(space-charge-free) field. 0 or less never stops")
               .defaultValue(0.0)
-              .add<Real>("rel_field_exit_crit",
+              .add<Real>("rel_field_growth",
                          "Stop when the field in any cell differs from the background field by more than this "
                          "fraction. 0 or less never stops")
               .defaultValue(0.0)
@@ -66,7 +66,7 @@ ItoKMCBackgroundEvaluator::options()
                                 "Name of the CDR species whose density and source are integrated and reported each "
                                 "step, e.g. an optically emitting excited state. Nothing is reported when absent")
               .optional()
-              .add<Real>("max_initial_time_step", "Largest first time step. 0 places no limit")
+              .add<Real>("max_first_dt", "Largest first time step. 0 places no limit")
               .unit("s")
               .defaultValue(0.0);
 
@@ -143,12 +143,12 @@ ItoKMCBackgroundEvaluator::advance(const Real a_dt)
   bool abortCondition = false;
   if ((m_maxFieldChange > m_maxFieldExitCrit) && (m_maxFieldExitCrit > 0.0)) {
     pout() << "ItoKMCBackgroundEvaluator -- stopping because the max field (in any cell) "
-           << "changed by more than specified threshold (max_field_exit_crit)" << endl;
+           << "changed by more than specified threshold (max_field_growth)" << endl;
     abortCondition = true;
   }
   if ((m_relFieldChange > m_relFieldExitCrit) && (m_relFieldExitCrit > 0.0)) {
     pout() << "ItoKMCBackgroundEvaluator -- stopping because the relative field change in a cell "
-           << "is larger than specified threshold (rel_field_exit_crit)" << endl;
+           << "is larger than specified threshold (rel_field_growth)" << endl;
     abortCondition = true;
   }
   if (abortCondition) {

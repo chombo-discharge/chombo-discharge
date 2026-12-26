@@ -6,8 +6,8 @@
     "checkpoint_interval": 10,
     "regrid_interval": 10,
     "max_steps": 0,
-    "output_names": "petscexample3d",
-    "plt_vars": ["levelset", "ranks"],
+    "output_name": "petscexample3d",
+    "plot_vars": ["levelset", "ranks"],
     "grow_geo_tags": 0,
     "refine_angles": 45.0,
     "refine_electrodes": 1
@@ -35,7 +35,7 @@
       "bc.y.hi": ["neumann", 0.0],
       "bc.z.lo": ["dirichlet", 0.0],
       "bc.z.hi": ["dirichlet", 0.0],
-      "plt_vars": ["phi", "rho", "E", "Esol", "sigma"],
+      "plot_vars": ["phi", "rho", "E", "Esol", "sigma"],
       "use_regrid_slopes": true,
       "ksp_type": "gmres",
       "ksp_gmres_restart": 30,
@@ -57,7 +57,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "verbosity": 2
   }

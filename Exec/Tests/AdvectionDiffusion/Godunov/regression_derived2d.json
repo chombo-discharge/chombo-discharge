@@ -8,8 +8,8 @@
     "checkpoint_interval": 5,
     "initial_regrids": 2,
     "stop_time": 100.0,
-    "output_names": "advection2d",
-    "plt_vars": [],
+    "output_name": "advection2d",
+    "plot_vars": [],
     "allow_coarsening": false,
     "grow_geo_tags": 0,
     "refine_angles": 180.0

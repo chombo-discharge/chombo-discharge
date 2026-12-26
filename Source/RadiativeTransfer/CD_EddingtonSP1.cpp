@@ -80,7 +80,7 @@ EddingtonSP1::options()
       .defaultValue(true)
       .runtime()
       .advanced()
-      .add<std::vector<std::string>>("plt_vars",
+      .add<std::vector<std::string>>("plot_vars",
                                      "Variables written to plot files: 'phi' (isotropic photon density) and 'src' "
                                      "(source term)")
       .defaultValue(std::vector<std::string>{"phi", "src"})
@@ -168,13 +168,13 @@ EddingtonSP1::options()
       .defaultValue(std::string("vcycle"))
       .choices({"vcycle", "wcycle"})
       .atRegrid()
-      .add<int>("gmg_bc_order",
+      .add<int>("bc_order",
                 "Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and "
                 "Dirichlet conditions. Lower orders are used where the fit would reach too far")
       .defaultValue(2)
       .minimum(1)
       .atRegrid()
-      .add<int>("gmg_bc_weight",
+      .add<int>("bc_weight",
                 "Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights "
                 "them all equally")
       .defaultValue(2)
@@ -473,7 +473,7 @@ EddingtonSP1::parsePlotVariables()
   m_plotPhi    = false;
   m_plotSource = false;
 
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
 
   const int num = static_cast<int>(str.size());
 
@@ -509,8 +509,8 @@ EddingtonSP1::parseMultigridSettings()
   m_multigridExitTolerance = this->option<Real>("gmg_exit_tol");
   m_multigridExitHang      = this->option<Real>("gmg_exit_hang");
   m_minCellsBottom         = this->option<int>("gmg_min_cells");
-  m_multigridBcOrder       = this->option<int>("gmg_bc_order");
-  m_multigridBcWeight      = this->option<int>("gmg_bc_weight");
+  m_multigridBcOrder       = this->option<int>("bc_order");
+  m_multigridBcWeight      = this->option<int>("bc_weight");
   m_multigridRefluxFree    = (this->option<std::string>("gmg_coarse_fine_fluxes") == "coarsen");
 
   // Fetch the desired bottom solver from the input script. We look for things like EddingtonSP1.gmg_bottom_solver =

@@ -164,25 +164,25 @@ void
 FieldSolverGMG::addStencilOptions(Options& a_table)
 {
   a_table
-    .add<int>("gmg_bc_order",
+    .add<int>("bc_order",
               "Order of the least-squares fit for the gradient on electrode surfaces. Needs mesh.num_ghost "
               "and mesh.eb_ghost at least this large")
     .defaultValue(2)
     .minimum(1)
     .atRegrid()
-    .add<int>("gmg_bc_weight",
+    .add<int>("bc_weight",
               "Distance weighting of the fit on electrode surfaces: points are weighted by distance to the power "
               "-weight, and 0 weights them all equally")
     .defaultValue(2)
     .minimum(0)
     .atRegrid()
-    .add<int>("gmg_jump_order",
+    .add<int>("jump_order",
               "Order of the least-squares fit for the gradient on surfaces between gas and dielectrics. Needs "
               "mesh.num_ghost at least this large")
     .defaultValue(2)
     .minimum(1)
     .atRegrid()
-    .add<int>("gmg_jump_weight",
+    .add<int>("jump_weight",
               "Distance weighting of the fit on surfaces between gas and dielectrics: points are weighted by distance "
               "to the power -weight, and 0 weights them all equally")
     .defaultValue(2)
@@ -379,10 +379,10 @@ FieldSolverGMG::parseStencilSettings()
   if (m_verbosity > 5) {
     pout() << "FieldSolverGMG::parseStencilSettings()" << endl;
   }
-  m_multigridBcOrder    = this->option<int>("gmg_bc_order");
-  m_multigridBcWeight   = this->option<int>("gmg_bc_weight");
-  m_multigridJumpOrder  = this->option<int>("gmg_jump_order");
-  m_multigridJumpWeight = this->option<int>("gmg_jump_weight");
+  m_multigridBcOrder    = this->option<int>("bc_order");
+  m_multigridBcWeight   = this->option<int>("bc_weight");
+  m_multigridJumpOrder  = this->option<int>("jump_order");
+  m_multigridJumpWeight = this->option<int>("jump_weight");
 
   CH_assert(m_multigridBcOrder > 0);
   CH_assert(m_multigridBcWeight >= 0);
@@ -799,10 +799,10 @@ FieldSolverGMG::setupHelmholtzFactory()
 
   // Kill the simulation if the use asked for stencils that are unreachable due to too few ghost cells.
   if (m_multigridBcOrder > m_amr->getNumberOfGhostCells()) {
-    MayDay::Abort("FieldSolverGMG.gmg_bc_order is larger than number of ghost cells");
+    MayDay::Abort("FieldSolverGMG.bc_order is larger than number of ghost cells");
   }
   if (m_multigridJumpOrder > m_amr->getNumberOfGhostCells()) {
-    MayDay::Abort("FieldSolverGMG.gmg_jump_order is larger than number of ghost cells");
+    MayDay::Abort("FieldSolverGMG.jump_order is larger than number of ghost cells");
   }
   if (!(m_multigridRelaxFactor > 0.0 && m_multigridRelaxFactor <= 2.0)) {
     MayDay::Abort("FieldSolverGMG.gmg_relax_factor must be 0 < gmg_relax_factor <= 2 ");

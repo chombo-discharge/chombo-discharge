@@ -96,7 +96,7 @@ FieldSolver::baseOptions(const std::string& a_name)
   }
 
   table
-    .add<std::vector<std::string>>("plt_vars",
+    .add<std::vector<std::string>>("plot_vars",
                                    "Variables written to plot files: 'phi' (potential), 'rho' (space charge density), "
                                    "'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' "
                                    "(relative permittivity) and 'sigma' (surface charge density)")
@@ -724,7 +724,7 @@ FieldSolver::parsePlotVariables()
   m_plotSigma              = false;
   m_plotElectricFieldSolid = false;
 
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
   const int                      num = static_cast<int>(str.size());
 
   if (num > 0) {

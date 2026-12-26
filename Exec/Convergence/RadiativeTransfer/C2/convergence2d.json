@@ -7,7 +7,7 @@
     "regrid_interval": 10,
     "stop_time": 1e-09,
     "max_steps": 1000,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 15.0
   },
   "mesh": {

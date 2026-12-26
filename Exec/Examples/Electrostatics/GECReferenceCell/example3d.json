@@ -40,16 +40,16 @@
       "gmg_min_iter": 5,
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_bottom_solver": ["simple", 32],
       "gmg_smoother": ["red_black"]
     },
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     }
   }
 }

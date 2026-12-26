@@ -13,7 +13,7 @@
     "regrid_interval": 10,
     "initial_regrids": 2,
     "max_steps": 0,
-    "plt_vars": []
+    "plot_vars": []
   },
   "mesh": {
     "lo_corner": [-0.07, 0.0, -0.07],
@@ -40,7 +40,7 @@
       "bc.x.lo": ["neumann", 0.0],
       "bc.x.hi": ["neumann", 0.0],
       "bc.y.lo": ["dirichlet", 1.0],
-      "plt_vars": ["phi", "rho", "E", "Esol"],
+      "plot_vars": ["phi", "rho", "E", "Esol"],
       "solver": ["gmg", "gmres"],
       "krylov_retry_interval": 1,
       "gmg_verbosity": 10,
@@ -52,10 +52,10 @@
       "gmg_exit_tol": 1e-10,
       "gmg_min_cells": 8,
       "gmg_drop_order": 256,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -71,7 +71,7 @@
       }
     },
     "K_inception": 12,
-    "plt_vars": ["alpha", "eta", "K", "Uinc", "bg_rate", "emission", "poisson", "T"],
+    "plot_vars": ["alpha", "eta", "K", "Uinc", "bg_rate", "emission", "poisson", "T"],
     "physics": {
       "alpha": {
         "kind": "table",

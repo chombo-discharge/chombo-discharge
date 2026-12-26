@@ -6,7 +6,7 @@
     "checkpoint_interval": 10,
     "regrid_interval": 10,
     "max_steps": 20,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 15.0,
     "refine_electrodes": -1,
     "refine_dielectrics": -1
@@ -27,7 +27,7 @@
     "type": "MeshODEStepper",
     "ode": {
       "verbosity": -1,
-      "plt_vars": ["phi", "rhs"],
+      "plot_vars": ["phi", "rhs"],
       "use_regrid_slopes": false
     },
     "frequency": 10,

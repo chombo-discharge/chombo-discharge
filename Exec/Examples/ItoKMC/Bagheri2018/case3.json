@@ -6,16 +6,16 @@
     "value": 18750.0
   },
   "driver": {
-    "geometry_generation": "polyhedral",
-    "output_dt": 1e-09,
+    "geometry_generator": "polyhedral",
+    "plot_dt": 1e-09,
     "diagnostics_dt": 1e-09,
     "plot_interval": 100,
     "checkpoint_interval": -1,
     "initial_regrids": 5,
     "stop_time": 1.6e-08,
     "max_steps": 1000000,
-    "output_names": "case3",
-    "plt_vars": [],
+    "output_name": "case3",
+    "plot_vars": [],
     "grow_geo_tags": 4,
     "refine_angles": 15
   },
@@ -68,21 +68,21 @@
       "type": "McPhoto",
       "*": {
         "max_photons_per_cell": 128,
-        "plt_vars": ["phi", "src_phot"]
+        "plot_vars": ["phi", "src_phot"]
       }
     },
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "abort_max_field": 10000,
     "min_particle_advection_cfl": 0.1,
     "fluid_advection_diffusion_cfl": 0.9,
     "min_dt": 1e-11,
     "max_dt": 1e-10,
-    "max_growth_dt": 1.2,
-    "max_shrink_dt": 1.2,
+    "max_dt_growth": 1.2,
+    "max_dt_shrink": 1.2,
     "physics": {
       "type": "ItoKMCJSON",
       "chemistry_file": "chemistry3.json",

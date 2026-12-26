@@ -642,12 +642,12 @@ for test in config.sections():
 
                         runCommand = executable + " " + inputFile
 
-                    def driver_options(output_names, restart_step):
+                    def driver_options(output_name, restart_step):
                         """
                         The Driver options that tests.py sets on the command line, as paths into the case.
                         """
                         driver   = " driver."
-                        options  = driver + "output_names="        + str(output_names)
+                        options  = driver + "output_name="         + str(output_name)
                         options += driver + "plot_interval="       + str(nplot)
                         options += driver + "checkpoint_interval=" + str(nplot)
                         options += driver + "max_steps="           + str(nsteps)

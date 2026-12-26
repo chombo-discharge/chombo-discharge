@@ -3775,7 +3775,7 @@ CdrPlasmaStepper::baseOptions(const std::string& a_name, const std::string& a_de
     .defaultValue(0.8)
     .minimum(0.0)
     .runtime()
-    .add<Real>("relax_time",
+    .add<Real>("relax_dt_factor",
                "Limits the time step to this multiple of the dielectric relaxation time eps0/sigma. Use a value of "
                "about 1 or less with explicit field coupling. With semi-implicit coupling the limit is not needed, and "
                "a large value switches it off")
@@ -3867,7 +3867,7 @@ CdrPlasmaStepper::parseRelaxationTime()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaStepper::parseRelaxationTime()" << endl;
   }
-  m_relaxTime = this->option<Real>("relax_time");
+  m_relaxTime = this->option<Real>("relax_dt_factor");
 
   if (m_relaxTime < 0.0) {
     MayDay::Error("CdrPlasmaStepper::parseRelaxationTime - relaxation time cannot be negative");

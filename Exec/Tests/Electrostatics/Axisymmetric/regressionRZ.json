@@ -2,13 +2,13 @@
   "version": 1,
   "dim": "RZ",
   "driver": {
-    "geometry_generation": "polyhedral",
+    "geometry_generator": "polyhedral",
     "plot_interval": 10,
     "regrid_interval": 10,
     "checkpoint_interval": 10,
     "max_steps": 0,
-    "output_names": "axisymmetricRZ",
-    "plt_vars": []
+    "output_name": "axisymmetricRZ",
+    "plot_vars": []
   },
   "mesh": {
     "lo_corner": [0, -3.2, 0.0],
@@ -47,10 +47,10 @@
       "gmg_max_iter": 200,
       "gmg_exit_tol": 1e-13,
       "gmg_min_cells": 8,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -58,7 +58,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     }
   },
   "app": {

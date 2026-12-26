@@ -28,7 +28,7 @@
     "field": {
       "type": "FieldSolverGMG",
       "bc.y.hi": ["neumann", 0.0],
-      "plt_vars": ["phi", "rho", "E", "sigma"],
+      "plot_vars": ["phi", "rho", "E", "sigma"],
       "solver": ["gmg", "gmres"],
       "krylov_retry_interval": 1,
       "gmg_verbosity": 10,
@@ -38,10 +38,10 @@
       "gmg_min_iter": 5,
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -49,7 +49,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "box_sorting": "shuffle"
   }
