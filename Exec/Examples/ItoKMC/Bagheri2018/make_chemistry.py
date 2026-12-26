@@ -21,7 +21,7 @@ Only the paper's case 3 is set up: background ionization n_e = n_i = 1e9 m^-3, a
 Carlo photons with Zheleznyak's absorption function, which is the model the paper's three-term Helmholtz fit
 approximates.
 
-Run this script in this directory to rewrite bagheri2018_coefficients.dat and case3.json.
+Run this script in this directory to rewrite bagheri2018_coefficients.dat and chemistry3.json.
 """
 
 import json
@@ -171,6 +171,6 @@ def chemistry(density, weight):
 
 
 # The background holds 6e3 electrons and 6e3 positive ions in the domain, with one electron per computational particle.
-with open("case3.json", "w") as f:
+with open("chemistry3.json", "w") as f:
     json.dump(chemistry(1.0e9, 1), f, indent=2)
     f.write("\n")

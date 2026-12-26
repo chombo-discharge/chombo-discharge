@@ -16,7 +16,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_ItoKMCJSON.H>
@@ -43,6 +42,35 @@ ItoKMCJSON::ItoKMCJSON() : m_verbose(false), m_previewRates(false), m_abortOnUnk
   this->parseDebug();
   this->parseAlgorithm();
   this->parseJSON();
+  this->checkJSON();
+
+  this->parseChemistry();
+}
+
+ItoKMCJSON::ItoKMCJSON(const nlohmann::json& a_chemistry)
+  : m_verbose(false), m_previewRates(false), m_abortOnUnknownKeys(true)
+{
+  CH_TIME("ItoKMCJSON::ItoKMCJSON(json)");
+
+  m_className    = "ItoKMCJSON";
+  m_hasKMCSolver = false;
+
+  this->parseVerbose();
+  this->parsePPC();
+  this->parseDebug();
+  this->parseAlgorithm();
+
+  m_json = a_chemistry;
+
+  this->checkJSON();
+
+  this->parseChemistry();
+}
+
+void
+ItoKMCJSON::parseChemistry()
+{
+  CH_TIME("ItoKMCJSON::parseChemistry");
 
   // Initialize the gas law and background species
   this->initializeGasLaw();
@@ -430,6 +458,47 @@ ItoKMCJSON::checkMolarFraction(const RealVect& a_position) const noexcept
   }
 }
 
+const Options&
+ItoKMCJSON::options()
+{
+  static const Options table = ItoKMCPhysics::baseOptions("ItoKMCJSON",
+                                                          "Plasma model read from a chemistry specification")
+                                 .add<bool>("verbose", "Print what the model does")
+                                 .add<std::string>("chemistry_file",
+                                                   "File with the chemistry, unless chemistry is given")
+                                 .optional()
+                                 .object("chemistry", "The chemistry")
+                                 .optional()
+                                 .add<std::string>("unknown_keys", "What to do with unknown keys in the chemistry")
+                                 .choices({"warn", "abort"})
+                                 .add<bool>("print_rates", "Write the fluid rates to a file")
+                                 .defaultValue(false)
+                                 .add<Real>("print_rates_minEN", "Smallest reduced field of the rates")
+                                 .unit("Td")
+                                 .defaultValue(1.0)
+                                 .add<Real>("print_rates_maxEN", "Largest reduced field of the rates")
+                                 .unit("Td")
+                                 .defaultValue(1000.0)
+                                 .add<int>("print_rates_num_points", "Number of reduced fields")
+                                 .defaultValue(200)
+                                 .minimum(2)
+                                 .add<std::string>("print_rates_spacing", "Spacing of the reduced fields")
+                                 .defaultValue(std::string("exponential"))
+                                 .add<std::string>("print_rates_filename", "File the rates are written to")
+                                 .defaultValue(std::string("fluid_rates.dat"))
+                                 .add<RealVect>("print_rates_pos", "Position at which the rates are evaluated")
+                                 .unit("m")
+                                 .defaultValue(RealVect::Zero);
+
+  return table;
+}
+
+const Options&
+ItoKMCJSON::physicsOptions() const
+{
+  return ItoKMCJSON::options();
+}
+
 void
 ItoKMCJSON::parseVerbose() noexcept
 {
@@ -438,9 +507,7 @@ ItoKMCJSON::parseVerbose() noexcept
     pout() << m_className + "::parseVerbose" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbose", m_verbose);
+  m_verbose = this->option<bool>("verbose");
 }
 
 void
@@ -453,23 +520,7 @@ ItoKMCJSON::parseJSON()
 
   const std::string baseError = m_className + "::parseJSON";
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("chemistry_file", m_jsonFile);
-
-  std::string unknownKeys;
-
-  pp.get("unknown_keys", unknownKeys);
-
-  if (unknownKeys == "abort") {
-    m_abortOnUnknownKeys = true;
-  }
-  else if (unknownKeys == "warn") {
-    m_abortOnUnknownKeys = false;
-  }
-  else {
-    this->throwParserError(baseError + " -- 'unknown_keys' must be 'warn' or 'abort'");
-  }
+  m_jsonFile = this->option<std::string>("chemistry_file");
 
   if (!(this->doesFileExist(m_jsonFile))) {
     const std::string parseError = baseError + " -- file '" + m_jsonFile + "' does not exist";
@@ -486,28 +537,51 @@ ItoKMCJSON::parseJSON()
 
     m_json = nlohmann::json::parse(f, callback, allowExceptions, ignoreComments);
 
-    this->checkKeys(m_json,
-                    {"gas",
-                     "plasma species",
-                     "photon species",
-                     "alpha",
-                     "eta",
-                     "plasma reactions",
-                     "photoionization",
-                     "electrode emission",
-                     "dielectric emission",
-                     "domain emission",
-                     "field emission",
-                     "particle placement",
-                     "surface species",
-                     "surface reactions",
-                     "solid species"},
-                    "(top level)");
-
     if (m_verbose) {
       pout() << m_className + "::parseJSON - done reading file!" << endl;
     }
   }
+}
+
+void
+ItoKMCJSON::checkJSON()
+{
+  CH_TIME("ItoKMCJSON::checkJSON");
+  if (m_verbose) {
+    pout() << m_className + "::checkJSON" << endl;
+  }
+
+  const std::string baseError = m_className + "::checkJSON";
+
+  const std::string unknownKeys = this->option<std::string>("unknown_keys");
+
+  if (unknownKeys == "abort") {
+    m_abortOnUnknownKeys = true;
+  }
+  else if (unknownKeys == "warn") {
+    m_abortOnUnknownKeys = false;
+  }
+  else {
+    this->throwParserError(baseError + " -- 'unknown_keys' must be 'warn' or 'abort'");
+  }
+
+  this->checkKeys(m_json,
+                  {"gas",
+                   "plasma species",
+                   "photon species",
+                   "alpha",
+                   "eta",
+                   "plasma reactions",
+                   "photoionization",
+                   "electrode emission",
+                   "dielectric emission",
+                   "domain emission",
+                   "field emission",
+                   "particle placement",
+                   "surface species",
+                   "surface reactions",
+                   "solid species"},
+                  "(top level)");
 }
 
 void
@@ -1257,30 +1331,18 @@ ItoKMCJSON::printFluidRates() const noexcept
     pout() << m_className + "::printFluidRates" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
+  const bool printRates = this->option<bool>("print_rates");
+  Real       minEByN    = this->option<Real>("print_rates_minEN");
+  Real       maxEByN    = this->option<Real>("print_rates_maxEN");
 
-  bool        printRates = false;
-  Real        minEByN    = 1.0;
-  Real        maxEByN    = 1000.0;
-  RealVect    position   = RealVect::Zero;
-  int         numPoints  = 200;
-  std::string spacing    = "exponential";
-  std::string filename   = "fluid_rates.dat";
-
-  pp.query("print_rates", printRates);
+  const RealVect    position  = this->option<RealVect>("print_rates_pos");
+  const int         numPoints = this->option<int>("print_rates_num_points");
+  const std::string spacing   = this->option<std::string>("print_rates_spacing");
+  const std::string filename  = this->option<std::string>("print_rates_filename");
 
   if (printRates) {
-    Vector<Real> pos(SpaceDim, 0.0);
-    pp.query("print_rates_minEN", minEByN);
-    pp.query("print_rates_maxEN", maxEByN);
-    pp.query("print_rates_num_points", numPoints);
-    pp.query("print_rates_spacing", spacing);
-    pp.query("print_rates_filename", filename);
-    pp.queryarr("print_rates_pos", pos, 0, SpaceDim);
-
-    minEByN  = std::max(0.0, minEByN);
-    maxEByN  = std::max(0.0, maxEByN);
-    position = RealVect(D_DECL(pos[0], pos[1], pos[2]));
+    minEByN = std::max(0.0, minEByN);
+    maxEByN = std::max(0.0, maxEByN);
 
     CH_assert(maxEByN > minEByN);
     CH_assert(numPoints >= 2);
