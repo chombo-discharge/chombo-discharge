@@ -6,6 +6,7 @@ import configparser
 import subprocess
 import time
 import re
+import shutil
 from subprocess import DEVNULL
 
 # This script requires Python3.5 to work properly
@@ -135,10 +136,10 @@ def file_dim(dim):
         return '2'
     return dim
 
-def compile_test(silent, build_procs, dim, mpi, omp, hdf, petsc, debug, opt, particle_precision, clean, main):
-    """ Set up and run a compilation of the target test. """
+def compile_test(silent, build_procs, dim, mpi, omp, hdf, petsc, debug, opt, particle_precision, clean, main, directory):
+    """ Set up and run a compilation of the target test, in the directory that holds its executable. """
 
-    makeCommand = "make "
+    makeCommand = "make --directory=" + directory + " "
     if silent:
         makeCommand += "-s "
     makeCommand += "-j" + str(build_procs) + " "
@@ -305,6 +306,109 @@ def compare_with_tolerance(regFile, benFile, tolerance, silent):
         reg.close()
         ben.close()
 
+def plot_names(fileName):
+    """
+    The names of the plotted variables in a plot file, in file order.
+
+    The names are the root attributes component_<n>. h5diff skips them because it is run with --exclude-attribute /, so
+    they are read with h5dump and compared here. Returns None if the file cannot be read.
+    """
+    result = subprocess.run(["h5dump", "-A", "-g", "/", fileName], stdout=subprocess.PIPE, stderr=DEVNULL, universal_newlines=True)
+
+    if result.returncode != 0:
+        return None
+
+    names = {}
+    for match in re.finditer(r'ATTRIBUTE "component_(\d+)" \{.*?\(0\): "((?:[^"\\]|\\.)*)"', result.stdout, re.DOTALL):
+        names[int(match.group(1))] = match.group(2)
+
+    return [names[i] for i in sorted(names)]
+
+def compare_files(regFile, benFile, tolerance, relative, silent, exclude_processors):
+    """
+    Compare a plot file with its benchmark: the names of the plotted variables, then the data.
+
+    With exclude_processors, the data sets /level_<n>/Processors, which hold the rank that owns each box, are not
+    compared. A restart load balances with the loads stored in the checkpoint, so it may assign boxes to other ranks than
+    the run that did not restart.
+
+    With relative, h5diff accepts element-wise differences up to relative * |b|, where b is the benchmark value.
+
+    The data is compared exactly with h5diff, or with compare_with_tolerance if a tolerance is given. The root group of a
+    plot file carries the git description of the executable that wrote it (see DischargeIO::writeEBHDF5Header), which
+    differs between the benchmark and the comparison run by construction, so h5diff is run with --exclude-attribute /.
+    That drops the attributes of the root group only: everything under /level_N -- the data sets and their
+    dt/dx/time/prob_domain/ref_ratio attributes -- is still compared, as is /Chombo_global. The variable names are root
+    attributes too, so they are compared separately.
+
+    Returns 0 if the files match and 1 otherwise.
+    """
+    regNames = plot_names(regFile)
+    benNames = plot_names(benFile)
+
+    if regNames is None or benNames is None or regNames != benNames:
+        print("\t The plotted variables differ")
+        print("\t    output    = " + str(regNames))
+        print("\t    benchmark = " + str(benNames))
+        return 1
+
+    if tolerance is not None:
+        return compare_with_tolerance(regFile, benFile, tolerance, silent)
+
+    compare_command = "h5diff --exclude-attribute / "
+    if relative is not None:
+        compare_command += "--relative=" + repr(relative) + " "
+    if exclude_processors:
+        listing = subprocess.run(["h5ls", benFile], stdout=subprocess.PIPE, stderr=DEVNULL, universal_newlines=True).stdout
+        for level in re.findall(r"^(level_\d+)\s+Group", listing, re.MULTILINE):
+            compare_command += "--exclude-path /" + level + "/Processors "
+    compare_command += regFile + " " + benFile
+    if silent:
+        compare_code = subprocess.call(compare_command, shell=True, stdout=DEVNULL, stderr=DEVNULL)
+    else:
+        compare_code = subprocess.call(compare_command, shell=True)
+
+    return 0 if compare_code == 0 else 1
+
+def compare_outputs(reg_prefix, bench_prefix, dim, tolerance, relative, silent, exclude_processors, require_files):
+    """
+    Compare every plot file written with the prefix reg_prefix against the file of the same step with the prefix
+    bench_prefix.
+
+    All output files that were generated are compared, which handles early termination (keepGoing()==false) and avoids
+    assuming files exist at specific step numbers derived from nsteps/plot_interval. A file without a counterpart fails
+    the comparison. With require_files, so does writing no files at all.
+
+    Returns 0 if all files match and 1 otherwise.
+    """
+    code      = 0
+    reg_files = sorted(glob.glob("plt/" + reg_prefix + ".step*." + file_dim(dim) + "d.hdf5"))
+
+    if not reg_files:
+        if require_files:
+            print("\t No output files found to compare - REGRESSION TEST FAILED")
+            code = 1
+        else:
+            print("\t No output files found to compare")
+
+    for regFile in reg_files:
+        benFile = "plt/" + bench_prefix + regFile[len("plt/" + reg_prefix):]
+
+        if not os.path.exists(benFile):
+            print("\t File '" + benFile + "' not found (generate benchmarks with --benchmark) - REGRESSION TEST FAILED")
+            code = 1
+            continue
+
+        print("\t Comparing files " + regFile +  " and " + str(benFile))
+
+        if compare_files(regFile, benFile, tolerance, relative, silent, exclude_processors) != 0:
+            code = 1
+            print("\t FILES '" + regFile +  "' AND '" + benFile + "' DO NOT MATCH - REGRESSION TEST FAILED")
+        elif not silent:
+            print("\t Benchmark test succeeded for files " + regFile +  " and " + str(benFile))
+
+    return code
+
 for test in config.sections():
 
     # --------------------------------------------------
@@ -378,10 +482,31 @@ for test in config.sections():
         nplot      = int(config[str(test)]['plot_interval'])
         nsteps     = int(config[str(test)]['nsteps'])
         restart    = int(config[str(test)]['restart'])
+        restart_check = int(config[str(test)]['restart_check']) if config.has_option(str(test), 'restart_check') else None
+        restart_exact = config.getboolean(str(test), 'restart_exact') if config.has_option(str(test), 'restart_exact') else False
+        restart_relative = float(config[str(test)]['restart_relative']) if config.has_option(str(test), 'restart_relative') else None
         if args.benchmark:
             output     = str(config[str(test)]['benchmark'])
         else:
             output     = str(config[str(test)]['output'])
+
+        # A test runs the executable compiled in its own directory, or the shared executable that runs cases with the
+        # classes of every module (binary = shared).
+        shared_binary = config.has_option(str(test), 'binary') and str(config[str(test)]['binary']) == 'shared'
+
+        # A test that compares with the benchmark of an earlier test in the same directory writes no benchmark of its
+        # own.
+        owner = next((other for other in config.sections()[:config.sections().index(str(test))]
+                      if str(config[other]['directory']) == directory and
+                      str(config[other]['benchmark']) == str(config[str(test)]['benchmark'])), None)
+        if args.benchmark and owner is not None:
+            print("\nSkipping regression test '" + str(test) + "': it compares with the benchmark of " + owner + ".")
+            continue
+
+        if shared_binary:
+            exec_dir = os.path.join(os.environ.get("DISCHARGE_HOME"), "Exec", "Discharge")
+        else:
+            exec_dir = "."
 
         start = time.time()
 
@@ -418,7 +543,8 @@ for test in config.sections():
                                         opt=args.opt,
                                         particle_precision=args.particle_precision,
                                         clean=args.clean,
-                                        main = str(config[str(test)]['exec']))
+                                        main = str(config[str(test)]['exec']),
+                                        directory = exec_dir)
             if compile_code != 0:
                 print("\t Compilation of test '" + str(test) + "' failed. Aborting this regression test.")
                 run_suite = False
@@ -435,7 +561,7 @@ for test in config.sections():
                 # Find the executable file with .ex extension
                 # Filter by dimensionality to allow multiple .ex files with different dims
                 # --------------------------------------------------
-                exec_files = glob.glob("*.ex")
+                exec_files = [os.path.basename(f) for f in glob.glob(os.path.join(exec_dir, "*.ex"))]
 
                 # Filter executables by dimensionality. An axisymmetric executable is a 2D build whose
                 # configuration string carries an .RZ token.
@@ -459,7 +585,7 @@ for test in config.sections():
                     run_suite = False
                     ret_code = 1
                 else:
-                    executable = matching_exec[0]
+                    executable = os.path.join(exec_dir, matching_exec[0])
 
                     print("\t Executable is    = " + executable)
                     print("\t Output files are = " + str(output) + ".stepXXXXXXX." + file_dim(dim) + "d.hdf5")
@@ -469,8 +595,8 @@ for test in config.sections():
                 # --------------------------------------------------
                 if run_suite:
                     # Detect if executable has OpenMP support by checking filename
-                    has_openmp = "OPENMP" in executable or "OPENMPCC" in executable
-                    has_mpi = "MPI" in executable
+                    has_openmp = "OPENMP" in os.path.basename(executable) or "OPENMPCC" in os.path.basename(executable)
+                    has_mpi = "MPI" in os.path.basename(executable)
 
                     # Determine MPI ranks and OpenMP threads
                     if has_mpi:
@@ -490,11 +616,11 @@ for test in config.sections():
                             os.environ['OMP_SCHEDULE'] = "dynamic"
                             os.environ['OMP_PROC_BIND'] = "true"
 
-                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " ./" + executable + " " + os.path.abspath(inputFile)
+                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " " + executable + " " + os.path.abspath(inputFile)
                         else:
                             # MPI only case
                             num_mpi_ranks = args.cores
-                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " ./" + executable + " " + os.path.abspath(inputFile)
+                            runCommand = args.exec_mpi + " -np " + str(num_mpi_ranks) + " " + executable + " " + os.path.abspath(inputFile)
                     else:
                         # No MPI case
                         if has_openmp:
@@ -503,28 +629,29 @@ for test in config.sections():
                             os.environ['OMP_SCHEDULE'] = "dynamic"
                             os.environ['OMP_PROC_BIND'] = "true"
 
-                        runCommand = "./" + executable + " " + inputFile
+                        runCommand = executable + " " + inputFile
 
-                    runCommand = runCommand + " Driver.output_names="  + str(output)
-                    runCommand = runCommand + " Driver.plot_interval=" + str(nplot)
-                    runCommand = runCommand + " Driver.checkpoint_interval=" + str(nplot)
-                    runCommand = runCommand + " Driver.max_steps="     + str(nsteps)
+                    def driver_options(output_names, restart_step):
+                        """
+                        The Driver options that tests.py sets on the command line: as ParmParse keys for an input file,
+                        and as paths into the case for a case file.
+                        """
+                        driver   = " driver." if inputFile.endswith(".json") else " Driver."
+                        options  = driver + "output_names="        + str(output_names)
+                        options += driver + "plot_interval="       + str(nplot)
+                        options += driver + "checkpoint_interval=" + str(nplot)
+                        options += driver + "max_steps="           + str(nsteps)
+                        options += driver + "restart="             + str(restart_step)
+                        return options
 
-                    if args.benchmark:
-                        runCommand = runCommand + " Driver.restart=0"
-                    else:
-                        runCommand = runCommand + " Driver.restart="     + str(restart)
+                    def execute(command):
+                        """ Run a test executable and return its exit code. """
+                        print("\t Executing with   = '" + str(command) + "'")
+                        if args.silent:
+                            return subprocess.call(command, shell=True, stdout=DEVNULL, stderr=DEVNULL)
+                        return subprocess.call(command, shell=True)
 
-                    print("\t Executing with   = '" + str(runCommand) + "'")
-
-                    # --------------------------------------------------
-                    # Run the executable and print the exit code
-                    # --------------------------------------------------
-                    #        exit_code = os.system(runCommand)
-                    if args.silent:
-                        exit_code = subprocess.call(runCommand, shell=True, stdout=DEVNULL, stderr=DEVNULL)
-                    else:
-                        exit_code = subprocess.call(runCommand, shell=True)
+                    exit_code = execute(runCommand + driver_options(output, 0 if args.benchmark else restart))
 
                     if exit_code != 0:
                         print("\t Test run failed with exit code = " + str(exit_code))
@@ -532,64 +659,60 @@ for test in config.sections():
                     else:
                         print(f'\t Test completed   = {time.time() - start:.2f}s')
                         # --------------------------------------------------
-                        # Do file comparison if the test ran successfully
+                        # Do file comparison if the test ran successfully.
+                        # The result must be acted on whether or not --silent
+                        # was passed, so that the suite fails on a mismatch.
                         # --------------------------------------------------
                         if args.benchmark:
                             print("\t Regression test '" + str(test) + "' has generated benchmark files.")
-                        elif not args.benchmark and args.compare:
-                            # --------------------------------------------------
-                            # Glob for all output files that were generated and
-                            # compare each one with its benchmark counterpart.
-                            # This handles early termination (keepGoing()==false)
-                            # and avoids assuming files exist at specific step
-                            # numbers derived from nsteps/plot_interval.
-                            # --------------------------------------------------
-                            output_prefix = str(config[str(test)]['output'])
-                            bench_prefix  = str(config[str(test)]['benchmark'])
-                            reg_pattern   = "plt/" + output_prefix + ".step*." + file_dim(dim) + "d.hdf5"
-                            reg_files     = sorted(glob.glob(reg_pattern))
+                        elif args.compare:
+                            if compare_outputs(str(config[str(test)]['output']), str(config[str(test)]['benchmark']), dim, args.tolerance, None, args.silent, False, False) != 0:
+                                ret_code = 1
 
-                            if not reg_files:
-                                print("\t No output files found to compare")
+                        # --------------------------------------------------
+                        # Restart check: restart from the checkpoint of step
+                        # restart_check under the prefix <output>_restart.
+                        # With --compare, the plot files the restart writes are
+                        # compared with the benchmark's restart files. With
+                        # restart_exact, they are also compared with the plot
+                        # files of the same steps in the run above, which did
+                        # not restart, up to restart_relative if it is set.
+                        # A build without HDF5 writes no checkpoints, so it
+                        # has no restart to check.
+                        # --------------------------------------------------
+                        if restart_check is not None and str(args.hdf).upper() == "FALSE":
+                            print("\t Restart check skipped: built without HDF5")
+                        elif restart_check is not None:
+                            restart_output = output + "_restart"
+                            suffix         = ".check%07d.%sd.hdf5" % (restart_check, file_dim(dim))
+
+                            for stale in glob.glob("plt/" + restart_output + ".step*.hdf5"):
+                                os.remove(stale)
+
+                            if not os.path.exists("chk/" + output + suffix):
+                                print("\t Restart check failed: there is no checkpoint chk/" + output + suffix)
+                                ret_code = 1
                             else:
-                                for regFile in reg_files:
-                                    benFile = "plt/" + bench_prefix + regFile[len("plt/" + output_prefix):]
+                                shutil.copyfile("chk/" + output + suffix, "chk/" + restart_output + suffix)
 
-                                    if not os.path.exists(benFile):
-                                        print("\t Benchmark file(s) not found, generate them with --benchmark")
-                                    else:
-                                        print("\t Comparing files " + regFile +  " and " + str(benFile))
+                                exit_code = execute(runCommand + driver_options(restart_output, restart_check))
 
-                                        # The root group of a plot file carries the git description of
-                                        # the executable that wrote it (see
-                                        # DischargeIO::writeEBHDF5Header). Benchmarks are generated
-                                        # from the pre-change tree and compared against the
-                                        # post-change tree, so that attribute differs by construction
-                                        # and h5diff would otherwise fail every comparison in the
-                                        # suite. --exclude-attribute drops the attributes of the named
-                                        # object only: everything under /level_N -- the data sets and
-                                        # their dt/dx/time/prob_domain/ref_ratio attributes -- is
-                                        # still compared, as is /Chombo_global.
-                                        #
-                                        # With -tolerance, the files are compared by compare_with_tolerance instead.
-                                        if args.tolerance is not None:
-                                            compare_code = compare_with_tolerance(regFile, benFile, args.tolerance, args.silent)
-                                        else:
-                                            compare_command = "h5diff --exclude-attribute / " + regFile + " " + benFile
-                                            if args.silent:
-                                                compare_code = subprocess.call(compare_command, shell=True, stdout=DEVNULL, stderr=DEVNULL)
-                                            else:
-                                                compare_code = subprocess.call(compare_command, shell=True)
-
-                                        # The result must be acted on whether or not --silent was passed. It used to be
-                                        # examined only in the else branch above, so under --silent a mismatch produced
-                                        # no output at all -- and ret_code was never set either way, so the suite exited
-                                        # 0 on a failed comparison. A regression harness that cannot fail is worse than
-                                        # no harness, because it is trusted.
-                                        if compare_code != 0:
+                                if exit_code != 0:
+                                    print("\t Restart run failed with exit code = " + str(exit_code))
+                                    ret_code = 2
+                                elif not glob.glob("plt/" + restart_output + ".step*." + file_dim(dim) + "d.hdf5"):
+                                    print("\t Restart check failed: the restart wrote no plot files")
+                                    ret_code = 1
+                                else:
+                                    if restart_exact:
+                                        print("\t Checking that the restart reproduces the run that did not restart")
+                                        if compare_outputs(restart_output, output, dim, None, restart_relative, args.silent, True, True) != 0:
                                             ret_code = 1
-                                            print("\t FILES '" + regFile +  "' AND '" + benFile + "' DO NOT MATCH - REGRESSION TEST FAILED")
-                                        elif not args.silent:
-                                            print("\t Benchmark test succeeded for files " + regFile +  " and " + str(benFile))
+
+                                    if args.compare and not args.benchmark:
+                                        bench_restart = str(config[str(test)]['benchmark']) + "_restart"
+                                        print("\t Comparing the restart with the benchmark's restart")
+                                        if compare_outputs(restart_output, bench_restart, dim, args.tolerance, None, args.silent, False, True) != 0:
+                                            ret_code = 1
 
 exit(ret_code)

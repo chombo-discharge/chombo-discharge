@@ -22,32 +22,37 @@
 // Chombo includes
 #include <SPMD.H>
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_Random.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_Location.H>
 #include <CD_Units.H>
 #include <CD_NamespaceHeader.H>
+
+inline const Options&
+Random::options()
+{
+  static const Options table = Options("random", "Random numbers")
+                                 .add<int>("seed", "Seed of the random numbers. Less than 0 gives a random seed")
+                                 .defaultValue(0);
+
+  return table;
+}
 
 inline void
 Random::seed()
 {
   if (!s_seeded) {
-    ParmParse pp("Random");
+    const Case::Json block = ParmParseBridge::block("random", Random::options(), "Random");
 
-    if (pp.contains("seed")) {
-      int seed;
-      pp.get("seed", seed);
-      if (seed < 0) {
-        Random::setRandomSeed();
-      }
-      else {
-        Random::setSeed(seed);
-      }
+    const int seed = Random::options().value<int>(block, "seed");
+
+    if (seed < 0) {
+      Random::setRandomSeed();
     }
     else {
-      Random::setSeed(0);
+      Random::setSeed(seed);
     }
 
     s_seeded = true;
