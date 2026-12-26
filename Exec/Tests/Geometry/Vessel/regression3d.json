@@ -6,7 +6,7 @@
     "checkpoint_interval": 10,
     "regrid_interval": 10,
     "max_steps": 0,
-    "plt_vars": ["mpi_rank", "levelset"],
+    "plt_vars": ["ranks", "levelset"],
     "refine_angles": 15.0
   },
   "mesh": {

@@ -6,7 +6,7 @@
     "checkpoint_interval": 10,
     "regrid_interval": 10,
     "max_steps": 0,
-    "plt_vars": ["levelset", "mpi_rank"],
+    "plt_vars": ["levelset", "ranks"],
     "refine_electrodes": -1,
     "refine_dielectrics": -1
   },

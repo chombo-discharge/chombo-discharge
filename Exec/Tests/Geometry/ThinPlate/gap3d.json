@@ -8,7 +8,7 @@
     "regrid_interval": 10,
     "max_steps": 0,
     "geometry_only": true,
-    "plt_vars": ["mpi_rank", "levelset"],
+    "plt_vars": ["ranks", "levelset"],
     "refine_electrodes": -1,
     "refine_dielectrics": -1
   },
