@@ -16,7 +16,6 @@
 #include <ctime>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBAMRIO.H>
 
 // Our includes
@@ -43,8 +42,9 @@ EddingtonSP1::EddingtonSP1() : m_isSolverSetup(false), m_regridSlopes(true)
 {
 
   // Default settings
-  m_name      = "EddingtonSP1";
-  m_className = "EddingtonSP1";
+  m_name         = "EddingtonSP1";
+  m_className    = "EddingtonSP1";
+  m_optionsTable = &EddingtonSP1::options();
 
   m_verbosity = -1;
 
@@ -56,6 +56,97 @@ EddingtonSP1::EddingtonSP1() : m_isSolverSetup(false), m_regridSlopes(true)
 
 EddingtonSP1::~EddingtonSP1() = default;
 
+const Options&
+EddingtonSP1::options()
+{
+  static const Options table = []() {
+    Options ret = RtSolver::baseOptions("EddingtonSP1");
+
+    ret.add<bool>("stationary", "Solve the stationary equation")
+      .defaultValue(true)
+      .add<Real>("reflectivity", "Reflectivity of the boundaries")
+      .defaultValue(0.0)
+      .add<bool>("kappa_scale", "The source is volume weighted")
+      .defaultValue(true)
+      .runtime()
+      .advanced()
+      .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, src")
+      .defaultValue(std::vector<std::string>{"phi", "src"})
+      .runtime()
+      .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+      .defaultValue(true)
+      .runtime()
+      .tokens("ebbc", "Condition on the EB: dirichlet <value>, neumann <value> or larsen <value>")
+      .defaultValue(Case::Json::array({"larsen", 0.0}));
+
+    for (const std::string dir : {"x", "y", "z"}) {
+      for (const std::string side : {"lo", "hi"}) {
+        ret
+          .tokens("bc." + dir + "." + side,
+                  "Condition on the " + side + " side in " + dir +
+                    ": dirichlet <value>, neumann <value>, larsen <value>, dirichlet_custom, neumann_custom or "
+                    "larsen_custom")
+          .defaultValue(Case::Json::array({"larsen", 0.0}));
+      }
+    }
+
+    EllipticSolverChain::addOptions(ret, "", {"gmg", "gmres"}, 1);
+
+    ret.add<int>("gmg_verbosity", "Verbosity of the multigrid solver and the Krylov solvers")
+      .defaultValue(-1)
+      .runtime()
+      .add<int>("gmg_pre_smooth", "Number of relaxations on the way to the coarsest level")
+      .defaultValue(8)
+      .runtime()
+      .add<int>("gmg_post_smooth", "Number of relaxations on the way to the finest level")
+      .defaultValue(8)
+      .runtime()
+      .add<int>("gmg_bott_smooth", "Number of relaxations on the coarsest level before the bottom solver")
+      .defaultValue(8)
+      .runtime()
+      .add<int>("gmg_min_iter", "Minimum number of multigrid iterations")
+      .defaultValue(5)
+      .runtime()
+      .add<int>("gmg_max_iter", "Maximum number of multigrid iterations")
+      .defaultValue(32)
+      .runtime()
+      .add<Real>("gmg_exit_tol", "Relative residual tolerance")
+      .defaultValue(1.E-6)
+      .runtime()
+      .add<Real>("gmg_exit_hang", "Stop when an iteration reduces the residual by less than this")
+      .defaultValue(0.2)
+      .runtime()
+      .add<int>("gmg_min_cells", "Coarsen no further than this many cells in a direction")
+      .defaultValue(16)
+      .runtime()
+      .tokens("gmg_bottom_solver", "Bottom solver: simple <relaxations>, bicgstab, or gmres")
+      .defaultValue(Case::Json::array({"bicgstab"}))
+      .runtime()
+      .add<std::string>("gmg_cycle", "Multigrid cycle")
+      .defaultValue(std::string("vcycle"))
+      .choices({"vcycle", "wcycle"})
+      .runtime()
+      .add<int>("gmg_ebbc_weight", "Least squares weight of the EB stencils")
+      .defaultValue(1)
+      .runtime()
+      .add<int>("gmg_ebbc_order", "Order of the EB stencils")
+      .defaultValue(2)
+      .runtime()
+      .tokens("gmg_smoother",
+              "Relaxation: jacobi, multi_color, red_black, chebyshev <order> <eigenvalue ratio>, or ras <inner sweeps>")
+      .defaultValue(Case::Json::array({"red_black"}))
+      .runtime()
+      .add<bool>("gmg_reflux_free", "Use the reflux-free operator on refinement boundaries")
+      .defaultValue(false)
+      .runtime()
+      .advanced();
+
+    return ret;
+  }();
+
+  return table;
+}
+
 void
 EddingtonSP1::parseOptions()
 {
@@ -64,6 +155,7 @@ EddingtonSP1::parseOptions()
     pout() << m_name + "::parseOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();         // Parse verbosity
   this->parseDomainBC();          // Parses domain bc
   this->parseEBBC();              // Parse ebbc
@@ -83,6 +175,7 @@ EddingtonSP1::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();         // Parse verbosity
   this->parsePlotVariables();     // Parses plot variables
   this->parseMultigridSettings(); // Parses solver parameters for geometric multigrid
@@ -201,13 +294,12 @@ EddingtonSP1::parseDomainBC()
   //       "dirichlet <number>" in which case the bc function is multiplied by <number>. Use "dirichlet_custom" to use the bc functions directly.
   // clang-format on
 
-  ParmParse pp(m_className.c_str());
-
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
       const EddingtonSP1DomainBc::DomainSide domainSide = std::make_pair(dir, sit());
       const std::string                      bcString   = this->makeBcString(dir, sit());
-      const int                              num        = pp.countval(bcString.c_str());
+      const Case::Json                       tokens     = this->option<Case::Json>(bcString);
+      const int                              num        = static_cast<int>(tokens.size());
 
       std::string str;
 
@@ -220,7 +312,7 @@ EddingtonSP1::parseDomainBC()
       switch (num) {
       case 1: { // If only providing dirichlet_custom, neumann_custom, larsen_custom, the second value is overridden and
                 // only the function is used as BC.
-        pp.get(bcString.c_str(), str, 0);
+        str = Options::token<std::string>(tokens, 0, bcString);
 
         // Set the function. Capture solver time by reference.
         curFunc = [&bcFunc, &time = this->m_time](const RealVect& a_pos, const Real /*a_time*/) {
@@ -246,10 +338,9 @@ EddingtonSP1::parseDomainBC()
       }
       case 2: { // Had two arguments in input, e.g. neumann 0.0. In this case we set the BC to be the specified function
                 // times the value.
-        Real val;
+        str = Options::token<std::string>(tokens, 0, bcString);
 
-        pp.get(bcString.c_str(), str, 0);
-        pp.get(bcString.c_str(), val, 1);
+        const Real val = Options::token<Real>(tokens, 1, bcString);
 
         bcType = this->parseBcString(str);
 
@@ -277,17 +368,13 @@ EddingtonSP1::parseEBBC()
     pout() << m_name + "::parseEBBC" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   const std::string bcString = "ebbc";
-  const int         num      = pp.countval(bcString.c_str());
+  const Case::Json  tokens   = this->option<Case::Json>(bcString);
+  const int         num      = static_cast<int>(tokens.size());
 
   if (num == 2) {
-    Real        val;
-    std::string str;
-
-    pp.get(bcString.c_str(), str, 0);
-    pp.get(bcString.c_str(), val, 1);
+    const std::string str = Options::token<std::string>(tokens, 0, bcString);
+    const Real        val = Options::token<Real>(tokens, 1, bcString);
 
     EBBCType bcType;
 
@@ -320,9 +407,7 @@ EddingtonSP1::parseStationary()
     pout() << m_name + "::parseStationary" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("stationary", m_stationary);
+  m_stationary = this->option<bool>("stationary");
 }
 
 void
@@ -336,10 +421,9 @@ EddingtonSP1::parsePlotVariables()
   m_plotPhi    = false;
   m_plotSource = false;
 
-  ParmParse           pp(m_className.c_str());
-  const int           num = pp.countval("plt_vars");
-  Vector<std::string> str(num);
-  pp.getarr("plt_vars", str, 0, num);
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   for (int i = 0; i < num; i++) {
     if (str[i] == "phi") {
@@ -354,38 +438,36 @@ EddingtonSP1::parsePlotVariables()
 void
 EddingtonSP1::parseKappaScale()
 {
-  ParmParse pp(m_className.c_str());
-
-  pp.get("kappa_scale", m_kappaScale);
+  m_kappaScale = this->option<bool>("kappa_scale");
 }
 
 void
 EddingtonSP1::parseMultigridSettings()
 {
-  ParmParse pp(m_className.c_str());
-
   m_multigridRefluxFree = false;
 
   std::string str;
 
-  pp.get("gmg_verbosity", m_multigridVerbosity);
-  pp.get("gmg_pre_smooth", m_multigridPreSmooth);
-  pp.get("gmg_post_smooth", m_multigridPostSmooth);
-  pp.get("gmg_bott_smooth", m_multigridBottomSmooth);
-  pp.get("gmg_max_iter", m_multigridMaxIterations);
-  pp.get("gmg_min_iter", m_multigridMinIterations);
-  pp.get("gmg_exit_tol", m_multigridExitTolerance);
-  pp.get("gmg_exit_hang", m_multigridExitHang);
-  pp.get("gmg_min_cells", m_minCellsBottom);
-  pp.get("gmg_ebbc_order", m_multigridBcOrder);
-  pp.get("gmg_ebbc_weight", m_multigridBcWeight);
-  pp.query("gmg_reflux_free", m_multigridRefluxFree);
+  m_multigridVerbosity     = this->option<int>("gmg_verbosity");
+  m_multigridPreSmooth     = this->option<int>("gmg_pre_smooth");
+  m_multigridPostSmooth    = this->option<int>("gmg_post_smooth");
+  m_multigridBottomSmooth  = this->option<int>("gmg_bott_smooth");
+  m_multigridMaxIterations = this->option<int>("gmg_max_iter");
+  m_multigridMinIterations = this->option<int>("gmg_min_iter");
+  m_multigridExitTolerance = this->option<Real>("gmg_exit_tol");
+  m_multigridExitHang      = this->option<Real>("gmg_exit_hang");
+  m_minCellsBottom         = this->option<int>("gmg_min_cells");
+  m_multigridBcOrder       = this->option<int>("gmg_ebbc_order");
+  m_multigridBcWeight      = this->option<int>("gmg_ebbc_weight");
+  m_multigridRefluxFree    = this->option<bool>("gmg_reflux_free");
 
   // Fetch the desired bottom solver from the input script. We look for things like EddingtonSP1.gmg_bottom_solver =
   // bicgstab or '= simple <number>' where <number> is the number of relaxation for the smoothing solver.
-  const int num = pp.countval("gmg_bottom_solver");
+  const Case::Json bottomSolver = this->option<Case::Json>("gmg_bottom_solver");
+
+  const int num = static_cast<int>(bottomSolver.size());
   if (num == 1) {
-    pp.get("gmg_bottom_solver", str);
+    str = Options::token<std::string>(bottomSolver, 0, "gmg_bottom_solver");
     if (str == "bicgstab") {
       m_bottomSolverType = BottomSolverType::BiCGStab;
     }
@@ -399,8 +481,8 @@ EddingtonSP1::parseMultigridSettings()
   }
   else if (num == 2) {
     int numSmooth;
-    pp.get("gmg_bottom_solver", str, 0);
-    pp.get("gmg_bottom_solver", numSmooth, 1);
+    str       = Options::token<std::string>(bottomSolver, 0, "gmg_bottom_solver");
+    numSmooth = Options::token<int>(bottomSolver, 1, "gmg_bottom_solver");
     if (str == "simple") {
       m_bottomSolverType = BottomSolverType::Simple;
       m_simpleSolver.setNumSmooths(numSmooth);
@@ -422,7 +504,9 @@ EddingtonSP1::parseMultigridSettings()
   m_multigridChebyEigRatio  = 4.0;
   m_multigridRasInnerSweeps = 2;
 
-  pp.get("gmg_smoother", str, 0);
+  const Case::Json smoother = this->option<Case::Json>("gmg_smoother");
+
+  str = Options::token<std::string>(smoother, 0, "gmg_smoother");
   if (str == "jacobi") {
     m_multigridRelaxMethod = EBHelmholtzOp::Smoother::PointJacobi;
   }
@@ -435,30 +519,30 @@ EddingtonSP1::parseMultigridSettings()
   else if (str == "chebyshev") {
     m_multigridRelaxMethod = EBHelmholtzOp::Smoother::Chebyshev;
 
-    if (pp.countval("gmg_smoother") != 3) {
+    if (smoother.size() != 3) {
       MayDay::Error(
         "EddingtonSP1::parseMultigridSettings - the Chebyshev smoother requires 'gmg_smoother = chebyshev <order> <eig_ratio>'");
     }
 
-    pp.get("gmg_smoother", m_multigridChebyOrder, 1);
-    pp.get("gmg_smoother", m_multigridChebyEigRatio, 2);
+    m_multigridChebyOrder    = Options::token<int>(smoother, 1, "gmg_smoother");
+    m_multigridChebyEigRatio = Options::token<Real>(smoother, 2, "gmg_smoother");
   }
   else if (str == "ras") {
     m_multigridRelaxMethod = EBHelmholtzOp::Smoother::RestrictedAdditiveSchwarz;
 
-    if (pp.countval("gmg_smoother") != 2) {
+    if (smoother.size() != 2) {
       MayDay::Error(
         "EddingtonSP1::parseMultigridSettings - the restricted additive Schwarz smoother requires 'gmg_smoother = ras <inner_sweeps>'");
     }
 
-    pp.get("gmg_smoother", m_multigridRasInnerSweeps, 1);
+    m_multigridRasInnerSweeps = Options::token<int>(smoother, 1, "gmg_smoother");
   }
   else {
     MayDay::Error("EddingtonSP1::parseMultigridSettings - unknown relaxation method requested");
   }
 
   // Cycle type
-  pp.get("gmg_cycle", str);
+  str = this->option<std::string>("gmg_cycle");
   if (str == "vcycle") {
     m_multigridType = MultigridType::VCycle;
   }
@@ -477,7 +561,9 @@ EddingtonSP1::parseMultigridSettings()
   // Outer solver path: 'solver' = gmg | gmres | bicgstab (a space-separated list is a fallback chain), plus the
   // krylov_* settings. When the solver is not gmg, the gmg_* settings above configure the V-cycle that preconditions
   // the outer Krylov solver. These are read here (mandatory, like the gmg_* keys) and passed to the Krylov driver.
-  const int numKrylovSolvers = pp.countval("solver");
+  const std::vector<std::string> solvers = this->option<std::vector<std::string>>("solver");
+
+  const int numKrylovSolvers = static_cast<int>(solvers.size());
 
   if (numKrylovSolvers < 1) {
     MayDay::Error("EddingtonSP1::parseMultigridSettings - 'solver' must list at least one of 'gmg', 'gmres', "
@@ -485,24 +571,21 @@ EddingtonSP1::parseMultigridSettings()
   }
   m_krylovSettings.solvers.resize(numKrylovSolvers);
   for (int i = 0; i < numKrylovSolvers; i++) {
-    std::string solverStr;
-
-    pp.get("solver", solverStr, i);
-    m_krylovSettings.solvers[i] = EllipticSolverChain::toSolverType(solverStr);
+    m_krylovSettings.solvers[i] = EllipticSolverChain::toSolverType(solvers[i]);
   }
 
-  pp.get("krylov_eps", m_krylovSettings.eps);
-  pp.get("krylov_max_iter", m_krylovSettings.maxIter);
-  pp.get("krylov_restart", m_krylovSettings.restart);
-  pp.get("krylov_vcycles", m_krylovSettings.numVCycles);
+  m_krylovSettings.eps        = this->option<Real>("krylov_eps");
+  m_krylovSettings.maxIter    = this->option<int>("krylov_max_iter");
+  m_krylovSettings.restart    = this->option<int>("krylov_restart");
+  m_krylovSettings.numVCycles = this->option<int>("krylov_vcycles");
 
   // Re-probe GMG every this many solves while latched onto the Krylov fallback (1 = always retry
   // GMG first); larger values approach a permanent latch. State persists across regrids (see FallbackPolicy).
-  pp.get("krylov_retry_interval", m_fallbackPolicy.retryInterval);
+  m_fallbackPolicy.retryInterval = this->option<int>("krylov_retry_interval");
 
   // Adaptive early re-probe: if the Krylov fallback converges in <= this many iterations the V-cycle
   // preconditioner is clearly strong, so re-probe GMG on the next solve. 0 disables it (only retry_interval applies).
-  pp.get("krylov_reprobe_iters", m_fallbackPolicy.reprobeIters);
+  m_fallbackPolicy.reprobeIters = this->option<int>("krylov_reprobe_iters");
 
   // The Krylov solvers reuse the gmg_verbosity setting.
   m_krylovSettings.verbosity = m_multigridVerbosity;
@@ -516,10 +599,8 @@ EddingtonSP1::parseReflection()
     pout() << m_name + "::parse_reflectivity" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   Real r;
-  pp.get("reflectivity", r);
+  r = this->option<Real>("reflectivity");
 
   m_reflectCoefOne = r / (2.0);
   m_reflectCoefTwo = r / (3.0);
@@ -533,9 +614,7 @@ EddingtonSP1::parseRegridSlopes()
     pout() << m_name + "::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 }
 
 void
@@ -567,17 +646,15 @@ EddingtonSP1::allocate()
   // On the axis the radiation is symmetric. No flux crosses an r-face at r = 0 whatever the condition says, but the
   // ghost cells there feed the gradients, so the condition must say the same: a homogeneous Neumann condition.
   if (m_amr->getProbLo()[0] == 0.0) {
-    ParmParse pp(m_className.c_str());
-
     const std::string bcString = this->makeBcString(0, Side::Lo);
 
-    std::string type;
-    Real        value = 1.0;
+    const Case::Json  tokens = this->option<Case::Json>(bcString);
+    const std::string type   = Options::token<std::string>(tokens, 0, bcString);
 
-    pp.get(bcString.c_str(), type, 0);
+    Real value = 1.0;
 
-    if (type == "neumann" && pp.countval(bcString.c_str()) == 2) {
-      pp.get(bcString.c_str(), value, 1);
+    if (type == "neumann" && tokens.size() == 2) {
+      value = Options::token<Real>(tokens, 1, bcString);
     }
 
     if (!(type == "neumann" && value == 0.0)) {
@@ -1489,6 +1566,7 @@ EddingtonSP1::writePlotFile()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           DischargeIO::getUseProbLo(),
                            m_amr->getFinestLevel() + 1,
                            numPlotGhost);
 #endif

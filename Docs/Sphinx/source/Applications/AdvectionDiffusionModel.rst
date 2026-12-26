@@ -117,7 +117,7 @@ For a more general way of specifying initial data, ``AdvectionDiffusionStepper``
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 216-221
+   :lines: 147-152
 
 Velocity field
 --------------
@@ -150,7 +150,7 @@ For a more general way of setting a user-specified velocity, ``AdvectionDiffusio
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 223-228
+   :lines: 154-159
 
 
 Diffusion coefficient
@@ -176,7 +176,7 @@ For a more general way of setting the diffusion coefficient, ``AdvectionDiffusio
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 230-235
+   :lines: 161-166
 
 Boundary conditions
 -------------------

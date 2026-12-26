@@ -156,36 +156,39 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
   return (ParallelOps::max(foundTags) > 0) ? true : false;
 }
 
-int
-DischargeInceptionTagger::getNumberOfPlotVariables() const
+VariableTable
+DischargeInceptionTagger::variables() const
 {
-  CH_TIME("DischargeInceptionTagger::getNumberOfPlotVariables()");
+  CH_TIME("DischargeInceptionTagger::variables()");
   if (m_verbosity > 5) {
-    pout() << "DischargeInceptionTagger::getNumberOfPlotVariables()" << endl;
+    pout() << "DischargeInceptionTagger::variables()" << endl;
   }
 
-  return m_plot ? 1 : 0;
-}
+  VariableTable table;
 
-void
-DischargeInceptionTagger::writePlotData(EBAMRCellData&       a_output,
-                                        Vector<std::string>& a_plotVariableNames,
-                                        int&                 a_icomp) const
-{
-  CH_TIME("DischargeInceptionTagger::writePlotData()");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionTagger::writePlotData()" << endl;
-  }
+  // The criterion is computed on every level for each level that is plotted.
+  table.add(
+    "alpha_criterion",
+    "1",
+    VariableTable::Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " alpha-criterion"},
+    m_plot,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->computeTracerField();
 
-  if (m_plot) {
-    this->computeTracerField();
+      m_amr->copyData(a_output,
+                      *m_tracerField[a_level],
+                      a_level,
+                      a_outputRealm,
+                      m_tracerField.getRealm(),
+                      Interval(a_comp, a_comp),
+                      Interval(0, 0));
 
-    DataOps::copy(a_output, m_tracerField, Interval(a_icomp, a_icomp), Interval(0, 0));
+      a_comp++;
+    });
 
-    a_plotVariableNames.push_back(m_name + " alpha-criterion");
-
-    a_icomp++;
-  }
+  return table;
 }
 
 void

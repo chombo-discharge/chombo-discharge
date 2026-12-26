@@ -29,18 +29,18 @@ namespace RadiativeTransfer {
 /**
  * @brief TimeStepper for advancing a single radiative transfer species on an AMR mesh.
  * @details Supports both Monte Carlo photon transport and Eddington/Helmholtz continuum
- * approximations through the common RtSolver interface. The template parameter @p T is the
- * concrete RtSolver type. A source term modelled as a Gaussian blob is applied to the
+ * approximations through the common RtSolver interface. The constructor names the RtSolver
+ * class to use. A source term modelled as a Gaussian blob is applied to the
  * solver at initialization and after every regrid; the shape is set via the input script.
  */
-template <class T>
 class RadiativeTransferStepper : public TimeStepper
 {
 public:
   /**
    * @brief Constructor. Reads a couple of input options.
+   * @param[in] a_rtSolver Name of the radiative transfer solver class.
    */
-  RadiativeTransferStepper();
+  explicit RadiativeTransferStepper(const std::string& a_rtSolver);
 
   /**
    * @brief Destructor (does nothing)
@@ -54,16 +54,17 @@ public:
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Fill simulation with initial data
    */
   void
   initialData() override;
-
-  /**
-   * @brief Allocate necessary memory for solvers.
-   */
-  void
-  allocate() override;
 
   /**
    * @brief Post-initialization functionality -- sets the source term.
@@ -71,58 +72,11 @@ public:
   void
   postInitialize() override;
 
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-
   /**
    * @brief Perform post-checkpoint setup routines (sets the source in the solver)
    */
   void
   postCheckpointSetup() override;
-
-  /**
-   * @brief Get number of plot variables for this physics module.
-   * @return Number of plot variables contributed by the RtSolver.
-   */
-  int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings.
-   */
-  Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output Output data holder.
-   * @param[in,out] a_icomp  Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level  Grid level
-   */
-  void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
 
   /**
    * @brief Compute a time step to be used by Driver.
@@ -166,20 +120,6 @@ public:
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators -- calls the solver registration routine.
-   */
-  void
-  registerOperators() override;
-
-  /**
-   * @brief Perform pre-regrid operations — calls the solver function.
-   * @param[in] a_lmin           The coarsest level that changes.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
 
   /**
    * @brief Regrid function. Calls the solver function.
@@ -242,6 +182,11 @@ protected:
   RefCountedPtr<RtSolver> m_solver;
 
   /**
+   * @brief Name of the radiative transfer solver class.
+   */
+  std::string m_rtSolverType;
+
+  /**
    * @brief Reference to species
    */
   RefCountedPtr<RtSpecies> m_species;
@@ -258,7 +203,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_RadiativeTransferStepperImplem.H>
 
 #endif
