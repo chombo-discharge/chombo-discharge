@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plot_vars": ["ranks", "levelset"],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 4, 2, 4, 2, 2],
+    "num_ghost": 3,
+    "lsf_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {
+    "file": "wirewire.ebg"
+  },
+  "stepper": {
+    "type": "GeometryStepper"
+  }
+}

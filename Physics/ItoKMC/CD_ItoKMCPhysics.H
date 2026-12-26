@@ -35,7 +35,12 @@
 #include <CD_KMCDualState.H>
 #include <CD_KMCDualStateReaction.H>
 #include <CD_KMCSolver.H>
+#include <CD_Registry.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
+
+class BuildContext;
 
 namespace Physics {
 namespace ItoKMC {
@@ -83,12 +88,20 @@ enum SpeciesType
  * @brief Abstract base class coupling Kinetic Monte Carlo chemistry to Ito/CDR plasma solvers.
  * @details Subclasses must implement `updateReactionRates()`, `computeMobilities()`,
  * `computeDiffusionCoefficients()`, `secondaryEmissionEB()`, `secondaryEmissionDomain()`, `computeAlpha()`,
- * `computeEta()`, and `getNeutralDensity()`. The reaction network is specified by populating `m_kmcReactions` and
- * (optionally) `m_photoReactions` and `m_surfaceReactions` in the subclass constructor.
+ * `computeEta()`, `getNeutralDensity()`, and `physicsOptions()`. The reaction network is specified by populating
+ * `m_kmcReactions` and (optionally) `m_photoReactions` and `m_surfaceReactions` in the subclass constructor.
  */
 class ItoKMCPhysics
 {
 public:
+  /**
+   * @brief The plasma physics classes that a case can name, by name.
+   * @details The physics module and custom applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<ItoKMCPhysics, BuildContext&>&
+  registry();
+
   /**
    * @brief Constructor. Does nothing.
    */
@@ -98,6 +111,15 @@ public:
    * @brief Destructor. Does nothing.
    */
   inline virtual ~ItoKMCPhysics() noexcept;
+
+  /**
+   * @brief The options that every ItoKMC plasma model reads, to which a model adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
 
   /**
    * @brief Define the KMC solver and state
@@ -340,9 +362,8 @@ public:
 
   /**
    * @brief Compute the Ito solver mobilities.
-   * @details Fills a caller-owned buffer rather than returning one. This is called once per grid cell, so a
-   * returned Vector<Real> was a heap allocation and a free per cell -- pure overhead, and (with Chombo memory
-   * tracking compiled in) a pair of counter updates on top. The caller hoists one buffer per patch instead.
+   * @details Fills a caller-owned buffer rather than returning one. This is called once per grid cell, and returning a
+   * Vector<Real> would allocate and free memory per cell; the caller keeps one buffer per patch instead.
    *
    * Implementations must size a_mobilities to the number of plasma species and fill every entry; a species
    * that is not mobile should be given zero rather than skipped, so the indexing stays dense.
@@ -762,6 +783,22 @@ protected:
    * @brief Class name. Used for options parsing
    */
   std::string m_className;
+
+  /**
+   * @brief The options of the physics block.
+   * @return The options.
+   */
+  virtual const Options&
+  physicsOptions() const = 0;
+
+  /**
+   * @brief Get an option from the physics block of the case.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Turn on/off debugging

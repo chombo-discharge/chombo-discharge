@@ -4,21 +4,24 @@ LookupTable1D
 *************
 
 ``LookupTable1D`` is a class for storing and interpolating structured data for lookup in one independent variable.
-It is used in order to easily retrieve input data that can be stored in table formats.
+It is used in order to easily retrieve input data that can be stored in table formats, such as transport coefficients as functions of the electric field.
+In a case file, the ``table`` kind of function setting builds one from a data file (see :ref:`Chap:CaseFunctions`); this page describes the C++ class.
 
 .. important::
 
    LookupTable1D is used for data lookup *in one independent variable*.
    It does not support higher-dimensional data interpolation. 
 
-The class is templated as
+The class is documented in :doxy:`LookupTable1D <classLookupTable1D>` (header :doxy:`CD_LookupTable1D.H <CD__LookupTable1D_8H>`), and is templated as
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 30-31
+.. code-block:: c++
 
-where the template parameter ``N`` indicates the number of dependent variables (``N=0`` yields a compile-time error).
-Internally, the data is stored as an ``std::vector<std::array<T, N + 1> >`` where the vector entries are rows and the ``std::array<T, N + 1>`` are the column entries in that row.
+   template <typename T = Real, size_t N = 1, ...>
+   class LookupTable1D;
+
+where ``T`` is a floating-point type and the template parameter ``N`` indicates the number of dependent variables (``N=0`` yields a compile-time error).
+Each row of the table holds ``N + 1`` values: the independent variable and the ``N`` dependent variables.
+The rows can be accessed through ``getRawData()`` and ``getStructuredData()``.
 
 .. tip::
 
@@ -41,12 +44,13 @@ Inserting data
 
 To add data to the table, use the member function
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 62-68
-   :dedent: 2
+.. code-block:: c++
+
+   template <typename... Ts>
+   void addData(const Ts&... x) noexcept;
 
 where the parameter pack must have ``N+1`` entries.
+An overload taking a ``std::array<T, N + 1>`` also exists.
 For example, to add two rows of data to a table with two dependent variables:
 
 .. code-block:: c++
@@ -71,22 +75,21 @@ Scaling
 
 To scale data in a particular column, use
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 87-93
-   :dedent: 2
+.. code-block:: c++
 
-where ``K`` is the column to be scaled.
+   template <size_t K>
+   void scale(const T& a_scale) noexcept;
+
+where ``K`` is the column to be scaled (either the independent or a dependent variable).
 
 Column swapping
 ---------------
 
-To swap columns in the table, use
+To swap two columns in the table, use
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 77-85
-   :dedent: 2
+.. code-block:: c++
+
+   void swap(size_t a_columnOne, size_t a_columnTwo) noexcept;
 
 For example, if the input data looked like
 
@@ -112,14 +115,14 @@ Range truncation
 
 One can restrict the data range of the table by calling
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 95-105
-   :dedent: 2
+.. code-block:: c++
+
+   void truncate(const T& a_min, const T& a_max, size_t a_column) noexcept;
 
 where ``a_min`` and ``a_max`` are the permissible ranges for data in the input column (``a_column``).
 Data outside these ranges is discarded from the table.
 This applies regardless of whether or not ``a_column`` indicates the independent or dependent variables.
+Truncation acts on the raw data, so the table must be regularized afterwards for the change to take effect in interpolation.
 
 .. _Chap:LookupTableRegularize:
 
@@ -135,10 +138,11 @@ The user must specify:
 
 A ``LookupTable1D`` is regularized through
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 121-128
-   :dedent: 2
+.. code-block:: c++
+
+   void prepareTable(const size_t&               a_independentVariable,
+                     const size_t&               a_numPoints,
+                     const LookupTable::Spacing& a_spacing);
 
 Here, ``a_independentVariable`` is the independent variable and ``a_numPoints`` is the number of grid points in the regularized table.
 Two different spacings are supported: ``LookupTable::Spacing::Uniform`` and ``LookupTable::Spacing::Exponential``.
@@ -180,18 +184,21 @@ To interpolate data from the table, one can fetch either a specific value in a r
 In any case, the values that are returned are linearly interpolated between grid points (in the independent variable).
 The function signatures are
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 130-145
-   :dedent: 2
+.. code-block:: c++
 
-In the above, the template parameter ``K`` is the column to retrieve and ``a_x`` is the value of the independent variable.
+   template <size_t K>
+   T interpolate(const T& a_x) const;
+
+   std::array<T, N + 1> interpolate(const T& a_x) const;
+
+where the template parameter ``K`` is the column to retrieve and ``a_x`` is the value of the independent variable.
+The first version returns a single value and the second the whole interpolated row.
 
 .. important::
 
    ``LookupTable1D`` will *always* use piecewise linear interpolation between two grid points.
 
-For example, consider table regularized and sorted along the middle column:
+For example, consider a table regularized and sorted along the middle column:
 
 .. code-block:: text
 
@@ -203,9 +210,9 @@ To retrieve an interpolated value for ``x=2.0`` in the third column we call
 
 .. code-block:: c++
 
-   LookupTable1D<Real, 2> myTable,
+   LookupTable1D<Real, 2> myTable;
 
-   const T val = myTable.interpolate<2>(2.0);
+   const Real val = myTable.interpolate<2>(2.0);
 
 which will return a value of 4.5 (linearly interpolated).
 
@@ -218,30 +225,24 @@ I.e., when calling the ``interpolate`` function with an argument that exceeds th
 * Return the value at the endpoint of the table.
 * Extrapolate from the endpoint.
 
-To set the range strategy one can use
+The strategy is set separately for the low and high ends of the table:
 
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 107-119
-   :dedent: 2
+.. code-block:: c++
+
+   void setRangeStrategyLo(const LookupTable::OutOfRangeStrategy& a_strategy) noexcept;
+   void setRangeStrategyHi(const LookupTable::OutOfRangeStrategy& a_strategy) noexcept;
 
 where ``a_strategy`` must be either of
 
 * ``LookupTable::OutOfRangeStrategy::Constant``.
 * ``LookupTable::OutOfRangeStrategy::Interpolate``.
 
-The default behavior is ``LookupTable::OutOfRangeStrategy::Constant``.
+The default behavior is ``LookupTable::OutOfRangeStrategy::Constant`` at both ends.
 
 Viewing tables
 ==============
 
-For debugging purposes, ``LookupTable1D`` can write the internal data to an output stream or a file through various member functions:
-
-.. literalinclude:: ../../../../Source/Utilities/CD_LookupTable1D.H
-   :language: c++
-   :lines: 175-201
-   :dedent: 2
-
+For debugging purposes, ``LookupTable1D`` can write its data to an output stream or a file through the member functions ``writeRawData(a_file)``, ``writeStructuredData(a_file)``, ``outputRawData(a_ostream)`` and ``outputStructuredData(a_ostream)``.
 These functions will print the table (either raw or regularized) to an output stream or file, and the user can later plot the data in an external plotting tool.
 
 

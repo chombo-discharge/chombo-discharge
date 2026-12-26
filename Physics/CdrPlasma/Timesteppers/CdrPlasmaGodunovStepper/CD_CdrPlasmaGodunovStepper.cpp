@@ -13,9 +13,6 @@
 // Std includes
 #include <limits>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaGodunovStorage.H>
@@ -49,6 +46,101 @@ CdrPlasmaGodunovStepper::~CdrPlasmaGodunovStepper()
   }
 }
 
+const Options&
+CdrPlasmaGodunovStepper::options()
+{
+  static const Options
+    table = CdrPlasmaStepper::baseOptions("CdrPlasmaGodunovStepper",
+                                          "Advances the CDR plasma equations with a Godunov splitting")
+              .add<std::string>(
+                "diffusion_mode",
+                "Treatment of diffusion. 'explicit' limits the time step by the diffusion CFL condition. "
+                "'implicit' solves a Helmholtz equation per diffusive species and lifts that limit. 'auto' "
+                "chooses implicit diffusion, per species and step, only where it permits a larger step")
+              .choices({"explicit", "implicit", "auto"})
+              .defaultValue(std::string("explicit"))
+              .runtime()
+              .add<Real>(
+                "diffusion_thresh",
+                "Only with diffusion_mode 'auto': a species diffuses implicitly when its advection-only time step exceeds "
+                "its advection-diffusion time step by more than this factor")
+              .defaultValue(1.2)
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<int>(
+                "diffusion_order",
+                "Order of the time integration of diffusion: 1 is (forward or backward) Euler, 2 is Heun for explicit "
+                "diffusion and Crank-Nicolson for implicit diffusion. The stepper as a whole stays first order because "
+                "of the splitting")
+              .defaultValue(2)
+              .minimum(1)
+              .maximum(2)
+              .runtime()
+              .add<std::string>(
+                "field_coupling",
+                "Coupling of the field to the charge transport. 'semi_implicit' solves the field with the "
+                "conductivity of the step, which removes the dielectric relaxation time-step limit. 'explicit' "
+                "uses the field from the start of the step and requires relax_dt_factor of about 1 or less")
+              .choices({"explicit", "semi_implicit"})
+              .defaultValue(std::string("semi_implicit"))
+              .runtime()
+              .add<std::string>(
+                "advection_integrator",
+                "Time integrator for advection. 'muscl' extrapolates face states in time with transverse "
+                "terms: one flux evaluation, the largest stable step. 'euler' uses one evaluation without time "
+                "extrapolation. 'heun' uses two. The latter two take the smaller unsplit time step")
+              .choices({"euler", "heun", "muscl"})
+              .defaultValue(std::string("muscl"))
+              .runtime()
+              .add<bool>(
+                "floor_cdr",
+                "Set negative densities to zero after each substep. This keeps densities physical at the cost of "
+                "adding mass; turn on debug to print how much")
+              .defaultValue(true)
+              .runtime()
+              .add<bool>(
+                "debug",
+                "With floor_cdr, print the relative mass that flooring adds to each species at every step. This costs "
+                "extra reductions")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<bool>("profile", "Print a timing breakdown of every time step to the pout files")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<bool>(
+                "use_regrid_slopes",
+                "Only with semi-implicit field coupling: interpolate the stored conductivity and space charge to new "
+                "grids with limited slopes (true) or piecewise constant (false). CDR densities follow the CDR "
+                "solvers' own use_regrid_slopes")
+              .defaultValue(true)
+              .runtime()
+              .add<int>(
+                "rho_filter_num",
+                "Only with semi-implicit field coupling: number of smoothing passes over the space charge before the "
+                "field solve. They damp grid-scale noise, e.g. from discrete photons. 0 turns filtering off")
+              .defaultValue(0)
+              .minimum(0)
+              .advanced()
+              .runtime()
+              .add<bool>(
+                "rho_filter_compensate",
+                "With rho_filter_num > 0: add a compensating pass that restores the long-wavelength amplitude lost to the "
+                "smoothing passes")
+              .defaultValue(false)
+              .advanced()
+              .runtime();
+
+  return table;
+}
+
+const Options&
+CdrPlasmaGodunovStepper::stepperOptions() const
+{
+  return CdrPlasmaGodunovStepper::options();
+}
+
 void
 CdrPlasmaGodunovStepper::parseOptions()
 {
@@ -59,7 +151,6 @@ CdrPlasmaGodunovStepper::parseOptions()
 
   // Parse various options.
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseFastPoisson();
   this->parseFastRadiativeTransfer();
   this->parseCFL();
@@ -86,7 +177,6 @@ CdrPlasmaGodunovStepper::parseRuntimeOptions()
   }
 
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseFastPoisson();
   this->parseFastRadiativeTransfer();
   this->parseCFL();
@@ -121,14 +211,12 @@ CdrPlasmaGodunovStepper::parseDiffusion()
     pout() << "CdrPlasmaGodunovStepper::parseDiffusion()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   const int numCdrSpecies = m_physics->getNumCdrSpecies();
 
   m_useImplicitDiffusion.resize(numCdrSpecies, false);
 
   std::string str;
-  pp.get("diffusion", str);
+  str = this->option<std::string>("diffusion_mode");
   if (str == "explicit") {
     m_diffusionAlgorithm = DiffusionAlgorithm::Explicit;
 
@@ -152,13 +240,13 @@ CdrPlasmaGodunovStepper::parseDiffusion()
   }
 
   // With 'auto', a species uses implicit diffusion when dt_A/dt_AD exceeds this threshold.
-  pp.get("diffusion_thresh", m_implicitDiffusionThreshold);
+  m_implicitDiffusionThreshold = this->option<Real>("diffusion_thresh");
   if (!(m_implicitDiffusionThreshold > 0.0)) {
     MayDay::Error("CdrPlasmaGodunovStepper::parseDiffusion - 'diffusion_thresh' must be positive");
   }
 
   m_diffusionOrder = -1;
-  pp.get("diffusion_order", m_diffusionOrder);
+  m_diffusionOrder = this->option<int>("diffusion_order");
   if (!(m_diffusionOrder == 1 || m_diffusionOrder == 2)) {
     MayDay::Error("CdrPlasmaGodunovStepper::parseDiffusion - unknown diffusion order requested. Must be 1 or 2. ");
   }
@@ -172,10 +260,8 @@ CdrPlasmaGodunovStepper::parseField()
     pout() << "CdrPlasmaGodunovStepper::parseField()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("field_coupling", str);
+  str = this->option<std::string>("field_coupling");
   if (str == "explicit") {
     m_fieldCoupling = FieldCoupling::Explicit;
   }
@@ -195,15 +281,13 @@ CdrPlasmaGodunovStepper::parseAdvection()
     pout() << "CdrPlasmaGodunovStepper::parseAdvection()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("advection", str);
+  str = this->option<std::string>("advection_integrator");
 
   if (str == "euler") {
     m_advectionSolver = AdvectionSolver::Euler;
   }
-  else if (str == "rk2") {
+  else if (str == "heun") {
     m_advectionSolver = AdvectionSolver::RK2;
   }
   else if (str == "muscl") {
@@ -222,9 +306,7 @@ CdrPlasmaGodunovStepper::parseFloor()
     pout() << "CdrPlasmaGodunovStepper::parseFloor()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("floor_cdr", m_floor);
+  m_floor = this->option<bool>("floor_cdr");
 }
 
 void
@@ -235,9 +317,7 @@ CdrPlasmaGodunovStepper::parseDebug()
     pout() << "CdrPlasmaGodunovStepper::parseDebug()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("debug", m_debug);
+  m_debug = this->option<bool>("debug");
 }
 
 void
@@ -248,9 +328,7 @@ CdrPlasmaGodunovStepper::parseProfile()
     pout() << "CdrPlasmaGodunovStepper::parseProfile()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("profile", m_profile);
+  m_profile = this->option<bool>("profile");
 }
 
 void
@@ -261,9 +339,7 @@ CdrPlasmaGodunovStepper::parseRegridSlopes()
     pout() << "CdrPlasmaGodunovStepper::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 }
 
 void
@@ -274,10 +350,8 @@ CdrPlasmaGodunovStepper::parseFiltering()
     pout() << "CdrPlasmaGodunovStepper::parseFiltering" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("filter_rho", m_numFilterRho);
-  pp.get("filter_compensate", m_filterCompensate);
+  m_numFilterRho     = this->option<int>("rho_filter_num");
+  m_filterCompensate = this->option<bool>("rho_filter_compensate");
 }
 
 Real

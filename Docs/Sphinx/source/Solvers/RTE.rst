@@ -3,61 +3,29 @@
 Radiative transfer
 ==================
 
-.. _Chap:RtSolver:   
+The radiative transfer solvers transport photons from a volumetric source :math:`\eta` (photons emitted per unit volume and time) to where they are absorbed, with absorption coefficient :math:`\kappa` (the inverse absorption length).
+In discharge models this is photoionization: the solver returns where the ionizing photons are absorbed.
+There are two solvers with a common interface:
+
+* :ref:`Chap:EddingtonSP1`, a diffusion (Eddington) approximation, which is deterministic and solves an elliptic or parabolic equation on the mesh.
+* :ref:`Chap:MonteCarloRTE`, which tracks discrete photons stochastically, including shadows cast by the geometry.
+
+.. _Chap:RtSolver:
 
 RtSolver
 --------
 
-Radiative transfer solvers are supported in the form of
-
-* Diffusion solvers, i.e. first order Eddington solvers, which take the form of a Helmholtz equation.
-* Particle solvers, which track photons as particles (e.g., Monte Carlo sampled solvers).
-  
-The solvers share a parent class ``RtSolver``, and code that uses only the ``RtSolver`` interface should be able to switch between the two implementations.
-Note, however, that the radiative transfer equation is inherently deterministic while Monte Carlo photon transport is inherently stochastic. 
-The diffusion approximation relies on solving an elliptic equation in the stationary case and a parabolic equation in the time-dependent case, while the Monte-Carlo approach solves for fully transient or instantaneous transport.
-
-.. tip::
-   
-   The source code for the solver is located in :file:`$DISCHARGE_HOME/Source/RadiativeTransfer` and it is a fairly lightweight abstract class.
-   As with other solvers, ``RtSolver`` can use a specified :ref:`Chap:Realm`.
-
-To use the ``RtSolver`` interface the user must cast from one of the inherited classes (see :ref:`Chap:DiffusionRTE` or :ref:`Chap:MonteCarloRTE`).
-Since most of the ``RtSolver`` is an interface which is implemented by other radiative transfer solvers, documentation of boundary conditions, kernels and so on are found in the implementation classes.
+:doxy:`RtSolver <classRtSolver>` is the common interface.
+It holds the source :math:`\eta` (``setSource`` from mesh data, a constant or a function of position) and the resulting absorbed photon density :math:`\Psi`, and ``advance(dt, phi, source)`` transports the photons over a time step, either instantaneously (stationary) or in time.
+The time steppers create one solver per photon group, of the class given by ``stepper.rte.type``, with the options under the ``"*"`` key.
 
 .. _Chap:RtSpecies:
 
 RtSpecies
 _________
 
-The class ``RtSpecies`` is an abstract base class for parsing necessary information into radiative transfer solvers.
-When creating a radiative transfer solver one will need to pass in a reference to an ``RtSpecies`` instantiation such that the solvers can look up the required information.
-Currently, ``RtSpecies`` is a lightweight class where the user needs to implement the function
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSpecies.H
-   :language: c++
-   :lines: 51-57
-   :dedent: 2
-
-This absorption coefficient is used in both the diffusion (see :ref:`Chap:DiffusionRTE`) and Monte Carlo (see :ref:`Chap:MonteCarloRTE`) solvers.
-
-.. important::
-   
-   Upon construction, one must set the class member ``m_name``, which is the name passed to the actual solver.
-
-Setting the source term
-_______________________
-
-``RtSolver`` stores a source term :math:`\eta` on the mesh, which describes the number of photons that are generated per unit volume and time.
-This variable can be set through the following functions:
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSolver.H
-   :language: c++
-   :lines: 265-284
-   :dedent: 2
-
-The usage of :math:`\eta` varies between the different solvers.
-It is possible, for example, to generate computational photons (particles) using :math:`\eta` when using Monte Carlo sampling, but this is not a requirement.
+:doxy:`RtSpecies <classRtSpecies>` describes a photon group: its name, and its absorption coefficient ``getAbsorptionCoefficient(x)``, which may vary in space.
+The plasma models build their groups from the case.
 
 .. _Chap:DiffusionRTE:
 
@@ -69,334 +37,119 @@ Diffusion approximation
 EddingtonSP1
 ____________
 
-The first-order diffusion approximation to the radiative transfer equation is encapsulated by the ``EddingtonSP1`` class which implements a first order Eddington approximation of the radiative transfer equation.
-``EddingtonSP1`` implements ``RtSolver`` using both stationary and transient advance methods (e.g. for stationary or time-dependent radiative transport).
-The source code is located in :file:`$DISCHARGE_HOME/RadiativeTransfer`. 
-
-Equation(s) of motion
-_____________________
-
-In the diffusion approximation, the radiative transport equation is
+:doxy:`EddingtonSP1 <classEddingtonSP1>` solves the first-order Eddington (:math:`SP_1`) approximation to the radiative transfer equation,
 
 .. math::
    :label: TransientDiffusionRTE
 
-   \partial_t\Psi + \kappa\Psi - \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi\right) = \frac{\eta}{c},
+   \frac{1}{c}\partial_t\Psi + \kappa\Psi - \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi\right) = \frac{\eta}{c},
 
-where :math:`\Psi` is the radiative intensity (i.e., photons absorbed per unit volume).
-Here, :math:`\kappa` is the absorption coefficient (i.e., inverse absorption length).
-This value can be spatially dependent, and is passed in through the :ref:`Chap:RtSpecies` function ``getAbsorptionCoefficient`` that was discussed above.
-Note that in the context below, :math:`\kappa` is *not* the volume fraction of a grid cell but the absorption coefficient.
-The above equation is called the Eddington approximation, with the closure relation being that the radiative flux is given by :math:`F = -\frac{c}{3\kappa}\nabla \Psi`.
-
-In the stationary case this reduces to a Helmholtz equation
+for the isotropic photon density :math:`\Psi`, with the radiative flux :math:`\mathbf{F} = -\frac{c}{3\kappa}\nabla\Psi`.
+The number of photons absorbed per unit volume and time is :math:`c\kappa\Psi`.
+With ``"stationary": true`` (default), photons are absorbed in the step they are emitted, and the solver solves the Helmholtz equation
 
 .. math::
    :label: StationaryDiffusionRTE
 
-   \kappa\Psi - \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi\right) = \frac{\eta}{c},
+   \kappa\Psi - \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi\right) = \frac{\eta}{c}.
 
-Implementation
-______________
+With ``"stationary": false``, it advances :eq:`TransientDiffusionRTE` with the backward Euler method,
 
-``EddingtonSP1`` uses multigrid methods for solving :eq:`TransientDiffusionRTE` and :eq:`StationaryDiffusionRTE`, see :ref:`Chap:LinearSolvers`.
-To advance the solution, one will call the member function
+.. math::
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.H
-   :language: c++
-   :lines: 83-93
+   \left(1+ c\kappa \Delta t\right)\Psi^{k+1} - c\Delta t \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi^{k+1}\right) = \Psi^{k} + \Delta t\,\eta^{k+1},
 
-Internally, this version will perform one of the following:
-
-#. Solve :eq:`TransientDiffusionRTE` if using a *transient* solver.
-   This is done using a backward Euler solve:
-
-   .. math::
-
-      \left(1+ \kappa \Delta t\right)\Psi^{k+1} - \Delta t \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi^{k+1}\right) = \Psi^{k} + \frac{\Delta t\eta^{k+1}}{c},
-
-   This equation is a Helmholtz equation for :math:`\Psi^{k+1}` which is solved using geometric multigrid, see :ref:`Chap:LinearSolvers`.
-
-#. Solve :eq:`StationaryDiffusionRTE` if using instantaneous photon transport.
-   This is done directly with a geometric multigrid solver, see :ref:`Chap:LinearSolvers`.
+which only matters when the photon transit time is comparable to the time step.
+Both are solved with the Helmholtz discretization and multigrid solvers of :ref:`Chap:LinearSolvers`; the ``solver``, ``krylov_*`` and ``gmg_*`` options are described in :ref:`Chap:MultigridTuning`.
+In cut cells the source is multiplied by the volume fraction (``kappa_scale``), as the volume-weighted operator requires.
 
 .. _Chap:EddingtonSP1BC:
-   
+
 Boundary conditions
-___________________
-
-Simplified domain boundary conditions
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-It is possible to set the following *simplified* boundary conditions on domain faces and embedded boundaries:
-All of these boundary condition specifications take the form ``<type> <value>``.
-
-#. Dirichlet, with a fixed value of :math:`\Phi`. E.g., ``dirichlet 0.0``.
-#. Neumann, using a fixed value of :math:`\partial_n\Phi`. E.g., ``neumann 0.0``.
-#. A *Larsen-type* boundary condition, which is an absorbing boundary condition in the form
-
-   .. math::
-
-      \kappa\partial_n\Psi + \frac{3\kappa^2}{2}\frac{1-3r_2}{1-2r_1}\Psi = g,
-
-   where :math:`r_1` and :math:`r_2` are reflection coefficients and :math:`g` is a surface source, see :cite:`Larsen2002`.
-   Note that when the user specifies the boundary condition value (e.g. by setting the BC function), he is setting the surface source :math:`g`.
-   In the majority of cases, however, we will have :math:`r_1 = r_2 = g = 0` and the BC becomes
-
-   .. math::
-
-      \partial_n\Psi + \frac{3\kappa}{2}\Psi = g.   
-      
-   The user must then pass a value ``larsen <value>``, where the ``value`` corresponds to the source term :math:`g`.
-   Typically, this term is zero.
-
-.. tip::
-   
-   For radiative transfer, the Larsen boundary condition is usually the correct one as it approximately describes outflow of photons on the boundary.
-   In this case the correct boundary condition is ``larsen 0.0``.
-
-Custom domain boundary conditions
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-It is possible to use more complex boundary conditions by passing in ``dirichlet_custom``, ``neumann_custom``, or ``larsen_custom`` options through the solver configuration options (see :ref:`Chap:EddingtonInputOptions`).
-In this case the ``EddingtonSP1`` solver will use a specified function at the domain edge/face which can vary spatially (and with time).
-To specify that function, ``EddingtonSP1`` has a member function
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.H
-   :language: c++
-   :lines: 119-130
-
-Here, the ``a_function`` argument is simply an alias:
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1DomainBc.H
-   :language: c++
-   :lines: 45-48
-   :dedent: 2
-
-Note that the boundary condition *type* is still Dirichlet, Neumann, or Larsen (depending on whether or not ``dirichlet_custom``, ``neumann_custom``, or ``larsen_custom`` was passed in). 
-For example, to set the boundary condition on the left :math:`x` face in the domain, one can create a ``EddingtonSP1DomainBc::BcFunction`` object as follows:
-
-.. code-block:: c++
-
-   // Assume this has been instantiated. 
-   RefCountedPtr<EddingtonSP1> eddingtonSolver;
-
-   // Make a lambda which we can bind to std::function. 
-   auto myValue = [](const RealVect a_pos, const Real a_time) -> Real {
-      return a_pos[0] * a_time;
-   }
-
-   // Set the domain bc function in the solver. 
-   eddingtonSolver.setDomainSideBcFunction(0, Side::Lo, myValue);
-
-.. warning::
-
-   A run-time error will occur if the user specifies one of the custom boundary conditions but does not actually set the function.
-   
-Embedded boundaries
 ^^^^^^^^^^^^^^^^^^^
 
-On the EB, we currently only support constant-value boundary conditions.
-In the input script, the user can specify
+The domain sides take ``bc.<dir>.<side>`` and the embedded boundary takes ``eb_bc``, each a list ``[type, value]``:
 
-* ``dirichlet <value>`` For setting a constant Dirichlet boundary condition everywhere. 
-* ``neumann <value>`` For setting a constant Neumann boundary condition everywhere. 
-* ``larsen <value>`` For setting a constant Larsen boundary condition everywhere. 
+* ``["larsen", g]`` (default, with :math:`g=0`): the Marshak-type condition of :cite:`Larsen2002`, a Robin condition that lets photons leave through the boundary. Without reflection and surface source it is :math:`\Psi + \frac{2}{3\kappa}\partial_n\Psi = 0` with :math:`n` the outward normal. ``reflectivity`` (default 0) makes the boundary partially reflecting, and :math:`g` is a surface source.
+* ``["dirichlet", value]`` and ``["neumann", value]``: a fixed :math:`\Psi` or :math:`\partial_n\Psi`.
+* ``["larsen_custom"]``, ``["dirichlet_custom"]``, ``["neumann_custom"]`` (domain sides only): the value is a function of position and time set in code with ``setDomainSideBcFunction``. The run stops if the function was not set.
 
-The specification of these boundary conditions occurs in precise analogy with the domain boundary conditions, and are therefore not discussed further here.
+On the embedded boundary the Larsen and Dirichlet conditions use a least-squares fit for the gradient, of order ``bc_order`` and distance weighting ``bc_weight`` (both 2 by default), with lower orders where the fit would reach too far.
+The domain conditions are not used on the axis in RZ.
+
+.. code-block:: json
+
+   "rte": {
+     "type": "EddingtonSP1",
+     "*": {
+       "stationary": true,
+       "bc.x.lo": ["larsen", 0.0],
+       "bc.x.hi": ["larsen", 0.0],
+       "eb_bc": ["larsen", 0.0],
+       "plot_vars": ["phi", "src"]
+     }
+   }
+
+All options, with defaults, are in :ref:`Chap:ReferenceEddingtonSP1`.
+
+.. note::
+
+   The diffusion approximation transports photons around obstacles, so it casts no shadows; use ``McPhoto`` where shadows matter.
 
 .. _Chap:EddingtonInputOptions:
 
-Solver configuration
-____________________
-
-The ``EddingtonSP1`` implementation has a number of configurable options for running the solver, and these are given below:
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.options
-   :emphasize-lines: 4, 6-9, 20-33
-   :caption: ``EddingtonSP1`` solver configuration options. Run-time configurable options are highlighted.
-
-The multigrid options are analogous to the multigrid options for :ref:`Chap:FieldSolverGMG`, see :ref:`Chap:MultigridTuning`.
-
 .. _Chap:MonteCarloRTE:
 
-Monte Carlo solver
-------------------
+Monte Carlo photons
+-------------------
 
-``McPhoto`` defines a class which can solve radiative transfer problems using discrete photons.
-The class derives from :ref:`Chap:RtSolver` and can thus also be used by applications that only require the :ref:`Chap:RtSolver` interface.
-``McPhoto`` can provide a rather complex interaction with boundaries, such as computing the intersection between a photon path and a geometry, and thus capture shadows (which :ref:`Chap:EddingtonSP1` can not).
+:doxy:`McPhoto <classMcPhoto>` transports discrete computational photons.
+A photon is a particle (see :ref:`Chap:Particles`) with a weight, a position, and the :doxy:`Photon <structPhoton>` payload: its absorption coefficient and its velocity (speed :math:`c`, isotropic random direction).
+The solver keeps photons in five containers:
 
-The Monte Carlo sampling is a particle-based radiative transfer solver, and particle-mesh operations (see :ref:`Chap:ParticleMesh`) are thus required in order to deposit the photons on a mesh if one wants to compute mesh-based absorption profiles.
+* ``getPhotons()``: photons in flight.
+* ``getBulkPhotons()``: photons absorbed in the gas.
+* ``getEbPhotons()`` and ``getDomainPhotons()``: photons absorbed on the embedded and domain boundaries.
+* ``getSourcePhotons()``: photons given to the solver from outside, e.g. by a chemistry model, before they are transported.
 
-.. tip::
+Photons come from the source photons, or are generated by ``advance`` from the mesh source :math:`\eta`.
+In the latter case ``source_type`` says what :math:`\eta` holds (``number`` per cell, per unit ``volume``, per ``volume_rate``, or per unit time, ``rate``), from which the solver finds the number of physical photons in each cell, rounded (``"photon_generation": "deterministic"``) or Poisson-sampled (``stochastic``).
+At most ``max_photons_per_cell`` computational photons are generated per cell, with weights above one when there are more physical photons.
 
-   The ``McPhoto`` class is defined in :file:`$DISCHARGE_HOME/Source/RadiativeTransfer/CD_McPhoto.H`.
-   See the `McPhoto C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classMcPhoto.html>`_ for further details.
+Each photon is transported along a straight line:
 
-The solver has multiple data holders for systemizing photons, which is especially useful during transport kernels where some of the photons might strike a boundary:
+* With ``"instantaneous": true`` (default), it travels a distance :math:`r` drawn from :math:`p(r) = \kappa e^{-\kappa r}` and is absorbed there, in the same step, however far that is.
+* With ``"instantaneous": false``, it travels :math:`c\Delta t` per step, and is absorbed in the gas if the distance drawn from the exponential distribution is shorter; otherwise it stays in flight.
 
-* In-flight photons.
-* Bulk-absorbed photons, i.e., photons that were absorbed on the mesh.
-* EB-absorbed photons, i.e., photons that struck the EB during a transport step.
-* Domain-absorbed photons, i.e., photons that struck the domain edge/face during a transport step.
-* Source photons, for letting the user pass in externally generated photons into the solver.
+A path that crosses the embedded boundary or a domain side ends there, and the photon goes to the EB or domain container, unless ``transparent_eb`` lets photons pass through the embedded boundary.
+``intersection_alg`` selects ray casting (default) or bisection, as for particles (see :ref:`Chap:ParticleIntersection`).
+The absorbed photons are deposited on the mesh with ``deposition``, ``deposition_cf`` and ``deposition_irreg`` (see :ref:`Chap:ParticleMesh`), giving the absorbed photon density.
 
-Various functions are in place for obtaining these particles:
+.. code-block:: json
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
-   :language: c++
-   :lines: 404-437
-   :dedent: 2
+   "rte": {
+     "type": "McPhoto",
+     "*": {
+       "instantaneous": true,
+       "max_photons_per_cell": 32,
+       "source_type": "number",
+       "photon_generation": "stochastic",
+       "plot_vars": ["phi", "src", "phot"]
+     }
+   }
 
-Photon particle
-_______________
-
-The ``Photon`` particle is a simple encapsulation of a computational photon which is used by ``McPhoto``.
-It is a Structure-of-Arrays (SoA) payload ``struct`` used with ``ParticleContainer<Photon>``.
-The particle position and weight are container-owned columns, while the ``Photon`` payload itself stores:
-
-* The particle mean absorption coefficient.
-* The particle velocity/direction.
-
-.. tip::
-
-   The ``Photon`` class is defined in :file:`$DISCHARGE_HOME/Source/RadiativeTransfer/CD_Photon.H`
-
-When defining the ``McPhoto`` class, the particle's absorption coefficient can be computed from the implementation of the absorption function method in :ref:`Chap:RtSpecies`.
-
-Generating photons
-__________________
-
-There are several ways users can generate computational photons that are to be transported by the solver.
-
-#. Fetch the *source photons* by calling
-
-   .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
-      :language: c++
-      :lines: 432-437
-      :dedent: 2
-
-   The source photons can then be filled and added to the other photons.
-
-#. Add photons directly, by first obtaining the in-flight photons through
-
-   .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
-      :language: c++
-      :lines: 404-409
-      :dedent: 2
-
-   Photons can then be added directly.
-
-#. If the source term :math:`\eta` has been filled, the user can call ``McPhoto::advance`` to have the solver generate the computational photons and then advance them.
-   This is the correct approach for, e.g., applications that always use mesh-based photon source terms and want to have the computational photons be generated on the fly.
-   
-   .. warning::
-
-      The ``advance`` function is *only* meant to be used together with a mesh-based source term that the user has filled prior to calling the method.
-
-      When using the ``advance``, the number of photons that are generated are limited to a user-specified number (see :ref:`Chap:McPhotoOptions` for further details).
-
-Transport modes
-_______________
-
-``McPhoto`` can be run as a fully transient solver, in which photons are tracked in time, or as an instantaneous solver.
-For the instantaneous mode, photon absorption positions are stochastically sampled with Monte Carlo procedure and the photons are immediately absorbed on the mesh.
-For the transient mode the photon advancement occurs over :math:`\Delta t`, so there is a limited distance (:math:`c \Delta t`) that the photons can propagate.
-In this case, only some of the photons will be absorbed on the mesh whereas the rest may continue their propagation.
-
-Instantaneous transport
-^^^^^^^^^^^^^^^^^^^^^^^
-
-When using instantaneous transport, any photon generated in a time step is immediately absorbed on the boundary through the following steps:
-
-#. Optionally, have the solver generate photons to be transported (or add them externally).
-#. Draw a propagation distance :math:`r` by drawing random numbers from an exponential distribution :math:`p(r) = \kappa \exp\left(-\kappa r\right)`.
-   Here, :math:`\kappa` is computed by calling the underlying :ref:`Chap:RtSpecies` absorption function.
-   The absorbed position of the photon is set to :math:`\mathbf{x} = \mathbf{x}_0 + r\mathbf{n}`.
-
-   .. warning::
-
-      In instantaneous mode photons might travel infinitely long, i.e. there is no guarantee that :math:`c\Delta t \leq r`.
-#. Deposit the photons on the mesh.
-
-Transient transport
-^^^^^^^^^^^^^^^^^^^
-
-The transient Monte Carlo method is almost identical to the stationary method, except that it does not deposit all generated photons on the mesh but tracks them through time.
-For each photon, do the following:
-
-#. Compute an absorption length :math:`r` by sampling the absorption function at the current photon position.
-   
-#. Each photon is advanced over the time step :math:`\Delta t` such that the position is
-
-   .. math::
-
-      \mathbf{x} = \mathbf{x}_0 + \mathbf{c}\Delta t.
-
-#. Check if :math:`\left|\mathbf{x}-\mathbf{x}_0\right| < r` and if it is, absorb the photon on the mesh.
-   
-Other transport kernels
-^^^^^^^^^^^^^^^^^^^^^^^
-
-In addition to the above two methods, the solver interface permits users to add e.g. source photons externally and add them to the solvers' transport kernel. 
+All options, with defaults, are in :ref:`Chap:ReferenceMcPhoto`.
+In :ref:`Chap:ItoKMC`, the chemistry creates the photons itself and puts them in the source photons, so the options for generating photons from :math:`\eta` are not used.
 
 .. _Chap:McPhotoOptions:
 
-Solver configuration
-____________________
+.. note::
 
+   ``dirty_sampling`` is a cheaper sampling for testing, which ignores boundary intersections and treats transport as instantaneous.
 
-``McPhoto`` can be configured through its input options, see below:
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.options
-
-.. tip::
-
-   The ``McPhoto`` class includes a hidden input parameter ``McPhoto.dirty_sampling = true/false`` which enables a cheaper sampling method for discrete photons when calling the ``advance`` method.
-   The caveat is that the method does not incorporate boundary intersect, only works for instantaneous propagation, and avoids filling the data holders that are necessary for load balancing.
-
-Clarifications
-^^^^^^^^^^^^^^
-
-When computational photons are generated through the solver, users might have filled the source term differently depending on the application.
-For example, users might have filled the source term with the number of photons generated per unit volume and time, or the *physical* number of photons to be generated. 
-The two input options ``McPhoto.photon_generation`` and ``McPhoto.source_type`` contain the necessary specifications for ensuring that the user-filled source term can be translated properly for ensuring that the correct number of physical photons are generated.
-Firstly, ``McPhoto.source_type`` contains the specification of what the source term contains:
-
-* ``number`` if the source term contains the physical number of photons.
-* ``volume`` if the source terms contains the physical number of photons generated per unit volume.
-* ``volume_rate`` if the source terms contains the physical number of photons generated per unit volume and time.
-* ``rate`` if the source terms contains the physical number of photons generated per unit time.
-
-When ``McPhoto`` calculates the number of physical photons in a cell, it will automatically determine from ``McPhoto.source_type``, :math:`\Delta V` and :math:`\Delta t` how many physical photons are to be generated in each grid cell.
-
-``McPhoto.photon_generation`` permits the user to turn on/off Poisson sampling when determining how many photons will be generated.
-If this is set to *stochastic*, the solver will first compute the number of physical photons :math:`\overline{N}_\gamma^{\text{phys}}` following the procedure above, and then run a Poisson sampling such that the final number of physical photons is
-
-.. math::
-
-   N_{\gamma}^{\text{phys}} = P\left(\overline{N}_{\gamma}^{\text{phys}}\right).
-
-Otherwise, if ``McPhoto.photon_generation`` is set to *deterministic* then the solver will generate
-
-.. math::
-
-   N_{\gamma}^{\text{phys}} = \overline{N}_{\gamma}^{\text{phys}}
-
-photons.
-Again, these elements are important because users might have chosen to perform the Poisson sampling outside of ``McPhoto``.
-
-.. important::
-
-   All of the above procedures are done *per-cell*.
-  
-
-Example application
--------------------
-
-Example applications that use ``RtSolver`` are found in:
+Example applications
+--------------------
 
 * :ref:`Chap:RadiativeTransferModel`.
 * :ref:`Chap:CdrPlasmaModel`.
-* :ref:`Chap:ItoKMC`.    
+* :ref:`Chap:ItoKMC`.

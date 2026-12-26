@@ -3,507 +3,263 @@
 Discharge inception model
 *************************
 
-Overview
-========
+The discharge inception model, in :file:`$DISCHARGE_HOME/Physics/DischargeInception`, computes inception voltages and inception probabilities for arbitrary geometries and voltage curves.
+It is selected with ``"type": "DischargeInceptionStepper"`` (:doxy:`DischargeInceptionStepper <classPhysics_1_1DischargeInception_1_1DischargeInceptionStepper>`) and refines with the ``DischargeInceptionTagger``.
 
-The discharge inception model computes the inception voltage and probability of discharge inception for arbitrary geometries and voltage forms.
-For estimating the streamer inception, the module resolves the electron avalanche integral
+Model
+=====
+
+For every possible starting position :math:`\mathbf{x}` of a first electron, the model computes the avalanche integral
 
 .. math::
    :label: K_integral
-	   
-   K\left(\mathbf{x}\right) = \int_{\mathbf{x}}^{\text{until }\alpha_{\text{eff}} \leq 0} \alpha_{\text{eff}}(E,\mathbf{x}^\prime)\text{d}l
 
-where :math:`E = |\mathbf{E}|` and where :math:`\alpha_{\text{eff}}(E,\mathbf{x}) = \alpha(E,\mathbf{x}) - \eta(E,\mathbf{x})` is the effective ionization coefficient.
-The integration runs along electric field lines.
+   K\left(\mathbf{x}\right) = \int_{\mathbf{x}}^{\text{until }\alpha_{\text{eff}} \leq 0} \alpha_{\text{eff}}(E,\mathbf{x}^\prime)\,\text{d}l,
 
-The discharge inception model solves for :math:`K = K\left(\mathbf{x}\right)` for all :math:`\mathbf{x}`, i.e., the inception integral is evaluated for all starting positions of the first electron.
-This differs from the conventional approach where the user will first extract electric field lines for post-processing.
-Note that :math:`K\left(\mathbf{x}\right) = K(\mathbf{x}; U)` where :math:`U` is the applied voltage.
-
-In addition to the above, the user can specify a critical threshold value for :math:`K_c` which is used for computing
-
-* The *critical volume* :math:`V_c = \int_{K\geq K_c} \textrm{d}V`.
-* The inception voltage :math:`U_c`.
-* The probability of having the first electron in the critical volume, :math:`dP(t,t+\Delta t)`.
-
-The discharge inception model is implemented through the following files:
-
-* ``DischargeInceptionStepper``, which implements :ref:`Chap:TimeStepper`.
-* ``DischargeInceptionTagger``, which implements :ref:`Chap:CellTagger` and flags cells for refinement and coarsening.
-* ``DischargeInceptionSpecies``, which implements :ref:`Chap:CdrSpecies` for the negative ion transport description.
-
-.. tip::
-
-   The source code for the discharge inception model is given in :file:`$DISCHARGE_HOME/Physics/DischargeInception`.
-   See `DischargeInceptionStepper <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classPhysics_1_1DischargeInception_1_1DischargeInceptionStepper.html>`_ for the C++ API for this time stepper.
-
-Townsend criterion
-------------------
-
-One may also solve for the Townsend inception criterion, which is formulated as follows:
+along the electron's path, i.e. along the field line in the direction :math:`-\mathbf{E}`, where :math:`E = |\mathbf{E}|` and :math:`\alpha_{\text{eff}} = \alpha - \eta` is the effective ionization coefficient.
+The integration stops where :math:`\alpha_{\text{eff}} \leq 0` or where the path leaves the gas.
+A streamer incepts if :math:`K \geq K_c`, with :math:`K_c` set by ``k_inception``.
+Optionally (``eval_townsend``, on by default) it also evaluates the Townsend criterion for a self-sustained discharge by ion feedback,
 
 .. math::
 
-   T\left(\mathbf{x}\right) = \gamma\left(\exp\left[K\left(\mathbf{x}\right)\right]-1\right) \geq 1.
+   T\left(\mathbf{x}\right) = \gamma\left(\exp\left[K\left(\mathbf{x}\right)\right]-1\right) \geq 1,
 
-The interpretation of this criterion is that each starting electron produces :math:`\exp\left[K\left(\mathbf{x}\right)\right]-1` secondary electron-ion pairs.
-The residual ions will drift towards cathode surfaces and generate secondary ionization with a user-supplied efficiency :math:`\gamma=\gamma\left(E,\mathbf{x}\right)`.
+where the :math:`\exp(K)-1` positive ions of the avalanche drift along :math:`\mathbf{E}` to a cathode and release secondary electrons with the coefficient :math:`\gamma(E,\mathbf{x})` at the point where they strike it.
+The region where :math:`K \geq K_c` or :math:`T \geq 1` is the critical volume :math:`V_c`, and its intersection with cathode surfaces the critical surface :math:`A_c`; both depend on voltage and polarity.
 
-The discharge inception model can be run in two modes:
+The electric field is a superposition :math:`\mathbf{E} = U\mathbf{E}_1 + \mathbf{E}_\rho`, where :math:`\mathbf{E}_1` is the field with unit potential on the electrodes and :math:`\mathbf{E}_\rho` the field of a given space and surface charge, so only two field solves are needed at the start of the run.
 
-* A stationary mode, where one only calculates :math:`K\left(\mathbf{x}\right)` for a range of voltages, see :ref:`Chap:StationaryMode`.
-* In transient mode, where :math:`K\left(\mathbf{x}\right)` is computed dynamically according to a user-supplied voltage shape.
-  This mode can also be used to evaluate the inception probability for a given voltage curve, see :ref:`Chap:TransientMode`.
-
-Implementation
---------------
-
-The discharge inception model is implemented in :file:`$DISCHARGE_HOME/Physics/DischargeInception` as
-
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
-   :language: c++
-   :lines: 74-95
-	   
-The template parameters indicate which types of solvers to use within the compound algorithm.
-The template parameters indicate the following: 
-
-* ``typename P`` is the tracer particle solver (see :ref:`Chap:TracerParticleSolver`) for reconstructing the inception integral.
-* ``typename F`` is the field solver (see :ref:`Chap:FieldSolver`) that is used when computing the electric field.
-* ``typename C`` is the convection diffusion reaction solver (see :ref:`Chap:CdrSolver`) to use when resolving negative ion transport.
+The model runs in one of two modes, set by ``mode``.
 
 .. _Chap:StationaryMode:
 
 Stationary mode
-===============
+---------------
 
-The stationary mode resolves :eq:`K_integral` for a range of voltages, including both positive and negative polarities.
-This procedure occurs through the following steps:
+``"stationary"`` (the default) sweeps the voltage for both polarities:
 
-#. Solve for the background field with an applied voltage :math:`U = 1` on all live electrodes.
-#. Obtain the critical field by obtaining the root :math:`\alpha_{\text{eff}}(E) = 0`.
-   This step is performed using Brent's method.
-#. Scale the voltage to the lowest voltage that exceeds the critical field.
-#. Solve for :math:`K(\mathbf{x})` from the lowest voltage that exceeds the critical field until a user-specified threshold.
-   These calculations are performed for both polarities.    
+#. The critical field :math:`E_c`, the root of :math:`\alpha_{\text{eff}}(E) = 0`, is found with Brent's method, evaluating the coefficients at the origin.
+#. The sweep starts at :math:`(1 + \Delta_U)E_c/\max|\mathbf{E}_1|`, the lowest voltage at which :math:`\alpha_{\text{eff}} > 0` anywhere, with :math:`\Delta_U` given by ``rel_step_du``.
+#. :math:`K(\mathbf{x}; \pm U)` is computed, and the next voltage is extrapolated from the last two so that the largest :math:`K` grows by ``step_dk``, but by at most a factor :math:`1+\Delta_U`.
+#. The sweep stops when the largest :math:`K` reaches ``limit_max_k``, or after 50 voltages.
 
-On output, the user is provided with the following:
+The streamer inception voltage of each starting position is interpolated linearly between the two sweep voltages whose :math:`K` bracket :math:`K_c`,
 
-* :math:`K` values for positive and negative voltages, as well as the Townsend criterion.
-* Critical volumes and surfaces.
-* Inception voltage, both for streamer inception and Townsend inception, for both polarities. 
-* The *critical position*, i.e., the position corresponding to :math:`K(\mathbf{x})`.
+.. math::
+
+   U_{\text{inc, streamer}}\left(\mathbf{x}\right) = U_a + \frac{K_c - K_a}{K_b - K_a}\left(U_b - U_a\right),
+
+and the Townsend inception voltage likewise from :math:`T` and 1.
+The inception voltage :math:`U_{\text{inc}}(\mathbf{x})` is the smaller of the two, and its minimum over :math:`\mathbf{x}` is the minimum inception voltage, attained for a first electron at the critical position.
+``output_file`` (default ``report.txt``) receives the minimum, streamer and Townsend inception voltages of both polarities with their critical positions, and, for each sweep voltage and polarity, the largest :math:`K` and :math:`T` with their positions, the critical volume and surface, and the ionization volume (where :math:`\alpha_{\text{eff}} > 0`).
+All work is done at initialization, so the driver can run with ``"max_steps": 0``.
 
 .. _Chap:TransientMode:
 
 Transient mode
-==============
+--------------
 
-In transient mode the user can apply a voltage curve :math:`U = U(t)` reconstruct the :math:`K` value at each time step, and recompute the critical volume so that we obtain
-
-.. math::
-
-   K &= K(\mathbf{x}, t) \\
-   T &= T(\mathbf{x}, t) \\
-   V_c &= V_c(t).
-
-The rationale for computing the above quantities is that one may describe the availability of negative ions within the critical volumes by augmenting the model with an ion transport description.
-Furthermore, if one also has a description of the electron detachment rate, one may then evaluate the probability that an electron detaches from a negative ion inside of the critical region. 
-
-Negative ion transport
-----------------------
-
-We also assume that ions move as drifting Brownian walkers in the electric field (see :ref:`Chap:ItoDiffusion`).
-This can be written in the fluctuating hydrodynamics limit as an evolution equation for the ion density
-
-.. math::
-   
-   \frac{\partial n_-}{\partial t} = -\nabla\cdot\left(\mathbf{v} n_-\right) + \nabla\cdot\left(D\nabla  n_-\right) + \sqrt{2D n_-}\mathbf{Z},
-
-where :math:`\mathbf{Z}` represents uncorrelated Gaussian white noise.
-Note that the above equation is a mere rewrite of the Ito process for a collection of particles; it is not really useful per se since it is a tautology for the original Ito process. 
-
-However, we are interested in the average ion distribution over many experiments, so by taking the ensemble average we obtain a regular advection-diffusion equation for the evolution of the negative ion distribution :math:`\langle n_-\rangle`:
-
-.. math::
-   
-   \frac{\partial \langle n_-\rangle}{\partial t} = -\nabla\cdot\left(\mathbf{v} \langle n_-\rangle\right) + \nabla\cdot\left(D\nabla \langle n_-\rangle\right).
-
-This equation is sensible only when :math:`\langle n_-\rangle` is interpreted as an ion density distribution (over many identical experiments).
-
-Inception probability
----------------------
-
-The probability of discharge inception in a time interval :math:`[t,t+\text{d}t]` is given by
-
-.. math::
-   
-   \text{d}P(t) = \left[1-P\left(t\right)\right]\lambda(t) \text{d}t,
-
-where :math:`\lambda(t)` is a placeholder for the electron generation rate within the critical volume.
-The exact solution for :math:`P(t)` is
+``"transient"`` follows the voltage curve :math:`U(t)` of the case and, at every step, recomputes :math:`K(\mathbf{x},t)`, :math:`T(\mathbf{x},t)`, :math:`V_c(t)` and :math:`A_c(t)`.
+It also transports negative ions, whose ensemble-averaged density :math:`\langle n_-\rangle` satisfies
 
 .. math::
 
-   P(t) = 1 - \exp\left(-\int_{-\infty}^t \lambda\left(t^\prime\right)\text{d}t^\prime\right).
+   \frac{\partial \langle n_-\rangle}{\partial t} + \nabla\cdot\left(-\mu_-\mathbf{E}\langle n_-\rangle - D_-\nabla\langle n_-\rangle\right) = 0,
 
-An expression for the electron generation rate can be given by
+where :math:`\mu_-` and :math:`D_-` are the ion mobility and diffusion coefficient.
+From these it computes the rate at which first electrons appear in the critical region,
 
 .. math::
 
-    \lambda(t) = \int_{V_c(t)}\left\langle\frac{\partial n_e}{\partial t}\right\rangle\left(1 - \frac{\eta}{\alpha}\right)\text{d}V + \int_{A_c(t)}\frac{\left\langle j_e\right\rangle}{e}\left(1-\frac{\eta}{\alpha}\right)\text{d} A,
+   \lambda(t) = \int_{V_c(t)}\left(S_{\text{bg}} + k_d\langle n_-\rangle\right)\left(1 - \frac{\eta}{\alpha}\right)\text{d}V + \int_{A_c(t)}\frac{j_e}{e}\,\text{d}A,
 
-Inserting the expression for :math:`\lambda` and integrating for :math:`P(t)` yields
+where :math:`S_{\text{bg}}` is the background ionization rate, :math:`k_d` the detachment rate, :math:`1 - \eta/\alpha` the probability that an electron is not attached before it ionizes, and :math:`j_e` the field emission current density, which is counted only where the field points into the surface.
+The volume integral runs over valid cells whose :math:`K \geq K_c`.
+The inception probability is
 
 .. math::
    :label: DischargeInceptionProbability
-	   
-   P(t) = 1  - \exp\left[-\int_0^t\left(\int_{V_c(t^\prime)}\left\langle\frac{dn_{\text{e}}}{dt^\prime}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V + \int_{A_c(t^\prime)}\frac{j_e}{q_{\text{e}}}\left(1-\frac{\eta}{\alpha}\right) \text{d}A\right)\text{d}t^\prime\right].
 
-Here, :math:`\left\langle\frac{d n_{\text{e}}}{dt}\right\rangle` is the electron production rate from both background ionization and electron detachment, i.e.
+   P(t) = 1 - \exp\left(-\int_0^t \lambda\left(t^\prime\right)\text{d}t^\prime\right),
 
-.. math::
-
-   \left\langle\frac{d n_{\text{e}}}{dt}\right\rangle = S_{\text{bg}} + k_d \left\langle n_-\right\rangle,
-
-where :math:`S_{\text{bg}}` is the background ionization rate set by the user, :math:`k_d` is the negative ion detachment rate, and :math:`\left\langle n_-\right\rangle` is the negative ion distribution.
-The second integral is due to electron emission from the cathode and into the critical volume.
-Note that, internally, we always ensure that :math:`j_{\text{e}} dA` evaluates to zero on anode surfaces.
-
-Statistical time lag
---------------------
-
-We also compute the probability of a first electron appearing in the time interval :math:`[t, t+\Delta t]`, given by
-
-.. math::
-   :label: DischargeInceptionProbability2
-   
-   \Delta P(t, t+\Delta t) = \left[1-P(t)\right] \left(\int_{V_c(t^\prime)}\left\langle\frac{dn_{\text{e}}}{dt^\prime}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V + \int_{A_c(t^\prime)}\frac{j_e}{q_{\text{e}}}\left(1-\frac{\eta}{\alpha}\right) \text{d}A\right)\Delta t
-
-When running in transient mode the user must set the voltage curve, and pay particular caution to setting the initial ion density, mobility, and detachment rates.
-
-The statistical time lag, or average waiting time for the first electron, is available from the computed data, and is given by integrating :math:`t \text{d}P`, which yields
+integrated with the trapezoidal rule, and the probability of a first electron in :math:`[t, t+\Delta t]` is :math:`\Delta P = \left[1-P(t)\right]\lambda(t)\Delta t`.
+``output_file`` receives the time series of the voltage, :math:`\max K`, :math:`\max T`, :math:`V_c`, :math:`A_c`, the ionization volume, :math:`\lambda`, :math:`P`, :math:`\Delta P`, and the statistical time lag, the average waiting time for the first electron,
 
 .. math::
 
-   \tau = \frac{1}{P(t)}\int_0^\infty t\left[1-P(t)\right]\lambda(t)\text{d}t.
+   \tau(t) = \frac{1}{P(t)}\int_0^t t^\prime\left[1-P(t^\prime)\right]\lambda(t^\prime)\,\text{d}t^\prime.
 
-Other derived values (such as the standard deviation of the waiting time) is also available, and can be calculated from the :math:`P(t)` and :math:`\lambda(t)` similar to the procedure above.
-Numerically, this is calculated using the trapezoidal rule. 
+Other moments, such as the spread of the waiting time, follow from :math:`P` and :math:`\lambda` in the same way.
+
+The time step is the smallest of ``cfl`` times the ion transport limit (with ``ion_transport``), the step over which the voltage changes by the fraction ``voltage_tol`` (the first step is ``first_dt``, and the step changes by at most the fraction ``max_dt_change`` from one step to the next), and ``max_dt``, and at least ``min_dt``.
+``transport_integrator`` is the ion transport integrator, ``"euler"``, ``"heun"`` (the default) or ``"imex"`` (see :ref:`Chap:AdvectionDiffusionModel`).
+Pay particular attention to the initial ion density, the ion mobility and the detachment rate, which set :math:`\lambda`.
+
+Algorithms
+==========
+
+Inception integral
+------------------
+
+:math:`K` is computed with tracer particles (see :ref:`Chap:TracerParticleSolver`).
+Every cell where :math:`\alpha_{\text{eff}} > 0` is seeded with one particle at its center (centroid in cut cells), and each particle moves along :math:`-\hat{\mathbf{E}}` while accumulating :math:`\alpha_{\text{eff}}` in its weight.
+With ``"inception_integrator": "euler"`` a step of length :math:`\Delta X` is
+
+.. math::
+
+   \mathbf{X}^{k+1} = \mathbf{X}^k - \hat{\mathbf{E}}\left(\mathbf{X}^k\right)\Delta X, \qquad
+   w^{k+1} = w^k + \alpha_{\text{eff}}\left(\mathbf{X}^k\right)\Delta X,
+
+and with ``"trapz"`` (the default) the trapezoidal rule
+
+.. math::
+
+   \mathbf{X}^\prime &= \mathbf{X}^k - \hat{\mathbf{E}}\left(\mathbf{X}^k\right)\Delta X, \\
+   \mathbf{X}^{k+1} &= \mathbf{X}^k - \frac{\Delta X}{2}\left[\hat{\mathbf{E}}\left(\mathbf{X}^k\right) + \hat{\mathbf{E}}\left(\mathbf{X}^\prime\right)\right], \\
+   w^{k+1} &= w^k + \frac{\Delta X}{2}\left[\alpha_{\text{eff}}\left(\mathbf{X}^k\right) + \alpha_{\text{eff}}\left(\mathbf{X}^\prime\right)\right].
+
+A particle stops where :math:`\alpha_{\text{eff}} < 0`; a particle that would cross an electrode, dielectric or domain boundary completes a partial step to the intersection and stops.
+With ``"full_integration": false`` it also stops when its weight reaches :math:`K_c`, which is cheaper but caps :math:`K` at :math:`K_c` (and :math:`T` at 1).
+When all particles have stopped, they are moved back to their starting positions and their weights deposited on the mesh, which gives :math:`K(\mathbf{x})`.
+The Townsend criterion uses the same machinery: positive ions move along :math:`+\hat{\mathbf{E}}` in steps of ``townsend_grid_dx`` grid cells and take the value of :math:`\gamma` where they strike a cathode.
+
+.. _Chap:DischargeInceptionStepSizeSelection:
+
+The step length along a field line is
+
+.. math::
+
+   \Delta X &= \min\left(\frac{\Delta_\alpha}{\alpha_{\text{eff}}}, \Delta_{\nabla\alpha}\frac{\alpha_{\text{eff}}}{\left|\nabla\alpha_{\text{eff}}\right|}\right), \\
+   \Delta X &\leftarrow \min\left(\max\left(\Delta X, \Delta_{\textrm{grid,min}}\Delta x\right), \Delta_{\textrm{grid,max}}\Delta x\right), \\
+   \Delta X &\leftarrow \max\left(\min\left(\Delta X, \Delta_{\textrm{phys,max}}\right), \Delta_{\textrm{phys,min}}\right),
+
+with :math:`\Delta_\alpha` = ``alpha_dx``, :math:`\Delta_{\nabla\alpha}` = ``grad_alpha_dx``, :math:`\Delta_{\textrm{grid,min}}` and :math:`\Delta_{\textrm{grid,max}}` = ``min_grid_dx`` and ``max_grid_dx`` (in units of the grid spacing :math:`\Delta x`) and :math:`\Delta_{\textrm{phys,min}}` and :math:`\Delta_{\textrm{phys,max}}` = ``min_phys_dx`` and ``max_phys_dx`` (in m).
+The physical bounds are applied last and take precedence.
+``min_grid_dx`` is also the precision of the boundary intersection.
 
 .. _Chap:DischargeInceptionInputData:
 
 Input data
 ==========
 
-The input to the discharge inception model are:
-
-#. Streamer inception threshold.
-#. Townsend ionization and attachment coefficient.
-#. Background ionization rate (e.g., from cosmic radiation).
-#. Electron detachment rate from negative ions.
-#. Negative ion mobility and diffusion coefficients. 
-#. Initial negative ion density.
-#. Secondary emission coefficients.
-#. Voltage curve (for transient simulations).
-#. Space and surface charge if resolving a space-charge influenced field.
-
-The input data to the discharge inception model is done by passing in C++-functions to the class.
-These functions are mainly in the forms of an ``std::function``, so the user can pass in function pointers or lambdas for configuring the behavior of the model.
-The relevant user API for setting the above variables are listed below.
-
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.H
-   :language: c++
-   :lines: 312-409
-   :dedent: 2
-
-.. tip::
-
-   It is relatively simple to use tabulated data input for setting the input (e.g., the transport coefficients).
-   See :ref:`Chap:LookupTable`.
-
-Algorithms
-==========
-
-The discharge inception model uses a combination of electrostatic field solves, Particle-In-Cell, and fluid advection for resolving the necessary dynamics.
-The various algorithms involved are discussed below.
-
-Field solve
------------
-
-Since the background field scales linearly with applied voltage, we require only a single field solve at the beginning of the simulation.
-This field solve is done with an applied voltage of :math:`U = 1\,\text{V}` and the electric field is then later scaled by the appropriate voltage.
-
-Inception integral
-------------------
-
-We use a Particle-In-Cell method for computing the inception integral :math:`K\left(\mathbf{x}\right)` for an arbitrary electron starting position.
-All grid cells where :math:`\alpha_{\textrm{eff}} > 0` are seeded with one particle on the cell centroid and the particles are then tracked through the grid.
-The particles move a user-specified distance along field lines :math:`\mathbf{E}`,  using first or second order integration. 
-If a particle leaves through a boundary (EB or domain boundary), or enters a region :math:`\alpha_{\text{eff}} \leq 0`, the integration for that particle is stopped.
-Once all the particle integrations have halted, we rewind the particles back to their starting position and deposit their weight on the mesh, which provides us with :math:`K = K\left(\mathbf{x}\right)`.
-
-.. note::
-
-   When tracking positive ions for evaluation of the Townsend criterion, the same algorithms are used.
-
-Euler
-_____
-
-For the Euler rule the particle weight for a particle :math:`p` the update rule is
-
-.. math::
-
-   \mathbf{X}_p^{k+1} = \mathbf{X}_p^k - \mathbf{\hat{E}}\left(\mathbf{X}_p^k\right)\Delta x
-   
-   w_p^{k+1} = w_p^k + \alpha_{\text{eff}}\left(\left|\mathbf{E}\left(\mathbf{X}_p^k\right)\right|,\mathbf{X}_p^k\right)\Delta x,
-
-where :math:`\Delta x` is an integration length.
-
-Trapezoidal
-___________
-
-With the trapezoidal rule we first update
-
-.. math::
-
-   \mathbf{X}_p^\prime = \mathbf{X}_p^k - \mathbf{\hat{E}}\left(\mathbf{X}_p^k\right)\Delta x,
-
-which is followed by
-
-.. math::
-
-      \mathbf{X}_p^{k+1} = \mathbf{X}_p^k + \frac{\Delta x}{2}\left[\mathbf{\hat{E}}\left(\mathbf{X}_p^k\right) + \mathbf{\hat{E}}\left(\mathbf{X}_p^\prime\right)\right].
-
-      w_p^{k+1} = w_p^k + \frac{\Delta x}{2}\left[\alpha_{\text{eff}}\left(\left|\mathbf{E}\left(\mathbf{X}_p^k\right)\right|,\mathbf{X}_p^k\right) + \alpha_{\text{eff}}\left(\left|\mathbf{E}\left(\mathbf{X}_p^\prime\right)\right|,\mathbf{X}_p^\prime\right)\right]
-
-.. _Chap:DischargeInceptionStepSizeSelection:
-
-Step size selection
-___________________
-
-The permitted tracer particle step size is controlled by user-specified maximum and minimum space steps:
-
-.. math::
-
-   &\Delta_{\textrm{phys,min}}: \textrm{Minimum physical step size}  \\
-   &\Delta_{\textrm{phys,max}}: \textrm{Maximum physical step size}  \\
-   &\Delta_{\textrm{grid,min}}: \textrm{Minimum grid-cell step size}  \\
-   &\Delta_{\textrm{grid,max}}: \textrm{Maximum grid-cell step size}  \\
-   &\Delta_{\alpha}:            \textrm{Avalanche length}  \\
-   &\Delta_{\nabla\alpha}:      \textrm{Rate-of-change of ionization coefficient}.
-
-The particle integration step size is then selected according to the following heuristic:
-
-.. math::
-
-   \Delta X &= \min\left(\Delta_\alpha\frac{1}{\overline{\alpha}}, \Delta_{\nabla\alpha}\frac{\overline{\alpha}}{\left|\nabla\overline{\alpha}\right|}\right) \\
-   \Delta X &= \min\left(\Delta X, \Delta_{\textrm{phys,max}}\right) \\
-   \Delta X &= \max\left(\Delta X, \Delta_{\textrm{phys,min}}\right) \\
-   \Delta X &= \min\left(\Delta X, \Delta_{\textrm{grid,max}}\Delta x\right) \\
-   \Delta X &= \max\left(\Delta X, \Delta_{\textrm{grid,min}}\Delta x\right).
-
-These parameters are implemented through the following input options:
-
-.. code-block:: text
-
-   # Particle integration controls
-   DischargeInceptionStepper.min_phys_dx      = 1.E-10		## Minimum permitted physical step size
-   DischargeInceptionStepper.max_phys_dx      = 1.E99		## Maximum permitted physical step size
-   DischargeInceptionStepper.min_grid_dx      = 0.5		## Minimum permitted grid step size
-   DischargeInceptionStepper.max_grid_dx      = 5.0		## Maximum permitted grid step size
-   DischargeInceptionStepper.alpha_dx         = 5.0		## Step size relative to avalanche length
-   DischargeInceptionStepper.grad_alpha_dx    = 0.1		## Maximum step size relative to alpha/grad(alpha)
-   DischargeInceptionStepper.townsend_grid_dx = 2.0		## Space step to use for Townsend tracking		
-
-Note that the input variable ``townsend_grid_dx`` determines the spatial step (relative to the grid resolution :math:`\Delta x`) when tracking ions for the Townsend region reconstruction.
-
-
-Critical volume
----------------
-
-The critical volume is computed as
-
-.. math::
-
-   V_c = \int_{K\left(\mathbf{x}\right) \geq K_c \cup \gamma\exp\left[K\left(\mathbf{x}\right)\right] \ge 1} \text{d}V.
-
-Note that the critical volume is both voltage and polarity dependent.
-
-Critical surface
-----------------
-
-The critical surface is computed as
-
-.. math::
-
-   A_c = \int_{K\left(\mathbf{x}\right) \geq K_c \cup \gamma\left(\exp\left[K\left(\mathbf{x}\right)\right]-1\right) \ge 1} \text{d}A.
-
-Note that the critical surface is both voltage and polarity dependent, and is non-zero only on cathode surfaces.
-
-Inception voltage
------------------
-
-The inception voltage for starting a critical avalanche can be computed in the stationary solver mode (see :ref:`Chap:StationaryMode`).
-This is done separately for the streamer and Townsend inception voltages.
-
-Streamer inception
-__________________
-
-For streamer inception we use :math:`K\left(\mathbf{x}; U\right)` for a range of voltages :math:`U \in U_1, U_2, \ldots` and (linearly) interpolate between these values.
-If two values of the :math:`K` integral bracket :math:`K_c`, i.e.
-
-.. math::
-
-   K_a &= K\left(\mathbf{x}; U_a\right) \leq K_c \\
-   K_b &= K\left(\mathbf{x}; U_b\right) \geq K_c
-
-then we can estimate the inception voltage for a starting electron at position :math:`\mathbf{x}` through linear interpolation as
-
-.. math::
-
-   U_{\text{inc, streamer}}\left(\mathbf{x}\right) = U_a + \frac{K_c - K_a}{K_b - K_a}\left(U_b - U_a\right)
-
-Townsend inception
-__________________
-
-A similar method to the one used above is used for the Townsend criterion, using e.g. :math:`T\left(\mathbf{x}; U\right) = \gamma\left(\exp\left[K\left(\mathbf{x}; U\right)\right]-1\right)`, then if
-
-.. math::
-   
-   T_a &= T\left(\mathbf{x}; U_a\right) \leq 1, \\
-   T_b &= T\left(\mathbf{x}; U_b\right) \ge 1,
-
-then we can estimate the inception voltage for a starting electron at position :math:`\mathbf{x}` through linear interpolation as
-
-.. math::
-
-   U_{\text{inc, Townsend}}\left(\mathbf{x}\right) = U_a + \frac{1 - T_a}{T_b - T_a}\left(U_b - U_a\right)
-
-
-Minimum inception voltage
-_________________________
-
-The minimum inception voltage is the minimum voltage required for starting a critical avalanche (or Townsend process) for an arbitrary starting electron.
-For any position :math:`\mathbf{x}`, then
-
-.. math::
-
-   U_{\text{inc}}\left(\mathbf{x}\right) = \min\left[U_{\text{inc, streamer}}\left(\mathbf{x}\right), U_{\text{inc, Townsend}}\left(\mathbf{x}\right)\right]
-   
-From the above, this is simply
-
-.. math::
-
-   U_{\text{inc}}^{\text{min}} = \min_{\forall \mathbf{x}} \left[U_{\text{inc}}\left(\mathbf{x}\right)\right].
-
-From the above we also determine
-
-.. math::
-
-   \mathbf{x}_{\text{inc}}^{\text{min}} \leftarrow \mathbf{x}\text{ that minimizes } U_{\text{inc}}\left(\mathbf{x}\right) \forall \mathbf{x},
-
-which is the position of the first electron that enables a critical avalanche at the minimum inception voltage.
-
-Inception probability
----------------------
-
-The inception probability is given by :eq:`DischargeInceptionProbability` and is computed using straightforward numerical quadrature:
-
-.. math::
-
-   \int_{V_c}\left\langle\frac{dn_{\text{e}}}{dt}\right\rangle\left(1-\frac{\eta}{\alpha}\right) \text{d}V \approx \sum_{\mathbf{i}\in K_\mathbf{i} > K_c} \left(\left\langle\frac{dn_{\text{e}}}{dt}\right\rangle\right)_{\mathbf{i}}\left(1 - \frac{\eta_{\mathbf{i}}}{\alpha_{\mathbf{i}}}\right)\kappa_{\mathbf{i}}\Delta V_{\mathbf{i}},
-
-and similarly for the surface integral.
-
-.. important::
-
-   The integration runs over *valid cells*, i.e. grid cells that are not covered by a finer grid.
-
-Advection algorithm
--------------------
-
-The advection algorithm for the negative ion distribution follows the time stepping algorithms described in the advection-diffusion model, see :ref:`Chap:AdvectionDiffusionModel`.
-
-Adaptive mesh refinement
+The transport data are function settings (see :ref:`Chap:CaseFunctions`) in ``stepper.physics``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 20 55
+
+   * - Key
+     - Arguments
+     - Meaning
+   * - ``alpha``, ``eta``
+     - ``E``, ``pos``
+     - Townsend ionization and attachment coefficients (1/m).
+   * - ``background_rate``
+     - ``E``, ``pos``
+     - Background ionization rate :math:`S_{\text{bg}}` (1/(m\ :sup:`3` s)).
+   * - ``detachment_rate``
+     - ``E``, ``pos``
+     - Detachment rate :math:`k_d` (1/s), with :math:`\text{d}n_e/\text{d}t = k_d n_-`.
+   * - ``field_emission``
+     - ``E``, ``pos``
+     - Field emission current density :math:`j_e` (A/m\ :sup:`2`).
+   * - ``secondary_emission``
+     - ``E``, ``pos``
+     - Secondary emission coefficient :math:`\gamma`.
+   * - ``ion_mobility``, ``ion_diffusion``
+     - ``E``
+     - Negative ion mobility and diffusion coefficient.
+   * - ``ion_density``
+     - ``pos``
+     - Initial negative ion density.
+   * - ``rho``, ``sigma``
+     - ``pos``
+     - Space charge (C/m\ :sup:`3`) and surface charge (C/m\ :sup:`2`) density.
+
+A function that is left out is zero, and any other key in ``stepper.physics`` stops the run.
+The voltage curve is the case's ``voltage``, a function of the time ``t``, and is one if the case has none.
+``stepper.field`` and ``stepper.cdr`` select the field solver and the ion solver, and ``stepper.tracer`` configures the tracer particle solver.
+For example, with tabulated Townsend coefficients scaled by the neutral density:
+
+.. code-block:: json
+
+   {
+     "parameters": {
+       "pressure": 1.0,
+       "temperature": 300.0,
+       "N": "pressure * atm / (kB * temperature)"
+     },
+     "stepper": {
+       "type": "DischargeInceptionStepper",
+       "k_inception": 12,
+       "plot_vars": ["K", "Uinc", "T"],
+       "field": {"type": "FieldSolverGMG"},
+       "cdr": {"type": "CdrCTU"},
+       "physics": {
+         "alpha": {"kind": "table", "file": "bolsig_air.dat", "of": "E",
+                   "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+                   "scale": ["N * 1E-21", "N"], "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+                   "spacing": "exponential", "points": 500},
+         "eta": {"kind": "table", "file": "bolsig_air.dat", "of": "E",
+                 "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+                 "scale": ["N * 1E-21", "N"], "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+                 "spacing": "exponential", "points": 500},
+         "secondary_emission": {"kind": "constant", "value": 1E-3}
+       },
+       "tagger": {"type": "DischargeInceptionTagger", "max_voltage": 2000.0, "buffer": 4}
+     }
+   }
+
+.. warning::
+
+   The critical field is found from :math:`\alpha` and :math:`\eta` at the origin, between :math:`10^{-10}` and :math:`10^{10}` V/m.
+   Coefficients that depend on position, or that have no root of :math:`\alpha_{\text{eff}}` in that range, give a wrong start of the voltage sweep.
+
+.. _Chap:DischargeInceptionConfiguration:
+
+Configuration and output
 ========================
 
-The discharge inception model runs its own mesh refinement routine, which refines the mesh if
+The main options of the ``stepper`` block are
+
+* ``mode``, ``k_inception`` (required) and ``eval_townsend``.
+* ``rel_step_du``, ``step_dk`` and ``limit_max_k``: the voltage sweep in stationary mode.
+* ``inception_integrator`` and ``full_integration``: the integration of :math:`K`.
+* ``min_phys_dx``, ``max_phys_dx``, ``min_grid_dx``, ``max_grid_dx``, ``alpha_dx``, ``grad_alpha_dx`` and ``townsend_grid_dx``: the step lengths along field lines.
+* ``transport_integrator``, ``ion_transport``, ``cfl``, ``first_dt``, ``min_dt``, ``max_dt``, ``max_dt_change`` and ``voltage_tol``: ion transport and time step in transient mode.
+* ``output_file``.
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceDischargeInceptionStepper`.
+``plot_vars`` adds data to the plot files: ``field`` (potential, field and charges), ``K``, ``T``, ``Uinc`` (inception voltages), ``alpha``, ``eta``, ``bg_rate``, ``detachment``, ``emission``, and the variables of the ``poisson``, ``tracer`` and ``ions`` solvers.
+In stationary mode the plot files hold :math:`K` and :math:`T` for every sweep voltage and both polarities.
+
+Mesh refinement
+===============
+
+The ``DischargeInceptionTagger`` refines where
 
 .. math::
 
    \alpha_{\text{eff}}\left(\left|\mathbf{E}\right|, \mathbf{x}\right)\Delta x > \lambda,
 
-where :math:`\lambda` is a user-specified refinement criterion.
-The user can control refinement buffers and criterion through the following input options (see :ref:`Chap:DischargeInceptionConfiguration`).
-
-* ``DischargeInceptionTagger.buffer`` Adds a buffer region around tagged cells.
-* ``DischargeInceptionTagger.max_voltage`` Maximum voltage that will be simulated.
-* ``DischargeInceptionTagger.ref_alpha`` Sets the refinement criterion :math:`\lambda` as above.
-
-.. tip::
-
-   When using transient mode, it may be useful to simply set the maximum voltage to the peak voltage of the voltage curve.
-
-   For stationary solves it might be difficult because the range of voltages is determined automatically during run-time.
-   It may be beneficial to run the program twice, first using ``max_voltage = 1``, and then running the program again using the peak voltage from the output file.
-
-   
-.. _Chap:DischargeInceptionConfiguration:
-
-Solver configuration
-====================
-
-The ``DischargeInceptionStepper`` class comes with user-configurable input options which are given below.
-
-.. literalinclude:: ../../../../Physics/DischargeInception/CD_DischargeInceptionStepper.options
-   :language: text
-
-In the above options, the user can select the integration algorithms, the mode, and where to place the output file (which contains, e.g., the values of the ionization integral). 
-The user can also include the following data in the HDF5 output files, by setting the ``plt_vars`` configuration option:
-
-* ``field``    - Potential, field, and charge distributions.
-* ``K``        - Inception integral.
-* ``T``        - Townsend criterion.  
-* ``Uinc``     - Inception voltage.
-* ``alpha``    - Effective ionization coefficient.
-* ``eta``      - Eta coefficient.  
-* ``bg_rate``  - Background ionization rate.
-* ``emission`` - Field emission.
-* ``poisson``  - Poisson solver.
-* ``tracer``   - Tracer particle solver.
-* ``ions``     - Ion solver.
-
-.. important::
-
-   The interface for setting the transport data (e.g., ionization coefficients) occurs via the C++ interface.              
+with :math:`\lambda` = ``refine_alpha`` (default 1), :math:`\Delta x` the largest grid spacing, and the field evaluated at the voltage ``max_voltage``, which has no default.
+``buffer`` grows the tagged region, and ``"plot": true`` writes :math:`\alpha_{\text{eff}}\Delta x` to the plot files.
+In transient mode, set ``max_voltage`` to the peak of the voltage curve.
+In stationary mode the voltage range is only known after the run, so one may run once with an estimate and then again with the largest inception voltage from the report.
+The tagger requires ``DischargeInceptionStepper``.
 
 .. _Chap:DischargeInceptionSetup:
 
 Setting up a new problem
 ========================
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/DischargeInception` is the simplest way.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/DischargeInception/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new DischargeInception mycase
 
-
-Example programs
-================
-
-Example programs that use the discharge inception model are given below.
-
-High-voltage vessel
--------------------
-
-* :file:`$DISCHARGE_HOME/Exec/Examples/DischargeInception/Vessel`.
-  This program is set up in 2D (stationary) and 3D (transient) for discharge inception in atmospheric air.
-  The input data is computed using BOLSIG+.
+The template, :file:`$DISCHARGE_HOME/Physics/DischargeInception/Templates/case.json`, runs the stationary mode for a wire-wire geometry in air, and holds the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`.
+Examples are listed in :ref:`Chap:ExamplesDischargeInception`.

@@ -156,7 +156,7 @@
 	    }
         },	
 	{
-	    "id": "N2+",            
+	    "id": "N2_plus",            
 	    "Z" : 1,                
 	    "solver" : "ito",       
 	    "mobile" : true,       
@@ -171,7 +171,7 @@
 	    }				
 	},	
 	{
-            "id": "O2+",            
+            "id": "O2_plus",            
 	    "Z" : 1,                
 	    "solver" : "ito",       
 	    "mobile" : true,       
@@ -186,7 +186,7 @@
 	    }		
 	},
 	{
-            "id": "O2-",            
+            "id": "O2_minus",            
 	    "Z" : -1,               
 	    "solver" : "cdr",       
 	    "mobile" : false,       
@@ -216,7 +216,7 @@
 	    }		
 	},
 	{
-            "id": "O-",            
+            "id": "O_minus",            
 	    "Z" : -1,               
 	    "solver" : "cdr",       
 	    "mobile" : false,       
@@ -277,7 +277,7 @@
 	    "plot": true                                     // Optional. If true, the reaction rate will be plotted.
 	},		
 	{
-	    "reaction": "e + N2 -> e_low + e_low + N2+",           
+	    "reaction": "e + N2 -> e_low + e_low + N2_plus",           
 	    "description": "N2 ionization",           
 	    "type": "table vs E/N",                        
 	    "file" : "transport_data.dat",
@@ -293,7 +293,7 @@
 	    "plot": false                                 	    
 	},
 	{
-	    "reaction": "e + O2 -> e_low + e_low + O2+",             
+	    "reaction": "e + O2 -> e_low + e_low + O2_plus",             
 	    "description": "O2 ionization",             
 	    "type": "table vs E/N",                          
 	    "file" : "transport_data.dat",
@@ -309,7 +309,7 @@
 	    "plot": false                                  
 	},
 	{
-	    "reaction": "e + O2 -> O- + (O)",       
+	    "reaction": "e + O2 -> O_minus + (O)",       
 	    "description": "Dissociative attachment", 
 	    "type": "table vs E/N",              
 	    "file" : "transport_data.dat",
@@ -357,8 +357,8 @@
 	    "plot": false     
 	},
 	{
-	    "reaction": "O2-exc + O2 -> O2- + (O2)", 
-	    "description": "O2- stabilization", 
+	    "reaction": "O2-exc + O2 -> O2_minus + (O2)", 
+	    "description": "O2_minus stabilization", 
 	    "type": "table vs E/N",         
 	    "file" : "transport_data.dat",
 	    "dump" : "debug_k6.dat",	    
@@ -428,7 +428,7 @@
     "photoionization":
     [
 	{
-	    "reaction": "Y + (O2) -> e_low + O2+"
+	    "reaction": "Y + (O2) -> e_low + O2_plus"
 	}
     ]// ,
     // "electrode emission":
@@ -438,12 +438,12 @@
     // 	    "efficiency": 0.0
     // 	},
     // 	{
-    // 	    "reaction": "O2+ -> @",
+    // 	    "reaction": "O2_plus -> @",
     // 	    "@": ["e_low", "(null)"],
     // 	    "efficiencies": [0E-3, 1]
     // 	},
     // 	{
-    // 	    "reaction": "N2+ -> @",
+    // 	    "reaction": "N2_plus -> @",
     // 	    "@": ["e_low", "(null)"],
     // 	    "efficiencies": [0E-3, 1]
     // 	}

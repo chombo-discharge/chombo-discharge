@@ -192,7 +192,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install g++-${{ matrix.ver }} gfortran-${{ matrix.ver}} csh libhdf5-dev libhdf5-openmpi-dev openmpi-bin libblas-dev liblapack-dev
+          sudo apt-get install g++-${{ matrix.ver }} gfortran-${{ matrix.ver}} csh libhdf5-dev libhdf5-openmpi-dev hdf5-tools openmpi-bin libblas-dev liblapack-dev
           sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-${{ matrix.ver }} 100
           sudo update-alternatives --install /usr/bin/gfortran gfortran /usr/bin/gfortran-${{ matrix.ver }} 100
           if [ "${{ matrix.mpi }}" = "TRUE" ]; then sudo apt-get install petsc-dev; fi
@@ -244,8 +244,9 @@ jobs:
         with:
           path: |
             Exec/Tests/**/*.ex
+            Exec/Discharge/*.ex
             Exec/Examples/Electrostatics/PETSc/*.ex
-          key: gcc-test-execs-${{ env.GCC_CACHE_VERSION }}-v${{ matrix.ver }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-petsc${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Exec/Examples/Electrostatics/PETSc/*.cpp', 'Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-gcc') }}
+          key: gcc-test-execs-${{ env.GCC_CACHE_VERSION }}-v${{ matrix.ver }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-petsc${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Exec/Discharge/*.cpp', 'Exec/Examples/Electrostatics/PETSc/*.cpp', 'Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-gcc') }}
 
       - name: Compile tests
         if: steps.cache-tests.outputs.cache-hit != 'true'
@@ -260,7 +261,7 @@ jobs:
         env:
           OMP_STACKSIZE: "64M"
         run: |
-          python3 tests.py -cores=${{ env.CORES }} -dim=${{ matrix.dim }} -mpi=${{ matrix.mpi }} -petsc=${{ matrix.mpi }} -openmp=${{ matrix.omp }}
+          python3 tests.py -cores=${{ env.CORES }} -dim=${{ matrix.dim }} -mpi=${{ matrix.mpi }} -petsc=${{ matrix.mpi }} -hdf=${{ matrix.hdf }} -openmp=${{ matrix.omp }}
           if [[ $? == 0 ]]; then exit 0; else exit 1; fi
 
   Linux-oneAPI:
@@ -376,8 +377,10 @@ jobs:
         id: cache-tests
         uses: actions/cache@v5
         with:
-          path: Exec/Tests/**/*.ex
-          key: oneapi-test-execs-${{ env.ONEAPI_CACHE_VERSION }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-oneAPI') }}
+          path: |
+            Exec/Tests/**/*.ex
+            Exec/Discharge/*.ex
+          key: oneapi-test-execs-${{ env.ONEAPI_CACHE_VERSION }}-dim${{ matrix.dim }}-mpi${{ matrix.mpi }}-omp${{ matrix.omp }}-pp${{ matrix.pp }}-hdf${{ matrix.hdf }}-chombo${{ steps.submodule-sha.outputs.chombo-sha }}-ebgeo${{ steps.submodule-sha.outputs.ebgeo-sha }}-${{ hashFiles('Exec/Tests/**/*.cpp', 'Exec/Tests/**/*.H', 'Exec/Discharge/*.cpp', 'Source/**/*.cpp', 'Source/**/*.H', 'Physics/**/*.cpp', 'Physics/**/*.H', 'Lib/Definitions.make', 'Lib/Local/GitHub/Make.defs.linux-oneAPI') }}
 
       - name: Compile tests
         if: steps.cache-tests.outputs.cache-hit != 'true'
@@ -394,7 +397,7 @@ jobs:
           OMP_STACKSIZE: "64M"
         run: |
           source /opt/intel/oneapi/setvars.sh
-          python3 tests.py -cores=${{ env.CORES }} -dim=${{ matrix.dim }} -mpi=${{ matrix.mpi }} -openmp=${{ matrix.omp }}
+          python3 tests.py -cores=${{ env.CORES }} -dim=${{ matrix.dim }} -mpi=${{ matrix.mpi }} -hdf=${{ matrix.hdf }} -openmp=${{ matrix.omp }}
           if [[ $? == 0 ]]; then exit 0; else exit 1; fi
 
   Build-documentation:
@@ -421,11 +424,15 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/pip
-          key: docs-pip-py3.12-sphinx5.0.0-rtd-bibtex
+          key: docs-pip-py3.12-sphinx9.1.1-shibuya2026.7.12-bibtex
 
       - name: Install Python dependencies
         run: |
-          python3 -m pip install sphinx==5.0.0 sphinx_rtd_theme sphinxcontrib-bibtex
+          python3 -m pip install sphinx==9.1.1 shibuya==2026.7.12 sphinxcontrib-bibtex
+
+      - name: No literalinclude in the Sphinx pages
+        run: |
+          python3 CheckDocs.py
 
       - name: Build doxygen
         run: |
@@ -454,8 +461,62 @@ jobs:
           mv Sphinx/build/latex/chombo-discharge.pdf ./
           rm -rf Sphinx/build
 
+  # 'make install' in one configuration, and the installed tree used as a user would: every case template is checked
+  # with the installed command line, and a custom binary is built against the installed tree, not the source tree.
+  Install:
+    if: github.event.pull_request.draft == false
+    needs: [Formatting, REUSE, Codespell]
+    name: Install
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      DISCHARGE_HOME: ${{github.workspace}}
+      CHOMBO_HOME: ${{github.workspace}}/Submodules/Chombo-3.3/lib
+      PREFIX: ${{github.workspace}}/install
+      CORES: 2
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /opt/hostedtoolcache /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost || true
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install g++-13 gfortran-13 csh libhdf5-dev libhdf5-openmpi-dev openmpi-bin libblas-dev liblapack-dev
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
+          sudo update-alternatives --install /usr/bin/gfortran gfortran /usr/bin/gfortran-13 100
+
+      - name: Copy makefile
+        run: |
+          cp $DISCHARGE_HOME/Lib/Local/GitHub/Make.defs.linux-gcc $CHOMBO_HOME/mk/Make.defs.local
+
+      - name: Install
+        run: |
+          make -s -j${{ env.CORES }} install PREFIX=$PREFIX INSTALL_DIMS=2 MPI=TRUE USE_HDF=TRUE
+
+      - name: Check the case templates with the installed command line
+        run: |
+          unset DISCHARGE_HOME CHOMBO_HOME
+          for module in AdvectionDiffusion BrownianWalker CdrPlasma DischargeInception Electrostatics Geometry ItoKMC MeshODE RadiativeTransfer TracerParticle; do
+            $PREFIX/bin/discharge new $module $RUNNER_TEMP/cases/$module
+            (cd $RUNNER_TEMP/cases/$module && $PREFIX/bin/discharge check case.json)
+          done
+
+      - name: Build and check a custom binary against the installed tree
+        run: |
+          unset DISCHARGE_HOME CHOMBO_HOME
+          $PREFIX/bin/discharge new Electrostatics $RUNNER_TEMP/custom --cpp
+          cd $RUNNER_TEMP/custom
+          make -s -j${{ env.CORES }} DIM=2 MPI=TRUE USE_HDF=TRUE OPT=HIGH DEBUG=FALSE
+          ./main2d.*.ex check case.json
+
   CI-passed:
-    needs: [Linux-GNU, Linux-oneAPI, Build-documentation, REUSE, Codespell, Clang-tidy, Cppcheck]
+    needs: [Linux-GNU, Linux-oneAPI, Install, Build-documentation, REUSE, Codespell, Clang-tidy, Cppcheck]
     runs-on: ubuntu-latest
     steps:
       - name: Do nothing

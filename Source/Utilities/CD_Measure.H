@@ -27,11 +27,11 @@
  * @details In Cartesian coordinates a cell's volume is the product of its spacings and a face's area the product over
  * the other directions. In an axisymmetric build (CD_RZ) the first coordinate is the radius r and the second z, and
  * the volumes and areas are those of the bodies of revolution, with the factor 2 pi: a cell's volume is
- * 2 pi r_c dr dz with r_c the radius of its centre, an r-face's area 2 pi r_f dz and a z-face's 2 pi r_c dr.
+ * 2 pi r_c dr dz with r_c the radius of its center, an r-face's area 2 pi r_f dz and a z-face's 2 pi r_c dr.
  *
  * The moments EBData stores are fractions of these: a volume fraction is a fraction of the cell's volume and an
  * aperture of its face's area. The boundary area is stored in units of the area of the cell's x-face (Cartesian) or of
- * an r-face at the cell centre (axisymmetric), so that in both systems the physical EB area is the stored one times the
+ * an r-face at the cell center (axisymmetric), so that in both systems the physical EB area is the stored one times the
  * cell's volume over dx[0].
  *
  * Every function takes the lower corner of the domain, which places a cell in r. Cartesian results do not depend on it.
@@ -55,7 +55,7 @@ inline const char*
 coordinateSystem() noexcept;
 
 /**
- * @brief Radius of a cell's centre in an axisymmetric build.
+ * @brief Radius of a cell's center in an axisymmetric build.
  * @param[in] a_cell   The cell.
  * @param[in] a_dx     Grid spacing in each direction.
  * @param[in] a_probLo Lower corner of the domain.
@@ -113,10 +113,10 @@ faceWeight(const IntVect&       a_cell,
            const RealVect&      a_probLo) noexcept;
 
 /**
- * @brief Physical volume of a whole cell, from the position of its centre.
+ * @brief Physical volume of a whole cell, from the position of its center.
  * @details For code that knows a cell by its physical position, such as plasma models. See
  * cellVolume(const IntVect&, const RealVect&, const RealVect&).
- * @param[in] a_cellCenter Physical position of the cell centre.
+ * @param[in] a_cellCenter Physical position of the cell center.
  * @param[in] a_dx         Grid spacing in each direction.
  * @return dx.product(), or 2 pi r_c dr dz in an axisymmetric build.
  */
@@ -124,8 +124,8 @@ inline Real
 cellVolume(const RealVect& a_cellCenter, const RealVect& a_dx) noexcept;
 
 /**
- * @brief Physical area of one of a cell's whole faces, from the position of the cell centre.
- * @param[in] a_cellCenter Physical position of the cell centre.
+ * @brief Physical area of one of a cell's whole faces, from the position of the cell center.
+ * @param[in] a_cellCenter Physical position of the cell center.
  * @param[in] a_dir        Direction of the face.
  * @param[in] a_side       Side of the cell the face is on.
  * @param[in] a_dx         Grid spacing in each direction.
@@ -135,17 +135,17 @@ inline Real
 faceArea(const RealVect& a_cellCenter, const int a_dir, const Side::LoHiSide a_side, const RealVect& a_dx) noexcept;
 
 /**
- * @brief Physical area of the EB in a cut cell, from the position of the cell centre.
+ * @brief Physical area of the EB in a cut cell, from the position of the cell center.
  * @param[in] a_bndryArea  The boundary area EBData stores for the cell.
- * @param[in] a_cellCenter Physical position of the cell centre.
+ * @param[in] a_cellCenter Physical position of the cell center.
  * @param[in] a_dx         Grid spacing in each direction.
- * @return a_bndryArea times the area of an x-face, or of an r-face at the cell centre in an axisymmetric build.
+ * @return a_bndryArea times the area of an x-face, or of an r-face at the cell center in an axisymmetric build.
  */
 inline Real
 ebArea(const Real a_bndryArea, const RealVect& a_cellCenter, const RealVect& a_dx) noexcept;
 
 /**
- * @brief Radius of a finer cell's centre over that of the coarser cell holding it.
+ * @brief Radius of a finer cell's center over that of the coarser cell holding it.
  * @details The weight of a finer cell, or of a finer z-face, in a conservative average onto the coarser one: its
  * measure is the coarser one's times this ratio, over refRat^SpaceDim (refRat^(SpaceDim-1) for a face). One in
  * Cartesian coordinates, and for the r-faces, which lie at one radius.
@@ -169,7 +169,7 @@ radiusRatio(const IntVect&  a_fine,
  * @param[in] a_cell      The cell.
  * @param[in] a_dx        Grid spacing in each direction.
  * @param[in] a_probLo    Lower corner of the domain.
- * @return a_bndryArea times the area of an x-face, or of an r-face at the cell centre in an axisymmetric build.
+ * @return a_bndryArea times the area of an x-face, or of an r-face at the cell center in an axisymmetric build.
  */
 inline Real
 ebArea(const Real a_bndryArea, const IntVect& a_cell, const RealVect& a_dx, const RealVect& a_probLo) noexcept;

@@ -15,7 +15,7 @@ Coding conventions
 ------------------
 
 ``chombo-discharge`` follows a consistent set of coding conventions.
-A more detailed overview of the code structure is given in :ref:`Chap:CodeStandard`.
+How classes declare their options and are registered for cases is described in :ref:`Chap:CodeStandard`.
 
 Naming
 ......
@@ -58,7 +58,7 @@ Header guards must be fully uppercased, matching the filename with dots replaced
 Include ordering
 ................
 
-Group includes into labelled sections in the following order:
+Group includes into labeled sections in the following order:
 
 .. code-block:: c++
 
@@ -109,8 +109,8 @@ Use ``reuse annotate`` to apply the header automatically:
                   --style c Source/MyModule/CD_MyClass.H \
                   Source/MyModule/CD_MyClass.cpp
 
-Do **not** add SPDX headers to ``.options`` or ``.inputs`` files; those are covered by glob
-patterns in ``REUSE.toml``.
+Do **not** add SPDX headers to case files (``.json``) or other data files; those are covered by
+glob patterns in ``REUSE.toml``.
 
 Documentation standards
 -----------------------
@@ -128,16 +128,16 @@ block, containing ``@file``, ``@brief``, and ``@author``:
 .. code-block:: c++
 
    /**
-     @file   CD_MyClass.H
-     @brief  Declaration of MyClass.
-     @author Robert Marskar
-   */
+    * @file   CD_MyClass.H
+    * @brief  Declaration of MyClass.
+    * @author Robert Marskar
+    */
 
 For ``.cpp`` files the ``@brief`` must read ``"Implementation of CD_MyClass.H"``.
 
 .. important::
 
-   All Doxygen comment blocks **must** use the ``/**`` opening delimiter.
+   All Doxygen comment blocks **must** use the ``/**`` opening delimiter, and every line of a multi-line block starts with ``*`` followed by one space.
 
 Function documentation
 ......................
@@ -154,12 +154,12 @@ Non-void functions must have a ``@return`` tag.
 .. code-block:: c++
 
    /**
-     @brief Solve the system on a single level.
-     @param[in,out] a_phi    Solution data; initial guess on entry.
-     @param[in]     a_rhs    Right-hand side data.
-     @param[in]     a_level  AMR level index.
-     @return Residual norm after the solve.
-   */
+    * @brief Solve the system on a single level.
+    * @param[in,out] a_phi    Solution data; initial guess on entry.
+    * @param[in]     a_rhs    Right-hand side data.
+    * @param[in]     a_level  AMR level index.
+    * @return Residual norm after the solve.
+    */
    Real
    solve(LevelData<EBCellFAB>& a_phi,
          const LevelData<EBCellFAB>& a_rhs,
@@ -168,14 +168,14 @@ Non-void functions must have a ``@return`` tag.
 Hiding implementation details
 .............................
 
-Template specialisations, explicit instantiations, and other implementation artefacts in
+Template specializations, explicit instantiations, and other implementation artifacts in
 ``.cpp`` files that should not appear in the API reference must be wrapped with:
 
 .. code-block:: c++
 
    /// @cond DOXYGEN_SKIP
    template <>
-   void MyClass::specialised<2>() { ... }
+   void MyClass::specialized<2>() { ... }
    /// @endcond
 
 HDF5-guarded functions
@@ -190,10 +190,10 @@ the next visible symbol when ``CH_USE_HDF5`` is not defined, producing spurious 
    // Correct — comment is inside the guard
    #ifdef CH_USE_HDF5
    /**
-     @brief Write checkpoint data.
-     @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-     @param[in]     a_level      Grid level.
-   */
+    * @brief Write checkpoint data.
+    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
+    * @param[in]     a_level      Grid level.
+    */
    virtual void
    writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const;
    #endif
@@ -242,24 +242,21 @@ The following hooks are active (see ``.pre-commit-config.yaml``):
    * - ``clang-format``
      - C++ source formatting
      - Enforces ``.clang-format`` style; fails if any diff is produced
-   * - ``clang-tidy``
-     - Static analysis of staged ``.cpp`` files
-     - Requires ``compile_commands.json``.
    * - ``cppcheck``
      - Lightweight static analysis of staged ``.cpp`` files
      - No compilation database required; checks for warnings, performance, and portability issues
    * - ``reuse``
-     - REUSE/SPDX licence compliance
+     - REUSE/SPDX license compliance
      - Runs ``reuse lint`` on the whole repo
    * - ``codespell``
      - Spelling in source, docs, and physics files
      - Word exceptions are listed in ``.codespellignore``
-   * - ``format-input-files``
-     - Banner comment format in ``.options``/``.inputs`` files
-     - Header must be a 100-character ``====`` rule followed by class name
    * - ``doxygen-check``
      - Runs ``doxygen Docs/doxygen.conf``
      - Fails on any warning (``WARN_AS_ERROR = FAIL_ON_WARNINGS``)
+   * - ``check-docs``
+     - Runs ``CheckDocs.py`` on the Sphinx pages
+     - Fails if a page uses the banned excerpt directive (see below)
    * - ``sphinx-build``
      - Builds the HTML documentation; fails on any warning or error
      - **Manual stage only** — not triggered on commit; invoke explicitly (see below)
@@ -284,7 +281,14 @@ To format all source files in the repository:
    find Source Physics Exec \( -name "*.H" -o -name "*.cpp" \) \
        -exec clang-format -i {} +
 
-Or rely on the pre-commit hook, which runs automatically on staged files.
+The ``clang-format`` installed on a machine is often another version than the one the hook pins, and versions format
+differently, so prefer the hook:
+
+.. code-block:: bash
+
+   pre-commit run clang-format --all-files
+
+It also runs automatically on staged files.
 
 clang-tidy
 ..........
@@ -296,7 +300,7 @@ The active check families target C++14: ``bugprone-*``, ``clang-analyzer-*``,
 ``use-nullptr``, ``use-override``), ``performance-*``, and ``readability-*``,
 with noisy or inapplicable checks disabled.
 Only ``.cpp`` files under ``Source/``, ``Physics/``, and ``Exec/``
-are analysed directly; headers are checked transitively.
+are analyzed directly; headers are checked transitively.
 
 Generating ``compile_commands.json``
 .....................................
@@ -317,7 +321,7 @@ Regenerate it whenever you add or remove source files, or change compiler flags.
 
 .. note::
 
-   The compilation database must cover the files you want to analyse.
+   The compilation database must cover the files you want to analyze.
    If you are working on a single physics module, build that module explicitly:
 
    .. code-block:: bash
@@ -327,16 +331,14 @@ Regenerate it whenever you add or remove source files, or change compiler flags.
 Running clang-tidy
 ..................
 
-**Via the pre-commit hook** (staged ``.cpp`` files only):
+**By hand**, on the files of interest:
 
 .. code-block:: bash
 
-   pre-commit run clang-tidy
+   clang-tidy -p . Source/MyModule/CD_MyClass.cpp
 
-The hook runs automatically on ``git commit``.  It passes only the staged ``.cpp``
-files in the four project directories to ``clang-tidy``.
-Headers are analysed transitively.
-No action is taken if no ``.cpp`` files are staged.
+There is no pre-commit hook for ``clang-tidy``.
+Headers are analyzed transitively.
 
 **In the CI pipeline** (changed files in the pull request):
 
@@ -391,42 +393,23 @@ pull request.
 CheckDocs.py
 ............
 
-``CheckDocs.py`` (at the repository root) cross-references your local changes against the
-Sphinx documentation.  It compares the current branch against ``main``, collects every
-modified ``.H``, ``.cpp``, ``.options``, ``.inputs``, and ``.md`` file, and then scans all
-RST files for ``.. literalinclude::`` directives that point to any of those files.
-
-Run it manually at any time:
+``CheckDocs.py`` (at the repository root) fails if any page under ``Docs/Sphinx/source`` still uses the
+``literalinclude`` directive, and prints the file and line of each one.
+Excerpts cut from the source by line number go stale without a warning when the source changes, so the pages link
+the Doxygen page of a class or file with the ``:doxy:`` role instead, and show short hand-written
+``.. code-block::`` snippets where code helps.
+The script runs as the ``check-docs`` pre-commit hook and in the CI ``Build-documentation`` job, and can be run by
+hand:
 
 .. code-block:: bash
 
    python3 CheckDocs.py
 
-Example output when a changed file is included in the docs:
-
-.. code-block:: text
-
-   Found literalincludes referencing changed files:
-
-   Docs/Sphinx/source/Base/MyPage.rst:42 -> includes '../../Source/MyModule/CD_MyClass.H'
-
-The hook **always passes** — it never blocks a commit.  Its purpose is to remind you to
-review the listed documentation pages and check that the included code excerpts still render
-correctly after your changes.
-
-Options and inputs file format
-..............................
-
-Every ``.options`` and ``.inputs`` file must begin with a three-line banner:
-
-.. code-block:: text
-
-   # ====================================================================================================
-   # ClassName class options
-   # ====================================================================================================
-
-``ClassName`` must match the C++ class name exactly.  The ``format-input-files`` hook
-enforces this automatically.
+It only catches the banned directive.
+The rest of the documentation rules (what belongs in the Sphinx pages and what in the header comments, American
+English, no history, examples rather than tests) are in section 4 of ``CLAUDE.md`` at the repository root, and the
+``docs-audit`` skill (``.claude/skills/docs-audit/SKILL.md``) is the checklist for auditing the docs of a pull
+request.
 
 Submitting a pull request
 -------------------------
@@ -460,15 +443,15 @@ Submitting a pull request
 
    .. code-block:: bash
 
-      cd Exec/Tests/MyTest
-      make -j$(nproc) DIM=2 DEBUG=TRUE
-      ./main.*.ex regression2d.inputs
+      make --directory=Exec/Discharge -j$(nproc) DIM=2 DEBUG=TRUE main
+      cd Exec/Tests/MyModule/MyTest
+      ../../../Discharge/main2d.*.DEBUG.*.ex run regression2d.json
 
    For memory leak checking with ``valgrind``:
 
    .. code-block:: bash
 
-      valgrind --leak-check=full --track-origins=yes ./main.*.ex regression2d.inputs
+      valgrind --leak-check=full --track-origins=yes ../../../Discharge/main2d.*.DEBUG.*.ex run regression2d.json
 
 5. **Push the branch** to GitHub:
 
@@ -519,19 +502,22 @@ All jobs must pass before a pull request can be merged into ``main``.
      - Builds a compilation database with Bear, then runs ``cppcheck`` on only the ``.cpp`` files changed in the pull request; skipped if no ``.cpp`` files changed
    * - ``Linux-GNU``
      - Ubuntu
-     - Full 2D and 3D debug builds with GCC; depends on Formatting, REUSE, and Codespell
+     - Debug builds with GCC in 2D and 3D, with and without MPI, HDF5 and OpenMP, plus one axisymmetric build and two single-precision particle builds; builds the test suite and runs it; depends on Formatting, REUSE, and Codespell
    * - ``Linux-oneAPI``
      - Ubuntu
-     - Full 2D and 3D debug builds with Intel oneAPI; same dependencies as Linux-GNU
+     - Debug builds with Intel oneAPI in 2D and 3D, with and without MPI and OpenMP; builds and runs the test suite; same dependencies as Linux-GNU
+   * - ``Install``
+     - Ubuntu
+     - ``make install``, then checks every case template with the installed ``discharge`` command and builds a custom binary against the installation
    * - ``Build-documentation``
      - Ubuntu
-     - Doxygen HTML + Sphinx HTML; validates all ``.. literalinclude::`` paths
+     - ``CheckDocs.py``, then Doxygen HTML + Sphinx HTML
    * - ``CI-passed``
      - —
      - Final gate job; all other jobs must succeed before this passes
 
-CI runs in 2-D without MPI and with ``DEBUG=TRUE`` so that all assertions are active.
-Executables are not run in CI; only compilation is checked.
+The builds use ``DEBUG=TRUE`` and ``OPT=FALSE``, so that all assertions are active.
+The test suite runs every test as a crash check; it does not compare the output with benchmark files (see :ref:`Chap:Testing`).
 
 Upon merging to ``main``, the documentation is rebuilt and deployed to
 `GitHub Pages <https://pages.github.com/>`_, keeping the online HTML, PDF, and doxygen
@@ -541,6 +527,6 @@ Bug reports
 -----------
 
 ``chombo-discharge`` is probably not bug-free.
-If you encounter unexpected behaviour, please open an issue at
+If you encounter unexpected behavior, please open an issue at
 `github.com/chombo-discharge/chombo-discharge/issues <https://github.com/chombo-discharge/chombo-discharge/issues>`_.
-Include a minimal reproducible example (inputs file and build flags) where possible.
+Include a minimal reproducible example (case file and build flags) where possible.

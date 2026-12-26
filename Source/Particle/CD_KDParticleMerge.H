@@ -114,7 +114,7 @@ struct KDLeaf
  *
  * Particles in cells at or below @a a_ppc are excluded from the partition and emitted as singleton
  * leaves. A singleton never merges (the merge threshold is two members), so an uncrowded cell cannot
- * be drained by a neighbour's merge.
+ * be drained by a neighbor's merge.
  * @tparam Packed See MergeParticle.
  * @param[in,out] a_particles Particles to partition; reordered in place.
  * @param[in,out] a_used Live per-cell leaf quota for this patch, zeroed on entry. Its box must cover
@@ -176,6 +176,15 @@ kdExchangeByRank(const std::vector<std::vector<T>>& a_sendByRank);
  *      the centroid, then place the result. Anything else is left untouched.
  *
  * The round count is fixed, not a convergence loop; further reduction comes from calling again.
+ *
+ * The key (AABB volume, anchor id) makes the tightest box win a contested particle; the anchor id is
+ * a deterministic tiebreak, since volume alone is not a strict total order. The protocol needs three
+ * rounds rather than two because a box can lose individual members to other, unrelated boxes, so a
+ * box that nominally wins one particle is not guaranteed to keep enough survivors to commit. Only the
+ * third round, sent once a box's final membership and validity are known, authorizes deleting a
+ * foreign member; deleting on the nominal verdict alone could remove a particle whose winning box then
+ * does not commit. Since a patch sees only its own particles plus a width-1 ghost halo, claims only
+ * ever travel to a patch's direct neighbors, so the exchange is bounded and fixed-shape.
  * @tparam P SoA payload type.
  * @tparam Packed Opaque reconciliation payload type (see MergeParticle).
  * @tparam Traits Column descriptor for P (defaults to ParticleTraits<P>).

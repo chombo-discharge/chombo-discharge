@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "verbosity": 3,
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "initial_regrids": 2,
+    "stop_time": 100.0,
+    "output_name": "advection2d",
+    "plot_vars": [],
+    "allow_coarsening": false,
+    "grow_geo_tags": 0,
+    "refine_angles": 180.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
+    "coarsest_domain": [64, 64, 0],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 4, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "roddielectric2d.ebg"
+  },
+  "derived": {
+    "twice": "2 * stepper.cdr.phi",
+    "grad_phi": "grad(stepper.cdr.phi)",
+    "relative_gradient": "norm(grad_phi) * dx_max / max_all(stepper.cdr.phi)",
+    "radius": "norm(pos)",
+    "laplacian": "div(grad_phi)",
+    "grad_twice": "grad(twice)",
+    "grad_check": "norm(grad(twice) - 2 * grad(stepper.cdr.phi))",
+    "peak_level": "if(stepper.cdr.phi > 0.5 * max_all(stepper.cdr.phi), level, 0)"
+  },
+  "stepper": {
+    "type": "AdvectionDiffusion",
+    "cdr": {
+      "type": "CdrGodunov",
+      "*": {
+        "solver": ["gmg", "gmres"],
+        "gmg_verbosity": 10,
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bottom_smooth": 12,
+        "gmg_min_cells": 2,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "tagger": {
+      "type": "AdvectionDiffusionTagger",
+      "refine_magnitude": 0.01
+    }
+  }
+}

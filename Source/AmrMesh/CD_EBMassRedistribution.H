@@ -23,10 +23,10 @@
 #include <CD_NamespaceHeader.H>
 
 /**
- * @brief Redistribution of mass from cut cells to their neighbouring cells, as in Chombo's flux redistribution.
+ * @brief Redistribution of mass from cut cells to their neighboring cells, as in Chombo's flux redistribution.
  * @details This uses the same algorithm as the core Chombo code, but includes much faster define functions and smaller
  * memory footprint. Because this class is used in a non-subcycling context, it has way fewer bells and whistles. The
- * neighbourhoods only contain cells inside the domain, so no mass leaves through the domain boundary.
+ * neighborhoods only contain cells inside the domain, so no mass leaves through the domain boundary.
  *
  * The underlying stencils for in this class can be understood as follows: Assume that we have some quantity deltaM_i
  * that we want to redistribute from cell i to nearby cells. We fetch all cells that are within the redistribution
@@ -69,7 +69,7 @@ public:
    * @param[in] a_eblgFine             Fine grid
    * @param[in] a_refToCoar            Refinement factor between this level and the coarse level
    * @param[in] a_refToFine            Refinement factor between this level and the fine level
-   * @param[in] a_redistRadius        Radius of the redistribution neighbourhood, in cells. Only verified and validated
+   * @param[in] a_redistRadius        Radius of the redistribution neighborhood, in cells. Only verified and validated
    * for 1.
    * @param[in] a_dx                   Grid spacing of this level in each direction, which with a_probLo places
    * cells in r.
@@ -110,7 +110,7 @@ public:
    * @param[in] a_eblgFine             Fine grid
    * @param[in] a_refToCoar            Refinement factor between this level and the coarse level
    * @param[in] a_refToFine            Refinement factor between this level and the fine level
-   * @param[in] a_redistRadius        Radius of the redistribution neighbourhood, in cells. Only verified and validated
+   * @param[in] a_redistRadius        Radius of the redistribution neighborhood, in cells. Only verified and validated
    * for 1.
    * @param[in] a_dx                   Grid spacing of this level in each direction, which with a_probLo places
    * cells in r.
@@ -198,7 +198,7 @@ protected:
   int m_refToFine;
 
   /**
-   * @brief Radius of the redistribution neighbourhood, in cells.
+   * @brief Radius of the redistribution neighborhood, in cells.
    */
   int m_redistRadius;
 

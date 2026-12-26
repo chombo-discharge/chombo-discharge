@@ -77,7 +77,7 @@
  * <h3>Cut cells, and what this class does NOT do</h3>
  * The deposition routines take an @c IrregularDeposition, but this class only implements the part of it that the
  * leaf kernels can answer: NGP in a cut cell, yes or no. Everything else is the CALLER's responsibility.
- * - <b>Native</b>, <b>NGP</b> -- handled here. These are the two kernel behaviours.
+ * - <b>Native</b>, <b>NGP</b> -- handled here. These are the two kernel behaviors.
  * - <b>Mirror</b> -- NOT handled here. It is a second pass that reflects each band particle across the embedded
  *                    boundary and deposits the image, so it needs an image container, a scratch field and a
  *                    collective remap, none of which this class owns. See @c ItoSolver::mirrorPass.
@@ -87,7 +87,7 @@
  *                    See @c ItoSolver::redistributeAMR and @c McPhoto::depositHybridDivergence.
  *
  * The consequence is worth stating plainly, because it is silent: passing @c Mirror or @c Redistribute to a
- * deposition routine here and then omitting the caller's half produces @c Native behaviour (for @c Mirror with
+ * deposition routine here and then omitting the caller's half produces @c Native behavior (for @c Mirror with
  * Interp, Native without the volume-fraction rescaling), with no error and no diagnostic. A caller that selects
  * one of those values owns the rest of its meaning.
  *
@@ -850,7 +850,7 @@ protected:
    * @brief Build the per-width outer-halo masks: per level, the coarse cells just outside the fine patch.
    * @details For each ghost width in [1, m_ghost] and each level with a finer level, marks the coarse
    * cells within that width of the refinement boundary (on the coarse side), excluding the
-   * coarsened-fine valid region and its neighbours. The mask drives copyMaskParticles in the Halo
+   * coarsened-fine valid region and its neighbors. The mask drives copyMaskParticles in the Halo
    * deposit. Storage-agnostic (operates on the grids only). Empty BaseFabs are undefined.
    */
   void

@@ -15,9 +15,6 @@
 #include <iostream>
 #include <iomanip>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_CdrPlasmaImExSdcStepper.H>
 #include <CD_CdrPlasmaImExSdcStorage.H>
@@ -53,6 +50,118 @@ CdrPlasmaImExSdcStepper::~CdrPlasmaImExSdcStepper()
   }
 }
 
+const Options&
+CdrPlasmaImExSdcStepper::options()
+{
+  static const Options
+    table = CdrPlasmaStepper::baseOptions(
+              "CdrPlasmaImExSdcStepper",
+              "Advances the CDR plasma equations with implicit-explicit spectral deferred corrections")
+              .add<std::string>("quad_nodes", "Quadrature nodes")
+              .defaultValue(std::string("lobatto"))
+              .choices({"lobatto", "uniform", "chebyshev"})
+              .runtime()
+              .add<int>("subintervals", "Number of subintervals")
+              .defaultValue(1)
+              .minimum(1)
+              .runtime()
+              .add<int>("corr_iter", "Number of correction iterations")
+              .defaultValue(1)
+              .minimum(0)
+              .runtime()
+              .add<bool>("use_tga", "Use the TGA scheme for diffusion")
+              .defaultValue(false)
+              .runtime()
+              .add<int>("error_norm", "Norm of the error estimate")
+              .defaultValue(2)
+              .runtime()
+              .add<int>("min_corr", "Smallest number of corrections with adaptive time steps")
+              .defaultValue(0)
+              .runtime()
+              .add<int>("max_retries", "Largest number of retries of a step")
+              .defaultValue(100)
+              .runtime()
+              .add<Real>("max_dt_growth", "Largest relative growth of the time step")
+              .defaultValue(1.2)
+              .runtime()
+              .add<Real>("decrease_safety", "Safety factor when the time step decreases")
+              .defaultValue(0.9)
+              .runtime()
+              .add<Real>("min_cfl", "Smallest CFL number")
+              .defaultValue(0.1)
+              .runtime()
+              .add<Real>("max_cfl", "Largest CFL number")
+              .defaultValue(0.75)
+              .runtime()
+              .add<Real>("max_error", "Largest error of a step")
+              .defaultValue(1.E-3)
+              .runtime()
+              .add<int>("error_index", "Species whose error controls the time step")
+              .defaultValue(-1)
+              .runtime()
+              .add<Real>("safety", "Safety factor of the time step")
+              .defaultValue(0.75)
+              .runtime()
+              .add<bool>("print_report", "Print a report of every step")
+              .defaultValue(false)
+              .runtime()
+              .add<bool>("adaptive_dt", "Adapt the time step to the error")
+              .defaultValue(false)
+              .runtime()
+              .add<bool>("compute_D", "Recompute diffusion coefficients at every node")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("compute_v", "Recompute velocities at every node")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("compute_S", "Recompute source terms at every node")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("consistent_E", "Recompute the field at every node")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("consistent_rte", "Solve the radiative transfer equations at every node")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("do_advec_src", "Do the advection-reaction step")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("do_diffusion", "Do the diffusion step")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("do_rte", "Solve the radiative transfer equations")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("do_poisson", "Solve the Poisson equation")
+              .defaultValue(true)
+              .advanced()
+              .runtime()
+              .add<bool>("profile_steps", "Profile the substeps")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<bool>("extrap_advect", "Extrapolate the advective term to the half interval")
+              .defaultValue(false)
+              .advanced()
+              .runtime();
+
+  return table;
+}
+
+const Options&
+CdrPlasmaImExSdcStepper::stepperOptions() const
+{
+  return CdrPlasmaImExSdcStepper::options();
+}
+
 void
 CdrPlasmaImExSdcStepper::parseOptions()
 {
@@ -63,7 +172,6 @@ CdrPlasmaImExSdcStepper::parseOptions()
 
   // Regular stuff from CdrPlasmaStepper that we almost always need
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseCFL();
   this->parseRelaxationTime();
   this->parseFastRadiativeTransfer();
@@ -94,7 +202,6 @@ CdrPlasmaImExSdcStepper::parseRuntimeOptions()
 
   // Regular stuff from CdrPlasmaStepper that we almost always need
   this->parseVerbosity();
-  this->parseSolverVerbosity();
   this->parseCFL();
   this->parseRelaxationTime();
   this->parseFastRadiativeTransfer();
@@ -127,11 +234,9 @@ CdrPlasmaImExSdcStepper::parseNodes()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaImExSdcStepper::parseNodes" << endl;
   }
-
-  ParmParse   pp(m_className.c_str());
   std::string str;
 
-  pp.get("quad_nodes", str);
+  str = this->option<std::string>("quad_nodes");
   if (str == "lobatto") {
     m_whichNodes = "lobatto";
   }
@@ -145,8 +250,8 @@ CdrPlasmaImExSdcStepper::parseNodes()
     MayDay::Abort("CdrPlasmaImExSdcStepper::parseNodes - unknown node type requested");
   }
 
-  pp.get("subintervals", m_p);
-  pp.get("corr_iter", m_k);
+  m_p = this->option<int>("subintervals");
+  m_k = this->option<int>("corr_iter");
 
   if (m_p < 1) {
     MayDay::Abort("CdrPlasmaImExSdcStepper::parseNodes - CdrPlasmaImExSdcStepper.subintervals cannot be < 1");
@@ -164,9 +269,7 @@ CdrPlasmaImExSdcStepper::parseDiffusionCoupling()
     pout() << "CdrPlasmaImExSdcStepper::parseDiffusionCoupling" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("use_tga", m_useTGA);
+  m_useTGA = this->option<bool>("use_tga");
 }
 
 void
@@ -177,20 +280,18 @@ CdrPlasmaImExSdcStepper::parseAdaptiveOptions()
     pout() << "CdrPlasmaImExSdcStepper::parseAdaptiveOptions" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("error_norm", m_errorNorm);
-  pp.get("min_corr", m_minCorr);
-  pp.get("max_retries", m_maxRetries);
-  pp.get("max_growth", m_maxDtGrowth);
-  pp.get("decrease_safety", m_decreaseSafety);
-  pp.get("min_cfl", m_minCFL);
-  pp.get("max_cfl", m_maxCFL);
-  pp.get("max_error", m_errThresh);
-  pp.get("error_index", m_errorIdx);
-  pp.get("safety", m_safety);
-  pp.get("print_report", m_printReport);
-  pp.get("adaptive_dt", m_adaptiveDt);
+  m_errorNorm      = this->option<int>("error_norm");
+  m_minCorr        = this->option<int>("min_corr");
+  m_maxRetries     = this->option<int>("max_retries");
+  m_maxDtGrowth    = this->option<Real>("max_dt_growth");
+  m_decreaseSafety = this->option<Real>("decrease_safety");
+  m_minCFL         = this->option<Real>("min_cfl");
+  m_maxCFL         = this->option<Real>("max_cfl");
+  m_errThresh      = this->option<Real>("max_error");
+  m_errorIdx       = this->option<int>("error_index");
+  m_safety         = this->option<Real>("safety");
+  m_printReport    = this->option<bool>("print_report");
+  m_adaptiveDt     = this->option<bool>("adaptive_dt");
 
   m_minCorr = (!m_adaptiveDt) ? 0 : m_minCorr;
 }
@@ -202,33 +303,21 @@ CdrPlasmaImExSdcStepper::parseDebugOptions()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaImExSdcStepper::parseDebugOptions" << endl;
   }
-
-  ParmParse   pp(m_className.c_str());
   std::string str;
 
-  pp.get("compute_D", str);
-  m_computeD = (str == "true") ? true : false;
-  pp.get("compute_v", str);
-  m_computeV = (str == "true") ? true : false;
-  pp.get("compute_S", str);
-  m_computeS = (str == "true") ? true : false;
+  m_computeD = this->option<bool>("compute_D");
+  m_computeV = this->option<bool>("compute_v");
+  m_computeS = this->option<bool>("compute_S");
 
-  pp.get("consistent_E", str);
-  m_consistentE = (str == "true") ? true : false;
-  pp.get("consistent_rte", str);
-  m_consistentRTE = (str == "true") ? true : false;
+  m_consistentE   = this->option<bool>("consistent_E");
+  m_consistentRTE = this->option<bool>("consistent_rte");
 
-  pp.get("do_advec_src", str);
-  m_doAdvectionSource = (str == "true") ? true : false;
-  pp.get("do_diffusion", str);
-  m_doDiffusion = (str == "true") ? true : false;
-  pp.get("do_rte", str);
-  m_doRTE = (str == "true") ? true : false;
-  pp.get("do_poisson", str);
-  m_doPoisson = (str == "true") ? true : false;
+  m_doAdvectionSource = this->option<bool>("do_advec_src");
+  m_doDiffusion       = this->option<bool>("do_diffusion");
+  m_doRTE             = this->option<bool>("do_rte");
+  m_doPoisson         = this->option<bool>("do_poisson");
 
-  pp.get("profile_steps", str);
-  m_profileSteps = (str == "true") ? true : false;
+  m_profileSteps = this->option<bool>("profile_steps");
 }
 
 void
@@ -238,16 +327,13 @@ CdrPlasmaImExSdcStepper::parseAdvectionOptions()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaImExSdcStepper::parseAdvectionOptions" << endl;
   }
-
-  ParmParse   pp(m_className.c_str());
   std::string str;
 
   m_extrapDt = 0.5; // Relic of an ancient past. I don't see any reason why extrapolating to anything but the half
                     // interval
   // would make sense.
 
-  pp.get("extrap_advect", str);
-  m_extrapAdvect = (str == "true") ? true : false;
+  m_extrapAdvect = this->option<bool>("extrap_advect");
 }
 
 RefCountedPtr<CdrStorage>&
@@ -1378,8 +1464,7 @@ CdrPlasmaImExSdcStepper::allocateInternals()
   // does not support: its stabilized divergences are only valid with the time step they were computed for.
   for (CdrIterator<CdrSolver> solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
     if (solverIt()->usesStateRedistribution()) {
-      MayDay::Abort(
-        "CdrPlasmaImExSdcStepper -- state redistribution ('which_redistribution = state') is not supported");
+      MayDay::Abort("CdrPlasmaImExSdcStepper -- state redistribution ('redistribution = state') is not supported");
     }
   }
 

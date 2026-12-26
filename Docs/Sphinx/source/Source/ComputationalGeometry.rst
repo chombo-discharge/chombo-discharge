@@ -3,120 +3,38 @@
 ComputationalGeometry
 =====================
 
-``ComputationalGeometry`` is the class that implements geometries in ``chombo-discharge``.
-In principle, geometries consist of electrodes and dielectrics but there are many problems where the actual nature of the EB is irrelevant (such as fluid flow).
-For other problems, such as ones involving electric fields, the classification into electrodes and dielectrics are obviously important.
+``ComputationalGeometry`` holds the geometry of a simulation: its electrodes and dielectrics, the implicit functions of the gas and solid phases, and the generation of the cut cells from them.
+It reads the geometry from an ``.ebg`` file named by ``geometry.file`` (see `Geometries from .ebg files`_), or has no solid objects with ``"file": "regular"``.
 
 .. tip::
 
-   Here is the `ComputationalGeometry C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classComputationalGeometry.html>`_.
-   
-``ComputationalGeometry`` reads the geometry from an ``.ebg`` file, see :ref:`Chap:EBGFile`.
-With ``ComputationalGeometry.file = regular`` the geometry has no solid objects.
-The file fills in the class members specified in :numref:`ComputationalGeometryMembers`.
+   Here is the :doxy:`ComputationalGeometry C++ API <classComputationalGeometry>`, declared in :doxy:`CD_ComputationalGeometry.H <CD__ComputationalGeometry_8H>`.
 
-.. _ComputationalGeometryMembers:		    
-.. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
-   :language: c++
-   :caption: Data members of ``ComputationalGeometry`` that describe the geometry. The highlighted members are filled in from the file.
-   :lines: 529-611
-   :emphasize-lines: 55, 60, 83
-   :dedent: 2
+Electrodes, dielectrics and phases
+----------------------------------
 
-Here, ``m_eps0`` is the *relative gas permittivity* (which is virtually always 1), ``m_electrodes`` are the electrodes for the geometry and ``m_dielectrics`` are the dielectrics for the geometry.
-A geometry built from EBGeometry expressions compiles them into ``m_ebgPool`` by passing it to ``EBGeometryIF``.
-These are described in detail below.
+Every object is described by an implicit function, which is positive inside the object and negative outside, and is (an approximation to) a signed distance function where possible (see :ref:`Chap:GeometryRepresentation`).
+From the file, ``ComputationalGeometry`` builds
 
-Implicit functions and compound geometries
-------------------------------------------
+* a list of electrodes, each with its implicit function, whether it is live, and the fraction of the applied voltage it is held at,
+* a list of dielectrics, each with its implicit function and relative permittivity,
+* the implicit function of the *gas phase*, which is everything outside the electrodes and dielectrics, and
+* the implicit function of the *solid phase*, which is the inside of the dielectrics.
 
-``ComputationalGeometry`` always uses implicit functions for describing the geometry, see :ref:`Chap:GeometryRepresentation`.
-These functions are analytic functions that describe the inside and outside regions of a solid object, and usually appear in the form :math:`f: \mathbb{R}^3\rightarrow \mathbb{R}`.
-We point out that there *is* support in ``chombo-discharge`` for turning surface meshes into such functions, and arbitrary complex geometries can therefore be generated.
-In ``chombo-discharge`` we always use signed distance functions wherever we can. 
-
-When geometries are created, the ``ComputationalGeometry`` class first builds the implicit functions of the two material phases, gas and solid.
-The *solid* phase is the part of the computational domain inside the dielectrics, while the *gas phase* is the part of the computational domain that is outside both the electrodes and the dielectrics.
-Both are built from the regions of the ``.ebg`` file, see the paragraphs on overlay order and phases in :ref:`Chap:EBGFile`.
+The cut cells of both phases are generated from the phase functions, with the method chosen by ``driver.geometry_generator`` (see :ref:`Chap:GeometryGeneration`).
+The relative permittivity of the gas is 1.
 
 .. _Chap:Electrode:
 
-Electrode
----------
-
-The ``Electrode`` class is responsible for describing an electrode and also its boundary electrostatic boundary condition.
-Internally, this class is lightweight and consists only of a tuple that holds an implicit function and an associated boolean value that tells whether or not the level-set function is at a live voltage or not.
-The constructor for the electrode class is given in :numref:`List:Electrode`.
-
-.. _List:Electrode:
-.. literalinclude:: ../../../../Source/Geometry/CD_Electrode.H
-   :caption: Constructor for the ``Electrode`` object.
-   :lines: 37-44
-   :language: c++
-   :dedent: 2
-
-In the code block above, the ``a_baseIF`` argument is the implicit function for the electrode object, and the ``a_live`` argument is used by some solvers in order to determine if the electrode is at a live voltage or not.
-For example, if ``a_live`` is set to false, :ref:`Chap:FieldSolver` will fetch this value and determine that the electrode is at ground. 
-Otherwise, if ``a_live`` is set to true then :ref:`Chap:FieldSolver` will determine that the electrode is at live voltage, and the ``a_voltageFraction`` argument is an optional argument that allows the user to set the potential to a specified fraction of the live voltage.
-This is also used throughout other physics modules in ``chombo-discharge``.
-The user can also set a specified fraction of the live voltage by setting the ``a_voltageFraction`` parameter to a relative fraction of the applied voltage.
-
-.. tip::
-
-   Here is the `Electrode C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classElectrode.html>`_ 
+:doxy:`Electrode <classElectrode>` holds the implicit function (``getImplicitFunction``), whether the electrode is live (``isLive``) and its voltage fraction (``getFraction``).
+The field solver holds a live electrode at the applied voltage times its fraction, and grounds the others.
 
 .. _Chap:Dielectric:
 
-Dielectric
-----------
+:doxy:`Dielectric <classDielectric>` holds the implicit function and the relative permittivity, which may be constant or a function of position.
 
-The ``Dielectric`` class describes a dielectric similar to how ``Electrode`` describes an electrode object. 
-This class is lightweight and consists of a tuple that holds a level-set function and the relative associated permittivity (just like ``Electrode`` holds an implicit function and a relative voltage). 
-The constructors for this class are
-
-.. literalinclude:: ../../../../Source/Geometry/CD_Dielectric.H
-   :caption: Constructors for the ``Dielectric`` object.
-   :language: c++
-   :lines: 38-52
-   :dedent: 2
-
-where the ``a_baseIF`` argument is the level-set function and the second argument sets the permittivity.
-In the constructor, the relative permittivity can be set to a constant (first constructor) or to a spatially varying value (second constructor).
-Several solvers will then use the permittivities as specified by the user.
-
-.. tip::
-
-   Here is the  `Dielectric C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classDielectric.html>`_
-
-Retrieving parts
-----------------
-
-It is possible to retrieve the implicit functions for the electrodes and dielectrics through the following member functions:
-
-.. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
-   :caption: Member functions for retrieving the defined electrodes and dielectrics. 
-   :language: c++
-   :lines: 122-134
-   :dedent: 2
-
-Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
-This is frequently used when, e.g., colliding particles with the embedded boundaries and we want to determine which electrode or dielectric the particle collided with.
-
-Retrieving compound implicit functions
---------------------------------------
-
-When generating the geometry we compute the implicit functions for each *phase*, the gas-phase, the dielectric-phase, and the electrodes.
-They are built from the regions of the ``.ebg`` file, see :ref:`Chap:EBGFile`.
-
-To retrieve the implicit function corresponding to a particular phase, use
-
-.. code-block:: c++
-
-   const RefCountedPtr<BaseIF>& getImplicitFunction(const phase::which_phase a_phase) const;
-
-where ``a_phase`` will be ``phase::gas`` or ``phase::solid``.
-This function will return the implicit function corresponding to all boundaries that contain the gas phase (``phase::gas``) or dielectric phase (``phase::solid``).
-There is no corresponding function for the interior of the electrodes as the solutions are uninteresting in these regions.
+Solvers and physics modules reach the parts with ``getElectrodes()`` and ``getDielectrics()``, e.g. to find which object a particle hit, and the phase functions with ``getImplicitFunction(phase::gas)`` and ``getImplicitFunction(phase::solid)``.
+Each part also carries the name of its material in the file (``getMaterial``), so that physics modules can tell materials apart.
 
 .. _Chap:EBGFile:
 
@@ -124,55 +42,96 @@ Geometries from .ebg files
 --------------------------
 
 ``ComputationalGeometry`` reads its electrodes and dielectrics from a file written in the EBGeometry language.
-The language itself, with its shapes, operations, regions, materials and domains, is described in the `EBGeometry language guide <https://rmrsk.github.io/EBGeometry/Language.html>`_, and its grammar and error messages in the `EBGeometry language reference <https://rmrsk.github.io/EBGeometry/LanguageReference.html>`_.
+The language itself, with its shapes, operations, regions, materials and domains, is described in the `EBGeometry language guide <https://ebgeometry.github.io/EBGeometry/Language.html>`_, and its grammar and error messages in the `EBGeometry language reference <https://ebgeometry.github.io/EBGeometry/LanguageReference.html>`_.
 The language gives material and surface-group properties no meaning of their own.
 This section describes the ones ``chombo-discharge`` reads, and how it turns the file into electrodes and dielectrics.
 
 Writing a geometry
 __________________
 
-The file below is the starting point for a new geometry.
-The Python setup tools of every physics module copy it into a new application as :file:`template.ebg`, and it is found in :file:`$DISCHARGE_HOME/Source/Geometry/template.ebg`.
+The file :file:`$DISCHARGE_HOME/Source/Geometry/template.ebg` is the starting point for a new geometry; the templates that ``discharge new <Module> <dir>`` copies come with a geometry file of their own.
 It describes a live rod above a dielectric slab on a grounded plate, and fits the domain :math:`-1 < x, y, z < 1`:
 
-.. literalinclude:: ../../../../Source/Geometry/template.ebg
-   :caption: The starting point for a new geometry.
-   :language: none
+.. code-block:: text
+
+   ebg 1
+
+   param r_rod = 0.1  # The radius of the rod
+   param gap   = 0.3  # The distance from the rod's tip to the slab
+   param slab  = 0.2  # The thickness of the slab
+   param eps   = 4    # The relative permittivity of the slab
+
+   plate_top = -0.8
+   slab_top  = plate_top + slab
+
+   material metal  { kind = "electrode", live = true }
+   material ground { kind = "electrode", live = false }
+   material solid  { kind = "dielectric", permittivity = eps }
+
+   object overlay {
+     region plate = box((-2, -2, -2), (2, plate_top, 2)) material ground
+     region slab  = box((-2, plate_top, -2), (2, slab_top, 2)) material solid
+     region rod   = capsule((0, slab_top + gap, 0), (0, 2, 0), r_rod).label("rod") material metal
+   }
+
+   domain refinement {
+     group rod  = label("rod") { max_refine = 2 }
+     group rest = remaining() { max_refine = 1 }
+   }
 
 Line by line:
 
 * ``ebg 1`` is the version of the language, on the first line of every file.
-* A ``param`` is a value that can be set from the input file without changing the ``.ebg`` file, e.g. ``ComputationalGeometry.param.gap = 0.5``.
+* A ``param`` is a value that can be set from the case file without changing the ``.ebg`` file, e.g. ``"params": { "gap": 0.5 }`` in the ``geometry`` block.
   ``plate_top`` and ``slab_top`` are plain values, which can not be set from outside.
 * Each ``material`` gives its ``kind`` and the keys of that kind, see `Materials and their keys`_.
   ``metal`` is a live electrode, ``ground`` a grounded electrode and ``solid`` a dielectric with relative permittivity ``eps``.
-* ``box`` and ``capsule`` are built-in shapes, see the `EBGeometry shape list <https://rmrsk.github.io/EBGeometry/LanguageShapes.html>`_.
+* ``box`` and ``capsule`` are built-in shapes, see the `EBGeometry shape list <https://ebgeometry.github.io/EBGeometry/LanguageShapes.html>`_.
   ``.label("rod")`` names the rod's surface so that the refinement domain can select it.
 * ``object overlay`` holds the regions.
   Each region is a shape and a material, and lies on top of the ones written before it, see `Overlay order`_.
   Everything outside the regions is gas.
 * ``domain refinement`` limits how far geometric tags refine near the rod and near the other surfaces, see `Refinement limits`_.
 
-To use the file, set ``ComputationalGeometry.file = template.ebg`` in the input file.
+To use the file, copy it into the run directory and name it in the case file:
+
+.. code-block:: json
+
+   "geometry": {
+     "file": "template.ebg",
+     "params": { "gap": 0.5 }
+   }
+
 The shapes reach beyond the domain, so that the plate and the slab fill it from side to side and the rod enters through the upper boundary.
 The file is 3D; a 2D simulation slices it through :math:`z = 0`, see `Dimensions`_.
 
-Input options
-_____________
+Options
+_______
 
-The input options of ``ComputationalGeometry`` are all required:
+The options of ``ComputationalGeometry`` are in the ``geometry`` block of the case file (see :ref:`Chap:ReferenceCase`):
 
-* ``ComputationalGeometry.file`` names the file, relative to the run directory, or is ``regular`` for a geometry without solid objects.
+* ``file`` names the file, relative to the run directory, or is ``"regular"`` (the default) for a geometry without solid objects.
   Every MPI rank reads the file itself.
-* ``ComputationalGeometry.verbose`` makes every member function announce itself in ``pout``.
-* ``ComputationalGeometry.profile`` reports the levels and timings of the grid generation.
-* ``ComputationalGeometry.refine_angles`` splits irregular boxes whose normals differ by more than this angle; a negative value uses ``Driver.refine_angles``.
-* ``ComputationalGeometry.num_tag_boxes`` is the number of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
+* ``domain`` names a domain of the file; surface integrals use its surface groups (see :ref:`Chap:Diagnostics`).
+  A name the file does not define stops the run.
+* ``verbosity`` above 0 makes every member function announce itself in ``pout``.
+* ``profile`` reports the levels and timings of the grid generation.
+* ``refine_angles`` splits irregular boxes whose normals differ by more than this angle, 5 degrees by default.
+* ``tag_boxes`` is a list of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
+* ``polyhedral`` and ``scan`` hold the options of the polyhedral generator and of the ``scan`` generator, chosen by ``driver.geometry_generator``.
 
-``ComputationalGeometry.param.<name> = <value>`` sets the file's ``param <name>``, written as in the file, e.g. ``ComputationalGeometry.param.r_wire = 0.12``.
-A name the file does not define stops the run, and so does any ``ComputationalGeometry.param.<name>`` with ``ComputationalGeometry.file = regular``.
-ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
-A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
+``params`` sets the file's params by name, each written as in the file, e.g.
+
+.. code-block:: json
+
+   "geometry": {
+     "file": "wirewire.ebg",
+     "params": { "r_wire": 0.12 }
+   }
+
+A string is passed as it stands, a number or a boolean as JSON writes it, and a list as its elements separated by spaces.
+A name the file does not define stops the run, and so does any param with ``"file": "regular"``.
+Params can also be set on the command line, e.g. ``geometry.params.r_wire=0.12``.
 
 Materials and their keys
 ________________________
@@ -205,7 +164,7 @@ Each of its regions needs a material, and each material a ``kind``:
      - The region is gas, as is everything outside the regions.
        A gas region is only needed where it covers a part of a region written before it.
 
-The applied voltage is set by the application, which passes it to the field solver.
+The applied voltage is the ``voltage`` setting of the case (see :ref:`Chap:CaseFile`), which the field solver reads; it is 1 V without it.
 Any other key stops the run, as does any error in the file.
 A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
 The message gives the file, line and column where they are known.
@@ -256,7 +215,7 @@ For a tagged cell, the cell center and each of its corners is mapped to the surf
 The cell takes the smallest ``max_refine`` among the groups of those surfaces, and the smaller of that and the tag boxes' depth (see :ref:`Chap:SpatialDiscretization`).
 A surface in no group sets no limit, and neither does a file without a ``refinement`` domain.
 The domain takes no subdomains.
-With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
+With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``driver.refine_electrodes`` or ``driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
 
 Dimensions
 __________
@@ -264,8 +223,27 @@ __________
 The file is 3D.
 2D simulations slice it through :math:`z = 0`, and in axisymmetric simulations the :math:`y` axis is the axis of symmetry.
 
-The test :file:`$DISCHARGE_HOME/Exec/Tests/Geometry/EBGFile` describes two insulated wires in a file:
+As a further example, the file below describes two insulated wires along :math:`z`, with voltage fractions 0.5 and -0.5.
+The sheaths are smoothly joined and written first, so the wires lie on top of them (see `Overlay order`_):
 
-.. literalinclude:: ../../../../Exec/Tests/Geometry/EBGFile/wirewire.ebg
-   :caption: Two insulated wires as an ``.ebg`` file.
-   :language: none
+.. code-block:: text
+
+   ebg 1
+
+   param r_wire   = 0.1
+   param r_sheath = 0.15
+   param offset   = 0.15
+   param smooth   = 0.01
+
+   sheaths = smooth_union(infinite_cylinder((0, offset, 0), r_sheath, "z"),
+                          infinite_cylinder((0, -offset, 0), r_sheath, "z"), smooth = smooth)
+
+   material insulation { kind = "dielectric", permittivity = 4 }
+   material positive   { kind = "electrode", live = true, voltage_fraction = 0.5 }
+   material negative   { kind = "electrode", live = true, voltage_fraction = -0.5 }
+
+   object overlay {
+     region sheath = sheaths material insulation
+     region first  = infinite_cylinder((0, offset, 0), r_wire, "z") material positive
+     region second = infinite_cylinder((0, -offset, 0), r_wire, "z") material negative
+   }

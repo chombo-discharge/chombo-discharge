@@ -160,7 +160,7 @@ public:
    * cavity, and a cell the surface enters as more than one sheet is filled before any body is built. A body cut
    * from a coarser one is different: it was not built from an implicit function, and a single-sheet parent
    * whose interface is twisted can hand a child two pieces. That is what this is asked for, and it is also
-   * what decides which polygons bound which piece, and so what opens onto a neighbouring cell.
+   * what decides which polygons bound which piece, and so what opens onto a neighboring cell.
    * @return True if every polygon is reachable from any other by shared edges, or if the body holds none.
    */
   bool
@@ -248,8 +248,8 @@ public:
   volumeFraction() const noexcept;
 
   /**
-   * @brief Volume centroid, relative to the cell centre, in units of the cell size.
-   * @return Centroid of the fluid, relative to the cell centre.
+   * @brief Volume centroid, relative to the cell center, in units of the cell size.
+   * @return Centroid of the fluid, relative to the cell center.
    */
   const RealVect&
   volumeCentroid() const noexcept;
@@ -264,10 +264,10 @@ public:
   areaFraction(const int a_dir, const Side::LoHiSide a_side) const noexcept;
 
   /**
-   * @brief Centroid of one cell face, relative to the face centre, in units of the cell size.
+   * @brief Centroid of one cell face, relative to the face center, in units of the cell size.
    * @param[in] a_dir  Coordinate direction of the face normal.
    * @param[in] a_side Which of the two faces in that direction.
-   * @return Centroid of the open part of that face, relative to the face centre.
+   * @return Centroid of the open part of that face, relative to the face center.
    */
   const RealVect&
   faceCentroid(const int a_dir, const Side::LoHiSide a_side) const noexcept;
@@ -299,14 +299,14 @@ public:
   normal() const noexcept;
 
   /**
-   * @brief Interface centroid, relative to the cell centre, in units of the cell size.
-   * @return Centroid of the interface, relative to the cell centre.
+   * @brief Interface centroid, relative to the cell center, in units of the cell size.
+   * @return Centroid of the interface, relative to the cell center.
    */
   const RealVect&
   boundaryCentroid() const noexcept;
 
   /**
-   * @brief Interface centroid on a grid with a spacing per direction, relative to the cell centre, in units of the
+   * @brief Interface centroid on a grid with a spacing per direction, relative to the cell center, in units of the
    * cell size in each direction.
    * @details boundaryCentroid() weights the pieces of the interface by their areas in the unit cell. On a grid whose
    * spacing differs between directions, the weights must be the physical areas instead. A piece with unit-cell area
@@ -314,7 +314,7 @@ public:
    * by |v * s|/|v|. The centroid of each piece is unchanged, because a planar piece's centroid stretches with the
    * cell. With the same spacing in every direction this is boundaryCentroid().
    * @param[in] a_dx Grid spacing in each direction.
-   * @return Centroid of the interface, relative to the cell centre.
+   * @return Centroid of the interface, relative to the cell center.
    */
   RealVect
   boundaryCentroid(const RealVect& a_dx) const noexcept;
@@ -336,7 +336,7 @@ public:
    * cell face in three dimensions, written as fans of triangles, and the segments of its polygon that lie in no
    * cell face in two. Every point is three reals, the third zero in two dimensions, so that the result can be
    * gathered across ranks and written as one surface. Nothing is appended by a body that is not cut.
-   * Coordinates are formed from the cell index rather than the cell centre, so that a vertex two cells share
+   * Coordinates are formed from the cell index rather than the cell center, so that a vertex two cells share
    * -- a point on their common face, or a crossing on a common edge -- is the same double from both.
    * @param[in,out] a_facets Coordinates to append to.
    * @param[in]     a_cell   Index of this cell.
@@ -463,13 +463,13 @@ public:
   recordFace(const int a_face, const int a_reason, CutCellFaceOverrides& a_overrides) const;
 
   /**
-   * @brief Make one face agree with a neighbour that holds no solid, or none that holds no fluid, and let what the
+   * @brief Make one face agree with a neighbor that holds no solid, or none that holds no fluid, and let what the
    * face loses become interface.
-   * @details A neighbour whose kind was decided otherwise than from its own corners leaves this cell describing a
-   * face the neighbour does not agree with: this cell's chord on the shared face ends against nothing, and the two
+   * @details A neighbor whose kind was decided otherwise than from its own corners leaves this cell describing a
+   * face the neighbor does not agree with: this cell's chord on the shared face ends against nothing, and the two
    * sides read different apertures for it. That happens when the volume threshold or the dust rule turns a cell
    * into a regular or a covered one from its own body, and when the graph fills a cell holding more than one
-   * sheet, which is covered whatever its nodes read. The face takes the neighbour's answer -- the whole face, or none
+   * sheet, which is covered whatever its nodes read. The face takes the neighbor's answer -- the whole face, or none
    * of it -- and the footprint it gives up becomes part of the interface, which lies in the plane of that face. The
    * identity sum(alpha_hi - alpha_lo) = a_B*n survives it exactly, since the aperture and the boundary's area vector
    * gain the same vector. The moments are recomputed. Closing keeps the rest of the body as it is and relabels the
@@ -477,7 +477,7 @@ public:
    * the whole face. In two dimensions the face's stretch of the polygon becomes interface lying in the face.
    * @param[in] a_dir               Direction of the face.
    * @param[in] a_side              Side of the cell the face is on.
-   * @param[in] a_neighbourIsFluid  True if the neighbour holds no solid, false if it holds no fluid.
+   * @param[in] a_neighbourIsFluid  True if the neighbor holds no solid, false if it holds no fluid.
    * @return True if the body closed again and its volume stayed in range.
    */
   bool
@@ -564,7 +564,7 @@ public:
    * the coarser and finer levels are left unset.
    * In an axisymmetric build (CD_RZ) the moments are r-weighted instead, see fillAxisymmetricMoments.
    * @param[out] a_node            The node to fill.
-   * @param[in]  a_regIrregCovered Regular (1), irregular (0) and covered (-1) cells, over the cell and its neighbours
+   * @param[in]  a_regIrregCovered Regular (1), irregular (0) and covered (-1) cells, over the cell and its neighbors
    * inside the domain.
    * @param[in]  a_cell            The cell, flagged irregular.
    * @param[in]  a_domain          Domain.
@@ -584,11 +584,11 @@ public:
    * @brief The aperture and the centroid a node stores for one of the cell's faces.
    * @details The Cartesian aperture, clamped into [0,1], and face centroid. In an axisymmetric build (CD_RZ), a
    * z-face's aperture is instead the integral of r = r_c + x over its open part divided by r_c dr, and its centroid
-   * the r-weighted one, less that of the whole face, 1 / (12 r_c / dr) cells outward of its centre; a whole face then
+   * the r-weighted one, less that of the whole face, 1 / (12 r_c / dr) cells outward of its center; a whole face then
    * has the centroid zero, as Chombo gives it. An r-face lies at one radius, so its aperture and centroid are the
    * Cartesian ones.
    * @param[out] a_aperture Aperture.
-   * @param[out] a_centroid Face centroid, in units of the cell and relative to the face centre.
+   * @param[out] a_centroid Face centroid, in units of the cell and relative to the face center.
    * @param[in]  a_dir      Direction of the face.
    * @param[in]  a_side     Side of the cell the face is on.
    * @param[in]  a_cell     The cell this body describes, which places it in r.
@@ -609,19 +609,19 @@ public:
    * @brief Replace the moments of a filled node by the axisymmetric ones, in which every area and length is weighted
    * by the radius r = x[0].
    * @details The body itself stays Cartesian; only what the node carries changes. With r_c the radius of the cell
-   * centre:
+   * center:
    * - the volume fraction is the integral of r over the fluid, divided by its integral over the cell, r_c dr dz;
    * - the volume centroid is the r-weighted centroid of the fluid, less that of the whole cell, which lies
-   *   1 / (12 r_c / dr) cells outward of the centre; a regular cell then has the centroid zero, as Chombo gives it;
+   *   1 / (12 r_c / dr) cells outward of the center; a regular cell then has the centroid zero, as Chombo gives it;
    * - the apertures and face centroids are those of nodeFace, which fillNode has already written;
    * - the boundary area is the length of the r-weighted area vector B of the interface, the integral of n r ds,
-   *   in units of an r-face at the cell centre, |B| / (r_c dz). The normal is -B / |B|, pointing into the fluid, and
+   *   in units of an r-face at the cell center, |B| / (r_c dz). The normal is -B / |B|, pointing into the fluid, and
    *   the node supplies both to EBData, because the Cartesian divergence theorem from which EBData would otherwise
    *   derive them does not hold for r-weighted apertures;
    * - the boundary centroid is the r-weighted centroid of the interface, with its pieces weighted by their physical
    *   lengths.
    * @param[in,out] a_node   A node filled by fillNode, for this body.
-   * @param[in]     a_radius Radius of the cell centre, in units of dx[0].
+   * @param[in]     a_radius Radius of the cell center, in units of dx[0].
    * @param[in]     a_dx     Grid spacing in each direction.
    */
   void
@@ -748,7 +748,7 @@ protected:
 #if CH_SPACEDIM == 3
   /**
    * @brief Merge coplanar polygons into the boundary of their union.
-   * @details An edge shared by two of them is interior, so cancelling every edge that appears reversed among the others
+   * @details An edge shared by two of them is interior, so canceling every edge that appears reversed among the others
    * leaves the union's boundary, and walking what remains gives it in order. Collinear vertices are then
    * dropped, which is what lets a sub-face's edge along a cell edge compare equal to the coarse face's edge
    * beside it. The union need not be connected, and a union of no area is an answer rather than a failure.

@@ -1,0 +1,13 @@
+ebg 1
+
+# A dielectric sphere.
+
+param permittivity = 4
+param sphere_center = (0, 0, 0)
+param sphere_radius = 0.15
+
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region dielectric = sphere(sphere_center, sphere_radius) material insulation
+}

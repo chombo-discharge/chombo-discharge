@@ -37,8 +37,10 @@
 
 using namespace Physics::DischargeInception;
 
-template <typename P, typename F, typename C>
-DischargeInceptionStepper<P, F, C>::DischargeInceptionStepper()
+template <typename P>
+DischargeInceptionStepper<P>::DischargeInceptionStepper(const std::string& a_fieldSolver,
+                                                        const std::string& a_cdrSolver)
+  : m_fieldSolverType(a_fieldSolver), m_cdrSolverType(a_cdrSolver)
 {
   CH_TIME("DischargeInceptionStepper::DischargeInceptionStepper");
 
@@ -112,8 +114,8 @@ DischargeInceptionStepper<P, F, C>::DischargeInceptionStepper()
   };
 }
 
-template <typename P, typename F, typename C>
-DischargeInceptionStepper<P, F, C>::~DischargeInceptionStepper()
+template <typename P>
+DischargeInceptionStepper<P>::~DischargeInceptionStepper()
 {
   CH_TIME("DischargeInceptionStepper::~DischargeInceptionStepper");
   if (m_verbosity > 5) {
@@ -121,9 +123,9 @@ DischargeInceptionStepper<P, F, C>::~DischargeInceptionStepper()
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setupSolvers()
+DischargeInceptionStepper<P>::setupSolvers()
 {
   CH_TIME("DischargeInceptionStepper::setupSolvers");
   if (m_verbosity > 5) {
@@ -136,8 +138,7 @@ DischargeInceptionStepper<P, F, C>::setupSolvers()
   };
 
   // Instantiate the field solver.
-  m_fieldSolver = RefCountedPtr<FieldSolver>(new F());
-  m_fieldSolver->setVerbosity(m_verbosity);
+  m_fieldSolver = FieldSolver::registry().make(m_fieldSolverType);
   m_fieldSolver->parseOptions();
   m_fieldSolver->setAmr(m_amr);
   m_fieldSolver->setComputationalGeometry(m_computationalGeometry);
@@ -157,8 +158,22 @@ DischargeInceptionStepper<P, F, C>::setupSolvers()
   m_tracerParticleSolver->setVolumeScale(true);
   m_tracerParticleSolver->setDeposition(DepositionType::NGP);
 
+  // The inception integrals need per-cell particle counts, so NGP deposition with volume scaling is forced. A case that
+  // asks for anything else is rejected rather than silently overridden.
+  const Case::Json& caseJson = Case::active().json();
+  if (caseJson.contains("stepper") && caseJson["stepper"].contains("tracer")) {
+    const Case::Json& tracer = caseJson["stepper"]["tracer"];
+
+    if (tracer.contains("deposition") && tracer["deposition"] != "ngp") {
+      MayDay::Error("DischargeInceptionStepper -- stepper.tracer.deposition must be 'ngp' (it is always ngp)");
+    }
+    if (tracer.contains("volume_scale") && tracer["volume_scale"] != true) {
+      MayDay::Error("DischargeInceptionStepper -- stepper.tracer.volume_scale must be true (it is always true)");
+    }
+  }
+
   // Instantiate the ion solver.
-  m_ionSolver = RefCountedPtr<CdrSolver>(new C());
+  m_ionSolver = CdrSolver::registry().make(m_cdrSolverType);
 
   m_ionSolver->parseOptions();
   m_ionSolver->setPhase(m_phase);
@@ -171,9 +186,30 @@ DischargeInceptionStepper<P, F, C>::setupSolvers()
   m_ionSolver->setSpecies(species);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
+inline std::vector<std::pair<std::string, Solver*>>
+DischargeInceptionStepper<P>::solvers() const
+{
+  CH_TIME("DischargeInceptionStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_fieldSolver.isNull())) {
+    ret.emplace_back("field", &(*m_fieldSolver));
+  }
+  if (!(m_tracerParticleSolver.isNull())) {
+    ret.emplace_back("tracer", &(*m_tracerParticleSolver));
+  }
+  if (!(m_ionSolver.isNull())) {
+    ret.emplace_back("cdr", &(*m_ionSolver));
+  }
+
+  return ret;
+}
+
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::allocate()
+DischargeInceptionStepper<P>::allocate()
 {
   CH_TIME("DischargeInceptionStepper::allocate");
   if (m_verbosity > 5) {
@@ -237,9 +273,9 @@ DischargeInceptionStepper<P, F, C>::allocate()
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::initialData()
+DischargeInceptionStepper<P>::initialData()
 {
   CH_TIME("DischargeInceptionStepper::initialData");
   if (m_verbosity > 5) {
@@ -249,9 +285,9 @@ DischargeInceptionStepper<P, F, C>::initialData()
   this->solvePoisson();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::solvePoisson() noexcept
+DischargeInceptionStepper<P>::solvePoisson() noexcept
 {
   CH_TIME("DischargeInceptionStepper::solvePoisson");
   if (m_verbosity > 5) {
@@ -346,9 +382,9 @@ DischargeInceptionStepper<P, F, C>::solvePoisson() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::registerRealms()
+DischargeInceptionStepper<P>::registerRealms()
 {
   CH_TIME("DischargeInceptionStepper::registerRealms");
   if (m_verbosity > 5) {
@@ -358,23 +394,179 @@ DischargeInceptionStepper<P, F, C>::registerRealms()
   m_amr->registerRealm(m_realm);
 }
 
-template <typename P, typename F, typename C>
-void
-DischargeInceptionStepper<P, F, C>::registerOperators()
+template <typename P>
+const Options&
+DischargeInceptionStepper<P>::options()
 {
-  CH_TIME("DischargeInceptionStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::registerOperators" << endl;
-  }
+  static const Options
+    table = Options("DischargeInceptionStepper",
+                    "Computes inception voltages, or evolves the inception integrals in time")
+              .add<int>("verbosity",
+                        "Amount of diagnostic output from the stepper: -1 is silent, above 5 traces every call")
+              .defaultValue(-1)
+              .runtime()
+              .add<bool>("profile", "Print the timings of each transient step")
+              .defaultValue(false)
+              .runtime()
+              .add<bool>(
+                "debug",
+                "Run consistency checks of the field superposition and the particle integration, at extra cost")
+              .defaultValue(false)
+              .advanced()
+              .runtime()
+              .add<std::string>(
+                "mode",
+                "'stationary' finds the inception voltage by sweeping the voltage; 'transient' evolves the "
+                "inception integral and the ions in time along the voltage curve")
+              .choices({"stationary", "transient"})
+              .defaultValue(std::string("stationary"))
+              .add<Real>(
+                "rel_step_du",
+                "Stationary mode: largest relative increase of the voltage from one step of the sweep to the next")
+              .defaultValue(0.05)
+              .exclusiveMinimum(0.0)
+              .add<Real>("step_dk",
+                         "Stationary mode: increase of the largest inception integral aimed for in each voltage step")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .add<Real>(
+                "limit_max_k",
+                "Stationary mode: the voltage sweep stops when the largest inception integral reaches this. Must be "
+                "larger than k_inception")
+              .defaultValue(15.0)
+              .add<Real>(
+                "k_inception",
+                "Value of the inception integral, ln of the critical avalanche size, at which a streamer incepts. "
+                "Typically 9 to 18 in air")
+              .add<bool>(
+                "eval_townsend",
+                "Also evaluate the Townsend criterion for self-sustained discharges by ion feedback. Costs a second "
+                "integration")
+              .defaultValue(true)
+              .add<std::string>(
+                "output_file",
+                "File the inception voltages (stationary) or the time series of K and T (transient) are "
+                "written to")
+              .defaultValue(std::string("report.txt"))
+              .add<bool>(
+                "full_integration",
+                "Integrate the inception integral along the whole field line. When false, integration stops where "
+                "the integral reaches k_inception, which is cheaper but caps the reported values there")
+              .defaultValue(true)
+              .runtime()
+              .add<std::string>(
+                "inception_integrator",
+                "Integration rule for the inception integral along field lines; 'trapz' is second order")
+              .choices({"euler", "trapz"})
+              .defaultValue(std::string("trapz"))
+              .runtime()
+              .add<Real>("min_phys_dx", "Smallest step along a field line; takes precedence over the grid bounds")
+              .defaultValue(1.E-10)
+              .unit("m")
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<Real>("max_phys_dx", "Largest step along a field line; takes precedence over the grid bounds")
+              .defaultValue(1.E99)
+              .unit("m")
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<Real>(
+                "min_grid_dx",
+                "Smallest step along a field line in units of the grid spacing; also the precision of the boundary "
+                "intersection")
+              .defaultValue(0.5)
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<Real>("max_grid_dx", "Largest step along a field line in units of the grid spacing")
+              .defaultValue(5.0)
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<Real>("alpha_dx", "Step along a field line in units of the avalanche length 1/alpha_eff")
+              .defaultValue(5.0)
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<Real>("grad_alpha_dx",
+                         "Step along a field line in units of the length over which alpha_eff changes, "
+                         "alpha_eff/|grad alpha_eff|")
+              .defaultValue(0.1)
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<Real>("townsend_grid_dx",
+                         "Step of the ion tracking for the Townsend criterion, in units of the grid spacing")
+              .defaultValue(2.0)
+              .exclusiveMinimum(0.0)
+              .runtime()
+              .add<std::string>("transport_integrator", "Transient mode: time integrator of the ion transport")
+              .choices({"euler", "heun", "imex"})
+              .defaultValue(std::string("heun"))
+              .runtime()
+              .add<bool>("ion_transport", "Transient mode: transport the negative ions that seed avalanches")
+              .defaultValue(true)
+              .runtime()
+              .add<Real>("cfl", "Transient mode: CFL number of the ion transport")
+              .defaultValue(0.8)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("first_dt", "Transient mode: first time step")
+              .defaultValue(1.E-9)
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("min_dt", "Transient mode: smallest time step; overrides the CFL limit")
+              .defaultValue(0.0)
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("max_dt", "Transient mode: largest time step")
+              .defaultValue(1.E99)
+              .unit("s")
+              .minimum(0.0)
+              .runtime()
+              .add<Real>(
+                "max_dt_change",
+                "Transient mode: largest relative change of the voltage-curve time step from one step to the next, "
+                "as a fraction (0.05 is 5 %)")
+              .defaultValue(0.05)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("voltage_tol", "Transient mode: largest relative change of the voltage in one time step")
+              .defaultValue(0.02)
+              .minimum(0.0)
+              .runtime()
+              .add<std::vector<std::string>>(
+                "plot_vars",
+                "Extra variables in the plot files: field, poisson, tracer, ions, K (inception "
+                "integral), Uinc (inception voltage), bg_rate, detachment, emission, alpha, "
+                "eta, T (Townsend criterion)")
+              .defaultValue(std::vector<std::string>{})
+              .choices({"field",
+                        "poisson",
+                        "tracer",
+                        "ions",
+                        "K",
+                        "Uinc",
+                        "bg_rate",
+                        "detachment",
+                        "emission",
+                        "alpha",
+                        "eta",
+                        "T"})
+              .runtime()
+              .object("field", "The field solver")
+              .object("cdr", "The ion solver")
+              .object("tracer", "The tracer particle solver")
+              .optional()
+              .object("physics", "Transport data and voltage curve, as function settings")
+              .optional()
+              .object("tagger", "The cell tagger")
+              .optional();
 
-  m_fieldSolver->registerOperators();
-  m_tracerParticleSolver->registerOperators();
-  m_ionSolver->registerOperators();
+  return table;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseOptions()
+DischargeInceptionStepper<P>::parseOptions()
 {
   CH_TIME("DischargeInceptionStepper::parseOptions");
 
@@ -387,9 +579,9 @@ DischargeInceptionStepper<P, F, C>::parseOptions()
   this->parseTransportAlgorithm();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseRuntimeOptions()
+DischargeInceptionStepper<P>::parseRuntimeOptions()
 {
   CH_TIME("DischargeInceptionStepper::parseRuntimeOptions");
   if (m_verbosity > 5) {
@@ -402,35 +594,37 @@ DischargeInceptionStepper<P, F, C>::parseRuntimeOptions()
   this->parseTransportAlgorithm();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseVerbosity() noexcept
+DischargeInceptionStepper<P>::parseVerbosity() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parseVerbosity");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::parseVerbosity" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
-  pp.get("verbosity", m_verbosity);
-  pp.get("profile", m_profile);
-  pp.query("debug", m_debug);
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
+  m_verbosity              = options.value<int>(block, "verbosity");
+  m_profile                = options.value<bool>(block, "profile");
+  m_debug                  = options.value<bool>(block, "debug");
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseMode() noexcept
+DischargeInceptionStepper<P>::parseMode() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parseMode");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::parseMode" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   std::string str;
 
-  pp.get("mode", str);
+  str = options.value<std::string>(block, "mode");
   if (str == "stationary") {
     m_mode = Mode::Stationary;
   }
@@ -438,60 +632,70 @@ DischargeInceptionStepper<P, F, C>::parseMode() noexcept
     m_mode = Mode::Transient;
   }
   else {
-    MayDay::Error("Expected 'none', 'stationary', or 'transient' for 'DischargeInceptionStepper.mode'");
+    MayDay::Error("Expected 'stationary' or 'transient' for 'DischargeInceptionStepper.mode'");
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseVoltages() noexcept
+DischargeInceptionStepper<P>::parseVoltages() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parseVoltages");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::parseVoltages" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
-  pp.get("rel_step_dU", m_relativeDeltaU);
-  pp.get("step_dK", m_deltaK);
-  pp.get("limit_max_K", m_maxKLimit);
-  pp.get("K_inception", m_inceptionK);
-  pp.get("eval_townsend", m_evaluateTownsend);
+  m_relativeDeltaU   = options.value<Real>(block, "rel_step_du");
+  m_deltaK           = options.value<Real>(block, "step_dk");
+  m_maxKLimit        = options.value<Real>(block, "limit_max_k");
+  m_inceptionK       = options.value<Real>(block, "k_inception");
+  m_evaluateTownsend = options.value<bool>(block, "eval_townsend");
+
+  if (m_relativeDeltaU <= 0.0) {
+    MayDay::Error("DischargeInceptionStepper.rel_step_du must be > 0.0");
+  }
+  if (m_mode == Mode::Stationary && m_maxKLimit <= m_inceptionK) {
+    MayDay::Warning("DischargeInceptionStepper.limit_max_k <= k_inception, so the inception voltage is not found");
+  }
 
   m_relativeDeltaU = 1.0 + m_relativeDeltaU;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseOutput() noexcept
+DischargeInceptionStepper<P>::parseOutput() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parseOutput");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::parseOutput" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
-  pp.get("output_file", m_outputFile);
+  m_outputFile = options.value<std::string>(block, "output_file");
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseInceptionAlgorithm() noexcept
+DischargeInceptionStepper<P>::parseInceptionAlgorithm() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parseInceptionAlgorithm");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::parseInceptionAlgorithm" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   std::string str;
 
   // Get the inception algorithm
-  pp.get("full_integration", m_fullIntegration);
-  pp.get("inception_alg", str);
+  m_fullIntegration = options.value<bool>(block, "full_integration");
+  str               = options.value<std::string>(block, "inception_integrator");
   if (str == "euler") {
     m_inceptionAlgorithm = IntegrationAlgorithm::Euler;
   }
@@ -499,16 +703,16 @@ DischargeInceptionStepper<P, F, C>::parseInceptionAlgorithm() noexcept
     m_inceptionAlgorithm = IntegrationAlgorithm::Trapezoidal;
   }
   else {
-    MayDay::Error("Expected 'euler' or 'trapz' for 'DischargeInceptionStepper.inception_alg'");
+    MayDay::Error("Expected 'euler' or 'trapz' for 'DischargeInceptionStepper.inception_integrator'");
   }
 
-  pp.get("min_phys_dx", m_minPhysDx);
-  pp.get("max_phys_dx", m_maxPhysDx);
-  pp.get("min_grid_dx", m_minGridDx);
-  pp.get("max_grid_dx", m_maxGridDx);
-  pp.get("alpha_dx", m_alphaDx);
-  pp.get("grad_alpha_dx", m_gradAlphaDx);
-  pp.get("townsend_grid_dx", m_townsendGridDx);
+  m_minPhysDx      = options.value<Real>(block, "min_phys_dx");
+  m_maxPhysDx      = options.value<Real>(block, "max_phys_dx");
+  m_minGridDx      = options.value<Real>(block, "min_grid_dx");
+  m_maxGridDx      = options.value<Real>(block, "max_grid_dx");
+  m_alphaDx        = options.value<Real>(block, "alpha_dx");
+  m_gradAlphaDx    = options.value<Real>(block, "grad_alpha_dx");
+  m_townsendGridDx = options.value<Real>(block, "townsend_grid_dx");
 
   if (m_minPhysDx <= 0.0) {
     MayDay::Abort("DischargeInceptionStepper.min_phys_dx must be > 0.0");
@@ -533,27 +737,28 @@ DischargeInceptionStepper<P, F, C>::parseInceptionAlgorithm() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parseTransportAlgorithm() noexcept
+DischargeInceptionStepper<P>::parseTransportAlgorithm() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parseTransportAlgorithm");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::parseTransportAlgorithm" << endl;
   }
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   std::string str;
 
-  pp.get("transport_alg", str);
-  pp.get("ion_transport", m_ionTransport);
-  pp.get("cfl", m_cfl);
-  pp.get("first_dt", m_firstDt);
-  pp.get("min_dt", m_minDt);
-  pp.get("max_dt", m_maxDt);
-  pp.get("max_dt_growth", m_maxDtGrowth);
-  pp.get("voltage_eps", m_epsVoltage);
+  str            = options.value<std::string>(block, "transport_integrator");
+  m_ionTransport = options.value<bool>(block, "ion_transport");
+  m_cfl          = options.value<Real>(block, "cfl");
+  m_firstDt      = options.value<Real>(block, "first_dt");
+  m_minDt        = options.value<Real>(block, "min_dt");
+  m_maxDt        = options.value<Real>(block, "max_dt");
+  m_maxDtGrowth  = options.value<Real>(block, "max_dt_change");
+  m_epsVoltage   = options.value<Real>(block, "voltage_tol");
 
   CH_assert(m_minDt >= 0.0);
   CH_assert(m_maxDt >= 0.0);
@@ -569,13 +774,13 @@ DischargeInceptionStepper<P, F, C>::parseTransportAlgorithm() noexcept
     m_transportAlgorithm = TransportAlgorithm::ImExCTU;
   }
   else {
-    MayDay::Error("Expected 'euler', 'heun', or 'imex' for 'DischargeInceptionStepper.transport_alg'");
+    MayDay::Error("Expected 'euler', 'heun', or 'imex' for 'DischargeInceptionStepper.transport_integrator'");
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::parsePlotVariables() noexcept
+DischargeInceptionStepper<P>::parsePlotVariables() noexcept
 {
   CH_TIME("DischargeInceptionStepper::parsePlotVariables");
   if (m_verbosity > 5) {
@@ -595,14 +800,13 @@ DischargeInceptionStepper<P, F, C>::parsePlotVariables() noexcept
   m_plotEta                  = false;
   m_plotTownsend             = false;
 
-  ParmParse pp("DischargeInceptionStepper");
+  const Options&   options = DischargeInceptionStepper<P>::options();
+  const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   // Get plot variables.
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> plotVars = options.value<std::vector<std::string>>(block, "plot_vars");
+  const int                      num      = static_cast<int>(plotVars.size());
   if (num > 0) {
-    Vector<std::string> plotVars(num);
-    pp.getarr("plt_vars", plotVars, 0, num);
-
     for (int i = 0; i < num; i++) {
       if (plotVars[i] == "field") {
         m_plotField = true;
@@ -645,9 +849,9 @@ DischargeInceptionStepper<P, F, C>::parsePlotVariables() noexcept
 }
 
 #ifdef CH_USE_HDF5
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
+DischargeInceptionStepper<P>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
 {
   CH_TIME("DischargeInceptionStepper::writeCheckpointData");
   if (m_verbosity > 5) {
@@ -657,215 +861,95 @@ DischargeInceptionStepper<P, F, C>::writeCheckpointData(CheckpointData& a_checkp
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
+DischargeInceptionStepper<P>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {
   CH_TIME("DischargeInceptionStepper::readCheckpointData");
   if (m_verbosity > 5) {
     pout() << "DischargeInceptionStepper::readCheckpointData" << endl;
   }
 
-  MayDay::Error("DischargeInceptionStepper::readCheckpointData -- restart not supported. Use Driver.restart=0");
+  MayDay::Error("DischargeInceptionStepper::readCheckpointData -- restart not supported. Use driver.restart = 0");
 }
 #endif
 
-template <typename P, typename F, typename C>
-int
-DischargeInceptionStepper<P, F, C>::getNumberOfPlotVariables() const
+template <typename P>
+VariableTable
+DischargeInceptionStepper<P>::variables() const
 {
-  CH_TIME("DischargeInceptionStepper::getNumberOfPlotVariables");
+  CH_TIME("DischargeInceptionStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::getNumberOfPlotVariables" << endl;
+    pout() << "DischargeInceptionStepper::variables" << endl;
   }
 
-  int ncomp = 0;
+  VariableTable table;
 
-  if (m_plotPoisson) {
-    ncomp += m_fieldSolver->getNumberOfPlotVariables();
-  }
-  if (m_plotTracer) {
-    ncomp += m_tracerParticleSolver->getNumberOfPlotVariables();
-  }
-  if (m_plotNegativeIons) {
-    ncomp += m_ionSolver->getNumberOfPlotVariables();
-  }
+  // The solvers' variables are plotted if the solver is.
+  const auto appendSolver =
+    [&table](const VariableTable& a_solverTable, const std::string& a_prefix, const bool a_plotted) -> void {
+    for (const auto& variable : a_solverTable.variables()) {
+      table.add(a_prefix + "." + variable.name,
+                variable.unit,
+                variable.kind,
+                variable.location,
+                variable.components,
+                variable.plotted && a_plotted,
+                variable.plot);
+    }
+  };
+
+  appendSolver(m_fieldSolver->variables(), "field", m_plotPoisson);
+  appendSolver(m_tracerParticleSolver->variables(), "tracer", m_plotTracer);
+  appendSolver(m_ionSolver->variables(), "cdr", m_plotNegativeIons);
+
+  // The stepper's own variables differ between the stationary and transient modes, and each mode writes them together.
+  Vector<std::string> names;
+
+  VariableTable::Plot plot;
 
   switch (m_mode) {
   case Mode::Stationary: {
-
-    if (m_plotField) {
-      // Electric potential for each voltage
-      ncomp += 2 * m_voltageSweeps.size();
-
-      // Electric field magnitude
-      ncomp += 2 * m_voltageSweeps.size();
-
-      // All the electric field components
-      ncomp += 2 * SpaceDim * m_voltageSweeps.size();
-
-      // Surface and space charge densities
-      ncomp += 2;
-    }
-
-    // K-values
-    if (m_plotInceptionIntegral) {
-      ncomp += 2 * m_voltageSweeps.size();
-    }
-
-    // Inception voltage.
-    if (m_plotInceptionVoltage) {
-      ncomp += 6;
-    }
-
-    // Background ionization rates
-    if (m_plotBackgroundIonization) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Detachment rates
-    if (m_plotDetachment) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Field emission rates
-    if (m_plotFieldEmission) {
-      ncomp += 2 * m_voltageSweeps.size();
-    }
-
-    // Plotting alpha
-    if (m_plotAlpha) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Plotting eta
-    if (m_plotEta) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // When plotting both, add the effective ionization coefficient
-    if (m_plotAlpha && m_plotEta) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Plotting gamma coefficient
-    if (m_plotTownsend) {
-      ncomp += 2 * m_voltageSweeps.size();
-    }
+    names = this->getStationaryPlotVariableNames();
+    plot =
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writePlotDataStationary(a_output, a_comp, a_outputRealm, a_level);
+    };
 
     break;
   }
   case Mode::Transient: {
-
-    if (m_plotField) {
-
-      // Potential
-      ncomp += 1;
-
-      // Field magnitude
-      ncomp += 1;
-
-      // Field components
-      ncomp += SpaceDim;
-
-      // Space and surface charge
-      ncomp += 2;
-    }
-
-    if (m_plotInceptionIntegral) {
-      ncomp += 1;
-    }
-    if (m_plotTownsend) {
-      ncomp += 1;
-    }
-    if (m_plotBackgroundIonization) {
-      ncomp += 1;
-    }
-    if (m_plotDetachment) {
-      ncomp += 1;
-    }
-    if (m_plotFieldEmission) {
-      ncomp += 1;
-    }
-    if (m_plotAlpha) {
-      ncomp += 1;
-    }
-    if (m_plotEta) {
-      ncomp += 1;
-    }
-    if (m_plotAlpha && m_plotEta) {
-      ncomp += 1;
-    }
+    names = this->getTransientPlotVariableNames();
+    plot =
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writePlotDataTransient(a_output, a_comp, a_outputRealm, a_level);
+    };
 
     break;
   }
   default: {
+    MayDay::Error("DischargeInceptionStepper::variables - logic bust");
+
     break;
   }
   }
 
-  return ncomp;
+  // The components are labeled by their names without the class prefix.
+  const std::string        prefix = "DischargeInceptionStepper/";
+  std::vector<std::string> components;
+
+  for (const auto& name : names.stdVector()) {
+    components.emplace_back(name.compare(0, prefix.size(), prefix) == 0 ? name.substr(prefix.size()) : name);
+  }
+
+  table.add("inception", "", VariableTable::Kind::Cell, Location::Cell::Center, components, names.size() > 0, plot);
+
+  return table;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Vector<std::string>
-DischargeInceptionStepper<P, F, C>::getPlotVariableNames() const
-{
-  CH_TIME("DischargeInceptionStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::getPlotVariableNames" << endl;
-  }
-
-  Vector<std::string> plotVars;
-
-  if (m_plotPoisson) {
-    Vector<std::string> poissonVars = m_fieldSolver->getPlotVariableNames();
-    for (int i = 0; i < poissonVars.size(); i++) {
-      poissonVars[i] = "Poisson/" + poissonVars[i];
-    }
-    plotVars.append(poissonVars);
-  }
-
-  if (m_plotTracer) {
-    Vector<std::string> tracerVars = m_tracerParticleSolver->getPlotVariableNames();
-    for (int i = 0; i < tracerVars.size(); i++) {
-      tracerVars[i] = "Tracer/" + tracerVars[i];
-    }
-    plotVars.append(tracerVars);
-  }
-
-  if (m_plotNegativeIons) {
-    Vector<std::string> cdrVars = m_ionSolver->getPlotVariableNames();
-    for (int i = 0; i < cdrVars.size(); i++) {
-      cdrVars[i] = "CDR/" + cdrVars[i];
-    }
-    plotVars.append(cdrVars);
-  }
-
-  switch (m_mode) {
-  case Mode::Stationary: {
-    plotVars.append(this->getStationaryPlotVariableNames());
-
-    break;
-  }
-  case Mode::Transient: {
-    plotVars.append(this->getTransientPlotVariableNames());
-
-    break;
-  }
-  default: {
-    MayDay::Error("DischargeInceptionStepper::getPlotVariableNames - logic bust");
-
-    break;
-  }
-  }
-
-  return plotVars;
-}
-
-template <typename P, typename F, typename C>
-Vector<std::string>
-DischargeInceptionStepper<P, F, C>::getStationaryPlotVariableNames() const noexcept
+DischargeInceptionStepper<P>::getStationaryPlotVariableNames() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::getStationaryPlotVariableNames");
   if (m_verbosity > 5) {
@@ -1008,9 +1092,9 @@ DischargeInceptionStepper<P, F, C>::getStationaryPlotVariableNames() const noexc
   return plotVars;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Vector<std::string>
-DischargeInceptionStepper<P, F, C>::getTransientPlotVariableNames() const noexcept
+DischargeInceptionStepper<P>::getTransientPlotVariableNames() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::getTransientPlotVariableNames");
   if (m_verbosity > 5) {
@@ -1073,55 +1157,12 @@ DischargeInceptionStepper<P, F, C>::getTransientPlotVariableNames() const noexce
   return plotVars;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                                  int&                  a_icomp,
-                                                  const std::string&    a_outputRealm,
-                                                  const int             a_level) const
-{
-  CH_TIME("DischargeInceptionStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::writePlotData" << endl;
-  }
-
-  if (m_plotPoisson) {
-    m_fieldSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  if (m_plotTracer) {
-    m_tracerParticleSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  if (m_plotNegativeIons) {
-    m_ionSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // Write internal data -- this differs between the 'stationary' and 'transient' modes
-  switch (m_mode) {
-  case Mode::Stationary: {
-    this->writePlotDataStationary(a_output, a_icomp, a_outputRealm, a_level);
-
-    break;
-  }
-  case Mode::Transient:
-    this->writePlotDataTransient(a_output, a_icomp, a_outputRealm, a_level);
-
-    break;
-  default: {
-    MayDay::Error("DischargeInceptionStepper::writePlotData - logic bust");
-
-    break;
-  }
-  }
-}
-
-template <typename P, typename F, typename C>
-void
-DischargeInceptionStepper<P, F, C>::writePlotDataStationary(LevelData<EBCellFAB>& a_output,
-                                                            int&                  a_icomp,
-                                                            const std::string&    a_outputRealm,
-                                                            const int             a_level) const noexcept
+DischargeInceptionStepper<P>::writePlotDataStationary(LevelData<EBCellFAB>& a_output,
+                                                      int&                  a_icomp,
+                                                      const std::string&    a_outputRealm,
+                                                      const int             a_level) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::writePlotDataStationary");
   if (m_verbosity > 5) {
@@ -1340,12 +1381,12 @@ DischargeInceptionStepper<P, F, C>::writePlotDataStationary(LevelData<EBCellFAB>
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::writePlotDataTransient(LevelData<EBCellFAB>& a_output,
-                                                           int&                  a_icomp,
-                                                           const std::string&    a_outputRealm,
-                                                           const int             a_level) const noexcept
+DischargeInceptionStepper<P>::writePlotDataTransient(LevelData<EBCellFAB>& a_output,
+                                                     int&                  a_icomp,
+                                                     const std::string&    a_outputRealm,
+                                                     const int             a_level) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::writePlotDataTransient");
   if (m_verbosity > 5) {
@@ -1540,9 +1581,9 @@ DischargeInceptionStepper<P, F, C>::writePlotDataTransient(LevelData<EBCellFAB>&
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::computeDt()
+DischargeInceptionStepper<P>::computeDt()
 {
   CH_TIME("DischargeInceptionStepper::computeDt");
   if (m_verbosity > 5) {
@@ -1635,9 +1676,9 @@ DischargeInceptionStepper<P, F, C>::computeDt()
   return dt;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::advance(const Real a_dt)
+DischargeInceptionStepper<P>::advance(const Real a_dt)
 {
   CH_TIME("DischargeInceptionStepper::advance");
   if (m_verbosity > 5) {
@@ -1732,15 +1773,15 @@ DischargeInceptionStepper<P, F, C>::advance(const Real a_dt)
     }
   }
   else {
-    MayDay::Error("DischargeInceptionStepper::advance -- must have 'DischargeInceptionStepper.mode = transient'");
+    MayDay::Error("DischargeInceptionStepper::advance -- must have stepper.mode = transient");
   }
 
   return a_dt;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::advanceIons(const Real a_dt) noexcept
+DischargeInceptionStepper<P>::advanceIons(const Real a_dt) noexcept
 {
   CH_TIME("DischargeInceptionStepper::advanceIons");
   if (m_verbosity > 5) {
@@ -1821,27 +1862,9 @@ DischargeInceptionStepper<P, F, C>::advanceIons(const Real a_dt) noexcept
   m_amr->interpGhost(phi, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("DischargeInceptionStepper::synchronizeSolverTimes");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::synchronizeSolverTimes" << endl;
-  }
-
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
-
-  m_fieldSolver->setTime(a_step, a_time, a_dt);
-  m_tracerParticleSolver->setTime(a_step, a_time, a_dt);
-  m_ionSolver->setTime(a_step, a_time, a_dt);
-}
-
-template <typename P, typename F, typename C>
-void
-DischargeInceptionStepper<P, F, C>::printStepReport()
+DischargeInceptionStepper<P>::printStepReport()
 {
   CH_TIME("DischargeInceptionStepper::printStepReport");
 #ifndef NDEBUG
@@ -1892,9 +1915,9 @@ DischargeInceptionStepper<P, F, C>::printStepReport()
   // clang-format on
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::preRegrid(const int a_lmin, const int a_oldFinestLevel)
+DischargeInceptionStepper<P>::preRegrid(const int a_lmin, const int a_oldFinestLevel)
 {
   CH_TIME("DischargeInceptionStepper::preRegrid");
   if (m_verbosity > 5) {
@@ -1912,9 +1935,9 @@ DischargeInceptionStepper<P, F, C>::preRegrid(const int a_lmin, const int a_oldF
   m_amr->copyData(m_scratchInho, m_potentialInho);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
+DischargeInceptionStepper<P>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
 {
   CH_TIME("DischargeInceptionStepper::regrid");
   if (m_verbosity > 5) {
@@ -1988,9 +2011,9 @@ DischargeInceptionStepper<P, F, C>::regrid(const int a_lmin, const int a_oldFine
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::postRegrid()
+DischargeInceptionStepper<P>::postRegrid()
 {
   CH_TIME("DischargeInceptionStepper::postRegrid");
   if (m_verbosity > 5) {
@@ -2001,9 +2024,9 @@ DischargeInceptionStepper<P, F, C>::postRegrid()
   m_scratchInho.clear();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setVoltageCurve(const std::function<Real(const Real& E)>& a_voltageCurve) noexcept
+DischargeInceptionStepper<P>::setVoltageCurve(const std::function<Real(const Real& E)>& a_voltageCurve) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setVoltageCurve");
   if (m_verbosity > 5) {
@@ -2013,9 +2036,9 @@ DischargeInceptionStepper<P, F, C>::setVoltageCurve(const std::function<Real(con
   m_voltageCurve = a_voltageCurve;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setRho(const std::function<Real(const RealVect& x)>& a_rho) noexcept
+DischargeInceptionStepper<P>::setRho(const std::function<Real(const RealVect& x)>& a_rho) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setRho");
   if (m_verbosity > 5) {
@@ -2025,9 +2048,9 @@ DischargeInceptionStepper<P, F, C>::setRho(const std::function<Real(const RealVe
   m_rho = a_rho;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setSigma(const std::function<Real(const RealVect& x)>& a_sigma) noexcept
+DischargeInceptionStepper<P>::setSigma(const std::function<Real(const RealVect& x)>& a_sigma) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setSigma");
   if (m_verbosity > 5) {
@@ -2037,9 +2060,9 @@ DischargeInceptionStepper<P, F, C>::setSigma(const std::function<Real(const Real
   m_sigma = a_sigma;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setIonDensity(const std::function<Real(const RealVect x)>& a_density) noexcept
+DischargeInceptionStepper<P>::setIonDensity(const std::function<Real(const RealVect x)>& a_density) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setIonDensity");
   if (m_verbosity > 5) {
@@ -2049,9 +2072,9 @@ DischargeInceptionStepper<P, F, C>::setIonDensity(const std::function<Real(const
   m_initialIonDensity = a_density;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setIonMobility(const std::function<Real(const Real x)>& a_mobility) noexcept
+DischargeInceptionStepper<P>::setIonMobility(const std::function<Real(const Real x)>& a_mobility) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setIonMobility");
   if (m_verbosity > 5) {
@@ -2061,9 +2084,9 @@ DischargeInceptionStepper<P, F, C>::setIonMobility(const std::function<Real(cons
   m_ionMobility = a_mobility;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setIonDiffusion(const std::function<Real(const Real x)>& a_diffCo) noexcept
+DischargeInceptionStepper<P>::setIonDiffusion(const std::function<Real(const Real x)>& a_diffCo) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setIonDiffusion");
   if (m_verbosity > 5) {
@@ -2073,10 +2096,9 @@ DischargeInceptionStepper<P, F, C>::setIonDiffusion(const std::function<Real(con
   m_ionDiffusion = a_diffCo;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setAlpha(
-  const std::function<Real(const Real& E, const RealVect& x)>& a_alpha) noexcept
+DischargeInceptionStepper<P>::setAlpha(const std::function<Real(const Real& E, const RealVect& x)>& a_alpha) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setAlpha");
   if (m_verbosity > 5) {
@@ -2086,9 +2108,9 @@ DischargeInceptionStepper<P, F, C>::setAlpha(
   m_alpha = a_alpha;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setEta(const std::function<Real(const Real& E, const RealVect& x)>& a_eta) noexcept
+DischargeInceptionStepper<P>::setEta(const std::function<Real(const Real& E, const RealVect& x)>& a_eta) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setEta");
   if (m_verbosity > 5) {
@@ -2098,23 +2120,23 @@ DischargeInceptionStepper<P, F, C>::setEta(const std::function<Real(const Real& 
   m_eta = a_eta;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 const std::function<Real(const Real& E, const RealVect& x)>&
-DischargeInceptionStepper<P, F, C>::getAlpha() const noexcept
+DischargeInceptionStepper<P>::getAlpha() const noexcept
 {
   return m_alpha;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 const std::function<Real(const Real& E, const RealVect& x)>&
-DischargeInceptionStepper<P, F, C>::getEta() const noexcept
+DischargeInceptionStepper<P>::getEta() const noexcept
 {
   return m_eta;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setBackgroundRate(
+DischargeInceptionStepper<P>::setBackgroundRate(
   const std::function<Real(const Real& E, const RealVect& x)>& a_backgroundRate) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setBackgroundRate");
@@ -2125,9 +2147,9 @@ DischargeInceptionStepper<P, F, C>::setBackgroundRate(
   m_backgroundRate = a_backgroundRate;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setDetachmentRate(
+DischargeInceptionStepper<P>::setDetachmentRate(
   const std::function<Real(const Real& E, const RealVect& x)>& a_detachmentRate) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setDetachmentRate");
@@ -2138,9 +2160,9 @@ DischargeInceptionStepper<P, F, C>::setDetachmentRate(
   m_detachmentRate = a_detachmentRate;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setFieldEmission(
+DischargeInceptionStepper<P>::setFieldEmission(
   const std::function<Real(const Real& E, const RealVect& x)>& a_currentDensity) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setFieldEmission");
@@ -2151,9 +2173,9 @@ DischargeInceptionStepper<P, F, C>::setFieldEmission(
   m_fieldEmission = a_currentDensity;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::setSecondaryEmission(
+DischargeInceptionStepper<P>::setSecondaryEmission(
   const std::function<Real(const Real& E, const RealVect& x)>& a_coefficient) noexcept
 {
   CH_TIME("DischargeInceptionStepper::setSecondaryEmission");
@@ -2164,16 +2186,16 @@ DischargeInceptionStepper<P, F, C>::setSecondaryEmission(
   m_secondaryEmission = a_coefficient;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Mode
-DischargeInceptionStepper<P, F, C>::getMode() const noexcept
+DischargeInceptionStepper<P>::getMode() const noexcept
 {
   return m_mode;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::seedUniformParticles() noexcept
+DischargeInceptionStepper<P>::seedUniformParticles() noexcept
 {
   CH_TIME("DischargeInceptionStepper::seedUniformParticles");
   if (m_verbosity > 5) {
@@ -2244,9 +2266,9 @@ DischargeInceptionStepper<P, F, C>::seedUniformParticles() noexcept
   amrParticles.remap();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::seedIonizationParticles(const Real a_voltage) noexcept
+DischargeInceptionStepper<P>::seedIonizationParticles(const Real a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::seedIonizationParticles");
   if (m_verbosity > 5) {
@@ -2376,9 +2398,9 @@ DischargeInceptionStepper<P, F, C>::seedIonizationParticles(const Real a_voltage
   m_amr->interpToCentroids(m_gradAlpha, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::postInitialize()
+DischargeInceptionStepper<P>::postInitialize()
 {
   CH_TIME("DischargeInceptionStepper::postInitialize");
   if (m_verbosity > 5) {
@@ -2463,9 +2485,9 @@ DischargeInceptionStepper<P, F, C>::postInitialize()
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::interpolateGradAlphaToParticles() noexcept
+DischargeInceptionStepper<P>::interpolateGradAlphaToParticles() noexcept
 {
   CH_TIME("DischargeInceptionStepper::interpolateGradAlphaToParticles");
   if (m_verbosity > 5) {
@@ -2481,10 +2503,10 @@ DischargeInceptionStepper<P, F, C>::interpolateGradAlphaToParticles() noexcept
                                                                     true);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeInceptionIntegral(EBAMRCellData& a_inceptionIntegral,
-                                                             const Real     a_voltage) noexcept
+DischargeInceptionStepper<P>::computeInceptionIntegral(EBAMRCellData& a_inceptionIntegral,
+                                                       const Real     a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeInceptionIntegral");
   if (m_verbosity > 5) {
@@ -2536,9 +2558,9 @@ DischargeInceptionStepper<P, F, C>::computeInceptionIntegral(EBAMRCellData& a_in
   m_amr->interpGhost(a_inceptionIntegral, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeInceptionIntegralStationary() noexcept
+DischargeInceptionStepper<P>::computeInceptionIntegralStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeInceptionIntegralStationary");
   if (m_verbosity > 5) {
@@ -2640,9 +2662,9 @@ DischargeInceptionStepper<P, F, C>::computeInceptionIntegralStationary() noexcep
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeInceptionIntegralTransient(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::computeInceptionIntegralTransient(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeInceptionIntegralTransient");
   if (m_verbosity > 5) {
@@ -2675,9 +2697,9 @@ DischargeInceptionStepper<P, F, C>::computeInceptionIntegralTransient(const Real
   m_amr->interpGhost(m_inceptionIntegral, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::inceptionIntegrateEuler(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::inceptionIntegrateEuler(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::inceptionIntegrateEuler");
   if (m_verbosity > 5) {
@@ -2867,9 +2889,9 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateEuler(const Real& a_voltag
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::inceptionIntegrateTrapezoidal(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::inceptionIntegrateTrapezoidal");
   if (m_verbosity > 5) {
@@ -3160,9 +3182,9 @@ DischargeInceptionStepper<P, F, C>::inceptionIntegrateTrapezoidal(const Real& a_
   this->rewindTracerParticles();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeTownsendCriterionStationary() noexcept
+DischargeInceptionStepper<P>::computeTownsendCriterionStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeTownsendCriterionStationary");
   if (m_verbosity > 5) {
@@ -3297,9 +3319,9 @@ DischargeInceptionStepper<P, F, C>::computeTownsendCriterionStationary() noexcep
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeTownsendCriterionTransient(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::computeTownsendCriterionTransient(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeTownsendCriterionTransient");
   if (m_verbosity > 5) {
@@ -3355,9 +3377,9 @@ DischargeInceptionStepper<P, F, C>::computeTownsendCriterionTransient(const Real
   m_amr->interpGhost(m_townsendCriterion, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::townsendTrackEuler(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::townsendTrackEuler(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::townsendTrackEuler");
   if (m_verbosity > 5) {
@@ -3480,9 +3502,9 @@ DischargeInceptionStepper<P, F, C>::townsendTrackEuler(const Real& a_voltage) no
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::townsendTrackTrapezoidal(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::townsendTrackTrapezoidal(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::townsendTrackTrapezoidal");
   if (m_verbosity > 5) {
@@ -3699,9 +3721,9 @@ DischargeInceptionStepper<P, F, C>::townsendTrackTrapezoidal(const Real& a_volta
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noexcept
+DischargeInceptionStepper<P>::computeRdot(const Real& a_voltage) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeRdot");
   if (m_verbosity > 5) {
@@ -3802,9 +3824,9 @@ DischargeInceptionStepper<P, F, C>::computeRdot(const Real& a_voltage) const noe
   return ParallelOps::sum(Rdot);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::rewindTracerParticles() noexcept
+DischargeInceptionStepper<P>::rewindTracerParticles() noexcept
 {
   CH_TIME("DischargeInceptionStepper::rewindTracerParticles");
   if (m_verbosity > 5) {
@@ -3840,9 +3862,9 @@ DischargeInceptionStepper<P, F, C>::rewindTracerParticles() noexcept
   amrParticles.remap();
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::resetTracerParticles() noexcept
+DischargeInceptionStepper<P>::resetTracerParticles() noexcept
 {
   CH_TIME("DischargeInceptionStepper::resetTracerParticles");
   if (m_verbosity > 5) {
@@ -3872,9 +3894,9 @@ DischargeInceptionStepper<P, F, C>::resetTracerParticles() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeBackgroundIonizationStationary() noexcept
+DischargeInceptionStepper<P>::computeBackgroundIonizationStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeBackgroundIonizationStationary");
   if (m_verbosity > 5) {
@@ -3956,9 +3978,9 @@ DischargeInceptionStepper<P, F, C>::computeBackgroundIonizationStationary() noex
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeDetachmentStationary() noexcept
+DischargeInceptionStepper<P>::computeDetachmentStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeDetachmentStationary");
   if (m_verbosity > 5) {
@@ -4046,9 +4068,9 @@ DischargeInceptionStepper<P, F, C>::computeDetachmentStationary() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeFieldEmissionStationary() noexcept
+DischargeInceptionStepper<P>::computeFieldEmissionStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeFieldEmissionStationary");
   if (m_verbosity > 5) {
@@ -4150,10 +4172,9 @@ DischargeInceptionStepper<P, F, C>::computeFieldEmissionStationary() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeFieldEmission(EBAMRCellData& a_emissionRate,
-                                                         const Real&    a_voltage) const noexcept
+DischargeInceptionStepper<P>::computeFieldEmission(EBAMRCellData& a_emissionRate, const Real& a_voltage) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeFieldEmission");
   if (m_verbosity > 5) {
@@ -4212,9 +4233,9 @@ DischargeInceptionStepper<P, F, C>::computeFieldEmission(EBAMRCellData& a_emissi
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeTransientFields(const Real a_voltage) noexcept
+DischargeInceptionStepper<P>::computeTransientFields(const Real a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeTransientFields");
   if (m_verbosity > 5) {
@@ -4236,9 +4257,9 @@ DischargeInceptionStepper<P, F, C>::computeTransientFields(const Real a_voltage)
   m_amr->interpGhostPwl(m_electricField, m_realm);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::evaluateFunction(
+DischargeInceptionStepper<P>::evaluateFunction(
   EBAMRCellData&                                             a_data,
   const Real&                                                a_voltage,
   const std::function<Real(const Real E, const RealVect x)>& a_func) const noexcept
@@ -4253,12 +4274,12 @@ DischargeInceptionStepper<P, F, C>::evaluateFunction(
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::evaluateFunction(LevelData<EBCellFAB>& a_data,
-                                                     const Real&           a_voltage,
-                                                     const std::function<Real(const Real E, const RealVect x)>& a_func,
-                                                     const int a_level) const noexcept
+DischargeInceptionStepper<P>::evaluateFunction(LevelData<EBCellFAB>&                                      a_data,
+                                               const Real&                                                a_voltage,
+                                               const std::function<Real(const Real E, const RealVect x)>& a_func,
+                                               const int a_level) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::evaluateFunction(level)");
   if (m_verbosity > 5) {
@@ -4325,9 +4346,9 @@ DischargeInceptionStepper<P, F, C>::evaluateFunction(LevelData<EBCellFAB>& a_dat
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeInceptionVoltageVolume() noexcept
+DischargeInceptionStepper<P>::computeInceptionVoltageVolume() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeInceptionVoltageVolume");
   if (m_verbosity > 5) {
@@ -4598,9 +4619,9 @@ DischargeInceptionStepper<P, F, C>::computeInceptionVoltageVolume() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 std::pair<Real, RealVect>
-DischargeInceptionStepper<P, F, C>::computeMinimumInceptionVoltage(const EBAMRCellData& a_Uinc) const noexcept
+DischargeInceptionStepper<P>::computeMinimumInceptionVoltage(const EBAMRCellData& a_Uinc) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeMinimumInceptionVoltage");
   if (m_verbosity > 5) {
@@ -4673,9 +4694,9 @@ DischargeInceptionStepper<P, F, C>::computeMinimumInceptionVoltage(const EBAMRCe
   return ParallelOps::min(UxInc.first, UxInc.second);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
+DischargeInceptionStepper<P>::computeCriticalVolumeStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeCriticalVolumeStationary");
   if (m_verbosity > 5) {
@@ -4764,9 +4785,9 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeStationary() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::computeCriticalVolumeTransient() const noexcept
+DischargeInceptionStepper<P>::computeCriticalVolumeTransient() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeCriticalVolumeTransient");
   if (m_verbosity > 5) {
@@ -4827,9 +4848,9 @@ DischargeInceptionStepper<P, F, C>::computeCriticalVolumeTransient() const noexc
   return ParallelOps::sum(Vcr);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeCriticalAreaStationary() noexcept
+DischargeInceptionStepper<P>::computeCriticalAreaStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeCriticalAreaStationary");
   if (m_verbosity > 5) {
@@ -4899,9 +4920,9 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaStationary() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::computeCriticalAreaTransient() const noexcept
+DischargeInceptionStepper<P>::computeCriticalAreaTransient() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeCriticalAreaTransient");
   if (m_verbosity > 5) {
@@ -4949,9 +4970,9 @@ DischargeInceptionStepper<P, F, C>::computeCriticalAreaTransient() const noexcep
   return ParallelOps::sum(Acr);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
+DischargeInceptionStepper<P>::computeIonizationVolumeStationary() noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeIonizationVolumeStationary");
   if (m_verbosity > 5) {
@@ -5049,9 +5070,9 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeStationary() noexcept
   }
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::computeIonizationVolumeTransient(const Real& a_voltage) const noexcept
+DischargeInceptionStepper<P>::computeIonizationVolumeTransient(const Real& a_voltage) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeIonizationVolumeTransient");
   if (m_verbosity > 5) {
@@ -5132,9 +5153,9 @@ DischargeInceptionStepper<P, F, C>::computeIonizationVolumeTransient(const Real&
   return ParallelOps::sum(Vion);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::writeReportStationary() const noexcept
+DischargeInceptionStepper<P>::writeReportStationary() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::writeReportStationary");
   if (m_verbosity > 5) {
@@ -5243,9 +5264,9 @@ DischargeInceptionStepper<P, F, C>::writeReportStationary() const noexcept
 #endif
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::writeReportTransient() const noexcept
+DischargeInceptionStepper<P>::writeReportTransient() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::writeReportTransient");
   if (m_verbosity > 5) {
@@ -5323,11 +5344,11 @@ DischargeInceptionStepper<P, F, C>::writeReportTransient() const noexcept
 #endif
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 bool
-DischargeInceptionStepper<P, F, C>::particleOutsideGrid(const RealVect& a_pos,
-                                                        const RealVect& a_probLo,
-                                                        const RealVect& a_probHi) const noexcept
+DischargeInceptionStepper<P>::particleOutsideGrid(const RealVect& a_pos,
+                                                  const RealVect& a_probLo,
+                                                  const RealVect& a_probHi) const noexcept
 {
   bool isOutside = false;
 
@@ -5340,18 +5361,18 @@ DischargeInceptionStepper<P, F, C>::particleOutsideGrid(const RealVect& a_pos,
   return isOutside;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 bool
-DischargeInceptionStepper<P, F, C>::particleInsideEB(const RealVect& a_pos) const noexcept
+DischargeInceptionStepper<P>::particleInsideEB(const RealVect& a_pos) const noexcept
 {
   const RefCountedPtr<BaseIF>& implicitFunction = m_amr->getBaseImplicitFunction(m_phase);
 
   return (implicitFunction->value(a_pos) >= 0.0) ? true : false;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeIonVelocity(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::computeIonVelocity(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeIonVelocity");
   if (m_verbosity > 5) {
@@ -5414,9 +5435,9 @@ DischargeInceptionStepper<P, F, C>::computeIonVelocity(const Real& a_voltage) no
   m_amr->interpGhostPwl(vel, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::computeIonDiffusion(const Real& a_voltage) noexcept
+DischargeInceptionStepper<P>::computeIonDiffusion(const Real& a_voltage) noexcept
 {
   CH_TIME("DischargeInceptionStepper::computeIonDiffusion");
   if (m_verbosity > 5) {
@@ -5500,12 +5521,12 @@ DischargeInceptionStepper<P, F, C>::computeIonDiffusion(const Real& a_voltage) n
                              m_amr->getDomainFaceIteratorWithTangentialGhosts(m_realm, m_phase, Side::Hi));
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::superposition(EBAMRCellData&       a_sumField,
-                                                  const MFAMRCellData& a_inhomogeneousField,
-                                                  const MFAMRCellData& a_homogeneousField,
-                                                  const Real           a_voltage) const noexcept
+DischargeInceptionStepper<P>::superposition(EBAMRCellData&       a_sumField,
+                                            const MFAMRCellData& a_inhomogeneousField,
+                                            const MFAMRCellData& a_homogeneousField,
+                                            const Real           a_voltage) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::superposition(full)");
 
@@ -5521,20 +5542,20 @@ DischargeInceptionStepper<P, F, C>::superposition(EBAMRCellData&       a_sumFiel
   //  m_amr->interpToCentroids(a_sumField, m_realm, m_phase);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::superposition(EBAMRCellData& a_sumField, const Real a_voltage) const noexcept
+DischargeInceptionStepper<P>::superposition(EBAMRCellData& a_sumField, const Real a_voltage) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::superposition(short)");
 
   this->superposition(a_sumField, m_electricFieldInho, m_electricFieldHomo, a_voltage);
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::getMaxValueAndLocation(Real&                a_maxVal,
-                                                           RealVect&            a_maxPos,
-                                                           const EBAMRCellData& a_data) const noexcept
+DischargeInceptionStepper<P>::getMaxValueAndLocation(Real&                a_maxVal,
+                                                     RealVect&            a_maxPos,
+                                                     const EBAMRCellData& a_data) const noexcept
 {
   CH_TIME("DischargeInceptionStepper::getMaxValueAndLocation");
   if (m_verbosity > 5) {
@@ -5602,15 +5623,15 @@ DischargeInceptionStepper<P, F, C>::getMaxValueAndLocation(Real&                
   a_maxPos = globalMaxValAndPos.second;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 void
-DischargeInceptionStepper<P, F, C>::writeData(LevelData<EBCellFAB>& a_output,
-                                              int&                  a_comp,
-                                              const EBAMRCellData&  a_data,
-                                              const std::string     a_outputRealm,
-                                              const int             a_level,
-                                              const bool            a_interpToCentroids,
-                                              const bool            a_interpGhost) const noexcept
+DischargeInceptionStepper<P>::writeData(LevelData<EBCellFAB>& a_output,
+                                        int&                  a_comp,
+                                        const EBAMRCellData&  a_data,
+                                        const std::string     a_outputRealm,
+                                        const int             a_level,
+                                        const bool            a_interpToCentroids,
+                                        const bool            a_interpGhost) const noexcept
 {
   CH_TIMERS("DischargeInceptionStepper::writeData");
   CH_TIMER("DischargeInceptionStepper::writeData::allocate", t1);
@@ -5663,18 +5684,18 @@ DischargeInceptionStepper<P, F, C>::writeData(LevelData<EBCellFAB>& a_output,
   a_comp += numComp;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 const EBAMRCellData*
-DischargeInceptionStepper<P, F, C>::getElectricField() const noexcept
+DischargeInceptionStepper<P>::getElectricField() const noexcept
 {
   CH_TIMERS("DischargeInceptionStepper::getElectricField");
 
   return &m_homogeneousFieldGas;
 }
 
-template <typename P, typename F, typename C>
+template <typename P>
 Real
-DischargeInceptionStepper<P, F, C>::getCriticalField() const noexcept
+DischargeInceptionStepper<P>::getCriticalField() const noexcept
 {
   CH_TIME("DischargeInceptionStepper::getCriticalField");
   if (m_verbosity > 5) {

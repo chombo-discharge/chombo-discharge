@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "plot_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "RadiativeTransferStepper",
+    "rte": {
+      "type": "EddingtonSP1",
+      "*": {
+        "gmg_min_cells": 4,
+        "bc.x.lo": ["larsen", 1.0],
+        "bc.x.hi": ["larsen", 1.0],
+        "bc.y.lo": ["larsen", 1.0],
+        "bc.y.hi": ["larsen", 1.0]
+      }
+    },
+    "kappa": 0.1,
+    "blob_amplitude": 0.0,
+    "blob_center": [0.0, 0.0, 0.0]
+  },
+  "app": {
+    "max_asymmetry": 1e-08
+  }
+}

@@ -3,168 +3,142 @@
 Driver
 ======
 
-The ``Driver`` class is the top-level class which runs ``chombo-discharge`` simulations.
-The primary purpose of the ``Driver`` class is to
+``Driver`` runs a simulation.
+It owns the time loop and decides when to regrid and when to write plot, checkpoint and diagnostics output, while the physics is left to the :ref:`Chap:TimeStepper`.
+Its responsibilities are
 
-#. Coordinate the simulation advance, i.e.,  run the relevant :ref:`Chap:TimeStepper` that is supplied. This can also involve restarting simulations from a user-provided time step.
-#. Initiate and coordinate regrid operations.
-#. Coordinate HDF5 I/O operations.
-   
-The constructor for this class is
-
-.. literalinclude:: ../../../../Source/Driver/CD_Driver.H
-   :lines: 41-51
-   :language: c++
-   :dedent: 2
-
-Here, the ``Driver`` class takes as input a user-provided geometry ``a_computationalGeometry``, a user-provided physics module ``a_timestepper``, and the AMR infrastructure ``a_amrMesh``.
-The ``Driver`` class does not *require* an instance of :ref:`Chap:CellTagger`, which is responsible for flagging cells for refinement.
-If users decide to omit a cell tagger as in the above constructor, regridding functionality is completely turned off and only the initially generated grids will be used throughout the entire simulation.
+#. setting up a fresh run or restarting one from a checkpoint file,
+#. advancing the :ref:`Chap:TimeStepper` until the stop time or the maximum number of steps is reached,
+#. coordinating regrids between the :ref:`Chap:CellTagger`, :ref:`Chap:AmrMesh` and the :ref:`Chap:TimeStepper`, and
+#. writing the plot, checkpoint and diagnostics files.
 
 .. tip::
-   
-   Here is the `Driver C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classDriver.html>`_.
 
-.. warning::
+   Here is the :doxy:`Driver C++ API <classDriver>`, declared in :doxy:`CD_Driver.H <CD__Driver_8H>`.
 
-   Usage of injection of the ``AmrMesh`` object is likely to change in future versions of ``chombo-discharge``.   
+How a Driver is built
+---------------------
 
+Users do not construct a ``Driver``; the executable builds one from the case file.
+The entry point, ``runCase`` in :doxy:`CD_RunCase.cpp <CD__RunCase_8cpp>`, does the following:
 
-Simulation setup
-----------------
+#. It creates a :ref:`Chap:ComputationalGeometry` and an :ref:`Chap:AmrMesh`, which read the ``geometry`` and ``mesh`` blocks of the case.
+#. It wraps the case, the mesh and the geometry in a :doxy:`BuildContext <classBuildContext>`.
+#. It builds the time stepper named by ``stepper.type`` from the ``TimeStepper`` registry, passing it the context.
+#. If the case has a ``stepper.tagger`` block, it builds the cell tagger named by ``stepper.tagger.type`` from the ``CellTagger`` registry.
+   The tagger's factory reaches the time stepper through the context.
+#. It constructs the ``Driver`` from the geometry, the time stepper, the mesh and the tagger (null without a ``stepper.tagger`` block), and calls ``setupAndRun()``.
 
-For setting up and running simulations, only a single routine is used:
+Without a tagger the grids follow only the geometric refinement.
+The constructor reads the ``driver`` block and registers the realm ``"Primal"``, which therefore always exists (see :ref:`Chap:Realm`).
+See :ref:`Chap:DesignOverview` for how these components fit together.
 
-.. code-block:: c++
+Setup
+-----
 
-   void setupAndRun();
+``setupAndRun()`` first creates the output directories and starts a run segment (see :ref:`Chap:RunSegments`).
+What happens next depends on the case.
 
-This routine will set up and run a simulation.
+**Fresh run**
 
-New simulations
-_______________
+#. The cut-cell geometry is generated with the method chosen by ``driver.geometry_generator`` (see :ref:`Chap:GeometryGeneration`).
+   With the polyhedral generator, a run that writes checkpoints also writes the geometry graph to a file, so that a restart continues on exactly the same geometry.
+#. The time stepper registers its realms, and the geometric tags are collected (see :ref:`Chap:RefinementPhilosophy`).
+#. :ref:`Chap:AmrMesh` makes the initial grids from the geometric tags alone.
+   Without any tags the grid is the coarsest level.
+#. The time stepper sets up its solvers, registers its operators, allocates its data and fills it with initial data.
+#. With ``driver.do_init_load_balance``, the realms that the time stepper load balances are load balanced, and the initial data is set again.
+#. ``driver.initial_regrids`` regrids follow, which use the cell tagger.
+   The initial data is regenerated on the new grids after each of them, never interpolated from the old grids.
+#. The time stepper's ``postInitialize()`` runs, and the first plot file is written.
 
-If a simulation starts from the first time step, the ``Driver`` class will perform the following steps in ``setupAndRun()``.
+**Restart** (``driver.restart`` greater than zero)
 
-#. Ask :ref:`Chap:ComputationalGeometry` to generate the cut-cell moments.
-#. Collect all the cut-cells and ask :ref:`Chap:AmrMesh` to set up an initial grid and generate the initial AMR infrastructure. 
-   This initial grid is always generated by flagging cells for refinement along solid boundaries.
-   If no such cells exist, a uniform grid on the coarsest domain is generated.
-   Various options are available for configuring this initial grid, see :ref:`Chap:RefinementPhilosophy`. 
-   Also note that it is possible to restrict the maximum level that can be generated from the geometric tags.
-#. Ask the :ref:`Chap:TimeStepper` to set up relevant solvers and fill them with initial data.
-#. Perform the number of initial regrids that the user asks for.
-   After the regrid, the solvers are re-filled with initial data. I.e., initial data is always regenerated on the finest grid and is not interpolated from coarse grid.
-#. Let :ref:`Chap:TimeStepper` perform a *post-initialization* routine. Whether or not this post-initialization does anything depends on the physics module being used.
+#. The geometry is generated as for a fresh run.
+   With the polyhedral generator it is read from the graph file that the checkpoint names, if it names one (see :ref:`Chap:RestartingSimulations`).
+#. The grids and the solver data are read from the checkpoint file; a missing file stops the run.
+#. The time stepper's ``postCheckpointSetup()`` computes what was not checkpointed, e.g. the electric field from the potential.
+#. ``driver.initial_regrids`` regrids follow, which interpolate the restored data to the new grids.
 
-Restarting simulations
-______________________
+**Geometry only** (``driver.geometry_only``) builds the geometry and the grids, writes them to a plot file and stops.
+No time stepper is set up.
 
-If a simulation uses the restart functionality (i.e., *does not start* from the first time step), ``Driver`` will execute the following steps in ``setupAndRun(...)``.
+**Check mode** (the executable run with ``check``, see :ref:`Chap:Control`) performs the full setup, verifies that every block of the case was read and that every expression is valid, and stops before the first step.
 
-#. Ask ``ComputationalGeometry`` to generate the cut-cell moments.
-   With polyhedral geometry, the geometry is read from the graph file the checkpoint names, if it names one (see :ref:`Chap:RestartingSimulations`).
-#. Read a checkpoint file that contains the grids and all the data that have been checkpointed by the solvers.
-   ``Driver`` will issue an error and abort if the checkpoint file does not exist.
-#. Ask ``TimeStepper`` to perform a *post-checkpoint* step.
-   This functionality has been included because not all data in every solver needs to be checkpointed.
-   For example, an electric field solver only needs to write the electric potential to the checkpoint file because the electric field is obtained by taking the gradient.
-#. Perform the number of initial regrids that the user asks for. 
+The time loop
+-------------
 
-Simulation advancement
-----------------------
-
-The algorithm for running a simulation is conceptually simple. ``Driver`` calls ``TimeStepper::computeDt`` for computing a reasonable time step for advancing the equations, and uses ``Real TimeStepper::advance(Real dt)`` to actually perform the advance.
-Note that these functions are abstract functions in :ref:`Chap:TimeStepper`, so the actual contents of these will differ between physics modules.
-
-Regrids, plot files, and checkpoint files are written at certain step intervals, or specified time intervals.
-In brief, the algorithm looks like this:
+In outline, ``Driver::run`` does the following:
 
 .. code-block:: none
 
-   Driver::run(...){
+   dt = stepper.computeDt()
+   while (time < stop_time and step < max_steps and stepper.keepGoing()):
+      if (step % regrid_interval == 0 or stepper.needToRegrid()):
+         regrid()                                 // not before the first step
+      dt = stepper.computeDt()                    // except on the first step
+      shorten dt to land on the next multiple of plot_dt, and on stop_time
+      dt    = stepper.advance(dt)                 // may return a different step
+      time += dt
+      step += 1
+      stepper.synchronizeSolverTimes(step, time, dt)
 
-      while(KeepRunningTheSimulation){
-         if(RegridEverything){
-	    Driver->regrid()
-	 }
+      write the plot file        (every plot_interval steps or every plot_dt, and at the end)
+      write the checkpoint file  (every checkpoint_interval steps, and at the end)
+      write a diagnostics row    (every diagnostics_interval steps or diagnostics_dt)
+      re-read the case file and apply the options that can change while running
 
-	 tryDt    = TimeStepper->computeDt()
-	 actualDt = TimeStepper->advance(tryDt)
+``advance`` may take a step other than the one it was given, which adaptive time steppers do.
+If the time step falls below :math:`10^{-5}` times the first time step of the segment, the run writes a crash file and stops with an error.
 
-         if(WriteAPlotFile or EndOfSimulation){
-	    Driver->writePlotFile();
-	 }
-	 if(TimeToWriteACheckpointFile or EndOfSimulation){
-	    Driver->writeCheckpointFile()
-	 }
+A time stepper can end the run cleanly by setting ``m_keepGoing = false`` (see :ref:`Chap:TimeStepper`).
+The step in which it is set is then the last step, so the final plot and checkpoint files are written as usual.
 
-	 KeepRunningTheSimulation = true or false
-      }
-   }
-
-A ``TimeStepper`` can also request a graceful stop mid-simulation by setting ``m_keepGoing = false``
-(see :ref:`Chap:TimeStepper`).
-When this flag is false, ``Driver`` treats the completed step as the last step, triggering normal
-plot and checkpoint output before exiting — no crash file is written.
+The case file is re-read after every step.
+Options marked in :ref:`Chap:ReferenceCase` as changeable while running take effect at once, and the geometric refinement options take effect at the next regrid.
+Changes are recorded in the run log.
 
 .. _Chap:DriverRegridding:
-   
+
 Regridding
 ----------
 
-Regrids are called by the ``Driver`` class and proceed as follows:
+A regrid rebuilds every level from the coarsest one, and adds at most one new level at a time:
 
-#. :ref:`Chap:CellTagger` generates tags for grid refinement and coarsening.
-#. :ref:`Chap:TimeStepper` stores data that is required during regrids.
-   This is necessary because we often need storage containers to store the solver states on both the old and the new grids.
-   For mesh-based data, data is usually generated by interpolating data from the old grid to the new one.
-#. :ref:`Chap:AmrMesh` generates the new grid boxes and associated EB information, and performs an initial load balancing.
-#. :ref:`Chap:TimeStepper` checks if the application should re-balance the grids. 
-#. :ref:`Chap:AmrMesh` reinstantiates the EB and AMR grid infrastructure (e.g., interpolation operators).
-#. :ref:`Chap:TimeStepper` performs a regrid operation of the physics module.
-#. :ref:`Chap:TimeStepper` performs a *post-regrid* operation (e.g., filling solvers with auxiliary data). 
+#. If the geometric refinement options changed, the geometric tags are collected again.
+#. The :ref:`Chap:CellTagger` tags cells for refinement and coarsening.
+   If it finds no new tags and the geometric tags did not change, the regrid is skipped.
+#. The time stepper, the cell tagger and :ref:`Chap:AmrMesh` cache what they need from the old grids (``preRegrid``).
+#. :ref:`Chap:AmrMesh` generates the new grids from the union of the geometric tags and the cell tags.
+#. The time stepper assigns the boxes of each realm it load balances to ranks (``loadBalanceThisRealm`` and ``loadBalanceBoxes``); the other realms keep the assignment that :ref:`Chap:AmrMesh` made.
+#. :ref:`Chap:AmrMesh` rebuilds the operators of every realm.
+#. The time stepper transfers its state to the new grids (``regrid``), the cell tagger reallocates its storage, and the time stepper runs ``postRegrid``.
 
-In C++ pseudo-code, this looks something like:
+Options
+-------
 
-.. code-block:: c++
+The options are set in the ``driver`` block of the case file, e.g.
 
-   Driver::regrid(){
+.. code-block:: json
 
-      // Tag cells
-      CellTagger->tagCellsForRefinement() 
-
-      // Store old data and free up some memory
-      TimeStepper->storeOldGridData()
-
-      // Generate the new grids
-      AmrMesh->makeNewGrids()
-
-      if(loadBalance) {
-        TimeStepper->loadBalance();
-      }
-
-      // AmrMesh finalizes the EBAMR grids
-      AmrMesh->regridOperators()
-
-      // Regrid timestepper
-      TimeStepper->regrid()
-
-      // Do a post-regrid step
-      TimeStepper->postRegrid()
+   "driver": {
+     "max_steps": 1000,
+     "stop_time": 1e-8,
+     "plot_interval": 10,
+     "checkpoint_interval": 100,
+     "regrid_interval": 5
    }
 
+Every option is listed with its default and description in :ref:`Chap:ReferenceCase`.
+They fall into a few groups:
 
-Class options
--------------
+* **Stopping**: ``stop_time`` and ``max_steps`` (the run stops at whichever comes first), and ``start_time`` for a fresh run.
+* **Plot and diagnostics output**: ``plot_interval`` or ``plot_dt``, ``diagnostics_interval`` or ``diagnostics_dt``, ``max_plot_depth``, ``num_plot_ghost``, ``plot_vars`` (the ``Driver``'s own plot variables: tags, MPI rank, level set and loads), ``output_directory`` and ``output_name``.
+* **Checkpoints and restarts**: ``checkpoint_interval``, ``restart`` (the step to restart from) and ``superseded`` (what happens to output of earlier runs that lies after the restart step).
+* **Regrids**: ``regrid_interval``, ``initial_regrids``, ``do_init_load_balance`` and ``allow_coarsening``.
+* **Geometric refinement**: ``refine_electrodes``, ``refine_dielectrics``, ``refine_angles`` and ``grow_geo_tags`` (see :ref:`Chap:RefinementPhilosophy`).
+* **Geometry generation**: ``geometry_generator`` (``polyhedral``, the default, ``scan`` or ``chombo``), ``geometry_scan_level`` and ``geometry_only``.
+* **Diagnostics of the run itself**: ``verbosity``, ``profile``, ``write_memory``, ``write_loads``, ``write_regrid_files`` and ``write_restart_files``.
 
-Various class options are available for adjusting the behavior of the ``Driver`` class.
-Below, we include the current template options file for the ``Driver`` class.
-
-.. literalinclude:: ../../../../Source/Driver/CD_Driver.options
-   :emphasize-lines: 4,8-13,17-18,20-21,24-27,29-33
-   :caption: Template input options for the ``Driver`` class. Runtime adjustable options are highlighted.
-
-We point out that the ``output_directory`` directory variable is *only* for the HDF5 plot files, whereas other files like ``pout.*`` are put in the directory in which the executable was run.
-
-From the user perspective, the most commonly adjusted parameters concern the I/O operations (plot and checkpoint intervals), and geometric refinement parameters.
+The ``output_directory`` holds the plot and checkpoint files, the run log and the ``pout.*`` files of every run segment (see :ref:`Chap:RunSegments`).
+Particle plot files are written to :file:`particles/` in the directory in which the executable was run.

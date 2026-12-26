@@ -14,7 +14,7 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -43,25 +43,36 @@ check(const bool a_condition, const std::string& a_what)
 
 /**
  * @brief Deposit a uniform particle density around an electrode on the axis, with mirrored cut-cell deposition.
- * @details The electrode is a sphere centred on the axis, or a rod along the axis. The particles are drawn uniformly
+ * @details The electrode is a sphere centered on the axis, or a rod along the axis. The particles are drawn uniformly
  * in the three-dimensional volume of the domain, i.e. with r distributed as sqrt(u), and those inside the electrode
  * are removed. The density in the gas is then n0 = N*w/(pi*R^2*H). Native deposition leaves kappa*n0 in a cut cell,
  * and mirror deposition n0. The test checks the mean of phi/n0 over the cut cells, and the mean over regular cells
  * away from the electrode as a check of the sampling. The rod surface is a straight line in (r, z), so there the
  * reflection in (r, z) is exact and the factor r'/r in the Jacobian is all that makes the cut cells right.
  */
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AxisymmetricMirror test")
+                                 .add<int>("num_particles", "Number of particles")
+                                 .add<Real>("tolerance", "Statistical tolerance");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("AxisymmetricMirror");
-
-  int  numParticles;
-  Real tolerance;
-
-  pp.get("num_particles", numParticles);
-  pp.get("tolerance", tolerance);
+  const int  numParticles = applicationOptions().value<int>(applicationBlock(), "num_particles");
+  const Real tolerance    = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
   // The electrode on the axis, a sphere or a rod, comes from ComputationalGeometry.file.
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());

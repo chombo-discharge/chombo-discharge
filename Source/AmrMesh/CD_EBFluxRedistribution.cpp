@@ -57,7 +57,7 @@ EBFluxRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& /
 
   const int finestLevel = m_amr->getFinestLevel();
 
-  // The non-conservative divergence D_nc = sum(kappa*D)/sum(kappa) over the neighbourhood of each cut cell. Without
+  // The non-conservative divergence D_nc = sum(kappa*D)/sum(kappa) over the neighborhood of each cut cell. Without
   // blending it is zero.
   if (m_blendConservation) {
     m_amr->nonConservativeDivergence(m_nonConservativeDivergence, a_divG, m_realm, m_phase);
@@ -70,7 +70,7 @@ EBFluxRedistribution::redistribute(EBAMRCellData& a_divG, const EBAMRCellData& /
     this->hybridDivergence(*a_divG[lvl], *m_massDifference[lvl], *m_nonConservativeDivergence[lvl], lvl);
   }
 
-  // Redistribute the missed mass to the neighbouring cells on this level and across refinement boundaries.
+  // Redistribute the missed mass to the neighboring cells on this level and across refinement boundaries.
   if (m_redistribute) {
     Vector<RefCountedPtr<EBMassRedistribution>>& redistOps = m_amr->getMassRedistributionOp(m_realm, m_phase);
 

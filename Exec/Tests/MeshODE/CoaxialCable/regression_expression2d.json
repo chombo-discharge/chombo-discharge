@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "max_steps": 20,
+    "plot_vars": [],
+    "refine_angles": 15.0,
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "max_eb_depth": 1,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "coaxial2d.ebg"
+  },
+  "stepper": {
+    "type": "MeshODEStepper",
+    "ode": {
+      "verbosity": -1,
+      "plot_vars": ["phi", "rhs"],
+      "use_regrid_slopes": false
+    },
+    "frequency": 10,
+    "dt": 0.001,
+    "rhs": [
+      {
+        "kind": "expression",
+        "expr": "cos(2 * pi * f * t)"
+      }
+    ]
+  },
+  "parameters": {
+    "f": 10
+  }
+}

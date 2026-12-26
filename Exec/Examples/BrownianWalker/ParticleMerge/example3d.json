@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": -1,
+    "regrid_interval": 5,
+    "initial_regrids": 1,
+    "stop_time": 10000000000.0,
+    "max_steps": 10,
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "max_eb_depth": 1,
+    "max_block_size": 8,
+    "max_ebis_box": 8,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "mg_interp_weight": 1
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "ParticleMergeStepper",
+    "ito": {
+      "type": "ItoSolver",
+      "*": {
+        "verbosity": -1,
+        "particles_per_cell": [16],
+        "merge_method": "kd_cell",
+        "regrid_superparticles": "solver",
+        "kd_partition": "weight",
+        "kd_hybrid_leaf_dx": 1.0,
+        "kd_placement": "sample",
+        "split_placement": "center",
+        "kd_amr_boundary": "carve",
+        "nn_search": "tree",
+        "nn_iterate": true,
+        "nn_fallback": 1,
+        "nn_max_cell_dist": 1,
+        "nn_max_rounds": 3,
+        "plot_vars": ["phi", "vel", "dco"],
+        "intersection_alg": "bisection",
+        "normal_max": 5.0,
+        "diffusion_grad_drift": true,
+        "checkpointing": "particles",
+        "ppc_restart": 32,
+        "irr_ngp_interp": true,
+        "mobility_interp": "direct",
+        "deposition": "cic",
+        "deposition_irreg": "native",
+        "deposition_cf": "transition"
+      }
+    },
+    "verbosity": -1,
+    "realm": "primal",
+    "diffusion": false,
+    "advection": true,
+    "blob_radius": 0.1,
+    "blob_center": [0, 0, 0],
+    "num_particles": 0,
+    "cfl": 0.5,
+    "load_balance": true,
+    "balance": "mesh",
+    "verify_conservation": false,
+    "plot_particles": false,
+    "diffco": 1.0,
+    "omega": 1.0,
+    "velocity_field": "constant",
+    "constant_velocity": [1, 0, 0],
+    "new_particles_per_cell": 32,
+    "print_stats": true,
+    "tagger": {
+      "type": "ParticleMergeTagger",
+      "buffer": 0,
+      "ref_boxes": [
+        {
+          "lo": [-1.0, -0.2, -1.0],
+          "hi": [1.0, 0.2, 1.0],
+          "level": 1
+        }
+      ]
+    }
+  }
+}

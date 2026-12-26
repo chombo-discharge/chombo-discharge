@@ -19,6 +19,8 @@
 #include <CD_TracerParticlePhysics.H>
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -79,6 +81,13 @@ public:
   virtual ~TracerParticleStepper();
 
   /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Copy assignment operator. Disallowed.
    * @param[in] a_other Other
    */
@@ -97,6 +106,13 @@ public:
    */
   void
   setupSolvers() override;
+
+  /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Allocate storage for solvers and time stepper.
@@ -118,24 +134,17 @@ public:
   {}
 
   /**
-   * @brief Post checkpoint operations. Not needed for this time stepper.
+   * @brief Post checkpoint operations. Sets the velocity field and the velocities of the particles read from the
+   * checkpoint file.
    */
   void
-  postCheckpointSetup() override
-  {}
+  postCheckpointSetup() override;
 
   /**
    * @brief Register realms. Primal is the only realm we need.
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators.
-   * @details Only need the solver's operators.
-   */
-  void
-  registerOperators() override;
 
   /**
    * @brief Parse options
@@ -148,53 +157,6 @@ public:
    */
   void
   parseRuntimeOptions() override;
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-
-  /**
-   * @brief Get number of plot variables for this physics module.
-   * @return Number of plot variables contributed by the TracerParticleSolver.
-   */
-  int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings.
-   */
-  Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component in a_output; incremented on exit.
-   * @param[in]    a_realm       Realm where a_output lives.
-   * @param[in]    a_level       Grid level.
-   */
-  void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_realm,
-                const int             a_level) const override;
 
   /**
    * @brief Compute a time step to be used by Driver.
@@ -212,15 +174,6 @@ public:
   advance(const Real a_dt) override;
 
   /**
-   * @brief Synchronize solver times and time steps.
-   * @param[in] a_step Current time step number.
-   * @param[in] a_time Current simulation time in seconds.
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
    * @brief Print a step report.
    * @details This is called by Driver after time step. The routine can be used to display use information about the
    * simulation progress. Not used by this class.
@@ -228,14 +181,6 @@ public:
   virtual void
   printStepReport() override
   {}
-
-  /**
-   * @brief Perform pre-regrid operations.
-   * @param[in] a_lmin           The coarsest level that changes
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  virtual void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
 
   /**
    * @brief Time stepper regrid method.
@@ -280,7 +225,7 @@ protected:
   RefCountedPtr<TracerParticleSolver<P>> m_solver;
 
   /**
-   * @brief Cell-centred velocity field used to advect particles.
+   * @brief Cell-centered velocity field used to advect particles.
    */
   EBAMRCellData m_velocity;
 

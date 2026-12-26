@@ -48,7 +48,7 @@ public:
   /**
    * @brief Full constructor.
    * @param[in] a_amrMesh       AMR mesh.
-   * @param[in] a_electricField Pointer to the cell-centred electric field data (not owned).
+   * @param[in] a_electricField Pointer to the cell-centered electric field data (not owned).
    * @param[in] a_alphaEff      Net effective ionization coefficient as a function of field magnitude E and position x.
    * @param[in] a_phase         Phase (gas/solid) on which the tagger operates.
    */
@@ -69,6 +69,19 @@ public:
   parseOptions() override final;
 
   /**
+   * @brief Re-read the options that can be changed while running: the verbosity, the buffer and refine_alpha.
+   */
+  void
+  parseRuntimeOptions() override final;
+
+  /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Regrid hook. Re-allocates internal data holders after the AMR hierarchy changes.
    */
   virtual void
@@ -84,20 +97,11 @@ public:
   tagCells(EBAMRTags& a_tags) override final;
 
   /**
-   * @brief Get number of plot variables that will be written to file (by Driver).
-   * @return Returns number of plot variables that Driver will write to plot files.
+   * @brief The variables this tagger publishes: the alpha criterion it tags on.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Write plot data.
-   * @param[in,out] a_output            Output data holder
-   * @param[in,out] a_plotVariableNames Plot variable names
-   * @param[in,out] a_icomp             Starting variable in a_output where we begin appending data.
-   */
-  virtual void
-  writePlotData(EBAMRCellData& a_output, Vector<std::string>& a_plotVariableNames, int& a_icomp) const;
+  virtual VariableTable
+  variables() const override;
 
 protected:
   /**

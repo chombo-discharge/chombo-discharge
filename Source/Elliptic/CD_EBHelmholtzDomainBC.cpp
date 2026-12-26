@@ -77,7 +77,7 @@ EBHelmholtzDomainBC::multiplyByBcoef(BaseFab<Real>&       a_flux,
   // straight back out with the SAME unshifted index (its ghost-cell trick needs the raw dphi/dn), so
   // the factor cancels and the true face b-coefficient is reintroduced later by the finite-volume
   // Laplacian stencil. Using a_bco(iv+shift) here would break that cancellation and corrupt the
-  // operator for spatially-varying coefficients. (The only non-cancelling consumer, fillDomainFlux,
+  // operator for spatially-varying coefficients. (The only non-canceling consumer, fillDomainFlux,
   // therefore scales its Hi-side boundary flux by bco(iv) rather than the boundary-face bco(iv+shift);
   // this is exact for constant coefficients and a known approximation for variable ones.)
   auto kernel = [&](const IntVect& iv) {

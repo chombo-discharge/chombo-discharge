@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "dim": "RZ",
+  "driver": {
+    "geometry_generator": "polyhedral",
+    "plot_interval": -1,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "stop_time": 2.0,
+    "max_steps": 0,
+    "plot_vars": [],
+    "allow_coarsening": false,
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [0, -1.5, 0.0],
+    "hi_corner": [1.5, 1.5, 0.0],
+    "coarsest_domain": [32, 64, 0],
+    "max_sim_depth": 0,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_order": 1,
+    "mg_interp_radius": 1
+  },
+  "geometry": {
+    "file": "sphereplane.ebg"
+  },
+  "stepper": {
+    "type": "BrownianWalker",
+    "ito": {
+      "type": "ItoSolver",
+      "*": {
+        "particles_per_cell": [32],
+        "merge_method": "none",
+        "kd_partition": "weight",
+        "kd_placement": "centroid",
+        "split_placement": "center",
+        "nn_fallback": 1
+      }
+    },
+    "advection": false,
+    "blob_radius": 0.15,
+    "blob_center": [0, 0, 0],
+    "num_particles": 1,
+    "load_balance": false,
+    "diffco": 0.01,
+    "constant_velocity": [1, 1, 0]
+  },
+  "app": {
+    "num_particles": 8000000,
+    "tolerance": 0.02
+  }
+}

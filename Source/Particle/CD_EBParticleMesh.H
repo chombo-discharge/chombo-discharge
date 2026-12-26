@@ -34,7 +34,7 @@
  * it just gathers from weightColumn() instead of payload columns.
  *
  * @note Per project rule, NO default arguments -- callers specify every argument (the "first
- *       components" behaviour is provided by an overload, not a default).
+ *       components" behavior is provided by an overload, not a default).
  * @note depositParticleTSC fixes a partition-of-unity bug present in the original AoS kernels
  *       (see the kernel).
  */
@@ -539,7 +539,7 @@ protected:
    * EBGraph/EBData PIMPL handles on every construction. EBISBox is PIMPL (EBGraph/EBData each hold a
    * RefCountedPtr to their *Implem), so that copy is shallow -- but RefCountedPtr::operator= is guarded
    * by a single global OpenMP critical section (RCPAssign) (plus atomic refcount traffic on the shared,
-   * e.g. all-regular, *Implem). In OpenMP builds that serialises the per-patch loop on that global lock;
+   * e.g. all-regular, *Implem). In OpenMP builds that serializes the per-patch loop on that global lock;
    * aliasing the EBISBox (which is owned by the EBISLayout and outlives this transient helper) avoids
    * the copy entirely. In pure-MPI builds the difference is negligible, but the alias is strictly cheaper.
    */
