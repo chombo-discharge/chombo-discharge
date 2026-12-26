@@ -199,7 +199,7 @@ public:
   /**
    * @brief Rewrite a stencil over cells on one level as a stencil over global PETSc rows.
    * @details Each entry of a_stencil is a cell on level a_level, in the index space of grid a_din, possibly in its
-   * ghost region. Every entry must be a PETSc row on a_phase, i.e. a valid cell of a_din or of a neighbouring box.
+   * ghost region. Every entry must be a PETSc row on a_phase, i.e. a valid cell of a_din or of a neighboring box.
    * Anything else aborts with the reason: a cell covered by a finer level, a coarse-fine ghost cell, a cell covered by
    * the EB, or a cell outside the domain. Ghost cells and boundary conditions are the caller's to resolve first.
    * @param[in] a_stencil Stencil over cells on level a_level.

@@ -885,7 +885,7 @@ drawGaussianParticles(ParticleSoA<P, Traits>& a_particles,
   std::normal_distribution<Real> gauss(0.0, a_radius);
 
 #ifdef CD_RZ
-  // In an axisymmetric build the blob is the three-dimensional one centred at (r, 0, z), projected onto (r, z).
+  // In an axisymmetric build the blob is the three-dimensional one centered at (r, 0, z), projected onto (r, z).
   auto ranGauss = [&]() -> RealVect {
     const Real x = a_center[0] + Random::get(gauss);
     const Real y = Random::get(gauss);
@@ -947,7 +947,7 @@ drawSphereParticles(ParticleSoA<P, Traits>& a_particles,
   CH_TIME("ParticleManagement::drawSphereParticles(SoA)");
 
 #ifdef CD_RZ
-  // In an axisymmetric build the sphere is the three-dimensional one centred at (r, 0, z), projected onto (r, z).
+  // In an axisymmetric build the sphere is the three-dimensional one centered at (r, 0, z), projected onto (r, z).
   auto ranSphere = [&]() -> RealVect {
     Real x[3] = {a_radius, a_radius, a_radius};
 

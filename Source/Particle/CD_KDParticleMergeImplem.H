@@ -530,7 +530,7 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
   // may not, moving the mergeable ones to the front so every leaf below is still a contiguous range.
   // Particles in uncrowded cells are emitted as singleton leaves: the merge threshold is 2 members,
   // so a singleton is never merged, and an uncrowded cell can therefore never be drained below
-  // target by a neighbour's merge.
+  // target by a neighbor's merge.
   const auto firstUnmergeable = std::stable_partition(a_particles.begin(),
                                                       a_particles.end(),
                                                       [&](const MergeParticle<Packed>& a_p) {
@@ -608,7 +608,7 @@ buildKDQuotaLeaves(std::vector<MergeParticle<Packed>>& a_particles,
     return a_lhs.weight < a_rhs.weight;
   };
 
-  // Live per-cell leaf count: how many leaves are currently centred in each cell. Caller-owned mesh
+  // Live per-cell leaf count: how many leaves are currently centered in each cell. Caller-owned mesh
   // data, zeroed here; its ghost cell must cover every cell a leaf centroid can fall in, since
   // gathered ghosts sit up to one cell outside this patch.
   FArrayBox& used = a_used;
@@ -798,7 +798,7 @@ kdCheckCentroid(const RealVect& a_centroid,
  * centroid.
  * @details The three placements differ in what they keep of the leaf. The centroid keeps its mean
  * position and discards its spread, so repeated merges contract the sub-cell distribution onto a
- * lattice of leaf centres. Sampling keeps a position one of the leaf's own particles occupied, drawn
+ * lattice of leaf centers. Sampling keeps a position one of the leaf's own particles occupied, drawn
  * with probability proportional to weight, which is distribution-preserving. Random keeps only the
  * leaf's extent.
  *
@@ -806,7 +806,7 @@ kdCheckCentroid(const RealVect& a_centroid,
  * straddle a cell face and the placed particle can land in a different cell from the centroid --
  * which is what the per-cell leaf quota counted. That is the algorithm working as intended (a leaf
  * merges across a face precisely because it is allowed to span one), not an error: the quota bounds
- * how many leaves are centred in a cell, not where each leaf's particle ends up.
+ * how many leaves are centered in a cell, not where each leaf's particle ends up.
  * @tparam Packed See MergeParticle.
  * @param[in] a_placement   Which placement to apply.
  * @param[in] a_centroid    The leaf's weighted centroid, already computed by the caller.
@@ -1099,7 +1099,7 @@ mergeKDCarve(ParticleContainer<P, Traits>& a_particles,
 
     // Serial (no omp): every patch appends to the same gatheredParticles/particlesByID/patchWork/
     // selfClaims/consumedIDs buffers, reuses the shared leaves/members scratch declared above, and
-    // draws ids from the single a_allocateID() counter. Parallelising the box loop would race on all
+    // draws ids from the single a_allocateID() counter. Parallelizing the box loop would race on all
     // of them, and the id race would mint duplicates.
     for (int mybox = 0; mybox < nbox; mybox++) {
       const DataIndex& din = dit[mybox];

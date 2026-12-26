@@ -17,6 +17,7 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_Location.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_AmrMesh.H>
@@ -27,6 +28,9 @@
 #include <CD_LookupTable.H>
 #include <CD_TriangleCollection.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Options.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -34,9 +38,16 @@
  * @details This class contains an interface to a solve routine, data holders, and interface to boundary conditions.
  * Solver routines are supposed to be implemented by derived classes.
  */
-class FieldSolver
+class FieldSolver : public Solver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<FieldSolver>&
+  registry();
+
   /**
    * @brief Constructor
    */
@@ -472,6 +483,14 @@ public:
   getPlotVariableNames() const;
 
   /**
+   * @brief The variables this solver publishes: the potential, space charge, surface charge, permittivity, and the
+   * electric field on each phase.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Get computational loads for a level
    * @return Loads for each box on a grid level.
    * @note The return vector should have the same order as the boxes in a_dbl. E.g. ret[0] must be the load for
@@ -497,6 +516,13 @@ public:
    */
   std::string
   getRealm() const;
+
+  /**
+   * @brief Get the solver name.
+   * @return Returns the class name.
+   */
+  std::string
+  getName() const;
 
   /**
    * @brief Get potential on both phases.
@@ -565,6 +591,15 @@ public:
 
 protected:
   /**
+   * @brief The variables this solver publishes.
+   * @param[in] a_forceNoInterp If true, plotting writes the potential and the field where they are stored instead of
+   * on the centroids.
+   * @return The variables.
+   */
+  VariableTable
+  makeVariables(const bool a_forceNoInterp) const;
+
+  /**
    * @brief Component number where data is stored
    */
   constexpr static int m_comp = 0;
@@ -588,11 +623,6 @@ protected:
    * @brief Realm where this solver is registered.
    */
   std::string m_realm;
-
-  /**
-   * @brief Class name (i.e., "FieldSolver" for the base class)
-   */
-  std::string m_className;
 
   /**
    * @brief Multifluid index space.
@@ -655,11 +685,6 @@ protected:
    * @brief EB permittivity.
    */
   MFAMRIVData m_permittivityEB;
-
-  /**
-   * @brief Flag for checking if voltage has been set.
-   */
-  bool m_isVoltageSet;
 
   /**
    * @brief If true, potential will be added to plot files.
@@ -747,6 +772,14 @@ protected:
   std::function<Real(const Real a_time)> m_voltage;
 
   /**
+   * @brief The options every field solver has, to which a solver adds its own.
+   * @param[in] a_name Name of the table, the class name.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name);
+
+  /**
    * @brief Parse solver class verbosity
    */
   virtual void
@@ -776,6 +809,13 @@ protected:
    */
   virtual void
   parseFillElectrodePotential();
+
+  /**
+   * @brief Take the applied voltage from the case, if the case sets it. Otherwise the voltage stays as it is, 1 V
+   * unless the program has set it.
+   */
+  virtual void
+  parseVoltage();
 
   /**
    * @brief Set default BC functions. This sets all the m_domainBcFunction objects to s_defaultDomainBcFunction, which

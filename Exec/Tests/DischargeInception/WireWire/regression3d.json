@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "dim": "3",
+  "parameters": {
+    "pressure": 1.0,
+    "temperature": 300.0,
+    "gamma_ions": 0.001,
+    "N": "pressure * atm / (kB * temperature)"
+  },
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plt_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-0.008, -0.008, -0.008],
+    "hi_corner": [0.008, 0.008, 0.008],
+    "coarsest_domain": [32, 32, 32],
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "wirewire.ebg"
+  },
+  "stepper": {
+    "type": "DischargeInceptionStepper",
+    "tracer": {
+      "verbosity": -1,
+      "interpolation": "cic",
+      "deposition_cf": "transition",
+      "plot_weight": true,
+      "plot_velocity": true
+    },
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.z.lo": ["neumann", 0.0],
+      "bc.z.hi": ["neumann", 0.0],
+      "plt_vars": ["phi", "rho", "E", "Esol"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.z.lo": "wall",
+        "bc.z.hi": "wall",
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "K_inception": 12,
+    "plt_vars": ["K", "Uinc", "bg_rate", "emission", "poisson"],
+    "rel_step_dU": 0.1,
+    "limit_max_K": 1.0,
+    "physics": {
+      "alpha": {
+        "kind": "table",
+        "file": "bolsig_air.dat",
+        "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+        "of": "E",
+        "scale": ["N * 1E-21", "N"],
+        "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+        "spacing": "exponential",
+        "points": 500
+      },
+      "eta": {
+        "kind": "table",
+        "file": "bolsig_air.dat",
+        "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+        "of": "E",
+        "scale": ["N * 1E-21", "N"],
+        "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+        "spacing": "exponential",
+        "points": 500
+      },
+      "secondary_emission": {
+        "kind": "expression",
+        "expr": "gamma_ions"
+      }
+    },
+    "tagger": {
+      "type": "DischargeInceptionTagger",
+      "buffer": 4,
+      "max_voltage": 2000.0
+    }
+  }
+}

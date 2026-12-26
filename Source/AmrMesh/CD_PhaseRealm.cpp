@@ -16,7 +16,6 @@
 
 // Chombo includes
 #include <EBArith.H>
-#include <ParmParse.H>
 #include <BoxIterator.H>
 #include <BaseIVFactory.H>
 #include <EBCellFactory.H>
@@ -27,6 +26,7 @@
 
 // Our includes
 #include <CD_PhaseRealm.H>
+#include <CD_Case.H>
 #include <CD_Timer.H>
 #include <CD_LoadBalancing.H>
 #include <CD_EBLeastSquaresMultigridInterpolator.H>
@@ -50,15 +50,39 @@ PhaseRealm::PhaseRealm() : m_isDefined(false), m_profile(false), m_verbose(false
   this->registerOperator(s_eb_gradient);
   this->registerOperator(s_eb_irreg_interp);
 
-  // Adding this for debugging purposes. These are read with query rather than get -- they are optional debug knobs
-  // with working defaults, not physics parameters, so an input that says nothing about them is not an error.
-  ParmParse pp("PhaseRealm");
-  pp.query("profile", m_profile);
-  pp.query("verbosity", m_verbose);
-  pp.query("mirror_curvature_correction", m_mirrorCurvatureCorrection);
+  // Debugging options with working defaults.
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+
+  m_profile                   = PhaseRealm::options().value<bool>(block, "profile");
+  m_verbose                   = PhaseRealm::options().value<int>(block, "verbosity") > 0;
+  m_mirrorCurvatureCorrection = PhaseRealm::options().value<bool>(block, "mirror_curvature_correction");
 }
 
 PhaseRealm::~PhaseRealm() = default;
+
+const Options&
+PhaseRealm::options()
+{
+  static const Options
+    table = Options("phase_realm", "Grids and operators of a realm on one phase")
+              .add<bool>("profile",
+                         "Write the memory use and time of every step of building the operators of a realm to pout")
+              .defaultValue(false)
+              .atRegrid()
+              .advanced()
+              .add<int>("verbosity", "Verbosity of the realms. Above 0 announces every member function in pout")
+              .defaultValue(-1)
+              .atRegrid()
+              .advanced()
+              .add<bool>("mirror_curvature_correction",
+                         "With mirror deposition, correct the reflection for the curvature of the surface. "
+                         "False reflects across the tangent plane, which biases deposition on "
+                         "curved surfaces")
+              .defaultValue(true)
+              .advanced();
+
+  return table;
+}
 
 void
 PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
@@ -113,10 +137,11 @@ PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
 
   m_hasEbCf = true;
 
-  // Adding this for debugging purposes.
-  ParmParse pp("PhaseRealm");
-  pp.query("profile", m_profile);
-  pp.query("verbosity", m_verbose);
+  // Debugging options with working defaults.
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+
+  m_profile = PhaseRealm::options().value<bool>(block, "profile");
+  m_verbose = PhaseRealm::options().value<int>(block, "verbosity") > 0;
 }
 
 void
@@ -1438,10 +1463,6 @@ PhaseRealm::defineFluxReg(const int a_lmin, const int /*a_regsize*/)
     pout() << "PhaseRealm::defineFluxReg" << endl;
   }
 
-  ParmParse pp("PhaseRealm");
-  bool      useChomboFluxRegister = false;
-  pp.query("use_chombo_fluxreg", useChomboFluxRegister);
-
   const bool doThisOperator = this->queryOperator(s_eb_flux_reg);
 
   m_ebReflux.resize(1 + m_finestLevel);
@@ -1475,7 +1496,7 @@ PhaseRealm::defineStateRedistribution(const Vector<RefCountedPtr<LevelData<BaseF
     pout() << "PhaseRealm::defineStateRedistribution" << endl;
   }
 
-  // The neighbourhoods depend on all levels, so the operator is rebuilt on every regrid.
+  // The neighborhoods depend on all levels, so the operator is rebuilt on every regrid.
   m_stateRedistribution = RefCountedPtr<EBStateRedistribution>();
 
   if (this->queryOperator(s_eb_state_redist)) {
@@ -1584,13 +1605,13 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
   // in world coordinates. Three passes per level, with an exchange between them:
   //
   //   Pass A -- seed each cut cell of the valid box with its centroid and normal, marked Planar.
-  //   Pass B -- fit S_c by least squares over the 5^D neighbourhood, upgrading the cell to Fitted. Skipped when
+  //   Pass B -- fit S_c by least squares over the 5^D neighborhood, upgrading the cell to Fitted. Skipped when
   //             PhaseRealm.mirror_curvature_correction is false, which leaves S_c zero and a plane mirror.
   //   Pass C -- extend the record outwards to the band, taking it from the Euclidean-nearest cut cell.
   //
   // Two things are load-bearing and easy to undo by accident. The pass order relative to the exchanges: pass C must
   // extend before the data is exchanged, or a band cell at a patch edge is assigned a cut cell that is not its
-  // nearest and no later exchange can repair it. And passes B and C read their neighbours from the FIELD rather than
+  // nearest and no later exchange can repair it. And passes B and C read their neighbors from the FIELD rather than
   // from EBISBox, so a cut cell this level does not own reads back as Status::None instead of contributing geometry
   // the level has no data for.
 
@@ -1783,7 +1804,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
     m_mirrorSurfaceData[lvl]->exchange();
 
     // ---------------------------------------------------------------------------------------------------------
-    // Pass B -- fit the shape operator over the 5^D neighbourhood of each cut cell.
+    // Pass B -- fit the shape operator over the 5^D neighborhood of each cut cell.
     // ---------------------------------------------------------------------------------------------------------
     if (m_mirrorCurvatureCorrection) {
 
@@ -1858,7 +1879,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
 #endif
           }
 
-          // Least-squares fit: minimize sum_j |v_j - S u_j|^2 over the neighbours' tangential displacement u_j and
+          // Least-squares fit: minimize sum_j |v_j - S u_j|^2 over the neighbors' tangential displacement u_j and
           // tangential normal-difference v_j.
           constexpr int T = MirrorDeposition::numTangents;
 
@@ -1926,7 +1947,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
             fitTooFewNeighbours++;
           }
           else {
-            // Condition test on A, normalized so the threshold is dimensionless. A healthy neighbour count is not
+            // Condition test on A, normalized so the threshold is dimensionless. A healthy neighbor count is not
             // sufficient -- collinear cut cells, as on a ridge or a fin, leave A near-singular.
             const Real scale = 1.0 / (numUsable * dxMin * dxMin);
 
@@ -2221,7 +2242,7 @@ PhaseRealm::defineMirrorSurfaceData(const int a_lmin)
     }
 
     pout() << "PhaseRealm::defineMirrorSurfaceData - curvature fit: " << fitOk << " ok, " << fitTooFewNeighbours
-           << " too few neighbours, " << fitIllConditioned << " ill-conditioned, " << fitCrease << " crease; "
+           << " too few neighbors, " << fitIllConditioned << " ill-conditioned, " << fitCrease << " crease; "
            << bandNoCutCell << " band cells found no cut cell" << endl;
   }
 }

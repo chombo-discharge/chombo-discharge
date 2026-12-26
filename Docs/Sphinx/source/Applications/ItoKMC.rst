@@ -65,11 +65,7 @@ Currently, the time step can be restricted through several means:
 
 In addition, the user can specify the maximum permitted growth or reduction in the time step.
 
-These limits are given by the following input variables:
-
-.. literalinclude:: ../../../../Physics/ItoKMC/TimeSteppers/ItoKMCGodunovStepper/CD_ItoKMCGodunovStepper.options
-   :language: text
-   :lines: 20-32
+These limits are given by the time step options of ``ItoKMCGodunovStepper``: ``physics_dt_factor``, the ``min_``/``max_particle_*_cfl`` pairs, ``fluid_advection_diffusion_cfl``, ``relax_dt_factor``, ``min_dt``, ``max_dt``, ``max_growth_dt`` and ``max_shrink_dt``.
 
 Particle placement
 ------------------
@@ -101,9 +97,11 @@ An ionization event then spreads the electron's charge over a deposition stencil
 
 Which of the two is used is set by
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.cdr_products = particle  # 'mesh' or 'particle'
+   "stepper": { "type": "ItoKMCGodunovStepper", "cdr_products": "particle" }
+
+which is ``"mesh"`` or ``"particle"``:
 
 ``mesh``
    Add the production straight into the cell that produced it.
@@ -119,7 +117,7 @@ The reaction network reports a net change per species, which is split by sign fo
 
 .. note::
 
-   The production is partitioned into at most ``ItoKMCJSON.max_new_particles`` computational particles of integer weight, exactly as the Îto products are.
+   The production is partitioned into at most ``stepper.physics.max_new_particles`` computational particles of integer weight, exactly as the Îto products are.
    That key must be at least 1; the run aborts otherwise.
    The placement is stochastic, so the deposited production carries a sampling error falling off as :math:`1/\sqrt{N}` in the number of particles used.
 
@@ -131,7 +129,7 @@ The reaction network reports a net change per species, which is split by sign fo
 
 .. warning::
 
-   ``ItoKMCGodunovStepper.redistribute_cdr`` is ignored when ``cdr_products = particle``.
+   ``stepper.redistribute_cdr`` is ignored when ``"cdr_products": "particle"``.
    The reactive redistribution exists to correct the :math:`\kappa` damping that the in-cell injection imposes on a cut-cell reaction; once the production is deposited by the Îto solver it carries the solver's own cut-cell normalization, and there is no such damping left to correct.
 
 .. warning::
@@ -155,9 +153,9 @@ The chemistry is therefore evaluated at
 
 where :math:`\mathbf{E}^k` is the field at the start of the step and :math:`\theta` is set by
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.reactive_E_centering = 0.5  # Time-centering of E in the reactive step
+   "stepper": { "type": "ItoKMCGodunovStepper", "reactive_E_centering": 0.5 }
 
 The default :math:`\theta = 0.5` is the time-centered field, which removes the leading-order bias.
 Setting :math:`\theta = 1` recovers the end-of-step field and :math:`\theta = 0` the field the step started from.
@@ -224,9 +222,11 @@ coefficient is set to zero.
 
 What happens instead is selected with
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.diffusive_deposit = reflect_ito  # 'inside', 'cancel', 'reflect_rho' or 'reflect_ito'
+   "stepper": { "type": "ItoKMCGodunovStepper", "diffusive_deposit": "reflect_ito" }
+
+which is one of
 
 .. list-table::
    :header-rows: 1
@@ -249,19 +249,21 @@ What happens instead is selected with
      - follows the corrected hop
 
 The crossing point is located with the same intersection algorithm the owning :ref:`Chap:ItoSolver` is configured
-with (``ItoSolver.intersection_alg`` and ``ItoSolver.bisect_step``), so that reflection and the absorption test
+with (``stepper.ito.*.intersection_alg`` and ``stepper.ito.*.bisect_step``), so that reflection and the absorption test
 later in the advance agree on where the surface is.
 The surface normal is taken from the gradient of the implicit function there and the overshoot is mirrored about
 it, so a point that would have landed at depth :math:`d` inside comes to rest at depth :math:`d` outside.
 A reflection that cannot place the particle back in the fluid -- at a concave corner, or in a feature thinner than
 the hop -- is retried once and then falls back to the pre-hop position.
-Counts of crossings, and of reflections that fell back, are printed at ``ItoKMCGodunovStepper.verbosity > 5``.
+Counts of crossings, and of reflections that fell back, are printed when ``stepper.verbosity`` is larger than 5.
 
 A separate switch controls whether the stochastic hop enters :math:`\rho^\dagger` at all:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.rho_dagger_hop = true  # Include the stochastic hop in rho^dagger
+   "stepper": { "type": "ItoKMCGodunovStepper", "rho_dagger_hop": true }
+
+which includes the stochastic hop in :math:`\rho^\dagger`.
 
 With ``false`` the particle still takes the hop, but the deposit displaces by :math:`\Delta t\nabla D` alone.
 The :math:`\nabla D` drift is never left out, being deterministic mean transport that the explicit half of the
@@ -298,7 +300,7 @@ layer and is tied to :math:`\Delta t` and :math:`\Delta x` rather than to :math:
 The endpoint crossing test is also only :math:`O(\sqrt{\Delta t})` accurate for an absorbing wall
 :cite:`Peters2002`, so the loss it produces does not converge under time-step refinement.
 Suppressing the diffusive wall loss entirely is therefore closer to the truth than resolving it badly: the physical
-effect is invisible on the grid, and the alternative is an artefact several times larger standing in for it.
+effect is invisible on the grid, and the alternative is an artifact several times larger standing in for it.
 
 .. warning::
 
@@ -311,7 +313,7 @@ effect is invisible on the grid, and the alternative is an artefact several time
 .. note::
 
    Two cases are not detected.
-   A hop passing clean *through* geometry thinner than ``ItoSolver.bisect_step`` leaves both endpoints outside the
+   A hop passing clean *through* geometry thinner than ``stepper.ito.*.bisect_step`` (in units of the grid spacing) leaves both endpoints outside the
    solid and is invisible to the crossing test, and a reflected position is not tested against the domain
    boundary.
 
@@ -327,13 +329,18 @@ Filters are applied as follows:
    \rho_i = \alpha\rho_i + \frac{1-\alpha}{2}\left(\rho_{i+s} + \rho_{i-s}\right).
 
 where :math:`\alpha` is a filtering factor and :math:`s` a stride.
-Users can apply this filtering by adjusting the following input options:
+Users can apply this filtering by adjusting the following options of the ``stepper`` block:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCGodunovStepper.rho_filter_num        = 0    # Number of filterings for the space-density
-   ItoKMCGodunovStepper.rho_filter_max_stride = 1    # Maximum stride for filter
-   ItoKMCGodunovStepper.rho_filter_alpha      = 0.5  # Filtering factor (0.5 is a bilinear filter)		
+   "stepper": {
+     "type": "ItoKMCGodunovStepper",
+     "rho_filter_num": 0,
+     "rho_filter_max_stride": 1,
+     "rho_filter_alpha": 0.5
+   }
+
+Here ``rho_filter_num`` is the number of filter passes over the space charge, ``rho_filter_max_stride`` the largest stride, and ``rho_filter_alpha`` the filtering factor (0.5 is a bilinear filter).
 
 .. warning::
 
@@ -363,21 +370,34 @@ This interface consists of the following main functionalities:
 ItoKMCPhysics
 -------------
 
-The complete C++ interface specification is given below.
+The complete C++ interface specification is found in :doxy:`ItoKMCPhysics <classPhysics_1_1ItoKMC_1_1ItoKMCPhysics>`.
 Because the interface is fairly extensive, ``chombo-discharge`` also supplies a JSON-based implementation called ``ItoKMCJSON`` (see :ref:`Chap:ItoKMCJSON`) for defining these things through file input.
 The difference between ``ItoKMCPhysics`` and its implementation ``ItoKMCJSON`` is that the JSON-based implementation class only implements a subset of potential features supported by ``ItoKMCPhysics``.
 
-.. raw:: html
+An implementation of ``ItoKMCPhysics`` populates the species lists (``m_itoSpecies``, ``m_cdrSpecies``, ``m_rtSpecies``, and optionally the surface and solid species) and the reaction lists (``m_kmcReactions``, and optionally ``m_photoReactions`` and ``m_surfaceReactions``) in its constructor, and implements the following pure virtual functions:
 
-   <details>
-   <summary><a>Show/hide full 0D interface</a></summary>
+* ``getNeutralDensity``: the neutral density at a position.
+* ``computeAlpha`` and ``computeEta``: the Townsend ionization and attachment coefficients, used e.g. by cell taggers.
+* ``computeMobilities`` and ``computeDiffusionCoefficients``: the mobilities and diffusion coefficients of the Îto and CDR species.
+* ``updateReactionRates``: the KMC rates of the reactions in a grid cell, given the field, position, particle numbers, densities and their gradients, time step, grid resolution and volume fraction.
+* ``secondaryEmissionEB`` and ``secondaryEmissionDomain``: the secondary particles emitted when particles reach the embedded boundary or the domain boundary.
+* ``physicsOptions``: the table of options of the ``physics`` block.
 
-.. literalinclude:: ../../../../Physics/ItoKMC/CD_ItoKMCPhysics.H
-   :language: c++   
+Further virtual functions have default implementations that can be overridden, e.g. ``initialSigma`` for the initial surface charge, ``surfaceEmissionEB`` and ``surfaceSolidExchangeEB`` for surface and solid species, ``computeSolidMobilities`` and ``computeSolidDiffusionCoefficients`` for solid species, ``parseRuntimeOptions``, and ``getPlotVariableNames``/``getPlotVariables`` for extra plot variables.
+The rates are set in ``updateReactionRates`` through the signature
 
-.. raw:: html
+.. code-block:: c++
 
-   </details><br>   
+   void
+   updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>& a_kmcReactions,
+                       const RealVect                                   a_E,
+                       const RealVect                                   a_pos,
+                       const Vector<FPR>&                               a_numParticles,
+                       const Vector<Real>&                              a_phi,
+                       const Vector<RealVect>&                          a_gradPhi,
+                       const Real                                       a_dt,
+                       const RealVect&                                  a_dx,
+                       const Real                                       a_kappa) const noexcept override;
 
 Species definitions
 -------------------
@@ -552,7 +572,37 @@ These specifications follow a pre-defined JSON format which is discussed in deta
 
 .. tip::
 
-   While JSON files do not formally support comments, the JSON submodule used by ``chombo-discharge`` allows them.
+   While JSON files do not formally support comments, a chemistry file read through ``chemistry_file`` may contain them.
+   A case file, and so a chemistry given inline in it, may not.
+
+In a case file, the chemistry is given inline as ``stepper.physics.chemistry``.
+It can also be read from a separate JSON file named by ``stepper.physics.chemistry_file``, which is used when ``chemistry`` is not given.
+The stepper builds its physics from ``stepper.physics`` and takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``. The field solver takes the case's ``voltage`` as a function of the time ``t``.
+The solver blocks are required only for the species the chemistry has: ``stepper.ito`` for Ito species, ``stepper.cdr`` for CDR or solid species, and ``stepper.rte`` for photon species.
+A solver block without species is never read, and the run stops on it like on any other unread block:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 35E3},
+     "stepper": {
+       "type": "ItoKMCGodunovStepper",
+       "ito": {"type": "ItoSolver"},
+       "cdr": {"type": "CdrCTU"},
+       "rte": {"type": "McPhoto"},
+       "field": {"type": "FieldSolverGMG"},
+       "physics": {
+         "type": "ItoKMCJSON",
+         "unknown_keys": "abort",
+         "chemistry": {
+           "gas": {"law": {"id": "my_ideal_gas", "my_ideal_gas": {"type": "ideal", "temperature": 300, "pressure": 1E5}}},
+           "plasma species": [],
+           "plasma reactions": []
+         }
+       },
+       "tagger": {"type": "ItoKMCStreamerTagger"}
+     }
+   }
 
 Unknown keys
 ------------
@@ -563,11 +613,11 @@ A key that the parser does not read, such as a misspelled ``"points"`` where ``"
 Such keys are reported together with the object they appear in, the allowed key they most likely misspell (if one is close enough), and the full list of allowed keys.
 Some keys are only read for some settings of another key (e.g. ``"species"`` in ``"particle placement"`` is only read by the ``downstream`` method), and are reported as unknown otherwise.
 
-Whether an unknown key is a warning or an error is set by the required option
+Whether an unknown key is a warning or an error is set by the option ``unknown_keys`` of ``stepper.physics``, which is ``"warn"`` or ``"abort"`` (the default):
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCJSON.unknown_keys = abort    ## 'warn' or 'abort' on JSON keys that the parser does not read
+   "physics": { "type": "ItoKMCJSON", "unknown_keys": "abort" }
 
 Gas law
 -------
@@ -768,7 +818,7 @@ Various other inputs are then also required:
 * ``min height`` Truncate data to minimum height (optional, applied after scaling).
 * ``max height`` Truncate data to maximum height (optional, applied after scaling).
 * ``num points`` Number of points to keep in table representation (optional, defaults to 1000).
-* ``spacing`` Spacing table representation (optional, defaults to "linear".
+* ``spacing`` Spacing table representation (optional, defaults to "uniform").
 * ``dump`` Option for dumping tabulated data to file.
 
 An example JSON specification is
@@ -793,7 +843,7 @@ An example JSON specification is
 		  "min height" : 0.0,               // Optional truncation of minimum height kept in internal table (occurs after scaling)
 		  "max height" : 2.0,               // Optional truncation of maximum height kept in internal table (occurs after scaling)
 		  "num points" : 100,               // Optional specification of number of data points kept in internal table (defaults to 1000)
-		  "spacing" : "linear"              // Optional specification of table representation. Can be 'linear' or 'exponential' (defaults to linear)
+		  "spacing" : "uniform"              // Optional specification of table representation. Can be 'uniform' or 'exponential' (defaults to uniform)
 	       }
 	    }
 	 ]
@@ -915,7 +965,7 @@ To set the coefficient as functions :math:`f = f\left(E/N\right)`, set the ``typ
 * ``min E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``max E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``num points`` Number of data points in internal table representation (optional, defaults to 1000).
-* ``spacing`` Spacing in internal table representation. Can be ``linear`` or ``exponential``.
+* ``spacing`` Spacing in internal table representation. Can be ``uniform`` or ``exponential``.
   This is an optional argument that defaults to ``exponential``.
 * ``dump`` A string specifier for writing the table representation of :math:`E/N, \alpha/N` to file.
 
@@ -935,7 +985,7 @@ An example JSON specification that uses a BOLSIG+ output file for parsing the da
 	  "min E/N" : 1.0,                                           // Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	  "max E/N" : 1000.0,                                        // Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	  "num points" : 1000,                                       // Optional number of points kept when resamplnig the table (defaults to 1000)
-	  "spacing" : "exponential",                                 // Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	  "spacing" : "exponential",                                 // Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	  "scale E/N" : 1.0,                                         // Optional scaling of the column containing E/N
 	  "scale alpha/N" : 1.0                                      // Optional scaling       
        }
@@ -979,7 +1029,7 @@ ________________
 Species are defined by an array of entries in a ``plasma species`` JSON field.
 Each species *must* specify the following fields
 
-* ``id`` (string) For setting the species name.
+* ``id`` (string) For setting the species name. The name is letters, digits and underscores, not starting with a digit, because expressions refer to it, as in ``stepper.cdr.N2_plus.phi``: write ``N2_plus`` for :math:`\text{N}_2^+` and ``O2_minus`` for :math:`\text{O}_2^-`.
 * ``Z`` (integer) For setting the species' charge number.
 * ``solver`` (string) For specifying whether or not the species is tracked by a CDR or Îto solver.
   Acceptable values are *cdr* and *ito*.
@@ -1003,8 +1053,8 @@ An example specification is
 	    "diffusive" : true  // Diffusive or not
 	},
 	{
-	    // Definition of O2+ plasma species.
-            "id": "O2+",            // Species ID
+	    // Definition of O2_plus plasma species.
+            "id": "O2_plus",            // Species ID
 	    "Z" : 1,                // Charge number
 	    "solver" : "cdr",       // CDR solver. 
 	    "mobile" : false,       // Not mobile.
@@ -1103,7 +1153,7 @@ To set the transport coefficients as functions :math:`f = f\left(E/N\right)`, se
 * ``min E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``max E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``num points`` Number of data points in internal table representation (optional, defaults to 1000).
-* ``spacing`` Spacing in internal table representation. Can be ``linear`` or ``exponential``.
+* ``spacing`` Spacing in internal table representation. Can be ``uniform`` or ``exponential``.
   This is an optional argument that defaults to ``exponential``.
 * ``dump`` A string specifier for writing the table representation of :math:`E/N, \mu N` to file.
 
@@ -1197,7 +1247,7 @@ For example:
     "plasma species" :
     [
        {
-          "id": "O2+",      // Species ID
+          "id": "O2_plus",      // Species ID
           "Z" : 1,          // Charge number
           "solver" : "ito", // Solver type. 
 	  "temperature": {  // Specify temperature
@@ -1218,7 +1268,7 @@ For example:
     "plasma species" :
     [
        {
-          "id": "O2+",           // Species ID
+          "id": "O2_plus",           // Species ID
           "Z" : 1,               // Charge number
           "solver" : "ito",      // Solver type. 
 	  "temperature": {       // Specify temperature
@@ -1252,7 +1302,7 @@ To set the species temperature as a function :math:`T = T\left(E/N\right)`, set 
 * ``min E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``max E/N`` Optional truncation of the table representation of the data (applied after scaling).
 * ``num points`` Number of data points in internal table representation (optional, defaults to 1000).
-* ``spacing`` Spacing in internal table representation. Can be ``linear`` or ``exponential``.
+* ``spacing`` Spacing in internal table representation. Can be ``uniform`` or ``exponential``.
   This is an optional argument that defaults to ``exponential``.
 * ``dump`` A string specifier for writing the table representation of :math:`E/N, eV` to file.
 
@@ -1264,7 +1314,7 @@ An example JSON specification that uses a BOLSIG+ output file for parsing the da
     "plasma species" :
     [
        {
-          "id": "O2+",                                // Species ID
+          "id": "O2_plus",                                // Species ID
           "Z" : 1,                                    // Charge number
           "solver" : "ito",                           // Solver type. 
           "mobile" : true,                            // Not mobile
@@ -1728,7 +1778,7 @@ For example:
 
    "plasma reactions": [
       {
-         "reaction": "e + N2 -> e + e + N2+"
+         "reaction": "e + N2 -> e + e + N2_plus"
       }
    ]
 
@@ -1747,7 +1797,7 @@ Note that the right-hand side can additionally contain photon species.
 The reaction string generally expects all species on each side of the reaction to be defined.
 It is, however, occasionally useful to include products which are *not* defined.
 For example, one may with to include the reaction :math:`\text{e} + \text{O}_2^+ \rightarrow \text{O} +\text{O}` but not actually track the species :math:`\text{O}`.
-The reaction string can then be defined as the string ``e + O2+ ->`` but as it might be difficult for users to actually remember the full reaction, we may also enter it as ``e + O2+ -> (O) + (O)``. 
+The reaction string can then be defined as the string ``e + O2_plus ->`` but as it might be difficult for users to actually remember the full reaction, we may also enter it as ``e + O2_plus -> (O) + (O)``. 
 
 Rate calculation
 ________________
@@ -1765,7 +1815,7 @@ A JSON specification is e.g.
 
    "plasma reactions": [
       {
-         "reaction": "e + N2 -> e + e + N2+", // Specify reaction
+         "reaction": "e + N2 -> e + e + N2_plus", // Specify reaction
 	 "type": "constant",                 // Reaction rate is constant
 	 "value": 1E-30                      // Reaction rate
       }
@@ -1891,7 +1941,7 @@ A complete JSON specification is
       "plasma reactions":
          [
 	    {
-	       "reaction": "e -> e + e + M+", // Reaction string
+	       "reaction": "e -> e + e + M_plus", // Reaction string
 	       "type": "alpha*v",             // Rate is alpha*v
 	       "species": "e"                 // Species for v
 	    }	
@@ -1931,7 +1981,7 @@ An example JSON specification is
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", // Reaction string
+	    "reaction": "e -> e + e + M_plus", // Reaction string
 	    "type": "alpha*v",             // Rate is alpha*v
 	    "species": "e",                // Species for v,
 	    "scale": 0.0                   // Scaling factor
@@ -1964,7 +2014,7 @@ An example JSON specification for a constant efficiency is:
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", 
+	    "reaction": "e -> e + e + M_plus", 
 	    "efficiency": 0.5              
 	}	
     ]
@@ -1979,7 +2029,7 @@ An example JSON specification for an efficiency computed versus :math:`E/N` is
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", 
+	    "reaction": "e -> e + e + M_plus", 
 	    "efficiency vs E/N": "efficiencies.dat"
 	}	
     ]
@@ -2007,13 +2057,13 @@ An example JSON specification for an efficiency computed versus :math:`E` is
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", 
+	    "reaction": "e -> e + e + M_plus", 
 	    "efficiency vs E": "efficiencies.dat"
 	}	
     ]
 
 where the file ``efficiencies.dat`` must contain two-column data containing values of :math:`E` along the first column and efficiencies along the second column.
-This method follows the same as ``efficiency vs E/N`` where the data in the input file is put in a lookup table.
+This method follows the same as ``efficiency vs E/N`` where the data in the file is put in a lookup table.
 
 Quenching
 _________
@@ -2100,7 +2150,7 @@ A JSON specification that includes this
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", // Reaction string
+	    "reaction": "e -> e + e + M_plus", // Reaction string
 	    "type": "alpha*v",             // Rate is alpha*v
 	    "species": "e",                // Species for v,
 	    "gradient correction": "e"     // Specify gradient correction using species "e"
@@ -2132,7 +2182,7 @@ For example, the specification
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+", // Reaction string
+	    "reaction": "e -> e + e + M_plus", // Reaction string
 	    "type": "alpha*v",             // Rate is alpha*v
 	    "species": "e",                // Species for v,
 	    "gradient correction": "e",    // Specify gradient correction using species "e"
@@ -2170,7 +2220,7 @@ A JSON specification that includes these
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+",       // Reaction string
+	    "reaction": "e -> e + e + M_plus",       // Reaction string
 	    "type": "alpha*v",                   // Rate is alpha*v
 	    "species": "e",                      // Species for v,
 	    "plot": true,                        // Plot this reaction
@@ -2182,20 +2232,23 @@ Printing rates
 ______________
 
 ``ItoKMCJSON`` can print the plasma reaction rates (including photon-generating ones) to file.
-This is done through an optional input argument ``print_rates`` in the input file (not the JSON specification).
-The following options are supported:
+This is done through the option ``print_rates`` of ``stepper.physics`` (not of the chemistry).
+The following options are supported, shown with their defaults except ``print_rates``, which is ``false`` by default:
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoKMCJSON.print_rates            = true
-   ItoKMCJSON.print_rates_minEN      = 1
-   ItoKMCJSON.print_rates_maxEN      = 1000
-   ItoKMCJSON.print_rates_num_points = 200
-   ItoKMCJSON.print_rates_spacing    = exponential
-   ItoKMCJSON.print_rates_filename   = fluid_rates.dat
-   ItoKMCJSON.print_rates_pos        = 0 0 0
+   "physics": {
+     "type": "ItoKMCJSON",
+     "print_rates": true,
+     "print_rates_minEN": 1.0,
+     "print_rates_maxEN": 1000.0,
+     "print_rates_num_points": 200,
+     "print_rates_spacing": "exponential",
+     "print_rates_filename": "fluid_rates.dat",
+     "print_rates_pos": [0.0, 0.0, 0.0]
+   }
 
-Setting ``ItoKMCJSON.print_rates`` to true in the input file will write all reaction rates as column data :math:`E/N, k(E/N)`.
+Setting ``print_rates`` to ``true`` will write all reaction rates as column data :math:`E/N, k(E/N)`.
 Here, :math:`k` indicates the *fluid rate*, so for a reaction :math:`A + B + C \xrightarrow{k}\ldots` it will include the rate :math:`k`.
 Reactions are ordered identical to the order of the reactions in the JSON specification.
 This feature is mostly used for debugging or development efforts.
@@ -2214,7 +2267,7 @@ To enable a time step calculation, specify the ``include_dt_calc`` flag in the r
     "plasma reactions":
     [
 	{
-	    "reaction": "e -> e + e + M+",
+	    "reaction": "e -> e + e + M_plus",
 	    "type": "alpha*v",     
 	    "species": "e",        
 	    "include_dt_calc": true
@@ -2234,9 +2287,10 @@ Specification of secondary particle placement is done through the JSON file by s
 Currently, new particles may be placed on the centroid, uniformly distributed in the grid cell, inherited from one of the particles that are already in the cell, or placed randomly in the downstream region of some user-defined species.
 The method is specified through the ``method`` specifier, which must either be ``centroid``, ``random``, ``parent``, or ``downstream``.
 If specifying ``downstream``, one must also include a species specifier (which must correspond to one of the plasma species).
+Without the ``particle placement`` field, new particles are placed randomly (``random``).
 
 The ``parent`` method draws one of the particles that were already in the cell, with probability proportional to its weight, and puts the new particle on top of it.
-This is the placement that introduces no sub-grid transport of its own: unlike ``random`` it does not scatter the new weight across the cell, and unlike ``centroid`` it does not pull the new weight towards the cell centre.
+This is the placement that introduces no sub-grid transport of its own: unlike ``random`` it does not scatter the new weight across the cell, and unlike ``centroid`` it does not pull the new weight towards the cell center.
 Both of those act as numerical transport terms whose magnitude is set by the grid resolution rather than by the physics.
 If the cell holds no particles of the species in question -- which happens for photoionization products -- ``parent`` falls back to ``random``.
 It also falls back to ``random`` for CDR reaction products, which have no parents at all -- see :ref:`Chap:ItoKMCCdrProducts`.
@@ -2296,7 +2350,7 @@ An example photoionization specification is then
     "photoionization":
     [
 	{
-	    "reaction": "Y + O2 -> e + O2+"
+	    "reaction": "Y + O2 -> e + O2_plus"
 	}	
     ]
 
@@ -2320,7 +2374,7 @@ In this case we modify the above into
     "photoionization":
     [
 	{
-	    "reaction": "Y + O2 -> e + O2+",
+	    "reaction": "Y + O2 -> e + O2_plus",
 	    "efficiency": 0.1
 	},
 	{
@@ -2364,7 +2418,7 @@ An example JSON specification that enables secondary electron emission due to ph
    ]
 
 The ``reaction`` field specifies which reaction is triggered: The left hand side is the primary (outgoing) species and the right hand side must contain the secondary emissions.
-The left-hand side can consist of either photons (e.g., ``Y``) or particle (e.g., ``O2+``) species.
+The left-hand side can consist of either photons (e.g., ``Y``) or particle (e.g., ``O2_plus``) species.
 The efficiency field specifies the efficiency of the reaction.
 When multiple reactions are specified, we randomly sample the reaction according to a discrete distribution with probabilities
 
@@ -2433,6 +2487,7 @@ _______________
 Charged states bound to dielectric surfaces, such as trapped electrons or adsorbed ions, can be tracked as surface species.
 They are declared in a top-level ``surface species`` array, where each entry has an ``id``, a charge number ``Z``, and an optional ``initial density`` (in :math:`\text{m}^{-2}`, zero by default).
 Species ids must be unique across the background, plasma, photon, surface, and solid species.
+Plasma, photon, surface and solid species ids are letters, digits and underscores, not starting with a digit, such as ``e_s`` for a trapped electron.
 For example:
 
 .. code-block:: json
@@ -2440,11 +2495,11 @@ For example:
    "surface species":
    [
       {
-         "id": "e(s)",
+         "id": "e_s",
 	 "Z": -1
       },
       {
-         "id": "O2+(s)",
+         "id": "O2_plus_s",
 	 "Z": 1,
 	 "initial density": 1E10
       }
@@ -2470,11 +2525,11 @@ Neutralisation is written as a reaction that consumes a surface electron, and a 
    "dielectric emission":
    [
       {
-         "reaction": "O2+ + e(s) -> (null)",
+         "reaction": "O2_plus + e_s -> (null)",
 	 "efficiency": 1.0
       },
       {
-         "reaction": "O- -> e(s)",
+         "reaction": "O_minus -> e_s",
 	 "efficiency": 1.0
       }
    ]
@@ -2490,15 +2545,15 @@ Typical reactions are capture, neutralisation, and photodetachment:
    "dielectric emission":
    [
       {
-         "reaction": "e -> e(s)",
+         "reaction": "e -> e_s",
 	 "efficiency": 1.0
       },
       {
-         "reaction": "O2+ -> O2+(s)",
+         "reaction": "O2_plus -> O2_plus_s",
 	 "efficiency": 1.0
       },
       {
-         "reaction": "Y + e(s) -> e",
+         "reaction": "Y + e_s -> e",
 	 "efficiency": 0.01
       },
       {
@@ -2522,7 +2577,7 @@ Entries that involve solid species are described in :ref:`Chap:ItoKMCSolidSpecie
    "surface reactions":
    [
       {
-         "reaction": "e(s) -> e",
+         "reaction": "e_s -> e",
 	 "rate": 1E3
       }
    ]
@@ -2550,7 +2605,7 @@ For example:
    "solid species":
    [
       {
-         "id": "e(d)",
+         "id": "e_d",
 	 "Z": -1,
 	 "mobility": {"type": "constant", "value": 1E-10},
 	 "diffusion": {"type": "constant", "value": 0.0},
@@ -2563,8 +2618,8 @@ Each solid species is transported by its own CDR solver on the solid phase, with
 The update is explicit, and the solid species restrict the time step through their CFL condition and through their dielectric relaxation time :math:`\epsilon_0/\sigma_s` with :math:`\sigma_s = \sum_s |Z_s| q_\text{e}\mu_s n_s`.
 The diffusive flux is zero through the embedded boundaries and the domain boundaries.
 
-The domain boundary conditions of the solid species do not use the ``bc`` options of the CDR solver class (e.g. ``CdrCTU.bc.x.lo``), which only apply to the CDR species in the gas.
-Instead, each solid species gives its own boundary conditions in ``domain bc``, with keys ``x.lo``, ``x.hi``, ``y.lo``, ``y.hi`` (and ``z.lo``, ``z.hi`` in 3D) and values ``outflow`` or ``wall``.
+The domain boundary conditions of the solid species do not use the ``bc`` options of the CDR solver class (e.g. ``stepper.cdr.*.bc.x.lo``), which only apply to the CDR species in the gas.
+Instead, each solid species gives its own boundary conditions in ``domain bc``, with keys ``x.lo``, ``x.hi``, ``y.lo``, ``y.hi`` (and ``z.lo``, ``z.hi`` in 3D) and values ``"outflow"`` or ``"wall"``.
 A side that is not given is ``outflow``.
 
 The space charge of the solid species enters the field solve on the solid side.
@@ -2578,11 +2633,11 @@ A solid species is injected from the surface by a ``surface reactions`` entry wi
    "surface reactions":
    [
       {
-         "reaction": "e(s) -> e(d)",
+         "reaction": "e_s -> e_d",
 	 "rate": 1E3
       },
       {
-         "reaction": "e(d) -> e(s)"
+         "reaction": "e_d -> e_s"
       }
    ]
 
@@ -2702,7 +2757,7 @@ In the example below, electrons that hit the glass are captured as surface elect
     "dielectric emission":
     [
 	{
-	    "reaction": "e -> e(s)",
+	    "reaction": "e -> e_s",
 	    "efficiency": 1.0,
 	    "surface": "glass"
 	}
@@ -2710,13 +2765,13 @@ In the example below, electrons that hit the glass are captured as surface elect
     "surface reactions":
     [
 	{
-	    "reaction": "e(s) -> e",
+	    "reaction": "e_s -> e",
 	    "rate": 1E8,
 	    "surface": "glass"
 	}
     ]
 
-The test :file:`$DISCHARGE_HOME/Exec/Tests/ItoKMC/Materials` runs this on two touching slabs of glass and polymer.
+For example, in a geometry with two touching dielectric slabs, one of glass and one of polymer, electrons that hit the glass slab are captured and desorb again, while electrons that hit the polymer slab are absorbed.
 
 .. _Chap:ItoKMCWarnings:
 		
@@ -2786,7 +2841,7 @@ Simulations that fail to stabilize, i.e., where the field strength diverges, may
 
    "plasma reactions": [
       {
-         "reaction": "e + N2 -> e + e + N2+",
+         "reaction": "e + N2 -> e + e + N2_plus",
 	 "type": "constant",
 	 "value": 1E-12,
 	 "limit max k*dt" : 2.0
@@ -2803,10 +2858,10 @@ We point out that limiting is not possible if both species on the left hand side
    The above features have been implemented in order to push the algorithm towards coarser grids and larger time steps.
    It is essential that the user checks that the model converges when these features are applied.
       
-Example programs
-================
+Examples
+========
 
-Example programs that use the Îto-KMC module are given in
+Examples that use the Îto-KMC module are given in
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/ItoKMC/AirBasic` for a basic streamer discharge in atmospheric air.
 * :file:`$DISCHARGE_HOME/Exec/Examples/ItoKMC/AirDBD` for a streamer discharge over a dielectric.
@@ -2816,15 +2871,11 @@ Example programs that use the Îto-KMC module are given in
 Setting up a new problem
 ========================
 
-New problems that use the ``ItoKMC`` physics model are best set up by using the Python tools provided with the module.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/ItoKMC/README.md
-   :language: markdown
-              
-To see the list of available options type
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME/Physics/ItoKMC
-   python setup.py --help  
+   discharge new ItoKMC mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/ItoKMC/Templates/case.json`, sets the options of ``ItoKMCGodunovStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceItoKMCGodunovStepper`.

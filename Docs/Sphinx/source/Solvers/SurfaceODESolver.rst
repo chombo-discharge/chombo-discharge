@@ -13,26 +13,15 @@ where :math:`\vec{\phi}` represents :math:`N` unknowns on the EB.
 Note that the underlying data type for :math:`\vec{\phi}` and :math:`\vec{F}` is ``EBAMRIVData``, see :ref:`Chap:MeshData`.
 Such a solver is useful, for example, as a surface charge solver where :math:`\phi` is the surface charge density and :math:`F` is the charge flux onto the EB.
 
-The surface charge solver is implemented as
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 24-29
-   :dedent: 0
-
-where :math:`N` indicates the number of variables stored in each cut cell.
+The solver is the class template :doxy:`SurfaceODESolver\<N\> <classSurfaceODESolver>`, declared in :doxy:`CD_SurfaceODESolver.H <CD__SurfaceODESolver_8H>`,
+where the template parameter :math:`N \geq 1` (default 1) indicates the number of variables stored in each cut cell.
 This solver is analogous to :ref:`Chap:MeshODESolver`, with the exception that variables are only stored on cut-cells. 
 
 Instantiation
 -------------
 
-To instantiate the solver, use one of the following constructors:
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 34-45
-   :dedent: 2
-
+To instantiate the solver, use either the default constructor ``SurfaceODESolver<N>()`` or the full constructor ``SurfaceODESolver<N>(amrMesh)``, which takes a reference to :ref:`Chap:AmrMesh`.
+Both put the solver on the primal realm and the gas phase.
 The solver also requires a reference to :ref:`Chap:AmrMesh`, and the computational geometry such that a full instantiation example is
 
 .. code-block:: c++
@@ -48,13 +37,7 @@ Setting :math:`\vec{\phi}`
 Mesh-based
 __________
 
-To set :math:`\vec{\phi}` on the mesh, one can fetch the underlying data by calling
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 214-219
-   :dedent: 2
-
+To set :math:`\vec{\phi}` on the mesh, one can fetch the underlying data by calling ``getPhi()``, which returns an ``EBAMRIVData&``.
 This returns a reference to the underlying data which is defined on all cut-cells.
 The user can then iterate through this data and set the values accordingly, see :ref:`Chap:MeshIteration`.
 
@@ -63,20 +46,16 @@ ______________
 
 To set the data directly, ``SurfaceODESolver<N>`` defines functions
 
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 192-204
-   :dedent: 2
+.. code-block:: c++
+
+   void setPhi(const Real a_phi);                // Same value for all components
+   void setPhi(const std::array<Real, N>& a_phi); // One value per component
+   void setPhi(const EBAMRIVData& a_phi);         // Copy from mesh data with N components
 
 Setting :math:`\vec{F}`
 --------------------------
 
-In order to set the right-hand side of the equation, functions exist that are entirely analogous to the function signatures for setting :math:`\vec{\phi}`:
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 228-255
-   :dedent: 2
+In order to set the right-hand side of the equation, functions exist that are entirely analogous to the function signatures for setting :math:`\vec{\phi}`: ``getRHS()`` returns the underlying data, and ``setRHS`` takes either a single value for all components, a ``std::array<Real, N>``, or an ``EBAMRIVData`` with :math:`N` components.
 
 Resetting cells
 ---------------
@@ -86,30 +65,25 @@ The information about whether or not a cut-cell is on the dielectric or electrod
 
 The function signatures are
 
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 302-338
-   :dedent: 2
+.. code-block:: c++
+
+   void resetElectrodes(const Real a_value);
+   void resetElectrodes(EBAMRIVData& a_phi, const Real a_value) const;
+
+   void resetDielectrics(const Real a_value);
+   void resetDielectrics(EBAMRIVData& a_phi, const Real a_value) const;
+
+The first version of each sets :math:`\vec{\phi}` in the electrode (or dielectric) cut-cells, while the second version sets the values in the input data holder.
+Ghost cells are not included.
 
 Note that one can always call ``SurfaceODESolver<N>::getPhi()`` to iterate over other types of cell subsets and set the values from there.
 
 Regridding
 ----------
 
-When regridding the ``SurfaceODESolver<N>``, one must first call
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 283-290
-   :dedent: 2
-
+When regridding the ``SurfaceODESolver<N>``, one must first call ``preRegrid(lbase, oldFinestLevel)``.
 This must be done *before* :ref:`Chap:AmrMesh` creates the new grids, and will store :math:`\vec{\phi}` on the old mesh.
-After :ref:`Chap:AmrMesh` has generated the new grids, :math:`\vec{\phi}` can be interpolated onto the new grids by calling
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
-   :language: c++
-   :lines: 292-300
-   :dedent: 2
+After :ref:`Chap:AmrMesh` has generated the new grids, :math:`\vec{\phi}` can be interpolated onto the new grids by calling ``regrid(lmin, oldFinestLevel, newFinestLevel)``.
 
 Note that when interpolating to the new grids one can choose to initialize data in the new cells using the value in the underlying coarse cells, i.e.
 
@@ -131,16 +105,14 @@ which gives
 
 where :math:`\mathbf{i}_{\textrm{fine}}` is the set of cut-cells that occur when refining the coarse-grid cut-cell :math:`\mathbf{i}_{\textrm{coar}}` and :math:`r` is the refinement factor between the two grid levels. 
 In this case :math:`\vec{\phi}` is strictly conserved.
-Users can switch between these two methods by specifying the proper configuration option in the configuration file.
+Users can switch between these two methods with the option ``regrid``, which is ``"conservative"`` (the default) or ``"arithmetic"``.
 
-Input options
--------------
+Options
+-------
 
-Several input options are available for configuring the run-time configuration of ``SurfaceODESolver``, which are listed below
-
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.options
-   :caption: Input options for the ``SurfaceODESolver<N>`` class.
-	     All options are run-time configurable.   
+The options of ``SurfaceODESolver`` are set in its block of the case file, which is ``stepper.surface`` in the time steppers that have one, such as those of ``CdrPlasma`` and ``ItoKMC``.
+They are listed with their defaults and descriptions in :ref:`Chap:ReferenceSurfaceODESolver`.
+All options can be changed while running.
 
 .. note::
 

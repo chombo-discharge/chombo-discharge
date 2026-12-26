@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "dim": "2",
+  "app": {
+    "input_file": "input_data.dat",
+    "num_points": 12345
+  }
+}

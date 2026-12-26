@@ -600,7 +600,7 @@ EBCoarseToFineInterp::interpolateConservativeSlope(EBCellFAB&          a_fineDat
       RealVect      delta  = (RealVect(fineIV) - m_refRat * RealVect(coarIV) + 0.5 * (1.0 - m_refRat)) / m_refRat;
 
       // In an axisymmetric build the outer finer cells hold more volume, so the slope is taken about the r-weighted
-      // mean of the finer cells' centres, which the volumes of the slope's term then sum to zero over.
+      // mean of the finer cells' centers, which the volumes of the slope's term then sum to zero over.
       if (Measure::axisymmetric && dir == 0) {
         Real mean = 0.0;
 

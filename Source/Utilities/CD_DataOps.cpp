@@ -3163,7 +3163,7 @@ DataOps::setValue(LevelData<EBFluxFAB>&                           a_lhs,
       const EBISBox& ebisbox = lhs.getEBISBox();
       const Box      facebox = surroundingNodes(box, dir);
 
-      // The face centre: on the low face of the cell in direction dir, and at the cell centre in the other directions.
+      // The face center: on the low face of the cell in direction dir, and at the cell center in the other directions.
       const RealVect faceOffset = 0.5 * (RealVect::Unit - BASISREALV(dir));
 
       // Not auto-vectorizable: the std::function callback cannot be inlined into the SIMD loop.

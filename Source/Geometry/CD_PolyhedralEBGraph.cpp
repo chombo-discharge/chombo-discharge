@@ -578,7 +578,7 @@ PolyhedralEBGraph::defineCells(const BaseIF&                          a_function
 
     Vector<CutCellSurface>& surfaces = kept[din];
 
-    // a neighbour filled on this level, or a cell the coarser level filled
+    // a neighbor filled on this level, or a cell the coarser level filled
     auto filledNeighbour = [&](const IntVect& a_other, const BaseFab<signed char>& a_unresolved) -> bool {
       if (a_unresolved.box().contains(a_other) && a_unresolved(a_other, 0) != s_notFilled) {
         return true;
@@ -621,7 +621,7 @@ PolyhedralEBGraph::defineCells(const BaseIF&                          a_function
                                            m_dx,
                                            a_fillSplitFluid);
 
-    // Counted over the cells this box owns, not over the ring it also filled: neighbouring boxes reach into
+    // Counted over the cells this box owns, not over the ring it also filled: neighboring boxes reach into
     // one another's ring, and a cell counted there would be reported once per box that reaches it.
     for (BoxIterator bit(box); bit.ok(); ++bit) {
       if (unresolved(bit(), 0) != s_notFilled) {
@@ -635,7 +635,7 @@ PolyhedralEBGraph::defineCells(const BaseIF&                          a_function
       CutCellSurface surface;
 
       // A cell the finer level carries is described there. It is classified from its corners so that its
-      // neighbours read a state for it, but no crossing is solved for, no body is built, and it is not a cut cell
+      // neighbors read a state for it, but no crossing is solved for, no body is built, and it is not a cut cell
       // of this level; its faces stay closed, since what opens onto it is the finer level's to say.
       if (refined(iv, 0) != 0) {
         PolyhedralEB::fillCorners(surface, nodeValues, iv);
@@ -696,8 +696,8 @@ PolyhedralEBGraph::defineCells(const BaseIF&                          a_function
         }
 
         // A body with nothing in it is a regular cell. Nothing else is discarded: a cell's interface is what
-        // closes the surface against its neighbours, so a cell dropped for holding little would leave a hole
-        // exactly the size of what it held, and no repair on the neighbours' faces can put it back. The volume
+        // closes the surface against its neighbors, so a cell dropped for holding little would leave a hole
+        // exactly the size of what it held, and no repair on the neighbors' faces can put it back. The volume
         // threshold that keeps such cells out of the index space is applied where the index space is built,
         // which is where its reason -- a solver that would rather not see a cell of no volume -- applies.
         if (PolyhedralEB::isDust(body) && !nextToFilled) {
@@ -738,7 +738,7 @@ PolyhedralEBGraph::defineCells(const BaseIF&                          a_function
       }
 
       // The surface is kept wherever the corners disagree, whatever the cell became: a cell dropped as dust or
-      // filled still has its crossings on edges its neighbours and the coarser level share, and those are data the
+      // filled still has its crossings on edges its neighbors and the coarser level share, and those are data the
       // coarser level stitches from, never recomputed from the function.
       //
       // A cell beside one the finer level carries keeps its surface whatever it is: the finer level may describe the
@@ -1322,7 +1322,7 @@ PolyhedralEBGraph::addCarriedGhostCutCells(const LevelData<BaseFab<signed char>>
 
     IntVectSet& cut = m_cutCells[din];
 
-    // The surfaces are kept with ghost cells, so that a box holds its neighbours' cut cells' surfaces as well: each
+    // The surfaces are kept with ghost cells, so that a box holds its neighbors' cut cells' surfaces as well: each
     // box's set takes in the ghost cells that are cut and that some tile carries, which is exactly the set the owning
     // tiles hold in that region, and an exchange fills them.
     for (BoxIterator bit(grown); bit.ok(); ++bit) {
@@ -1864,7 +1864,7 @@ PolyhedralEBGraph::link(PolyhedralEBGraph& a_coarse, const PolyhedralEBGraph& a_
     BaseFab<signed char>&       faces   = a_coarse.m_faceStates[din];
 
     // The coarse level was told its covered region when it was defined, from the same tiles the fine level is
-    // built over, so the two must agree cell for cell -- over the box and the two ghost cells a neighbour's body on
+    // built over, so the two must agree cell for cell -- over the box and the two ghost cells a neighbor's body on
     // a level boundary reads. A disagreement means the levels were not built from one set of tiles.
     for (BoxIterator bit(grow(box, 2) & domainBox); bit.ok(); ++bit) {
       if ((refined(bit(), 0) != 0) != (marker(bit(), 0) != 0)) {
@@ -1886,7 +1886,7 @@ PolyhedralEBGraph::link(PolyhedralEBGraph& a_coarse, const PolyhedralEBGraph& a_
         continue;
       }
 
-      // an open face of an unrefined cell onto a refined neighbour is described by the fine level
+      // an open face of an unrefined cell onto a refined neighbor is described by the fine level
       for (int dir = 0; dir < SpaceDim; dir++) {
         for (int side = 0; side < 2; side++) {
           const int face = 2 * dir + side;

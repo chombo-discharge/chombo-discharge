@@ -2,7 +2,7 @@
 
 ## 0. Working agreement — git, pull requests, and code design (read first)
 
-These rules override anything else in this file and any default tooling behaviour.
+These rules override anything else in this file and any default tooling behavior.
 
 - **Never perform outward-facing or history-affecting git/GitHub actions without first asking
   the user and receiving explicit permission.** This includes, but is not limited to: creating
@@ -72,19 +72,21 @@ Worked examples of what these rules exist to prevent are collected in
 
 ## 1. Building the code
 
-chombo-discharge uses the Chombo GNU makefile build system. Two environment variables must be
-set before any build:
+chombo-discharge uses the Chombo GNU makefile build system. `./configure` writes the per-machine
+configuration (`Submodules/Chombo-3.3/lib/mk/Make.defs.local`: compilers, MPI, HDF5, LAPACK, and
+`--cxxflags` as `XTRACXXFLAGS`) and what `make install` needs (`config.mk`: `--prefix`, and `--dims=2,3,rz`
+for the dimensions to install):
+
+```bash
+./configure --prefix=$HOME/opt/chombo-discharge    # --force replaces an existing configuration
+make -j8 install
+```
+
+The top-level makefile needs no environment variables. Builds inside `Exec/` need `DISCHARGE_HOME`;
+`CHOMBO_HOME` defaults to the submodule:
 
 ```bash
 export DISCHARGE_HOME=/path/to/chombo-discharge
-export CHOMBO_HOME=/path/to/Chombo/lib
-```
-
-A per-machine `Make.defs.local` file in `Lib/Local/` controls compiler, MPI, HDF5, and
-optimisation flags. Copy the template and edit it for the local machine:
-
-```bash
-cp Lib/Local/Make.defs.local.template Lib/Local/Make.defs.<hostname>
 ```
 
 ### Building the core library
@@ -106,11 +108,11 @@ Common make flags (append to any of the above):
 |------|--------|-------|
 | `DIM` | `2`, `3` | Spatial dimension (default 2) |
 | `DEBUG` | `TRUE`, `FALSE` | Enables assertions and debug symbols |
-| `OPT` | `HIGH`, `FALSE` | Optimisation level |
+| `OPT` | `HIGH`, `FALSE` | Optimization level |
 | `MPI` | `TRUE`, `FALSE` | Build with MPI |
 | `USE_HDF` | `TRUE`, `FALSE` | Build with HDF5 I/O |
 
-Example: 3-D MPI optimised build:
+Example: 3-D MPI optimized build:
 
 ```bash
 make -j$(nproc) DIM=3 MPI=TRUE OPT=HIGH
@@ -149,25 +151,27 @@ make pristine    # Full clean including Chombo
 
 ### Running a test
 
-After building, run the executable from its directory (it reads a `.inputs` file):
+Every run reads a JSON case file. A case that uses only library classes runs with the shared
+executable (`Exec/Discharge`), through the `discharge` launcher:
 
 ```bash
 cd Exec/Tests/Electrostatics/RodSphere
-./main.Linux.64.g++.gfortran.DEBUG.OPT.MPI.ex regression2d.inputs
+discharge run regression2d.json -np 4
+discharge check regression2d.json    # validate the case without running it
 ```
 
-With MPI:
+A directory with its own `main.cpp` builds its own executable, which takes the case as its argument:
 
 ```bash
-mpirun -np 4 ./main.Linux.64.g++.gfortran.DEBUG.OPT.MPI.ex regression2d.inputs
+mpirun -np 4 ./main2d.<config>.ex example.json
 ```
 
 Output goes to `pout.<rank>` files and HDF5 plot/checkpoint files in `plt/`, `chk/`, etc.
 
 ### Regression tests
 
-Each test directory contains `regression2d.inputs` and/or `regression3d.inputs`. These are the
-canonical reference inputs. Running with these inputs and checking that the simulation completes
+Each test directory contains `regression2d.json` and/or `regression3d.json`. These are the
+canonical reference cases. Running these cases and checking that the simulation completes
 without assertion failures or NaNs is the baseline regression check.
 
 `Exec/Tests/tests.py` automates this across the whole suite, including an exact HDF5 comparison
@@ -291,7 +295,7 @@ Group and order includes as follows; precede each non-empty group with a comment
 #include <iostream>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <LevelData.H>
 #include <EBISBox.H>
 
 // Our includes
@@ -311,6 +315,26 @@ and closed with:
 // ... declarations ...
 #include <CD_NamespaceFooter.H>
 ```
+
+### Input settings
+
+Bad input stops the run before the first step. Never accept it with a warning, and never fall back to a default
+when a given value cannot be used.
+
+- **Every key a class reads is declared in its `Options` table** (`Source/Case/CD_Options.H`): type, default or
+  `optional()`, limits, `choices()`, and whether it may change while running. `Options` then rejects unknown keys,
+  wrong types, out-of-range values and unknown choices, and the key appears in the schema and the reference docs. Do
+  not read case JSON directly.
+- **JSON that a class parses itself** (a chemistry) goes through `Source/Case/CD_JsonChecks.H`:
+  `JsonChecks::unknownKeys` for the keys of every object it reads, and `JsonChecks::get<T>`/`JsonChecks::value<T>`
+  for every value. nlohmann's own `get<T>()` silently converts `2.5` to the integer `2` and `true` to the number
+  `1`. A parser that gains a key must also add it to the allowed set of its object.
+- **Errors name the path of the key** and, for unknown keys, the allowed keys and the likely misspelling.
+- **The only warnings:** a nonzero third vector component in 2D/RZ (ignored), and the run-time re-read of a changed
+  case file (a file that cannot be read, or a change to an option that cannot change while running, keeps the old
+  settings). `ItoKMCJSON.unknown_keys = warn` is an explicit opt-out. Do not add new ones.
+- New options get a default where a reasonable value exists without knowing the problem, and none otherwise. Never
+  add an option whose effect is to override other explicit settings.
 
 ---
 
@@ -352,7 +376,7 @@ For implementation files `@brief` must read `"Implementation of <header>.H"`:
   line, clang-format treats the block interior as opaque text and can neither detect nor repair
   indentation drift (e.g. from a namespace that used to nest more deeply).
 - Every function — public, protected, or private — must have at minimum a `@brief`.
-- Expand into `@brief` + `@details` where the behaviour is non-obvious.
+- Expand into `@brief` + `@details` where the behavior is non-obvious.
 - Document **all** parameters with `@param[in]`, `@param[out]`, or `@param[in,out]`.
   The direction tag is mandatory; `@param[inout]` is **invalid** — use `@param[in,out]`.
 - Document return values with `@return`.
@@ -373,34 +397,52 @@ Every `.H` and `.cpp` file must carry a REUSE-compliant SPDX block at the very t
 Use `reuse annotate` to apply it, then remove any leftover legacy `/* chombo-discharge … */`
 block manually.
 
-**Do not** add SPDX comment headers to `.options` or `.inputs` files — `REUSE.toml` covers
-them via glob patterns.
+**Do not** add SPDX comment headers to `.json` case files — `REUSE.toml` covers them via glob
+patterns.
 
-### Options and inputs file headers
+### What goes in the Sphinx pages, and what goes in the headers
 
-Every `.options` and `.inputs` file must begin with a three-line banner:
+The two documentation systems have different readers, and each kind of content has one home. When text is in the
+wrong one, move it (never just delete it): a trimmed Sphinx passage's substance goes into the header comment at the
+code it describes, unless it is already there.
 
-```
-# ====================================================================================================
-# ClassName class options
-# ====================================================================================================
-```
+**The Sphinx pages (`Docs/Sphinx/source/`) are a user guide.**
+- They explain concepts (what something is and why it exists), how to set up and run cases, how to write physics
+  against the library, and how to choose between options.
+- Library pages say which classes and functions to use for what, with a `:doxy:` link to their Doxygen page
+  (`` :doxy:`TimeStepper <classTimeStepper>` ``), and the choices a user makes. Short hand-written snippets
+  (`.. code-block::`) are fine where code helps; anything longer belongs in an example and its page.
+- No implementation details: no internal helper classes, data layouts, step-by-step algorithms, or which member
+  calls which.
+- No measured numbers (timings, speed-ups, memory). Explain a choice in words: which is faster, and why.
+  Specified limits of the API stay.
 
-`ClassName` must match the C++ class name exactly. Nothing may appear before this block.
+**The Doxygen and in-file comments serve users on top and maintainers below.**
+- `@brief`, `@param`, `@return` state the contract a user relies on.
+- `@details` carries what a maintainer needs: the algorithm, invariants and the reasons for the design, in words.
+- Plain `//` comments inside a function explain the code next to them.
 
-### Sphinx `literalinclude` line references
+### Rules for the docs
 
-`Docs/Sphinx/source/*.rst` files pull excerpts from C++ source via `.. literalinclude::` with
-an absolute `:lines: N-M` (optionally several comma-separated ranges), an optional `:dedent: N`,
-and an optional `:emphasize-lines:` (a position *relative* to the rendered excerpt). None of
-these survive a reformat of the referenced source unscathed: a mass reformat that shifts line
-counts or indentation silently invalidates them. Some drift is loud (`sphinx-build -W`
-warnings: bad dedent, an unparsable excerpt); some is **silent** — a still-valid-looking but
-wrong excerpt, with no warning at all.
+- **`literalinclude` is banned in `Docs/Sphinx/source/`.** Excerpts cut by line number go stale silently when the
+  source changes. Link the Doxygen page with the `:doxy:` role instead, after checking that the target exists: build
+  Doxygen (`doxygen Docs/doxygen.conf`) and look for the file under `Docs/doxygen/html/` (namespaced classes are
+  mangled, e.g. `classPhysics_1_1CdrPlasma_1_1CdrPlasmaJSON`). The `check-docs` hook (`CheckDocs.py`) enforces the
+  ban; it is a floor, not a replacement for reading the pages.
+- **American English** everywhere: docs, comments, option descriptions, commit messages and pull requests (color,
+  center, behavior, neighbor, gray, modeling, labeled). Code identifiers are left as they are.
+- **No history** in the docs or comments: no "formerly", "used to", "replaces the old"; state what is true now.
+- **Docs change in the same PR as the code.** A change of a documented behavior, option or class updates the
+  `.rst` pages too.
+- **Point users to examples, not tests.** To show how something is used, cite an `Exec/Examples` case that has a
+  page in the docs, or describe it inline. `Exec/Tests` are for checking behavior; cite them only in the
+  contributor pages.
+- **Audit the docs of every PR before it leaves draft**, with the `docs-audit` skill
+  (`.claude/skills/docs-audit/SKILL.md`), even if not asked.
 
-`pre-commit run --all-files` does **not** catch this — the `sphinx-build` hook is
-`stages: [manual]`. After any change that reformats `Source`/`Physics`/`Exec` C++
-files, explicitly rebuild the docs and check for new warnings:
+### Building the docs
+
+The `sphinx-build` pre-commit hook is `stages: [manual]`, so build by hand after changing pages or headers:
 
 ```bash
 cd Docs/Sphinx
@@ -410,31 +452,16 @@ python3 -m sphinx -W --keep-going -b html source build/html
 (Use `python3 -m sphinx`, not the bare `sphinx-build` executable — on at least one dev machine
 that name resolves to an unrelated, incompatible Sphinx install.)
 
-To fix drifted directives, don't fuzzy-match text across the reformat — clang-format joining
-two lines with no whitespace between them, duplicate content elsewhere in the file, and no way
-to confirm a match is unique all make that unreliable. Instead, track exact positions through
-the reformat itself:
+The docs use the Shibuya theme, with the versions CI pins. Build in a virtual environment holding
+exactly those:
 
-1. In a **pristine pre-reformat copy** of the tree, insert unique marker comments
-   (`// LITINC_BEGIN_<id>` / `// LITINC_END_<id>`) at the exact line boundaries each
-   directive's `:lines:` (and each `:emphasize-lines:` sub-range, mapped to absolute line
-   numbers by walking the `:lines:` ranges cumulatively) currently captures. When a file needs
-   several marker pairs, insert them via one globally-sorted list of insertion actions
-   (descending by target position) — pairing insertions independently breaks on nested or
-   overlapping ranges.
-2. Run the *exact* same reformatting pipeline (same tool versions, same settings, same scripts)
-   over this marked copy.
-3. Grep for each marker's new line number, then translate marked-tree line numbers back to
-   real (unmarked) line numbers by counting marker lines that precede a given point *in the
-   same file* — not by using a marker's own line number ± 1 directly, which undercounts once
-   multiple markers stack up near each other.
-4. Recompute `:lines:`/`:dedent:`/`:emphasize-lines:` purely from marker positions and patch
-   the real `.rst` files.
+```bash
+python3 -m venv ~/docvenv
+~/docvenv/bin/pip install sphinx==9.1.1 shibuya==2026.7.12 sphinxcontrib-bibtex
+```
 
-Verify by re-rendering the old and new excerpts (dedent applied, comment decoration stripped)
-and comparing at the **word** level, not the line level — `ReflowComments` legitimately
-rewraps a single long line into several, which a line-by-line comparison flags as a false
-mismatch.
+Our colors, widths and landing-page parts live in `Docs/Sphinx/source/_static/my_theme.css`.
+Shibuya does not support the `singlehtml` builder; `html` and `latex` work.
 
 ---
 
@@ -454,10 +481,9 @@ pre-commit run --all-files  # run all hooks on every file
 |------|----------------|
 | `clang-format` | C++ formatting (`.clang-format` config) |
 | `clang-tidy` | Static analysis (requires `compile_commands.json`; skipped in CI) |
-| `reuse` | REUSE/SPDX licence compliance |
+| `reuse` | REUSE/SPDX license compliance |
 | `codespell` | Spelling in `Source/`, `Docs/`, `Exec/`, `Physics/` |
-| `format-input-files` | Banner comment format in `.options`/`.inputs` |
-| `check-literalincludes` | Validates all `.. literalinclude::` paths in RST files |
+| `check-docs` | `CheckDocs.py`: fails if any `.. literalinclude::` is left in `Docs/Sphinx/source` |
 | `doxygen-check` | Runs `doxygen Docs/doxygen.conf`; fails if warnings remain |
 
 ### CI jobs (`.github/workflows/CI.yml`)
@@ -469,7 +495,7 @@ pre-commit run --all-files  # run all hooks on every file
 | `Codespell` | Ubuntu | `codespell` spelling check |
 | `Linux-GNU` | Ubuntu | Full 2-D build with GCC (needs Formatting + REUSE + Codespell) |
 | `Linux-oneAPI` | Ubuntu | Full 2-D build with Intel oneAPI (same dependencies) |
-| `Build-documentation` | Ubuntu | Doxygen HTML + Sphinx HTML; literalinclude validation |
+| `Build-documentation` | Ubuntu | `CheckDocs.py`, Doxygen HTML, Sphinx HTML and PDF |
 | `CI-passed` | — | Final gate job that all others must satisfy |
 
 ### Codespell ignore list (`.codespellignore`)

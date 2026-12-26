@@ -70,7 +70,7 @@ The user *can* specify a number of ghost cells for his/hers application code dir
    EBAMRCellData myData;
    m_amr->allocate(myData, "myRealm", phase::gas, numComps, 5*IntVect::Unit);
 
-If the user does not specify the number of ghost cells when calling ``AmrMesh::allocate``, :ref:`Chap:AmrMesh` will use the default number of ghost cells specified in the input file.
+If the user does not specify the number of ghost cells when calling ``AmrMesh::allocate``, :ref:`Chap:AmrMesh` uses the number of ghost cells set by ``mesh.num_ghost`` in the case file.
 
 .. _Chap:MeshIteration:
 
@@ -179,7 +179,7 @@ For example:
       }
    }
 
-There are loops available for other types of data (e.g., face-centered data), see the `BoxLoop documentation <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/CD__BoxLoops_8H.html>`_.
+There are loops available for other types of data (e.g., face-centered data), see the :doxy:`BoxLoops documentation <CD__BoxLoops_8H>`.
 
 .. _Chap:Coarsening:
 
@@ -187,22 +187,24 @@ Coarsening data
 ---------------
 
 Coarsening of data implies replacing the coarse-grid data that lies underneath a fine grid by some average of the fine-grid data.
-We currently support the following coarsening algorithms:
+The following coarsening algorithms are available:
 
 * Arithmetic coarsening, in which the coarse-grid value is simply the average of the fine-grid values.
 * Conservative coarsening, in which the coarse-grid value is the conservative average of the fine-grid values.
   This implies that the total mass on the coarse-grid cell is identical to the total mass in the fine-grid cells from which one coarsened. 
 * Harmonic, in which the coarse-grid value is the harmonic average of the fine-grid cell values.
 
-These functions are available for cell-centered data, cut-cell data, and face-centered data.
-Multiple signatures for this functionality exist, see the code-block below.
+These functions are available for cell-centered data, cut-cell data, and face-centered data, on a single phase (``EBAMRCellData``, ``EBAMRFluxData``, ``EBAMRIVData``) or on both phases (``MFAMRCellData``, ``MFAMRFluxData``).
+:ref:`Chap:AmrMesh` has one function per method, ``arithmeticAverage``, ``conservativeAverage`` and ``harmonicAverage``, and a function ``average`` that takes the method as an argument (``Average::Arithmetic``, ``Average::Conservative`` or ``Average::Harmonic``).
+For example, coarsening gas-phase data conservatively over the whole hierarchy is done by
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 782-790,815-823,852-864
-   :dedent: 2
-   :language: c++
-	    
-See the `AmrMesh API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classAmrMesh.html>`_ for further details. 
+.. code-block:: c++
+
+   m_amr->conservativeAverage(data, m_realm, phase::gas);
+   m_amr->average(data, m_realm, phase::gas, Average::Conservative); // Same thing
+
+The cell-centered versions can also coarsen only some of the components.
+See the :doxy:`AmrMesh API <classAmrMesh>` for all signatures.
 
 .. _Chap:GhostCells:
 
@@ -214,21 +216,28 @@ This process adheres to the following rules:
 
 #. Within a grid level, cells are always filled from neighboring grid patches without interpolation.
 #. Around the halo zone (see :numref:`Fig:EBAMRData`), ghost cells are filled using slope-limited interpolation *from the coarse grid only*.
-   Currently, this slope is calculated with a minmod limiter, although support for superbee, piecewise constant, and van Leer limiters are also implemented.
+   This slope is calculated with a minmod limiter, although support for superbee, piecewise constant, and van Leer limiters are also implemented.
 
-The signatures for updating the ghost cells are:
+The ghost cells of all levels are updated with
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1332-1340
-   :dedent: 2
-   :language: c++
+.. code-block:: c++
 
-As one alternative, one can update ghost cells on a single grid level:
+   void
+   interpGhost(EBAMRCellData& a_data, const std::string& a_realm, const phase::which_phase a_phase) const;
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1341-1355
-   :dedent: 2
-   :language: c++
+   void
+   interpGhost(MFAMRCellData& a_data, const std::string& a_realm) const;
+
+As one alternative, one can update the ghost cells of a single grid level from the data on the next coarser level:
+
+.. code-block:: c++
+
+   void
+   interpGhost(LevelData<EBCellFAB>&       a_fineData,
+               const LevelData<EBCellFAB>& a_coarData,
+               const int                   a_fineLevel,
+               const std::string&          a_realm,
+               const phase::which_phase    a_phase) const;
 
 
 Strictly speaking it is also possible to update ghost cells using the multigrid interpolator, but this will only fill a single layer of ghost cells around the halo zone (except near the cut-cells where additional cells are filled).
@@ -247,20 +256,28 @@ If one needs data on a grid level where no data already exists, it is possible t
 
 The interpolation function that fills fine-grid data from a coarse grid has the following signature:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 1421-1441
-   :dedent: 2
-   :language: c++
+.. code-block:: c++
+
+   void
+   interpToNewGrids(EBAMRCellData&                   a_newData,
+                    const EBAMRCellData&             a_oldData,
+                    const phase::which_phase         a_phase,
+                    const int                        a_lmin,
+                    const int                        a_oldFinestLevel,
+                    const int                        a_newFinestLevel,
+                    const EBCoarseToFineInterp::Type a_type);
+
+Versions for ``MFAMRCellData`` and ``EBAMRIVData`` also exist.
 
 Here, the user must supply both the old data and the new data, as well as on which grid levels the interpolation will take place.
 The final argument ``a_type`` is the interpolation type.
-We currently support the following interpolation methods:
+The following interpolation methods are available (see :doxy:`EBCoarseToFineInterp <classEBCoarseToFineInterp>`):
 
 * ``Type::PWC``, which is piecewise-constant interpolation where the fine-cell data is filled with the coarse-cell values.
 * ``Type::ConservativePWC``, which is a piecewise-constant interpolation that is also conservative (i.e., volume-weighted).
 * ``Type::ConservativeMinMod``, which is a conservative interpolation method that uses the minmod limiter.
 * ``Type::ConservativeMonotonizedCentral``, which is a conservative interpolation method that uses the van Leer limiter. 
-* ``Type::Superbee``, which is a conservative interpolation method that uses the superbee limiter.
+* ``Type::ConservativeSuperbee``, which is a conservative interpolation method that uses the superbee limiter.
   
 Note that there is no "correct" interpolation method, but we note that we typically use a conservative minmod limiter in ``chombo-discharge``.
 
@@ -300,15 +317,16 @@ Once this neighborhood of cells is obtained, we compute the gradient using the p
    The green stencil shows a similar 5-point stencil on the fine side of the refinement boundary; the stencil reaches over the refinement boundary and into one ghost cell.
    The blue stencil shows a much more complex stencil which is computed using a least squares reconstruction procedure. 
 
-To compute gradients of a scalar, one can simply call ``AmrMesh::computeGradient(...)`` functions:
+To compute gradients of a scalar, one can simply call ``AmrMesh::computeGradient(...)`` functions, e.g., for the cell-centered gradient of gas-phase data:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 458-471
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
 
+   m_amr->interpGhost(phi, m_realm, phase::gas);
+   m_amr->computeGradient(gradPhi, phi, m_realm, phase::gas);
+
+There are also versions that compute the gradient on faces (``EBAMRFluxData``), and versions for data on both phases (``MFAMRCellData``).
 We reiterate that ghost cells must be updated *before* calling this routine.
-See :ref:`Chap:AmrMesh` or refer to the `AmrMesh API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classAmrMesh.html>`_ for further details.
+See :ref:`Chap:AmrMesh` or refer to the :doxy:`AmrMesh API <classAmrMesh>` for further details.
 
 .. _Chap:CopyingData:
 
@@ -322,12 +340,18 @@ This version requires that the source and destination data holders are defined o
 
 A more general version is supplied by :ref:`Chap:AmrMesh`, and has the following structure:
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.H
-   :lines: 102-120
-   :language: c++
-   :dedent: 2
+.. code-block:: c++
 
-In the above code, ``a_dst`` and ``a_src`` are the destination and source data holders for the copy.
+   template <typename T>
+   void
+   copyData(EBAMRData<T>&       a_dst,
+            const EBAMRData<T>& a_src,
+            const Interval&     a_dstComps,
+            const Interval&     a_srcComps,
+            const CopyStrategy& a_toRegion   = CopyStrategy::Valid,
+            const CopyStrategy& a_fromRegion = CopyStrategy::Valid) const noexcept;
+
+Here, ``a_dst`` and ``a_src`` are the destination and source data holders for the copy.
 These need not be defined on the same :ref:`Chap:Realm`.
 Similarly, the ``a_dstComps`` and ``a_srcComps`` indicate the source and destination variables to be copied, which must have the same size.
 The final two arguments indicate which regions will be copied from.
@@ -342,7 +366,7 @@ We have prototyped functions for many common data operations in a static class `
 
 .. tip::
    
-   For the full ``DataOps`` API, see the `DataOps documentation <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classDataOps.html>`_.
+   For the full ``DataOps`` API, see the :doxy:`DataOps documentation <classDataOps>`.
    
 ``DataOps`` contains numerous functions for operating on various template specializations of ``EBAMRData<T>`` (see :ref:`Chap:MeshData`).
 For example, ``DataOps`` contains functions for scaling data, incrementing data, averaging cell-centered data onto faces, and many more.
