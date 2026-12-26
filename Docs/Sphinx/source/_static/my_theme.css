@@ -1,8 +1,4 @@
-.wy-nav-content {
-    max-width: 960px !important;
-}
-
-/* BEGIN Fix the sphinx_rtd misplaced equation label */
+/* BEGIN An equation's number to the right of it, and its link shown on hover */
 .eqno {
     margin-left: 5px;
     float: right;
@@ -16,12 +12,117 @@
     visibility: visible;
     margin-right: -0.7em;
 }
-/* END Fix the sphinx_rtd misplaced equation label */
+/* END An equation's number */
 
-.rst-content .api .admonition-title {
-   background: #b99976
+/* BEGIN The landing page's two doors: Run a case, and Write physics in C++ */
+.cd-doors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    margin: 1.5em 0;
 }
+.cd-door {
+    flex: 1 1 18em;
+    display: block;
+    padding: 1em 1.2em;
+    border: 1px solid var(--accent-9, #2980b9);
+    border-radius: 6px;
+}
+.yue a.cd-door,
+.yue a.cd-door * {
+    text-decoration: none;
+}
+.cd-door:hover {
+    background: var(--accent-a3, #f0f6fb);
+}
+.cd-door strong {
+    display: block;
+    font-size: 1.15em;
+    margin-bottom: 0.3em;
+}
+.cd-door span {
+    color: var(--sy-c-light, #404040);
+}
+/* END The landing page's two doors */
 
-.rst-content .api {
-   background: #e5d3b3
+/* BEGIN Shibuya's dark mode in navy rather than near black */
+html.dark {
+    --sy-c-background: #0f1b2d;
+    --sy-c-surface: #16243a;
+    --sy-c-background-dropback: #0f1b2dcc;
+    --sy-c-foot-background: #0b1422;
+    /* Contrast of at least 4.5 against both navies: the current page in the sidebar and the links' underlines in a
+       lighter blue, and the numbers of ordered lists in the lighter gray of secondary text. */
+    --sy-c-link: #5aaeff;
+    --yue-c-ol-marker: var(--gray-11);
+    /* Scroll bars and form controls in dark colors too, not the browser's light ones */
+    color-scheme: dark;
 }
+html.dark,
+html.dark * {
+    scrollbar-color: #33476a #0f1b2d;
+}
+/* Figures drawn for a white page (black lines on a transparent or white background) on a light card in dark mode */
+html.dark figure img,
+html.dark .figure img,
+html.dark img.align-center {
+    background: #f4f6f9;
+    border-radius: 6px;
+    padding: 0.5rem;
+}
+/* END Shibuya's dark mode */
+
+/* BEGIN A wider page: the content (the page and its table of contents) up to 72rem instead of Shibuya's 64rem, and the
+   page itself up to 60rem where the table of contents is folded away; tables, code and figures need the width */
+.sy-content {
+    max-width: 72rem;
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+    .sy-main {
+        max-width: 60rem;
+    }
+}
+/* END A wider page */
+
+/* BEGIN The landing page's animation, as wide as a figure */
+.cd-hero {
+    margin: 1.5em auto;
+    text-align: center;
+}
+.cd-hero img {
+    width: 90%;
+    max-width: 28rem;
+    height: auto;
+    border-radius: 6px;
+}
+.cd-hero figcaption {
+    color: var(--sy-c-light, #404040);
+    font-size: 0.9em;
+}
+/* END The landing page's animation */
+
+/* BEGIN The sidebar's hierarchy: the group titles (Getting started, Cases, ...) larger, bold and tinted (blue in light mode, orange in dark), the
+   pages under them in the text's color and medium weight, and the sections inside a page in the secondary color */
+.globaltoc .caption {
+    color: var(--sy-c-heading);
+    color: color-mix(in srgb, var(--accent-11) 90%, var(--sy-c-heading));
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+html.dark .globaltoc .caption {
+    color: color-mix(in srgb, var(--orange-11) 50%, var(--sy-c-heading));
+}
+.globaltoc li.toctree-l1 > a {
+    color: var(--sy-c-text);
+    font-weight: 500;
+}
+.globaltoc li.toctree-l2 a,
+.globaltoc li.toctree-l3 a {
+    color: var(--sy-c-light);
+}
+.globaltoc > ul a.current,
+.globaltoc li.toctree-l2 a.current,
+.globaltoc li.toctree-l3 a.current {
+    color: var(--sy-c-link);
+}
+/* END The sidebar's hierarchy */

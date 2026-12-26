@@ -14,7 +14,6 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <NeighborIterator.H>
 #include <BoxIterator.H>
 #include <IntVectSet.H>
@@ -25,6 +24,7 @@
 
 // Our includes
 #include <CD_Realm.H>
+#include <CD_Case.H>
 #include <CD_BoxLoops.H>
 #include <CD_OpenMP.H>
 #include <CD_MemoryReport.H>
@@ -35,9 +35,9 @@ const std::string Realm::primal = "primal";
 
 Realm::Realm() : m_isDefined(false), m_verbosity(-1), m_maxBlockSize(-1), m_mgMinCellsBottom(-1)
 {
-  ParmParse pp("Realm");
+  const Case::Json block = Case::active().block("mesh.realm", Realm::options(), "Realm");
 
-  pp.query("verbosity", m_verbosity);
+  m_verbosity = Realm::options().value<int>(block, "verbosity");
 
   // Just empty points until define() is called
   m_realms.emplace(phase::gas, RefCountedPtr<PhaseRealm>(new PhaseRealm()));
@@ -45,6 +45,18 @@ Realm::Realm() : m_isDefined(false), m_verbosity(-1), m_maxBlockSize(-1), m_mgMi
 }
 
 Realm::~Realm() = default;
+
+const Options&
+Realm::options()
+{
+  static const Options table = Options("realm", "Grids and operators of a realm")
+                                 .add<int>("verbosity",
+                                           "How much the realms write to pout; 0 or less writes nothing. For debugging")
+                                 .defaultValue(-1)
+                                 .advanced();
+
+  return table;
+}
 
 void
 Realm::define(const Vector<DisjointBoxLayout>&                           a_grids,
@@ -1622,10 +1634,10 @@ Realm::defineParticleGhostMaskSameLevel(LayoutData<ParticleGhostMask>& a_mask,
     pout() << "Realm::defineParticleGhostMaskSameLevel" << endl;
   }
 
-  // A same-level neighbour N contributes a target to this box's cells that lie within a_ghost of N, i.e.
+  // A same-level neighbor N contributes a target to this box's cells that lie within a_ghost of N, i.e.
   // grow(N, a_ghost) & box. NeighborIterator yields the abutting boxes (never self), so the whole build
   // is box-local: each box fills its own CSR with no cross-box writes. Two passes per box (count, pack).
-  // Thread-safe over boxes: distinct boxes write disjoint LayoutData storage, all neighbour lookups are
+  // Thread-safe over boxes: distinct boxes write disjoint LayoutData storage, all neighbor lookups are
   // read-only, and NeighborIterator (mutable cursor) is declared per iteration so it is thread-private.
   const DataIterator& dit  = a_dbl.dataIterator();
   const int           nbox = dit.size();
@@ -1710,7 +1722,7 @@ Realm::defineParticleGhostMaskFineToCoar(LayoutData<ParticleGhostMask>& a_mask,
     a_mask[din].define(a_thisLayout[din]);
 
     // Ring = the VALID coarse cells surrounding this footprint box: reach OUT to grownBox, then remove the
-    // footprint box itself and its abutting footprint neighbours (internal seams).
+    // footprint box itself and its abutting footprint neighbors (internal seams).
     DenseIntVectSet ring(grownBox, true);
     ring -= coFiBox;
 

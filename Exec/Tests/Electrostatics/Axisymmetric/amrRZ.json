@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "dim": "RZ",
+  "driver": {
+    "geometry_generator": "polyhedral",
+    "plot_interval": 10,
+    "regrid_interval": 10,
+    "checkpoint_interval": 10,
+    "max_steps": 0,
+    "output_name": "axisymmetricAmrRZ",
+    "plot_vars": [],
+    "refine_electrodes": 1,
+    "refine_dielectrics": 1
+  },
+  "mesh": {
+    "lo_corner": [0, -3.2, 0.0],
+    "hi_corner": [3.2, 3.2, 0.0],
+    "coarsest_domain": [32, 64, 0],
+    "max_eb_depth": 1,
+    "max_sim_depth": 1,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {
+    "file": "coaxial2d.ebg",
+    "params": {
+      "r_inner": 1.0,
+      "r_dielectric": 2.0,
+      "r_outer": 3.0,
+      "eps": 10.0
+    }
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.lo": ["neumann", 0.0],
+      "bc.y.hi": ["neumann", 0.0],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 200,
+      "gmg_exit_tol": 1e-13,
+      "gmg_min_cells": 8,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plot_vars": ["phi"]
+    }
+  },
+  "app": {
+    "min_order": 1.8
+  }
+}

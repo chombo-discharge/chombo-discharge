@@ -11,10 +11,16 @@
  */
 
 // Std includes
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <regex>
 #include <sstream>
+#include <system_error>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 // Chombo includes
 #include <BRMeshRefine.H>
@@ -25,7 +31,6 @@
 #include <EBCellFAB.H>
 #include <EBAMRIO.H>
 #include <EBAMRDataOps.H>
-#include <ParmParse.H>
 #include <SPMD.H>
 #include <ParticleIO.H>
 
@@ -43,6 +48,8 @@
 #include <CD_DischargeIO.H>
 #include <CD_OpenMP.H>
 #include <CD_Measure.H>
+#include <CD_Case.H>
+#include <CD_BuildContext.H>
 #include <CD_NamespaceHeader.H>
 
 namespace {
@@ -68,6 +75,16 @@ constexpr const char* graphIdKey = "polyhedral_graph_id";
  * it was written in Cartesian coordinates.
  */
 constexpr const char* coordinateSystemKey = "coordinate_system";
+
+/**
+ * @brief HDF5 checkpoint header key holding the run segment that wrote the file.
+ */
+constexpr const char* runSegmentKey = "run_segment";
+
+/**
+ * @brief Name of the checkpoint dataset holding the parameter table of the run that wrote the file.
+ */
+constexpr const char* parametersKey = "parameters";
 
 /**
  * @brief HDF5 checkpoint header key that is present if the solver data is written in the batched format.
@@ -101,17 +118,14 @@ Driver::Driver(const RefCountedPtr<ComputationalGeometry>& a_computationalGeomet
                const RefCountedPtr<TimeStepper>&           a_timeStepper,
                const RefCountedPtr<AmrMesh>&               a_amr,
                const RefCountedPtr<CellTagger>&            a_cellTagger)
-  : m_hasInputFileContents(false),
-    m_realm(Realm::Primal),
-    m_verbosity(-1),
-    m_timeStep(0),
-    m_outputDt(-1.0),
-    m_dt(0.0),
-    m_time(0.0),
-    m_profile(false),
-    m_doCoarsening(true)
+  : m_realm(Realm::Primal), m_verbosity(-1), m_timeStep(0), m_outputDt(-1.0), m_dt(0.0), m_time(0.0), m_profile(false)
 {
   CH_TIME("Driver::Driver");
+
+  m_diagnosticsDt        = -1.0;
+  m_diagnosticsInterval  = 0;
+  m_diagnosticsLastTime  = 0.0;
+  m_diagnosticsFileReady = false;
 
   this->setComputationalGeometry(a_computationalGeometry); // Set computational geometry
   this->setTimeStepper(a_timeStepper);                     // Set time stepper
@@ -148,22 +162,7 @@ Driver::getNumberOfPlotVariables() const
     pout() << "Driver::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotTags) {
-    numPlotVars += 1;
-  }
-  if (m_plotRanks) {
-    numPlotVars += static_cast<int>(m_amr->getRealms().size());
-  }
-  if (m_plotLevelset) {
-    numPlotVars = numPlotVars + 2;
-  }
-  if (m_plotLoads) {
-    numPlotVars += static_cast<int>(m_amr->getRealms().size());
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -174,39 +173,52 @@ Driver::getPlotVariableNames() const
     pout() << "Driver::getPlotVariableNames()" << endl;
   }
 
-  // TLDR: Need to write string identifiers for the internal variables that Driver
-  //       will write to plot files. These are the cell tags, MPI ranks (for showing patch ownership)
-  //       and level-sets. If we use multiple realms, MPI ownshiper of a grid patch will differ among
-  //       the ranks.
+  return this->variables().plotNames();
+}
 
-  Vector<std::string> plotVarNames(0);
-
-  if (m_plotTags) {
-    plotVarNames.push_back("cell_tags");
-  }
-  if (m_plotRanks) {
-    const std::string base = "_rank";
-
-    for (const auto& str : m_amr->getRealms()) {
-      const std::string id = str + base;
-      plotVarNames.push_back(id);
-    }
-  }
-  if (m_plotLevelset) {
-    plotVarNames.push_back("levelset_gas");
-    plotVarNames.push_back("levelset_solid");
-  }
-  if (m_plotLoads) {
-    const std::string base = "_load";
-
-    for (const auto& str : m_amr->getRealms()) {
-      const std::string id = str + base;
-
-      plotVarNames.push_back(id);
-    }
+VariableTable
+Driver::variables() const
+{
+  CH_TIME("Driver::variables()");
+  if (m_verbosity > 5) {
+    pout() << "Driver::variables()" << endl;
   }
 
-  return plotVarNames;
+  using Kind = VariableTable::Kind;
+
+  // Driver's writers take no realm because they always write to Driver's realm.
+  using Writer = void (Driver::*)(LevelData<EBCellFAB>&, int&, const int) const noexcept;
+
+  const auto plot = [this](const Writer a_writer) -> VariableTable::Plot {
+    return [this, a_writer](LevelData<EBCellFAB>& a_output,
+                            int&                  a_comp,
+                            const std::string& /*a_outputRealm*/,
+                            const int a_level) -> void {
+      (this->*a_writer)(a_output, a_comp, a_level);
+    };
+  };
+
+  // The ranks and loads have one component per realm, labeled by the realm.
+  std::vector<std::string> realmNames;
+
+  for (const auto& realm : m_amr->getRealms()) {
+    realmNames.emplace_back(realm);
+  }
+
+  VariableTable table;
+
+  table.add("tags", "1", Kind::Cell, Location::Cell::Center, {}, m_plotTags, plot(&Driver::writeTags));
+  table.add("ranks", "1", Kind::Cell, Location::Cell::Center, realmNames, m_plotRanks, plot(&Driver::writeRanks));
+  table.add("levelset",
+            "m",
+            Kind::Cell,
+            Location::Cell::Center,
+            {"gas", "solid"},
+            m_plotLevelset,
+            plot(&Driver::writeLevelset));
+  table.add("loads", "1", Kind::Cell, Location::Cell::Center, realmNames, m_plotLoads, plot(&Driver::writeLoads));
+
+  return table;
 }
 
 void
@@ -759,6 +771,10 @@ Driver::regrid(const int a_lmin, const int a_lmax, const bool a_useInitialData)
 
   m_needsNewGeometricTags = false;
 
+  if (!m_runLog.isNull()) {
+    m_runLog->regrid(m_timeStep, m_time, newFinestLevel);
+  }
+
   if (m_profile) {
     timer.eventReport(pout(), true);
   }
@@ -863,12 +879,19 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     // for how long the simulation will run.
     m_wallClockStart = Timer::wallClock();
 
+    // Diagnostics on their own schedule start with a row for the initial state. A restart has that row already.
+    m_diagnosticsLastTime = m_time;
+
+    if (this->diagnosticsScheduled() && !m_restart) {
+      this->writeDiagnosticsRow();
+    }
+
     while (m_time < a_endTime && m_timeStep < a_maxSteps && !isLastStep && m_timeStepper->keepGoing()) {
       const int maxSimDepth = m_amr->getMaxSimulationDepth();
 
       // Check if we should regrid. This can be due to regular intervals, or the TimeStepper can call for it.
       const bool canRegrid         = maxSimDepth > 0 && m_regridInterval > 0;
-      const bool regridStep        = m_timeStep % m_regridInterval == 0;
+      const bool regridStep        = canRegrid && m_timeStep % m_regridInterval == 0;
       const bool regridTimeStepper = m_timeStepper->needToRegrid();
       if (canRegrid && (regridStep || regridTimeStepper)) {
         if (!isFirstStep) {
@@ -914,6 +937,10 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
           this->writeComputationalLoads();
         }
         this->writeCrashFile();
+
+        if (!m_runLog.isNull()) {
+          m_runLog->segmentEnd("aborted", m_timeStep, m_time, "the time step became too small");
+        }
 
         MayDay::Error("Driver::run(Real, Real, int) - the time step became too small.");
       }
@@ -984,7 +1011,7 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
 
 #ifdef CH_USE_HDF5
       // Write plot files, memory files, loads, checkpoint etc.
-      if (m_plotInterval > 0) {
+      if (m_plotInterval > 0 || m_outputDt > 0.0) {
 
         // Aux data
         if (m_writeMemory) {
@@ -1020,9 +1047,30 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
       }
 #endif
 
-      // Rebuild the ParmParse table and read input parameters again. Some parameters are allowed to change during
-      // runtime.
-      this->rebuildParmParse();
+      // Diagnostics on their own schedule never change the time step: a row is written at the first step that reaches
+      // or passes each multiple of diagnostics_dt.
+      if (this->diagnosticsScheduled()) {
+        bool due = false;
+
+        if (m_diagnosticsDt > 0.0) {
+          const Real tolerance = 1.E-10 * m_diagnosticsDt;
+
+          due = std::floor((m_time + tolerance) / m_diagnosticsDt) >
+                std::floor((m_diagnosticsLastTime + tolerance) / m_diagnosticsDt);
+        }
+        else {
+          due = (m_timeStep % m_diagnosticsInterval == 0);
+        }
+
+        if (due) {
+          this->writeDiagnosticsRow();
+
+          m_diagnosticsLastTime = m_time;
+        }
+      }
+
+      // Read the case again. Some parameters are allowed to change during runtime.
+      const bool caseChanged = this->rereadCase();
 
       this->parseRuntimeOptions();
       m_amr->parseRuntimeOptions();
@@ -1031,10 +1079,29 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
         m_cellTagger->parseRuntimeOptions();
       }
 
+      if (caseChanged) {
+        this->recordParameterChanges();
+      }
+
       // No temporary may be held from one time step to the next. Checked at the end of the step, so that the regrid,
       // the time step computation, the advance and the output of the step are all covered.
       m_amr->assertScratchReturned();
     }
+  }
+
+  // Why the segment ended: no steps were allowed, the time stepper stopped it, the stop time was reached, or else a
+  // maximum number of steps, which may have been lowered while running.
+  std::string reason = "max_steps";
+
+  if (a_maxSteps > 0 && !m_timeStepper->keepGoing()) {
+    reason = "time_stepper";
+  }
+  else if (a_maxSteps > 0 && m_time >= a_endTime - std::abs(m_dt) * 1.E-5) {
+    reason = "stop_time";
+  }
+
+  if (!m_runLog.isNull()) {
+    m_runLog->segmentEnd(reason, m_timeStep, m_time, "");
   }
 
   if (m_verbosity > 0) {
@@ -1068,52 +1135,135 @@ Driver::setupAndRun()
 
   this->setup(dischargeInputFile, m_initialRegrids, m_restart, restartFile);
 
+  // Every class has read its block by now, so a block that nothing read is a mistake in the case. Generating only the
+  // geometry builds no time stepper, so its blocks are unread and its variables unpublished, and neither is checked.
+  if (dischargeCase != nullptr && !m_geometryOnly) {
+    dischargeCase->checkUnread();
+  }
+
+  // The expressions of the derived variables can be checked once every class publishes its variables.
+  if (!(m_derived.isNull()) && !m_geometryOnly) {
+    m_derived->check(this->publishedVariables());
+
+    this->checkDiagnostics();
+  }
+
+  // A check ends here: every class has read its block and the expressions are checked.
+  if (dischargeCheckOnly) {
+    if (procID() == 0) {
+      std::cout << dischargeInputFile << ": the case is valid" << std::endl;
+    }
+
+    return;
+  }
+
+  this->writeParameters();
+
   // Run the simulation.
   if (!m_geometryOnly) {
     this->run(m_startTime, m_stopTime, m_maxSteps);
   }
+  else {
+    if (!m_runLog.isNull()) {
+      m_runLog->segmentEnd("geometry_only", m_timeStep, m_time, "");
+    }
+  }
+}
+
+bool
+Driver::rereadCase()
+{
+  CH_TIME("Driver::rereadCase()");
+  if (m_verbosity > 5) {
+    pout() << "Driver::rereadCase()" << endl;
+  }
+
+  // Case broadcasts the case from rank 0, and keeps the previous settings if the file cannot be read or parsed.
+  return (dischargeCase != nullptr) && dischargeCase->reread();
 }
 
 void
-Driver::rebuildParmParse()
+Driver::writeParameters()
 {
-  CH_TIME("Driver::rebuildParmParse()");
+  CH_TIME("Driver::writeParameters()");
   if (m_verbosity > 5) {
-    pout() << "Driver::rebuildParmParse()" << endl;
+    pout() << "Driver::writeParameters()" << endl;
   }
 
-  // Rank 0 reads the input file and compares it with the contents the table was last built from, and all ranks
-  // rebuild the table if they differ. If the file cannot be read, the table is rebuilt, which reports the error.
-  int rebuild = 1;
+  if (dischargeCase == nullptr || m_runLog.isNull()) {
+    return;
+  }
+
+  m_parameters = dischargeCase->parameters();
+
+  const std::string file = "parameters." + std::to_string(m_runLog->getSegment()) + ".json";
 
   if (procID() == 0) {
-    std::ifstream file(m_inputFile, std::ios::binary);
+    std::ofstream stream(m_outputDirectory + "/" + file);
 
-    if (file.good()) {
-      std::ostringstream contents;
+    stream << m_parameters.dump(2) << '\n';
 
-      contents << file.rdbuf();
-
-      const std::string current = contents.str();
-
-      rebuild = (!m_hasInputFileContents || current != m_inputFileContents) ? 1 : 0;
-
-      m_hasInputFileContents = true;
-      m_inputFileContents    = current;
-    }
-    else {
-      m_hasInputFileContents = false;
+    if (!stream) {
+      MayDay::Warning(("Driver::writeParameters - could not write '" + m_outputDirectory + "/" + file + "'").c_str());
     }
   }
 
-#ifdef CH_MPI
-  MPI_Bcast(&rebuild, 1, MPI_INT, 0, Chombo_MPI::comm);
-#endif
+  if (m_parentParameters.is_null()) {
+    m_runLog->parameters(file, Case::Json(nullptr));
+  }
+  else {
+    const Case::Json changes = RunLog::changes(m_parentParameters, m_parameters);
 
-  if (rebuild == 1) {
-    ParmParse pp("Driver");
+    m_runLog->parameters(file, changes);
 
-    pp.redefine(m_inputFile.c_str());
+    if (!(changes.empty())) {
+      pout() << "Driver::writeParameters - parameters that differ from the restart checkpoint:" << endl;
+
+      for (const auto& [pointer, change] : changes.items()) {
+        pout() << "  " << pointer << ": " << change["from"].dump() << " -> " << change["to"].dump() << endl;
+      }
+    }
+  }
+}
+
+void
+Driver::recordParameterChanges()
+{
+  CH_TIME("Driver::recordParameterChanges()");
+  if (m_verbosity > 5) {
+    pout() << "Driver::recordParameterChanges()" << endl;
+  }
+
+  if (dischargeCase == nullptr || m_runLog.isNull()) {
+    return;
+  }
+
+  // Only the options that may be changed while running take the new values. The others keep the values the run
+  // reads, and the classes report that their changes have no effect.
+  const Case::Json parameters = dischargeCase->parameters();
+  const Case::Json changes    = RunLog::changes(m_parameters, parameters);
+  const Case::Json current    = parameters.flatten();
+
+  Case::Json applied   = Case::Json::object();
+  Case::Json flattened = m_parameters.flatten();
+
+  for (const auto& [pointer, change] : changes.items()) {
+    if (dischargeCase->isRuntime(pointer)) {
+      applied[pointer] = change;
+
+      if (current.contains(pointer)) {
+        flattened[pointer] = current[pointer];
+      }
+      else {
+        flattened.erase(pointer);
+      }
+    }
+  }
+
+  if (!(applied.empty())) {
+    m_runLog->parametersChanged(m_timeStep, m_time, applied);
+
+    m_parameters = flattened.unflatten();
   }
 }
 
@@ -1159,47 +1309,243 @@ Driver::setCellTagger(const RefCountedPtr<CellTagger>& a_cellTagger)
   }
 }
 
+const Options&
+Driver::options()
+{
+  static const Options
+    table = Options("driver", "Time stepping, output and regrids")
+              .add(&Driver::m_verbosity,
+                   "verbosity",
+                   "How much the Driver writes to pout. 0 or less writes nothing, 1 adds a report of the grids and of "
+                   "every time step, and higher values trace the Driver's work in more detail")
+              .defaultValue(2)
+              .runtime()
+              .add(&Driver::m_profile,
+                   "profile",
+                   "Write the time spent in each part of every regrid, plot file and checkpoint file to pout")
+              .defaultValue(false)
+              .advanced()
+              .add<std::string>(
+                "geometry_generator",
+                "The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for "
+                "a cell spacing that differs between directions, and for simulation levels finer than "
+                "mesh.max_eb_depth), 'scan' (Chombo's moments, generated in parallel), or "
+                "'chombo' (Chombo's own serial generator, for testing)")
+              .defaultValue(std::string("polyhedral"))
+              .choices({"scan", "chombo", "polyhedral"})
+              .add<int>(
+                "geometry_scan_level",
+                "Level where the geometry generator starts looking for cut cells: 0 is the coarsest AMR level, "
+                "a positive value a finer AMR level (at most mesh.max_eb_depth), and a negative value that many "
+                "coarsenings of the coarsest level. Starting coarser can speed up large domains. Not used by "
+                "the 'chombo' generator")
+              .defaultValue(0)
+              .advanced()
+              .add(&Driver::m_ebisMemoryLoadBalance,
+                   "ebis_memory_load_balance",
+                   "With the 'chombo' generator, balance the geometry generation by memory instead of by cell count. "
+                   "Ignored by the other generators")
+              .defaultValue(false)
+              .advanced()
+              .add(&Driver::m_outputDt,
+                   "plot_dt",
+                   "Simulation time between plot files. When positive, plot files are written at every multiple of "
+                   "it, the time step is shortened to land there, and plot_interval is not used. Zero or less writes "
+                   "plot files by step count")
+              .defaultValue(-1.0)
+              .unit("s")
+              .runtime()
+              .add(&Driver::m_plotInterval,
+                   "plot_interval",
+                   "Steps between plot files; the last step always writes one. Zero or less writes no plot files, "
+                   "unless plot_dt is positive")
+              .defaultValue(50)
+              .runtime()
+              .add(&Driver::m_diagnosticsDt,
+                   "diagnostics_dt",
+                   "Simulation time between rows of the diagnostics file. When positive, a row is written at the "
+                   "first step that reaches or passes each multiple of it; the time step is not changed, and "
+                   "diagnostics_interval is not used")
+              .defaultValue(-1.0)
+              .unit("s")
+              .runtime()
+              .add(&Driver::m_diagnosticsInterval,
+                   "diagnostics_interval",
+                   "Steps between rows of the diagnostics file, when diagnostics_dt is not positive: 1 writes a row "
+                   "every step. Zero or less writes a row with each plot file")
+              .defaultValue(0)
+              .runtime()
+              .add(&Driver::m_checkpointInterval,
+                   "checkpoint_interval",
+                   "Steps between checkpoint files; the last step always writes one. Zero or less writes none, and "
+                   "with polyhedral geometry no graph file either")
+              .defaultValue(500)
+              .runtime()
+              .add(&Driver::m_regridInterval,
+                   "regrid_interval",
+                   "Steps between regrids. Zero or less never regrids. Has no effect when mesh.max_sim_depth is 0, "
+                   "and without a cell tagger a regrid only follows changes of the geometric refinement")
+              .defaultValue(2)
+              .runtime()
+              .add(&Driver::m_writeRegridFiles,
+                   "write_regrid_files",
+                   "Write a plot file just before and just after every regrid, into regrid/. For debugging regrids")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_writeRestartFiles,
+                   "write_restart_files",
+                   "Write a plot file right after a restart has read its checkpoint, into restart/")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_initialRegrids,
+                   "initial_regrids",
+                   "Regrids done before the first time step, on a fresh run and on a restart. On a fresh run the "
+                   "initial data is set again on the new grids, so the cell tagger can refine the initial data")
+              .defaultValue(0)
+              .minimum(0)
+              .add(&Driver::m_doInitLoadBalancing,
+                   "do_init_load_balance",
+                   "On a fresh run, load balance the grids with the time stepper's loads once the initial data is "
+                   "set, before the first step")
+              .defaultValue(false)
+              .add(&Driver::m_startTime,
+                   "start_time",
+                   "Simulation time at the start of a fresh run. A restart uses the time in the checkpoint file")
+              .defaultValue(0.0)
+              .unit("s")
+              .add(&Driver::m_stopTime,
+                   "stop_time",
+                   "Simulation time at which the run stops; the last step is shortened to end there. The run stops at "
+                   "whichever of stop_time and max_steps comes first")
+              .defaultValue(1.0)
+              .unit("s")
+              .runtime()
+              .add(&Driver::m_maxSteps,
+                   "max_steps",
+                   "Step number at which the run stops, counted from the start of the simulation, so a restart from "
+                   "step N takes max_steps - N more steps. 0 sets up, writes the initial output and stops")
+              .defaultValue(100)
+              .minimum(0)
+              .runtime()
+              .add(&Driver::m_geometryOnly,
+                   "geometry_only",
+                   "Build the geometry and the grids it refines, write them to a plot file in geo/ and stop, without "
+                   "setting up the time stepper")
+              .defaultValue(false)
+              .add(&Driver::m_writeMemory,
+                   "write_memory",
+                   "Write the peak and unfreed memory of every rank to mpi/memory/ at every step. Needs a build with "
+                   "memory tracking, and plot files switched on")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_writeLoads,
+                   "write_loads",
+                   "Write the computational load of every rank to mpi/loads/ at every step. Needs plot files switched "
+                   "on")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_outputDirectory,
+                   "output_directory",
+                   "Directory of the plot files, checkpoint files, run log and other output. Created if it does not "
+                   "exist")
+              .defaultValue(std::string("./"))
+              .add(&Driver::m_outputFileNames,
+                   "output_name",
+                   "Stem of the output file names, as in <stem>.step0000010.2d.hdf5. A restart reads "
+                   "chk/<stem>.check<step>.<dim>d.hdf5")
+              .defaultValue(std::string("simulation"))
+              .add(&Driver::m_maxPlotLevel,
+                   "max_plot_depth",
+                   "Finest level written to plot files; negative writes every level. Lowering it makes plot files "
+                   "smaller")
+              .defaultValue(-1)
+              .runtime()
+              .add(&Driver::m_numPlotGhost,
+                   "num_plot_ghost",
+                   "Ghost cells around every box in plot files. 0 makes the files smaller; visualization tools use "
+                   "the ghost cells to render smoothly across boxes")
+              .defaultValue(1)
+              .minimum(0)
+              .runtime()
+              .add<std::vector<std::string>>("plot_vars",
+                                             "Driver variables written to plot files: 'tags' (cells tagged for "
+                                             "refinement), 'ranks' (rank owning each box), 'levelset' (the "
+                                             "level-set function of the geometry) and 'loads' (computational load of "
+                                             "each box). An empty list writes none")
+              .defaultValue(std::vector<std::string>{"levelset"})
+              .choices({"tags", "ranks", "levelset", "loads"})
+              .runtime()
+              .add(&Driver::m_restartStep,
+                   "restart",
+                   "Step of the checkpoint file to restart from; 0 or less starts a fresh run")
+              .defaultValue(0)
+              .add(&Driver::m_superseded,
+                   "superseded",
+                   "What a run does with output files of earlier runs whose step is later than its own start step: "
+                   "'move' them to superseded/segment_<s>/, 'keep' them in place, where they may be overwritten, or "
+                   "'delete' them")
+              .defaultValue(std::string("move"))
+              .choices({"move", "keep", "delete"})
+              .add(&Driver::m_allowCoarsening,
+                   "allow_coarsening",
+                   "If true, the geometric refinement (refine_electrodes, refine_dielectrics, refine_angles) is kept "
+                   "only up to the finest level the cell tagger tags, so levels are removed when the tagger no longer "
+                   "asks for them. If false, the geometric refinement is always kept")
+              .defaultValue(true)
+              .atRegrid()
+              .add<int>("grow_geo_tags",
+                        "Cells by which the geometric refinement tags are grown, so that refined regions extend this "
+                        "far from the surface")
+              .defaultValue(2)
+              .minimum(0)
+              .atRegrid()
+              .add<Real>(
+                "refine_angles",
+                "Refine cut cells whose normal differs by more than this angle from that of a nearby cut "
+                "cell, i.e. refine curved surfaces. 180 or more refines none by curvature. Where the polyhedral "
+                "geometry is resolved is geometry.refine_angles")
+              .defaultValue(30.0)
+              .minimum(0.0)
+              .unit("degree")
+              .atRegrid()
+              .add<int>("refine_electrodes",
+                        "Level to which every electrode surface is refined. 0 refines none, and a negative value "
+                        "refines to mesh.max_eb_depth")
+              .defaultValue(0)
+              .atRegrid()
+              .add<int>("refine_dielectrics",
+                        "Level to which every dielectric surface is refined. 0 refines none, and a negative value "
+                        "refines to mesh.max_eb_depth")
+              .defaultValue(0)
+              .atRegrid()
+              .add(&Driver::m_useProbLo,
+                   "use_prob_lo",
+                   "Write the lower corner of the domain to the plot files, so that visualization tools show the "
+                   "domain at its true position. Without it the domain is drawn with its lower corner at the origin")
+              .defaultValue(false)
+              .advanced();
+
+  return table;
+}
+
 void
 Driver::parseOptions()
 {
   CH_TIME("Driver::parseOptions()");
 
-  ParmParse pp("Driver");
+  m_caseBlock = Case::active().block("driver", Driver::options(), "Driver");
 
-  pp.get("verbosity", m_verbosity);
-  pp.query("profile", m_profile);
+  Driver::options().read(*this, m_caseBlock, "driver");
+
+  DischargeIO::setUseProbLo(m_useProbLo);
+
   if (m_verbosity > 5) {
     pout() << "Driver::parseOptions()" << endl;
   }
-
-  pp.get("regrid_interval", m_regridInterval);
-  pp.get("initial_regrids", m_initialRegrids);
-  pp.get("restart", m_restartStep);
-  pp.get("write_memory", m_writeMemory);
-  pp.get("write_loads", m_writeLoads);
-  pp.get("output_directory", m_outputDirectory);
-  pp.get("output_names", m_outputFileNames);
-  pp.get("plot_interval", m_plotInterval);
-  pp.get("checkpoint_interval", m_checkpointInterval);
-  pp.get("write_regrid_files", m_writeRegridFiles);
-  pp.get("write_restart_files", m_writeRestartFiles);
-  pp.get("num_plot_ghost", m_numPlotGhost);
-  pp.get("allow_coarsening", m_allowCoarsening);
-  pp.get("geometry_only", m_geometryOnly);
-  pp.get("ebis_memory_load_balance", m_ebisMemoryLoadBalance);
-  pp.get("max_steps", m_maxSteps);
-  pp.get("start_time", m_startTime);
-  pp.get("stop_time", m_stopTime);
-  pp.get("max_plot_depth", m_maxPlotLevel);
-  pp.get("max_chk_depth", m_maxCheckpointDepth);
-  pp.get("do_init_load_balance", m_doInitLoadBalancing);
-  pp.get("output_dt", m_outputDt);
-
-  // The checkpoint format: one data set per variable, or the variables of a realm and phase batched into one data set.
-  ParmParse ppIO("discharge_io");
-
-  m_useOldCheckpoint = false;
-  ppIO.query("use_old_checkpoint", m_useOldCheckpoint);
 
   m_restart = (m_restartStep > 0) ? true : false;
 
@@ -1209,8 +1555,402 @@ Driver::parseOptions()
   this->parseGeometryRefinement();
   this->parseIrregTagGrowth();
 
-  // Not a required thing.
-  pp.query("coarsening", m_doCoarsening);
+  // Derived variables, which are evaluated for each plot file.
+  if (Case::active().has("derived")) {
+    Case::active().markRead("derived");
+
+    m_derived = RefCountedPtr<DerivedVariables>(
+      new DerivedVariables(Case::active().value("derived"), BuildContext::makeOperators(Case::active().json())));
+  }
+
+  this->parseDiagnostics();
+}
+
+const Options&
+Driver::diagnosticOptions()
+{
+  static const Options table = Options("diagnostic",
+                                       "A column of the diagnostics file: an integral over the gas volume or the "
+                                       "embedded boundary (integrand and over), or a value")
+                                 .add<std::string>("integrand", "Scalar expression to integrate")
+                                 .optional()
+                                 .add<std::string>("over", "Domain of integration")
+                                 .choices({"volume", "surface"})
+                                 .optional()
+                                 .add<std::string>("surface_group",
+                                                   "Surface group of geometry.domain that a surface integral is "
+                                                   "restricted to. Without it, the whole embedded boundary")
+                                 .optional()
+                                 .add<std::string>("value",
+                                                   "Expression evaluated once per row, instead of an integral: "
+                                                   "the reductions max_all, min_all, argmax and argmin of variables, "
+                                                   "the time t, and the constants and parameters. A vector is "
+                                                   "written as one column per component")
+                                 .optional();
+
+  return table;
+}
+
+void
+Driver::parseDiagnostics()
+{
+  CH_TIME("Driver::parseDiagnostics");
+
+  m_diagnosticNames.clear();
+  m_diagnosticOver.clear();
+  m_diagnosticGroups.clear();
+
+  if (!(Case::active().has("diagnostics"))) {
+    return;
+  }
+
+  Case::active().markRead("diagnostics");
+
+  const Case::Json& diagnostics = Case::active().value("diagnostics");
+
+  if (!(diagnostics.is_object())) {
+    MayDay::Error("Driver::parseDiagnostics - diagnostics must be an object of named diagnostics");
+  }
+
+  if (m_derived.isNull()) {
+    m_derived = RefCountedPtr<DerivedVariables>(
+      new DerivedVariables(Case::Json::object(), BuildContext::makeOperators(Case::active().json())));
+  }
+
+  for (const auto& [name, value] : diagnostics.items()) {
+    const std::string path  = "diagnostics." + name;
+    const Case::Json  block = Case::active().block(path, Driver::diagnosticOptions(), "diagnostic");
+
+    if (!(OperatorTable::isValidName(name))) {
+      MayDay::Error(("Driver::parseDiagnostics - " + path +
+                     ": not a valid name: use letters, digits and _, not starting with a digit")
+                      .c_str());
+    }
+
+    const bool isValue    = block.contains("value");
+    const bool isIntegral = block.contains("integrand") || block.contains("over");
+
+    if (isValue == isIntegral) {
+      MayDay::Error(("Driver::parseDiagnostics - " + path + ": give either value, or integrand and over").c_str());
+    }
+
+    if (isValue) {
+      if (block.contains("surface_group")) {
+        MayDay::Error(("Driver::parseDiagnostics - " + path + ": surface_group belongs to a surface integral").c_str());
+      }
+
+      m_diagnosticNames.emplace_back(name);
+      m_diagnosticOver.emplace_back("");
+      m_diagnosticGroups.emplace_back("");
+
+      m_derived->addValue(path, Driver::diagnosticOptions().value<std::string>(block, "value"));
+
+      continue;
+    }
+
+    if (!(block.contains("integrand")) || !(block.contains("over"))) {
+      MayDay::Error(("Driver::parseDiagnostics - " + path + ": an integral needs both integrand and over").c_str());
+    }
+
+    const std::string over = Driver::diagnosticOptions().value<std::string>(block, "over");
+
+    if (block.contains("surface_group") && over != "surface") {
+      MayDay::Error(("Driver::parseDiagnostics - " + path + ": surface_group needs over = surface").c_str());
+    }
+
+    m_diagnosticNames.emplace_back(name);
+    m_diagnosticOver.emplace_back(over);
+    m_diagnosticGroups.emplace_back(block.contains("surface_group") ? block.at("surface_group").get<std::string>()
+                                                                    : std::string());
+
+    m_derived->addHidden(path, Driver::diagnosticOptions().value<std::string>(block, "integrand"));
+  }
+}
+
+void
+Driver::checkDiagnostics() const
+{
+  CH_TIME("Driver::checkDiagnostics");
+
+  for (int i = 0; i < static_cast<int>(m_diagnosticNames.size()); i++) {
+    const std::string path = "diagnostics." + m_diagnosticNames[i];
+
+    if (!(m_diagnosticOver[i].empty()) && !(m_derived->isScalar(path))) {
+      MayDay::Error(("Driver::checkDiagnostics - the integrand of " + path + " is not a scalar").c_str());
+    }
+
+    if (!(m_diagnosticGroups[i].empty())) {
+      const std::vector<std::string>& groups = m_computationalGeometry->getSurfaceGroups();
+
+      if (std::find(groups.begin(), groups.end(), m_diagnosticGroups[i]) == groups.end()) {
+        MayDay::Error(("Driver::checkDiagnostics - " + path + ": '" + m_diagnosticGroups[i] +
+                       "' is not a surface group of geometry.domain")
+                        .c_str());
+      }
+    }
+  }
+}
+
+bool
+Driver::diagnosticsScheduled() const noexcept
+{
+  return !(m_diagnosticNames.empty()) && (m_diagnosticsDt > 0.0 || m_diagnosticsInterval > 0);
+}
+
+void
+Driver::writeDiagnosticsRow()
+{
+  CH_TIME("Driver::writeDiagnosticsRow");
+  if (m_verbosity > 2) {
+    pout() << "Driver::writeDiagnosticsRow" << endl;
+  }
+
+  // The plot-time data that published variables read. The post-plot hooks are not called: they write particle files.
+  m_timeStepper->prePlot();
+  if (!(m_cellTagger.isNull())) {
+    m_cellTagger->prePlot();
+  }
+
+  m_derived->evaluate(this->publishedVariables(), m_amr, m_realm, m_time);
+
+  this->writeDiagnostics();
+
+  m_derived->clear();
+}
+
+void
+Driver::writeDiagnostics()
+{
+  CH_TIME("Driver::writeDiagnostics");
+
+  if (m_diagnosticNames.empty()) {
+    return;
+  }
+
+  const RealVect probLo = m_amr->getProbLo();
+  const AMRMask& mask   = m_amr->getValidCells(m_realm);
+
+  std::vector<std::string> columns;
+  std::vector<Real>        row;
+
+  for (int i = 0; i < static_cast<int>(m_diagnosticNames.size()); i++) {
+    const std::string& name = m_diagnosticNames[i];
+    const std::string  path = "diagnostics." + name;
+
+    // A value is written as it is, a vector as one column per component.
+    if (m_diagnosticOver[i].empty()) {
+      const std::vector<Real>& value = *(m_derived->value(path));
+
+      if (m_derived->isVector(path)) {
+        const std::vector<std::string> components = VariableTable::vectorComponents();
+
+        for (int dir = 0; dir < SpaceDim; dir++) {
+          columns.emplace_back(name + "." + components[dir]);
+          row.emplace_back(value[dir]);
+        }
+      }
+      else {
+        columns.emplace_back(name);
+        row.emplace_back(value[0]);
+      }
+
+      continue;
+    }
+
+    const EBAMRCellData& integrand = *(m_derived->data(path));
+
+    const bool surface = (m_diagnosticOver[i] == "surface");
+
+    const std::vector<std::string>& groups = m_computationalGeometry->getSurfaceGroups();
+
+    const int group = m_diagnosticGroups[i].empty()
+                        ? -1
+                        : static_cast<int>(std::find(groups.begin(), groups.end(), m_diagnosticGroups[i]) -
+                                           groups.begin());
+
+    Real integral = 0.0;
+
+    for (int lvl = 0; lvl <= m_amr->getFinestLevel(); lvl++) {
+      const DisjointBoxLayout& dbl  = m_amr->getGrids(m_realm)[lvl];
+      const DataIterator&      dit  = dbl.dataIterator();
+      const int                nbox = dit.size();
+      const RealVect           dx   = m_amr->getDx()[lvl];
+
+      // Partial sums per box, added in box order so that the result does not depend on the threads.
+      std::vector<Real> partial(nbox, 0.0);
+
+#pragma omp parallel for schedule(runtime)
+      for (int mybox = 0; mybox < nbox; mybox++) {
+        const DataIndex& din = dit[mybox];
+
+        // The integrand holds one value per cell, also in cells with several volumes, so it is read from the regular
+        // data.
+        const EBCellFAB&     integrandBox = (*integrand[lvl])[din];
+        const FArrayBox&     values       = integrandBox.getFArrayBox();
+        const EBISBox&       ebisbox      = integrandBox.getEBISBox();
+        const BaseFab<bool>& isValid      = (*mask[lvl])[din];
+
+        Real sum = 0.0;
+
+        for (BoxIterator bit(dbl[din]); bit.ok(); ++bit) {
+          const IntVect iv = bit();
+
+          if (!isValid(iv) || ebisbox.isCovered(iv) || (surface && !(ebisbox.isIrregular(iv)))) {
+            continue;
+          }
+
+          const Vector<VolIndex> vofs = ebisbox.getVoFs(iv);
+
+          for (int ivof = 0; ivof < vofs.size(); ivof++) {
+            const VolIndex& vof = vofs[ivof];
+
+            if (surface) {
+              if (group >= 0) {
+                const RealVect point = probLo + (RealVect(iv) + 0.5 * RealVect::Unit + ebisbox.bndryCentroid(vof)) * dx;
+
+                if (m_computationalGeometry->getSurfaceGroup(point) != group) {
+                  continue;
+                }
+              }
+
+              sum += values(iv, 0) * Measure::ebArea(ebisbox.bndryArea(vof), iv, dx, probLo);
+            }
+            else {
+              sum += values(iv, 0) * ebisbox.volFrac(vof) * Measure::cellVolume(iv, dx, probLo);
+            }
+          }
+        }
+
+        partial[mybox] = sum;
+      }
+
+      for (const Real sum : partial) {
+        integral += sum;
+      }
+    }
+
+    columns.emplace_back(name);
+    row.emplace_back(ParallelOps::sum(integral));
+  }
+
+  if (procID() == 0) {
+    const std::string file = m_outputDirectory + "/diagnostics.csv";
+
+    std::string header = "step,time";
+
+    for (const auto& column : columns) {
+      header += "," + column;
+    }
+
+    if (!m_diagnosticsFileReady) {
+      this->startDiagnosticsFile(file, header);
+    }
+
+    std::ofstream stream(file, std::ios::app);
+
+    if (!(stream.good())) {
+      MayDay::Warning(("Driver::writeDiagnostics - could not write '" + file + "'").c_str());
+    }
+    else {
+      stream.precision(17);
+
+      stream << m_timeStep << "," << m_time;
+
+      for (const Real value : row) {
+        stream << "," << value;
+      }
+
+      stream << "\n";
+    }
+  }
+
+  m_diagnosticsFileReady = true;
+}
+
+void
+Driver::startDiagnosticsFile(const std::string& a_file, const std::string& a_header) const
+{
+  CH_TIME("Driver::startDiagnosticsFile");
+
+  // The rows of the file that a restart keeps: those up to the restart step, if the columns did not change.
+  std::vector<std::string> kept;
+
+  if (m_restart && std::filesystem::exists(a_file)) {
+    std::ifstream            input(a_file);
+    std::string              line;
+    std::vector<std::string> rows;
+    std::string              oldHeader;
+
+    std::getline(input, oldHeader);
+
+    while (std::getline(input, line)) {
+      if (!(line.empty())) {
+        rows.emplace_back(line);
+      }
+    }
+
+    input.close();
+
+    const auto stepOf = [](const std::string& a_row) -> long {
+      return std::stol(a_row.substr(0, a_row.find(',')));
+    };
+
+    if (oldHeader == a_header) {
+      for (const auto& row : rows) {
+        if (stepOf(row) <= m_restartStep) {
+          kept.emplace_back(row);
+        }
+      }
+    }
+    else {
+      const long        lastStep = rows.empty() ? m_restartStep : stepOf(rows.back());
+      const std::string renamed  = m_outputDirectory + "/diagnostics.to_step_" + std::to_string(lastStep) + ".csv";
+
+      std::error_code error;
+
+      std::filesystem::rename(a_file, renamed, error);
+
+      if (error) {
+        MayDay::Warning(("Driver::startDiagnosticsFile - could not rename '" + a_file + "'").c_str());
+      }
+      else {
+        pout() << "Driver::startDiagnosticsFile - the diagnostics changed; the old file is now '" << renamed << "'"
+               << endl;
+      }
+    }
+  }
+
+  std::ofstream output(a_file, std::ios::trunc);
+
+  if (!(output.good())) {
+    MayDay::Warning(("Driver::startDiagnosticsFile - could not write '" + a_file + "'").c_str());
+
+    return;
+  }
+
+  output << a_header << "\n";
+
+  for (const auto& row : kept) {
+    output << row << "\n";
+  }
+}
+
+VariableTable
+Driver::publishedVariables() const
+{
+  CH_TIME("Driver::publishedVariables()");
+
+  VariableTable table;
+
+  table.append(m_timeStepper->variables(), "stepper");
+
+  if (!(m_cellTagger.isNull())) {
+    table.append(m_cellTagger->variables(), "tagger");
+  }
+
+  table.append(this->variables(), "driver");
+
+  return table;
 }
 
 void
@@ -1218,25 +1958,17 @@ Driver::parseRuntimeOptions()
 {
   CH_TIME("Driver::parseRuntimeOptions()");
 
-  ParmParse pp("Driver");
+  Case::Json block = Case::active().block("driver", Driver::options(), "Driver");
 
-  pp.get("verbosity", m_verbosity);
+  Driver::options().readRuntime(*this, block, m_caseBlock, "driver");
+
+  DischargeIO::setUseProbLo(m_useProbLo);
+
+  m_caseBlock = block;
+
   if (m_verbosity > 5) {
     pout() << "Driver::parseRuntimeOptions()" << endl;
   }
-  pp.get("write_memory", m_writeMemory);
-  pp.get("write_loads", m_writeLoads);
-  pp.get("plot_interval", m_plotInterval);
-  pp.get("regrid_interval", m_regridInterval);
-  pp.get("checkpoint_interval", m_checkpointInterval);
-  pp.get("write_regrid_files", m_writeRegridFiles);
-  pp.get("write_restart_files", m_writeRestartFiles);
-  pp.get("num_plot_ghost", m_numPlotGhost);
-  pp.get("allow_coarsening", m_allowCoarsening);
-  pp.get("max_plot_depth", m_maxPlotLevel);
-  pp.get("max_steps", m_maxSteps);
-  pp.get("stop_time", m_stopTime);
-  pp.get("output_dt", m_outputDt);
 
   this->parseGeometryRefinement();
   this->parsePlotVariables();
@@ -1258,23 +1990,19 @@ Driver::parsePlotVariables()
   m_plotLoads    = false;
 
   // Check input script to see which variables to include in plot files.
-  ParmParse pp("Driver");
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = Driver::options().value<std::vector<std::string>>(m_caseBlock, "plot_vars");
 
-  Vector<std::string> str(num);
-  pp.getarr("plt_vars", str, 0, num);
-
-  for (int i = 0; i < num; i++) {
-    if (str[i] == "tags") {
+  for (const auto& var : str) {
+    if (var == "tags") {
       m_plotTags = true;
     }
-    else if (str[i] == "mpi_rank") {
+    else if (var == "ranks") {
       m_plotRanks = true;
     }
-    else if (str[i] == "levelset") {
+    else if (var == "levelset") {
       m_plotLevelset = true;
     }
-    else if (str[i] == "loads") {
+    else if (var == "loads") {
       m_plotLoads = true;
     }
   }
@@ -1288,11 +2016,7 @@ Driver::parseIrregTagGrowth()
     pout() << "Driver::parseIrregTagGrowth()" << endl;
   }
 
-  ParmParse pp("Driver");
-
-  pp.get("grow_geo_tags", m_irregTagGrowth);
-
-  m_irregTagGrowth = std::max(0, m_irregTagGrowth);
+  m_irregTagGrowth = std::max(0, Driver::options().value<int>(m_caseBlock, "grow_geo_tags"));
 }
 
 void
@@ -1303,13 +2027,10 @@ Driver::parseGeometryGeneration()
     pout() << "Driver::parseGeometryGeneration()" << endl;
   }
 
-  ParmParse pp("Driver");
+  m_geometryGeneration = Driver::options().value<std::string>(m_caseBlock, "geometry_generator");
+  m_geoScanLevel       = Driver::options().value<int>(m_caseBlock, "geometry_scan_level");
 
-  pp.get("geometry_generation", m_geometryGeneration);
-  pp.get("geometry_scan_level", m_geoScanLevel);
-
-  if (!(m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "chombo" ||
-        m_geometryGeneration == "polyhedral")) {
+  if (!(m_geometryGeneration == "scan" || m_geometryGeneration == "chombo" || m_geometryGeneration == "polyhedral")) {
     MayDay::Abort("Driver:parseGeometryGeneration - unsupported argument requested");
   }
 
@@ -1331,19 +2052,13 @@ Driver::parseGeometryRefinement()
   // This routine parses the default depth at which we refine EBs, and also the refinement angle. This is used for
   // setting up grids where only flags on the EB are involved.
   //
-  ParmParse pp("Driver");
-
   const auto c1 = m_refineAngle;
   const auto c2 = m_conductorTagsDepth;
   const auto c3 = m_dielectricTagsDepth;
 
-  pp.get("refine_angles", m_refineAngle);
-  pp.get("refine_electrodes", m_conductorTagsDepth);
-  pp.get("refine_dielectrics", m_dielectricTagsDepth);
-
-  if (m_refineAngle < 0.0) {
-    MayDay::Error("Driver::parseGeometryRefinement - Driver.refine_angles must not be negative");
-  }
+  m_refineAngle         = Driver::options().value<Real>(m_caseBlock, "refine_angles");
+  m_conductorTagsDepth  = Driver::options().value<int>(m_caseBlock, "refine_electrodes");
+  m_dielectricTagsDepth = Driver::options().value<int>(m_caseBlock, "refine_dielectrics");
   if (m_conductorTagsDepth < 0) {
     m_conductorTagsDepth = m_amr->getMaxEbDepth();
   }
@@ -1450,6 +2165,410 @@ Driver::createOutputDirectories()
 }
 
 void
+Driver::startRunSegment(const bool a_restart, const std::string& a_restartFile)
+{
+  CH_TIME("Driver::startRunSegment");
+  if (m_verbosity > 5) {
+    pout() << "Driver::startRunSegment" << endl;
+  }
+
+  // The first run segment of a launch takes the segment number that initialize() found when it set up the pout files,
+  // unless it could not read the output directory there. Every later Driver of the same launch takes a new number, so
+  // that no two run segments share one.
+  const int segment = (dischargeRunSegment >= 0) ? dischargeRunSegment : RunLog::findNewSegment(m_outputDirectory);
+
+  dischargeRunSegment = -1;
+
+  m_runLog = RefCountedPtr<RunLog>(new RunLog(m_outputDirectory, segment));
+
+  // The step, time and run segment of the checkpoint file a restart starts from. A checkpoint file written without a
+  // run segment has an unknown parent.
+  int  startStep     = -1;
+  int  parentSegment = -1;
+  Real startTime     = 0.0;
+
+#ifdef CH_USE_HDF5
+  if (a_restart) {
+
+    // The restart file must exist and be an HDF5 file before anything is superseded. Rank 0 checks and broadcasts.
+    int restartFileOk = 0;
+
+    if (procID() == 0) {
+      std::error_code error;
+
+      if (std::filesystem::is_regular_file(a_restartFile, error) && H5Fis_hdf5(a_restartFile.c_str()) > 0) {
+        restartFileOk = 1;
+      }
+    }
+
+#ifdef CH_MPI
+    MPI_Bcast(&restartFileOk, 1, MPI_INT, 0, Chombo_MPI::comm);
+#endif
+
+    if (restartFileOk == 0) {
+      MayDay::Error(("Driver::startRunSegment - cannot open the restart file '" + a_restartFile + "'").c_str());
+    }
+
+    HDF5Handle     handle(a_restartFile, HDF5Handle::OPEN_RDONLY);
+    HDF5HeaderData header;
+
+    header.readFromFile(handle);
+
+    // The parameter table of the run that wrote the checkpoint. A checkpoint written without one has none.
+    const std::string parameters = DischargeIO::readH5Text(handle, parametersKey);
+
+    handle.close();
+
+    if (!(parameters.empty())) {
+      m_parentParameters = Case::Json::parse(parameters, nullptr, false);
+
+      if (m_parentParameters.is_discarded()) {
+        MayDay::Warning("Driver::startRunSegment - the parameter table of the restart file cannot be parsed");
+
+        m_parentParameters = Case::Json(nullptr);
+      }
+    }
+
+    startStep = header.m_int["step"];
+    startTime = header.m_real["time"];
+
+    if (header.m_int.find(runSegmentKey) != header.m_int.end()) {
+      parentSegment = header.m_int[runSegmentKey];
+    }
+  }
+#endif
+
+  m_runLog->segmentStart(m_inputFile,
+                         a_restart,
+                         parentSegment,
+                         std::filesystem::path(a_restartFile).lexically_normal().string(),
+                         startStep,
+                         startTime);
+
+  // Outputs of earlier segments with a time step beyond the one this segment starts from would otherwise be overwritten
+  // one at a time, or left mixed with the outputs of this segment. A fresh start supersedes all of them. Generating
+  // only the geometry writes no such outputs, and supersedes nothing. Rank 0 handles the files and broadcasts the
+  // number of failures, so that all ranks stop together, before any output is written, if a file could not be handled.
+  if (!m_geometryOnly) {
+    const std::filesystem::path supersededDirectory = (std::filesystem::path(m_outputDirectory) / "superseded" /
+                                                       ("segment_" + std::to_string(segment)))
+                                                        .lexically_normal();
+
+    int numFailures = 0;
+
+    if (procID() == 0) {
+      std::vector<std::string> handled;
+      std::vector<std::string> failed;
+
+      try {
+        const std::vector<std::pair<std::string, std::string>> superseded = this->findSupersededOutputs(startStep);
+
+        // The files to handle, each with its destination and whether it is copied rather than moved. A superseded
+        // checkpoint file reads its polyhedral graph from a path relative to its own directory, so the graph goes to
+        // the superseded checkpoint's directory too: copied on a restart, which reads the graph itself, and moved on a
+        // fresh start, which writes a new one.
+        std::vector<std::tuple<std::filesystem::path, std::filesystem::path, bool>> transfers;
+
+        for (const auto& file : superseded) {
+          transfers.emplace_back(std::filesystem::path(file.first), supersededDirectory / file.second, false);
+        }
+
+#ifdef CH_USE_HDF5
+        if (m_superseded == "move") {
+          std::vector<std::filesystem::path> graphs;
+
+          for (const auto& file : superseded) {
+            const std::filesystem::path source(file.first);
+
+            if (source.parent_path().filename() == "chk") {
+              const std::string graph = this->readGraphReference(source.string());
+
+              if (!graph.empty()) {
+                const std::filesystem::path relative = std::filesystem::path(graph).lexically_normal();
+
+                // Only a graph in the checkpoint's own directory can be carried along under the same relative path.
+                if (relative.has_parent_path() || relative.is_absolute()) {
+                  MayDay::Warning(("Driver::startRunSegment - the superseded checkpoint file '" + file.first +
+                                   "' reads its graph from '" + graph + "', which is not moved with it")
+                                    .c_str());
+                }
+                else {
+                  const std::filesystem::path graphSource = source.parent_path() / relative;
+
+                  std::error_code error;
+
+                  if (std::filesystem::exists(graphSource, error) &&
+                      std::find(graphs.begin(), graphs.end(), graphSource) == graphs.end()) {
+                    graphs.emplace_back(graphSource);
+
+                    transfers.emplace_back(graphSource,
+                                           supersededDirectory / std::filesystem::path(file.second).parent_path() /
+                                             relative,
+                                           a_restart);
+                  }
+                }
+              }
+            }
+          }
+        }
+#endif
+
+        if (m_superseded == "move") {
+
+          // No destination may exist, and all destination directories must be creatable, before any file is moved.
+          for (const auto& transfer : transfers) {
+            const std::filesystem::path& destination = std::get<1>(transfer);
+
+            std::error_code error;
+
+            if (std::filesystem::exists(destination, error) || error) {
+              failed.emplace_back(destination.string() + " (exists)");
+            }
+            else {
+              std::filesystem::create_directories(destination.parent_path(), error);
+
+              if (error) {
+                failed.emplace_back(destination.parent_path().string() + " (" + error.message() + ")");
+              }
+            }
+          }
+
+          if (failed.empty()) {
+            for (const auto& transfer : transfers) {
+              const std::filesystem::path& source      = std::get<0>(transfer);
+              const std::filesystem::path& destination = std::get<1>(transfer);
+              const bool                   copyOnly    = std::get<2>(transfer);
+
+              std::error_code error;
+
+              bool done = false;
+
+              if (!copyOnly) {
+                std::filesystem::rename(source, destination, error);
+
+                done = !error;
+              }
+
+              // A copy, or a move that a rename cannot do because it crosses file systems: copy without overwriting,
+              // and for a move remove the source only once the copy exists.
+              if (!done) {
+                error.clear();
+
+                std::filesystem::copy_file(source, destination, std::filesystem::copy_options::none, error);
+
+                if (!error && !copyOnly) {
+                  std::filesystem::remove(source, error);
+                }
+
+                done = !error;
+              }
+
+              if (done) {
+                handled.emplace_back(source.lexically_normal().string());
+              }
+              else {
+                failed.emplace_back(source.string() + " (" + error.message() + ")");
+
+                break;
+              }
+            }
+          }
+        }
+        else if (m_superseded == "delete") {
+          for (const auto& file : superseded) {
+            std::error_code error;
+
+            std::filesystem::remove(file.first, error);
+
+            if (error) {
+              failed.emplace_back(file.first + " (" + error.message() + ")");
+
+              break;
+            }
+
+            handled.emplace_back(std::filesystem::path(file.first).lexically_normal().string());
+          }
+        }
+        else {
+          for (const auto& file : superseded) {
+            handled.emplace_back(std::filesystem::path(file.first).lexically_normal().string());
+          }
+        }
+      } catch (const std::exception& e) {
+        failed.emplace_back(e.what());
+      }
+
+      if (!handled.empty()) {
+        m_runLog->superseded(m_superseded, supersededDirectory.string(), handled);
+      }
+
+      for (const auto& f : failed) {
+        pout() << "Driver::startRunSegment - could not " << m_superseded << " " << f << endl;
+      }
+
+      numFailures = static_cast<int>(failed.size());
+    }
+
+#ifdef CH_MPI
+    MPI_Bcast(&numFailures, 1, MPI_INT, 0, Chombo_MPI::comm);
+#endif
+
+    if (numFailures > 0) {
+#ifdef CH_MPI
+      const std::string poutName = "pout/segment_" + std::to_string(segment) + "/pout.0";
+#else
+      const std::string poutName = "the standard output";
+#endif
+
+      MayDay::Error(("Driver::startRunSegment - could not " + m_superseded +
+                     " the outputs of earlier run segments, see " + poutName + ". No file was overwritten or lost")
+                      .c_str());
+    }
+  }
+}
+
+#ifdef CH_USE_HDF5
+std::string
+Driver::readGraphReference(const std::string& a_checkpointFile) const
+{
+  CH_TIME("Driver::readGraphReference");
+  if (m_verbosity > 5) {
+    pout() << "Driver::readGraphReference" << endl;
+  }
+
+  std::string reference;
+
+  // Read without the HDF5 error stack being printed for files that have no graph.
+  H5E_auto2_t errorFunction;
+  void*       errorData;
+
+  H5Eget_auto2(H5E_DEFAULT, &errorFunction, &errorData);
+  H5Eset_auto2(H5E_DEFAULT, nullptr, nullptr);
+
+  const hid_t file = H5Fopen(a_checkpointFile.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+
+  if (file >= 0) {
+    if (H5Aexists_by_name(file, "/", graphFileKey, H5P_DEFAULT) > 0) {
+      const hid_t attribute = H5Aopen_by_name(file, "/", graphFileKey, H5P_DEFAULT, H5P_DEFAULT);
+      const hid_t type      = H5Aget_type(attribute);
+
+      if (H5Tget_class(type) == H5T_STRING && !H5Tis_variable_str(type)) {
+        std::string buffer(H5Tget_size(type), '\0');
+
+        if (H5Aread(attribute, type, &buffer[0]) >= 0) {
+          reference = buffer.substr(0, buffer.find('\0'));
+        }
+      }
+
+      H5Tclose(type);
+      H5Aclose(attribute);
+    }
+
+    H5Fclose(file);
+  }
+
+  H5Eset_auto2(H5E_DEFAULT, errorFunction, errorData);
+
+  return reference;
+}
+#endif
+
+std::vector<std::pair<std::string, std::string>>
+Driver::findSupersededOutputs(const int a_step) const
+{
+  CH_TIME("Driver::findSupersededOutputs");
+  if (m_verbosity > 5) {
+    pout() << "Driver::findSupersededOutputs" << endl;
+  }
+
+  std::vector<std::pair<std::string, std::string>> superseded;
+
+  // The time step in a file name that matches a pattern with the step as its second group, or a negative number if the
+  // name does not match.
+  auto stepOf = [](const std::string& a_name, const std::regex& a_pattern) -> int {
+    std::smatch match;
+
+    int step = -1;
+
+    if (std::regex_match(a_name, match, a_pattern)) {
+      step = std::stoi(match[2].str());
+    }
+
+    return step;
+  };
+
+  // Escape the characters of a name that have a meaning in a regular expression.
+  auto escape = [](const std::string& a_name) -> std::string {
+    static const std::regex special(R"([.^$|()\[\]{}*+?\\])");
+
+    return std::regex_replace(a_name, special, R"(\$&)");
+  };
+
+  const std::string dim = std::to_string(SpaceDim) + "d";
+
+  // The outputs Driver writes in the output directory: <output_name>.<tag><step>.<dim>d.<extension>.
+  const std::regex driverPattern(
+    "^" + escape(m_outputFileNames) +
+    R"(\.(step|check|preRegrid|postRegrid|restart|crash|memory\.step|loads\.step)([0-9]{7})\.)" + dim +
+    R"(\.(hdf5|dat)$)");
+
+  const std::vector<std::string> directories = {"plt", "chk", "regrid", "restart", "crash", "mpi/memory", "mpi/loads"};
+
+  for (const auto& directory : directories) {
+    const std::filesystem::path path = std::filesystem::path(m_outputDirectory) / directory;
+
+    std::error_code error;
+
+    if (std::filesystem::is_directory(path, error)) {
+      for (std::filesystem::directory_iterator it(path, error); !error && it != std::filesystem::directory_iterator();
+           it.increment(error)) {
+        const std::string name = it->path().filename().string();
+
+        std::error_code fileError;
+
+        if (it->is_regular_file(fileError) && stepOf(name, driverPattern) > a_step) {
+          superseded.emplace_back(it->path().string(), (std::filesystem::path(directory) / name).string());
+        }
+      }
+    }
+  }
+
+  // The particle plot files, which the time steppers write to particles/<species>/<species>.step<step>.<dim>d.h5part in
+  // the working directory. Their names do not carry Driver.output_name, so they belong to whichever run writes to the
+  // working directory.
+  const std::filesystem::path particles("particles");
+
+  std::error_code error;
+
+  if (std::filesystem::is_directory(particles, error)) {
+    for (std::filesystem::directory_iterator dirIt(particles, error);
+         !error && dirIt != std::filesystem::directory_iterator();
+         dirIt.increment(error)) {
+      std::error_code dirError;
+
+      if (dirIt->is_directory(dirError)) {
+        const std::string species = dirIt->path().filename().string();
+        const std::regex  particlePattern("^" + escape(species) + R"(\.(step)([0-9]{7})\.)" + dim + R"(\.h5part$)");
+
+        for (std::filesystem::directory_iterator it(dirIt->path(), dirError);
+             !dirError && it != std::filesystem::directory_iterator();
+             it.increment(dirError)) {
+          const std::string name = it->path().filename().string();
+
+          std::error_code fileError;
+
+          if (it->is_regular_file(fileError) && stepOf(name, particlePattern) > a_step) {
+            superseded.emplace_back(it->path().string(), it->path().string());
+          }
+        }
+      }
+    }
+  }
+
+  return superseded;
+}
+
+void
 Driver::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh)
 {
   CH_TIME("Driver::setAmr(RefCountedPtr<AmrMesh>)");
@@ -1474,23 +2593,21 @@ Driver::setup(const std::string& a_inputFile,
     pout() << "Driver::setup(string, int, bool, string)" << endl;
   }
 
-  // We store the input file because we want ParmParse to read parameters
-  // at every time step (for run-time configuration purposes).
-  m_inputFile            = a_inputFile;
-  m_hasInputFileContents = false;
-  m_inputFileContents.clear();
+  m_inputFile = a_inputFile;
 
   this->createOutputDirectories();
+
+  this->startRunSegment(a_restart, a_restartFile);
 
   // The levels finer than max_eb_depth have their cut cells cut from the polyhedra of the resolved levels. The
   // geometry generator refines every cell that would fall into more than one piece when cut to max_eb_depth, but
   // it cannot see further than that.
   if (m_geometryGeneration == "polyhedral" && m_amr->getMaxSimulationDepth() > m_amr->getMaxEbDepth() &&
       procID() == 0) {
-    MayDay::Warning("Driver::setup - AmrMesh.max_sim_depth is finer than AmrMesh.max_eb_depth. The cut cells of the "
+    MayDay::Warning("Driver::setup - mesh.max_sim_depth is finer than mesh.max_eb_depth. The cut cells of the "
                     "finer levels are cut from the polyhedra of the coarser ones, and a cell whose fluid falls into "
-                    "more than one piece there is not refined away. PolyhedralGeometryShop.max_refinement counts "
-                    "such cells; raise AmrMesh.max_eb_depth to remove them");
+                    "more than one piece there is not refined away. geometry.polyhedral.split_check_refinement "
+                    "counts such cells; raise mesh.max_eb_depth to remove them");
   }
 
   if (m_geometryOnly) {
@@ -1500,7 +2617,7 @@ Driver::setup(const std::string& a_inputFile,
     if (!a_restart) {
       this->setupFresh(a_initialRegrids);
 #ifdef CH_USE_HDF5
-      if (m_plotInterval > 0) {
+      if (m_plotInterval > 0 || m_outputDt > 0.0) {
         if (m_writeMemory) {
           this->writeMemoryUsage();
         }
@@ -1535,7 +2652,7 @@ Driver::setupGeometryOnly()
   const Real t0 = Timer::wallClock();
 
   // Need to activate some flags that trigger Chombo or chombo-discharge geo-generation method.
-  if (m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "polyhedral") {
+  if (m_geometryGeneration == "scan" || m_geometryGeneration == "polyhedral") {
 
     // We will run with ScanShop, which builds the EBIndexSpace map using recursive pruning of
     // regions that don't contain cut-cells. The user asks for a coarsening/refinement of the
@@ -1564,7 +2681,7 @@ Driver::setupGeometryOnly()
     }
   }
 
-  const int numCoarsenings = m_doCoarsening ? -1 : m_amr->getMaxEbDepth();
+  const int numCoarsenings = -1;
 
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
@@ -1600,7 +2717,7 @@ Driver::setupGeometryOnly()
   }
 
   //  this->writeMemoryUsage();
-  if (m_plotInterval > 0) {
+  if (m_plotInterval > 0 || m_outputDt > 0.0) {
     this->writeGeometry(); // Write geometry only
   }
 }
@@ -1639,7 +2756,6 @@ Driver::buildGeometryGrids(const ProblemDomain& a_startDomain)
                                      amrDomains,
                                      m_amr->getProbLo(),
                                      startDx,
-                                     m_refineAngle,
                                      m_amr->getNumberOfEbGhostCells(),
                                      m_amr->getEbMinBlockSize(),
                                      m_amr->getEbMaxBlockSize());
@@ -1725,7 +2841,7 @@ Driver::setupFresh(const int a_initialRegrids)
   this->sanityCheck(); // Sanity check before doing anything expensive
 
   // Need to specify geometry generation method.
-  if (m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "polyhedral") {
+  if (m_geometryGeneration == "scan" || m_geometryGeneration == "polyhedral") {
     // We will run with ScanShop, which builds the EBIndexSpace map using recursive pruning of
     // regions that don't contain cut-cells. The user asks for a coarsening/refinement of the
     // base AMR level, which we make here.
@@ -1759,7 +2875,7 @@ Driver::setupFresh(const int a_initialRegrids)
     m_computationalGeometry->useChomboShop();
   }
 
-  const int numCoarsenings = m_doCoarsening ? -1 : m_amr->getMaxEbDepth();
+  const int numCoarsenings = -1;
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
                                            m_amr->getProbLo(),
@@ -1881,7 +2997,7 @@ Driver::setupForRestart(const int a_initialRegrids, const std::string& a_restart
   this->sanityCheck(); // Sanity check before doing anything expensive
 
   // Need to activate some flags that trigger Chombo or chombo-discharge geo-generation method.
-  if (m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "polyhedral") {
+  if (m_geometryGeneration == "scan" || m_geometryGeneration == "polyhedral") {
     EBISLevel::s_distributedData = true;
 
     const ProblemDomain scanDomain = this->getScanDomain();
@@ -1908,7 +3024,7 @@ Driver::setupForRestart(const int a_initialRegrids, const std::string& a_restart
     }
   }
 
-  const int numCoarsenings = m_doCoarsening ? -1 : m_amr->getMaxEbDepth();
+  const int numCoarsenings = -1;
 
   m_computationalGeometry->buildGeometries(m_amr->getFinestDomain(),
                                            m_amr->getDomains()[m_amr->getMaxDomainDepth()],
@@ -2471,6 +3587,7 @@ Driver::writeGeometry()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           m_useProbLo,
                            1 + m_amr->getFinestLevel(),
                            m_numPlotGhost);
 #endif
@@ -2494,6 +3611,10 @@ Driver::writePlotFile()
 
   // Write.
   this->writePlotFile(fname);
+
+  if (!m_runLog.isNull()) {
+    m_runLog->outputFile("plot", "plt/" + m_outputFileNames + suffix, m_timeStep, m_time);
+  }
 }
 
 void
@@ -2588,12 +3709,22 @@ Driver::writePlotFile(const std::string& a_filename)
   }
   timer.stopEvent("Pre-plot");
 
+  // Derived variables are evaluated once the time stepper has its plot-time data.
+  if (!(m_derived.isNull())) {
+    timer.startEvent("Derived variables");
+    m_derived->evaluate(this->publishedVariables(), m_amr, m_realm, m_time);
+    timer.stopEvent("Derived variables");
+  }
+
   // Get total number of components for output
   int numOutputComp = m_timeStepper->getNumberOfPlotVariables();
   if (!m_cellTagger.isNull()) {
     numOutputComp += m_cellTagger->getNumberOfPlotVariables();
   }
   numOutputComp += this->getNumberOfPlotVariables();
+  if (!(m_derived.isNull())) {
+    numOutputComp += m_derived->numberOfPlotComponents();
+  }
 
   if (numOutputComp > 0) {
     // Users get to restrict the maximum plot depth.
@@ -2601,13 +3732,16 @@ Driver::writePlotFile(const std::string& a_filename)
     const int maxPlotLevel  = (m_maxPlotLevel < 0) ? finestLevel : std::min(m_maxPlotLevel, finestLevel);
     const int numPlotLevels = maxPlotLevel + 1;
 
-    // Get plot variable names.
-    Vector<std::string> plotVariableNames;
-    plotVariableNames.append(m_timeStepper->getPlotVariableNames());
-    if (!(m_cellTagger.isNull())) {
-      plotVariableNames.append(m_cellTagger->getPlotVariableNames());
+    // The plot variables are named by their published names, in the order the time stepper, the cell tagger and the
+    // Driver write them.
+    Vector<std::string> plotVariableNames = this->publishedVariables().plotNames();
+    if (!(m_derived.isNull())) {
+      plotVariableNames.append(m_derived->plotNames());
     }
-    plotVariableNames.append(this->getPlotVariableNames());
+
+    if (static_cast<int>(plotVariableNames.size()) != numOutputComp) {
+      MayDay::Error("Driver::writePlotFile - the number of plot variable names differs from the number of components");
+    }
 
     // Create the file and write the HDF5 header. The file stays open while the levels are written.
 #ifdef CH_USE_HDF5
@@ -2616,7 +3750,7 @@ Driver::writePlotFile(const std::string& a_filename)
     timer.stopEvent("Open file");
 
     timer.startEvent("Header");
-    DischargeIO::writeEBHDF5Header(handle, numPlotLevels, m_amr->getProbLo(), plotVariableNames);
+    DischargeIO::writeEBHDF5Header(handle, numPlotLevels, m_amr->getProbLo(), m_useProbLo, plotVariableNames);
     timer.stopEvent("Header");
 #endif
 
@@ -2638,6 +3772,9 @@ Driver::writePlotFile(const std::string& a_filename)
         m_cellTagger->writePlotData(outputData, comp, m_realm, lvl);
       }
       this->writePlotData(outputData, comp, lvl);
+      if (!(m_derived.isNull())) {
+        m_derived->writePlotData(outputData, comp, lvl);
+      }
       timer.stopEvent("Assemble data");
 
       // Do the HDF5 write.
@@ -2679,6 +3816,14 @@ Driver::writePlotFile(const std::string& a_filename)
     pout() << msg1 << a_filename.c_str() << msg2 << endl;
   }
 
+  if (!(m_derived.isNull())) {
+    if (!(this->diagnosticsScheduled())) {
+      this->writeDiagnostics();
+    }
+
+    m_derived->clear();
+  }
+
   // TimeStepper does post-plot operations.
   timer.startEvent("Post-plot");
   m_timeStepper->postPlot();
@@ -2700,18 +3845,7 @@ Driver::writePlotData(LevelData<EBCellFAB>& a_output, int& a_comp, const int a_l
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  if (m_plotTags) {
-    this->writeTags(a_output, a_comp, a_level);
-  }
-  if (m_plotRanks) {
-    this->writeRanks(a_output, a_comp, a_level);
-  }
-  if (m_plotLevelset) {
-    this->writeLevelset(a_output, a_comp, a_level);
-  }
-  if (m_plotLoads) {
-    this->writeLoads(a_output, a_comp, a_level);
-  }
+  this->variables().writePlotData(a_output, a_comp, m_realm, a_level);
 }
 
 void
@@ -2897,11 +4031,7 @@ Driver::writeCheckpointFile()
   }
 
 #ifdef CH_USE_HDF5
-  const int finestLevel      = m_amr->getFinestLevel();
-  int       finestCheckLevel = Min(m_maxCheckpointDepth, finestLevel);
-  if (m_maxCheckpointDepth < 0) {
-    finestCheckLevel = finestLevel;
-  }
+  const int finestLevel = m_amr->getFinestLevel();
 
   // Write header containing time step information, grid resolution, etc.
   HDF5HeaderData header;
@@ -2912,7 +4042,7 @@ Driver::writeCheckpointFile()
   header.m_int["step"]             = m_timeStep;
   header.m_int["finestLevel"]      = finestLevel;
 
-  // Provenance -- the git description of the executable that wrote this file.
+  // Provenance -- the git description of the executable that wrote this file, and the run segment.
   header.m_string[gitHashKey] = DischargeIO::gitHash();
 
   // The coordinate system, which a restart must use too. Cartesian files carry no key, as files written before it.
@@ -2920,10 +4050,12 @@ Driver::writeCheckpointFile()
     header.m_string[coordinateSystemKey] = Measure::coordinateSystem();
   }
 
-  // The format of the solver data. Files in the per-variable format carry no key, as older files do not.
-  if (!m_useOldCheckpoint) {
-    header.m_int[batchedCheckpointKey] = 1;
+  if (!m_runLog.isNull()) {
+    header.m_int[runSegmentKey] = m_runLog->getSegment();
   }
+
+  // The solver data is written in the batched format. Files in the older per-variable format carry no key.
+  header.m_int[batchedCheckpointKey] = 1;
 
   // The graph the geometry was built from, relative to the checkpoint directory, and the identifier that tells it
   // from a graph file another run has written over it.
@@ -2964,11 +4096,14 @@ Driver::writeCheckpointFile()
   HDF5Handle handleOut(str, HDF5Handle::CREATE);
   header.writeToFile(handleOut);
 
+  // The parameter table, for reporting what a restart changes. It may be longer than an HDF5 attribute can hold.
+  DischargeIO::writeH5Text(handleOut, parametersKey, m_parameters.is_null() ? std::string() : m_parameters.dump());
+
   if (m_profile) {
     timer.stopEvent("Open file");
   }
 
-  for (int lvl = 0; lvl <= finestCheckLevel; lvl++) {
+  for (int lvl = 0; lvl <= finestLevel; lvl++) {
     if (m_verbosity >= 4) {
       pout() << "Driver::writeCheckpointFile -- writing level = " << lvl << endl;
     }
@@ -2988,7 +4123,8 @@ Driver::writeCheckpointFile()
     }
 
     // Time stepper declares the solver data, which is then written.
-    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+    const bool     perVariableFormat = false;
+    CheckpointData checkpointData(m_amr, lvl, perVariableFormat);
 
     m_timeStepper->writeCheckpointData(checkpointData, lvl);
 
@@ -3019,6 +4155,10 @@ Driver::writeCheckpointFile()
   }
 
   handleOut.close();
+
+  if (!m_runLog.isNull()) {
+    m_runLog->outputFile("checkpoint", "chk/" + m_outputFileNames + suffix, m_timeStep, m_time);
+  }
 
   if (m_profile) {
     timer.stopEvent("Close file");
@@ -3138,18 +4278,8 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
                     .c_str());
   }
 
-  // The solver data is read in the format selected by discharge_io.use_old_checkpoint, which must be the format the
-  // file was written in.
-  const bool batchedFile = header.m_int.find(batchedCheckpointKey) != header.m_int.end();
-
-  if (batchedFile && m_useOldCheckpoint) {
-    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the batched format, restart it "
-                  "with discharge_io.use_old_checkpoint = false");
-  }
-  if (!batchedFile && !m_useOldCheckpoint) {
-    MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the per-variable format, restart "
-                  "it with discharge_io.use_old_checkpoint = true");
-  }
+  // The solver data is read in the format the file was written in: batched, or one data set per variable.
+  const bool perVariableFormat = header.m_int.find(batchedCheckpointKey) == header.m_int.end();
 
   // Get the names of the realms that were checkpointed. This is a part of the HDF header, where each realm is written
   // with its name as both key and value. The header also carries other strings, such as the git description of the
@@ -3253,7 +4383,7 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
     handle_in.setGroupToLevel(lvl);
 
     // Time stepper declares the solver data, which is then read.
-    CheckpointData checkpointData(m_amr, lvl, m_useOldCheckpoint);
+    CheckpointData checkpointData(m_amr, lvl, perVariableFormat);
 
     m_timeStepper->readCheckpointData(checkpointData, lvl);
 

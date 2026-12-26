@@ -125,15 +125,18 @@ pygments_style = 'sphinx'
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'shibuya'
 
-# Theme options are theme-specific and customize the look and feel of a theme
-# further.  For a list of options available for each theme, see the
-# documentation.
-#html_theme_options = {}
-
-# Add any paths that contain custom themes here, relative to this directory.
-html_theme_path = ['/usr/local/lib/python2.7/dist-packages']
+html_theme_options = {
+    'accent_color': 'blue',
+    'color_mode': 'dark',
+    'github_url': 'https://github.com/chombo-discharge/chombo-discharge',
+    'nav_links': [
+        {'title': 'Install', 'url': 'GettingStarted/Installation'},
+        {'title': 'Examples', 'url': 'Examples/Examples'},
+        {'title': 'API reference', 'url': 'doxygen/html/index'},
+    ],
+}
 
 # The name for this set of Sphinx documents.  If None, it defaults to
 # "<project> v<release> documentation".
@@ -291,9 +294,11 @@ texinfo_documents = [
 # If true, do not generate a @detailmenu in the "Top" node's menu.
 #texinfo_no_detailmenu = False
 
-extlinks = {'doxy': ('../doxygen/html/%s.html', None) }
-#extlinks = {'doxy': ('/home/marskar/chombo-discharge/doc/doxygen/html/%s.html', None) }
-sys.path.append(os.path.abspath("/home/marskar/chombo-discharge"))
+# :doxy:`TimeStepper <classTimeStepper>` links the Doxygen page of a class, file or namespace by its Doxygen file name
+# (without .html). The URL is absolute so that the link also works in the PDF and in local builds.
+extlinks = {'doxy': ('https://chombo-discharge.github.io/chombo-discharge/doxygen/html/%s.html', '%s')}
+
+# Our CSS on top of the theme's (my_theme.css): colors, widths and the landing page's parts.
 def setup(app):
     app.add_css_file('my_theme.css')
 

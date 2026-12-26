@@ -42,14 +42,14 @@ integrates the stochastic equation in the Hänggi-Klimontovich (anti-Îto) inter
 
 The correction is on by default and can be turned off with
 
-.. code-block:: text
+.. code-block:: json
 
-   ItoSolver.diffusion_grad_drift = true
+   "ito": { "type": "ItoSolver", "*": { "diffusion_grad_drift": false } }
 
 in which case the solver reverts to the plain Îto update and transports :math:`\mathbf{V}n - \nabla\left(Dn\right)`.
 ``ItoSolver`` computes :math:`\nabla D` from the mesh diffusion coefficient and interpolates it to the particle
 positions; it is the time stepper that adds :math:`\Delta t\nabla D` to the particle displacement.
-Setting ``ItoSolver.plt_vars`` to include ``grad_dco`` writes :math:`\nabla D` to the plot files.
+Setting ``plt_vars`` to include ``grad_dco`` writes :math:`\nabla D` to the plot files.
 
 .. note::
 
@@ -61,7 +61,7 @@ Setting ``ItoSolver.plt_vars`` to include ``grad_dco`` writes :math:`\nabla D` t
 
 .. tip::
    
-   The code for Îto diffusion is given in :file:`/Source/ItoDiffusion`.
+   The code for Îto diffusion is given in :file:`$DISCHARGE_HOME/Source/ItoDiffusion`.
 
 .. _Chap:ItoParticle:
 
@@ -69,21 +69,14 @@ ItoParticle
 -----------
 
 The ``ItoParticle`` is used as the underlying particle type for running the Ito drift-diffusion solvers.
-It is a Struct-of-Arrays payload (see :ref:`Chap:ParticleSoA`) whose columns are
+It is a Struct-of-Arrays payload (see :ref:`Chap:ParticleSoA`), declared in :doxy:`CD_ItoParticle.H <CD__ItoParticle_8H>`.
+In addition to the container-owned position and weight, :doxy:`ItoParticle <structItoParticle>` stores the following payload columns:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoParticle.H
-   :language: c++
-   :lines: 30-54
+#. Scalars: ``mobility``, ``diffusion``, ``energy`` (the average particle energy), and a ``scratch`` scalar.
+#. Vectors, one scalar column per component: the previous position (``old_x``, ``old_y``, ``old_z``), the interpolated velocity (``vx``, ``vy``, ``vz``), and scratch storage (``scratch_x``, ``scratch_y``, ``scratch_z``).
 
-In addition to the container-owned position and weight, ``ItoParticle`` stores the payload columns above.
-These extra fields are used for storing the following information in the particle:
-
-#. Mobility, diffusion coefficient, energy (not currently used), and a holder for a scratch scalar storage.
-#. The previous particle position, the velocity, and a holder for a ``RealVect`` scratch storage.
-
-.. tip::
-   
-   Several member functions are available for obtaining the particle properties. See the full `ItoParticle C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classItoParticle.html>`_
+A payload column is read and written through ``ParticleSoA::get``, e.g. ``leaf.get<&ItoParticle::mobility>(i)``.
+Only the velocity columns are written to checkpoint files, besides the position and weight that the container always writes.
 
 .. _Chap:ItoSolver:
 
@@ -118,21 +111,15 @@ Additional information is available in :ref:`Chap:ItoInterpolation`.
 ItoSpecies
 -----------
 
-``ItoSpecies`` is a class for parsing solver information into ``ItoSolver``, e.g., whether or not the particle type is mobile or not.
-The constructor for the ``ItoSpecies`` class is
+:doxy:`ItoSpecies <classItoSpecies>` is a class for parsing solver information into ``ItoSolver``, e.g., whether or not the particle type is mobile.
+Its full constructor is
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSpecies.H
-   :language: c++
-   :lines: 37-44
-   :dedent: 2
+.. code-block:: c++
 
-Here, ``a_name`` indicates a variable name for the solver.
-This variable will be used in, e.g., error messages and I/O functionality.
-``a_chargeNumber`` indicates the charge number of the species and the two booleans ``a_mobile`` and ``a_diffusive`` indicate whether or not the solver is mobile or diffusive.
+   ItoSpecies(const std::string& a_name, const int a_chargeNumber, const bool a_mobile, const bool a_diffusive);
 
-.. note::
-
-   The C++ ``ItoSpecies`` API is available at `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classItoSpecies.html>`_.
+Here, ``a_name`` is the species name, which is used in, e.g., error messages and I/O.
+``a_chargeNumber`` is the charge number of the species, and the two booleans ``a_mobile`` and ``a_diffusive`` say whether the species is mobile and diffusive.
 
 Supplying initial data
 ______________________
@@ -142,26 +129,23 @@ Initial data for the ``ItoSolver`` is provided through ``ItoSpecies`` by providi
 #. Initial particles specified from a container (``ParticleSoA<ItoParticle>``) of particles.
 #. Provide a density description from which initial particles are stochastically sampled within each grid cell.
 
-In particular, there are two data members that must be populated:
+These are held by the species as the particle list ``m_initialParticles`` and the density function ``m_initialDensity``.
+A species subclass can fill them in its constructor; otherwise they are supplied through the public interface:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSpecies.H
-   :language: c++
-   :lines: 155-163
-   :dedent: 2
+.. code-block:: c++
 
-These can either be populated during construction, or explicitly supplied via the following set functions:
+   // Initial particles: fill the list returned by getInitialParticles().
+   ParticleSoA<ItoParticle>& initialParticles = species.getInitialParticles();
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSpecies.H
-   :language: c++
-   :lines: 108-120
-   :dedent: 2
+   // Initial density, as a function of position and time.
+   species.setInitialDensity([](const RealVect& x, const Real& t) -> Real { return 1.E10; });
 
-When ``ItoSolver`` initializes the data in the solver, it will copy the particle list ``m_initialParticles`` from the species and into the solver.
+When ``ItoSolver`` initializes its data, it copies the initial particles from the species into the solver.
 
 .. tip::
 
    When using MPI, the user must ensure that each MPI rank does not provide duplicate particles.
-   The ``ParticleOps`` class contains lots of supporting functionality for sampling particles with MPI, see the `ParticleOps C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classParticleOps.html>`_
+   The :doxy:`ParticleOps <classParticleOps>` class contains functionality for sampling particles with MPI.
 
 When sampling particles from a mesh-based density, the solver will generate the particles so that the specified density is approximately reached within each grid cell.
 If the density that is supplied does not lead to an integer number of particles in the grid cell (which is virtually always the case), the evaluation of the number of particles is stochastically evaluated.
@@ -169,7 +153,7 @@ E.g., if the density is :math:`\phi` and the grid cell volume is :math:`\Delta V
 
 .. tip::
    
-   The number of initially sampled particles is set through ``ItoSolver.ppc_restart``.
+   The number of computational particles sampled from an initial density in each cell is the merge target ``particles_per_cell``; ``ppc_restart`` is only used on a restart from a ``"numbers"`` checkpoint.
 
 Particle containers
 -------------------
@@ -186,12 +170,11 @@ Chemistry models that use ``ItoSolver`` for tracking particles might also requir
 * Representing ''source particles'' (``WhichContainer::Source``).
 * Particles that live *inside* the EB (``WhichContainer::Covered``).
 
-The particles are available from the solver through the function
+Each container is fetched from the solver with ``getParticles(WhichContainer)``, which returns a reference to a ``ParticleContainer<ItoParticle>``:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 731-737
-   :dedent: 2
+.. code-block:: c++
+
+   ParticleContainer<ItoParticle>& ebParticles = solver->getParticles(ItoSolver::WhichContainer::EB);
 
 Usually, ``ItoSolver`` will perform a drift-diffusion advance and the user will then check if some of the particles crossed into the EB.
 The solver can then automatically fill the boundary particles containers, see :ref:`Chap:ParticleIntersection`.
@@ -199,51 +182,40 @@ The solver can then automatically fill the boundary particles containers, see :r
 Remapping particles
 -------------------
 
-``ItoSolver`` has two functions for remapping particles:
+``ItoSolver`` has three functions for remapping particles (see :ref:`Chap:ParticleMapping`):
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 997-1008
-   :dedent: 2
-
-The bottom function lets the user remap any ``ParticleContainer<ItoParticle>`` that lives in the solver.
-Here, ``a_container`` indicates which particle container to remap.
+* ``remap()`` remaps the bulk particles.
+* ``remap(WhichContainer a_container)`` remaps one of the particle containers that live in the solver.
+* ``remapAll()`` remaps every particle container in the solver.
 
 Particle deposition
 -------------------
 
 ``ItoSolver`` contains several member functions for depositing various particle properties onto the mesh.
-The most general version is given below:
+The most general one is ``depositGathered``, which deposits an arbitrary per-particle quantity from a particle container onto pre-allocated, single-component mesh storage:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 397-414
-   :dedent: 2
+.. code-block:: c++
 
-This version permits the user to deposit an arbitrary per-particle quantity from a particle container ``a_particles`` onto some pre-allocated mesh storage ``a_phi``.
-The quantity to be deposited is supplied through the ``a_gather`` callable, which returns a ``Real`` value for each particle in the SoA container.
+   template <typename Gather>
+   void
+   depositGathered(EBAMRCellData&                        a_phi,
+                   const ParticleContainer<ItoParticle>& a_particles,
+                   DepositionType                        a_deposition,
+                   CoarseFineDeposition                  a_coarseFineDeposition,
+                   Gather                                a_gather) const;
+
+The quantity to be deposited is supplied through the ``a_gather`` callable, which takes a ``ParticleSoA<ItoParticle>`` leaf and a particle index and returns a ``Real``.
+For example, the gatherer ``[](const ParticleSoA<ItoParticle>& leaf, std::size_t i) { return leaf.weight(i) * leaf.get<&ItoParticle::energy>(i); }`` deposits the energy density.
+The companion ``depositWeight`` deposits the particle weight of any particle container, also one whose payload is not ``ItoParticle``.
 
 .. important::
 
-   The ``ItoSolver`` deposition methods are specified in the input script, see :ref:`Chap:ItoInput`.
+   The ``ItoSolver`` deposition methods are specified in the case file, see :ref:`Chap:ItoInput`.
    Both the base deposition scheme (e.g., NGP or CIC) must be specified, as well as the handling near refinement boundaries. 
 
-A simpler version that deposits the bulk particles as a density on the mesh is
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 328-336
-   :dedent: 2
-
-The particles are deposited into the class member ``m_phi``, which stores the particle density on the mesh. 
-This data can then be fetched with
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 754-759
-   :dedent: 2
-   
-For the full list of available deposition functions, see the ``ItoSolver`` C++ API `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classItoSolver.html>`_.
+The simpler ``depositParticles()`` deposits the weight of the bulk particles, and ``depositParticles(WhichContainer)`` the weight of any other container, using the deposition settings of the solver.
+The result is stored in the solver's particle density, which is fetched with ``getPhi()``.
+For the full list of deposition functions, see :doxy:`ItoSolver <classItoSolver>`.
 
 AMR synchronization after a deposit
 ___________________________________
@@ -251,14 +223,7 @@ ___________________________________
 The deposition functions put the particles on the mesh and, if redistribution is enabled, redistribute the cut-cell mass.
 They do *not* average the result down onto the coarser levels, and they do not fill its ghost cells.
 Whether that is wanted depends on what happens next, which only the caller knows: a deposit that is the final state of a field needs it, whereas a deposit that is merely one term of a larger sum does not, because only the assembled sum needs synchronizing.
-Callers that need it should therefore call
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 364-373
-   :dedent: 2
-
-after depositing.
+Callers that need it should therefore call ``coarsenAndFillGhosts(EBAMRCellData& a_phi)``, which coarsens the data and interpolates its ghost cells, after depositing.
 Note that ``ItoSolver::depositParticles`` already does this internally, so ``m_phi`` (i.e. the data returned by ``getPhi()``) is always synchronized.
 
 Deposition of other quantities
@@ -272,12 +237,9 @@ One can also deposit the following quantities on the mesh:
 Here, :math:`W` is the particle weight, :math:`\mu` is the particle mobility, :math:`D` is the particle diffusion coefficient.
 It is up to the user to first interpolate or directly set the particle mobilities and diffusion coefficients before depositing the conductivity onto the mesh.
 
-Functionality for the above deposited quantities exist as the following functions:
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 230-242,254-266
-   :dedent: 2
+These are deposited with ``depositConductivity`` and ``depositDiffusivity``.
+Both take the output mesh data and the particle container, and optionally the deposition method and coarse-fine strategy (otherwise the solver's settings are used).
+The conductivity is not multiplied by the charge.
 
 .. _Chap:ItoInterpolation:
 
@@ -292,7 +254,7 @@ Interpolating particle velocities for ``ItoSolver`` is done by interpolating the
 
 There is, however, some freedom in choosing how the mobility coefficient is calculated, which is discussed below.
 In either case, there is some interpolation from a mesh-based variable onto the particle position :math:`\mathbf{X}`.
-This interpolation method is always parsed from an options file, and is usually an NGP or CIC scheme.
+The interpolation method is a setting of the solver in the case, usually an NGP or CIC scheme.
 
 .. important::
 
@@ -300,14 +262,14 @@ This interpolation method is always parsed from an options file, and is usually 
 
 
 The separation into a mobility function and a velocity field is motivated by the introduction of an electric conductivity that permits a rather simple velocity relation as :math:`\mathbf{v} = \mu\mathbf{E}`, where :math:`\mathbf{E}` is the electric field.
-Complete interpolation of the particle velocity consists of calling two functions:
+Complete interpolation of the particle velocity consists of calling two functions, in this order:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 849-854,831-837
-   :dedent: 2
+.. code-block:: c++
 
-Here, the calling sequence is such that the mobilities must be interpolated first, and then the velocity fields. 
+   solver->interpolateMobilities(); // Set the particle mobilities mu.
+   solver->interpolateVelocities(); // Set the particle velocities V = mu * v(X).
+
+The mobilities must be interpolated first, since ``interpolateVelocities`` multiplies the interpolated velocity field by the particle mobility.
 
 Mobility coefficient interpolation
 __________________________________
@@ -328,7 +290,7 @@ This method ensures that the particle velocity becomes :math:`\mathbf{V} = \left
 
 .. tip::
 
-   One can switch between the two interpolation methods in the ``ItoSolver`` run-time input options.
+   One can switch between the two interpolation methods with the ``ItoSolver`` option ``mobility_interp``, which can be changed while running.
 
 Diffusion coefficient interpolation
 ___________________________________
@@ -339,12 +301,7 @@ Interpolation of the diffusion coefficient is always done using an interpolation
 
    D = D\left(\mathbf{X}\right).
 
-The function signature is
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 864-869
-   :dedent: 2
+and is done by calling ``interpolateDiffusion()``, which fills the ``diffusion`` column of the bulk particles.
 
 Particle intersections
 ----------------------
@@ -354,15 +311,19 @@ In this case one might want to keep the particles in separate data holders rathe
 ``ItoSolver`` supplies several functions for transferring the particles to separate data containers when they intersect the EB or domain.
 The most relevant function is
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 522-529
-   :dedent: 2
+.. code-block:: c++
 
-Here, ``EBIntersection`` is just an enum for putting logic into how the intersection is computed.
+   void
+   intersectParticles(const EBIntersection                                               a_ebIntersection,
+                      const bool                                                         a_deleteParticles,
+                      const std::function<void(ParticleSoA<ItoParticle>&, std::size_t)>& a_nonDeletionModifier);
+
+which intersects the bulk particles with the EB and the domain faces, and puts the particles that crossed them in the EB and domain containers.
+Here, ``EBIntersection`` is an enum for putting logic into how the intersection is computed.
 Valid options are ``EBIntersection::Bisection`` and ``EBIntersection::Raycast``.
 These algorithms are discussed in :ref:`Chap:ParticleEB`.
 The flag ``a_deleteParticles`` specifies if the original particles should be deleted when populating the other particle containers (again, see :ref:`Chap:ParticleEB`).
+The optional ``a_nonDeletionModifier`` lets the user modify the particles that were intersected but not deleted.
 
 After calling ``intersectParticles``, the particles that crossed the EB or domain walls are available through the ``getParticles`` routine, see :ref:`Chap:ItoSolver` and can then be parsed separately by user code. 
 
@@ -381,14 +342,7 @@ Advective time step
 ___________________
 
 The drift time step routines are implemented such that one restricts the time step such that the fastest particle does not move more than a specified number of grid cells.
-This routine is implemented as
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 1141-1153
-   :dedent: 2
-
-which returns a CFL-like condition
+Besides ``computeHopDt(a_maxCellsToMove)``, which limits the displacement of each particle to a given number of cells, ``computeAdvectiveDt()`` returns a CFL-like condition
 
 .. math::
 
@@ -397,14 +351,7 @@ which returns a CFL-like condition
 Diffusive time step
 ___________________
 
-The signatures for the diffusion time step are similar to the ones for drift:
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 1174-1186
-   :dedent: 2
-
-which returns a CFL-like condition
+The diffusive time step is computed with ``computeDiffusiveDt()``, which returns a CFL-like condition
 
 .. math::
 
@@ -415,33 +362,30 @@ where :math:`d` is the spatial dimension and :math:`D` is the particle diffusion
 Advective-diffusive time step
 _____________________________
 
-A combination of the advection and diffusion time step routines also exists as
-
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 1034-1051
-   :dedent: 2
-
+A combination of the advection and diffusion time steps is computed with ``computeDt()``.
 This time step limitation is inspired by fully explicit and non-split fluid models, and is calculated as
 
 .. math::
 
-   \Delta t = \frac{1}{\frac{\Delta x}{\left|v_x\right| +  \left|v_y\right| +  \left|v_z\right|} + \frac{\Delta x^2}{2dD}}.
+   \Delta t = \frac{1}{\frac{\left|v_x\right| +  \left|v_y\right| +  \left|v_z\right|}{\Delta x} + \frac{2dD}{\Delta x^2}}.
+
+The functions above also exist in versions that compute the time step on a single grid level or patch.
 
 Superparticle management
 ------------------------
 
 It can occasionally be necessary to merge or split computational particles.
 This occurs in, e.g., plasma simulations where chemical reactions lead to exponential growth of particles. 
-``ItoSolver`` handles superparticles via a configurable merger functor selected at parse time through ``ItoSolver.merge_method``; the user can also supply a custom functor through ``setParticleCellMerger``.
-The entry point for splitting and merging is in all cases
+``ItoSolver`` handles superparticles via a configurable merger functor selected when the options are read through ``merge_method``; the user can also supply a custom functor through ``setParticleCellMerger``.
+The entry point for splitting and merging is in all cases ``makeSuperparticles``:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 942-948
-   :dedent: 2
+.. code-block:: c++
 
-Calling this function will merge/split the particles.
+   solver->makeSuperparticles(ItoSolver::WhichContainer::Bulk);     // Use particles_per_cell
+   solver->makeSuperparticles(ItoSolver::WhichContainer::Bulk, 32); // Explicit target per cell
+
+Calling this function will merge/split the particles in the given container.
+Overloads also take a per-level target, and an explicit merge method that overrides ``merge_method``.
 
 .. important::
 
@@ -450,67 +394,92 @@ Calling this function will merge/split the particles.
    The exceptions are ``kd_patch``, ``kd_amr`` and ``nn_amr``, which are distributed merges dispatched over the whole container rather than cell by cell.
    ``kd_amr`` and ``nn_amr`` match particles across patch and rank boundaries and therefore require that a particle ghost halo has been filled; ``kd_patch`` is patch-local and instead requires that no ghost halo is present.
 
-The merging algorithm is selected in two steps: ``ItoSolver.merge_method`` names the *scope* the merge groups particles over, and a small set of ``kd_*``/``nn_*`` specifiers say how it groups within that scope.
-Splitting the two apart is what keeps the selector list short: ``kd_patch`` and ``kd_amr`` run the same tree build over a different scope, and the three nearest-neighbour backends differ only in the spatial index they search.
+The merging algorithm is selected in two steps: ``merge_method`` names the *scope* the merge groups particles over, and a small set of ``kd_*``/``nn_*`` specifiers say how it groups within that scope.
+Splitting the two apart is what keeps the selector list short: ``kd_patch`` and ``kd_amr`` run the same tree build over a different scope, and the three nearest-neighbor backends differ only in the spatial index they search.
 
-``ItoSolver.merge_method`` takes one of:
+``merge_method`` takes one of:
 
 * ``none`` - No particle merging/splitting is performed.
-* ``kd_cell`` Partition each grid cell's particles with a kd tree and reduce every leaf to one particle. Cell-scoped, so a leaf never reaches past the cell it belongs to and the per-cell density is preserved exactly. Reads ``ItoSolver.kd_partition`` and ``ItoSolver.kd_placement``.
-* ``kd_patch`` The same tree build, but one tree per *patch* rather than per cell: nodes are bisected on the longest axis and are never snapped to the grid, so a leaf can straddle a cell face and merge particles across it. How far splitting goes is set by a live per-cell quota -- the number of leaves centred in a cell is that cell's post-merge population, and a split that would push a cell past ``ItoSolver.particles_per_cell`` is refused. No particle ghost halo is filled and no particle is ever contested, so each patch reduces only the particles it owns: communication-free, at the cost of no coordination across patch boundaries.
-* ``kd_amr`` The same whole-patch tree build and per-cell quota as ``kd_patch``, but resolved across patch and rank boundaries, so a leaf may draw members owned by a neighbour. ``ItoSolver.kd_amr_boundary`` picks how that is done:
+* ``kd_cell`` Partition each grid cell's particles with a kd tree and reduce every leaf to one particle. Cell-scoped, so a leaf never reaches past the cell it belongs to and the per-cell density is preserved exactly. Reads ``kd_partition`` and ``kd_placement``.
+* ``kd_patch`` The same tree build, but one tree per *patch* rather than per cell: nodes are bisected on the longest axis and are never snapped to the grid, so a leaf can straddle a cell face and merge particles across it. How far splitting goes is set by a live per-cell quota -- the number of leaves centered in a cell is that cell's post-merge population, and a split that would push a cell past ``particles_per_cell`` is refused. No particle ghost halo is filled and no particle is ever contested, so each patch reduces only the particles it owns: communication-free, at the cost of no coordination across patch boundaries.
+* ``kd_amr`` The same whole-patch tree build and per-cell quota as ``kd_patch``, but resolved across patch and rank boundaries, so a leaf may draw members owned by a neighbor. ``kd_amr_boundary`` picks how that is done:
 
-  * ``carve`` -- a single, non-iterative "z-buffer carve": competing leaves from neighbouring patches are ranked by a deterministic key and the tightest one wins each contested particle. There is no drain loop and nothing to tune beyond the tree itself; the ghost width is fixed at 1, and the maximum per-axis extent of a mergeable leaf is fixed at one cell width to match it.
-  * ``nn`` -- every leaf holding no ghost particle is committed immediately (holding no ghost is the whole safety condition: such a leaf's members are all resident in this patch, and any neighbouring patch that draws one of them into a leaf of its own sees it as a ghost and is disqualified by the same test), and the contested remainder -- the *skin* -- is drained by the nearest-neighbour pair merge, whose Chebyshev-1 search radius matches the width-1 ghost halo exactly. Boundary exposure is never consulted, so an exposed but uncontested leaf merges locally, which is what keeps the skin small. The two tiers share one per-cell budget: the skin drains each cell to what is *left* of its target after the interior results are counted against it. Also reads ``ItoSolver.nn_iterate``, ``ItoSolver.nn_fallback`` and ``ItoSolver.nn_max_rounds``; ``ItoSolver.nn_max_cell_dist`` does not apply.
-* ``nn_amr`` A distributed, MPI-safe nearest-neighbour *pair* merge that reaches the target particle count over the whole AMR hierarchy. Over-full cells are drained by matching each over-crowded particle with its true nearest neighbour across patch and rank boundaries (a propose/judge/verdict protocol over a particle ghost halo) and merging the pair to its weighted centroid; because a single round merges pairs, the round is repeated until every cell reaches the target, or until ``ItoSolver.nn_max_rounds`` rounds have run. Under-full cells are then brought up to the target by splitting the heaviest particle into two co-located daughters (floor/ceil weights, so integer weights stay integer). ``ItoSolver.nn_search`` picks the spatial index the candidate search is backed by:
+  * ``carve`` -- a single, non-iterative "z-buffer carve": competing leaves from neighboring patches are ranked by a deterministic key and the tightest one wins each contested particle. There is no drain loop and nothing to tune beyond the tree itself; the ghost width is fixed at 1, and the maximum per-axis extent of a mergeable leaf is fixed at one cell width to match it.
+  * ``nn`` -- every leaf that holds no ghost particle is committed immediately, with no communication, and the contested remainder (the *skin*) is drained by the nearest-neighbor pair merge, whose search radius of one cell matches the width-1 ghost halo. An exposed but uncontested leaf merges locally, which keeps the skin small. The two tiers share one per-cell budget. Also reads ``nn_iterate``, ``nn_fallback`` and ``nn_max_rounds``; ``nn_max_cell_dist`` does not apply.
+* ``nn_amr`` A distributed, MPI-safe nearest-neighbor *pair* merge that reaches the target particle count over the whole AMR hierarchy. Over-full cells are drained by matching each over-crowded particle with its true nearest neighbor across patch and rank boundaries (a propose/judge/verdict protocol over a particle ghost halo) and merging the pair to its weighted centroid; because a single round merges pairs, the round is repeated until every cell reaches the target, or until ``nn_max_rounds`` rounds have run. Under-full cells are then brought up to the target by splitting the heaviest particle into two co-located daughters (floor/ceil weights, so integer weights stay integer). ``nn_search`` picks the spatial index the candidate search is backed by:
 
   * ``tree`` -- one whole-patch ``PointCloudBVH`` per patch.
-  * ``hash`` -- one whole-patch ``PointCloudHashGrid`` (a uniform spatial hash grid) per patch. Identical behaviour to ``tree``; only the backend differs.
-  * ``onecell`` -- one ``PointCloudBVH`` per occupied grid cell. A query only ever searches its own cell and its Moore-adjacent neighbours, so the merge distance is structurally fixed at Chebyshev cell distance 1 and ``ItoSolver.nn_max_cell_dist`` does not apply.
+  * ``hash`` -- one whole-patch ``PointCloudHashGrid`` (a uniform spatial hash grid) per patch. Identical behavior to ``tree``; only the backend differs.
+  * ``onecell`` -- one ``PointCloudBVH`` per occupied grid cell. A query only ever searches its own cell and its Moore-adjacent neighbors, so the merge distance is structurally fixed at Chebyshev cell distance 1 and ``nn_max_cell_dist`` does not apply.
 
-  Tunable through ``ItoSolver.nn_iterate``, ``ItoSolver.nn_fallback``, ``ItoSolver.nn_max_rounds`` and (for ``tree``/``hash``) ``ItoSolver.nn_max_cell_dist``.
+  Tunable through ``nn_iterate``, ``nn_fallback``, ``nn_max_rounds`` and (for ``tree``/``hash``) ``nn_max_cell_dist``.
 * ``reinitialize`` Discard each cell's spatial information entirely and rebuild it: the cell's physical particles are divided into near-equal integer weights and placed at uniformly random positions in the cell. Cell-scoped. Requires integer weights.
 * ``external`` Use an externally injected particle merging algorithm. In order to use this feature the user must supply one through ``setParticleCellMerger``.
 
-Every ``kd_*`` method reads the same two specifiers, because every one of them builds a kd tree and reduces each leaf to one particle -- only the scope of the tree differs.
+Every ``kd_*`` method reads the same three specifiers, because every one of them builds a kd tree and reduces each leaf to one particle -- only the scope of the tree differs.
 
-* ``ItoSolver.kd_partition`` -- how a node is divided into two children. ``weight`` divides it so the two halves carry as nearly equal a *weight* as possible, which keeps the merged weights equal; the per-cell build divides a particle across the split when it must, so it can create particles during the build, while the patch and AMR builds never do and so cannot reach exact equality. ``count`` divides on particle *count* and never divides a particle, so it creates none and can never overshoot the target mid-build, but it leaves the merged weights uneven -- measurably so under repeated merging, where the effective particle count per cell falls well below the target. ``hybrid`` is the two combined by node size: the count median while a node is wider than ``ItoSolver.kd_hybrid_leaf_dx`` cell widths, the weight median once it is narrower. That is the rule the patch and AMR scopes want, since a split of a node spanning several cells apportions leaves *between* cells, which is a question of counts, while a narrow node is where the weight median earns its keep. ``weight`` and ``count`` are the two limits of the same rule -- a crossover above every node's size and one below it -- which is why one setting serves all three scopes. ``weight_capped`` is ``weight`` with a pre-pass that divides every particle heavier than a leaf's target weight into pieces before the tree is built; a particle heavier than that target cannot be equalized away by any partition, since it alone sets a floor on whichever leaf it lands in. The pre-pass matters most for ``kd_patch``, whose build may not divide a particle mid-tree at all and so cannot otherwise reach equal weights.
+* ``kd_partition`` -- how a node is divided into two children.
+
+  * ``weight`` divides it so the two halves carry as nearly equal a *weight* as possible, which keeps the merged weights equal.
+    The per-cell build divides a particle across the split when it must, so it can create particles during the build; the patch and AMR builds never do, and so cannot reach exact equality.
+  * ``count`` divides on particle *count* and never divides a particle, so it creates none and can never overshoot the target mid-build.
+    It leaves the merged weights uneven, increasingly so under repeated merging, where the effective particle count per cell falls well below the target.
+  * ``hybrid`` combines the two by node size: the count median while a node is wider than ``kd_hybrid_leaf_dx`` cell widths, the weight median once it is narrower.
+    This is the rule the patch and AMR scopes want, since a split of a node spanning several cells apportions leaves *between* cells, while a narrow node is where the weight median pays off.
+    ``weight`` and ``count`` are the two limits of the same rule, which is why one setting serves all three scopes.
+  * ``weight_capped`` is ``weight`` with a pre-pass that divides every particle heavier than a leaf's target weight into pieces before the tree is built.
+    A particle heavier than that target sets a floor on whichever leaf it lands in, which no partition can remove.
+    The pre-pass matters most for ``kd_patch``, whose build never divides a particle mid-tree.
 
   .. warning::
 
-     ``weight_capped`` is refused with ``merge_method = kd_amr``. That scope's boundary tier arbitrates contested particles by id and resolves a winner's weight and position by looking the id up in a table built before the merge divides anything; the cap's pieces inherit their parent's id, so the lookup would return the parent's full pre-cap weight for every piece and double-count its mass across the patch boundary. Lifting the restriction needs the pieces to carry fresh ids and the id table to be rebuilt after the cap.
-* ``ItoSolver.split_placement`` -- where the pieces of a *split* particle go. A split divides one particle's weight among several pieces; ``center`` puts every piece at the parent's position, ``jitter`` draws each from the local mean interparticle spacing around the parent, and ``cell`` draws each uniformly in the owning cell. All three keep every piece inside the parent's own cell, so the merge still moves no mass across a cell face, and all three fall back to ``center`` in a cut cell.
+     ``weight_capped`` is refused with ``"merge_method": "kd_amr"``, because the pieces share their parent's id and that scope resolves contested particles by id, which would double-count the parent's weight across a patch boundary.
 
-  ``center`` perturbs nothing spatially, but it makes the pieces indistinguishable, and a placement that inherits member positions (``sample``) then reproduces them. Over repeated merges the number of *distinct* positions a cell holds falls well below its particle count -- measured at a median of 6 distinct positions per 16 particles after 500 merges. That loss is invisible in the weight statistics, which stay perfectly uniform, while the cell's effective spatial sampling degrades by the same factor. ``jitter`` restores it, at the cost of moving mass by less than the distance between neighbouring particles.
+* ``split_placement`` -- where the pieces of a *split* particle go.
+  ``center`` puts every piece at the parent's position, ``jitter`` draws each from the local mean interparticle spacing around the parent, and ``cell`` draws each uniformly in the owning cell.
+  All three keep every piece inside the parent's own cell, so the merge moves no mass across a cell face, and all three fall back to ``center`` in a cut cell.
 
-.. note::
+  ``center`` perturbs nothing spatially, but it makes the pieces indistinguishable, and a placement that inherits member positions (``sample``) then reproduces them.
+  Over repeated merges the number of *distinct* positions in a cell then falls well below its particle count, which degrades the cell's spatial sampling even though the weights stay uniform.
+  ``jitter`` restores it, at the cost of moving mass by less than the distance between neighboring particles.
+  The jitter kernel is truncated to the cell, so it introduces no pile-up at the cell walls.
 
-   The jitter kernel is *truncated* to the cell, not clamped and not reflected. Clamping stacks every out-of-range draw onto the wall. Reflecting folds the overhanging part of the kernel back onto the part that stayed, doubling the density within half a bandwidth of each wall -- and because the fold happens independently per direction, a parent near a corner is folded once per direction and the corner receives :math:`2^D` times the density it should. Truncation is the correct conditional distribution and has no directional structure.
+* ``kd_placement`` -- where the particle a leaf reduces to is placed.
+  ``centroid`` puts it at the leaf's weighted centroid, which conserves the leaf's center of mass exactly.
+  ``sample`` puts it at one of the leaf's own particles, drawn with probability proportional to weight.
+  ``random`` puts it at a uniformly random point in the leaf's bounding box (falling back to the centroid in cut cells, to keep the particle inside the embedded boundary).
 
-* ``ItoSolver.kd_placement`` -- where the particle a leaf reduces to is placed. ``centroid`` puts it at the leaf's weighted centroid, which conserves the leaf's centre of mass exactly. ``sample`` puts it at one of the leaf's own particles, drawn with probability proportional to weight. ``random`` puts it at a uniformly random point in the leaf's bounding box (falling back to the centroid in cut cells, to keep the particle inside the embedded boundary).
+  The centroid keeps a leaf's mean position and discards its spread, so repeated merges drive the particles onto a regular sub-cell lattice that is the same in every grid cell.
+  ``sample`` preserves the distribution, so neither the lattice nor the contraction occurs, at the cost of conserving the per-leaf center of mass in expectation rather than exactly.
+  ``random`` also avoids the lattice, but draws from the leaf's bounding box rather than the leaf itself, which is not quite the same distribution.
+  Prefer ``sample`` wherever sub-cell position matters -- near a refinement boundary, or near an embedded boundary, where a centroid is not a position any particle occupied.
 
-  The centroid keeps a leaf's mean position and discards its spread, so it contracts the sub-cell distribution a little at every merge and, since the leaves of a locally uniform population are near enough equal-volume sub-boxes, drives the particles onto a regular sub-cell lattice that is the same in every grid cell and therefore coherent across the whole domain. ``sample`` is distribution-preserving -- a weight-proportional draw from a partition of a sample is itself a sample of the same distribution -- so neither the lattice nor the contraction occurs, at the cost of conserving the per-leaf centre of mass in expectation rather than exactly. ``random`` also avoids the lattice, but draws from the leaf's bounding box rather than the leaf itself, which is not quite the same distribution. Prefer ``sample`` wherever sub-cell position matters -- near a refinement boundary, or near an embedded boundary, where a centroid is not a position any particle occupied.
+The defaults are ``"kd_partition": "count"``, ``"split_placement": "jitter"`` and ``"kd_placement": "sample"``.
 
 .. note::
 
    For ``kd_cell`` the leaf lies inside one cell, so every placement keeps the leaf's weight in the cell it came from and the per-cell density is preserved exactly.
-   For ``kd_patch`` and ``kd_amr`` the leaves are deliberately not snapped to the grid, so a leaf straddling a cell face may place its merged particle on either side whichever placement is chosen -- that is what lets those scopes merge across a face in the first place, and it is why their per-cell particle count is a target rather than a guarantee.
+   For ``kd_patch`` and ``kd_amr`` the leaves are not snapped to the grid, so a leaf straddling a cell face may place its merged particle on either side whichever placement is chosen.
+   That is what lets those scopes merge across a face, and it is why their per-cell particle count is a target rather than a guarantee.
    In all three, a placement that would land inside an embedded boundary falls back to the leaf's centroid.
 
 
-The user can set the merging algorithm through the input script (see :ref:`Chap:ItoInput`), or supply one externally by setting the merge algorithm to ``external``.
-In addition, the user must first supply a particle merging function:
+The user can set the merging algorithm in the case file (see :ref:`Chap:ItoInput`), or supply one externally by setting the merge algorithm to ``external``.
+In the latter case the user must first supply a per-cell particle merging function through
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.H
-   :language: c++
-   :lines: 95-105
-   :dedent: 2
+.. code-block:: c++
 
-In the code above, ``ParticleManagement::ParticleMerger<P>`` is an alias:
+   void
+   setParticleCellMerger(const ParticleManagement::ParticleMerger<ItoMergeParticle>& a_particleCellMerger);
 
-.. literalinclude:: ../../../../Source/Particle/CD_ParticleManagement.H
-   :language: c++
-   :lines: 195-197
+where ``ParticleManagement::ParticleMerger<P>`` is a ``std::function`` that takes the particles of one cell (a ``ParticleSoA<P>``), information about the cell, and the target number of particles:
+
+.. code-block:: c++
+
+   void(ParticleSoA<P>& a_particles, const CellInfo& a_cellInfo, const int a_numTargetParticles)
+
+The merger runs on ``ItoMergeParticle`` rather than ``ItoParticle``, so it sees exactly the quantities a merge may change: the position, the weight and the energy.
+See :doxy:`CD_ParticleManagement.H <CD__ParticleManagement_8H>` for the built-in mergers.
 
 .. tip::
    
@@ -574,7 +543,7 @@ For a complete list of available plot variables, see :ref:`Chap:ItoInput`.
    * Add the particles to the HDF5 file,
    * Checkpoint the corresponding fluid data.
 
-   The user specifies this through the input script variable ``ItoSolver.checkpointing``, see :ref:`Chap:ItoInput`.
+   The user specifies this with the option ``checkpointing``, which is ``"particles"`` or ``"numbers"``, see :ref:`Chap:ItoInput`.
    If checkpointing fluid data then a subsequent restart will generate a new set of particles.
 
    .. warning::
@@ -583,79 +552,85 @@ For a complete list of available plot variables, see :ref:`Chap:ItoInput`.
 
 .. _Chap:ItoInput:
 
-Input options
--------------
+Options
+-------
 
-Several input options are available for configuring the run-time configuration of ``ItoSolver``, which are listed in :numref:`ItoInputOptions`.
+The options of ``ItoSolver`` are set under the ``"*"`` key of ``stepper.ito``, and apply to every species:
 
-.. literalinclude:: ../../../../Source/ItoDiffusion/CD_ItoSolver.options
-   :name: ItoInputOptions
-   :caption: Input options for the ``ItoSolver`` class.
-	     Most are run-time configurable; ``seed`` and ``diffusion_grad_drift`` are read once at setup.
-	     
+.. code-block:: json
+
+   "stepper": {
+     "ito": {
+       "type": "ItoSolver",
+       "*": { "particles_per_cell": [32], "merge_method": "kd_patch", "plt_vars": ["phi", "vel", "dco"] }
+     }
+   }
+
+They are listed with their defaults and descriptions in :ref:`Chap:ReferenceItoSolver`, and declared in ``ItoSolver::options()`` in :doxy:`CD_ItoSolver.cpp <CD__ItoSolver_8cpp>`.
+Most can be changed while running; ``diffusion_grad_drift`` is read once at setup.
 
 Plot file variables
 ___________________
 
-Plot variables are specified using ``ItoSolver.plt_vars``, see :ref:`Chap:ItoPlot`.
-To add a variable to HDF5 output files, one can modify the ``ItoSolver.plt_vars`` input variable to include, e.g., the following variables:
+Plot variables are specified using ``plt_vars``, see :ref:`Chap:ItoPlot`.
+To add a variable to HDF5 output files, one can modify the ``plt_vars`` list to include, e.g., the following variables:
 
-* :math:`\phi`, i.e. the deposited particle weights (``ItoSolver.plt_vars = phi``)
-* :math:`\mathbf{v}`, the advection field (``ItoSolver.plt_vars = vel``).
-* :math:`D`, the diffusion coefficient  (``ItoSolver.plt_vars = dco``).
+* :math:`\phi`, i.e. the deposited particle weights (``"phi"``)
+* :math:`\mathbf{v}`, the advection field (``"vel"``).
+* :math:`D`, the diffusion coefficient  (``"dco"``), and its gradient (``"grad_dco"``).
+* The number of particles in the bulk, EB, domain, source and covered containers (``"part"``, ``"eb_part"``, ``"dom_part"``, ``"src_part"`` and ``"covered_part"``).
+* The energy density and the average energy (``"energy_density"`` and ``"average_energy"``).
+
+A name that is not in this list is rejected when the case is read.
 
 Particle-mesh configuration
 ___________________________
 
-To specify the mobility interpolation, use ``ItoSolver.mobility_interp``.
+To specify the mobility interpolation, use ``mobility_interp``.
 Valid options are ``direct`` and ``velocity``, see :ref:`Chap:ItoInterpolation`.
 
 Deposition and coarse-fine deposition (see :ref:`Chap:ParticleMesh`) are controlled using the flags
 
-* ``ItoSolver.deposition`` for the base deposition scheme.
+* ``deposition`` for the base deposition scheme.
   Valid options are ``ngp``, ``cic``, and ``tsc``.
-* ``ItoSolver.deposition_cf`` for the coarse-fine deposition strategy.
+* ``deposition_cf`` for the coarse-fine deposition strategy.
   Valid options are ``interp``, ``halo``, ``halo_ngp``, or ``transition``.
   ``halo`` and ``transition`` copy coarser particles into the finer patches through particle ghost masks, which do not wrap around periodic boundaries.
   On a periodic domain the run stops when these are selected; use ``interp`` or ``halo_ngp`` there.
 
 How the cut cells are treated when depositing is selected with a single flag,
 
-* ``ItoSolver.deposition_irreg``, with valid options
+* ``deposition_irreg``, with valid options
 
   * ``native`` -- deposit as-is, with no cut-cell treatment. A cut cell then holds :math:`\kappa n`.
   * ``ngp`` -- put the particle's entire cloud in its own cell when that cell is cut.
   * ``mirror`` -- even extension of the density about the embedded boundary. **Under this option a cut
     cell holds** :math:`n`, **not** :math:`\kappa n`, unlike every other option here; consumers of
     :math:`\phi` must opt into that change of meaning knowingly. Incompatible with
-    ``ItoSolver.deposition = ngp``.
-  * ``redistribute`` -- hybrid divergence, with the cut-cell mass excess redistributed to the neighbours.
+    ``"deposition": "ngp"``.
+  * ``redistribute`` -- hybrid divergence, with the cut-cell mass excess redistributed to the neighbors.
   * ``redistribute_blended`` -- as ``redistribute``, but blended with the non-conservative divergence.
 
 These are mutually exclusive answers to one question, which is why they are one selector rather than
 independent flags: ``mirror`` combined with redistribution would apply a :math:`1/\kappa` correction to
 a field that no longer needs one.
 
-.. note::
-
-   ``mirror`` is **experimental**. It is verified to add mass only where it should and never to remove
-   any, but its acceptance suite is not finished, and the change of meaning above -- a cut cell holding
-   :math:`n` rather than :math:`\kappa n` -- has not been audited against every consumer of
-   :math:`\phi`. Use it for deliberate experiments, not production runs.
+``mirror`` is the default.
 
 Cut-cell *interpolation* is separate and remains a boolean:
 
-* ``ItoSolver.irr_ngp_interp`` for enforcing NGP interpolation. Valid options are ``true`` or ``false``.
+* ``irr_ngp_interp`` for enforcing NGP interpolation. Valid options are ``true`` or ``false``.
 
 Checkpoint-restart
 __________________
 
-Available input options for the ``ItoSolver`` are listed below:
+``checkpointing`` selects whether checkpoint files hold the particles (``"particles"``) or the deposited numbers (``"numbers"``), see :ref:`Chap:ItoIO`.
+On a restart from a ``"numbers"`` checkpoint, ``ppc_restart`` particles are drawn in each cell.
 
 Example application(s)
 ----------------------
 
 Example applications that use ``ItoSolver`` are found in
 
-* :file:`$DISCHARGE_HOME/Physics/BrownianWalker`, see :ref:`Chap:BrownianWalkerModel`.
-* :file:`$DISCHARGE_HOME/Physics/ItoKMC`, see :ref:`Chap:ItoKMC`.  
+* :file:`$DISCHARGE_HOME/Physics/BrownianWalker`, see :ref:`Chap:BrownianWalkerModel` and its examples in :ref:`Chap:ExamplesBrownianWalker`.
+* :file:`$DISCHARGE_HOME/Physics/ItoKMC`, see :ref:`Chap:ItoKMC` and its examples in :ref:`Chap:ExamplesItoKMC`.

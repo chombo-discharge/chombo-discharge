@@ -47,7 +47,6 @@
 #include <IntVectSet.H>
 #include <LoHiSide.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #include <PolyGeom.H>
 #include <SPMD.H>
 #include <TreeIntVectSet.H>
@@ -56,6 +55,7 @@
 #include <CD_PolyhedralEBUtils.H>
 #include <CD_PolyUtils.H>
 #include <CD_PolyhedralGeometryShop.H>
+#include <CD_Case.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_LoadBalancing.H>
 #include <CD_ParallelOps.H>
@@ -711,50 +711,31 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
   m_extensionLoadByCutCells = false;
 
   // Hidden options, as ScanShop keeps its own.
-  ParmParse pp("PolyhedralGeometryShop");
+  const Options&   options = PolyhedralGeometryShop::options();
+  const Case::Json block   = Case::active().block("geometry.polyhedral", options, "PolyhedralGeometryShop");
 
-  pp.query("write_surface", m_writeSurface);
-  pp.query("write_graph", m_writeGraph);
-  pp.query("sanity_check", m_sanityCheck);
-  pp.query("profile", m_profile);
-  pp.query("test_copy", m_testCopy);
-  pp.query("verbose", m_verbose);
-  pp.query("max_refinement", m_maxRefinement);
+  m_writeSurface  = options.value<bool>(block, "write_surface");
+  m_writeGraph    = options.value<bool>(block, "write_graph");
+  m_sanityCheck   = options.value<bool>(block, "sanity_check");
+  m_profile       = options.value<bool>(block, "profile");
+  m_testCopy      = options.value<bool>(block, "test_copy");
+  m_verbose       = options.value<int>(block, "verbosity") > 0;
+  m_maxRefinement = options.value<int>(block, "split_check_refinement");
 
   if (m_maxRefinement < 1 || (m_maxRefinement & (m_maxRefinement - 1)) != 0) {
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - max_refinement must be a power of two");
+    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - split_check_refinement must be a power of two");
   }
 
-  std::string action = "warn";
-
-  pp.query("unresolved_cells", action);
+  const std::string action = options.value<std::string>(block, "unresolved_cells");
 
   if (action == "warn") {
     m_unresolvedAction = UnresolvedAction::Warn;
   }
-  else if (action == "cover") {
-    m_unresolvedAction = UnresolvedAction::Cover;
-
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells = cover is not wired yet. "
-                  "Covering has to run before any body is built and has to settle -- filling a cell changes its "
-                  "neighbours' bodies, which can leave them unresolved in turn -- and that needs the refined mask "
-                  "to be known at define time. Use warn until then.");
-  }
-  else if (action == "collapse") {
-    m_unresolvedAction = UnresolvedAction::Collapse;
-
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells = collapse is not wired yet. "
-                  "Collapsing acts on a child as it is cut, and nothing reads a child's moments so far. Use warn "
-                  "until then.");
-  }
   else {
-    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells must be warn, cover or "
-                  "collapse");
+    MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - unresolved_cells must be warn");
   }
 
-  std::string splitFluid = "always";
-
-  pp.query("fill_split_fluid", splitFluid);
+  const std::string splitFluid = options.value<std::string>(block, "fill_split_fluid");
 
   if (splitFluid == "always") {
     m_fillSplitFluid = true;
@@ -766,7 +747,7 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
     MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - fill_split_fluid must be always or majority");
   }
 
-  pp.query("extension_cut_cell_loads", m_extensionLoadByCutCells);
+  m_extensionLoadByCutCells = options.value<bool>(block, "extension_cut_cell_loads");
 
   if (m_verbose) {
     pout() << "PolyhedralGeometryShop::PolyhedralGeometryShop()" << endl;
@@ -824,7 +805,7 @@ PolyhedralGeometryShop::buildGraphs()
     }
 
     // One ghost cell: the graph's own needs end at the ring around each box, through which it reads its
-    // neighbours' surfaces; a consumer wanting a wider ring of cell states fills it from the geometry's
+    // neighbors' surfaces; a consumer wanting a wider ring of cell states fills it from the geometry's
     // classification, which is the answer outside the tiles in any case.
     timer.startEvent("Define level " + std::to_string(lvl));
     // What the level above will carry here, coarsened onto this level. Known before this level is built, since
@@ -1233,7 +1214,7 @@ PolyhedralGeometryShop::extensionTiles(Vector<Box>&             a_tiles,
   const int  geom       = this->destinationLevel(a_domain);
   const bool haveStored = geom < m_ebGraphs.size() && !m_ebGraphs[geom].isNull();
 
-  // This rank's tiles, as single cells in tile coordinates. Neighbouring boxes reach into the same tiles, so the list
+  // This rank's tiles, as single cells in tile coordinates. Neighboring boxes reach into the same tiles, so the list
   // repeats them until it is made unique.
   Vector<Box> mine;
 
@@ -1801,7 +1782,7 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
       }
     }
 
-    // a coarse cell's centre to the centre of one of its children, in coarse cells
+    // a coarse cell's center to the center of one of its children, in coarse cells
     const auto offset = [](const IntVect& a_child, const IntVect& a_cell) -> RealVect {
       RealVect shift;
 
@@ -1884,7 +1865,7 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
           const Real      kappa  = weight * data.volFrac(vof);
           const Real      area   = weight * data.bndryArea(vof);
 
-          // the child's centroid relative to its own centre, not to its whole cell's centroid
+          // the child's centroid relative to its own center, not to its whole cell's centroid
           const RealVect centroid = data.centroid(vof) + this->centroidShift(vof.gridIndex(), fineDx);
 
           volume += kappa;
@@ -1974,7 +1955,7 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
                 const Real weight   = (dir == 0) ? 1.0 : this->childWeight(vof.gridIndex(), cell, coarDx);
                 const Real aperture = weight * (regular ? 1.0 : faceData.areaFrac(faces[n]));
 
-                // a z-face's centroid relative to the face centre, as the volume centroid above
+                // a z-face's centroid relative to the face center, as the volume centroid above
                 const RealVect faceShift = (dir == 0) ? RealVect::Zero : this->centroidShift(vof.gridIndex(), fineDx);
 
                 RealVect centroid = shift + 0.5 * faceShift +
@@ -2120,7 +2101,7 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
 
         const Real coarseVolume = volume(a_coarGraph[din], a_coarData[din], cell, coarseMoment);
 
-        // the moments relative to the cell centres rather than the whole cells' centroids
+        // the moments relative to the cell centers rather than the whole cells' centroids
         coarseMoment += coarseVolume * this->centroidShift(cell, coarDx);
 
         Real     fineVolume = 0.0;
@@ -2135,7 +2116,7 @@ PolyhedralGeometryShop::coarsenLevel(LevelData<EBGraph>&                   a_coa
 
           moment = weight * (moment + rawVolume * this->centroidShift(cit(), fineDx));
 
-          // the child's centre, a quarter of a coarse cell from the parent's
+          // the child's center, a quarter of a coarse cell from the parent's
           RealVect offset;
 
           for (int d = 0; d < SpaceDim; d++) {
@@ -2330,7 +2311,7 @@ PolyhedralGeometryShop::assembleLevel(long long&                            a_nu
 
     // A box is one of the geometry's own, and the geometry classified it grown by its EB ghost width, so a box it calls
     // regular or covered has no cut cell in its ghost cell either: its cells are set whole. Classifying the grown
-    // region instead would meet the neighbouring boxes, and call the box irregular beside any cut one.
+    // region instead would meet the neighboring boxes, and call the box irregular beside any cut one.
     const GeometryService::InOut type = m_compGeom->classify(box, lvl, m_phase);
 
     if (type != GeometryService::Irregular) {
@@ -3488,7 +3469,7 @@ PolyhedralGeometryShop::stitchBody(PolyhedralEB::CutCellBody&          a_body,
 #endif
 
   // A face onto a cell the graph filled leads nowhere. It is closed rather than left reading an aperture the
-  // neighbour no longer agrees with, and what it gives up becomes interface in the plane of that face, so the
+  // neighbor no longer agrees with, and what it gives up becomes interface in the plane of that face, so the
   // surface closes over the filled cell instead of ending against it.
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (int side = 0; side < 2; side++) {
@@ -3916,7 +3897,7 @@ PolyhedralGeometryShop::stitchLevel(PolyhedralEBGraph&       a_coarse,
   const LevelData<BaseFab<signed char>>& refined  = a_coarse.getRefinedMask();
 
   // Which cells the graph filled, decided by each box for its own cells and exchanged into the ghost cells and one
-  // cell beyond, so that a ghost cell at the edge of a box's ring sees a filled neighbour as the box owning it does.
+  // cell beyond, so that a ghost cell at the edge of a box's ring sees a filled neighbor as the box owning it does.
   LevelData<BaseFab<signed char>> filled(grids, 1, (numGhost + 1) * IntVect::Unit);
 
   const DataIterator& ditFilled  = grids.dataIterator();
@@ -5058,9 +5039,7 @@ PolyhedralGeometryShop::testCopyPlan() const
     pout() << "PolyhedralGeometryShop::testCopyPlan" << endl;
   }
 
-  int ghost = 0;
-
-  ParmParse("AmrMesh").get("eb_ghost", ghost);
+  const int ghost = m_ebGhost;
 
   const int numLevels = m_compGeom->getNumGridLevels();
 
@@ -5576,9 +5555,7 @@ PolyhedralGeometryShop::testCopyRoundTrip() const
   using PolyhedralEB::CutCellFaceOverrides;
   using PolyhedralEB::CutCellSurface;
 
-  int ghost = 0;
-
-  ParmParse("AmrMesh").get("eb_ghost", ghost);
+  const int ghost = m_ebGhost;
 
   long long numCompared = 0;
   long long numDiffered = 0;
@@ -5776,9 +5753,7 @@ PolyhedralGeometryShop::testCopyBodies() const
 
   using PolyhedralEB::CutCellBody;
 
-  int ghost = 0;
-
-  ParmParse("AmrMesh").get("eb_ghost", ghost);
+  const int ghost = m_ebGhost;
 
   const auto globalSum = [](const std::uint64_t a_value) -> std::uint64_t {
     std::uint64_t sum = a_value;
@@ -7529,12 +7504,9 @@ PolyhedralGeometryShop::writeGraph(const std::string& a_fileName) const
 
   const int numLevels = m_graphs.size();
 
-  std::string directory = ".";
-  {
-    ParmParse pp("Driver");
-
-    pp.query("output_directory", directory);
-  }
+  const std::string directory = (Case::hasActive() && Case::active().has("driver.output_directory"))
+                                  ? Case::active().value("driver.output_directory").get<std::string>()
+                                  : std::string(".");
 
   const std::string stem = directory + "/geo/" + a_fileName;
 
@@ -7567,7 +7539,7 @@ PolyhedralGeometryShop::writeGraph(const std::string& a_fileName) const
 
     // A node per cut cell of this rank's tiles, at the fluid's centroid, and a node per open face of one, at the
     // centroid of its open part; an edge from a cell's node to the node of each of its open faces, so that two
-    // neighbouring cut cells' edges meet in the face between them, and a face onto a regular cell, another level or
+    // neighboring cut cells' edges meet in the face between them, and a face onto a regular cell, another level or
     // the domain boundary ends in a half. A field that belongs to the other kind of node reads s_noValue.
     std::vector<double> nodePosition;
     std::vector<int>    nodeKind;
@@ -8028,7 +8000,7 @@ PolyhedralGeometryShop::indexFacets(std::vector<Real>&  a_vertices,
   };
 
   const auto keyOf = [](const long long a_i, const long long a_j, const long long a_k) -> long long {
-    // three odd multipliers, so that neighbouring cells land far apart in the table
+    // three odd multipliers, so that neighboring cells land far apart in the table
     return a_i * 0x9E3779B97F4A7C15LL ^ a_j * 0xC2B2AE3D27D4EB4FLL ^ a_k * 0x165667B19E3779F9LL;
   };
 
@@ -8093,12 +8065,9 @@ PolyhedralGeometryShop::writeSurface(const std::string& a_fileName, const Vector
 #ifdef CH_USE_HDF5
   const int numLevels = a_facets.size();
 
-  std::string directory = ".";
-  {
-    ParmParse pp("Driver");
-
-    pp.query("output_directory", directory);
-  }
+  const std::string directory = (Case::hasActive() && Case::active().has("driver.output_directory"))
+                                  ? Case::active().value("driver.output_directory").get<std::string>()
+                                  : std::string(".");
 
   const std::string stem = directory + "/geo/" + a_fileName;
 
@@ -8438,7 +8407,7 @@ PolyhedralGeometryShop::reportUnresolvedRefinement() const
            << m_maxRefinement
            << " without falling into more than one piece. The geometry has features these cells cannot carry; "
            << "raise the resolution the geometry is built at, or lower "
-           << "PolyhedralGeometryShop.max_refinement to the ratio the mesh will actually ask for." << endl;
+           << "geometry.polyhedral.split_check_refinement to the ratio the mesh will actually ask for." << endl;
   }
 }
 
@@ -8508,7 +8477,7 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
   // A regular cell and a covered one cannot share a face: the four nodes of that face belong to both, and they
   // would have to be fluid for one cell and solid for the other. The classification is corner-based, so this holds
   // by construction inside a level -- and the test is here because it is what the edge of the tiled region has to
-  // honour as well, where the cells beyond the tiles are classified from their own corners rather than carried:
+  // honor as well, where the cells beyond the tiles are classified from their own corners rather than carried:
   // a covered cell at the edge of a tile with a regular cell across from it would need an interface between them
   // that neither cell holds. Cheap, exact and dimension-independent, so it runs on every graph.
   for (int lvl = 0; lvl < a_graphs.size(); lvl++) {
@@ -8576,7 +8545,7 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
               {
                 if (numReported < 10) {
                   pout() << "PolyhedralGeometryShop::sanityCheck - level " << lvl << " cell " << iv << " is "
-                         << static_cast<int>(state(iv, 0)) << " and its neighbour " << jv << " is "
+                         << static_cast<int>(state(iv, 0)) << " and its neighbor " << jv << " is "
                          << static_cast<int>(state(jv, 0)) << ", with no cut cell between them" << endl;
 
                   numReported++;
@@ -8660,7 +8629,7 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
 
 #if CH_SPACEDIM == 3
   // A triangle edge can be shared only by cells that touch, so every edge of a cell's interface must be used
-  // exactly twice among the interface triangles of the cell and of the cells in its 3^D neighbourhood -- on this
+  // exactly twice among the interface triangles of the cell and of the cells in its 3^D neighborhood -- on this
   // level through the ghost cells the graph holds, and across a level boundary through the finer cells behind a
   // face the finer level describes, reconstructed for the purpose. An edge in the domain boundary is used once;
   // an edge in a face the coarser level describes is checked from that side, where the finer cells are gathered.
@@ -8750,7 +8719,7 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
 
 #pragma omp parallel
     {
-      // The vertices of a neighbourhood's triangles, merged by proximity, and the triangles as vertex numbers.
+      // The vertices of a neighborhood's triangles, merged by proximity, and the triangles as vertex numbers.
       std::vector<Real> points;
       std::vector<int>  order;
       std::vector<int>  vertexOf;
@@ -8908,8 +8877,8 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
             continue;
           }
 
-          // The triangles of this cell and of everything in its neighbourhood, gathered before any of them is
-          // matched, since a vertex is identified against every other vertex of the neighbourhood at once.
+          // The triangles of this cell and of everything in its neighborhood, gathered before any of them is
+          // matched, since a vertex is identified against every other vertex of the neighborhood at once.
           points.clear();
 
           std::vector<int> ownOffsets;
@@ -8932,10 +8901,10 @@ PolyhedralGeometryShop::sanityCheck(const Vector<RefCountedPtr<PolyhedralEBGraph
           }
 
           // The finer cells around this one, built from the finer level's stored cells as that level builds them, its
-          // fills and the faces closed onto them included. Every neighbour the finer level
+          // fills and the faces closed onto them included. Every neighbor the finer level
           // carries is taken, not only the six across a face: an interface edge that runs along a cell edge is
           // shared by two facets whose cells meet along that edge alone, so the cell holding the other half of it
-          // can be a diagonal neighbour, and leaving those out reports an edge as open that is not.
+          // can be a diagonal neighbor, and leaving those out reports an edge as open that is not.
           {
             Box neighbourhood(iv - IntVect::Unit, iv + IntVect::Unit);
 
@@ -9249,6 +9218,75 @@ PolyhedralGeometryShop::testGraphCopy() const
   }
 }
 
+const Options&
+PolyhedralGeometryShop::options()
+{
+#ifndef NDEBUG
+  const bool sanityCheck = true;
+#else
+  const bool sanityCheck = false;
+#endif
+
+  static const Options
+    table = Options("polyhedral", "Options of the polyhedral geometry generator")
+              .add<bool>("write_surface",
+                         "Write the cut-cell surface of each phase to geo/ in the output directory, for inspection in "
+                         "a visualization tool")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("write_graph",
+                         "Write the cut-cell graph of each phase, its cells, faces and their connections, to geo/ in "
+                         "the output directory. For debugging the geometry")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("sanity_check",
+                         "Check that the cut-cell graph is closed and its moments are consistent, and stop on a "
+                         "failure. On by default in builds with assertions (DEBUG=TRUE), off otherwise")
+              .defaultValue(sanityCheck)
+              .advanced()
+              .add<bool>("profile", "Write the time spent in each step of the polyhedral geometry generation to pout")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("test_copy",
+                         "Test that the cut-cell graph survives a copy onto differently distributed grids and back "
+                         "unchanged, and stop otherwise. For testing; costs extra time")
+              .defaultValue(false)
+              .advanced()
+              .add<int>("verbosity",
+                        "Above 0, write the name of every member function of the generator to pout as it runs")
+              .defaultValue(-1)
+              .advanced()
+              .add<int>("split_check_refinement",
+                        "Check that every cut cell of mesh.max_eb_depth stays one piece of fluid when refined by this "
+                        "ratio, a power of two, and report the cells that do not. 1 skips the check, which costs two "
+                        "to three times the geometry generation. Set it to the refinement between mesh.max_eb_depth "
+                        "and mesh.max_sim_depth when the simulation refines finer than the geometry")
+              .defaultValue(1)
+              .minimum(1)
+              .advanced()
+              .add<std::string>("unresolved_cells",
+                                "What is done with a cell that fails the split_check_refinement check: 'warn' lists "
+                                "the cells in pout")
+              .defaultValue(std::string("warn"))
+              .choices({"warn"})
+              .advanced()
+              .add<std::string>("fill_split_fluid",
+                                "What is done with a cut cell whose fluid is in more than one piece and that no finer "
+                                "level describes: 'always' fills it, making it solid, and 'majority' fills it only "
+                                "when most of its volume is solid")
+              .defaultValue(std::string("always"))
+              .choices({"always", "majority"})
+              .advanced()
+              .add<bool>(
+                "extension_cut_cell_loads",
+                "Balance the geometry of the levels finer than mesh.max_eb_depth by the number of cut cells of "
+                "each tile instead of by the number of tiles")
+              .defaultValue(false)
+              .advanced();
+
+  return table;
+}
+
 PolyhedralGeometryShop::~PolyhedralGeometryShop()
 {}
 
@@ -9450,7 +9488,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
     }
   }
 
-  // A node is looked up again by its cell when a neighbour of it is dropped, so the position of
+  // A node is looked up again by its cell when a neighbor of it is dropped, so the position of
   // each cell's node in a_nodes is kept per cell. Nodes are appended in three places, and each
   // registers what it appended.
   BaseFab<int> nodeIndex(a_validRegion, 1);
@@ -9538,7 +9576,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
   }
 
   // A cell dropped for carrying no fluid worth keeping has just become covered, so the faces its
-  // irregular neighbours point back with no longer lead anywhere, and the regular ones among
+  // irregular neighbors point back with no longer lead anywhere, and the regular ones among
   // them are now full cells with a covered face.
   for (IVSIterator ivsIt(droppedCells); ivsIt.ok(); ++ivsIt) {
     const IntVect iv = ivsIt();
@@ -9554,7 +9592,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
         const int n = nodeIndex(other, 0);
 
         if (n < 0) {
-          MayDay::Error("PolyhedralGeometryShop::fillGraph - an irregular neighbour has no node");
+          MayDay::Error("PolyhedralGeometryShop::fillGraph - an irregular neighbor has no node");
         }
 
         const int arcIndex = a_nodes[n].index(dir, flip(sit()));
@@ -9565,7 +9603,7 @@ PolyhedralGeometryShop::fillGraph(BaseFab<int>&        a_regIrregCovered,
       }
     }
 
-    // the regular neighbours this converts get nodes of their own, which a later dropped cell
+    // the regular neighbors this converts get nodes of their own, which a later dropped cell
     // may need to find
     const int numNodes = static_cast<int>(a_nodes.size());
 

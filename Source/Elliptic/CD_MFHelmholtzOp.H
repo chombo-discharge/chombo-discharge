@@ -423,7 +423,7 @@ public:
    * @brief Rank-local (un-reduced) partials for the masked AMR-composite Krylov inner product (summed over phases).
    * @details Same kappa-weighted inner product as dotProduct (summed over all phases), except cells where a_mask is
    *          false (e.g. cells covered by a finer AMR level) are excluded from the numerator; the volume
-   *          normalisation counts all valid cells, matching Chombo's MultilevelLinearOp AMR dot product. The mask is
+   *          normalization counts all valid cells, matching Chombo's MultilevelLinearOp AMR dot product. The mask is
    *          per-cell and shared across phases. Unlike dotProduct this performs NO MPI reduction: it returns the
    *          rank-local partial sums so the caller (AMRMultigridKrylovOp) can batch the per-level partials into a
    *          single MPI_Allreduce. The volume is geometry-only and is reduced/cached once by the caller, so

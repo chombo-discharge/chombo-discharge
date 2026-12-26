@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plot_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-4, -4, -4],
+    "hi_corner": [4, 4, 4],
+    "coarsest_domain": [128, 128, 128],
+    "grid_algorithm": "br",
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "coaxial2d.ebg"
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "plot_vars": ["phi", "rho", "E", "Esol"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-14,
+      "gmg_min_cells": 8,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    }
+  }
+}

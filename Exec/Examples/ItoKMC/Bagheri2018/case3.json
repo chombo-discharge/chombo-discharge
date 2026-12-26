@@ -1,212 +1,136 @@
 {
-  "gas": {
-    "background species": [
-      {
-        "id": "N2",
-        "molar fraction": {
-          "type": "constant",
-          "value": 0.8
-        }
-      },
-      {
-        "id": "O2",
-        "molar fraction": {
-          "type": "constant",
-          "value": 0.2
-        }
+  "version": 1,
+  "dim": "RZ",
+  "voltage": {
+    "kind": "constant",
+    "value": 18750.0
+  },
+  "driver": {
+    "geometry_generator": "polyhedral",
+    "plot_dt": 1e-09,
+    "diagnostics_dt": 1e-09,
+    "plot_interval": 100,
+    "checkpoint_interval": -1,
+    "initial_regrids": 5,
+    "stop_time": 1.6e-08,
+    "max_steps": 1000000,
+    "output_name": "case3",
+    "plot_vars": [],
+    "grow_geo_tags": 4,
+    "refine_angles": 15
+  },
+  "mesh": {
+    "lo_corner": [0, 0, 0.0],
+    "hi_corner": [0.0125, 0.0125, 0.0],
+    "coarsest_domain": [64, 64, 0],
+    "max_eb_depth": 6,
+    "max_sim_depth": 6,
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {},
+  "random": {
+    "seed": -1
+  },
+  "stepper": {
+    "type": "ItoKMCGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.hi": ["dirichlet", 1.0],
+      "solver": ["bicgstab"],
+      "krylov_tol": 1e-06,
+      "krylov_retry_interval": 1,
+      "gmg_precond_smooth": 40,
+      "gmg_max_iter": 32,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 10],
+      "gmg_smoother": ["red_black"]
+    },
+    "ito": {
+      "type": "ItoSolver",
+      "*": {
+        "kd_hybrid_leaf_dx": 0.0,
+        "nn_max_rounds": 10
       }
-    ],
-    "law": {
-      "id": "air",
-      "air": {
-        "type": "ideal",
-        "temperature": 300,
-        "pressure": 100000.0
+    },
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bottom_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
       }
-    }
-  },
-  "particle placement": {
-    "method": "parent"
-  },
-  "alpha": {
-    "type": "table vs E/N",
-    "file": "bagheri2018_coefficients.dat",
-    "header": "E/N (Td)\talpha/N (m2)",
-    "E/N column": 0,
-    "alpha/N column": 1,
-    "min E/N": 1,
-    "max E/N": 10000,
-    "num points": 1000,
-    "spacing": "exponential"
-  },
-  "eta": {
-    "type": "table vs E/N",
-    "file": "bagheri2018_coefficients.dat",
-    "header": "E/N (Td)\teta/N (m2)",
-    "E/N column": 0,
-    "eta/N column": 1,
-    "min E/N": 1,
-    "max E/N": 10000,
-    "num points": 1000,
-    "spacing": "exponential"
-  },
-  "plasma species": [
-    {
-      "id": "e",
-      "Z": -1,
-      "solver": "ito",
-      "mobile": true,
-      "diffusive": true,
-      "mobility": {
-        "type": "table vs E/N",
-        "file": "bagheri2018_coefficients.dat",
-        "header": "E/N (Td)\tmu*N (1/m/V/s)",
-        "E/N column": 0,
-        "mu*N column": 1,
-        "min E/N": 1,
-        "max E/N": 10000,
-        "num points": 1000,
-        "spacing": "exponential"
-      },
-      "diffusion": {
-        "type": "table vs E/N",
-        "file": "bagheri2018_coefficients.dat",
-        "header": "E/N (Td)\tD*N (1/m/s)",
-        "E/N column": 0,
-        "D*N column": 1,
-        "min E/N": 1,
-        "max E/N": 10000,
-        "num points": 1000,
-        "spacing": "exponential"
-      },
-      "initial particles": [
+    },
+    "rte": {
+      "type": "McPhoto",
+      "*": {
+        "max_photons_per_cell": 128,
+        "plot_vars": ["phi", "src_phot"]
+      }
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plot_vars": ["phi"]
+    },
+    "abort_max_field": 10000,
+    "min_particle_advection_cfl": 0.1,
+    "fluid_advection_diffusion_cfl": 0.9,
+    "min_dt": 1e-11,
+    "max_dt": 1e-10,
+    "max_dt_growth": 1.2,
+    "max_dt_shrink": 1.2,
+    "physics": {
+      "type": "ItoKMCJSON",
+      "chemistry_file": "chemistry3.json",
+      "max_new_particles": 16,
+      "max_new_photons": 64
+    },
+    "tagger": {
+      "type": "ExpressionTagger",
+      "refine": [
         {
-          "uniform distribution": {
-            "low corner": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "high corner": [
-              0.0125,
-              0.0125,
-              0.0
-            ],
-            "num particles": 6136,
-            "weight": 1
-          }
-        },
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 0.8
+        }
+      ],
+      "coarsen": [
         {
-          "gaussian distribution": {
-            "center": [
-              0.0,
-              0.01,
-              0.0
-            ],
-            "radius": 0.000282842712474619,
-            "num particles": 35637,
-            "weight": 1
-          }
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.2,
+          "min_level": 3
         }
       ]
-    },
-    {
-      "id": "M+",
-      "Z": 1,
-      "solver": "cdr",
-      "mobile": false,
-      "diffusive": false,
-      "initial particles": [
-        {
-          "uniform distribution": {
-            "low corner": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "high corner": [
-              0.0125,
-              0.0125,
-              0.0
-            ],
-            "num particles": 6136,
-            "weight": 1
-          }
-        },
-        {
-          "gaussian distribution": {
-            "center": [
-              0.0,
-              0.01,
-              0.0
-            ],
-            "radius": 0.000282842712474619,
-            "num particles": 1781865,
-            "weight": 1000
-          }
-        },
-        {
-          "gaussian distribution": {
-            "center": [
-              0.0,
-              0.01,
-              0.0
-            ],
-            "radius": 0.000282842712474619,
-            "num particles": 35637,
-            "weight": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "M-",
-      "Z": -1,
-      "solver": "cdr",
-      "mobile": false,
-      "diffusive": false
     }
-  ],
-  "plasma reactions": [
-    {
-      "reaction": "e -> e + e + M+",
-      "description": "Impact ionization",
-      "type": "alpha*v",
-      "species": "e",
-      "include_dt_calc": true
+  },
+  "parameters": {
+    "L_z": 0.0125
+  },
+  "derived": {
+    "Emag": "norm(stepper.field.E)"
+  },
+  "diagnostics": {
+    "t_ns": {
+      "value": "1e9 * t"
     },
-    {
-      "reaction": "e -> M-",
-      "description": "Attachment",
-      "type": "eta*v",
-      "species": "e",
-      "include_dt_calc": false
+    "L_cm": {
+      "value": "100 * (L_z - argmax(Emag).y)"
     },
-    {
-      "reaction": "e -> e + Y",
-      "description": "Photon production",
-      "type": "alpha*v",
-      "species": "e",
-      "efficiency": 0.075,
-      "quenching pressure": 4000.0,
-      "include_dt_calc": false
+    "E_max_kV_cm": {
+      "value": "1e-5 * max_all(Emag)"
+    },
+    "N_e": {
+      "integrand": "stepper.ito.e.phi",
+      "over": "volume"
+    },
+    "Q_nC": {
+      "integrand": "1e9 * qe * (stepper.cdr.M_plus.phi - stepper.cdr.M_minus.phi - stepper.ito.e.phi)",
+      "over": "volume"
     }
-  ],
-  "photon species": [
-    {
-      "id": "Y",
-      "kappa": {
-        "type": "stochastic B",
-        "chi min": 0.026252158977554316,
-        "chi max": 1.5001233701459606,
-        "neutral": "O2"
-      }
-    }
-  ],
-  "photoionization": [
-    {
-      "reaction": "Y -> e + M+",
-      "efficiency": 1.0
-    }
-  ]
+  }
 }

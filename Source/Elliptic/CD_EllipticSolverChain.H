@@ -16,6 +16,7 @@
 // Std includes
 #include <algorithm>
 #include <string>
+#include <vector>
 
 // Chombo includes
 #include <AMRMultiGrid.H>
@@ -27,6 +28,7 @@
 #include <CD_AMRMultigridKrylovOp.H>
 #include <CD_KrylovBiCGStab.H>
 #include <CD_KrylovGMRES.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -118,7 +120,7 @@ struct Settings
  * is wasteful when the failure is persistent (e.g. a fixed, hard field operator). This policy latches onto
  * the Krylov fallback after a GMG failure and only re-probes GMG every ``retryInterval`` solves, reclaiming
  * multigrid's speed whenever the problem becomes tractable again. ``retryInterval == 1`` reproduces the
- * memoryless "always retry GMG first" behaviour; a large value approaches a permanent latch. Optionally,
+ * memoryless "always retry GMG first" behavior; a large value approaches a permanent latch. Optionally,
  * ``reprobeIters`` arms an *adaptive* early re-probe: if the Krylov fallback converges in very few iterations
  * the preconditioner is clearly strong, so GMG alone is likely to succeed and is re-probed on the next solve
  * without waiting for ``retryInterval``.
@@ -129,7 +131,7 @@ struct Settings
 struct FallbackPolicy
 {
   /**
-   * @brief Re-probe GMG every this many solves while latched. Clamped to >= 1; 1 reproduces always-retry behaviour.
+   * @brief Re-probe GMG every this many solves while latched. Clamped to >= 1; 1 reproduces always-retry behavior.
    */
   int retryInterval = 1;
 
@@ -250,8 +252,8 @@ protected:
 
 /**
  * @brief Map a solver-type string to the corresponding enum.
- * @details Pure string-to-enum conversion; the host solver is responsible for reading the input database (the
- *          Krylov module deliberately does not call ParmParse). Aborts on an unrecognised string.
+ * @details Pure string-to-enum conversion; the host solver is responsible for reading its options. Aborts on an
+ *          unrecognized string.
  * @param[in] a_str One of 'gmg', 'gmres', or 'bicgstab'.
  * @return The corresponding SolverType.
  */
@@ -272,6 +274,155 @@ toSolverType(const std::string& a_str)
   }
 
   return SolverType::GMG;
+}
+
+/**
+ * @brief Add the options of the solver chain and the Krylov solvers to a table.
+ * @details The keys are a_keyPrefix + "solver" and a_keyPrefix + "krylov_*".
+ * @param[in,out] a_table         The table.
+ * @param[in]     a_keyPrefix     Prefix of the keys.
+ * @param[in]     a_solvers       Default solver chain.
+ * @param[in]     a_retryInterval Default number of solves between retries of multigrid after it failed.
+ */
+inline void
+addOptions(Options&                        a_table,
+           const std::string&              a_keyPrefix,
+           const std::vector<std::string>& a_solvers,
+           const int                       a_retryInterval)
+{
+  const std::string krylovKey = a_keyPrefix + "krylov_";
+
+  a_table
+    .add<std::vector<std::string>>(a_keyPrefix + "solver",
+                                   "Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric "
+                                   "multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by "
+                                   "multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES")
+    .defaultValue(a_solvers)
+    .choices({"gmg", "gmres", "bicgstab"})
+    .runtime()
+    .add<Real>(krylovKey + "tol",
+               "The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, "
+               "roughly the norm of the right-hand side")
+    .defaultValue(1.E-10)
+    .minimum(0.0)
+    .runtime()
+    .add<int>(krylovKey + "max_iter",
+              "Largest number of Krylov iterations in one solve before the next solver in the chain is tried")
+    .defaultValue(50)
+    .minimum(1)
+    .runtime()
+    .add<int>(krylovKey + "restart", "Number of GMRES iterations between restarts. Not used by BiCGStab")
+    .defaultValue(30)
+    .minimum(1)
+    .runtime()
+    .add<int>(krylovKey + "vcycles", "Number of multigrid cycles in each application of the Krylov preconditioner")
+    .defaultValue(1)
+    .minimum(1)
+    .atRegrid()
+    .add<int>(krylovKey + "retry_interval",
+              "When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many "
+              "solves. 1 tries multigrid on every solve")
+    .defaultValue(a_retryInterval)
+    .minimum(1)
+    .runtime()
+    .advanced()
+    .add<int>(krylovKey + "reprobe_iters",
+              "When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the "
+              "Krylov solver converged in at most this many iterations. 0 turns this off")
+    .defaultValue(0)
+    .minimum(0)
+    .runtime()
+    .advanced();
+}
+
+/**
+ * @brief Add the options of the solver chain, the Krylov solvers and the multigrid solver of a Helmholtz solver.
+ * @details The keys are those of addOptions and gmg_*. The CDR diffusion solvers and EddingtonSP1 share them.
+ * @param[in,out] a_table        The table.
+ * @param[in]     a_solvers      Default solver chain.
+ * @param[in]     a_bottomSolver Default solver on the coarsest multigrid level.
+ * @param[in]     a_owner        Start of the description of gmg_verbosity, naming the solver that writes, e.g. "How
+ *                               much the diffusion solvers".
+ */
+inline void
+addMultigridOptions(Options&                        a_table,
+                    const std::vector<std::string>& a_solvers,
+                    const Case::Json&               a_bottomSolver,
+                    const std::string&              a_owner)
+{
+  addOptions(a_table, "", a_solvers, 1);
+
+  a_table
+    .add<int>("gmg_verbosity",
+              a_owner + " writes to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or "
+                        "more the Krylov residual histories")
+    .defaultValue(-1)
+    .atRegrid()
+    .add<int>("gmg_pre_smooth", "Number of smoother sweeps on each level before coarsening")
+    .defaultValue(8)
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_post_smooth", "Number of smoother sweeps on each level after the coarse-level correction")
+    .defaultValue(8)
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_bottom_smooth",
+              "Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called")
+    .defaultValue(8)
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_min_iter",
+              "Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used "
+              "when solver contains 'gmg'")
+    .defaultValue(5)
+    .minimum(0)
+    .atRegrid()
+    .add<int>("gmg_max_iter",
+              "Largest number of multigrid iterations before the solve counts as failed and the next solver in the "
+              "chain is tried. Only used when solver contains 'gmg'")
+    .defaultValue(32)
+    .minimum(1)
+    .atRegrid()
+    .add<Real>("gmg_exit_tol",
+               "Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when "
+               "solver contains 'gmg'; the Krylov tolerance is krylov_tol")
+    .defaultValue(1.E-10)
+    .minimum(0.0)
+    .atRegrid()
+    .add<Real>("gmg_exit_hang",
+               "Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces the "
+               "residual by less than this fraction. Only used when solver contains 'gmg'")
+    .defaultValue(0.2)
+    .minimum(0.0)
+    .maximum(1.0)
+    .atRegrid()
+    .add<int>("gmg_min_cells",
+              "Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many "
+              "cells. Smaller values give more multigrid levels and a cheaper bottom solve")
+    .defaultValue(16)
+    .minimum(2)
+    .tokens("gmg_bottom_solver",
+            "Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or "
+            "['gmres'] run a Krylov solver")
+    .defaultValue(a_bottomSolver)
+    .atRegrid()
+    .add<std::string>("gmg_cycle", "Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels")
+    .defaultValue(std::string("vcycle"))
+    .choices({"vcycle", "wcycle"})
+    .atRegrid()
+    .tokens("gmg_smoother",
+            "Multigrid smoother: ['jacobi'], ['red_black'] or ['multi_color'] Gauss-Seidel, ['chebyshev', order, "
+            "eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz)")
+    .defaultValue(Case::Json::array({"red_black"}))
+    .atRegrid()
+    .add<std::string>(
+      "gmg_coarse_fine_fluxes",
+      "How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux "
+      "afterwards, and 'coarsen' averages the fine fluxes. The two give the same result")
+    .defaultValue(std::string("reflux"))
+    .choices({"reflux", "coarsen"})
+    .atRegrid()
+    .advanced();
 }
 
 /**
@@ -304,7 +455,7 @@ solverTypeName(const SolverType a_type)
  * (lazily defined) custom solvers and the work vectors across all subsequent solves, so there is no per-solve
  * work-vector allocation. solve() runs in residual-correction form so the inhomogeneous boundary/jump contribution
  * enters only through the initial residual r0 = rhs - L(phi); the matvec and preconditioner are applied with
- * homogeneous boundary conditions, and warm starts are honoured.
+ * homogeneous boundary conditions, and warm starts are honored.
  * @note T is the FAB type (EBCellFAB or MFCellFAB).
  */
 template <class T>

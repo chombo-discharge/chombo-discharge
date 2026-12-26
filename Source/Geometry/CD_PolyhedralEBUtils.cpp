@@ -320,7 +320,7 @@ decideFaces(PolyhedralEB::CutCellSurface& a_surface,
 
   a_surface.m_fluidJoined = 0;
 
-  // which way one face goes, from its four corners in circuit order and its centre
+  // which way one face goes, from its four corners in circuit order and its center
   auto fluidJoined = [&](const Real      a_f00,
                          const Real      a_f10,
                          const Real      a_f11,

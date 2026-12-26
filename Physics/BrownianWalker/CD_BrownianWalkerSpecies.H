@@ -18,6 +18,8 @@
 
 // Our includes
 #include <CD_ItoSpecies.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -27,24 +29,18 @@ namespace BrownianWalker {
  * @brief Concrete ItoSpecies for the Brownian walker physics module.
  * @details Initial particles are drawn from a Gaussian distribution centered at a
  * user-specified position with a user-specified radius. The number of particles, blob
- * center, and blob radius are read from ParmParse at construction time. Each particle
+ * center, and blob radius are read from the stepper block at construction time. Each particle
  * is assigned unit weight.
  */
 class BrownianWalkerSpecies : public ItoSpecies
 {
 public:
   /**
-   * @brief Constructor. Reads input parameters and draws the initial particle distribution.
+   * @brief Constructor. Reads the options of the species and draws the initial particle distribution.
+   * @param[in] a_options Options of the stepper block, which hold the options of the species.
+   * @param[in] a_block   The stepper block.
    */
-  BrownianWalkerSpecies();
-
-  /**
-   * @brief Constructor which sets the input-script prefix the species reads its options under.
-   * @details Matches the prefix its stepper reads, so a derived stepper's options -- including the ones
-   * that describe the species -- all live under one name.
-   * @param[in] a_className Input-script prefix.
-   */
-  BrownianWalkerSpecies(const std::string& a_className);
+  BrownianWalkerSpecies(const Options& a_options, const Case::Json& a_block);
 
   /**
    * @brief Destructor.

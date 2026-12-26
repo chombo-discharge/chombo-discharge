@@ -13,7 +13,7 @@ Radiative transfer solvers are supported in the form of
 * Diffusion solvers, i.e. first order Eddington solvers, which take the form of a Helmholtz equation.
 * Particle solvers, which track photons as particles (e.g., Monte Carlo sampled solvers).
   
-The solvers share a parent class ``RtSolver``, and code that uses only the ``RtSolver`` interface should be able to switch between the two implementations.
+The solvers share a parent class :doxy:`RtSolver <classRtSolver>`, and code that uses only the ``RtSolver`` interface should be able to switch between the two implementations.
 Note, however, that the radiative transfer equation is inherently deterministic while Monte Carlo photon transport is inherently stochastic. 
 The diffusion approximation relies on solving an elliptic equation in the stationary case and a parabolic equation in the time-dependent case, while the Monte-Carlo approach solves for fully transient or instantaneous transport.
 
@@ -30,15 +30,15 @@ Since most of the ``RtSolver`` is an interface which is implemented by other rad
 RtSpecies
 _________
 
-The class ``RtSpecies`` is an abstract base class for parsing necessary information into radiative transfer solvers.
+The class :doxy:`RtSpecies <classRtSpecies>` is an abstract base class for parsing necessary information into radiative transfer solvers.
 When creating a radiative transfer solver one will need to pass in a reference to an ``RtSpecies`` instantiation such that the solvers can look up the required information.
-Currently, ``RtSpecies`` is a lightweight class where the user needs to implement the function
+``RtSpecies`` is a lightweight class where the user needs to implement the function
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSpecies.H
-   :language: c++
-   :lines: 51-57
-   :dedent: 2
+.. code-block:: c++
 
+   virtual Real getAbsorptionCoefficient(const RealVect& a_pos) const = 0;
+
+which returns the absorption coefficient :math:`\kappa` (the inverse absorption length) at a physical position.
 This absorption coefficient is used in both the diffusion (see :ref:`Chap:DiffusionRTE`) and Monte Carlo (see :ref:`Chap:MonteCarloRTE`) solvers.
 
 .. important::
@@ -49,12 +49,13 @@ Setting the source term
 _______________________
 
 ``RtSolver`` stores a source term :math:`\eta` on the mesh, which describes the number of photons that are generated per unit volume and time.
-This variable can be set through the following functions:
+This variable can be set through the three versions of ``setSource``:
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSolver.H
-   :language: c++
-   :lines: 265-284
-   :dedent: 2
+.. code-block:: c++
+
+   void setSource(const EBAMRCellData& a_source);                         // Mesh data
+   void setSource(const Real a_source);                                   // Constant value
+   void setSource(const std::function<Real(const RealVect a_pos)>& a_source); // Function of space
 
 The usage of :math:`\eta` varies between the different solvers.
 It is possible, for example, to generate computational photons (particles) using :math:`\eta` when using Monte Carlo sampling, but this is not a requirement.
@@ -69,9 +70,9 @@ Diffusion approximation
 EddingtonSP1
 ____________
 
-The first-order diffusion approximation to the radiative transfer equation is encapsulated by the ``EddingtonSP1`` class which implements a first order Eddington approximation of the radiative transfer equation.
+The first-order diffusion approximation to the radiative transfer equation is encapsulated by the :doxy:`EddingtonSP1 <classEddingtonSP1>` class which implements a first order Eddington approximation of the radiative transfer equation.
 ``EddingtonSP1`` implements ``RtSolver`` using both stationary and transient advance methods (e.g. for stationary or time-dependent radiative transport).
-The source code is located in :file:`$DISCHARGE_HOME/RadiativeTransfer`. 
+The source code is located in :file:`$DISCHARGE_HOME/Source/RadiativeTransfer`.
 
 Equation(s) of motion
 _____________________
@@ -102,11 +103,13 @@ ______________
 ``EddingtonSP1`` uses multigrid methods for solving :eq:`TransientDiffusionRTE` and :eq:`StationaryDiffusionRTE`, see :ref:`Chap:LinearSolvers`.
 To advance the solution, one will call the member function
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.H
-   :language: c++
-   :lines: 83-93
+.. code-block:: c++
 
-Internally, this version will perform one of the following:
+   bool advance(const Real a_dt, EBAMRCellData& a_phi, const EBAMRCellData& a_source, const bool a_zeroPhi);
+
+which advances the solution ``a_phi`` over the time step ``a_dt`` with the source term ``a_source``.
+If ``a_zeroPhi`` is true, the initial guess for the multigrid solve is set to zero.
+Internally, this function will perform one of the following:
 
 #. Solve :eq:`TransientDiffusionRTE` if using a *transient* solver.
    This is done using a backward Euler solve:
@@ -129,10 +132,10 @@ Simplified domain boundary conditions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 It is possible to set the following *simplified* boundary conditions on domain faces and embedded boundaries:
-All of these boundary condition specifications take the form ``<type> <value>``.
+All of these boundary condition specifications are lists of the form ``[<type>, <value>]``, given by the options ``bc.x.lo``, ``bc.x.hi``, ... (domain faces) and ``ebbc`` (embedded boundaries) in ``stepper.rte["*"]``.
 
-#. Dirichlet, with a fixed value of :math:`\Phi`. E.g., ``dirichlet 0.0``.
-#. Neumann, using a fixed value of :math:`\partial_n\Phi`. E.g., ``neumann 0.0``.
+#. Dirichlet, with a fixed value of :math:`\Phi`. E.g., ``["dirichlet", 0.0]``.
+#. Neumann, using a fixed value of :math:`\partial_n\Phi`. E.g., ``["neumann", 0.0]``.
 #. A *Larsen-type* boundary condition, which is an absorbing boundary condition in the form
 
    .. math::
@@ -140,38 +143,46 @@ All of these boundary condition specifications take the form ``<type> <value>``.
       \kappa\partial_n\Psi + \frac{3\kappa^2}{2}\frac{1-3r_2}{1-2r_1}\Psi = g,
 
    where :math:`r_1` and :math:`r_2` are reflection coefficients and :math:`g` is a surface source, see :cite:`Larsen2002`.
-   Note that when the user specifies the boundary condition value (e.g. by setting the BC function), he is setting the surface source :math:`g`.
+   Note that when the user specifies the boundary condition value (e.g. by setting the BC function), the user is setting the surface source :math:`g`.
    In the majority of cases, however, we will have :math:`r_1 = r_2 = g = 0` and the BC becomes
 
    .. math::
 
       \partial_n\Psi + \frac{3\kappa}{2}\Psi = g.   
       
-   The user must then pass a value ``larsen <value>``, where the ``value`` corresponds to the source term :math:`g`.
+   The user must then pass a value ``["larsen", <value>]``, where the ``value`` corresponds to the source term :math:`g`.
    Typically, this term is zero.
 
 .. tip::
    
    For radiative transfer, the Larsen boundary condition is usually the correct one as it approximately describes outflow of photons on the boundary.
-   In this case the correct boundary condition is ``larsen 0.0``.
+   In this case the correct boundary condition is ``["larsen", 0.0]``, which is also the default:
+
+   .. code-block:: json
+
+      "rte": {
+        "type": "EddingtonSP1",
+        "*": { "bc.x.lo": ["larsen", 0.0], "bc.x.hi": ["larsen", 0.0], "ebbc": ["larsen", 0.0] }
+      }
 
 Custom domain boundary conditions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-It is possible to use more complex boundary conditions by passing in ``dirichlet_custom``, ``neumann_custom``, or ``larsen_custom`` options through the solver configuration options (see :ref:`Chap:EddingtonInputOptions`).
+It is possible to use more complex boundary conditions by passing in ``["dirichlet_custom"]``, ``["neumann_custom"]``, or ``["larsen_custom"]`` in the ``bc`` options of the solver (see :ref:`Chap:EddingtonInputOptions`).
 In this case the ``EddingtonSP1`` solver will use a specified function at the domain edge/face which can vary spatially (and with time).
 To specify that function, ``EddingtonSP1`` has a member function
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.H
-   :language: c++
-   :lines: 119-130
+.. code-block:: c++
 
-Here, the ``a_function`` argument is simply an alias:
+   void setDomainSideBcFunction(const int                               a_dir,
+                                const Side::LoHiSide                    a_side,
+                                const EddingtonSP1DomainBc::BcFunction& a_function);
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1DomainBc.H
-   :language: c++
-   :lines: 45-48
-   :dedent: 2
+Here, the ``a_function`` argument is simply an alias, defined in :doxy:`EddingtonSP1DomainBc <classEddingtonSP1DomainBc>`:
+
+.. code-block:: c++
+
+   using BcFunction = std::function<Real(const RealVect a_position, const Real a_time)>;
 
 Note that the boundary condition *type* is still Dirichlet, Neumann, or Larsen (depending on whether or not ``dirichlet_custom``, ``neumann_custom``, or ``larsen_custom`` was passed in). 
 For example, to set the boundary condition on the left :math:`x` face in the domain, one can create a ``EddingtonSP1DomainBc::BcFunction`` object as follows:
@@ -184,10 +195,10 @@ For example, to set the boundary condition on the left :math:`x` face in the dom
    // Make a lambda which we can bind to std::function. 
    auto myValue = [](const RealVect a_pos, const Real a_time) -> Real {
       return a_pos[0] * a_time;
-   }
+   };
 
    // Set the domain bc function in the solver. 
-   eddingtonSolver.setDomainSideBcFunction(0, Side::Lo, myValue);
+   eddingtonSolver->setDomainSideBcFunction(0, Side::Lo, myValue);
 
 .. warning::
 
@@ -196,25 +207,26 @@ For example, to set the boundary condition on the left :math:`x` face in the dom
 Embedded boundaries
 ^^^^^^^^^^^^^^^^^^^
 
-On the EB, we currently only support constant-value boundary conditions.
-In the input script, the user can specify
+On the EB, only constant-value boundary conditions are supported.
+They are set with the option ``ebbc`` in ``stepper.rte["*"]``, which is one of
 
-* ``dirichlet <value>`` For setting a constant Dirichlet boundary condition everywhere. 
-* ``neumann <value>`` For setting a constant Neumann boundary condition everywhere. 
-* ``larsen <value>`` For setting a constant Larsen boundary condition everywhere. 
+* ``["dirichlet", <value>]`` for setting a constant Dirichlet boundary condition everywhere. 
+* ``["neumann", <value>]`` for setting a constant Neumann boundary condition everywhere. 
+* ``["larsen", <value>]`` for setting a constant Larsen boundary condition everywhere. 
 
 The specification of these boundary conditions occurs in precise analogy with the domain boundary conditions, and are therefore not discussed further here.
+
+The Larsen and Dirichlet conditions need the gradient on the EB, which is found by a least-squares fit.
+Its order and distance weighting are ``gmg_bc_order`` and ``gmg_bc_weight`` (both 2 by default), as for ``gmg_bc_order`` and ``gmg_bc_weight`` in ``FieldSolverGMG``.
+Where a fit of that order would reach too far, a lower order is used.
 
 .. _Chap:EddingtonInputOptions:
 
 Solver configuration
 ____________________
 
-The ``EddingtonSP1`` implementation has a number of configurable options for running the solver, and these are given below:
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.options
-   :emphasize-lines: 4, 6-9, 20-33
-   :caption: ``EddingtonSP1`` solver configuration options. Run-time configurable options are highlighted.
+The ``EddingtonSP1`` implementation has a number of configurable options for running the solver.
+They are set under the ``"*"`` key of ``stepper.rte``, apply to every photon group, and are listed with their defaults and descriptions in :ref:`Chap:ReferenceEddingtonSP1`.
 
 The multigrid options are analogous to the multigrid options for :ref:`Chap:FieldSolverGMG`, see :ref:`Chap:MultigridTuning`.
 
@@ -223,7 +235,7 @@ The multigrid options are analogous to the multigrid options for :ref:`Chap:Fiel
 Monte Carlo solver
 ------------------
 
-``McPhoto`` defines a class which can solve radiative transfer problems using discrete photons.
+:doxy:`McPhoto <classMcPhoto>` defines a class which can solve radiative transfer problems using discrete photons.
 The class derives from :ref:`Chap:RtSolver` and can thus also be used by applications that only require the :ref:`Chap:RtSolver` interface.
 ``McPhoto`` can provide a rather complex interaction with boundaries, such as computing the intersection between a photon path and a geometry, and thus capture shadows (which :ref:`Chap:EddingtonSP1` can not).
 
@@ -231,8 +243,8 @@ The Monte Carlo sampling is a particle-based radiative transfer solver, and part
 
 .. tip::
 
-   The ``McPhoto`` class is defined in :file:`$DISCHARGE_HOME/Source/RadiativeTransfer/CD_McPhoto.H`.
-   See the `McPhoto C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classMcPhoto.html>`_ for further details.
+   The ``McPhoto`` class is defined in :doxy:`CD_McPhoto.H <CD__McPhoto_8H>`.
+   See the :doxy:`McPhoto C++ API <classMcPhoto>` for further details.
 
 The solver has multiple data holders for systemizing photons, which is especially useful during transport kernels where some of the photons might strike a boundary:
 
@@ -242,12 +254,13 @@ The solver has multiple data holders for systemizing photons, which is especiall
 * Domain-absorbed photons, i.e., photons that struck the domain edge/face during a transport step.
 * Source photons, for letting the user pass in externally generated photons into the solver.
 
-Various functions are in place for obtaining these particles:
+Each of these is a ``ParticleContainer<Photon>``, obtained through the corresponding function:
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
-   :language: c++
-   :lines: 404-437
-   :dedent: 2
+* ``getPhotons()`` returns the in-flight photons.
+* ``getBulkPhotons()`` returns the photons absorbed on the mesh.
+* ``getEbPhotons()`` returns the photons absorbed on the EB.
+* ``getDomainPhotons()`` returns the photons absorbed on the domain edges/faces.
+* ``getSourcePhotons()`` returns the source photons.
 
 Photon particle
 _______________
@@ -261,7 +274,7 @@ The particle position and weight are container-owned columns, while the ``Photon
 
 .. tip::
 
-   The ``Photon`` class is defined in :file:`$DISCHARGE_HOME/Source/RadiativeTransfer/CD_Photon.H`
+   The :doxy:`Photon <structPhoton>` payload is defined in :doxy:`CD_Photon.H <CD__Photon_8H>`.
 
 When defining the ``McPhoto`` class, the particle's absorption coefficient can be computed from the implementation of the absorption function method in :ref:`Chap:RtSpecies`.
 
@@ -270,22 +283,10 @@ __________________
 
 There are several ways users can generate computational photons that are to be transported by the solver.
 
-#. Fetch the *source photons* by calling
-
-   .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
-      :language: c++
-      :lines: 432-437
-      :dedent: 2
-
+#. Fetch the *source photons* by calling ``getSourcePhotons()``.
    The source photons can then be filled and added to the other photons.
 
-#. Add photons directly, by first obtaining the in-flight photons through
-
-   .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
-      :language: c++
-      :lines: 404-409
-      :dedent: 2
-
+#. Add photons directly, by first obtaining the in-flight photons through ``getPhotons()``.
    Photons can then be added directly.
 
 #. If the source term :math:`\eta` has been filled, the user can call ``McPhoto::advance`` to have the solver generate the computational photons and then advance them.
@@ -347,13 +348,11 @@ Solver configuration
 ____________________
 
 
-``McPhoto`` can be configured through its input options, see below:
-
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.options
+``McPhoto`` is configured under the ``"*"`` key of ``stepper.rte``, with ``"type": "McPhoto"``. Its options are listed with their defaults and descriptions in :ref:`Chap:ReferenceMcPhoto`.
 
 .. tip::
 
-   The ``McPhoto`` class includes a hidden input parameter ``McPhoto.dirty_sampling = true/false`` which enables a cheaper sampling method for discrete photons when calling the ``advance`` method.
+   The ``McPhoto`` option ``dirty_sampling`` (``true`` or ``false``) enables a cheaper sampling method for discrete photons when calling the ``advance`` method.
    The caveat is that the method does not incorporate boundary intersect, only works for instantaneous propagation, and avoids filling the data holders that are necessary for load balancing.
 
 Clarifications
@@ -361,24 +360,24 @@ Clarifications
 
 When computational photons are generated through the solver, users might have filled the source term differently depending on the application.
 For example, users might have filled the source term with the number of photons generated per unit volume and time, or the *physical* number of photons to be generated. 
-The two input options ``McPhoto.photon_generation`` and ``McPhoto.source_type`` contain the necessary specifications for ensuring that the user-filled source term can be translated properly for ensuring that the correct number of physical photons are generated.
-Firstly, ``McPhoto.source_type`` contains the specification of what the source term contains:
+The two options ``photon_generation`` and ``source_type`` contain the necessary specifications for ensuring that the user-filled source term can be translated properly for ensuring that the correct number of physical photons are generated.
+Firstly, ``source_type`` contains the specification of what the source term contains:
 
 * ``number`` if the source term contains the physical number of photons.
 * ``volume`` if the source terms contains the physical number of photons generated per unit volume.
 * ``volume_rate`` if the source terms contains the physical number of photons generated per unit volume and time.
 * ``rate`` if the source terms contains the physical number of photons generated per unit time.
 
-When ``McPhoto`` calculates the number of physical photons in a cell, it will automatically determine from ``McPhoto.source_type``, :math:`\Delta V` and :math:`\Delta t` how many physical photons are to be generated in each grid cell.
+When ``McPhoto`` calculates the number of physical photons in a cell, it will automatically determine from ``source_type``, :math:`\Delta V` and :math:`\Delta t` how many physical photons are to be generated in each grid cell.
 
-``McPhoto.photon_generation`` permits the user to turn on/off Poisson sampling when determining how many photons will be generated.
-If this is set to *stochastic*, the solver will first compute the number of physical photons :math:`\overline{N}_\gamma^{\text{phys}}` following the procedure above, and then run a Poisson sampling such that the final number of physical photons is
+``photon_generation`` permits the user to turn on/off Poisson sampling when determining how many photons will be generated.
+If this is set to ``"stochastic"``, the solver will first compute the number of physical photons :math:`\overline{N}_\gamma^{\text{phys}}` following the procedure above, and then run a Poisson sampling such that the final number of physical photons is
 
 .. math::
 
    N_{\gamma}^{\text{phys}} = P\left(\overline{N}_{\gamma}^{\text{phys}}\right).
 
-Otherwise, if ``McPhoto.photon_generation`` is set to *deterministic* then the solver will generate
+Otherwise, if ``photon_generation`` is set to ``"deterministic"`` then the solver will generate
 
 .. math::
 

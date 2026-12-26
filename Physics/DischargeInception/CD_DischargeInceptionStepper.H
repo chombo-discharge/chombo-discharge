@@ -26,6 +26,8 @@
 #include <CD_CdrSolver.H>
 #include <CD_CdrCTU.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -77,28 +79,29 @@ enum class TimeStepRestriction
  * time-dependent inception probability (transient mode) by tracing the paths of seed electrons
  * through the electric field and integrating the effective ionization coefficient along those paths.
  *
- * The class is templated on three solver types:
- * - @p P: SoA tracer payload type (default DischargeInceptionParticle). The container-owned weight
- * carries the inception integral K; the payload carries velocity + integrator state (snapshots,
- * grad(alpha), cached alphaEff/dt).
- * - @p F: Field solver type (default FieldSolverMG). Solves the Poisson equation for the electric
- * potential, decomposed into homogeneous (V=1 on live electrodes, no charges) and inhomogeneous
- * (V=0 on all electrodes, space/surface charges) contributions that are superimposed at run time.
- * - @p C: CDR solver type (default CdrCTU). Advances the negative ion density in transient mode.
+ * The class is templated on the SoA tracer payload type @p P (default DischargeInceptionParticle). The
+ * container-owned weight carries the inception integral K; the payload carries velocity + integrator state
+ * (snapshots, grad(alpha), cached alphaEff/dt). The constructor names the two other solvers:
+ * - The field solver solves the Poisson equation for the electric potential, decomposed into homogeneous
+ * (V=1 on live electrodes, no charges) and inhomogeneous (V=0 on all electrodes, space/surface charges)
+ * contributions that are superimposed at run time.
+ * - The CDR solver advances the negative ion density in transient mode.
  *
  * In stationary mode the class sweeps over a user-supplied voltage range, computes the inception
  * integral K for each seed position and voltage, and derives the inception voltage map and the
  * critical volume/area. In transient mode the voltage follows a user-supplied curve and the
  * inception probability is accumulated over time together with ion transport.
  */
-template <typename P = DischargeInceptionParticle, typename F = FieldSolverMG, typename C = CdrCTU>
+template <typename P = DischargeInceptionParticle>
 class DischargeInceptionStepper : public TimeStepper
 {
 public:
   /**
-   * @brief Default constructor
+   * @brief Constructor.
+   * @param[in] a_fieldSolver Name of the field solver class.
+   * @param[in] a_cdrSolver   Name of the CDR solver class of the ions.
    */
-  DischargeInceptionStepper();
+  DischargeInceptionStepper(const std::string& a_fieldSolver, const std::string& a_cdrSolver);
 
   /**
    * @brief Disallowed constructor
@@ -114,6 +117,13 @@ public:
    * @brief Destructor
    */
   virtual ~DischargeInceptionStepper();
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Disallowed assignment
@@ -132,6 +142,13 @@ public:
    */
   void
   setupSolvers() override;
+
+  /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Allocate storage for solvers and time stepper.
@@ -164,13 +181,6 @@ public:
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators.
-   * @details Only need the solver's operators.
-   */
-  void
-  registerOperators() override;
 
   /**
    * @brief Parse options
@@ -207,32 +217,11 @@ public:
 #endif
 
   /**
-   * @brief Get the number of plot variables for this time stepper.
-   * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names
-   * @return Plot variable names
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output Output data holder.
-   * @param[in,out] a_icomp  Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level  Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Get plot variable names for stationary mode
@@ -269,15 +258,6 @@ public:
    */
   virtual void
   advanceIons(const Real a_dt) noexcept;
-
-  /**
-   * @brief Synchronize solver times and time steps
-   * @param[in] a_step Time step
-   * @param[in] a_time Time (in seconds)
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report. Used in transient simulations.
@@ -457,6 +437,16 @@ protected:
    * @brief Negative ion solver.
    */
   RefCountedPtr<CdrSolver> m_ionSolver;
+
+  /**
+   * @brief Name of the field solver class.
+   */
+  std::string m_fieldSolverType;
+
+  /**
+   * @brief Name of the CDR solver class of the ions.
+   */
+  std::string m_cdrSolverType;
 
   /**
    * @brief Electric potential
@@ -1168,7 +1158,7 @@ protected:
                    const int                                                  a_level) const noexcept;
 
   /**
-   * @brief Interpolate between K values to find voltage giving K_inception and store values in m_inceptionVoltage.
+   * @brief Interpolate between K values to find voltage giving k_inception and store values in m_inceptionVoltage.
    * @details This is the volumetric version.
    */
   virtual void

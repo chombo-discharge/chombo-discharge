@@ -101,7 +101,7 @@ EBNonConservativeDivergence::define(const EBLevelGrid& a_eblg,
 
       for (int i = 0; i < neighborVofs.size(); i++) {
         const VolIndex& ivof = neighborVofs[i];
-        // the neighbour's volume relative to this cell's carries the ratio of their radii in an axisymmetric build
+        // the neighbor's volume relative to this cell's carries the ratio of their radii in an axisymmetric build
         const Real kappa = Measure::axisymmetric
                              ? ebisBox.volFrac(ivof) * Measure::radius(ivof.gridIndex(), a_dx, a_probLo) /
                                  Measure::radius(vof.gridIndex(), a_dx, a_probLo)

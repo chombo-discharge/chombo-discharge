@@ -1149,6 +1149,9 @@ AmrMesh::intersectParticlesBisectIF(
   // Level loop -- go through each AMR level
   for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
 
+    // The bisection step is relative to the smallest grid spacing on this level.
+    const Real bisectionStep = a_bisectionStep * m_dx[lvl][m_dx[lvl].minDir(false)];
+
     // Handle to various grid stuff.
     const DisjointBoxLayout& dbl = this->getGrids(whichRealm)[lvl];
     const DataIterator&      dit = dbl.dataIterator();
@@ -1204,7 +1207,7 @@ AmrMesh::intersectParticlesBisectIF(
             contactDomain = ParticleOps::domainIntersection(oldPos, newPos, m_probLo, m_probHi, sDomain);
           }
           if (checkEB) {
-            contactEB = ParticleOps::ebIntersectionBisect(implicitFunction, oldPos, newPos, a_bisectionStep, sEB);
+            contactEB = ParticleOps::ebIntersectionBisect(implicitFunction, oldPos, newPos, bisectionStep, sEB);
           }
 
           // Particle bumped into something. Move it onto the intersection point and transfer it to the EB/domain

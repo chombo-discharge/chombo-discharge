@@ -44,12 +44,13 @@ repos:
           - "--inline-suppr"
           - "--error-exitcode=1"
 
-      - id: format-input-files
-        name: Format input files (.options and .inputs)
-        entry: ./FormatInputFiles.sh
-        language: script
-        files: \.(inputs|options)$
+
+      - id: check-docs
+        name: No literalinclude in the Sphinx pages
+        entry: python3 CheckDocs.py
+        language: system
         pass_filenames: false
+        files: ^Docs/Sphinx/source/.*\.rst$
 
       - id: doxygen-check
         name: Check doxygen documentation (warnings as errors)

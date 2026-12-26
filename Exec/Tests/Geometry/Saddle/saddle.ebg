@@ -2,7 +2,7 @@ ebg 1
 
 # The plane z = offset just below the node plane z = 0, and two spheres of radius amplitude on the diagonal nodes
 # (0, 0, 0) and (spacing, spacing, 0) of the face [0, spacing]^2. The face's corners alternate between solid and gas,
-# and its centre is gas.
+# and its center is gas.
 param spacing   = 0.0625
 param amplitude = 0.025
 param offset    = -2.5E-12
