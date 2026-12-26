@@ -17,6 +17,7 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
 #include <CD_Location.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_AmrMesh.H>
@@ -27,6 +28,8 @@
 #include <CD_LookupTable.H>
 #include <CD_TriangleCollection.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -37,6 +40,13 @@
 class FieldSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<FieldSolver>&
+  registry();
+
   /**
    * @brief Constructor
    */
@@ -472,6 +482,14 @@ public:
   getPlotVariableNames() const;
 
   /**
+   * @brief The variables this solver publishes: the potential, space charge, surface charge, permittivity, and the
+   * electric field on each phase.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Get computational loads for a level
    * @return Loads for each box on a grid level.
    * @note The return vector should have the same order as the boxes in a_dbl. E.g. ret[0] must be the load for
@@ -565,6 +583,15 @@ public:
 
 protected:
   /**
+   * @brief The variables this solver publishes.
+   * @param[in] a_forceNoInterp If true, plotting writes the potential and the field where they are stored instead of
+   * on the centroids.
+   * @return The variables.
+   */
+  VariableTable
+  makeVariables(const bool a_forceNoInterp) const;
+
+  /**
    * @brief Component number where data is stored
    */
   constexpr static int m_comp = 0;
@@ -593,6 +620,16 @@ protected:
    * @brief Class name (i.e., "FieldSolver" for the base class)
    */
   std::string m_className;
+
+  /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable;
+
+  /**
+   * @brief The block of the solver (stepper.field), as last read.
+   */
+  Case::Json m_caseBlock;
 
   /**
    * @brief Multifluid index space.
@@ -745,6 +782,31 @@ protected:
    * @brief Voltage function.
    */
   std::function<Real(const Real a_time)> m_voltage;
+
+  /**
+   * @brief The options every field solver has, to which a solver adds its own.
+   * @param[in] a_name     Name of the table, the class name.
+   * @param[in] a_plotVars Default plot variables.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::vector<std::string>& a_plotVars);
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Parse solver class verbosity

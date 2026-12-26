@@ -445,6 +445,27 @@ RtLayout<T>::getPhis()
   return states;
 }
 
+template <class T>
+RefCountedPtr<RtLayout<T>>
+RtLayout<T>::make(const Vector<RefCountedPtr<RtSpecies>>& a_species, const std::string& a_type)
+{
+  CH_TIME("RtLayout<T>::make");
+
+  auto layout = RefCountedPtr<RtLayout<T>>(new RtLayout<T>(a_species));
+
+  for (int i = 0; i < a_species.size(); i++) {
+    RefCountedPtr<T> solver = T::registry().make(a_type);
+
+    solver->setRtSpecies(a_species[i]);
+    solver->setPhase(phase::gas);
+    solver->setVerbosity(-1);
+
+    layout->addSolver(solver);
+  }
+
+  return layout;
+}
+
 template <class T, class S>
 RtFactory<T, S>::RtFactory()
 {}

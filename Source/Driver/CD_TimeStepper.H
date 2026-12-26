@@ -21,6 +21,7 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -172,29 +173,36 @@ public:
 #endif
 
   /**
+   * @brief The variables this time stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const = 0;
+
+  /**
    * @brief Get the number of plot variables for this time stepper.
    * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
+   * @return The number of plot components of the variables that are plotted.
    */
-  virtual int
-  getNumberOfPlotVariables() const = 0;
+  int
+  getNumberOfPlotVariables() const;
 
   /**
    * @brief Get plot variable names.
-   * @return Names of plot variables written by this time stepper.
+   * @return Names of the plot components of the variables that are plotted.
    */
-  virtual Vector<std::string>
-  getPlotVariableNames() const = 0;
+  Vector<std::string>
+  getPlotVariableNames() const;
 
   /**
-   * @brief Write plot data to output holder.
+   * @brief Write the variables that are plotted to an output holder.
    * @param[in,out] a_output      Output data holder.
    * @param[in,out] a_icomp       Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level       Grid level
+   * @param[in]     a_outputRealm Realm where a_output belongs
+   * @param[in]     a_level       Grid level
    */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output, int& a_icomp, const std::string& a_outputRealm, int a_level) const = 0;
+  void
+  writePlotData(LevelData<EBCellFAB>& a_output, int& a_icomp, const std::string& a_outputRealm, int a_level) const;
 
   /**
    * @brief An option for calling special functions prior to plotting data.
