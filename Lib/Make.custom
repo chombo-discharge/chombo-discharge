@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# ====================================================================================================
+# Make.custom: build a custom binary against chombo-discharge
+# ====================================================================================================
+#
+# A custom binary's GNUmakefile sets DISCHARGE_HOME, includes this file, and then includes Chombo's Make.example, see
+# Lib/Templates/Custom. This file makes the headers and libraries of chombo-discharge and every physics module
+# visible. In a source tree, 'dependencies' builds the libraries first; in an installation, made by 'make install',
+# the libraries are already built and the installation sets CD_INSTALLED.
+
+CHOMBO_HOME ?= $(DISCHARGE_HOME)/Submodules/Chombo-3.3/lib
+
+include $(DISCHARGE_HOME)/Lib/Definitions.make
+
+XTRACPPFLAGS += $(ADVDIFF_INCLUDE) $(BROWNIAN_INCLUDE) $(CDRPLASMA_INCLUDE) $(DISCHARGEINCEPTION_INCLUDE)
+XTRACPPFLAGS += $(ELECTROSTATICS_INCLUDE) $(GEOMETRYONLY_INCLUDE) $(ITOKMC_INCLUDE) $(MESHODE_INCLUDE)
+XTRACPPFLAGS += $(RADTRANSFER_INCLUDE) $(TRACERPARTICLE_INCLUDE)
+
+XTRALIBFLAGS += $(addprefix -l, $(ADVDIFF_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(BROWNIAN_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(CDRPLASMA_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(DISCHARGEINCEPTION_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(ELECTROSTATICS_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(GEOMETRYONLY_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(ITOKMC_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(MESHODE_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(RADTRANSFER_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(TRACERPARTICLE_LIB))$(config)
+
+.PHONY: dependencies
+
+ifeq ($(CD_INSTALLED),TRUE)
+dependencies:
+else
+dependencies:
+	$(MAKE) --directory=$(DISCHARGE_HOME) discharge-lib
+endif

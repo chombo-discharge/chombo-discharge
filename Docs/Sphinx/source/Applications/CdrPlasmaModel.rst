@@ -208,7 +208,10 @@ ____________________
 
 ``CdrPlasmaGodunovStepper`` contains several options that can be configured when running the solver, which are listed below:
 
-.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.options
+.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.cpp
+   :language: c++
+   :start-at: CdrPlasmaGodunovStepper::options()
+   :end-at: return table;
 
 .. _Chap:SISDC:
 
@@ -468,6 +471,33 @@ Specifying input file
 ---------------------
 
 ``CdrPlasmaJSON`` will read a JSON file specified by the input variable ``CdrPlasmaJSON.chemistry_file``.
+
+In a case file, the chemistry is given inline instead, as ``stepper.physics.chemistry``, which holds what the chemistry file would hold, as described in the sections below.
+The stepper builds its physics from ``stepper.physics``, its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``, and takes the case's ``voltage`` as a function of the time ``t``.
+``stepper.rte`` is required only when the plasma model has photon species; without them the block is never read, and the run stops on it like on any other unread block:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 20E3},
+     "stepper": {
+       "type": "CdrPlasmaGodunovStepper",
+       "field": {"type": "FieldSolverGMG"},
+       "cdr": {"type": "CdrCTU"},
+       "rte": {"type": "EddingtonSP1"},
+       "physics": {
+         "type": "CdrPlasmaJSON",
+         "discrete_photons": false,
+         "chemistry": {
+           "gas": {"law": "ideal", "temperature": 300, "pressure": 1,
+                   "neutral species": [{"name": "O2", "molar fraction": 0.2}, {"name": "N2", "molar fraction": 0.8}]},
+           "plasma species": [],
+           "plasma reactions": []
+         }
+       },
+       "tagger": {"type": "CdrPlasmaStreamerTagger"}
+     }
+   }
 
 Discrete photons
 ----------------
@@ -1946,15 +1976,11 @@ A similar threshold is used when coarsening grid cells.
 Setting up a new problem
 ========================
 
-New problems that use the ``CdrPlasma`` physics model are best set up by using the Python tools provided with the module.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/CdrPlasma/README.md
-   :language: markdown
-              
-To see the list of available options type
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME/Physics/CdrPlasma
-   python setup.py --help
+   discharge new CdrPlasma mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/CdrPlasma/Templates/case.json`, spells out every option of ``CdrPlasmaGodunovStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceCdrPlasmaGodunovStepper`.

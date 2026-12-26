@@ -65,11 +65,7 @@ Currently, the time step can be restricted through several means:
 
 In addition, the user can specify the maximum permitted growth or reduction in the time step.
 
-These limits are given by the following input variables:
-
-.. literalinclude:: ../../../../Physics/ItoKMC/TimeSteppers/ItoKMCGodunovStepper/CD_ItoKMCGodunovStepper.options
-   :language: text
-   :lines: 20-32
+These limits are given by the time step options of ``ItoKMCGodunovStepper``: ``physics_dt_factor``, the ``min_``/``max_particle_*_cfl`` pairs, ``fluid_advection_diffusion_cfl``, ``relax_dt_factor``, ``min_dt``, ``max_dt``, ``max_growth_dt`` and ``max_shrink_dt``.
 
 Particle placement
 ------------------
@@ -553,6 +549,34 @@ These specifications follow a pre-defined JSON format which is discussed in deta
 .. tip::
 
    While JSON files do not formally support comments, the JSON submodule used by ``chombo-discharge`` allows them.
+
+In a case file, the chemistry is given inline as ``stepper.physics.chemistry``, which holds what the chemistry file (``ItoKMCJSON.chemistry_file``) would hold.
+The stepper builds its physics from ``stepper.physics``, takes its solver types from ``stepper.ito``, ``stepper.cdr``, ``stepper.rte`` and ``stepper.field``, and takes the case's ``voltage`` as a function of the time ``t``.
+The solver blocks are required only for the species the chemistry has: ``stepper.ito`` for Ito species, ``stepper.cdr`` for CDR or solid species, and ``stepper.rte`` for photon species.
+A solver block without species is never read, and the run stops on it like on any other unread block:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 35E3},
+     "stepper": {
+       "type": "ItoKMCGodunovStepper",
+       "ito": {"type": "ItoSolver"},
+       "cdr": {"type": "CdrCTU"},
+       "rte": {"type": "McPhoto"},
+       "field": {"type": "FieldSolverGMG"},
+       "physics": {
+         "type": "ItoKMCJSON",
+         "unknown_keys": "abort",
+         "chemistry": {
+           "gas": {"law": {"id": "my_ideal_gas", "my_ideal_gas": {"type": "ideal", "temperature": 300, "pressure": 1E5}}},
+           "plasma species": [],
+           "plasma reactions": []
+         }
+       },
+       "tagger": {"type": "ItoKMCStreamerTagger"}
+     }
+   }
 
 Unknown keys
 ------------
@@ -2816,15 +2840,11 @@ Example programs that use the Îto-KMC module are given in
 Setting up a new problem
 ========================
 
-New problems that use the ``ItoKMC`` physics model are best set up by using the Python tools provided with the module.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/ItoKMC/README.md
-   :language: markdown
-              
-To see the list of available options type
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME/Physics/ItoKMC
-   python setup.py --help  
+   discharge new ItoKMC mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/ItoKMC/Templates/case.json`, spells out every option of ``ItoKMCGodunovStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceItoKMCGodunovStepper`.
