@@ -55,8 +55,7 @@ main(int argc, char* argv[])
   RefCountedPtr<CellTagger>            tagger   = RefCountedPtr<CellTagger>(nullptr);
 
   // Set up the time stepper.
-  auto timestepper = RefCountedPtr<RadiativeTransferStepper<EddingtonSP1>>(
-    new RadiativeTransferStepper<EddingtonSP1>());
+  auto timestepper = RefCountedPtr<RadiativeTransferStepper>(new RadiativeTransferStepper("EddingtonSP1"));
 
   // Storage for the error.
   EBAMRCellData error;

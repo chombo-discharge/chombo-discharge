@@ -28,8 +28,7 @@ namespace ItoKMC {
  * @brief Implementation of ItoKMCStepper that uses a semi-implicit split-step formalism for advancing the
  * Ito-Poisson-KMC system.
  */
-template <typename I = ItoSolver, typename C = CdrCTU, typename R = McPhoto, typename F = FieldSolverMG>
-class ItoKMCGodunovStepper : public ItoKMCStepper<I, C, R, F>
+class ItoKMCGodunovStepper : public ItoKMCStepper
 {
 public:
   /**
@@ -40,10 +39,19 @@ public:
   /**
    * @brief Full constructor.
    * @param[in] a_physics      Physics implementation.
+   * @param[in] a_itoSolver      Name of the Ito solver class.
+   * @param[in] a_cdrSolver      Name of the CDR solver class.
+   * @param[in] a_rteSolver      Name of the radiative transfer solver class, which must be a McPhoto.
+   * @param[in] a_fieldSolver    Name of the field solver class.
    * @param[in] a_parseOptions If true, parse options immediately. Set to false when constructing through a derived
    * class that will re-parse with its own name.
    */
-  ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysics>& a_physics, bool a_parseOptions = true);
+  ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                       const std::string&            a_itoSolver,
+                       const std::string&            a_cdrSolver,
+                       const std::string&            a_rteSolver,
+                       const std::string&            a_fieldSolver,
+                       bool                          a_parseOptions = true);
 
   /**
    * @brief Destructor. Does nothing
@@ -629,7 +637,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCGodunovStepperImplem.H>
 
 #endif
