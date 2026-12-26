@@ -14,6 +14,14 @@ E.g., calling the ``advance`` method simply returns an infinitely large time ste
 
    Using ``GeometryStepper`` is the simplest way of creating new geometries since all other functionality other than geometry generation is essentially turned off.
 
+In a case file, ``GeometryStepper`` is selected by its type and takes no other settings:
+
+.. code-block:: json
+
+   {
+     "stepper": {"type": "GeometryStepper"}
+   }
+
 Setting up a new problem
 ------------------------
 

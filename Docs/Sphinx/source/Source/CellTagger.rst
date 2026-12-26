@@ -32,7 +32,7 @@ A part of the current C++ header file for ``CellTagger`` is included below, wher
    :language: c++
    :dedent: 2
    :caption: Header file for ``CellTagger``.
-   :lines: 51-64,73-84
+   :lines: 64-77,86-97
    :emphasize-lines: 6-7,13-14,25-26
 
 Implementing a new ``CellTagger``
@@ -66,16 +66,16 @@ Note that it is also useful to overwrite the function ``parseRuntimeOptions`` if
 Plot data
 _________
 
-It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is identical to the plot file interface in :ref:`Chap:TimeStepper`.
-The three functions below must then be implemented:
+It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is the same as the plot file interface in :ref:`Chap:TimeStepper`.
+The function below must then be overridden:
 
 .. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
    :language: c++
-   :lines: 92-117
+   :lines: 105-111
    :dedent: 2
-   :emphasize-lines: 5-6, 12-13, 22-23
 
-The interpretation of these functions is exactly the same as for :ref:`Chap:TimeStepper`, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
+It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
+The default implementation publishes no variables.
 
 Manual refinement and restriction
 ---------------------------------
@@ -92,9 +92,11 @@ The input parameters in this case are
 An example of the manual refinement syntax is given in :numref:`CellTaggerOptions`.
 
 .. _CellTaggerOptions:
-.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.options
+.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.cpp
+   :language: c++
+   :start-at: CellTagger::baseOptions(
+   :end-at: .list("ref_boxes"
    :caption: Default class options for ``CellTagger``, including the manual refinement syntax and buffer region definition.
-   :language: text
 
 It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions by specifying ``num_tag_boxes``.
 The default behavior is to add a number of boxes where refinement and coarsening is allowed, and prevent tags from being generated outside of these regions.

@@ -11,7 +11,6 @@
  */
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBArith.H>
 #include <EBCellFactory.H>
 #include <BaseIVFactory.H>
@@ -103,9 +102,7 @@ EBGradient::define(const EBLevelGrid&                             a_eblg,
   // Define the level stencils. These are regular finite-difference stencils.
   this->defineLevelStencils();
 
-  bool      makeEBCF = true;
-  ParmParse pp("EBGradient");
-  pp.query("ebcf", makeEBCF);
+  const bool makeEBCF = true;
 
   // If there's finer level there might also be an EBCF crossing. Those can be tricky to deal with because
   // the stencil on this level (i.e., the coarse level) might reach underneath the finer level and obtain bogus data.

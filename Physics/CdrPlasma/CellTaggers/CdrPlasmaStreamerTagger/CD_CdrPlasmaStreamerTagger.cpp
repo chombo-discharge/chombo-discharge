@@ -10,9 +10,6 @@
  * @author Robert Marskar
  */
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_CdrPlasmaStreamerTagger.H>
 #include <CD_NamespaceHeader.H>
@@ -44,6 +41,27 @@ CdrPlasmaStreamerTagger::CdrPlasmaStreamerTagger(const RefCountedPtr<CdrPlasmaPh
   m_numTracers = 2; // 2 tracer fields -- the electric field and the Townsend ionization coefficient.
 }
 
+const Options&
+CdrPlasmaStreamerTagger::options()
+{
+  static const Options table = CellTagger::baseOptions(
+                                 "CdrPlasmaStreamerTagger",
+                                 "Refines where the field curvature or the ionization coefficient is large")
+                                 .add<Real>("coarsen_curvature", "Coarsen where the field curvature is below this")
+                                 .runtime()
+                                 .add<Real>("refine_curvature", "Refine where the field curvature exceeds this")
+                                 .runtime()
+                                 .add<Real>("refine_alpha", "Refine where alpha dx exceeds this")
+                                 .runtime()
+                                 .add<Real>("coarsen_alpha", "Coarsen where alpha dx is below this")
+                                 .runtime()
+                                 .add<int>("max_coarsen_lvl", "Coarsen no level coarser than this")
+                                 .minimum(0)
+                                 .runtime();
+
+  return table;
+}
+
 void
 CdrPlasmaStreamerTagger::parseOptions()
 {
@@ -52,18 +70,18 @@ CdrPlasmaStreamerTagger::parseOptions()
     pout() << "CdrPlasmaStreamerTagger::parseOptions()" << endl;
   }
 
+  this->readCaseBlock(CdrPlasmaStreamerTagger::options(), "CdrPlasmaStreamerTagger");
   this->parseVerbosity();
   this->parseTagBoxes();
   this->parseRefinementBoxes();
   this->parseBuffer();
 
   // Parse class options.
-  ParmParse pp(m_name.c_str());
-  pp.get("coarsen_curvature", m_coarCurv);
-  pp.get("refine_curvature", m_refiCurv);
-  pp.get("refine_alpha", m_refiAlpha);
-  pp.get("coarsen_alpha", m_coarAlpha);
-  pp.get("max_coarsen_lvl", m_maxCoarsenLevel);
+  m_coarCurv        = this->option<Real>("coarsen_curvature");
+  m_refiCurv        = this->option<Real>("refine_curvature");
+  m_refiAlpha       = this->option<Real>("refine_alpha");
+  m_coarAlpha       = this->option<Real>("coarsen_alpha");
+  m_maxCoarsenLevel = this->option<int>("max_coarsen_lvl");
 }
 
 void

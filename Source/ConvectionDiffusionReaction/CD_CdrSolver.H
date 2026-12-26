@@ -20,12 +20,16 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_CdrSpecies.H>
 #include <CD_CdrDomainBC.H>
 #include <CD_EBRedistribution.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -34,9 +38,16 @@
  * @details On domain edges/faces, the user can select between various ways of setting the domain boundary conditions
  * (e.g. wall, data-based, function-based, outflow).
  */
-class CdrSolver
+class CdrSolver : public Solver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<CdrSolver>&
+  registry();
+
   /**
    * @brief Default constructor.
    * @note This sets the realm to primal and populates the domain flux functions (with zero-fluxes, i.e. wall BCs)
@@ -79,6 +90,14 @@ public:
    */
   virtual void
   parseOptions() = 0;
+
+  /**
+   * @brief The options every CDR solver has, to which a solver adds its own.
+   * @param[in] a_name Name of the table, the class name.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name);
 
   /**
    * @brief Parse runtime options
@@ -562,6 +581,16 @@ public:
   getNumberOfPlotVariables() const;
 
   /**
+   * @brief The variables this solver publishes: the density, the diffusion coefficient, the source term, the velocity
+   * and the flux into the EB.
+   * @details The diffusion coefficient is published only if the solver is diffusive, the velocity only if it is mobile,
+   * and the EB flux only if it is either.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Compute the largest possible diffusive time step (for explicit methods)
    * @details This computes dt = dx/sum(|vx| + |vy| + |vz|), minimized over all grid levels and patches.
    * @note This is the appropriate time step routine for explicit advection solvers.
@@ -776,12 +805,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name.
-   * @details This will be different for different implementations of CdrSolver
-   */
-  std::string m_className;
 
   /**
    * @brief Realm where this solver is registered
