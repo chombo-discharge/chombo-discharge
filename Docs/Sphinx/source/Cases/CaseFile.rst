@@ -58,7 +58,7 @@ The roles are the time stepper and the blocks inside it:
      "type": "CdrPlasmaGodunovStepper",
      "cfl": 0.5,
      "field":   { "type": "FieldSolverGMG", "gmg_exit_tol": 1e-8 },
-     "cdr":     { "type": "CdrCTU", "*": { "plt_vars": ["phi", "vel"] } },
+     "cdr":     { "type": "CdrCTU", "*": { "plot_vars": ["phi", "vel"] } },
      "rte":     { "type": "EddingtonSP1", "*": { } },
      "physics": { "...": "the plasma model, see the CdrPlasma documentation" },
      "tagger":  { "type": "ExpressionTagger", "refine": [], "coarsen": [] }
@@ -115,7 +115,7 @@ Settings can be changed on the command line, after the case file, with their dot
 
    discharge run case.json driver.max_steps=10 stepper.cfl=0.4 'mesh.coarsest_domain=[128,128,0]'
 
-A value is read as JSON, and as a string if it is not valid JSON, so ``stepper.cdr.*.plt_vars=["phi"]`` sets a list and ``driver.output_names=test`` a string.
+A value is read as JSON, and as a string if it is not valid JSON, so ``stepper.cdr.*.plot_vars=["phi"]`` sets a list and ``driver.output_name=test`` a string.
 An override replaces the value in the file, and the path may create a block that the file does not have.
 Overrides cannot index into lists.
 Overrides also hold after the case file is read again during the run (below), so an override cannot be changed while running.

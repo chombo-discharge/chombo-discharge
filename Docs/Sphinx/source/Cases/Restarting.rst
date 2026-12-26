@@ -12,9 +12,9 @@ For example,
 
 will restart from step 10.
 
-The checkpoint file is :file:`chk/<output_names>.check<step>.<dim>d.hdf5` in the output directory (``driver.output_directory``), where ``<output_names>`` is ``driver.output_names``.
+The checkpoint file is :file:`chk/<output_name>.check<step>.<dim>d.hdf5` in the output directory (``driver.output_directory``), where ``<output_name>`` is ``driver.output_name``.
 If it is not found, the run aborts.
-``driver.output_names`` and ``driver.output_directory`` can therefore only be changed for a restart if the checkpoint file is renamed and moved with them.
+``driver.output_name`` and ``driver.output_directory`` can therefore only be changed for a restart if the checkpoint file is renamed and moved with them.
 
 .. note::
 
@@ -58,10 +58,10 @@ A launch that restarts from step ``N`` supersedes the outputs of earlier segment
 A fresh start supersedes all of them.
 Only outputs of the current dimension are superseded:
 
-* in :file:`plt`, :file:`chk`, :file:`regrid`, :file:`restart`, :file:`crash`, :file:`mpi/memory` and :file:`mpi/loads` of the output directory, the files named ``<output_names>.<kind><step>.<dim>d.<ext>`` as ``Driver`` writes them, where ``<output_names>`` is ``driver.output_names`` exactly;
+* in :file:`plt`, :file:`chk`, :file:`regrid`, :file:`restart`, :file:`crash`, :file:`mpi/memory` and :file:`mpi/loads` of the output directory, the files named ``<output_name>.<kind><step>.<dim>d.<ext>`` as ``Driver`` writes them, where ``<output_name>`` is ``driver.output_name`` exactly;
 * the particle plot files :file:`particles/<species>/<species>.step<step>.<dim>d.h5part`.
 
-The particle plot files are written to :file:`particles` in the directory the simulation runs in, not the output directory, and their names carry no ``driver.output_names``.
+The particle plot files are written to :file:`particles` in the directory the simulation runs in, not the output directory, and their names carry no ``driver.output_name``.
 Runs that share a run directory therefore share them, and a launch sets aside the particle plot files of the other runs as well.
 
 The input ``driver.superseded`` says what happens to the superseded files:
@@ -106,7 +106,7 @@ Values given on the command line take precedence over the case file, so changing
 Restarting with polyhedral geometry
 -----------------------------------
 
-With ``driver.geometry_generation = polyhedral``, the default, a simulation that writes checkpoints (``driver.checkpoint_interval > 0``) also writes the geometry, once, to :file:`chk/<output_names>.graph.<dim>d.hdf5`.
+With ``driver.geometry_generator = polyhedral``, the default, a simulation that writes checkpoints (``driver.checkpoint_interval > 0``) also writes the geometry, once, to :file:`chk/<output_name>.graph.<dim>d.hdf5`.
 The file holds the grids the geometry was generated on and, for every cell the implicit function was evaluated in, what it gave: the cell and face states and the surface of every cut cell.
 Every checkpoint records the file, relative to its own directory, together with an identifier the file carries.
 Any simulation that generates its geometry -- a new one, or a restart from a checkpoint without a graph file -- writes a new graph file and replaces one of the same name.
@@ -116,7 +116,7 @@ The settings the geometry was generated with -- the refinement angle (``geometry
 The grid tags still use the values in the case, since they may change during a run; only the geometry is fixed by the file.
 The restart aborts if
 
-* the graph file is missing, or carries another identifier, which happens when another simulation with the same ``driver.output_names`` has written over it;
+* the graph file is missing, or carries another identifier, which happens when another simulation with the same ``driver.output_name`` has written over it;
 * the graph file lacks part of its header, or its tables are inconsistent, so it is not a complete graph file;
 * the case adds or removes a dielectric, so that the geometry has other phases than the file holds;
 * the domain, its lower corner, the grid spacing or ``mesh.max_eb_depth`` differ from those the file was written with, since the stored geometry does not fit another index space;

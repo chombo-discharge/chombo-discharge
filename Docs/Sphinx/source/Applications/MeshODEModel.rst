@@ -46,7 +46,7 @@ Time stepping
 -------------
 
 The stepper takes fixed time steps ``dt``, which has no default and must be positive.
-``integration`` selects the forward Euler method (``"euler"``) or Heun's method (``"rk2"``, the default):
+``integrator`` selects the forward Euler method (``"euler"``) or Heun's method (``"heun"``, the default):
 
 .. math::
 
@@ -64,7 +64,7 @@ Solver configuration
 The stepper is configured in the ``stepper`` block of the case file, with ``"type": "MeshODEStepper"``:
 
 * ``dt``: the fixed time step (required).
-* ``integration``: ``"euler"`` or ``"rk2"``.
+* ``integrator``: ``"euler"`` or ``"heun"``.
 * ``components``: the number of coupled ODEs per cell.
 * ``init_phi`` and ``frequency``: the default initial value and the frequency :math:`f` of the default right-hand side, ignored when ``initial_data`` and ``rhs`` are given.
 * ``initial_data`` and ``rhs``: one function setting per component, as above.

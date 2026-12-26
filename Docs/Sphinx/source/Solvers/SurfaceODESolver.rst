@@ -35,7 +35,7 @@ The options go in the solver block, ``stepper.surface`` in the time steppers tha
 
 .. code-block:: json
 
-   "surface": { "regrid": "conservative", "plt_vars": ["phi"] }
+   "surface": { "regrid": "conservative", "plot_vars": ["phi"] }
 
-``plt_vars`` takes ``phi`` and ``rhs``.
+``plot_vars`` takes ``phi`` and ``rhs``.
 See :ref:`Chap:ReferenceSurfaceODESolver` for all options.

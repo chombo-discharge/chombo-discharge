@@ -57,7 +57,7 @@ Coarse-grid decomposition
 ``mesh.lo_corner`` and ``mesh.hi_corner`` are the physical corners of the simulation domain.
 ``mesh.coarsest_domain`` is the number of grid cells on the coarsest grid level (i.e., without AMR).
 The grid spacing in each direction is the domain length in that direction divided by the number of cells in it.
-With polyhedral geometry generation (``driver.geometry_generation`` set to ``"polyhedral"``) the spacing may differ between directions; with the other generators it must be the same, :math:`\Delta x = \Delta y = \Delta z`.
+With polyhedral geometry generation (``driver.geometry_generator`` set to ``"polyhedral"``) the spacing may differ between directions; with the other generators it must be the same, :math:`\Delta x = \Delta y = \Delta z`.
 This means that ``mesh.lo_corner``, ``mesh.hi_corner``, and ``mesh.coarsest_domain`` must all be consistently defined. Moreover, it is normally desirable to make ``mesh.coarsest_domain`` a factor of 2 (e.g., 64, 128, 256, etc.), since this permits arbitrarily deep multigrid coarsening.
 This is not a requirement, however, although we do note that ``mesh.coarsest_domain`` *must* be divisible by ``mesh.min_block_size``.
 
@@ -84,7 +84,7 @@ The block sizes must satisfy a few requirements, which are checked at run time:
 There is no lower bound of 8 on the box sizes; e.g. ``"min_block_size": 4`` with ``"max_block_size": 4`` is permitted (with factor-2 refinement).
 
 The cut-cell geometry is generated on grids of its own.
-With the polyhedral generator their boxes are set by ``mesh.eb_min_block_size`` and ``mesh.eb_max_block_size``; with the ``chombo`` and ``chombo-discharge`` generators ``mesh.max_ebis_box`` is the largest such box.
+With the polyhedral generator their boxes are set by ``mesh.eb_min_block_size`` and ``mesh.eb_max_block_size``; with the ``chombo`` and ``scan`` generators ``mesh.max_ebis_box`` is the largest such box.
 Very large simulations may need larger geometry boxes to trim the geometry metadata.
 
 ``mesh.ref_rat`` lists the refinement ratio between each level and the next finer one; ratios of 2 and 4 are supported, and may be mixed.
@@ -94,7 +94,7 @@ Two depths bound the grid levels:
 * ``mesh.max_eb_depth`` is the finest level the geometry is resolved on.
   The cut-cell geometry is generated down to this level, and geometric refinement (``driver.refine_electrodes`` and ``driver.refine_dielectrics``) reaches at most one level finer.
 * ``mesh.max_sim_depth`` is the finest level the simulation may refine to, and equals ``mesh.max_eb_depth`` when set to -1.
-  With the polyhedral geometry generator (``driver.geometry_generation`` set to ``"polyhedral"``) it may be finer than ``mesh.max_eb_depth``.
+  With the polyhedral geometry generator (``driver.geometry_generator`` set to ``"polyhedral"``) it may be finer than ``mesh.max_eb_depth``.
   The geometry of the finer levels is then cut from the resolved levels where a level needs it, and kept for the rest of the run.
   The other generators require ``mesh.max_sim_depth`` to be at most ``mesh.max_eb_depth``.
 

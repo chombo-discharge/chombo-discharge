@@ -141,7 +141,7 @@ Additional details are provided in the `EBGeometry documentation <https://ebgeom
 Geometry generation
 ___________________
 
-``driver.geometry_generation`` chooses one of three generators:
+``driver.geometry_generator`` chooses one of three generators:
 
 * ``polyhedral`` (the default) locates the cut cells by pruning with the distance function and computes their moments from a reconstructed polyhedron (`Polyhedral moments`_).
   It is the only generator for axisymmetric builds, grid spacings that differ between directions, and ``mesh.max_sim_depth`` finer than ``mesh.max_eb_depth``.

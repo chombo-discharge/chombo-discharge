@@ -21,7 +21,7 @@ From the file, ``ComputationalGeometry`` builds
 * the implicit function of the *gas phase*, which is everything outside the electrodes and dielectrics, and
 * the implicit function of the *solid phase*, which is the inside of the dielectrics.
 
-The cut cells of both phases are generated from the phase functions, with the method chosen by ``driver.geometry_generation`` (see :ref:`Chap:GeometryGeneration`).
+The cut cells of both phases are generated from the phase functions, with the method chosen by ``driver.geometry_generator`` (see :ref:`Chap:GeometryGeneration`).
 The relative permittivity of the gas is 1.
 
 .. _Chap:Electrode:
@@ -114,11 +114,11 @@ The options of ``ComputationalGeometry`` are in the ``geometry`` block of the ca
   Every MPI rank reads the file itself.
 * ``domain`` names a domain of the file; surface integrals use its surface groups (see :ref:`Chap:Diagnostics`).
   A name the file does not define stops the run.
-* ``verbose`` makes every member function announce itself in ``pout``.
+* ``verbosity`` above 0 makes every member function announce itself in ``pout``.
 * ``profile`` reports the levels and timings of the grid generation.
 * ``refine_angles`` splits irregular boxes whose normals differ by more than this angle, 5 degrees by default.
 * ``tag_boxes`` is a list of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
-* ``polyhedral`` and ``scan`` hold the options of the polyhedral generator and of the ``chombo-discharge`` generator, chosen by ``driver.geometry_generation``.
+* ``polyhedral`` and ``scan`` hold the options of the polyhedral generator and of the ``scan`` generator, chosen by ``driver.geometry_generator``.
 
 ``params`` sets the file's params by name, each written as in the file, e.g.
 

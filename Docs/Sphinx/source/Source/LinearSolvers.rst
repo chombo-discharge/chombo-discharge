@@ -59,7 +59,7 @@ On the EB the normal derivative is reconstructed from a weighted least-squares f
 The cells are first taken from the quadrant, then the half-space, on the fluid side of the boundary normal (:numref:`Fig:GradientReconstruction`), with lower orders as fallbacks.
 A stencil is only accepted if :math:`w_{\textrm{B}} > 0`: where the geometry is poorly resolved, e.g. on coarse multigrid levels, the cells can lie nearly in the plane of the boundary and give :math:`w_{\textrm{B}} \leq 0`.
 If no stencil is accepted, the cell has no flux through its EB face.
-The solvers expose the order and the distance weighting of the fit as options (e.g. ``gmg_bc_order`` and ``gmg_bc_weight``).
+The solvers expose the order and the distance weighting of the fit as options (e.g. ``bc_order`` and ``bc_weight``).
 
 .. _Fig:GradientReconstruction:
 .. figure:: /_static/figures/GradientReconstruction.png

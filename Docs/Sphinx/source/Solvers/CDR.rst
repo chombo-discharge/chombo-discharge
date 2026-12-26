@@ -174,14 +174,14 @@ ______
 
 * ``none``: no slope (first-order upwind).
 * ``minmod`` (default): the smaller of :math:`\Delta_l` and :math:`\Delta_r` in magnitude if they have the same sign, otherwise zero.
-* ``mc``: :math:`\textrm{sgn}\left(\Delta_l + \Delta_r\right)\min\left(\left|\frac{\Delta_l + \Delta_r}{2}\right|, 2\left|\Delta_l\right|, 2\left|\Delta_r\right|\right)` if :math:`\Delta_l` and :math:`\Delta_r` have the same sign, otherwise zero.
+* ``monotonized_central``: :math:`\textrm{sgn}\left(\Delta_l + \Delta_r\right)\min\left(\left|\frac{\Delta_l + \Delta_r}{2}\right|, 2\left|\Delta_l\right|, 2\left|\Delta_r\right|\right)` if :math:`\Delta_l` and :math:`\Delta_r` have the same sign, otherwise zero.
 * ``superbee``: the larger in magnitude of :math:`\textrm{minmod}\left(\Delta_l, 2\Delta_r\right)` and :math:`\textrm{minmod}\left(\Delta_r, 2\Delta_l\right)`.
 
 .. note::
 
-   The compressive limiters (``mc`` and ``superbee``) sharpen profiles along the grid diagonals when they are combined with the transverse terms, the shape distortion of one-dimensional limiters in multidimensional schemes described in :cite:`Thuburn1996`.
+   The compressive limiters (``monotonized_central`` and ``superbee``) sharpen profiles along the grid diagonals when they are combined with the transverse terms, the shape distortion of one-dimensional limiters in multidimensional schemes described in :cite:`Thuburn1996`.
    In streamer simulations this bends the space-charge layer at the streamer head, and in axisymmetric simulations it can make a positive streamer branch off the axis into a ring.
-   ``minmod`` does not do this with the transverse terms, nor does ``mc`` without them, which is why the streamer examples use ``minmod``.
+   ``minmod`` does not do this with the transverse terms, nor does ``monotonized_central`` without them, which is why the streamer examples use ``minmod``.
 
 Embedded boundaries
 ___________________
@@ -240,7 +240,7 @@ The options go under the ``"*"`` key and apply to every species:
          "which_redistribution": "volume",
          "bc.x.lo": "outflow",
          "bc.x.hi": "outflow",
-         "plt_vars": ["phi", "vel", "src"]
+         "plot_vars": ["phi", "vel", "src"]
        }
      }
    }
@@ -255,7 +255,7 @@ The domain boundary condition on each side, ``bc.<dir>.<side>``, is one of
 
 The domain conditions are not used on the axis in RZ.
 The EB flux is always set by the physics module, through ``setEbFlux`` or ``getEbFlux()``.
-``plt_vars`` selects among ``phi``, ``vel``, ``src``, ``dco`` and ``ebflux``, and ``plot_mode`` writes either densities or particle numbers per cell.
+``plot_vars`` selects among ``phi``, ``vel``, ``src``, ``dco`` and ``ebflux``, and ``plot_mode`` writes either densities or particle numbers per cell.
 All options, with defaults, are in :ref:`Chap:ReferenceCdrCTU` and :ref:`Chap:ReferenceCdrGodunov`.
 
 .. _Chap:CdrSpecies:

@@ -139,7 +139,7 @@ assembles the electrostatic operator as a PETSc matrix and solves it with a PETS
 algebraic multigrid.
 The case files are those of ``ProfiledSurface`` with a ``FieldSolverAMG`` block in ``stepper.field``.
 Its embedded-boundary stencils (``eb_order = 1``, ``eb_weight = 4``) are those of ``FieldSolverGMG`` with
-``gmg_bc_order = 1`` and ``gmg_bc_weight = 4``, so the plot files can be compared with those of ``ProfiledSurface``.
+``bc_order = 1`` and ``bc_weight = 4``, so the plot files can be compared with those of ``ProfiledSurface``.
 
 * Case files: :file:`example2d.json` (2D), :file:`example3d.json` (3D), and the coarser :file:`regression2d.json` and
   :file:`regression3d.json` for the test suite.

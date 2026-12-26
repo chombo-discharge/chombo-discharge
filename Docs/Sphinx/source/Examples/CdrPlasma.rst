@@ -77,7 +77,7 @@ the paper:
    }
 
 The rows are written at the first step at or after each nanosecond, which here is exactly on it, because
-``driver.output_dt`` makes the time steps land on every nanosecond.
+``driver.plot_dt`` makes the time steps land on every nanosecond.
 The voltage is the case's ``voltage`` block, and the chemistry comes from a file:
 
 .. code-block:: json

@@ -42,10 +42,10 @@ Time stepping, output and regrids.
      - boolean
      - ``false``
      - Write the time spent in each part of every regrid, plot file and checkpoint file to pout. Advanced.
-   * - ``geometry_generation``
+   * - ``geometry_generator``
      - string
      - ``polyhedral``
-     - The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for a cell spacing that differs between directions, and for simulation levels finer than mesh.max\_eb\_depth), 'chombo-discharge' (Chombo's moments, generated in parallel), or 'chombo' (Chombo's own serial generator, for testing). One of ``chombo-discharge``, ``chombo``, ``polyhedral``.
+     - The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for a cell spacing that differs between directions, and for simulation levels finer than mesh.max\_eb\_depth), 'scan' (Chombo's moments, generated in parallel), or 'chombo' (Chombo's own serial generator, for testing). One of ``scan``, ``chombo``, ``polyhedral``.
    * - ``geometry_scan_level``
      - integer
      - ``0``
@@ -54,14 +54,14 @@ Time stepping, output and regrids.
      - boolean
      - ``false``
      - With the 'chombo' generator, balance the geometry generation by memory instead of by cell count. Ignored by the other generators. Advanced.
-   * - ``output_dt``
+   * - ``plot_dt``
      - number
      - ``-1.0``
      - Simulation time between plot files. When positive, plot files are written at every multiple of it, the time step is shortened to land there, and plot\_interval is not used. Zero or less writes plot files by step count. Unit: s. Can be changed while running.
    * - ``plot_interval``
      - integer
      - ``50``
-     - Steps between plot files; the last step always writes one. Zero or less writes no plot files, unless output\_dt is positive. Can be changed while running.
+     - Steps between plot files; the last step always writes one. Zero or less writes no plot files, unless plot\_dt is positive. Can be changed while running.
    * - ``diagnostics_dt``
      - number
      - ``-1.0``
@@ -122,7 +122,7 @@ Time stepping, output and regrids.
      - string
      - ``./``
      - Directory of the plot files, checkpoint files, run log and other output. Created if it does not exist.
-   * - ``output_names``
+   * - ``output_name``
      - string
      - ``simulation``
      - Stem of the output file names, as in <stem>.step0000010.2d.hdf5. A restart reads chk/<stem>.check<step>.<dim>d.hdf5.
@@ -134,7 +134,7 @@ Time stepping, output and regrids.
      - integer
      - ``1``
      - Ghost cells around every box in plot files. 0 makes the files smaller; visualization tools use the ghost cells to render smoothly across boxes. At least ``0.0``. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["levelset"]``
      - Driver variables written to plot files: 'tags' (cells tagged for refinement), 'ranks' (rank owning each box), 'levelset' (the level-set function of the geometry) and 'loads' (computational load of each box). An empty list writes none. Each element one of ``tags``, ``ranks``, ``levelset``, ``loads``. Can be changed while running.
@@ -191,7 +191,7 @@ The AMR mesh.
    * - ``hi_corner``
      - list of 3 numbers
      - required
-     - Upper corner of the domain. With coarsest\_domain it sets the grid spacing, which must be the same in every direction unless driver.geometry\_generation is 'polyhedral'. Unit: m.
+     - Upper corner of the domain. With coarsest\_domain it sets the grid spacing, which must be the same in every direction unless driver.geometry\_generator is 'polyhedral'. Unit: m.
    * - ``verbosity``
      - integer
      - ``-1``
@@ -235,7 +235,7 @@ The AMR mesh.
    * - ``max_ebis_box``
      - integer
      - ``16``
-     - With the 'chombo' and 'chombo-discharge' geometry generators, the largest box the geometry is generated on. Even, and at least 4. Not used by the polyhedral generator. Advanced.
+     - With the 'chombo' and 'scan' geometry generators, the largest box the geometry is generated on. Even, and at least 4. Not used by the polyhedral generator. Advanced.
    * - ``eb_min_block_size``
      - integer
      - ``8``
@@ -378,10 +378,10 @@ The geometry.
      - block
      - ``{}``
      - Values of the geometry file's params, by name, replacing those in the file. A string is passed as written, a number or boolean as JSON writes it, and a list as its elements separated by spaces.
-   * - ``verbose``
-     - boolean
-     - ``false``
-     - Write the name of every member function of the geometry to pout as it runs. Advanced.
+   * - ``verbosity``
+     - integer
+     - ``-1``
+     - Above 0, write the name of every member function of the geometry to pout as it runs. Advanced.
    * - ``profile``
      - boolean
      - ``false``
@@ -428,10 +428,10 @@ Options of the polyhedral geometry generator.
      - boolean
      - ``false``
      - Test that the cut-cell graph survives a copy onto differently distributed grids and back unchanged, and stop otherwise. For testing; costs extra time. Advanced.
-   * - ``verbose``
-     - boolean
-     - ``false``
-     - Write the name of every member function of the generator to pout as it runs. Advanced.
+   * - ``verbosity``
+     - integer
+     - ``-1``
+     - Above 0, write the name of every member function of the generator to pout as it runs. Advanced.
    * - ``split_check_refinement``
      - integer
      - ``1``
@@ -452,7 +452,7 @@ Options of the polyhedral geometry generator.
 ``geometry.scan``
 _________________
 
-Options of the chombo-discharge geometry generator.
+Options of the scan geometry generator.
 
 .. list-table::
    :header-rows: 1

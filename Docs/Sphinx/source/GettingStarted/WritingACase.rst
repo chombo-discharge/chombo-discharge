@@ -37,7 +37,7 @@ The ``driver`` block controls the run: how far to run, and when to write plot fi
 .. code-block:: json
 
    "driver": {
-     "output_names": "blob",
+     "output_name": "blob",
      "max_steps": 200,
      "stop_time": 10.0,
      "plot_interval": 10,
@@ -105,7 +105,7 @@ The blocks of its solvers and its cell tagger are inside it.
      "cdr": {
        "type": "CdrGodunov",
        "*": {
-         "plt_vars": ["phi", "vel"]
+         "plot_vars": ["phi", "vel"]
        }
      }
    }

@@ -46,7 +46,7 @@ The field solver.
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
      - Condition on the hi side in y: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "rho", "E"]``
      - Variables written to plot files: 'phi' (potential), 'rho' (space charge density), 'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' (relative permittivity) and 'sigma' (surface charge density). Each element one of ``phi``, ``rho``, ``E``, ``Esol``, ``perm``, ``sigma``. Can be changed while running.
@@ -162,19 +162,19 @@ The field solver.
      - string
      - ``reflux``
      - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
-   * - ``gmg_bc_order``
+   * - ``bc_order``
      - integer
      - ``2``
      - Order of the least-squares fit for the gradient on electrode surfaces. Needs mesh.num\_ghost and mesh.eb\_ghost at least this large. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bc_weight``
+   * - ``bc_weight``
      - integer
      - ``2``
      - Distance weighting of the fit on electrode surfaces: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_jump_order``
+   * - ``jump_order``
      - integer
      - ``2``
      - Order of the least-squares fit for the gradient on surfaces between gas and dielectrics. Needs mesh.num\_ghost at least this large. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_jump_weight``
+   * - ``jump_weight``
      - integer
      - ``2``
      - Distance weighting of the fit on surfaces between gas and dielectrics: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -230,7 +230,7 @@ The field solver.
      - list of number or string or booleans
      - ``["dirichlet", 0.0]``
      - Condition on the hi side in y: ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal derivative of the potential, g in V/m, ['dirichlet\_custom'] or ['neumann\_custom'] a function set in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or ['file\_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f (and by the voltage for Dirichlet). Not used on the axis in RZ.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "rho", "E"]``
      - Variables written to plot files: 'phi' (potential), 'rho' (space charge density), 'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' (relative permittivity) and 'sigma' (surface charge density). Each element one of ``phi``, ``rho``, ``E``, ``Esol``, ``perm``, ``sigma``. Can be changed while running.
@@ -262,31 +262,31 @@ The field solver.
      - integer
      - ``10``
      - After algebraic multigrid has rescued a solve, try geometric multigrid again only every this many solves. 1 tries it on every solve. At least ``1.0``. Can be changed while running. Advanced.
-   * - ``gmg_solver``
+   * - ``solver``
      - list of strings
      - ``["bicgstab", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
-   * - ``gmg_krylov_eps``
+   * - ``krylov_eps``
      - number
      - ``1e-10``
      - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
-   * - ``gmg_krylov_max_iter``
+   * - ``krylov_max_iter``
      - integer
      - ``50``
      - Largest number of Krylov iterations in one solve before the next solver in the chain is tried. At least ``1.0``. Can be changed while running.
-   * - ``gmg_krylov_restart``
+   * - ``krylov_restart``
      - integer
      - ``30``
      - Number of GMRES iterations between restarts. Not used by BiCGStab. At least ``1.0``. Can be changed while running.
-   * - ``gmg_krylov_vcycles``
+   * - ``krylov_vcycles``
      - integer
      - ``1``
      - Number of multigrid cycles in each application of the Krylov preconditioner. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_krylov_retry_interval``
+   * - ``krylov_retry_interval``
      - integer
      - ``10``
      - When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many solves. 1 tries multigrid on every solve. At least ``1.0``. Can be changed while running. Advanced.
-   * - ``gmg_krylov_reprobe_iters``
+   * - ``krylov_reprobe_iters``
      - integer
      - ``0``
      - When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the Krylov solver converged in at most this many iterations. 0 turns this off. At least ``0.0``. Can be changed while running. Advanced.
@@ -458,7 +458,7 @@ The convection-diffusion-reaction solver of each species.
      - integer
      - ``-1``
      - Amount of diagnostic output from the solver; above 5 every call is traced. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "vel", "src", "dco", "ebflux"]``
      - Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile species only), 'dco' (diffusion coefficient, diffusive species only), 'src' (source term) and 'ebflux' (flux through the embedded boundary). Each element one of ``phi``, ``vel``, ``dco``, ``src``, ``ebflux``. Can be changed while running.
@@ -561,7 +561,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``slope_limiter``
      - string
      - ``minmod``
-     - Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' (most diffusive), 'mc' (monotonized central) or 'superbee' (most compressive). 'mc' and 'superbee' sharpen profiles along grid diagonals together with the transverse terms. One of ``none``, ``minmod``, ``mc``, ``superbee``. Can be changed while running.
+     - Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' (most diffusive), 'monotonized\_central' or 'superbee' (most compressive). 'monotonized\_central' and 'superbee' sharpen profiles along grid diagonals together with the transverse terms. One of ``none``, ``minmod``, ``monotonized_central``, ``superbee``. Can be changed while running.
    * - ``use_ctu``
      - boolean
      - ``true``
@@ -622,7 +622,7 @@ The convection-diffusion-reaction solver of each species.
      - integer
      - ``-1``
      - Amount of diagnostic output from the solver; above 5 every call is traced. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "vel", "src", "dco", "ebflux"]``
      - Variables written to plot files: 'phi' (density), 'vel' (drift velocity, mobile species only), 'dco' (diffusion coefficient, diffusive species only), 'src' (source term) and 'ebflux' (flux through the embedded boundary). Each element one of ``phi``, ``vel``, ``dco``, ``src``, ``ebflux``. Can be changed while running.
@@ -814,7 +814,7 @@ The Ito particle solver of each species.
      - integer
      - ``3``
      - Only for nn\_amr and kd\_amr\_boundary 'nn': largest number of merge rounds per merge, which bounds the cost. At least ``1.0``. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "vel", "dco"]``
      - Variables written to plot files: 'phi' (deposited density), 'vel' (drift velocity), 'dco' (diffusion coefficient), 'grad\_dco' (its gradient), 'part', 'eb\_part', 'dom\_part', 'src\_part' and 'covered\_part' (particle counts in the bulk, EB, domain, source and covered containers), 'energy\_density' and 'average\_energy'. Each element one of ``phi``, ``vel``, ``dco``, ``grad_dco``, ``part``, ``eb_part``, ``dom_part``, ``src_part``, ``covered_part``, ``energy_density``, ``average_energy``. Can be changed while running.
@@ -898,7 +898,7 @@ The radiative transfer solver of each species.
      - boolean
      - ``true``
      - Multiply the source by the volume fraction in cut cells before solving, as the cut-cell operator requires. Turn it off only if the source passed to the solver is already multiplied by the volume fraction. Can be changed while running. Advanced.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "src"]``
      - Variables written to plot files: 'phi' (isotropic photon density) and 'src' (source term). Each element one of ``phi``, ``src``. Can be changed while running.
@@ -998,11 +998,11 @@ The radiative transfer solver of each species.
      - string
      - ``vcycle``
      - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bc_order``
+   * - ``bc_order``
      - integer
      - ``2``
      - Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and Dirichlet conditions. Lower orders are used where the fit would reach too far. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bc_weight``
+   * - ``bc_weight``
      - integer
      - ``2``
      - Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -1066,7 +1066,7 @@ The radiative transfer solver of each species.
      - boolean
      - ``false``
      - Let photons pass through the embedded boundary without being absorbed. Instantaneous mode only. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "src", "phot"]``
      - Variables written to plot files: 'phi' (absorbed photon density), 'src' (source term), 'phot' (photons in flight), 'bulk\_phot' (photons absorbed in the gas), 'eb\_phot' and 'dom\_phot' (photons absorbed on the embedded and domain boundaries) and 'src\_phot' (source photons). Each element one of ``phi``, ``src``, ``phot``, ``eb_phot``, ``dom_phot``, ``bulk_phot``, ``src_phot``. Can be changed while running.
@@ -1126,7 +1126,7 @@ The solver of an ODE on the EB surface.
      - string
      - ``conservative``
      - Regrid method. One of ``conservative``, ``arithmetic``. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi"]``
      - Variables written to plot files: phi (the solution) and rhs (its time derivative). Each element one of ``phi``, ``rhs``. Can be changed while running.
@@ -1154,7 +1154,7 @@ The solver of ODEs in each cell.
      - integer
      - ``-1``
      - Amount of diagnostic output from the solver; above 5 every call is traced. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``["phi", "rhs"]``
      - Variables written to plot files: phi (the solution) and rhs (its time derivative). Each element one of ``phi``, ``rhs``. Can be changed while running.
@@ -1197,7 +1197,7 @@ The tracer particle solver.
    * - ``deposition_cf``
      - string
      - ``transition``
-     - Deposition on refinement boundaries: interp, halo, halo\_ngp, transition. Can be changed while running.
+     - Deposition on refinement boundaries: interp, halo, halo\_ngp, transition. One of ``interp``, ``halo``, ``halo_ngp``, ``transition``. Can be changed while running.
    * - ``plot_weight``
      - boolean
      - ``true``

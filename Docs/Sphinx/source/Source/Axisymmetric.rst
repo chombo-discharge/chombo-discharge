@@ -30,7 +30,7 @@ Conventions
   A domain that starts at :math:`r > 0` is hollow.
 * Geometries are bodies of revolution about the axis.
   The implicit functions are evaluated in :math:`(r, z)`, e.g. a sphere centered on the axis is a circle centered at :math:`(0, z_0)`.
-* The embedded boundary is generated with ``driver.geometry_generation`` set to ``"polyhedral"``, which computes the cut-cell volumes, areas and centroids with the radius as a weight.
+* The embedded boundary is generated with ``driver.geometry_generator`` set to ``"polyhedral"``, which computes the cut-cell volumes, areas and centroids with the radius as a weight.
   The other geometry generators are refused.
 
 Discretization
