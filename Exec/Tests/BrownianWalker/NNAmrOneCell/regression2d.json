@@ -7,7 +7,7 @@
     "checkpoint_interval": 5,
     "stop_time": 6.0,
     "max_steps": 1000,
-    "plt_vars": [],
+    "plot_vars": [],
     "allow_coarsening": false,
     "refine_electrodes": -1,
     "refine_dielectrics": -1

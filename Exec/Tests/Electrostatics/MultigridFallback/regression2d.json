@@ -6,8 +6,8 @@
     "regrid_interval": 10,
     "checkpoint_interval": 10,
     "max_steps": 0,
-    "output_names": "poisson2d",
-    "plt_vars": [],
+    "output_name": "poisson2d",
+    "plot_vars": [],
     "refine_electrodes": -1,
     "refine_dielectrics": -1
   },
@@ -32,7 +32,7 @@
       "bc.x.lo": ["neumann", 0.0],
       "bc.x.hi": ["neumann", 0.0],
       "bc.y.hi": ["dirichlet", 1.0],
-      "gmg_solver": ["gmg", "bicgstab"],
+      "solver": ["gmg", "bicgstab"],
       "gmg_pre_smooth": 3,
       "gmg_post_smooth": 3,
       "gmg_min_iter": 5,
@@ -41,7 +41,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "rho": {
       "kind": "expression",

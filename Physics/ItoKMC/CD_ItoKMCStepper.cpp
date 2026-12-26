@@ -184,7 +184,7 @@ ItoKMCStepper::baseOptions(const std::string& a_name, const std::string& a_descr
     .choices({"mesh", "particle"})
     .defaultValue(std::string("particle"))
     .runtime()
-    .add<std::vector<std::string>>("plt_vars",
+    .add<std::vector<std::string>>("plot_vars",
                                    "Extra stepper variables in the plot files: conductivity, current_density, "
                                    "particles_per_patch")
     .defaultValue(std::vector<std::string>{})
@@ -282,12 +282,12 @@ ItoKMCStepper::baseOptions(const std::string& a_name, const std::string& a_descr
     .unit("s")
     .minimum(0.0)
     .runtime()
-    .add<Real>("max_growth_dt",
+    .add<Real>("max_dt_growth",
                "Largest factor by which the time step may grow from one step to the next; must be at least 1")
     .defaultValue(1.E99)
     .minimum(1.0)
     .runtime()
-    .add<Real>("max_shrink_dt",
+    .add<Real>("max_dt_shrink",
                "Largest factor by which the time step may shrink from one step to the next; must be at least 1")
     .defaultValue(1.E99)
     .minimum(1.0)
@@ -454,7 +454,7 @@ ItoKMCStepper::parsePlotVariables() noexcept
   m_plotParticlesPerPatch = false;
 
   // Read in plot variables.
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
   const int                      num = static_cast<int>(str.size());
 
   if (num > 0) {
@@ -576,16 +576,16 @@ ItoKMCStepper::parseTimeStepRestrictions() noexcept
   m_relaxTimeFactor                  = this->option<Real>("relax_dt_factor");
   m_minDt                            = this->option<Real>("min_dt");
   m_maxDt                            = this->option<Real>("max_dt");
-  m_maxGrowthDt                      = this->option<Real>("max_growth_dt");
-  m_maxShrinkDt                      = this->option<Real>("max_shrink_dt");
+  m_maxGrowthDt                      = this->option<Real>("max_dt_growth");
+  m_maxShrinkDt                      = this->option<Real>("max_dt_shrink");
   m_physicsDtFactor                  = this->option<Real>("physics_dt_factor");
 
   if (m_maxGrowthDt <= 1.0) {
-    MayDay::Error("ItoKMCStepper::parseTimeStepRestrictions() - must have max_growth_dt > 1.0");
+    MayDay::Error("ItoKMCStepper::parseTimeStepRestrictions() - must have max_dt_growth > 1.0");
   }
 
   if (m_maxShrinkDt <= 1.0) {
-    MayDay::Error("ItoKMCStepper::parseTimeStepRestrictions() - must have max_shrink_dt > 1.0");
+    MayDay::Error("ItoKMCStepper::parseTimeStepRestrictions() - must have max_dt_shrink > 1.0");
   }
 
   if (m_relaxTimeFactor <= 0.0) {

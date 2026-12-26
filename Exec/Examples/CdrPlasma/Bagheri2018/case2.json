@@ -6,8 +6,8 @@
     "value": 18750.0
   },
   "driver": {
-    "geometry_generation": "polyhedral",
-    "output_dt": 1e-09,
+    "geometry_generator": "polyhedral",
+    "plot_dt": 1e-09,
     "diagnostics_dt": 1e-09,
     "plot_interval": 100,
     "checkpoint_interval": -1,
@@ -15,8 +15,8 @@
     "initial_regrids": 5,
     "stop_time": 1.6e-08,
     "max_steps": 1000000,
-    "output_names": "case2",
-    "plt_vars": [],
+    "output_name": "case2",
+    "plot_vars": [],
     "grow_geo_tags": 4,
     "refine_angles": 15
   },
@@ -61,11 +61,11 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "max_dt": 5e-11,
     "cfl": 0.9,
-    "relax_time": 100.0,
+    "relax_dt_factor": 100.0,
     "physics": {
       "type": "CdrPlasmaJSON",
       "chemistry_file": "chemistry2.json"

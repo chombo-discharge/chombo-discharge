@@ -12,7 +12,7 @@
     "initial_regrids": 3,
     "stop_time": 1e-07,
     "max_steps": 10000,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 5.0
   },
   "mesh": {
@@ -32,7 +32,7 @@
       "type": "FieldSolverGMG",
       "bc.z.lo": ["dirichlet", 0.0],
       "bc.z.hi": ["dirichlet", 0.0],
-      "plt_vars": ["phi", "rho", "E", "Esol"],
+      "plot_vars": ["phi", "rho", "E", "Esol"],
       "solver": ["gmg", "gmres"],
       "krylov_retry_interval": 1,
       "gmg_verbosity": 10,
@@ -43,10 +43,10 @@
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
       "gmg_min_cells": 8,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -66,7 +66,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "rte": {
       "type": "McPhoto",
@@ -81,8 +81,8 @@
     "relax_dt_factor": 100.0,
     "min_dt": 2e-11,
     "max_dt": 1e-09,
-    "max_growth_dt": 2.0,
-    "max_shrink_dt": 2.0,
+    "max_dt_growth": 2.0,
+    "max_dt_shrink": 2.0,
     "physics": {
       "type": "ItoKMCJSON",
       "prop_eps": 1e+99,

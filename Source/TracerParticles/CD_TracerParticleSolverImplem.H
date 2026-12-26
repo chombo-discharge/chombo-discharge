@@ -78,6 +78,7 @@ TracerParticleSolver<P>::options()
                                    "deposition_cf",
                                    "Deposition on refinement boundaries: interp, halo, halo_ngp, transition")
                                  .defaultValue(std::string("transition"))
+                                 .choices({"interp", "halo", "halo_ngp", "transition"})
                                  .runtime()
                                  .add<bool>("plot_weight", "Plot the particle weight")
                                  .defaultValue(true)

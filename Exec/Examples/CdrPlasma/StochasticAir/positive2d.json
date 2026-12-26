@@ -12,8 +12,8 @@
     "initial_regrids": 4,
     "stop_time": 1e-08,
     "max_steps": 500,
-    "output_names": "positive",
-    "plt_vars": [],
+    "output_name": "positive",
+    "plot_vars": [],
     "grow_geo_tags": 4,
     "refine_angles": 15.0,
     "refine_electrodes": 3
@@ -44,10 +44,10 @@
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
       "gmg_min_cells": 8,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -65,17 +65,17 @@
     "rte": {
       "type": "McPhoto",
       "*": {
-        "plt_vars": ["phi", "src"]
+        "plot_vars": ["phi", "src"]
       }
     },
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "max_dt": 5e-11,
     "use_regrid_slopes": false,
-    "relax_time": 1000,
+    "relax_dt_factor": 1000,
     "profile": true,
     "physics": {
       "type": "CdrPlasmaJSON",

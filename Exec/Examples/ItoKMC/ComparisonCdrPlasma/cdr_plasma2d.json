@@ -6,13 +6,13 @@
     "value": 35000.0
   },
   "driver": {
-    "output_dt": 1e-09,
+    "plot_dt": 1e-09,
     "plot_interval": 10,
     "checkpoint_interval": 50,
     "initial_regrids": 6,
     "stop_time": 5e-09,
     "max_steps": 100000,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 45.0,
     "refine_electrodes": 2,
     "refine_dielectrics": 1
@@ -35,7 +35,7 @@
     "field": {
       "type": "FieldSolverGMG",
       "bc.y.hi": ["neumann", 0.0],
-      "plt_vars": ["phi", "rho", "E", "perm"],
+      "plot_vars": ["phi", "rho", "E", "perm"],
       "solver": ["gmg", "gmres"],
       "krylov_retry_interval": 1,
       "gmg_verbosity": 20,
@@ -46,8 +46,8 @@
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
       "gmg_min_cells": 8,
-      "gmg_bc_weight": 6,
-      "gmg_jump_weight": 6,
+      "bc_weight": 6,
+      "jump_weight": 6,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["bicgstab"],
       "gmg_smoother": ["red_black"]
@@ -66,18 +66,18 @@
       "type": "McPhoto",
       "*": {
         "max_photons_per_cell": 128,
-        "plt_vars": ["phi", "src_phot"]
+        "plot_vars": ["phi", "src_phot"]
       }
     },
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "min_dt": 1e-12,
     "max_dt": 1e-10,
     "cfl": 0.9,
-    "relax_time": 500.0,
+    "relax_dt_factor": 500.0,
     "profile": true,
     "physics": {
       "type": "CdrPlasmaJSON",

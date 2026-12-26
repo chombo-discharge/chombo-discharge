@@ -11,8 +11,8 @@
     "regrid_interval": 10,
     "initial_regrids": 4,
     "max_steps": 1000,
-    "output_names": "negative",
-    "plt_vars": [],
+    "output_name": "negative",
+    "plot_vars": [],
     "grow_geo_tags": 4,
     "refine_angles": 15.0,
     "refine_electrodes": 3
@@ -43,10 +43,10 @@
       "gmg_min_iter": 5,
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -64,23 +64,23 @@
     "rte": {
       "type": "EddingtonSP1",
       "*": {
-        "gmg_bc_weight": 1,
-        "gmg_bc_order": 1
+        "bc_weight": 1,
+        "bc_order": 1
       }
     },
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "max_dt": 5e-11,
     "use_regrid_slopes": false,
     "diffusion_order": 1,
-    "relax_time": 100.0,
+    "relax_dt_factor": 100.0,
     "fast_rte": 10,
     "physics": {
       "type": "CdrPlasmaJSON",
-      "integrator": "explicit_trapezoidal",
+      "integrator": "heun",
       "chemistry": {
         "gas": {
           "law": "ideal",

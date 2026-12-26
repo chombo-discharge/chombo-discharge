@@ -53,7 +53,7 @@ CdrPlasmaGodunovStepper::options()
     table = CdrPlasmaStepper::baseOptions("CdrPlasmaGodunovStepper",
                                           "Advances the CDR plasma equations with a Godunov splitting")
               .add<std::string>(
-                "diffusion",
+                "diffusion_mode",
                 "Treatment of diffusion. 'explicit' limits the time step by the diffusion CFL condition. "
                 "'implicit' solves a Helmholtz equation per diffusive species and lifts that limit. 'auto' "
                 "chooses implicit diffusion, per species and step, only where it permits a larger step")
@@ -62,7 +62,7 @@ CdrPlasmaGodunovStepper::options()
               .runtime()
               .add<Real>(
                 "diffusion_thresh",
-                "Only with diffusion 'auto': a species diffuses implicitly when its advection-only time step exceeds "
+                "Only with diffusion_mode 'auto': a species diffuses implicitly when its advection-only time step exceeds "
                 "its advection-diffusion time step by more than this factor. Must be positive")
               .defaultValue(1.2)
               .minimum(0.0)
@@ -80,16 +80,16 @@ CdrPlasmaGodunovStepper::options()
                 "field_coupling",
                 "Coupling of the field to the charge transport. 'semi_implicit' solves the field with the "
                 "conductivity of the step, which removes the dielectric relaxation time-step limit. 'explicit' "
-                "uses the field from the start of the step and requires relax_time of about 1 or less")
+                "uses the field from the start of the step and requires relax_dt_factor of about 1 or less")
               .choices({"explicit", "semi_implicit"})
               .defaultValue(std::string("semi_implicit"))
               .runtime()
               .add<std::string>(
-                "advection",
+                "advection_integrator",
                 "Time integrator for advection. 'muscl' extrapolates face states in time with transverse "
                 "terms: one flux evaluation, the largest stable step. 'euler' uses one evaluation without time "
-                "extrapolation. 'rk2' (Heun) uses two. The latter two take the smaller unsplit time step")
-              .choices({"euler", "rk2", "muscl"})
+                "extrapolation. 'heun' uses two. The latter two take the smaller unsplit time step")
+              .choices({"euler", "heun", "muscl"})
               .defaultValue(std::string("muscl"))
               .runtime()
               .add<bool>(
@@ -117,7 +117,7 @@ CdrPlasmaGodunovStepper::options()
               .defaultValue(true)
               .runtime()
               .add<int>(
-                "filter_rho",
+                "rho_filter_num",
                 "Only with semi-implicit field coupling: number of smoothing passes over the space charge before the "
                 "field solve. They damp grid-scale noise, e.g. from discrete photons. 0 turns filtering off")
               .defaultValue(0)
@@ -125,8 +125,8 @@ CdrPlasmaGodunovStepper::options()
               .advanced()
               .runtime()
               .add<bool>(
-                "filter_compensate",
-                "With filter_rho > 0: add a compensating pass that restores the long-wavelength amplitude lost to the "
+                "rho_filter_compensate",
+                "With rho_filter_num > 0: add a compensating pass that restores the long-wavelength amplitude lost to the "
                 "smoothing passes")
               .defaultValue(false)
               .advanced()
@@ -216,7 +216,7 @@ CdrPlasmaGodunovStepper::parseDiffusion()
   m_useImplicitDiffusion.resize(numCdrSpecies, false);
 
   std::string str;
-  str = this->option<std::string>("diffusion");
+  str = this->option<std::string>("diffusion_mode");
   if (str == "explicit") {
     m_diffusionAlgorithm = DiffusionAlgorithm::Explicit;
 
@@ -282,12 +282,12 @@ CdrPlasmaGodunovStepper::parseAdvection()
   }
 
   std::string str;
-  str = this->option<std::string>("advection");
+  str = this->option<std::string>("advection_integrator");
 
   if (str == "euler") {
     m_advectionSolver = AdvectionSolver::Euler;
   }
-  else if (str == "rk2") {
+  else if (str == "heun") {
     m_advectionSolver = AdvectionSolver::RK2;
   }
   else if (str == "muscl") {
@@ -350,8 +350,8 @@ CdrPlasmaGodunovStepper::parseFiltering()
     pout() << "CdrPlasmaGodunovStepper::parseFiltering" << endl;
   }
 
-  m_numFilterRho     = this->option<int>("filter_rho");
-  m_filterCompensate = this->option<bool>("filter_compensate");
+  m_numFilterRho     = this->option<int>("rho_filter_num");
+  m_filterCompensate = this->option<bool>("rho_filter_compensate");
 }
 
 Real

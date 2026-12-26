@@ -3,14 +3,14 @@
   "dim": "RZ",
   "driver": {
     "verbosity": 3,
-    "geometry_generation": "polyhedral",
+    "geometry_generator": "polyhedral",
     "plot_interval": -1,
     "regrid_interval": -1,
     "checkpoint_interval": -1,
     "stop_time": 0.05,
     "max_steps": 100000,
-    "output_names": "AxisymmetricDiffusionRZ",
-    "plt_vars": [],
+    "output_name": "AxisymmetricDiffusionRZ",
+    "plot_vars": [],
     "allow_coarsening": false,
     "grow_geo_tags": 0,
     "refine_angles": 180.0

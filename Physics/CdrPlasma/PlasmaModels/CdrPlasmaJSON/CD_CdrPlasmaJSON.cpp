@@ -238,10 +238,10 @@ CdrPlasmaJSON::options()
 {
   static const Options
     table = Options("CdrPlasmaJSON", "Plasma model read from a chemistry specification")
-              .add<bool>("verbose",
-                         "Print the names of the setup and parsing functions of the plasma model to the pout files. "
-                         "Debugging only")
-              .defaultValue(false)
+              .add<int>("verbosity",
+                        "Above 0, print the names of the setup and parsing functions of the plasma model to the pout "
+                        "files. Debugging only")
+              .defaultValue(-1)
               .advanced()
               .add<bool>(
                 "discrete_photons",
@@ -254,13 +254,12 @@ CdrPlasmaJSON::options()
                 "Set all reaction and photoionization source terms to zero, leaving pure transport. Debugging only")
               .defaultValue(false)
               .advanced()
-              .add<std::string>(
-                "integrator",
-                "Integrator of the reaction ODEs over each time step: 'explicit_euler', 'explicit_midpoint' "
-                "or 'explicit_trapezoidal' (second order), or 'explicit_rk4', with substeps of at most "
-                "chemistry_dt. 'none' evaluates the reaction rates once at the start of the step")
-              .choices({"none", "explicit_euler", "explicit_trapezoidal", "explicit_midpoint", "explicit_rk4"})
-              .defaultValue(std::string("explicit_midpoint"))
+              .add<std::string>("integrator",
+                                "Integrator of the reaction ODEs over each time step: 'euler', 'midpoint' "
+                                "or 'heun' (second order), or 'rk4', with substeps of at most "
+                                "chemistry_dt. 'none' evaluates the reaction rates once at the start of the step")
+              .choices({"none", "euler", "heun", "midpoint", "rk4"})
+              .defaultValue(std::string("midpoint"))
               .runtime()
               .add<Real>(
                 "chemistry_dt",
@@ -292,7 +291,7 @@ CdrPlasmaJSON::parseOptions()
   const Options&   options = CdrPlasmaJSON::options();
   const Case::Json block   = Case::active().block("stepper.physics", options, "CdrPlasmaJSON");
 
-  m_verbose         = options.value<bool>(block, "verbose");
+  m_verbose         = options.value<int>(block, "verbosity") > 0;
   m_discretePhotons = options.value<bool>(block, "discrete_photons");
   m_skipReactions   = options.value<bool>(block, "skip_reactions");
 
@@ -328,16 +327,16 @@ CdrPlasmaJSON::parseIntegrator()
   if (str == "none") {
     m_reactionIntegrator = ReactionIntegrator::None;
   }
-  else if (str == "explicit_euler") {
+  else if (str == "euler") {
     m_reactionIntegrator = ReactionIntegrator::ExplicitEuler;
   }
-  else if (str == "explicit_trapezoidal") {
+  else if (str == "heun") {
     m_reactionIntegrator = ReactionIntegrator::ExplicitTrapezoidal;
   }
-  else if (str == "explicit_midpoint") {
+  else if (str == "midpoint") {
     m_reactionIntegrator = ReactionIntegrator::ExplicitMidpoint;
   }
-  else if (str == "explicit_rk4") {
+  else if (str == "rk4") {
     m_reactionIntegrator = ReactionIntegrator::ExplicitRK4;
   }
   else {

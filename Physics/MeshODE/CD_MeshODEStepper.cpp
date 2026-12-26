@@ -164,9 +164,9 @@ MeshODEStepper::options()
                 "can use y0, y1, ...")
               .defaultValue(1)
               .minimum(1)
-              .add<std::string>("integration", "Time integrator: 'euler' (first order) or 'rk2' (Heun, second order)")
-              .choices({"euler", "rk2"})
-              .defaultValue(std::string("rk2"))
+              .add<std::string>("integrator", "Time integrator: 'euler' (first order) or 'heun' (second order)")
+              .choices({"euler", "heun"})
+              .defaultValue(std::string("heun"))
               .runtime()
               .add<int>("verbosity", "Amount of diagnostic output from the stepper; above 5 every call is traced")
               .defaultValue(-1)
@@ -329,12 +329,12 @@ MeshODEStepper::parseIntegrator()
 
   const std::string str = MeshODEStepper::options().value<std::string>(
     Case::active().block("stepper", MeshODEStepper::options(), "MeshODEStepper"),
-    "integration");
+    "integrator");
 
   if (str == "euler") {
     m_algorithm = IntegrationAlgorithm::Euler;
   }
-  else if (str == "rk2") {
+  else if (str == "heun") {
     m_algorithm = IntegrationAlgorithm::RK2;
   }
   else {

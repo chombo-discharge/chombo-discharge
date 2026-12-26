@@ -48,12 +48,13 @@ CdrCTU::options()
     CdrMultigrid::addMultigridOptions(ret);
 
     ret
-      .add<std::string>("slope_limiter",
-                        "Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' "
-                        "(most diffusive), 'mc' (monotonized central) or 'superbee' (most compressive). 'mc' and "
-                        "'superbee' sharpen profiles along grid diagonals together with the transverse terms")
+      .add<std::string>(
+        "slope_limiter",
+        "Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' "
+        "(most diffusive), 'monotonized_central' or 'superbee' (most compressive). 'monotonized_central' and "
+        "'superbee' sharpen profiles along grid diagonals together with the transverse terms")
       .defaultValue(std::string("minmod"))
-      .choices({"none", "minmod", "mc", "superbee"})
+      .choices({"none", "minmod", "monotonized_central", "superbee"})
       .runtime()
       .add<bool>("use_ctu",
                  "Add the transverse (corner transport upwind) terms to the face states, which allows the time step "
@@ -318,7 +319,7 @@ CdrCTU::parseSlopeLimiter()
   else if (slopeLimiter == "superbee") {
     m_limiter = Limiter::Superbee;
   }
-  else if (slopeLimiter == "mc") {
+  else if (slopeLimiter == "monotonized_central") {
     m_limiter = Limiter::MonotonizedCentral;
   }
   else {

@@ -217,7 +217,7 @@ ItoSolver::options()
               .minimum(1)
               .runtime()
               .add<std::vector<std::string>>(
-                "plt_vars",
+                "plot_vars",
                 "Variables written to plot files: 'phi' (deposited density), 'vel' (drift "
                 "velocity), 'dco' (diffusion coefficient), 'grad_dco' (its gradient), 'part', "
                 "'eb_part', 'dom_part', 'src_part' and 'covered_part' (particle counts in the "
@@ -420,7 +420,7 @@ ItoSolver::parsePlotVariables()
   m_plotEnergyDensity     = false;
   m_plotAverageEnergy     = false;
 
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
 
   const int num = static_cast<int>(str.size());
 

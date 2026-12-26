@@ -74,7 +74,7 @@ MeshODESolver::options()
                                  .defaultValue(-1)
                                  .runtime()
                                  .add<std::vector<std::string>>(
-                                   "plt_vars",
+                                   "plot_vars",
                                    "Variables written to plot files: phi (the solution) and rhs (its time derivative)")
                                  .defaultValue(std::vector<std::string>{"phi", "rhs"})
                                  .choices({"phi", "rhs"})
@@ -132,7 +132,7 @@ MeshODESolver::parsePlotVariables() noexcept
   m_plotPhi = false;
   m_plotRHS = false;
 
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
 
   const int num = static_cast<int>(str.size());
 

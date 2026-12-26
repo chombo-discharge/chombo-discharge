@@ -456,7 +456,7 @@ DischargeInceptionStepper<P>::options()
               .defaultValue(true)
               .runtime()
               .add<std::string>(
-                "inception_alg",
+                "inception_integrator",
                 "Integration rule for the inception integral along field lines; 'trapz' is second order")
               .choices({"euler", "trapz"})
               .defaultValue(std::string("trapz"))
@@ -502,7 +502,7 @@ DischargeInceptionStepper<P>::options()
               .defaultValue(2.0)
               .minimum(0.0)
               .runtime()
-              .add<std::string>("transport_alg", "Transient mode: time integrator of the ion transport")
+              .add<std::string>("transport_integrator", "Transient mode: time integrator of the ion transport")
               .choices({"euler", "heun", "imex"})
               .defaultValue(std::string("heun"))
               .runtime()
@@ -529,7 +529,7 @@ DischargeInceptionStepper<P>::options()
               .minimum(0.0)
               .runtime()
               .add<Real>(
-                "max_dt_growth",
+                "max_dt_change",
                 "Transient mode: largest relative change of the voltage-curve time step from one step to the next, "
                 "as a fraction (0.05 is 5 %)")
               .defaultValue(0.05)
@@ -540,7 +540,7 @@ DischargeInceptionStepper<P>::options()
               .minimum(0.0)
               .runtime()
               .add<std::vector<std::string>>(
-                "plt_vars",
+                "plot_vars",
                 "Extra variables in the plot files: field, poisson, tracer, ions, K (inception "
                 "integral), Uinc (inception voltage), bg_rate, detachment, emission, alpha, "
                 "eta, T (Townsend criterion)")
@@ -701,7 +701,7 @@ DischargeInceptionStepper<P>::parseInceptionAlgorithm() noexcept
 
   // Get the inception algorithm
   m_fullIntegration = options.value<bool>(block, "full_integration");
-  str               = options.value<std::string>(block, "inception_alg");
+  str               = options.value<std::string>(block, "inception_integrator");
   if (str == "euler") {
     m_inceptionAlgorithm = IntegrationAlgorithm::Euler;
   }
@@ -709,7 +709,7 @@ DischargeInceptionStepper<P>::parseInceptionAlgorithm() noexcept
     m_inceptionAlgorithm = IntegrationAlgorithm::Trapezoidal;
   }
   else {
-    MayDay::Error("Expected 'euler' or 'trapz' for 'DischargeInceptionStepper.inception_alg'");
+    MayDay::Error("Expected 'euler' or 'trapz' for 'DischargeInceptionStepper.inception_integrator'");
   }
 
   m_minPhysDx      = options.value<Real>(block, "min_phys_dx");
@@ -757,13 +757,13 @@ DischargeInceptionStepper<P>::parseTransportAlgorithm() noexcept
 
   std::string str;
 
-  str            = options.value<std::string>(block, "transport_alg");
+  str            = options.value<std::string>(block, "transport_integrator");
   m_ionTransport = options.value<bool>(block, "ion_transport");
   m_cfl          = options.value<Real>(block, "cfl");
   m_firstDt      = options.value<Real>(block, "first_dt");
   m_minDt        = options.value<Real>(block, "min_dt");
   m_maxDt        = options.value<Real>(block, "max_dt");
-  m_maxDtGrowth  = options.value<Real>(block, "max_dt_growth");
+  m_maxDtGrowth  = options.value<Real>(block, "max_dt_change");
   m_epsVoltage   = options.value<Real>(block, "voltage_eps");
 
   CH_assert(m_minDt >= 0.0);
@@ -780,7 +780,7 @@ DischargeInceptionStepper<P>::parseTransportAlgorithm() noexcept
     m_transportAlgorithm = TransportAlgorithm::ImExCTU;
   }
   else {
-    MayDay::Error("Expected 'euler', 'heun', or 'imex' for 'DischargeInceptionStepper.transport_alg'");
+    MayDay::Error("Expected 'euler', 'heun', or 'imex' for 'DischargeInceptionStepper.transport_integrator'");
   }
 }
 
@@ -810,7 +810,7 @@ DischargeInceptionStepper<P>::parsePlotVariables() noexcept
   const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
   // Get plot variables.
-  const std::vector<std::string> plotVars = options.value<std::vector<std::string>>(block, "plt_vars");
+  const std::vector<std::string> plotVars = options.value<std::vector<std::string>>(block, "plot_vars");
   const int                      num      = static_cast<int>(plotVars.size());
   if (num > 0) {
     for (int i = 0; i < num; i++) {

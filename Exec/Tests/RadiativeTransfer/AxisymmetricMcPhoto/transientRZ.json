@@ -2,12 +2,12 @@
   "version": 1,
   "dim": "RZ",
   "driver": {
-    "geometry_generation": "polyhedral",
+    "geometry_generator": "polyhedral",
     "plot_interval": 5,
     "regrid_interval": 5,
     "checkpoint_interval": 5,
     "max_steps": 60,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_electrodes": -1,
     "refine_dielectrics": -1
   },

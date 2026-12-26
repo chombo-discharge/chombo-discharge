@@ -170,7 +170,7 @@ ItoKMCGodunovStepper::godunovOptions(const std::string& a_name, const std::strin
                "artificial drop of the conductivity next to the boundary")
     .defaultValue(true)
     .runtime()
-    .add<std::string>("algorithm", "Integrator of the particle transport. Only 'euler_maruyama' is available")
+    .add<std::string>("integrator", "Integrator of the particle transport. Only 'euler_maruyama' is available")
     .choices({"euler_maruyama"})
     .defaultValue(std::string("euler_maruyama"))
     .runtime()
@@ -313,7 +313,7 @@ ItoKMCGodunovStepper::parseAlgorithm() noexcept
   std::string str;
 
   m_extendConductivityEB = this->option<bool>("extend_conductivity");
-  str                    = this->option<std::string>("algorithm");
+  str                    = this->option<std::string>("integrator");
   m_maxFieldAbort        = this->option<Real>("abort_max_field");
 
   // Get algorithm

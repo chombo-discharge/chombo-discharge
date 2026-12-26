@@ -7,7 +7,7 @@ The problem is the same as in `Exec/Examples/Electrostatics/ProfiledSurface`: a 
 plate with a profiled surface (`profile_2d.ebg`, `profile_3d.ebg`). The mesh is refined around the electrode and the
 dielectric, and the case files are those of `ProfiledSurface` with a `FieldSolverAMG` block in `stepper.field`. The
 embedded-boundary stencils of `FieldSolverAMG` (`eb_order = 1`, `eb_weight = 4`) are those of `FieldSolverGMG` with
-`gmg_bc_order = 1` and `gmg_bc_weight = 4`, so the plot files can be compared with those of the `ProfiledSurface`
+`bc_order = 1` and `bc_weight = 4`, so the plot files can be compared with those of the `ProfiledSurface`
 cases, which use `FieldSolverGMG`.
 
 Case files:

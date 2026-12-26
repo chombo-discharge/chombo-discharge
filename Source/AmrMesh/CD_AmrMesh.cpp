@@ -964,7 +964,7 @@ AmrMesh::options()
               .unit("m")
               .add<RealVect>("hi_corner",
                              "Upper corner of the domain. With coarsest_domain it sets the grid spacing, which must be "
-                             "the same in every direction unless driver.geometry_generation is 'polyhedral'")
+                             "the same in every direction unless driver.geometry_generator is 'polyhedral'")
               .unit("m")
               .add<int>("verbosity",
                         "How much AmrMesh writes to pout; 0 or less writes nothing, higher values trace more of its "
@@ -1025,7 +1025,7 @@ AmrMesh::options()
               .defaultValue(16)
               .atRegrid()
               .add<int>("max_ebis_box",
-                        "With the 'chombo' and 'chombo-discharge' geometry generators, the largest box the geometry is "
+                        "With the 'chombo' and 'scan' geometry generators, the largest box the geometry is "
                         "generated on. Even, and at least 4. Not used by the polyhedral generator")
               .defaultValue(16)
               .advanced()

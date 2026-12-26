@@ -401,10 +401,10 @@ ItoKMCJSON::options()
 {
   static const Options
     table = ItoKMCPhysics::baseOptions("ItoKMCJSON", "Plasma model read from a chemistry specification")
-              .add<bool>("verbose",
-                         "Print what the model reads from the chemistry and every function it calls. For debugging a "
-                         "chemistry")
-              .defaultValue(false)
+              .add<int>("verbosity",
+                        "Above 0, print what the model reads from the chemistry and every function it calls. For "
+                        "debugging a chemistry")
+              .defaultValue(-1)
               .add<std::string>(
                 "chemistry_file",
                 "JSON file with the chemistry, used when chemistry is not given. The file may contain comments")
@@ -462,7 +462,7 @@ ItoKMCJSON::parseVerbose() noexcept
     pout() << m_className + "::parseVerbose" << endl;
   }
 
-  m_verbose = this->option<bool>("verbose");
+  m_verbose = this->option<int>("verbosity") > 0;
 }
 
 void

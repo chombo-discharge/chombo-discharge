@@ -22,7 +22,7 @@
     "regrid_interval": -1,
     "initial_regrids": 3,
     "max_steps": 500,
-    "plt_vars": [],
+    "plot_vars": [],
     "refine_angles": 15.0,
     "refine_electrodes": 2,
     "refine_dielectrics": 2
@@ -60,10 +60,10 @@
       "gmg_min_iter": 5,
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -82,10 +82,10 @@
     },
     "mode": "transient",
     "K_inception": 10,
-    "plt_vars": ["K", "ions", "Uinc", "bg_rate", "detachment", "alpha", "eta", "field", "poisson", "tracer"],
+    "plot_vars": ["K", "ions", "Uinc", "bg_rate", "detachment", "alpha", "eta", "field", "poisson", "tracer"],
     "min_dt": 1e-09,
     "voltage_eps": 0.05,
-    "max_dt_growth": 0.15,
+    "max_dt_change": 0.15,
     "physics": {
       "alpha": {
         "kind": "table",

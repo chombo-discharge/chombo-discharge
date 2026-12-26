@@ -162,10 +162,10 @@ TracerParticleStepper<P>::options()
               .minimum(0.0)
               .runtime()
               .add<std::string>(
-                "integration",
-                "Time integrator for the particle positions: 'euler' (first order), 'rk2' (Heun, second order) "
+                "integrator",
+                "Time integrator for the particle positions: 'euler' (first order), 'heun' (second order) "
                 "or 'rk4' (classical fourth-order Runge-Kutta)")
-              .choices({"euler", "rk2", "rk4"})
+              .choices({"euler", "heun", "rk4"})
               .defaultValue(std::string("rk4"))
               .runtime()
               .add<std::string>(
@@ -197,7 +197,7 @@ TracerParticleStepper<P>::parseIntegrator()
 
   const Options&    options = TracerParticleStepper<P>::options();
   const Case::Json  block   = Case::active().block("stepper", options, "TracerParticleStepper");
-  const std::string str     = options.value<std::string>(block, "integration");
+  const std::string str     = options.value<std::string>(block, "integrator");
 
   m_verbosity = options.value<int>(block, "verbosity");
   m_cfl       = options.value<Real>(block, "cfl");
@@ -209,7 +209,7 @@ TracerParticleStepper<P>::parseIntegrator()
   if (str == "euler") {
     m_algorithm = IntegrationAlgorithm::Euler;
   }
-  else if (str == "rk2") {
+  else if (str == "heun") {
     m_algorithm = IntegrationAlgorithm::RK2;
   }
   else if (str == "rk4") {

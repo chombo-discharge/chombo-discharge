@@ -719,7 +719,7 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
   m_sanityCheck   = options.value<bool>(block, "sanity_check");
   m_profile       = options.value<bool>(block, "profile");
   m_testCopy      = options.value<bool>(block, "test_copy");
-  m_verbose       = options.value<bool>(block, "verbose");
+  m_verbose       = options.value<int>(block, "verbosity") > 0;
   m_maxRefinement = options.value<int>(block, "split_check_refinement");
 
   if (m_maxRefinement < 1 || (m_maxRefinement & (m_maxRefinement - 1)) != 0) {
@@ -9252,8 +9252,9 @@ PolyhedralGeometryShop::options()
                          "unchanged, and stop otherwise. For testing; costs extra time")
               .defaultValue(false)
               .advanced()
-              .add<bool>("verbose", "Write the name of every member function of the generator to pout as it runs")
-              .defaultValue(false)
+              .add<int>("verbosity",
+                        "Above 0, write the name of every member function of the generator to pout as it runs")
+              .defaultValue(-1)
               .advanced()
               .add<int>("split_check_refinement",
                         "Check that every cut cell of mesh.max_eb_depth stays one piece of fluid when refined by this "

@@ -13,9 +13,9 @@
     "initial_regrids": 4,
     "stop_time": 7.5e-08,
     "max_steps": 150000,
-    "output_names": "positive_circle",
+    "output_name": "positive_circle",
     "num_plot_ghost": 0,
-    "plt_vars": [],
+    "plot_vars": [],
     "grow_geo_tags": 4,
     "refine_angles": 45.0,
     "refine_electrodes": 2,
@@ -48,10 +48,10 @@
       "gmg_exit_tol": 1e-10,
       "gmg_min_cells": 8,
       "gmg_drop_order": 32,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -59,7 +59,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "cdr": {
       "type": "CdrCTU",
@@ -86,7 +86,7 @@
     "source_comp": ["upwind", 1],
     "physics": {
       "type": "CdrPlasmaJSON",
-      "integrator": "explicit_trapezoidal",
+      "integrator": "heun",
       "chemistry": {
         "gas": {
           "law": "ideal",

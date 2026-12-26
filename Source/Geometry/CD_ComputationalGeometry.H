@@ -186,7 +186,7 @@ public:
 
   /**
    * @brief Generate the geometry with PolyhedralGeometryShop.
-   * @details Same topology as the chombo-discharge generator, but the moments are exact
+   * @details Same topology as the scan generator, but the moments are exact
    * integrals of an explicitly reconstructed surface rather than quadratures of the implicit
    * function.
    * @param[in] a_beginDomain Level on which to initiate the load balancing sequence
@@ -761,7 +761,7 @@ protected:
   bool m_profile;
 
   /**
-   * @brief Whether every member function announces itself in pout. ComputationalGeometry.verbose.
+   * @brief Whether every member function announces itself in pout. geometry.verbosity above 0.
    */
   bool m_verbose;
 

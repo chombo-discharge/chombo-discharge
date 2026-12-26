@@ -6,8 +6,8 @@
     "regrid_interval": 10,
     "checkpoint_interval": -1,
     "max_steps": 0,
-    "output_names": "petscmapping3d",
-    "plt_vars": [],
+    "output_name": "petscmapping3d",
+    "plot_vars": [],
     "refine_electrodes": -1,
     "refine_dielectrics": -1
   },
@@ -31,7 +31,7 @@
       "bc.y.hi": ["neumann", 0.0],
       "bc.z.lo": ["dirichlet", 0.0],
       "bc.z.hi": ["dirichlet", 1.0],
-      "plt_vars": ["phi", "rho", "E", "sigma"],
+      "plot_vars": ["phi", "rho", "E", "sigma"],
       "solver": ["gmg", "gmres"],
       "krylov_retry_interval": 1,
       "gmg_verbosity": 10,
@@ -42,10 +42,10 @@
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,
       "gmg_min_cells": 8,
-      "gmg_bc_order": 1,
-      "gmg_bc_weight": 4,
-      "gmg_jump_order": 1,
-      "gmg_jump_weight": 4,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
       "gmg_reduce_order": false,
       "gmg_bottom_solver": ["simple", 40],
       "gmg_smoother": ["red_black"]
@@ -53,7 +53,7 @@
     "surface": {
       "verbosity": -1,
       "regrid": "conservative",
-      "plt_vars": ["phi"]
+      "plot_vars": ["phi"]
     },
     "rho": {
       "kind": "expression",

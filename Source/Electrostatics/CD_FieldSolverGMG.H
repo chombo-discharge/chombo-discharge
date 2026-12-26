@@ -465,8 +465,8 @@ protected:
   parseMultigridSettings();
 
   /**
-   * @brief Parse the order and the least-squares weight of the EB stencils (gmg_bc_order, gmg_bc_weight,
-   * gmg_jump_order, gmg_jump_weight).
+   * @brief Parse the order and the least-squares weight of the EB stencils (bc_order, bc_weight,
+   * jump_order, jump_weight).
    */
   virtual void
   parseStencilSettings();

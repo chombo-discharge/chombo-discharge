@@ -7,7 +7,7 @@
   "stepper": {
     "physics": {
       "type": "ItoKMCJSON",
-      "verbose": false,
+      "verbosity": -1,
       "debug": true,
       "chemistry_file": "chemistry.json",
       "unknown_keys": "abort",

@@ -1326,13 +1326,13 @@ Driver::options()
               .defaultValue(false)
               .advanced()
               .add<std::string>(
-                "geometry_generation",
+                "geometry_generator",
                 "The cut-cell geometry generator: 'polyhedral' (polyhedral cut cells; needed in RZ, for "
                 "a cell spacing that differs between directions, and for simulation levels finer than "
-                "mesh.max_eb_depth), 'chombo-discharge' (Chombo's moments, generated in parallel), or "
+                "mesh.max_eb_depth), 'scan' (Chombo's moments, generated in parallel), or "
                 "'chombo' (Chombo's own serial generator, for testing)")
               .defaultValue(std::string("polyhedral"))
-              .choices({"chombo-discharge", "chombo", "polyhedral"})
+              .choices({"scan", "chombo", "polyhedral"})
               .add<int>(
                 "geometry_scan_level",
                 "Level where the geometry generator starts looking for cut cells: 0 is the coarsest AMR level, "
@@ -1348,7 +1348,7 @@ Driver::options()
               .defaultValue(false)
               .advanced()
               .add(&Driver::m_outputDt,
-                   "output_dt",
+                   "plot_dt",
                    "Simulation time between plot files. When positive, plot files are written at every multiple of "
                    "it, the time step is shortened to land there, and plot_interval is not used. Zero or less writes "
                    "plot files by step count")
@@ -1358,7 +1358,7 @@ Driver::options()
               .add(&Driver::m_plotInterval,
                    "plot_interval",
                    "Steps between plot files; the last step always writes one. Zero or less writes no plot files, "
-                   "unless output_dt is positive")
+                   "unless plot_dt is positive")
               .defaultValue(50)
               .runtime()
               .add(&Driver::m_diagnosticsDt,
@@ -1454,7 +1454,7 @@ Driver::options()
                    "exist")
               .defaultValue(std::string("./"))
               .add(&Driver::m_outputFileNames,
-                   "output_names",
+                   "output_name",
                    "Stem of the output file names, as in <stem>.step0000010.2d.hdf5. A restart reads "
                    "chk/<stem>.check<step>.<dim>d.hdf5")
               .defaultValue(std::string("simulation"))
@@ -1471,7 +1471,7 @@ Driver::options()
               .defaultValue(1)
               .minimum(0)
               .runtime()
-              .add<std::vector<std::string>>("plt_vars",
+              .add<std::vector<std::string>>("plot_vars",
                                              "Driver variables written to plot files: 'tags' (cells tagged for "
                                              "refinement), 'ranks' (rank owning each box), 'levelset' (the "
                                              "level-set function of the geometry) and 'loads' (computational load of "
@@ -1990,7 +1990,7 @@ Driver::parsePlotVariables()
   m_plotLoads    = false;
 
   // Check input script to see which variables to include in plot files.
-  const std::vector<std::string> str = Driver::options().value<std::vector<std::string>>(m_caseBlock, "plt_vars");
+  const std::vector<std::string> str = Driver::options().value<std::vector<std::string>>(m_caseBlock, "plot_vars");
 
   for (const auto& var : str) {
     if (var == "tags") {
@@ -2027,11 +2027,10 @@ Driver::parseGeometryGeneration()
     pout() << "Driver::parseGeometryGeneration()" << endl;
   }
 
-  m_geometryGeneration = Driver::options().value<std::string>(m_caseBlock, "geometry_generation");
+  m_geometryGeneration = Driver::options().value<std::string>(m_caseBlock, "geometry_generator");
   m_geoScanLevel       = Driver::options().value<int>(m_caseBlock, "geometry_scan_level");
 
-  if (!(m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "chombo" ||
-        m_geometryGeneration == "polyhedral")) {
+  if (!(m_geometryGeneration == "scan" || m_geometryGeneration == "chombo" || m_geometryGeneration == "polyhedral")) {
     MayDay::Abort("Driver:parseGeometryGeneration - unsupported argument requested");
   }
 
@@ -2507,7 +2506,7 @@ Driver::findSupersededOutputs(const int a_step) const
 
   const std::string dim = std::to_string(SpaceDim) + "d";
 
-  // The outputs Driver writes in the output directory: <output_names>.<tag><step>.<dim>d.<extension>.
+  // The outputs Driver writes in the output directory: <output_name>.<tag><step>.<dim>d.<extension>.
   const std::regex driverPattern(
     "^" + escape(m_outputFileNames) +
     R"(\.(step|check|preRegrid|postRegrid|restart|crash|memory\.step|loads\.step)([0-9]{7})\.)" + dim +
@@ -2535,7 +2534,7 @@ Driver::findSupersededOutputs(const int a_step) const
   }
 
   // The particle plot files, which the time steppers write to particles/<species>/<species>.step<step>.<dim>d.h5part in
-  // the working directory. Their names do not carry Driver.output_names, so they belong to whichever run writes to the
+  // the working directory. Their names do not carry Driver.output_name, so they belong to whichever run writes to the
   // working directory.
   const std::filesystem::path particles("particles");
 
@@ -2653,7 +2652,7 @@ Driver::setupGeometryOnly()
   const Real t0 = Timer::wallClock();
 
   // Need to activate some flags that trigger Chombo or chombo-discharge geo-generation method.
-  if (m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "polyhedral") {
+  if (m_geometryGeneration == "scan" || m_geometryGeneration == "polyhedral") {
 
     // We will run with ScanShop, which builds the EBIndexSpace map using recursive pruning of
     // regions that don't contain cut-cells. The user asks for a coarsening/refinement of the
@@ -2842,7 +2841,7 @@ Driver::setupFresh(const int a_initialRegrids)
   this->sanityCheck(); // Sanity check before doing anything expensive
 
   // Need to specify geometry generation method.
-  if (m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "polyhedral") {
+  if (m_geometryGeneration == "scan" || m_geometryGeneration == "polyhedral") {
     // We will run with ScanShop, which builds the EBIndexSpace map using recursive pruning of
     // regions that don't contain cut-cells. The user asks for a coarsening/refinement of the
     // base AMR level, which we make here.
@@ -2998,7 +2997,7 @@ Driver::setupForRestart(const int a_initialRegrids, const std::string& a_restart
   this->sanityCheck(); // Sanity check before doing anything expensive
 
   // Need to activate some flags that trigger Chombo or chombo-discharge geo-generation method.
-  if (m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "polyhedral") {
+  if (m_geometryGeneration == "scan" || m_geometryGeneration == "polyhedral") {
     EBISLevel::s_distributedData = true;
 
     const ProblemDomain scanDomain = this->getScanDomain();

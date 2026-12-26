@@ -539,7 +539,7 @@ protected:
   /**
    * @brief Find the outputs of earlier run segments with a time step beyond a given one.
    * @details These are the files in the plt, chk, regrid, restart, crash, mpi/memory and mpi/loads directories of the
-   * output directory named &lt;output_names&gt;.&lt;tag&gt;&lt;step&gt;.&lt;dim&gt;d.&lt;extension&gt; as Driver writes
+   * output directory named &lt;output_name&gt;.&lt;tag&gt;&lt;step&gt;.&lt;dim&gt;d.&lt;extension&gt; as Driver writes
    * them, and the particle plot files named
    * particles/&lt;species&gt;/&lt;species&gt;.step&lt;step&gt;.&lt;dim&gt;d.h5part in the working directory. Only files
    * of this dimension are returned.

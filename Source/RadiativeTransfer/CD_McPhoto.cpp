@@ -192,7 +192,7 @@ McPhoto::options()
                  "Let photons pass through the embedded boundary without being absorbed. Instantaneous mode only")
       .defaultValue(false)
       .runtime()
-      .add<std::vector<std::string>>("plt_vars",
+      .add<std::vector<std::string>>("plot_vars",
                                      "Variables written to plot files: 'phi' (absorbed photon density), 'src' (source "
                                      "term), 'phot' (photons in flight), 'bulk_phot' (photons absorbed in the gas), "
                                      "'eb_phot' and 'dom_phot' (photons absorbed on the embedded and domain "
@@ -504,7 +504,7 @@ McPhoto::parsePlotVariables()
   m_plotDomainPhotons = false;
   m_plotSourcePhotons = false;
 
-  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plot_vars");
 
   const int num = static_cast<int>(str.size());
 
