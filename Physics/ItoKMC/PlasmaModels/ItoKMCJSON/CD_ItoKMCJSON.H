@@ -459,6 +459,13 @@ protected:
   bool m_verbose;
 
   /**
+   * @brief Floor on the cut-cell volume fraction in the reaction volume of the higher-order propensities.
+   * @details The reaction volume is the cell volume times max(kappa, m_minReactionKappa). A value of 1 uses the whole
+   * Cartesian cell.
+   */
+  Real m_minReactionKappa;
+
+  /**
    * @brief Plot gas pressure, density, and temperature
    */
   bool m_plotGas;
@@ -748,6 +755,12 @@ protected:
    */
   virtual void
   parseVerbose() noexcept;
+
+  /**
+   * @brief Parse the floor on the volume fraction used in the reaction volume.
+   */
+  virtual void
+  parseReactionVolume() noexcept;
 
   /**
    * @brief Throw a parser error
@@ -1290,7 +1303,8 @@ protected:
    * @param[in] a_gradPhi Density gradients for plasma species.
    * @param[in] a_dt      Time step
    * @param[in] a_dx      Grid resolution in each direction
-   * @param[in] a_kappa   Cut-cell volume fraction
+   * @param[in] a_kappa   Cut-cell volume fraction. Higher-order propensities divide by the cell volume times
+   *                      max(a_kappa, m_minReactionKappa).
    */
   virtual void
   updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>& a_kmcReactions,
