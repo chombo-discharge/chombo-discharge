@@ -137,7 +137,7 @@ All of these boundary condition specifications take the form ``<type> <value>``.
 
    .. math::
 
-      \kappa\partial_n\Psi + \frac{3\kappa^2}{2}\frac{1-3r_2}{1-2r_1}\Psi = g,
+      \kappa\partial_n\Psi + \frac{3\kappa^2}{2}\frac{1-2r_1}{1+3r_2}\Psi = g,
 
    where :math:`r_1` and :math:`r_2` are reflection coefficients and :math:`g` is a surface source, see :cite:`Larsen2002`.
    Note that when the user specifies the boundary condition value (e.g. by setting the BC function), he is setting the surface source :math:`g`.
