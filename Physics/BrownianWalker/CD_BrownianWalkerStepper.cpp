@@ -15,7 +15,6 @@
 #include <optional>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <CH_Timer.H>
 
 // Our includes
@@ -31,62 +30,97 @@
 
 using namespace Physics::BrownianWalker;
 
-BrownianWalkerStepper::BrownianWalkerStepper() : BrownianWalkerStepper("BrownianWalker")
+Options
+BrownianWalkerStepper::baseOptions(const std::string& a_name, const std::string& a_description)
+{
+  return Options(a_name, a_description)
+    .add<std::string>("realm", "Realm of the solver")
+    .defaultValue(std::string("primal"))
+    .add<Real>("diffco", "Diffusion coefficient")
+    .unit("m^2/s")
+    .add<Real>("omega", "Angular velocity of the rotational velocity field, which rotates about the z-axis")
+    .unit("1/s")
+    .defaultValue(1.0)
+    .add<std::string>("velocity_field", "Velocity field")
+    .choices({"rotational", "constant"})
+    .defaultValue(std::string("rotational"))
+    .add<RealVect>("constant_velocity", "Velocity of the constant velocity field")
+    .unit("m/s")
+    .defaultValue(RealVect::Zero)
+    .add<int>("verbosity", "Amount of diagnostic output from the stepper; above 5 every function call is traced")
+    .defaultValue(-1)
+    .runtime()
+    .add<Real>("cfl", "CFL number of the time step")
+    .minimum(0.0)
+    .defaultValue(1.0)
+    .runtime()
+    .add<bool>("load_balance", "Load balance the realm of the solver")
+    .defaultValue(true)
+    .runtime()
+    .add<std::string>("which_balance", "How loads are estimated")
+    .choices({"mesh", "particle"})
+    .defaultValue(std::string("mesh"))
+    .add<bool>("verify_conservation", "Check that the particle weight is conserved")
+    .defaultValue(false)
+    .add<bool>("plot_particles", "Write the particles at every plot")
+    .defaultValue(false)
+    .runtime()
+    .add<bool>("diffusion", "Particles diffuse")
+    .defaultValue(true)
+    .add<bool>("advection", "Particles drift")
+    .defaultValue(true)
+    .add<int>("num_particles", "Number of initial particles")
+    .minimum(0)
+    .add<Real>("blob_radius", "Radius of the initial Gaussian blob")
+    .unit("m")
+    .add<RealVect>("blob_center", "Center of the initial Gaussian blob")
+    .unit("m")
+    .object("ito", "The Ito solver")
+    .object("tagger", "The cell tagger")
+    .optional();
+}
+
+const Options&
+BrownianWalkerStepper::options()
+{
+  static const Options table = BrownianWalkerStepper::baseOptions("BrownianWalker", "Advances Brownian walkers");
+
+  return table;
+}
+
+BrownianWalkerStepper::BrownianWalkerStepper()
+  : BrownianWalkerStepper("BrownianWalker", BrownianWalkerStepper::options())
 {}
 
-BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className)
-  : m_phase(phase::gas), m_className(a_className)
+BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className, const Options& a_options)
+  : m_phase(phase::gas), m_className(a_className), m_options(&a_options)
 {
   CH_TIME("BrownianWalkerStepper::BrownianWalkerStepper");
 
-  ParmParse pp(m_className.c_str());
+  const Case::Json block = this->caseBlock();
 
-  std::string str;
-  pp.get("realm", m_realm);
-  pp.get("diffco", m_diffCo);
-  pp.get("mobility", m_mobility);
-  pp.get("omega", m_omega);
-
-  std::string velocityField;
-  pp.get("velocity_field", velocityField);
-  if (velocityField == "rotational") {
-    m_constantVelocity = false;
-  }
-  else if (velocityField == "constant") {
-    m_constantVelocity = true;
-  }
-  else {
-    MayDay::Error(
-      "BrownianWalkerStepper::BrownianWalkerStepper -- 'velocity_field' must be 'rotational' or 'constant'");
-  }
-
-  Vector<Real> velocity(SpaceDim);
-  pp.getarr("constant_velocity", velocity, 0, SpaceDim);
-  m_velocity = RealVect(D_DECL(velocity[0], velocity[1], velocity[2]));
-  pp.get("verbosity", m_verbosity);
-  pp.get("cfl", m_cfl);
-  pp.get("load_balance", m_loadBalance);
-  pp.get("which_balance", str);
-  pp.get("verify_conservation", m_verifyConservation);
-
-  if (str == "mesh") {
-    m_whichLoadBalance = LoadBalancingMethod::Mesh;
-  }
-  else if (str == "particle") {
-    m_whichLoadBalance = LoadBalancingMethod::Particle;
-  }
-  else {
-    MayDay::Error(
-      "BrownianWalkerStepper::BrownianWalkerStepper -- logic bust. Do not understand the load balancing argument 'which_balance'");
-  }
+  m_realm              = m_options->value<std::string>(block, "realm");
+  m_diffCo             = m_options->value<Real>(block, "diffco");
+  m_omega              = m_options->value<Real>(block, "omega");
+  m_constantVelocity   = m_options->value<std::string>(block, "velocity_field") == "constant";
+  m_velocity           = m_options->value<RealVect>(block, "constant_velocity");
+  m_verbosity          = m_options->value<int>(block, "verbosity");
+  m_cfl                = m_options->value<Real>(block, "cfl");
+  m_loadBalance        = m_options->value<bool>(block, "load_balance");
+  m_verifyConservation = m_options->value<bool>(block, "verify_conservation");
+  m_whichLoadBalance   = (m_options->value<std::string>(block, "which_balance") == "mesh")
+                           ? LoadBalancingMethod::Mesh
+                           : LoadBalancingMethod::Particle;
 }
 
 BrownianWalkerStepper::BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver)
-  : BrownianWalkerStepper(a_solver, "BrownianWalker")
+  : BrownianWalkerStepper(a_solver, "BrownianWalker", BrownianWalkerStepper::options())
 {}
 
-BrownianWalkerStepper::BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver, const std::string& a_className)
-  : BrownianWalkerStepper(a_className)
+BrownianWalkerStepper::BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver,
+                                             const std::string&        a_className,
+                                             const Options&            a_options)
+  : BrownianWalkerStepper(a_className, a_options)
 {
   CH_TIME("BrownianWalkerStepper::BrownianWalkerStepper(full)");
 
@@ -95,9 +129,23 @@ BrownianWalkerStepper::BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver,
   m_solver = a_solver;
 }
 
+Case::Json
+BrownianWalkerStepper::caseBlock() const
+{
+  CH_TIME("BrownianWalkerStepper::caseBlock");
+
+  return Case::active().block("stepper", *m_options, m_className);
+}
+
 BrownianWalkerStepper::~BrownianWalkerStepper()
 {
   CH_TIME("BrownianWalkerStepper::~BrownianWalkerStepper");
+}
+
+const RefCountedPtr<ItoSolver>&
+BrownianWalkerStepper::getSolver() const noexcept
+{
+  return m_solver;
 }
 
 void
@@ -105,11 +153,11 @@ BrownianWalkerStepper::parseRuntimeOptions()
 {
   CH_TIME("BrownianWalkerStepper::parseRuntimeOptions");
 
-  ParmParse pp(m_className.c_str());
+  const Case::Json block = this->caseBlock();
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("cfl", m_cfl);
-  pp.get("load_balance", m_loadBalance);
+  m_verbosity   = m_options->value<int>(block, "verbosity");
+  m_cfl         = m_options->value<Real>(block, "cfl");
+  m_loadBalance = m_options->value<bool>(block, "load_balance");
 
   m_solver->parseRuntimeOptions();
 }
@@ -129,9 +177,9 @@ BrownianWalkerStepper::initialData()
   // Set advection and diffusion fields.
   this->setAdvectionDiffusion();
 
-  // Set particle diffusion coefficient and mobility
+  // Set particle diffusion coefficient and unit mobility, so the velocity field is the drift velocity
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
 
   m_solver->interpolateVelocities();
 }
@@ -201,7 +249,7 @@ BrownianWalkerStepper::setVelocity()
       return velocity;
     }
 
-    const Real r     = pos.vectorLength();
+    const Real r     = sqrt(pos[0] * pos[0] + pos[1] * pos[1]);
     const Real theta = atan2(pos[1], pos[0]);
 
     return RealVect(D_DECL(-r * omega * sin(theta), r * omega * cos(theta), 0.));
@@ -262,32 +310,6 @@ BrownianWalkerStepper::loadBalanceBoxes(Vector<Vector<int>>&             a_procs
   }
 }
 
-#ifdef CH_USE_HDF5
-void
-BrownianWalkerStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("BrownianWalkerStepper::writeCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::writeCheckpointData" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-void
-BrownianWalkerStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("BrownianWalkerStepper::readCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::readCheckpointData" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
 void
 BrownianWalkerStepper::postCheckpointSetup()
 {
@@ -303,53 +325,12 @@ BrownianWalkerStepper::postCheckpointSetup()
   // Update advection-diffusion fields
   this->setAdvectionDiffusion();
 
-  // Set particle diffusion coefficient and mobility
+  // Set particle diffusion coefficient and unit mobility, so the velocity field is the drift velocity
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
 
   // Interpolate particle velocities.
   m_solver->interpolateVelocities();
-}
-
-int
-BrownianWalkerStepper::getNumberOfPlotVariables() const
-{
-  CH_TIME("BrownianWalkerStepper::getNumberOfPlotVariables");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::getNumberOfPlotVariables" << endl;
-  }
-
-  const int numPlotVars = m_solver->getNumberOfPlotVariables();
-
-  return numPlotVars;
-}
-
-Vector<std::string>
-BrownianWalkerStepper::getPlotVariableNames() const
-{
-  CH_TIME("BrownianWalkerStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::getPlotVariableNames" << endl;
-  }
-
-  return m_solver->getPlotVariableNames();
-}
-
-void
-BrownianWalkerStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                                     int&                  a_icomp,
-                                     const std::string&    a_outputRealm,
-                                     const int             a_level) const
-{
-  CH_TIME("BrownianWalkerStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
 Real
@@ -361,23 +342,6 @@ BrownianWalkerStepper::computeDt()
   }
 
   return m_cfl * m_solver->computeDt();
-}
-
-void
-BrownianWalkerStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("BrownianWalkerStepper::synchronizeSolverTimes");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::synchronizeSolverTimes" << endl;
-  }
-
-  // Solver needs to synchronize.
-  m_solver->setTime(a_step, a_time, a_dt);
-
-  // TimeStepper needs to synchronize.
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
 }
 
 void
@@ -414,11 +378,7 @@ BrownianWalkerStepper::plotParticles() const noexcept
     pout() << "BrownianWalkerStepper::plotParticles" << endl;
   }
 
-  bool plotParticles = false;
-
-  ParmParse pp(m_className.c_str());
-
-  pp.get("plot_particles", plotParticles);
+  const bool plotParticles = m_options->value<bool>(this->caseBlock(), "plot_particles");
 
   if (plotParticles) {
     const ParticleContainer<ItoParticle>& particles = m_solver->getParticles(ItoSolver::WhichContainer::Bulk);
@@ -503,15 +463,28 @@ BrownianWalkerStepper::setupSolvers()
     pout() << "BrownianWalkerStepper::setupSolvers" << endl;
   }
 
-  m_species = RefCountedPtr<ItoSpecies>(new BrownianWalkerSpecies(m_className));
+  m_species = RefCountedPtr<ItoSpecies>(new BrownianWalkerSpecies(*m_options, this->caseBlock()));
 
-  m_solver->setVerbosity(m_verbosity);
   m_solver->parseOptions();
   m_solver->setAmr(m_amr);
   m_solver->setSpecies(m_species);
   m_solver->setPhase(m_phase);
   m_solver->setComputationalGeometry(m_computationalGeometry);
   m_solver->setRealm(m_realm);
+}
+
+std::vector<std::pair<std::string, Solver*>>
+BrownianWalkerStepper::solvers() const
+{
+  CH_TIME("BrownianWalkerStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("ito", &(*m_solver));
+  }
+
+  return ret;
 }
 
 void
@@ -523,26 +496,6 @@ BrownianWalkerStepper::registerRealms()
   }
 
   m_amr->registerRealm(m_realm);
-}
-
-void
-BrownianWalkerStepper::registerOperators()
-{
-  CH_TIME("BrownianWalkerStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::registerOperators" << endl;
-  }
-
-  m_solver->registerOperators();
-}
-
-void
-BrownianWalkerStepper::allocate()
-{
-  CH_TIME("BrownianWalkerStepper::allocate");
-
-  // Allocate solver storage -- it knows what to do.
-  m_solver->allocate();
 }
 
 Real
@@ -671,7 +624,7 @@ BrownianWalkerStepper::advance(const Real a_dt)
   this->makeSuperParticles();
 
   // 5. Update particle diffusion and velocities.
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
   m_solver->setParticleDiffusion(m_diffCo);
   m_solver->interpolateVelocities();
 
@@ -708,9 +661,9 @@ BrownianWalkerStepper::postRegrid()
   // Update advection-diffusion fields
   this->setAdvectionDiffusion();
 
-  // Set particle diffusion coefficient and mobility
+  // Set particle diffusion coefficient and unit mobility, so the velocity field is the drift velocity
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
 
   // Interpolate particle velocities.
   m_solver->interpolateVelocities();

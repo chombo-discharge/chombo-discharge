@@ -140,6 +140,13 @@ public:
   ~PolyhedralGeometryShop() override;
 
   /**
+   * @brief The options of the generator, which form the geometry.polyhedral block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Disallow copy construction.
    */
   PolyhedralGeometryShop(const PolyhedralGeometryShop& a_other) = delete;
@@ -895,7 +902,7 @@ protected:
 
   /**
    * @brief How far below the geometry's own grids a cell must stay single valued.
-   * PolyhedralGeometryShop.max_refinement, one -- that is, off -- by default.
+   * geometry.polyhedral.split_check_refinement, one -- that is, off -- by default.
    * @details A power of two. One asks for nothing and skips the check entirely; two asks that the cells one
    * refinement below the geometry grid are each a single piece of fluid, four that the cells two below are,
    * and so on. The property is not inherited -- a cell whose children are all single valued can still have a

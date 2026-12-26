@@ -57,6 +57,14 @@ public:
   virtual ~ParticleMergeStepper();
 
   /**
+   * @brief The options of the stepper: those of BrownianWalkerStepper plus the seeding and reporting
+   * options.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Lay down the initial population.
    * @details The same uniform seeding each advance uses, rather than the base class's blob. Seeding here
    * rather than leaving the container empty is what bounds the first particle time step.
@@ -75,13 +83,13 @@ public:
 protected:
   /**
    * @brief Particles seeded per cell before every advance.
-   * @details ParticleMergeStepper.new_particles_per_cell.
+   * @details Case key stepper.new_particles_per_cell.
    */
   int m_newParticlesPerCell;
 
   /**
    * @brief Whether to print the per-level merge statistics to pout on every step.
-   * @details ParticleMergeStepper.print_stats.
+   * @details Case key stepper.print_stats.
    */
   bool m_printStats;
 

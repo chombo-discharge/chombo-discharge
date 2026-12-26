@@ -59,7 +59,7 @@
     "surface species":
     [
 	{
-	    "id": "e(s)",
+	    "id": "e_s",
 	    "Z": -1
 	}
     ],
@@ -73,7 +73,7 @@
     "dielectric emission":
     [
 	{
-	    "reaction": "e -> e(s)",	// Electrons that hit the glass are captured on its surface.
+	    "reaction": "e -> e_s",	// Electrons that hit the glass are captured on its surface.
 	    "efficiency": 1.0,
 	    "surface": "glass"
 	}
@@ -81,7 +81,7 @@
     "surface reactions":
     [
 	{
-	    "reaction": "e(s) -> e",	// Desorption of surface electrons from the glass.
+	    "reaction": "e_s -> e",	// Desorption of surface electrons from the glass.
 	    "rate": 1E8,
 	    "surface": "glass"
 	}

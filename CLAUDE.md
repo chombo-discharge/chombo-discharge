@@ -72,19 +72,21 @@ Worked examples of what these rules exist to prevent are collected in
 
 ## 1. Building the code
 
-chombo-discharge uses the Chombo GNU makefile build system. Two environment variables must be
-set before any build:
+chombo-discharge uses the Chombo GNU makefile build system. `./configure` writes the per-machine
+configuration (`Submodules/Chombo-3.3/lib/mk/Make.defs.local`: compilers, MPI, HDF5, LAPACK, and
+`--cxxflags` as `XTRACXXFLAGS`) and what `make install` needs (`config.mk`: `--prefix`, and `--dims=2,3,rz`
+for the dimensions to install):
+
+```bash
+./configure --prefix=$HOME/opt/chombo-discharge    # --force replaces an existing configuration
+make -j8 install
+```
+
+The top-level makefile needs no environment variables. Builds inside `Exec/` need `DISCHARGE_HOME`;
+`CHOMBO_HOME` defaults to the submodule:
 
 ```bash
 export DISCHARGE_HOME=/path/to/chombo-discharge
-export CHOMBO_HOME=/path/to/Chombo/lib
-```
-
-A per-machine `Make.defs.local` file in `Lib/Local/` controls compiler, MPI, HDF5, and
-optimisation flags. Copy the template and edit it for the local machine:
-
-```bash
-cp Lib/Local/Make.defs.local.template Lib/Local/Make.defs.<hostname>
 ```
 
 ### Building the core library
@@ -149,25 +151,27 @@ make pristine    # Full clean including Chombo
 
 ### Running a test
 
-After building, run the executable from its directory (it reads a `.inputs` file):
+Every run reads a JSON case file. A case that uses only library classes runs with the shared
+executable (`Exec/Discharge`), through the `discharge` launcher:
 
 ```bash
 cd Exec/Tests/Electrostatics/RodSphere
-./main.Linux.64.g++.gfortran.DEBUG.OPT.MPI.ex regression2d.inputs
+discharge run regression2d.json -np 4
+discharge check regression2d.json    # validate the case without running it
 ```
 
-With MPI:
+A directory with its own `main.cpp` builds its own executable, which takes the case as its argument:
 
 ```bash
-mpirun -np 4 ./main.Linux.64.g++.gfortran.DEBUG.OPT.MPI.ex regression2d.inputs
+mpirun -np 4 ./main2d.<config>.ex example.json
 ```
 
 Output goes to `pout.<rank>` files and HDF5 plot/checkpoint files in `plt/`, `chk/`, etc.
 
 ### Regression tests
 
-Each test directory contains `regression2d.inputs` and/or `regression3d.inputs`. These are the
-canonical reference inputs. Running with these inputs and checking that the simulation completes
+Each test directory contains `regression2d.json` and/or `regression3d.json`. These are the
+canonical reference cases. Running these cases and checking that the simulation completes
 without assertion failures or NaNs is the baseline regression check.
 
 `Exec/Tests/tests.py` automates this across the whole suite, including an exact HDF5 comparison
@@ -291,7 +295,7 @@ Group and order includes as follows; precede each non-empty group with a comment
 #include <iostream>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <LevelData.H>
 #include <EBISBox.H>
 
 // Our includes
@@ -373,20 +377,8 @@ Every `.H` and `.cpp` file must carry a REUSE-compliant SPDX block at the very t
 Use `reuse annotate` to apply it, then remove any leftover legacy `/* chombo-discharge … */`
 block manually.
 
-**Do not** add SPDX comment headers to `.options` or `.inputs` files — `REUSE.toml` covers
-them via glob patterns.
-
-### Options and inputs file headers
-
-Every `.options` and `.inputs` file must begin with a three-line banner:
-
-```
-# ====================================================================================================
-# ClassName class options
-# ====================================================================================================
-```
-
-`ClassName` must match the C++ class name exactly. Nothing may appear before this block.
+**Do not** add SPDX comment headers to `.json` case files — `REUSE.toml` covers them via glob
+patterns.
 
 ### Sphinx `literalinclude` line references
 
@@ -456,7 +448,6 @@ pre-commit run --all-files  # run all hooks on every file
 | `clang-tidy` | Static analysis (requires `compile_commands.json`; skipped in CI) |
 | `reuse` | REUSE/SPDX licence compliance |
 | `codespell` | Spelling in `Source/`, `Docs/`, `Exec/`, `Physics/` |
-| `format-input-files` | Banner comment format in `.options`/`.inputs` |
 | `check-literalincludes` | Validates all `.. literalinclude::` paths in RST files |
 | `doxygen-check` | Runs `doxygen Docs/doxygen.conf`; fails if warnings remain |
 

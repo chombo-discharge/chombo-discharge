@@ -226,16 +226,16 @@ The upper bound :math:`\lambda_{\textrm{max}}` is estimated automatically from a
 
 The Chebyshev smoother is selected through the smoother specification, e.g.
 
-.. code-block:: text
+.. code-block:: json
 
-   FieldSolverGMG.gmg_smoother = chebyshev 3 4.0
+   "field": { "type": "FieldSolverGMG", "gmg_smoother": ["chebyshev", 3, 4.0] }
 
-which selects polynomial degree :math:`k = 3` and eigenvalue ratio :math:`r = 4.0`.
+in the ``stepper`` block, which selects polynomial degree :math:`k = 3` and eigenvalue ratio :math:`r = 4.0`.
 The same syntax is used by the other solvers that expose a ``gmg_smoother`` option.
 
 .. tip::
 
-   A single Chebyshev invocation performs ``order`` operator applications, so ``gmg_smoother = chebyshev 3 4.0`` with four pre/post smoothings costs roughly as much per V-cycle as twelve red-black smoothings.
+   A single Chebyshev invocation performs ``order`` operator applications, so ``"gmg_smoother": ["chebyshev", 3, 4.0]`` with four pre/post smoothings costs roughly as much per V-cycle as twelve red-black smoothings.
    The Chebyshev smoother is most useful with inexpensive (low-order) embedded-boundary stencils, where it reduces the number of V-cycles relative to Gauss-Seidel; with high-order boundary stencils Gauss-Seidel typically matches it at lower cost.
 
 .. _Chap:SchwarzSmoother:
@@ -249,9 +249,9 @@ Across patches the iteration is additive (block Jacobi), and since the blocks ar
 
 The smoother is selected through the smoother specification, with the number of inner (frozen-ghost) sweeps as an argument, e.g.
 
-.. code-block:: text
+.. code-block:: json
 
-   FieldSolverGMG.gmg_smoother = ras 2
+   "field": { "type": "FieldSolverGMG", "gmg_smoother": ["ras", 2] }
 
 which performs two inner sweeps per outer relaxation.
 The same syntax works for the other solvers that expose ``gmg_smoother`` (e.g. ``CdrCTU``, ``CdrGodunov``, ``EddingtonSP1``).
@@ -352,13 +352,15 @@ In each case, a simple smoother with a specified number of relaxations is applie
 Krylov-accelerated multigrid
 ____________________________
 
-By default the Helmholtz equation is solved by stand-alone multigrid V-cycling (``solver = gmg``), which is the cheapest option and the right choice whenever it converges well.
+With ``"solver": ["gmg"]`` the Helmholtz equation is solved by stand-alone multigrid V-cycling, which is the cheapest option and the right choice whenever it converges well.
 On hard problems, however, the V-cycle convergence rate can degrade or stall: strong coefficient contrast (e.g. high-permittivity dielectrics), awkward cut-cell geometry, deep AMR hierarchies, or nearly indefinite operators can all make multigrid converge slowly, *hang* (see ``gmg_exit_hang``), or exhaust ``gmg_max_iter``.
 In these cases the multigrid cycle can instead be used as a *preconditioner* for an outer Krylov method, which removes the slowly-converging error modes that the smoother and coarse-grid correction cannot, and converges robustly where stand-alone multigrid does not:
 
-.. code-block:: text
+.. code-block:: json
 
-   FieldSolverGMG.solver = gmres      # or 'bicgstab'
+   "field": { "type": "FieldSolverGMG", "solver": ["gmres"] }
+
+(or ``["bicgstab"]``).
 
 ``chombo-discharge`` ships its own GMRES and BiCGStab implementations for this purpose (in :file:`$DISCHARGE_HOME/Source/Elliptic`); these are *not* the Chombo bottom solvers of the same name.
 Both act directly on the AMR hierarchy: the matrix-vector product is the composite Helmholtz operator, and the preconditioner is the multigrid cycle, supplied through a thin adapter (``AMRMultigridKrylovOp``). The cycle type is deferred to the multigrid configuration (``gmg_cycle``) and is normally a V-cycle for efficiency.
@@ -376,23 +378,23 @@ The two methods implement:
   It uses a small, fixed amount of work storage independent of the iteration count, so it is cheaper in memory than GMRES and is often competitive in iteration count.
   Its recurrences can, however, *break down* (a near-zero inner product) on poorly-conditioned or strongly non-symmetric problems; the implementation restarts a bounded number of times on breakdown, but GMRES is the safer choice when robustness matters.
 
-``solver`` also accepts a space-separated *fallback chain* of any length (e.g. ``gmg bicgstab gmres``): the listed solvers are attempted in order and the first that converges wins. Each attempt warm-starts from the previous attempt's result *only if* that result reduced the residual below the chain's initial residual; otherwise it falls back to the initial-residual solution, so a diverged attempt never pollutes the next solver's initial guess. The idiomatic choice is
+``solver`` is a list, and a list of several solvers is a *fallback chain* of any length (e.g. ``["gmg", "bicgstab", "gmres"]``): the listed solvers are attempted in order and the first that converges wins. Each attempt warm-starts from the previous attempt's result *only if* that result reduced the residual below the chain's initial residual; otherwise it falls back to the initial-residual solution, so a diverged attempt never pollutes the next solver's initial guess. The idiomatic choice is
 
-.. code-block:: text
+.. code-block:: json
 
-   FieldSolverGMG.solver = gmg gmres
+   "field": { "type": "FieldSolverGMG", "solver": ["gmg", "gmres"] }
 
 which runs cheap stand-alone multigrid and only pays for GMRES on the (hopefully rare) steps where multigrid fails to converge -- giving the speed of multigrid with the robustness of a Krylov method.
 
 When the chain begins with ``gmg`` and multigrid fails *persistently* (e.g. a fixed, hard field operator that the V-cycle cannot crack), retrying it first on every solve wastes a full failed V-cycle batch each time before the fallback even starts.
 ``krylov_retry_interval`` governs this: after a multigrid failure the chain *latches* onto the Krylov solver and skips multigrid, re-probing it only every ``krylov_retry_interval`` solves and releasing the latch as soon as a re-probe converges.
-The default ``1`` retries multigrid on every solve (no latching, the original behaviour); a large value approaches "switch to the Krylov solver and stay there".
+The default ``1`` retries multigrid on every solve (no latching); a large value approaches "switch to the Krylov solver and stay there".
 ``krylov_reprobe_iters`` adds an optional *adaptive* trigger on top: while latched, if the Krylov solver converges in that many iterations or fewer the preconditioner is evidently strong, so multigrid is re-probed on the next solve without waiting for the full interval.
 The latch is counted in solves and is deliberately independent of regridding, so it behaves sensibly even when regrids are far more frequent than the desired re-probe cadence; the latch *release* (a re-probe that converges) is reported at ``gmg_verbosity >= 1``.
 
 .. tip::
 
-   Reach for the Krylov solvers when stand-alone multigrid is the bottleneck: if ``gmg_verbosity > 0`` shows the V-cycle hanging, hitting ``gmg_max_iter``, or converging at a poor rate that you cannot fix by adjusting the smoother, cycle type, or coarsening, switch to ``gmres`` (or the ``gmg gmres`` fallback chain).
+   Reach for the Krylov solvers when stand-alone multigrid is the bottleneck: if ``gmg_verbosity > 0`` shows the V-cycle hanging, hitting ``gmg_max_iter``, or converging at a poor rate that you cannot fix by adjusting the smoother, cycle type, or coarsening, switch to ``["gmres"]`` (or the ``["gmg", "gmres"]`` fallback chain).
    Conversely, if pure multigrid already converges in a handful of V-cycles there is nothing to gain -- the outer Krylov iteration only adds cost.
 
 .. tip::
@@ -401,7 +403,7 @@ The latch is counted in solves and is deliberately independent of regridding, so
    ``bicgstab`` uses a small, fixed amount of work storage but can break down on poorly-conditioned problems.
    ``krylov_vcycles`` controls how many multigrid cycles make up one preconditioner application (usually 1); the cycle *type* is deferred to the multigrid configuration via ``gmg_cycle`` (V- or W-cycles), and should normally be a V-cycle for efficiency.
 
-The ``solver`` key and the ``krylov_*`` keys are mandatory input parameters (like the ``gmg_*`` keys) and must be present in the input file; the shipped templates set ``solver = gmg``.
+The ``solver`` key and the ``krylov_*`` keys have defaults, which differ between the solvers; see :ref:`Chap:ReferenceSolvers`.
 
 .. note::
 
@@ -416,80 +418,97 @@ Multigrid coarsens the solution (and the geometry with it) over a hierarchy of g
 A number of factors influence its performance; often the most critical are the radius of the cut-cell stencils and how far multigrid is allowed to coarsen.
 Convergence is further improved by increasing the number of smoothings per level (up to a point) and by the choice of smoother and bottom solver.
 
-The ``EBHelmholtzOp`` and ``MFHelmholtzOp`` operators are configured through ParmParse at run time.
-All parameters below use a solver-class prefix (e.g. ``FieldSolverGMG``, ``EddingtonSP1``, ``CdrGodunov``, ``CdrCTU``); the generic ``gmg_`` stem is shared across all solvers.
+The ``EBHelmholtzOp`` and ``MFHelmholtzOp`` operators are configured by the options of the solver that uses them, in the solver's block of the case file: ``stepper.field`` for ``FieldSolverGMG``, ``stepper.rte["*"]`` for ``EddingtonSP1``, and ``stepper.cdr["*"]`` for ``CdrGodunov`` and ``CdrCTU``.
+The ``gmg_`` stem is shared across the solvers, but not every solver has every option below; :ref:`Chap:ReferenceSolvers` lists the options and defaults of each.
+For example:
 
-* ``<Solver>.gmg_verbosity``.
+.. code-block:: json
+
+   "stepper": {
+     "field": {
+       "type": "FieldSolverGMG",
+       "gmg_pre_smooth": 4,
+       "gmg_post_smooth": 4,
+       "gmg_exit_tol": 1e-8,
+       "gmg_bottom_solver": ["simple", 32],
+       "gmg_smoother": ["red_black"]
+     }
+   }
+
+The options are:
+
+* ``gmg_verbosity``.
   Controls the multigrid verbosity; a value :math:`> 0` prints multigrid convergence information.
-* ``<Solver>.gmg_bottom_verbosity``.
+* ``gmg_bottom_verbosity``.
   Controls the bottom-solver verbosity; a value :math:`> 0` prints bottom-solver convergence information (the detail depends on the bottom solver in use).
-* ``<Solver>.gmg_pre_smooth``.
+* ``gmg_pre_smooth``.
   Controls the number of relaxations on each level during multigrid downsweeps.
-* ``<Solver>.gmg_post_smooth``.
+* ``gmg_post_smooth``.
   Controls the number of relaxations on each level during multigrid upsweeps.
-* ``<Solver>.gmg_bott_smooth``.
+* ``gmg_bott_smooth``.
   Controls the number of relaxations before entering the bottom solve.
-* ``<Solver>.gmg_min_iter``.
-  Sets the minimum number of multigrid V-cycles to perform, regardless of the residual.
-* ``<Solver>.gmg_max_iter``.
+* ``gmg_min_iter``.
+  Sets the minimum number of multigrid cycles to perform, regardless of the residual.
+* ``gmg_max_iter``.
   Sets the maximum number of V-cycles before declaring convergence failure.
-* ``<Solver>.gmg_exit_tol``.
+* ``gmg_exit_tol``.
   Sets the exit tolerance for multigrid.
   Multigrid exits if :math:`r < \lambda r_0`, where :math:`\lambda` is the specified tolerance, :math:`r = |L\Phi - \rho|` is the residual, and :math:`r_0` is the residual for :math:`\Phi = 0`.
-* ``<Solver>.gmg_exit_hang``.
+* ``gmg_exit_hang``.
   Sets the minimum permitted reduction in the convergence rate before aborting.
   Letting :math:`r^k` be the residual after :math:`k` multigrid cycles, multigrid will abort if :math:`r^{k+1} \geq (1-h)r^k`, where :math:`h` is the hang factor.
-* ``<Solver>.gmg_min_cells``.
-  Sets the minimum number of cells along any coordinate direction for coarsened multigrid levels.
-  This controls how far multigrid will coarsen; e.g. ``gmg_min_cells = 16`` stops coarsening when the domain has 16 cells in any direction.
-* ``<Solver>.gmg_bc_order``.
+* ``gmg_min_cells``.
+  Sets how far multigrid coarsens: the coarsest grid level is coarsened by factors of two until its shortest side has fewer than twice this many cells.
+  With ``"gmg_min_cells": 16`` the coarsest multigrid level has between 16 and 31 cells on its shortest side.
+  It cannot be changed while running.
+* ``gmg_bc_order``.
   Sets the polynomial order (and stencil radius) for least-squares gradient reconstruction on embedded boundaries.
-* ``<Solver>.gmg_bc_weight``.
+* ``gmg_bc_weight``.
   Sets the least-squares stencil weighting factor for gradient reconstruction on EBs.
   See :ref:`Chap:LeastSquares` for details.
-* ``<Solver>.gmg_jump_order``.
+* ``gmg_jump_order``.
   Sets the stencil order for least-squares gradient reconstruction at dielectric interfaces (multiphase problems only).
-* ``<Solver>.gmg_jump_weight``.
+* ``gmg_jump_weight``.
   Sets the least-squares stencil weighting factor for gradient reconstruction at dielectric interfaces.
   See :ref:`Chap:LeastSquares` for details.
-* ``<Solver>.gmg_bottom_solver``.
-  Sets the bottom solver type: ``bicgstab``, ``gmres``, or ``simple <N>`` where ``N`` is the number of smoothings.
-* ``<Solver>.gmg_cycle``.
+* ``gmg_bottom_solver``.
+  Sets the bottom solver type: ``["bicgstab"]``, ``["gmres"]``, or ``["simple", N]`` where ``N`` is the number of smoothings.
+* ``gmg_cycle``.
   Sets the multigrid cycle type: ``vcycle`` or ``wcycle``.
   W-cycles do more coarse-grid work per cycle and can help when V-cycle convergence rates degrade, but are substantially more expensive per cycle in deep AMR hierarchies.
-* ``<Solver>.gmg_smoother``.
-  Sets the multigrid smoother: ``jacobi``, ``red_black``, ``multi_color``, ``chebyshev <order> <eig_ratio>`` (see :ref:`Chap:ChebyshevSmoother`), or ``ras`` (see :ref:`Chap:SchwarzSmoother`).
-* ``<Solver>.gmg_relax_factor``.
-  Sets the overall relaxation damping factor applied to each smoother update.
-* ``<Solver>.gmg_reflux_free``.
-  If ``true``, use the reflux-free AMR operator.
-  Rather than computing coarse- and fine-level fluxes separately and then applying a reflux correction, this variant fills the coarse-level coarse-fine interface fluxes by conservatively averaging the fine-level fluxes, which are themselves computed from the composite (CF-interpolated) solution.
+* ``gmg_smoother``.
+  Sets the multigrid smoother, a list: ``["jacobi"]``, ``["red_black"]``, ``["multi_color"]``, ``["chebyshev", order, eig_ratio]`` (see :ref:`Chap:ChebyshevSmoother`), or ``["ras", sweeps]`` (see :ref:`Chap:SchwarzSmoother`).
+* ``gmg_relax_factor``.
+  Sets the overall relaxation damping factor applied to each smoother update, at most 2.
+* ``gmg_coarse_fine_fluxes``.
+  How the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` or ``coarsen``.
+  With ``reflux``, the coarse- and fine-level fluxes are computed separately and a reflux correction is applied.
+  With ``coarsen``, the coarse-level fluxes on refinement boundaries are filled by conservatively averaging the fine-level fluxes, which are themselves computed from the composite (CF-interpolated) solution.
   The two formulations are mathematically equivalent; neither is more accurate than the other.
-  Default is ``false``.
-* ``<Solver>.solver``.
-  Selects the top-level solver: ``gmg`` (stand-alone multigrid), ``gmres``, or ``bicgstab``. The latter two use the multigrid cycle as a preconditioner. A space-separated list is a fallback chain tried in order, e.g. ``gmg gmres`` (see :ref:`Chap:KrylovMultigrid`). This key and the ``krylov_*`` keys below are mandatory.
-* ``<Solver>.krylov_eps``.
+  Default is ``reflux``.
+* ``solver``.
+  Selects the top-level solver: ``gmg`` (stand-alone multigrid), ``gmres``, or ``bicgstab``. The latter two use the multigrid cycle as a preconditioner. The value is a list, and several entries form a fallback chain tried in order, e.g. ``["gmg", "gmres"]`` (see :ref:`Chap:KrylovMultigrid`).
+* ``krylov_eps``.
   Relative residual tolerance for the outer Krylov solver (``gmres``/``bicgstab``).
-* ``<Solver>.krylov_max_iter``.
+* ``krylov_max_iter``.
   Maximum number of outer Krylov iterations.
-* ``<Solver>.krylov_restart``.
+* ``krylov_restart``.
   GMRES restart length (ignored for ``bicgstab``).
-* ``<Solver>.krylov_vcycles``.
+* ``krylov_vcycles``.
   Number of multigrid cycles applied per Krylov preconditioner application. The cycle type is deferred to the multigrid configuration via ``gmg_cycle`` and should normally be a V-cycle for efficiency.
-* ``<Solver>.krylov_retry_interval``.
-  For a ``gmg ...`` fallback chain: when stand-alone multigrid fails and the chain latches onto the Krylov solver, re-probe multigrid every this many solves (see :ref:`Chap:KrylovMultigrid`). Optional; defaults to ``1`` (retry multigrid first on every solve). Larger values skip the wasted multigrid attempt while it keeps failing.
-* ``<Solver>.krylov_reprobe_iters``.
-  Adaptive early re-probe: while latched onto the Krylov fallback, re-probe multigrid on the next solve whenever the Krylov solver converged in this many iterations or fewer (a strong preconditioner suggests multigrid alone may now succeed). Optional; defaults to ``0`` (disabled, only ``krylov_retry_interval`` applies).
+* ``krylov_retry_interval``.
+  For a ``gmg ...`` fallback chain: when stand-alone multigrid fails and the chain latches onto the Krylov solver, re-probe multigrid every this many solves (see :ref:`Chap:KrylovMultigrid`). The value ``1`` retries multigrid first on every solve; the default differs between solvers and is listed in the reference. Larger values skip the wasted multigrid attempt while it keeps failing.
+* ``krylov_reprobe_iters``.
+  Adaptive early re-probe: while latched onto the Krylov fallback, re-probe multigrid on the next solve whenever the Krylov solver converged in this many iterations or fewer (a strong preconditioner suggests multigrid alone may now succeed). Defaults to ``0`` (disabled, only ``krylov_retry_interval`` applies).
 
 .. warning::
 
    When ``gmg_bottom_solver`` is set to a regular smoother you must also specify the number of smoothings, e.g.
-   ``<Solver>.gmg_bottom_solver = simple 64``. Using ``simple`` without a count is a run-time error.
+   ``"gmg_bottom_solver": ["simple", 64]``. Using ``simple`` without a count is a run-time error.
 
 The outer Krylov solver reuses the ``gmg_verbosity`` setting (there is no separate ``krylov_verbosity``). With ``gmg_verbosity >= 1`` a one-line convergence summary is printed for each Krylov solve (the relative residual ``rel.res``, the absolute residual ``|r|``, the zero-residual ``|r_zero|``, the iteration count, and the exit status), and a message is printed whenever a fallback chain switches solver; the per-iteration residual history from the GMRES/BiCGStab solvers is printed at ``gmg_verbosity >= 4``. The printed residuals are *relative* residuals -- the true residual normalized by the zero-residual ``||rhs - L(0)||`` -- so progress is on a common, solver-independent scale that is directly comparable to the convergence tolerance ``krylov_eps``.
 
 .. note::
 
-   The actual ParmParse prefix for these parameters is set by the top-level solver
-   (e.g., ``FieldSolverGMG``, ``EddingtonSP1``, ``CdrGodunov``, ``CdrCTU``).
-   Refer to the individual solver documentation for the exact prefix.
+   These options belong to the block of the solver that uses them (``stepper.field``, ``stepper.rte["*"]``, ``stepper.cdr["*"]``), and can be overridden on the command line, e.g. ``stepper.field.gmg_exit_tol=1e-8``.
+   Refer to the individual solver documentation for the block of each solver.

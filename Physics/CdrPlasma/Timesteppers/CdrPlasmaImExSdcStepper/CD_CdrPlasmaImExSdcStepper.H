@@ -79,6 +79,13 @@ public:
   virtual ~CdrPlasmaImExSdcStepper();
 
   /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Advance equations by one time step using the IMEX-SDC algorithm.
    * @param[in] a_dt Requested time step.
    * @return Actual time step used. May differ from a_dt when adaptive stepping is enabled.
@@ -110,18 +117,24 @@ public:
   regridInternals(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
 
   /**
-   * @brief Parse all startup options from ParmParse.
+   * @brief Read all startup options from the case.
    */
   void
   parseOptions() override;
 
   /**
-   * @brief Parse runtime-adjustable options from ParmParse.
+   * @brief Read the runtime-adjustable options from the case.
    */
   void
   parseRuntimeOptions() override;
 
 protected:
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  const Options&
+  stepperOptions() const override;
   /**
    * @brief Per-CDR-solver SDC scratch storage.
    */

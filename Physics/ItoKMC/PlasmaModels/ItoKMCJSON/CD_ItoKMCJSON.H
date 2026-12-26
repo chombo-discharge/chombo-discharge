@@ -109,14 +109,27 @@ public:
   using FunctionTT = std::function<Real(const Real a_T1, const Real a_T2)>;
 
   /**
-   * @brief Default constructor
+   * @brief Default constructor. Reads the chemistry from the chemistry file.
    */
   ItoKMCJSON();
+
+  /**
+   * @brief Constructor with the chemistry given inline instead of read from the chemistry file.
+   * @param[in] a_chemistry The chemistry, in the format of the chemistry file.
+   */
+  explicit ItoKMCJSON(const nlohmann::json& a_chemistry);
 
   /**
    * @brief Destructor
    */
   virtual ~ItoKMCJSON() noexcept;
+
+  /**
+   * @brief The options of the plasma model.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse run-time options
@@ -454,6 +467,12 @@ public:
 
 protected:
   /**
+   * @brief The options of the physics block.
+   * @return The options.
+   */
+  const Options&
+  physicsOptions() const override;
+  /**
    * @brief Verbose or not
    */
   bool m_verbose;
@@ -738,10 +757,22 @@ protected:
   trim(const std::string& a_string) const noexcept;
 
   /**
-   * @brief Parse the JSON file
+   * @brief Read the chemistry from the chemistry file.
    */
   virtual void
   parseJSON();
+
+  /**
+   * @brief Check the top-level keys of the chemistry.
+   */
+  void
+  checkJSON();
+
+  /**
+   * @brief Set up species, transport data and reactions from the chemistry.
+   */
+  void
+  parseChemistry();
 
   /**
    * @brief Parse chattiness
@@ -755,6 +786,15 @@ protected:
    */
   virtual void
   throwParserError(const std::string& a_error) const noexcept;
+
+  /**
+   * @brief Stop with a parser error if a species name is not letters, digits and underscores, not starting with a
+   * digit. Expressions refer to species by name, as in stepper.cdr.N2_plus.phi.
+   * @param[in] a_name  Species name.
+   * @param[in] a_error Start of the error message.
+   */
+  virtual void
+  checkSpeciesName(const std::string& a_name, const std::string& a_error) const noexcept;
 
   /**
    * @brief Throw a parser warning

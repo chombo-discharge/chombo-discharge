@@ -46,7 +46,7 @@ The coupling that is (currently) available in ``chombo-discharge`` is
 
 where :math:`F` is the boundary flux on insulators or electrodes (which must be separately implemented).
 
-``chombo-discharge`` works by embedding the equations above into an abstract C++ framework (see :ref:`Chap:CdrPlasmaPhysics`) that the user must implement or reuse existing pieces of, and then compile into an executable.
+``chombo-discharge`` works by embedding the equations above into an abstract C++ framework (see :ref:`Chap:CdrPlasmaPhysics`) that the user must implement or reuse existing pieces of. The plasma models that ship with the code are part of the shared binary and are chosen in the case file; a new C++ model is compiled into a custom binary (see :ref:`Chap:CustomBinary`).
 
 .. tip::
    
@@ -139,11 +139,11 @@ The basic advancement routine for ``CdrPlasmaGodunovStepper`` is as follows:
 #. Advance the radiative transport part.
    This can also involve discrete photons.
 
-The transport/field steps can be done in various ways:
-The following transport algorithms are available:
+The transport/field steps can be done in various ways.
+The following couplings to the field are available:
 
-* **Euler**, where everything is advanced with the Euler rule.
-* **Semi-implicit**, where the Euler field/transport step is performed with an implicit coupling to the electric field.
+* **Explicit**, where the transport is advanced in the field of the start of the step.
+* **Semi-implicit**, where the field/transport step is performed with an implicit coupling to the electric field.
 
 In addition, diffusion can be treated
 
@@ -153,16 +153,25 @@ In addition, diffusion can be treated
 
 .. note::
 
-   When setting up a new problem with the Godunov time integrator, the default setting is to use automatic diffusion and a semi-implicit coupling.
-   These settings tend to work for most problems.
+   The Godunov time integrator defaults to explicit diffusion, semi-implicit coupling to the field, and ``muscl`` advection.
+   Automatic diffusion (``"auto"``) can permit larger time steps where diffusion limits them.
 
 Specifying transport algorithm
 ______________________________
 
-To specify the transport algorithm, modify the flag ``CdrPlasmaGodunovStepper.transport``, and set it to ``semi_implicit`` or ``euler``.
-Everything else is an error.
+The coupling to the field is set by ``stepper.field_coupling``, which is ``"explicit"`` or ``"semi_implicit"``, and the advection integrator by ``stepper.advection``, which is ``"euler"``, ``"rk2"`` (Heun's method) or ``"muscl"``:
 
-Note that for the Godunov integrator, it is possible to center the advective discretization at the half time step.
+.. code-block:: json
+
+   "stepper": {
+     "type": "CdrPlasmaGodunovStepper",
+     "field_coupling": "semi_implicit",
+     "advection": "muscl",
+     "diffusion": "auto",
+     "diffusion_thresh": 1.2
+   }
+
+With ``"muscl"``, the advective discretization is centered at the half time step.
 That is, the advancement algorithm is
 
 .. math::
@@ -176,8 +185,8 @@ Note that the formal order of accuracy is still one, but the accuracy of the adv
 Specifying diffusion
 ____________________
 
-To specify how diffusion is treated, modify the flag ``CdrPlasmaGodunovStepper.diffusion``, and set it to ``auto``, ``explicit``, or ``implicit``.
-In addition, the flag ``CdrPlasmaGodunovStepper.diffusion_thresh`` must be set to a number.
+To specify how diffusion is treated, set ``stepper.diffusion`` to ``"auto"``, ``"explicit"``, or ``"implicit"``.
+With ``"auto"``, ``stepper.diffusion_thresh`` sets the threshold :math:`\epsilon` below.
 
 When diffusion is set to ``auto``, the integrator switches to implicit diffusion when
 
@@ -208,7 +217,10 @@ ____________________
 
 ``CdrPlasmaGodunovStepper`` contains several options that can be configured when running the solver, which are listed below:
 
-.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.options
+.. literalinclude:: ../../../../Physics/CdrPlasma/Timesteppers/CdrPlasmaGodunovStepper/CD_CdrPlasmaGodunovStepper.cpp
+   :language: c++
+   :start-at: CdrPlasmaGodunovStepper::options()
+   :end-at: return table;
 
 .. _Chap:SISDC:
 
@@ -397,7 +409,7 @@ Overview
 The source code for the class resides in :file:`/Physics/CdrPlasma/CD_CdrPlasmaPhysics.H`.
 Note that the entire class is an interface, whose implementations are used by the time integrators that advance the equations.
 
-There are no default input parameters for :ref:`Chap:CdrPlasmaPhysics`, as users must generally implement their own kinetics.
+There are no default options for :ref:`Chap:CdrPlasmaPhysics`, as users must generally implement their own kinetics.
 The class exists solely for providing the integrators with the necessary fundamentals for filling solvers with the correct quantities at the same time, for example filling source terms and drift velocities.
 
 A successful implementation of :ref:`Chap:CdrPlasmaPhysics` has the following:
@@ -444,7 +456,7 @@ The full API for the ``CdrPlasmaPhysics`` class is given below:
 JSON interface
 ==============
 
-Since implementations of :ref:`Chap:CdrPlasmaPhysics` are usually boilerplate, we provide a class ``CdrPlasmaJSON`` which can initialize and parse various types of initial conditions and reactions from a JSON input file.
+Since implementations of :ref:`Chap:CdrPlasmaPhysics` are usually boilerplate, we provide a class ``CdrPlasmaJSON`` which can initialize and parse various types of initial conditions and reactions from a JSON description of the chemistry.
 This class is defined in ``$DISCHARGE_HOME/Physics/CdrPlasma/PlasmaModels/CdrPlasmaJSON``.
 
 ``CdrPlasmaJSON`` is a full implementation of ``CdrPlasmaPhysics`` which supports the definition of various species (neutral, plasma species, and photons) and methods of coupling them.
@@ -458,16 +470,40 @@ This is true for both continuum and discrete radiative transfer models.
 Usage
 -----
 
-To use this plasma model, use ``-physics CdrPlasmaJSON`` when setting up a new plasma problem (see :ref:`Chap:CdrPlasmaNewProblem`).
-When ``CdrPlasmaJSON`` is instantiated, the constructor will parse species, reactions, initial conditions, and boundary conditions from a JSON file that the user provides.
+To use this plasma model, set ``"type": "CdrPlasmaJSON"`` in ``stepper.physics``, as the template of the module does (see :ref:`Chap:CdrPlasmaNewProblem`).
+When ``CdrPlasmaJSON`` is instantiated, the constructor will parse species, reactions, initial conditions, and boundary conditions from the chemistry that the user provides.
 In addition, users can parse transport data or reaction rates from tabulated ASCII files that they provide.
 
-To specify the input plasma kinetics file, include
+Specifying the chemistry
+------------------------
 
-Specifying input file
----------------------
+The chemistry is given inline in the case file, as ``stepper.physics.chemistry``, and holds the species, reactions and so on described in the sections below.
+It can also be read from a separate JSON file named by ``stepper.physics.chemistry_file``, which is used when ``chemistry`` is not given.
+The stepper builds its physics from ``stepper.physics`` and its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``. The field solver takes the case's ``voltage`` as a function of the time ``t``.
+``stepper.rte`` is required only when the plasma model has photon species; without them the block is never read, and the run stops on it like on any other unread block:
 
-``CdrPlasmaJSON`` will read a JSON file specified by the input variable ``CdrPlasmaJSON.chemistry_file``.
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 20E3},
+     "stepper": {
+       "type": "CdrPlasmaGodunovStepper",
+       "field": {"type": "FieldSolverGMG"},
+       "cdr": {"type": "CdrCTU"},
+       "rte": {"type": "EddingtonSP1"},
+       "physics": {
+         "type": "CdrPlasmaJSON",
+         "discrete_photons": false,
+         "chemistry": {
+           "gas": {"law": "ideal", "temperature": 300, "pressure": 1,
+                   "neutral species": [{"name": "O2", "molar fraction": 0.2}, {"name": "N2", "molar fraction": 0.8}]},
+           "plasma species": [],
+           "plasma reactions": []
+         }
+       },
+       "tagger": {"type": "CdrPlasmaStreamerTagger"}
+     }
+   }
 
 Discrete photons
 ----------------
@@ -479,26 +515,26 @@ The user must use one of the following:
 
 * Set the following class options:
 
-   .. code-block:: text
-		   
-      CdrPlasmaJSON.discrete_photons = true
-      
-      McPhoto.photon_generation = deterministic
-      McPhoto.source_type       = number
+   .. code-block:: json
 
-   When specifying ``CdrPlasmaJSON.discrete_photons = true``, ``CdrPlasmaJSON`` will do a Poisson sampling of the number of photons that are generated in each cell and put this in the radiative transfer solvers' source terms.
+      "stepper": {
+        "physics": { "type": "CdrPlasmaJSON", "discrete_photons": true },
+        "rte": { "type": "McPhoto", "*": { "photon_generation": "deterministic", "source_type": "number" } }
+      }
+
+   When specifying ``"discrete_photons": true``, ``CdrPlasmaJSON`` will do a Poisson sampling of the number of photons that are generated in each cell and put this in the radiative transfer solvers' source terms.
    This means that the radiative transfer solver source terms *contain the physical number of photons generated in one time step*. 
-   To turn off sampling inside the radiative transfer solver, we specify ``McPhoto.photon_generation = deterministic`` and set ``McPhoto.source_type = number`` to let the solver know that the source contains the number of physical photons.
+   To turn off sampling inside the radiative transfer solver, we specify ``"photon_generation": "deterministic"`` and set ``"source_type": "number"`` to let the solver know that the source contains the number of physical photons.
 
 * Alternatively, set the following class options:
    
-   .. code-block:: text
-		   
-      CdrPlasmaJSON.discrete_photons = false
-      
-      McPhoto.photon_generation = stochastic
-      McPhoto.source_type       = volume_rate
-      
+   .. code-block:: json
+
+      "stepper": {
+        "physics": { "type": "CdrPlasmaJSON", "discrete_photons": false },
+        "rte": { "type": "McPhoto", "*": { "photon_generation": "stochastic", "source_type": "volume_rate" } }
+      }
+
    In this case the ``CdrPlasmaJSON`` class will fill the solver source terms with the volumetric rate, i.e. the number of photons produced per unit volume and time.
    When ``McPhoto`` generates the photons it will compute the number of photons generated in a cell through Poisson sampling :math:`n = P\left(S_\gamma\Delta V\Delta t\right)` where :math:`P` indicates a Poisson sampling operator.
 
@@ -512,8 +548,8 @@ Gas law and neutral background
 General functionality
 _____________________
 
-To include the gas law and neutral species, include a JSON object ``gas`` with the field ``law`` specified.
-Currently, ``law`` can be either ``ideal``, ``troposphere``, or ``table``.
+To include the gas law and neutral species, include a JSON object ``gas``.
+Its field ``law`` can be either ``ideal`` (the default), ``troposphere``, or ``table``.
 
 The purpose of the gas law is to set the temperature, pressure, and neutral density of the background gas.
 In addition, we specify the neutral species that are used through the simulation.
@@ -536,11 +572,13 @@ To specify an ideal gas law, specify ideal gas law as follows:
      }
     }
 
-In this case the gas pressure and temperatures will be as indicated, and the gas number density will be computed as
+In this case the gas pressure (in atm) and temperature (in K) will be as indicated, and the gas number density will be computed as
 
 .. math::
 
    \rho = \frac{p_0^\prime N_{\textrm{A}}}{RT_0},
+
+The temperature and pressure default to 300 K and 1 atm.
 
 where :math:`p^\prime` is the pressure converted to Pascals.
 
@@ -579,9 +617,9 @@ For example, specification of tropospheric conditions can be included by
        "law": "troposphere",
        "temperature": 300,
        "pressure": 1,
-       "molar_mass": 28.97,
+       "molar mass": 28.97,
        "gravity": 9.81,
-       "lapse_rate": 0.0065,
+       "lapse rate": 0.0065,
        "plot": true       
      }
    }
@@ -680,10 +718,13 @@ Plasma species
 The list of plasma species is included by an array ``plasma species``.
 Each entry *must* have the entries
 
-* ``name`` (string) For identifying the species name.
+* ``name`` (string) For identifying the species name. The name is letters, digits and underscores, not starting with a digit, because expressions refer to it, as in ``stepper.cdr.N2_plus.phi``: write ``N2_plus`` for :math:`\text{N}_2^+` and ``O2_minus`` for :math:`\text{O}_2^-`.
 * ``Z`` (integer) Species charge number.
-* ``mobile`` (true/false) Mobile species or not.
-* ``diffusive`` (true/false) Diffusive species or not.
+
+and can have the entries
+
+* ``mobile`` (true/false) Mobile species or not. The default is false.
+* ``diffusive`` (true/false) Diffusive species or not. The default is false.
 
 Optionally, the field ``initial data``, can be included for providing initial data to the species
 Details are discussed further below.
@@ -694,9 +735,9 @@ For example, a minimum version would look like
 
    {"plasma species":
      [
-       {"name": "N2+", "Z":  1, "mobile": false, "diffusive": false},
-       {"name": "O2+", "Z":  1, "mobile": false, "diffusive": false},
-       {"name": "O2-", "Z": -1, "mobile": false, "diffusive": false}
+       {"name": "N2_plus", "Z":  1, "mobile": false, "diffusive": false},
+       {"name": "O2_plus", "Z":  1, "mobile": false, "diffusive": false},
+       {"name": "O2_minus", "Z": -1, "mobile": false, "diffusive": false}
      ]
    }
 
@@ -869,7 +910,7 @@ The current implementation supports
 	 }
        },
        {
-         "name": "O2+",
+         "name": "O2_plus",
          "Z": 1,
 	 "mobile": true,
 	 "diffusive": true,
@@ -879,7 +920,7 @@ The current implementation supports
        }
      ]}
 
-  This will copy the particles from the species ``e`` to the species ``O2+``.
+  This will copy the particles from the species ``e`` to the species ``O2_plus``.
 
   .. warning::
 
@@ -896,7 +937,7 @@ For example, a species with complex initial data that combines density functions
    {"plasma species":
      [
        {
-         "name": "N2+",
+         "name": "N2_plus",
          "Z":  1,
 	 "mobile": false,
 	 "diffusive": false,
@@ -1033,7 +1074,7 @@ For example:
 	  "lookup" : "table E/N",
 	  "file": "transport_file.txt",
 	  "header": "# Electron mobility (E/N, mu*N)",
-	  "E/N ": 0,
+	  "E/N": 0,
 	  "mu*N": 1,
 	  "min E/N": 10,
 	  "max E/N": 1000,
@@ -1054,11 +1095,11 @@ In the above, the fields have the following meaning:
 * ``mu*N``, the column that contains :math:`\mu\cdot E`.
 * ``min E/N``, for trimming the data range.
 * ``max E/N``, for trimming the data range.
-* ``points``, for specifying the number of points in the lookup table.
-* ``spacing``, for specifying how to regularize the table.
+* ``points``, for specifying the number of points in the lookup table. The default is 1000.
+* ``spacing``, for specifying how to regularize the table, ``exponential`` (the default) or ``uniform``.
 * ``dump``, an optional argument (useful for debugging) which will write the table to file. 
 
-Note that the input file does *not* need regularly spaced or sorted data.
+Note that the data file does *not* need regularly spaced or sorted data.
 For performance reasons, the tables are always resampled, see :ref:`Chap:LookupTable`.
 
 Diffusion coefficients
@@ -1072,12 +1113,12 @@ For example, the JSON input for specifying a tabulated diffusion coefficient is 
 
    {"plasma species":
      [
-       {"name": "e", "Z":  -1, "mobile": false, "true": false,
+       {"name": "e", "Z":  -1, "mobile": false, "diffusive": true,
         "diffusion": {
 	  "lookup" : "table E/N",
 	  "file": "transport_file.txt",
 	  "header": "# Electron diffusion coefficient (E/N, D*N)",
-	  "E/N ": 0,
+	  "E/N": 0,
 	  "D*N": 1,
 	  "min E/N": 10,
 	  "max E/N": 1000,
@@ -1138,8 +1179,8 @@ The following fields are required:
 * ``eV`` for specifying in which column we find the species energy (in units of electron volts).
 * ``min E/N`` for trimming the data range.
 * ``max E/N`` for trimming the data range.
-* ``points`` for setting the number of points in the lookup table.
-* ``spacing`` for setting the grid point spacing type.
+* ``points`` for setting the number of points in the lookup table. The default is 1000.
+* ``spacing`` for setting the grid point spacing type, ``exponential`` (the default) or ``uniform``.
 * ``dump`` for writing the final table to file.
 
 For a further explanation to these fields, see :ref:`Chap:CdrPlasmaJSONMobility`.
@@ -1177,7 +1218,7 @@ Photon species
 As for the plasma species, photon species (for including radiative transfer) are included by an array ``photon species``.
 For each species, the required fields are
 
-* ``name`` For setting the species name.
+* ``name`` For setting the species name, letters, digits and underscores as for the plasma species.
 * ``kappa`` For specifying the absorption coefficient. 
 
 Currently, ``kappa`` can be either
@@ -1360,7 +1401,7 @@ Reactions of the above type are handled by a JSON array ``plasma reactions``, wi
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "lookup": "constant",
 	 "rate": 1E-30
        }
@@ -1401,12 +1442,12 @@ For example, if we have a model which tracks the species :math:`e` and :math:`\t
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "lookup": "constant",
 	 "rate": 1E-30
        },     
        {
-         "reaction": "e + O2+ -> ",
+         "reaction": "e + O2_plus -> ",
 	 "lookup": "constant",
 	 "rate": 1E-30
        }
@@ -1427,7 +1468,7 @@ For example:
    {"plasma reactions":
      [
        {
-         "reaction": "N2+ + N2 + @ -> N4+ + @",
+         "reaction": "N2_plus + N2 + @ -> N4_plus + @",
 	 "@": ["N2", "O2"],
 	 "lookup": "constant",
 	 "rate": 1E-30
@@ -1453,7 +1494,7 @@ For example:
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "lookup": "constant",
 	 "rate": 1E-30
        }
@@ -1475,7 +1516,7 @@ Single-temperature rates
      {"plasma reactions":
        [
          {
-           "reaction": "e + M+ ->",
+           "reaction": "e + M_plus ->",
 	   "lookup": "functionT A",
 	   "T": "e",
 	   "c1": 1.138
@@ -1504,7 +1545,7 @@ Two-temperature rates
      {"plasma reactions":
        [
          {
-           "reaction": "e + O2 + O2 -> O2- + O2",
+           "reaction": "e + O2 + O2 -> O2_minus + O2",
 	   "lookup": "functionT1T2 A",
 	   "T1": "O2",
 	   "T2": "e",
@@ -1528,12 +1569,12 @@ For example, to include the reactions :math:`e \rightarrow e + e + M^+` and :mat
      {"plasma reactions":
        [
          {
-           "reaction": "e -> e + e + M+",
+           "reaction": "e -> e + e + M_plus",
 	   "lookup": "alpha*v",
 	   "species": "e"
          },
          {
-           "reaction": "e -> M-",
+           "reaction": "e -> M_minus",
 	   "lookup": "eta*v",
 	   "species": "e"
          }	 
@@ -1554,12 +1595,12 @@ For example:
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# O2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "spacing": "exponential",
@@ -1572,7 +1613,7 @@ For example:
 
 The ``file`` field specifies which field to read the reaction rate from, while ``header`` indicates where in the file the reaction rate is found.
 The file parser will read the files below the header line until it reaches an empty line.
-The fields ``E/N`` and ``rate/N`` indicate the columns where the reduced electric field and reaction rates are stored.
+The fields ``E/N`` and ``rate`` indicate the columns where the reduced electric field and reaction rates are stored.
 
 The final fields ``min E/N``, ``max E/N``, and ``points`` are formatting fields that trim the range of the data input and organizes the data along a table with ``points`` entries.
 As with the mobilities (see :ref:`Chap:CdrPlasmaJSONMobility`), the ``spacing`` argument determines whether or not the internal interpolation table uses uniform or exponential grid point spacing.
@@ -1584,7 +1625,7 @@ ___________________
 Collisional quenching
 ^^^^^^^^^^^^^^^^^^^^^
 
-To quench a reaction, include a field ``quenching_pressure`` and specify the *quenching pressure* (in atmospheres).
+To quench a reaction, include a field ``quenching pressure`` and specify the *quenching pressure* in Pascal.
 When computing reaction rates, the rate for the reaction will be modified as
 
 .. math::
@@ -1592,10 +1633,6 @@ When computing reaction rates, the rate for the reaction will be modified as
    k \rightarrow k\frac{p_q}{p_q + p}
 
 where :math:`p^q` is the quenching pressure and :math:`p = p(\mathbf{x})` is the gas pressure.
-
-.. important::
-
-   The quenching pressure should be specified in Pascal. 
 
 For example:
 
@@ -1608,8 +1645,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# N2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "points": 1000,
@@ -1641,8 +1678,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# N2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "points": 1000,
@@ -1675,8 +1712,8 @@ For example:
          "lookup": "table E/N",
 	 "file": "transport_file.txt",
 	 "header": "# N2 ionization (E/N, rate/N)",
-	 "E/N ": 0,
-	 "rate/N": 1,
+	 "E/N": 0,
+	 "rate": 1,
 	 "min E/N": 10,
 	 "max E/N": 1000,
 	 "points": 1000,
@@ -1714,7 +1751,7 @@ It is possible to have ``CdrPlasmaJSON`` include the reaction rates in the HDF5 
    {"plasma reactions":
      [
        {
-         "reaction": "e + O2 -> e + e + O2+",
+         "reaction": "e + O2 -> e + e + O2_plus",
 	 "plot": true,
 	 "lookup": "constant",
 	 "rate": 1E-30,
@@ -1807,7 +1844,7 @@ For example:
 
    {"photo reactions":
      [
-       {"reaction": "Y + O2 -> e + O2+"},
+       {"reaction": "Y + O2 -> e + O2_plus"},
      ]
    }
 
@@ -1848,7 +1885,7 @@ For example:
    {"photo reactions":
      [
        {
-         "reaction": "Y + O2 -> e + O2+",
+         "reaction": "Y + O2 -> e + O2_plus",
 	 "helmholtz": {
 	   "A": 1.1E-4,
 	   "lambda": 0.0415,
@@ -1869,7 +1906,7 @@ For example, to completely turn off the photoreaction above:
    {"photo reactions":
      [
        {
-         "reaction": "Y + O2 -> e + O2+",
+         "reaction": "Y + O2 -> e + O2_plus",
 	 "helmholtz": {
 	   "A": 1.1E-4,
 	   "lambda": 0.0415,
@@ -1910,7 +1947,7 @@ For example, the following specification will set secondary emission efficiencie
  {"electrode reactions":
    [
      { "reaction": "@ -> e",
-       "@": ["N2+", "O2+", "N4+", "O4+", "O2+N2"],
+       "@": ["N2_plus", "O2_plus", "N4_plus", "O4_plus"],
        "lookup": "constant",
        "value": 1E-4
      }
@@ -1918,7 +1955,7 @@ For example, the following specification will set secondary emission efficiencie
   "dielectric reactions":
    [
      { "reaction": "@ -> e",
-       "@": ["N2+", "O2+", "N4+", "O4+", "O2+N2"],
+       "@": ["N2_plus", "O2_plus", "N4_plus", "O4_plus"],
        "lookup": "constant",
        "value": 1E-3
      }
@@ -1946,15 +1983,11 @@ A similar threshold is used when coarsening grid cells.
 Setting up a new problem
 ========================
 
-New problems that use the ``CdrPlasma`` physics model are best set up by using the Python tools provided with the module.
-A full description is available in the ``README.md`` file contained in the folder:
-
-.. literalinclude:: ../../../../Physics/CdrPlasma/README.md
-   :language: markdown
-              
-To see the list of available options type
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   cd $DISCHARGE_HOME/Physics/CdrPlasma
-   python setup.py --help
+   discharge new CdrPlasma mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/CdrPlasma/Templates/case.json`, sets the options of ``CdrPlasmaGodunovStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceCdrPlasmaGodunovStepper`.
