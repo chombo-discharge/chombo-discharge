@@ -540,8 +540,9 @@ ParticleMergeStepper::initialData()
   m_solver->remap();
   m_solver->depositParticles();
 
+  // Unit mobility, so the velocity field is the drift velocity.
   m_solver->setParticleDiffusion(m_diffCo);
-  m_solver->setParticleMobility(m_mobility);
+  m_solver->setParticleMobility(1.0);
   m_solver->interpolateVelocities();
 }
 
