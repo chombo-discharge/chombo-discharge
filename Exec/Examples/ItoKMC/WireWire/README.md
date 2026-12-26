@@ -1,30 +1,27 @@
 ## Exec/Examples/ItoKMC/WireWire
 
-This example (which is a work-in-progress) runs 2D model of a Townsend/streamer in a twisted wire configuration.
-The input scripts and plasma chemistry are defined in
+This example (which is a work in progress) runs a model of a Townsend or streamer discharge between two twisted
+insulated wires (`wirewire.ebg`), with voltage fractions 0.5 and -0.5. It uses the Ito-KMC model.
+For an explanation of the chemistry parameters, see the
+[chombo-discharge documentation](https://chombo-discharge.github.io/chombo-discharge/Applications/ItoKMC.html#json-0d-chemistry-interface).
 
-* Plasma chemistry: chemistry.json
-* Input files: example.inputs
+Case files:
 
-This model uses an Ito-KMC model.
-For a further explanation to the parameters in the chemistry file, see the [chombo-discharge documentation](https://chombo-discharge.github.io/chombo-discharge/Applications/ItoKMC.html#json-0d-chemistry-interface).
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
 
-# Compilation
+Data files:
 
-To compile:
+* `bolsig_air.dat`: transport data for air, computed with BOLSIG+.
+* `chemistry.json`: the plasma chemistry, with comments. The case files hold the same chemistry in
+  `stepper.physics.chemistry` and do not read this file.
 
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=2 program```
+To run:
 
-To run with MPI:
+```
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
+```
 
-```mpirun -np <num_proc> program2d.*ex example.inputs
-
-or in 3D
-
-```mpirun -np <num_proc> program3d.*ex example.inputs
-
-The user can select between different algorithms and initial conditions in the input script and chemistry file.
-
-# Output
-
-Output is given to HDF5 files in the plt folder.
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
+The algorithms and initial conditions are set in the case files. Output is written to HDF5 files in the `plt` folder.

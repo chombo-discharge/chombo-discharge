@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plt_vars": ["levelset", "mpi_rank"],
+    "grow_geo_tags": 0,
+    "refine_angles": 15.0,
+    "refine_electrodes": 2
+  },
+  "mesh": {
+    "lo_corner": [-0.04, 0.0, 0.0],
+    "hi_corner": [0.04, 0.04, 0.0],
+    "coarsest_domain": [128, 64, 0],
+    "max_eb_depth": 6,
+    "buffer_size": 4,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 0
+  },
+  "geometry": {
+    "file": "profile_2d.ebg"
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.y.hi": ["neumann", 0.0],
+      "plt_vars": ["phi", "rho", "E", "Esol", "sigma"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    }
+  }
+}

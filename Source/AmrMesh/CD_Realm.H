@@ -26,6 +26,7 @@
 #include <CD_ParticleGhostMask.H>
 #include <CD_PetscGrid.H>
 #include <CD_ScratchPool.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -84,6 +85,13 @@ public:
    * @brief Destructor
    */
   ~Realm();
+
+  /**
+   * @brief The options of the realms, which form the mesh.realm block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Full define function
@@ -1086,14 +1094,14 @@ protected:
    * grown by a_ghost cells) covers the cell, together with the owning/receiving rank. Uses a
    * NeighborIterator to enumerate the abutting boxes, so the build is fully box-local -- no coarsen/refine
    * and no Copier -- and each box fills its own CSR in two passes (count, then packed fill).
-   * NeighborIterator returns grow-by-one (abutting) neighbours only; this loses nothing because every box
+   * NeighborIterator returns grow-by-one (abutting) neighbors only; this loses nothing because every box
    * is min_block_size-aligned and AmrMesh::sanityCheck enforces a_ghost < min_block_size, so two
    * non-abutting same-level boxes are always at least min_block_size (> a_ghost) apart and can never reach
    * into each other's ghost region. Periodic boundaries are not handled.
    * @param[out] a_mask   Per-box CSR ghost mask over a_dbl to fill.
-   * @param[in]  a_dbl    This level's grids (both the source cells and the neighbour targets).
+   * @param[in]  a_dbl    This level's grids (both the source cells and the neighbor targets).
    * @param[in]  a_domain Problem domain at this level's resolution.
-   * @param[in]  a_ghost  Ghost width (cells) defining each neighbour's grown region.
+   * @param[in]  a_ghost  Ghost width (cells) defining each neighbor's grown region.
    */
   void
   defineParticleGhostMaskSameLevel(LayoutData<ParticleGhostMask>& a_mask,

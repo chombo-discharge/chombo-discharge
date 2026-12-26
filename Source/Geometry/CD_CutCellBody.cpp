@@ -449,7 +449,7 @@ CutCellBody::defineDegenerate(const CutCellSurface& a_surface, const Kind a_kind
     m_trueBoundaryArea = length;
     m_normal           = areaVector / length;
 
-    // the boundary here is the covered face, so its centroid is that face's own centre. A
+    // the boundary here is the covered face, so its centroid is that face's own center. A
     // regular cell has at most one such face: two would leave a corner with no edge towards
     // the fluid side, which classify reads as cut.
     if (a_kind == Kind::Regular) {
@@ -608,7 +608,7 @@ CutCellBody::mergeCoplanar(const Polygon* a_in, const int a_num, Polygon* a_out,
       return false;
     }
 
-    // drop vertices that sit on the straight line between their neighbours
+    // drop vertices that sit on the straight line between their neighbors
     Polygon& out = a_out[a_numOut];
 
     out.m_numVertices = 0;
@@ -639,7 +639,7 @@ CutCellBody::mergeCoplanar(const Polygon* a_in, const int a_num, Polygon* a_out,
       // seam, and dropping it would leave their two segments meeting the middle of one of ours: watertight, but
       // not a shared edge. The children sit at plus and minus a quarter, so their boundaries in the face are at
       // exactly zero. Such a vertex is kept even where it falls on a straight run, and even where it sits on the
-      // face's own boundary and so splits an edge that the neighbouring face carries whole -- weldTJunctions
+      // face's own boundary and so splits an edge that the neighboring face carries whole -- weldTJunctions
       // puts it into that face too before the interface is closed.
       const int faceDir = a_in[0].m_face / 2;
 
@@ -917,7 +917,7 @@ CutCellBody::snapFace(const int a_dir, const int a_side, const bool a_neighbourI
 
   m_numPolygons = kept;
 
-  // A neighbour that holds no solid says the whole face is open.
+  // A neighbor that holds no solid says the whole face is open.
   {
     if (m_numPolygons >= s_maxPolygons) {
       return false;
@@ -2176,7 +2176,7 @@ CutCellBody::cutChild(CutCellBody& a_child, const int a_which) const noexcept
     return true;
   }
 
-  // Into the child's own frame: its centre sits a quarter of a cell from this one's, and a length here is
+  // Into the child's own frame: its center sits a quarter of a cell from this one's, and a length here is
   // half of one there.
   RealVect centre;
 
@@ -2333,7 +2333,7 @@ CutCellBody::cutChild(CutCellBody& a_child, const int a_which) const noexcept
     return true;
   }
 
-  // Into the child's own frame: its centre sits a quarter of a cell from this one's, and a length here is
+  // Into the child's own frame: its center sits a quarter of a cell from this one's, and a length here is
   // half of one there.
   RealVect centre;
 
@@ -2964,7 +2964,7 @@ CutCellBody::fillNode(IrregNode&           a_node,
       Vector<Real>     areaFrac;
       Vector<RealVect> faceCentroid;
 
-      // a neighbour inside the domain is inside the ghost region the flags were built on
+      // a neighbor inside the domain is inside the ghost region the flags were built on
       CH_assert(!a_domain.contains(shifted) || a_regIrregCovered.box().contains(shifted));
 
       // the face polygons are oriented outward before their areas are summed, so a net
@@ -2987,7 +2987,7 @@ CutCellBody::fillNode(IrregNode&           a_node,
       // A face with no area open to flux carries no arc either. The aperture is forced to an
       // exact zero rather than a small number, and two cut cells sharing a face compute it from
       // the same crossings, so they cannot disagree about whether the face is there. The one
-      // exception is a regular neighbour, which is full and whose faces are open by definition:
+      // exception is a regular neighbor, which is full and whose faces are open by definition:
       // withholding the arc on that side leaves the two cells disagreeing about the face and
       // EBGraph stops.
       const bool neighbourIsRegular = a_domain.contains(shifted) && a_regIrregCovered(shifted, 0) == 1;
@@ -3091,7 +3091,7 @@ CutCellBody::fillAxisymmetricMoments(IrregNode& a_node, const Real a_radius, con
   // are, up to a factor dz, those of the piece with its r-extent stretched by dr/dz
   const Real stretch = a_dx[0] / a_dx[1];
 
-  // integrals over the fluid of 1, x, y, x^2 and xy, with x the offset in r from the cell centre
+  // integrals over the fluid of 1, x, y, x^2 and xy, with x the offset in r from the cell center
   Real area = 0.0;
   Real mx   = 0.0;
   Real my   = 0.0;
@@ -3166,7 +3166,7 @@ CutCellBody::fillAxisymmetricMoments(IrregNode& a_node, const Real a_radius, con
     a_node.m_volCentroid[0] -= shift;
   }
 
-  // EBData stores the length of the area vector in units of an r-face at the cell centre, whose area is r_c dz
+  // EBData stores the length of the area vector in units of an r-face at the cell center, whose area is r_c dz
   const Real boundaryArea = boundaryVector.vectorLength();
 
   a_node.m_hasBndryAreaAndNormal = true;

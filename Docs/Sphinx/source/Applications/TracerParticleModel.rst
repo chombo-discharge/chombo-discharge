@@ -12,7 +12,7 @@ The module can trace particles passively in a fixed velocity field.
 
 The model consists of the following implementation files:
 
-* :file:`CD_TracerParticleStepper.H`, which implements :ref:`Chap:TimeStepper` as a subclass ``TracerParticleStepper``.
+* :file:`CD_TracerParticleStepper.H`, which implements :ref:`Chap:TimeStepper` as a subclass :doxy:`TracerParticleStepper <classPhysics_1_1TracerParticle_1_1TracerParticleStepper>`.
 
 .. note::
 
@@ -38,23 +38,26 @@ _____________________
 Solver configuration
 --------------------
 
-The ``TracerParticleStepper`` class comes with user-configurable input options that can be adjusted at runtime.
-These configuration options are given below.
+The ``TracerParticleStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "TracerParticleStepper"``.
+Its options are:
 
-.. literalinclude:: ../../../../Physics/TracerParticle/CD_TracerParticleStepper.options
-   :language: text
+* ``velocity_field``: ``"diagonal"`` (unit velocity in every coordinate direction) or ``"rotational"`` (rotation about the :math:`z`-axis with an angular velocity of 1/s).
+* ``initial_particles``: the number of particles drawn uniformly over the domain at the start. Particles inside the embedded boundary are removed.
+* ``integration``: the time integrator for the particle positions, ``"euler"``, ``"rk2"`` (Heun's method) or ``"rk4"``.
+* ``cfl``: the time step as a fraction of the largest step at which no particle moves more than one cell in any direction.
+* ``tracer``: the options of the tracer particle solver.
+* ``verbosity``: the amount of diagnostic output from the stepper.
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceTracerParticleStepper`.
 
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/TracerParticle` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/TracerParticle/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new TracerParticle mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/TracerParticle/Templates/case.json`, sets the options of ``TracerParticleStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceTracerParticleStepper`.

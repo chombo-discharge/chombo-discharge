@@ -22,32 +22,40 @@
 // Chombo includes
 #include <SPMD.H>
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_Random.H>
+#include <CD_Case.H>
 #include <CD_Location.H>
 #include <CD_Units.H>
 #include <CD_NamespaceHeader.H>
+
+inline const Options&
+Random::options()
+{
+  static const Options table = Options("random", "Random numbers")
+                                 .add<int>("seed",
+                                           "Seed of the random numbers. Every rank and thread adds its index, so the "
+                                           "numbers depend on the number of ranks and threads. Negative draws a seed "
+                                           "from the clock and writes it to pout. A restart seeds again")
+                                 .defaultValue(0);
+
+  return table;
+}
 
 inline void
 Random::seed()
 {
   if (!s_seeded) {
-    ParmParse pp("Random");
+    const Case::Json block = Case::active().block("random", Random::options(), "Random");
 
-    if (pp.contains("seed")) {
-      int seed;
-      pp.get("seed", seed);
-      if (seed < 0) {
-        Random::setRandomSeed();
-      }
-      else {
-        Random::setSeed(seed);
-      }
+    const int seed = Random::options().value<int>(block, "seed");
+
+    if (seed < 0) {
+      Random::setRandomSeed();
     }
     else {
-      Random::setSeed(0);
+      Random::setSeed(seed);
     }
 
     s_seeded = true;
@@ -91,12 +99,15 @@ Random::setSeed(const int a_seed)
 inline void
 Random::setRandomSeed()
 {
-  auto seed = static_cast<int>(std::chrono::system_clock::now().time_since_epoch().count());
+  // A non-negative seed, so that giving it as random.seed repeats the run.
+  int seed = static_cast<int>(std::chrono::system_clock::now().time_since_epoch().count() & 0x7fffffff);
 
   // Special hook for MPI -- master rank broadcasts the seed and everyone increments by their processor ID.
 #ifdef CH_MPI
   MPI_Bcast(&seed, 1, MPI_INT, 0, Chombo_MPI::comm);
 #endif
+
+  pout() << "Random::setRandomSeed - drew seed = " << seed << "; set random.seed to it to repeat the run" << endl;
 
   Random::setSeed(seed);
 }

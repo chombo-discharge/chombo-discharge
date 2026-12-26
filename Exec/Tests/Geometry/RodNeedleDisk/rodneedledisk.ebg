@@ -39,7 +39,7 @@ clip      = box((0, 0, 0) - clip_half, clip_half)
 
 electrode = intersection(rotate(union(needle, rod), 90, "x"), clip)
 
-# The disk: a flat cylinder with a torus around its rim, centred at y = disk_point. It is disk_curvature thick, plus
+# The disk: a flat cylinder with a torus around its rim, centered at y = disk_point. It is disk_curvature thick, plus
 # disk_thickness.
 param disk_point     = -0.5
 param disk_radius    = 0.5

@@ -1,19 +1,22 @@
-## Examples/Electrostatics/MechShaft
+## Exec/Examples/Electrostatics/MechShaft
 
-This example solves the Poisson equation for the electric field around a simplified mechanical bushing.
-It was set up from $DISCHARGE_HOME/Physics/Electrostatics using
+This example solves the Poisson equation for the electric field around a simplified mechanical bushing: a grooved
+dielectric shaft through a live hollow electrode (`shaft.ebg`).
 
-```./setup.py -base_dir=Examples/Electrostatics -app_name=MechShaft -dim=3```
+Case files:
 
-This example will take a few minutes to complete, and should be used with MPI.
-To compile it and run it, type
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
 
-```make -s -j<num_proc> OPT=HIGH DIM=3 program```
+The 3D case takes a few minutes to complete, and should be run with MPI:
 
-To run it, type
+```
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
+```
 
-```mpirun -np <num_proc> program3d.*.ex example3d.inputs```
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
 
-The figure below shows the electric field magnitude sliced through the center of the domain. 
+The figure below shows the electric field magnitude sliced through the center of the domain.
 
 <img src="example3d.png" alt="Electric field" width="800"/>

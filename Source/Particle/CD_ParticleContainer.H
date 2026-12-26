@@ -640,7 +640,7 @@ public:
   /**
    * @brief Fill each patch's ghost halo from prebuilt Realm particle ghost masks.
    * @details A ghost particle is a transient, non-owned copy of a particle that lives in an adjacent
-   * region (a neighbouring patch on the same level, the next-coarser level, or the next-finer level) and
+   * region (a neighboring patch on the same level, the next-coarser level, or the next-finer level) and
    * overlaps this patch's ghosted box. For every valid particle, this scatters a copy to each destination
    * patch listed by the masks for the particle's cell: same-level targets from a_maskSame, next-finer
    * targets from a_maskCoarToFine, and next-coarser targets from a_maskFineToCoar. Copies are appended

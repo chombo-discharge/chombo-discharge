@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plt_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [128, 128, 128],
+    "grid_algorithm": "br",
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "coaxial2d.ebg"
+  },
+  "stepper": {
+    "type": "RadiativeTransferStepper",
+    "rte": {
+      "type": "EddingtonSP1",
+      "*": {}
+    },
+    "kappa": 5,
+    "blob_amplitude": 100000000.0,
+    "blob_radius": 0.1,
+    "blob_center": [0.5, 0.5, 0.5]
+  }
+}

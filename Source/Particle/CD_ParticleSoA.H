@@ -359,7 +359,7 @@ eqMember(A a_lhs, A a_rhs) noexcept
  * @brief Base case of the compile-time member-pointer index search (empty sequence).
  * @tparam Tup Tuple-of-member-pointer type being searched.
  * @tparam M   Member-pointer type being searched for.
- * @return The tuple size, signalling "not found".
+ * @return The tuple size, signaling "not found".
  */
 template <typename Tup, typename M>
 constexpr std::size_t

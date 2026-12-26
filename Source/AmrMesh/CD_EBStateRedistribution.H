@@ -38,42 +38,42 @@
  * Phys. 464, 2022), as an EBRedistribution.
  * @details The algorithm follows the implementation in AMReX (AMReX_EB_StateRedistribute.cpp and the files it uses).
  * A cut cell i with volume fraction kappa_i below the target volume fraction is merged with up to 2^D - 1 of its
- * neighbours: first the neighbour in the direction of the largest component of the EB normal, then, while the merged
- * volume is below the target or the normal components tie, the neighbours that complete a 2x2 (and in 3D a 2x2x2)
- * block. Each cell r is in N_r neighbourhoods, its own included. The neighbourhood of i has the weights
+ * neighbors: first the neighbor in the direction of the largest component of the EB normal, then, while the merged
+ * volume is below the target or the normal components tie, the neighbors that complete a 2x2 (and in 3D a 2x2x2)
+ * block. Each cell r is in N_r neighborhoods, its own included. The neighborhood of i has the weights
  *
- *    alpha_1(i) = (target - kappa_i)/sum(kappa_r)  on the merged neighbours r,
- *    alpha_0(r) = 1 - sum(alpha_1(i)/N_r)           on each cell r, over the neighbourhoods that contain r,
+ *    alpha_1(i) = (target - kappa_i)/sum(kappa_r)  on the merged neighbors r,
+ *    alpha_0(r) = 1 - sum(alpha_1(i)/N_r)           on each cell r, over the neighborhoods that contain r,
  *
  * the volume V_i = alpha_0(i)*kappa_i + sum(alpha_1(i)*kappa_r/N_r) and the centroid c_i (the same weighted average of
  * the cell centroids). An update phi^{n+1} = phi^n - dt*D starts from the provisional state U = phi^n - dt*D, forms the
- * neighbourhood averages Q_i with the same weights, a limited least-squares slope of Q over the neighbouring
- * neighbourhoods, and gives each cell
+ * neighborhood averages Q_i with the same weights, a limited least-squares slope of Q over the neighboring
+ * neighborhoods, and gives each cell
  *
  *    phi_r^{n+1} = (alpha_0(r)*N_r*q_r(x_r) + sum(alpha_1(i)*q_i(x_r)))/N_r,
  *
- * where q_i is the linear reconstruction of neighbourhood i and the sum runs over the merged neighbourhoods that
+ * where q_i is the linear reconstruction of neighborhood i and the sum runs over the merged neighborhoods that
  * contain r. The right-hand side returned by redistribute() is R = (phi^n - phi^{n+1})/dt, which depends on phi^n and
- * dt. A cell in no merged neighbourhood keeps R = D.
+ * dt. A cell in no merged neighborhood keeps R = D.
  *
- * The neighbourhoods reach one cell, and the slopes up to two cells, so the state and the divergence must have two
+ * The neighborhoods reach one cell, and the slopes up to two cells, so the state and the divergence must have two
  * ghost cells, filled on refinement boundaries. Cells near small cells must be single-valued.
  *
  * On AMR hierarchies the redistribution follows Barrio Sanchez et al. (arXiv:2309.06372, 2023) and AMReX
- * (ApplyMLRedistribution). Each level is redistributed separately. The neighbourhoods are centred on the valid cells of
+ * (ApplyMLRedistribution). Each level is redistributed separately. The neighborhoods are centered on the valid cells of
  * the level, those inside its grids and not covered by the finer level, but they can also contain cells that stand in
  * for another level: cells covered by the finer level, and ghost cells outside the grids of the level, which overlay
  * valid cells of the coarser level. The state of a ghost cell is that of the coarse cell under it. The stand-ins also
- * enter the slopes and the limiter. The redistribution conserves mass in each neighbourhood. Its update is split into
+ * enter the slopes and the limiter. The redistribution conserves mass in each neighborhood. Its update is split into
  * transfers between pairs of cells, the part from the slopes included, and the transfers between valid cells and
  * stand-ins are moved to the cells that the stand-ins represent:
  *
  *   - a transfer to a ghost cell goes to the coarse cell under it. As in the paper, a coarse cell with volume fraction
- *     kappa takes the fraction kappa of it, and the rest is redistributed to its neighbours with the
+ *     kappa takes the fraction kappa of it, and the rest is redistributed to its neighbors with the
  *     EBMassRedistribution operators.
  *   - a transfer to a covered cell goes to the fine cells under it, as the same change of the state in each of them.
  *     The paper instead gives it back to the valid coarse cell, which undoes the stabilization of a small coarse cell
- *     whose neighbours are all covered.
+ *     whose neighbors are all covered.
  *
  * The update is then conservative over the composite grid when the fluxes at refinement boundaries are consistent
  * between the levels.
@@ -87,13 +87,13 @@ public:
   EBStateRedistribution() = delete;
 
   /**
-   * @brief Number of ghost cells of the neighbourhood data and of the cell masks. Also the number of ghost cells needed
+   * @brief Number of ghost cells of the neighborhood data and of the cell masks. Also the number of ghost cells needed
    * in the state and the divergence.
    */
   static constexpr int s_numGhost = 2;
 
   /**
-   * @brief Constructor. Builds the neighbourhoods on all levels.
+   * @brief Constructor. Builds the neighborhoods on all levels.
    * @param[in] a_eblg             Grids on each level
    * @param[in] a_eblgCoFi         Coarsening of the grids of each level: entry l is the coarsening of the grids on
    * level l + 1.
@@ -101,7 +101,7 @@ public:
    * used.
    * @param[in] a_refinementRatios Refinement ratios between levels
    * @param[in] a_finestLevel      Finest grid level
-   * @param[in] a_order            Order of the reconstruction in the neighbourhoods: 0 (constant) or 2 (linear,
+   * @param[in] a_order            Order of the reconstruction in the neighborhoods: 0 (constant) or 2 (linear,
    * limited)
    * @param[in] a_targetVolFrac    Target volume fraction. Cut cells with a smaller volume fraction are merged.
    * @param[in] a_massRedistribution Mass redistribution operators on each level, for the corrections on refinement
@@ -138,12 +138,12 @@ public:
 
 protected:
   /**
-   * @brief Number of cells in the 3^D block around a cell, which indexes the neighbour offsets.
+   * @brief Number of cells in the 3^D block around a cell, which indexes the neighbor offsets.
    */
   static constexpr int s_numOffsets = D_TERM(3, *3, *3);
 
   /**
-   * @brief Number of components of the tracker: the number of merged neighbours, and up to 2^D - 1 neighbours.
+   * @brief Number of components of the tracker: the number of merged neighbors, and up to 2^D - 1 neighbors.
    */
   static constexpr int s_trackerComps = D_TERM(2, *2, *2);
 
@@ -218,33 +218,33 @@ protected:
   Vector<RefCountedPtr<EBMassRedistribution>> m_massRedistribution;
 
   /**
-   * @brief Neighbourhoods. Component 0 is the number of merged neighbours of the cell, components 1, 2, ... are their
+   * @brief Neighborhoods. Component 0 is the number of merged neighbors of the cell, components 1, 2, ... are their
    * offsets, as indices into the 3^D block around the cell (see offset()).
    */
   Vector<RefCountedPtr<LevelData<BaseFab<int>>>> m_tracker;
 
   /**
-   * @brief Number of neighbourhoods that each cell is in, its own included.
+   * @brief Number of neighborhoods that each cell is in, its own included.
    */
   Vector<RefCountedPtr<LevelData<BaseFab<int>>>> m_numNbhd;
 
   /**
-   * @brief Weights. Component 0 is alpha_0 of the cell, component 1 is alpha_1 of the neighbourhood of the cell.
+   * @brief Weights. Component 0 is alpha_0 of the cell, component 1 is alpha_1 of the neighborhood of the cell.
    */
   Vector<RefCountedPtr<LevelData<FArrayBox>>> m_alpha;
 
   /**
-   * @brief Volume of the neighbourhood of each cell.
+   * @brief Volume of the neighborhood of each cell.
    */
   Vector<RefCountedPtr<LevelData<FArrayBox>>> m_nbhdVol;
 
   /**
-   * @brief Centroid of the neighbourhood of each cell, relative to the cell centre in units of the cell size.
+   * @brief Centroid of the neighborhood of each cell, relative to the cell center in units of the cell size.
    */
   Vector<RefCountedPtr<LevelData<FArrayBox>>> m_nbhdCentroid;
 
   /**
-   * @brief Neighbours in the 3^D block around each merged cell that are connected to it, as a bit mask over the
+   * @brief Neighbors in the 3^D block around each merged cell that are connected to it, as a bit mask over the
    * offsets. Used in the slopes.
    */
   Vector<RefCountedPtr<LevelData<BaseFab<int>>>> m_connected;
@@ -255,12 +255,12 @@ protected:
   Vector<RefCountedPtr<LayoutData<bool>>> m_activeBox;
 
   /**
-   * @brief Scratch: neighbourhood averages Q.
+   * @brief Scratch: neighborhood averages Q.
    */
   Vector<RefCountedPtr<LevelData<FArrayBox>>> m_nbhdAverage;
 
   /**
-   * @brief Scratch: limited slopes of the merged neighbourhoods.
+   * @brief Scratch: limited slopes of the merged neighborhoods.
    */
   Vector<RefCountedPtr<LevelData<FArrayBox>>> m_slopes;
 
@@ -328,7 +328,7 @@ protected:
    * @param[in] a_ebisbox EB geometry of the grid box, defined at least s_numGhost cells around it.
    * @param[in] a_domain  Domain of the level.
    * @param[in] a_iv      Cell
-   * @return The centroid as an offset from the cell centre in units of the cell size; zero except in single-valued cut
+   * @return The centroid as an offset from the cell center in units of the cell size; zero except in single-valued cut
    * cells.
    */
   static RealVect
@@ -351,15 +351,15 @@ protected:
            const IntVect&       a_iv) noexcept;
 
   /**
-   * @brief Build the neighbourhood data on one level.
+   * @brief Build the neighborhood data on one level.
    * @param[in] a_level           Grid level
    */
   void
   defineLevel(const int a_level) noexcept;
 
   /**
-   * @brief Find the neighbours that a small cut cell merges with.
-   * @param[out] a_offsets   Offsets of the merged neighbours.
+   * @brief Find the neighbors that a small cut cell merges with.
+   * @param[out] a_offsets   Offsets of the merged neighbors.
    * @param[in]  a_iv        Cell
    * @param[in]  a_normal    EB normal of the cell in the unit cell, pointing into the fluid.
    * @param[in]  a_ebisbox   EB geometry of the grid box.
@@ -377,15 +377,15 @@ protected:
                   const ProblemDomain&  a_domain) const noexcept;
 
   /**
-   * @brief Compute the limited slope of the neighbourhood average at a merged cell.
+   * @brief Compute the limited slope of the neighborhood average at a merged cell.
    * @param[in] a_iv          Merged cell
-   * @param[in] a_average     Neighbourhood averages
-   * @param[in] a_centroid    Neighbourhood centroids
+   * @param[in] a_average     Neighborhood averages
+   * @param[in] a_centroid    Neighborhood centroids
    * @param[in] a_ebisbox     EB geometry of the grid box.
    * @param[in] a_coveredByFiner  Cells covered by the finer level, around the grid box.
    * @param[in] a_coarseFineGhost Cells inside the domain but outside the grids of the level, around the grid box.
    * @param[in] a_domain      Domain of the level.
-   * @param[in] a_connected   Connected neighbours of the merged cell (bit mask over the 3^D block)
+   * @param[in] a_connected   Connected neighbors of the merged cell (bit mask over the 3^D block)
    * @return The slope, in units of the state per cell size.
    */
   RealVect
