@@ -347,7 +347,7 @@ with the factors ``max_particle_advection_cfl`` (default 10), ``max_particle_dif
 ``max_particle_advection_diffusion_cfl`` (both unlimited by default), ``fluid_advection_diffusion_cfl`` (default 0.5,
 at most 0.9), ``relax_dt_factor`` (default 500) and ``physics_dt_factor`` (default 1).
 The result is then raised to the lower bounds ``min_particle_*_cfl`` (default 0), limited to grow or shrink by at most
-the factors ``max_growth_dt`` and ``max_shrink_dt`` from the previous step, and finally clamped to
+the factors ``max_dt_growth`` and ``max_dt_shrink`` from the previous step, and finally clamped to
 [``min_dt``, ``max_dt``], which override everything else.
 
 The physics time step is the smallest, over all cells, of
@@ -388,9 +388,9 @@ The stepper publishes the variables of its solvers under their blocks (``stepper
    * - ``stepper.solid``
      - The solid species densities, one component per species (only with solid species).
    * - ``stepper.conductivity``, ``stepper.J``
-     - The conductivity and current density, computed for plot files only; enabled by ``plt_vars``.
+     - The conductivity and current density, computed for plot files only; enabled by ``plot_vars``.
    * - ``stepper.particles_per_patch``
-     - The number of computational particles per patch; enabled by ``plt_vars``.
+     - The number of computational particles per patch; enabled by ``plot_vars``.
    * - ``stepper.physics.<name>``
      - The plot variables of the plasma model (for ``ItoKMCJSON``: gas state, molar fractions, reaction rates and
        Townsend coefficients that the chemistry asks to plot).
@@ -412,7 +412,7 @@ The stepper ``ItoKMCBackgroundEvaluator``
 (:doxy:`ItoKMCBackgroundEvaluator <classPhysics_1_1ItoKMC_1_1ItoKMCBackgroundEvaluator>`) is
 ``ItoKMCGodunovStepper`` with a check on how far space charge has changed the field.
 It computes the space-charge-free field and stops the run when the largest field has grown by more than
-``max_field_exit_crit``, or the field in any cell differs from it by more than ``rel_field_exit_crit`` (relative).
+``max_field_growth``, or the field in any cell differs from it by more than ``rel_field_growth`` (relative).
 It is used to evolve a background ionization until it starts affecting the field.
 
 .. _Chap:ItoKMCPhysics:
@@ -461,7 +461,7 @@ Other options of the ``physics`` block:
   the chemistry, to ``print_rates_filename`` (default ``fluid_rates.dat``), for :math:`E/N` from
   ``print_rates_minEN`` to ``print_rates_maxEN`` (default 1 to 1000 Td) at ``print_rates_num_points`` points (default
   200) with ``print_rates_spacing`` (default ``exponential``), evaluated at ``print_rates_pos``.
-* ``verbose``: trace the parser.
+* ``verbosity``: above 0, trace the parser.
 
 The top level of the chemistry has the keys
 

@@ -41,14 +41,14 @@ Fundamentally, there are only two types of HDF5 files written:
 1. Plot files, containing plots of simulation data.
 2. Checkpoint files, which are binary files used for restarting a simulation from a given time step. 
 
-The driver writes the output files at the intervals of ``driver.plot_interval`` (or ``driver.output_dt``) and ``driver.checkpoint_interval``, and each solver chooses what goes into the plot files with its ``plt_vars`` option.
+The driver writes the output files at the intervals of ``driver.plot_interval`` (or ``driver.plot_dt``) and ``driver.checkpoint_interval``, and each solver chooses what goes into the plot files with its ``plot_vars`` option.
 For example, the CDR solvers can plot the density ``phi``, the drift velocity ``vel``, the diffusion coefficient ``dco``, the source term ``src`` and the flux at the embedded boundary ``ebflux``:
 
 .. code-block:: json
 
    "cdr": {
      "type": "CdrCTU",
-     "*": { "plt_vars": ["phi", "vel"] }
+     "*": { "plot_vars": ["phi", "vel"] }
    }
 
 An empty list, ``[]``, plots none of the solver's variables.

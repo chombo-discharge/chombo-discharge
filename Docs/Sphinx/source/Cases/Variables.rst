@@ -38,7 +38,7 @@ A solver of a single species, such as the CDR solver of ``AdvectionDiffusion``, 
 
 In a plot file, a vector variable is written as one component per direction, with ``.x``, ``.y`` and ``.z`` appended (``stepper.field.E.x``), and a variable with named components with the component name appended (``driver.levelset.gas``).
 
-A solver publishes every variable it can plot, and its ``plt_vars`` option selects the ones that go into the plot files; the driver's ``driver.plt_vars`` does the same for the driver.
+A solver publishes every variable it can plot, and its ``plot_vars`` option selects the ones that go into the plot files; the driver's ``driver.plot_vars`` does the same for the driver.
 Derived variables, diagnostics and tagger conditions can read every published variable that is a scalar or a vector and that is defined in the cells (not only on the embedded boundary), whether it is plotted or not.
 The exceptions are ``stepper.conductivity`` and ``stepper.J`` of ``ItoKMC``, which are computed only for the plot files and can be read only when they are plotted.
 

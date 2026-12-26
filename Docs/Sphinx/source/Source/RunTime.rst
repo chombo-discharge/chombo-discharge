@@ -79,12 +79,12 @@ Outputs of earlier segments from steps later than the one this segment starts fr
 It then does one of three things:
 
 **A fresh run.**
-The geometry is generated with ``driver.geometry_generation`` and the cut cells built on every level the mesh may use; the time stepper registers its realms; the ``AmrMesh`` makes the initial grids from the geometric refinement tags; the time stepper sets up its solvers, which register their operators with the ``AmrMesh``; data is allocated and ``initialData`` fills it.
+The geometry is generated with ``driver.geometry_generator`` and the cut cells built on every level the mesh may use; the time stepper registers its realms; the ``AmrMesh`` makes the initial grids from the geometric refinement tags; the time stepper sets up its solvers, which register their operators with the ``AmrMesh``; data is allocated and ``initialData`` fills it.
 With ``driver.do_init_load_balance`` the grids are load balanced with the time stepper's loads and the initial data is set again.
 ``driver.initial_regrids`` regrids follow, each with the cell tagger and new initial data, so that the initial grids can resolve the initial data; then ``postInitialize``, and the plot file of step 0 if plot files are written.
 
 **A restart** (``driver.restart = N``).
-The geometry is generated again, or with polyhedral geometry read from the graph file the checkpointed run wrote; the grids, the solver data and the time and step come from :file:`<output_directory>/chk/<output_names>.check<N>.<dim>d.hdf5`; then ``postCheckpointSetup`` and ``driver.initial_regrids`` regrids without new initial data.
+The geometry is generated again, or with polyhedral geometry read from the graph file the checkpointed run wrote; the grids, the solver data and the time and step come from :file:`<output_directory>/chk/<output_name>.check<N>.<dim>d.hdf5`; then ``postCheckpointSetup`` and ``driver.initial_regrids`` regrids without new initial data.
 See :ref:`Chap:RestartingSimulations`.
 
 **Geometry only** (``driver.geometry_only``).
@@ -108,7 +108,7 @@ The time-step loop
 
      regridQ [label="regrid due?\n(regrid_interval, or the\nstepper asks)", shape=diamond];
      regrid  [label="regrid: cell tags + geometric tags,\nnew grids, load balance each realm,\noperators, solvers, tagger"];
-     dt      [label="dt = computeDt()\nshortened to land on output_dt\nand stop_time"];
+     dt      [label="dt = computeDt()\nshortened to land on plot_dt\nand stop_time"];
      advance [label="advance(dt)\n(the stepper may take another dt)"];
      out     [label="plot file, checkpoint file,\ndiagnostics row when due"];
      reread  [label="case file changed? read it again;\nparseRuntimeOptions() on Driver,\nAmrMesh, stepper, tagger"];
@@ -127,10 +127,10 @@ The time-step loop
 #. **Regrid** every ``driver.regrid_interval`` steps, or when the time stepper asks for it (never in the first step, and never with ``mesh.max_sim_depth`` 0).
    The cell tagger's tags, grown by its buffer, are joined with the geometric tags; the ``AmrMesh`` makes new grids, adding at most one level per regrid; each realm is load balanced with the time stepper's loads; the operators, the solvers and the cell tagger are regridded.
    See :ref:`Chap:DriverRegridding`.
-#. **Time step.** ``computeDt()`` gives the time step, which is shortened to land on the next multiple of ``driver.output_dt`` and on ``driver.stop_time``.
+#. **Time step.** ``computeDt()`` gives the time step, which is shortened to land on the next multiple of ``driver.plot_dt`` and on ``driver.stop_time``.
    A time step smaller than :math:`10^{-5}` of the first one writes a crash file and stops the run.
 #. **Advance.** ``advance(dt)`` advances the solvers and returns the time step it actually took.
-#. **Output.** A plot file every ``driver.plot_interval`` steps or at multiples of ``driver.output_dt``, a checkpoint file every ``driver.checkpoint_interval`` steps, each also at the last step when switched on; a row of the diagnostics file when due (:ref:`Chap:Diagnostics`).
+#. **Output.** A plot file every ``driver.plot_interval`` steps or at multiples of ``driver.plot_dt``, a checkpoint file every ``driver.checkpoint_interval`` steps, each also at the last step when switched on; a row of the diagnostics file when due (:ref:`Chap:Diagnostics`).
    Plot files hold the published and derived variables (:ref:`Chap:OutputFiles`).
 #. **Settings that change while running.** The case file is read again if it changed, with the command-line overrides applied again.
    A file that cannot be parsed, or with a block that is no longer valid for the class that read it, is reported and the previous settings are kept.

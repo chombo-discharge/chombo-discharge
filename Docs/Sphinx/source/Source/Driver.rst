@@ -41,7 +41,7 @@ What happens next depends on the case.
 
 **Fresh run**
 
-#. The cut-cell geometry is generated with the method chosen by ``driver.geometry_generation`` (see :ref:`Chap:GeometryGeneration`).
+#. The cut-cell geometry is generated with the method chosen by ``driver.geometry_generator`` (see :ref:`Chap:GeometryGeneration`).
    With the polyhedral generator, a run that writes checkpoints also writes the geometry graph to a file, so that a restart continues on exactly the same geometry.
 #. The time stepper registers its realms, and the geometric tags are collected (see :ref:`Chap:RefinementPhilosophy`).
 #. :ref:`Chap:AmrMesh` makes the initial grids from the geometric tags alone.
@@ -77,13 +77,13 @@ In outline, ``Driver::run`` does the following:
       if (step % regrid_interval == 0 or stepper.needToRegrid()):
          regrid()                                 // not before the first step
       dt = stepper.computeDt()                    // except on the first step
-      shorten dt to land on the next multiple of output_dt, and on stop_time
+      shorten dt to land on the next multiple of plot_dt, and on stop_time
       dt    = stepper.advance(dt)                 // may return a different step
       time += dt
       step += 1
       stepper.synchronizeSolverTimes(step, time, dt)
 
-      write the plot file        (every plot_interval steps or every output_dt, and at the end)
+      write the plot file        (every plot_interval steps or every plot_dt, and at the end)
       write the checkpoint file  (every checkpoint_interval steps, and at the end)
       write a diagnostics row    (every diagnostics_interval steps or diagnostics_dt)
       re-read the case file and apply the options that can change while running
@@ -133,11 +133,11 @@ Every option is listed with its default and description in :ref:`Chap:ReferenceC
 They fall into a few groups:
 
 * **Stopping**: ``stop_time`` and ``max_steps`` (the run stops at whichever comes first), and ``start_time`` for a fresh run.
-* **Plot and diagnostics output**: ``plot_interval`` or ``output_dt``, ``diagnostics_interval`` or ``diagnostics_dt``, ``max_plot_depth``, ``num_plot_ghost``, ``plt_vars`` (the ``Driver``'s own plot variables: tags, MPI rank, level set and loads), ``output_directory`` and ``output_names``.
+* **Plot and diagnostics output**: ``plot_interval`` or ``plot_dt``, ``diagnostics_interval`` or ``diagnostics_dt``, ``max_plot_depth``, ``num_plot_ghost``, ``plot_vars`` (the ``Driver``'s own plot variables: tags, MPI rank, level set and loads), ``output_directory`` and ``output_name``.
 * **Checkpoints and restarts**: ``checkpoint_interval``, ``restart`` (the step to restart from) and ``superseded`` (what happens to output of earlier runs that lies after the restart step).
 * **Regrids**: ``regrid_interval``, ``initial_regrids``, ``do_init_load_balance`` and ``allow_coarsening``.
 * **Geometric refinement**: ``refine_electrodes``, ``refine_dielectrics``, ``refine_angles`` and ``grow_geo_tags`` (see :ref:`Chap:RefinementPhilosophy`).
-* **Geometry generation**: ``geometry_generation`` (``polyhedral``, the default, ``chombo-discharge`` or ``chombo``), ``geometry_scan_level`` and ``geometry_only``.
+* **Geometry generation**: ``geometry_generator`` (``polyhedral``, the default, ``scan`` or ``chombo``), ``geometry_scan_level`` and ``geometry_only``.
 * **Diagnostics of the run itself**: ``verbosity``, ``profile``, ``write_memory``, ``write_loads``, ``write_regrid_files`` and ``write_restart_files``.
 
 The ``output_directory`` holds the plot and checkpoint files, the run log and the ``pout.*`` files of every run segment (see :ref:`Chap:RunSegments`).

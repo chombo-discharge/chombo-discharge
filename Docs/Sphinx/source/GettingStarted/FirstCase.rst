@@ -37,7 +37,7 @@ The case file is JSON. Its top-level blocks are the parts of the simulation:
    {
      "version": 1,
      "dim": "2",
-     "driver":   { "max_steps": 0, "plot_interval": 5, "output_names": "simulation" },
+     "driver":   { "max_steps": 0, "plot_interval": 5, "output_name": "simulation" },
      "mesh":     { "lo_corner": [-1, -1, 0], "hi_corner": [1, 1, 0], "coarsest_domain": [64, 64, 0] },
      "geometry": { "file": "roddielectric2d.ebg" },
      "stepper": {

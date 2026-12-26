@@ -25,7 +25,7 @@ The options go in the solver block, ``stepper.ode`` in the ``MeshODE`` time step
 
 .. code-block:: json
 
-   "ode": { "plt_vars": ["phi", "rhs"], "use_regrid_slopes": false }
+   "ode": { "plot_vars": ["phi", "rhs"], "use_regrid_slopes": false }
 
-``plt_vars`` takes ``phi`` and ``rhs``, or an empty list.
+``plot_vars`` takes ``phi`` and ``rhs``, or an empty list.
 See :ref:`Chap:ReferenceMeshODESolver` for all options.

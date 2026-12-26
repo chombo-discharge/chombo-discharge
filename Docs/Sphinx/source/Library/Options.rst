@@ -26,8 +26,8 @@ A class declares its table in a static function, conventionally ``options()``:
                                     .defaultValue(0.5)
                                     .runtime()
                                     .add<std::string>("integrator", "Time integrator")
-                                    .choices({"euler", "rk2"})
-                                    .defaultValue("rk2")
+                                    .choices({"euler", "heun"})
+                                    .defaultValue("heun")
                                     .add<Real>("max_dt", "Largest time step")
                                     .unit("s")
                                     .defaultValue(1.E99);

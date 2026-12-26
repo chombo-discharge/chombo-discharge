@@ -161,14 +161,14 @@ The time stepper creates one solver per species, with the options under the ``"*
          "deposition": "cic",
          "deposition_cf": "transition",
          "deposition_irreg": "mirror",
-         "plt_vars": ["phi", "vel", "dco"]
+         "plot_vars": ["phi", "vel", "dco"]
        }
      }
    }
 
 .. _Chap:ItoPlot:
 
-``plt_vars`` selects among ``phi`` (deposited density), ``vel``, ``dco``, ``grad_dco``, the particle counts of the containers (``part``, ``eb_part``, ``dom_part``, ``src_part``, ``covered_part``), ``energy_density`` and ``average_energy``.
+``plot_vars`` selects among ``phi`` (deposited density), ``vel``, ``dco``, ``grad_dco``, the particle counts of the containers (``part``, ``eb_part``, ``dom_part``, ``src_part``, ``covered_part``), ``energy_density`` and ``average_energy``.
 ``checkpointing`` selects whether checkpoints store every particle (``particles``, exact restart) or only the density (``numbers``, after which ``ppc_restart`` particles per cell are drawn); the writing and the reading run must agree.
 All options, with defaults and which can be changed while running, are in :ref:`Chap:ReferenceItoSolver`.
 

@@ -74,7 +74,7 @@ The domain sides take ``bc.<dir>.<side>`` and the embedded boundary takes ``ebbc
 * ``["dirichlet", value]`` and ``["neumann", value]``: a fixed :math:`\Psi` or :math:`\partial_n\Psi`.
 * ``["larsen_custom"]``, ``["dirichlet_custom"]``, ``["neumann_custom"]`` (domain sides only): the value is a function of position and time set in code with ``setDomainSideBcFunction``. The run stops if the function was not set.
 
-On the embedded boundary the Larsen and Dirichlet conditions use a least-squares fit for the gradient, of order ``gmg_bc_order`` and distance weighting ``gmg_bc_weight`` (both 2 by default), with lower orders where the fit would reach too far.
+On the embedded boundary the Larsen and Dirichlet conditions use a least-squares fit for the gradient, of order ``bc_order`` and distance weighting ``bc_weight`` (both 2 by default), with lower orders where the fit would reach too far.
 The domain conditions are not used on the axis in RZ.
 
 .. code-block:: json
@@ -86,7 +86,7 @@ The domain conditions are not used on the axis in RZ.
        "bc.x.lo": ["larsen", 0.0],
        "bc.x.hi": ["larsen", 0.0],
        "ebbc": ["larsen", 0.0],
-       "plt_vars": ["phi", "src"]
+       "plot_vars": ["phi", "src"]
      }
    }
 
@@ -134,7 +134,7 @@ The absorbed photons are deposited on the mesh with ``deposition``, ``deposition
        "max_photons_per_cell": 32,
        "source_type": "number",
        "photon_generation": "stochastic",
-       "plt_vars": ["phi", "src", "phot"]
+       "plot_vars": ["phi", "src", "phot"]
      }
    }
 

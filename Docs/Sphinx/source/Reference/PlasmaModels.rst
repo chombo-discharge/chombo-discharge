@@ -22,10 +22,10 @@ Plasma model read from a chemistry specification.
      - Type
      - Default
      - Description
-   * - ``verbose``
-     - boolean
-     - ``false``
-     - Print the names of the setup and parsing functions of the plasma model to the pout files. Debugging only. Advanced.
+   * - ``verbosity``
+     - integer
+     - ``-1``
+     - Above 0, print the names of the setup and parsing functions of the plasma model to the pout files. Debugging only. Advanced.
    * - ``discrete_photons``
      - boolean
      - ``false``
@@ -36,8 +36,8 @@ Plasma model read from a chemistry specification.
      - Set all reaction and photoionization source terms to zero, leaving pure transport. Debugging only. Advanced.
    * - ``integrator``
      - string
-     - ``explicit_midpoint``
-     - Integrator of the reaction ODEs over each time step: 'explicit\_euler', 'explicit\_midpoint' or 'explicit\_trapezoidal' (second order), or 'explicit\_rk4', with substeps of at most chemistry\_dt. 'none' evaluates the reaction rates once at the start of the step. One of ``none``, ``explicit_euler``, ``explicit_trapezoidal``, ``explicit_midpoint``, ``explicit_rk4``. Can be changed while running.
+     - ``midpoint``
+     - Integrator of the reaction ODEs over each time step: 'euler', 'midpoint' or 'heun' (second order), or 'rk4', with substeps of at most chemistry\_dt. 'none' evaluates the reaction rates once at the start of the step. One of ``none``, ``euler``, ``heun``, ``midpoint``, ``rk4``. Can be changed while running.
    * - ``chemistry_dt``
      - number
      - ``1e+99``
@@ -110,10 +110,10 @@ Plasma model read from a chemistry specification.
      - number
      - ``1e-06``
      - Implicit algorithms only: relative residual reduction at which the Newton iterations stop. At least ``0.0``.
-   * - ``verbose``
-     - boolean
-     - ``false``
-     - Print what the model reads from the chemistry and every function it calls. For debugging a chemistry.
+   * - ``verbosity``
+     - integer
+     - ``-1``
+     - Above 0, print what the model reads from the chemistry and every function it calls. For debugging a chemistry.
    * - ``chemistry_file``
      - string
      -  

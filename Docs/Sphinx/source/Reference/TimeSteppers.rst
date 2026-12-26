@@ -214,7 +214,7 @@ Advances the CDR plasma equations with a Godunov splitting.
      - number
      - ``0.8``
      - Courant number. The time step is this fraction of the largest stable explicit transport step (advection, plus diffusion when diffusion is explicit). Values of 1 or more are generally unstable. At least ``0.0``. Can be changed while running.
-   * - ``relax_time``
+   * - ``relax_dt_factor``
      - number
      - ``1e+99``
      - Limits the time step to this multiple of the dielectric relaxation time eps0/sigma. Use a value of about 1 or less with explicit field coupling. With semi-implicit coupling the limit is not needed, and a large value switches it off. At least ``0.0``. Can be changed while running.
@@ -262,14 +262,14 @@ Advances the CDR plasma equations with a Godunov splitting.
      - block
      -  
      - The cell tagger.
-   * - ``diffusion``
+   * - ``diffusion_mode``
      - string
      - ``explicit``
      - Treatment of diffusion. 'explicit' limits the time step by the diffusion CFL condition. 'implicit' solves a Helmholtz equation per diffusive species and lifts that limit. 'auto' chooses implicit diffusion, per species and step, only where it permits a larger step. One of ``explicit``, ``implicit``, ``auto``. Can be changed while running.
    * - ``diffusion_thresh``
      - number
      - ``1.2``
-     - Only with diffusion 'auto': a species diffuses implicitly when its advection-only time step exceeds its advection-diffusion time step by more than this factor. Must be positive. At least ``0.0``. Can be changed while running.
+     - Only with diffusion\_mode 'auto': a species diffuses implicitly when its advection-only time step exceeds its advection-diffusion time step by more than this factor. Must be positive. At least ``0.0``. Can be changed while running.
    * - ``diffusion_order``
      - integer
      - ``2``
@@ -277,11 +277,11 @@ Advances the CDR plasma equations with a Godunov splitting.
    * - ``field_coupling``
      - string
      - ``semi_implicit``
-     - Coupling of the field to the charge transport. 'semi\_implicit' solves the field with the conductivity of the step, which removes the dielectric relaxation time-step limit. 'explicit' uses the field from the start of the step and requires relax\_time of about 1 or less. One of ``explicit``, ``semi_implicit``. Can be changed while running.
-   * - ``advection``
+     - Coupling of the field to the charge transport. 'semi\_implicit' solves the field with the conductivity of the step, which removes the dielectric relaxation time-step limit. 'explicit' uses the field from the start of the step and requires relax\_dt\_factor of about 1 or less. One of ``explicit``, ``semi_implicit``. Can be changed while running.
+   * - ``advection_integrator``
      - string
      - ``muscl``
-     - Time integrator for advection. 'muscl' extrapolates face states in time with transverse terms: one flux evaluation, the largest stable step. 'euler' uses one evaluation without time extrapolation. 'rk2' (Heun) uses two. The latter two take the smaller unsplit time step. One of ``euler``, ``rk2``, ``muscl``. Can be changed while running.
+     - Time integrator for advection. 'muscl' extrapolates face states in time with transverse terms: one flux evaluation, the largest stable step. 'euler' uses one evaluation without time extrapolation. 'heun' uses two. The latter two take the smaller unsplit time step. One of ``euler``, ``heun``, ``muscl``. Can be changed while running.
    * - ``floor_cdr``
      - boolean
      - ``true``
@@ -298,14 +298,14 @@ Advances the CDR plasma equations with a Godunov splitting.
      - boolean
      - ``true``
      - Only with semi-implicit field coupling: interpolate the stored conductivity and space charge to new grids with limited slopes (true) or piecewise constant (false). CDR densities follow the CDR solvers' own use\_regrid\_slopes. Can be changed while running.
-   * - ``filter_rho``
+   * - ``rho_filter_num``
      - integer
      - ``0``
      - Only with semi-implicit field coupling: number of smoothing passes over the space charge before the field solve. They damp grid-scale noise, e.g. from discrete photons. 0 turns filtering off. At least ``0.0``. Can be changed while running. Advanced.
-   * - ``filter_compensate``
+   * - ``rho_filter_compensate``
      - boolean
      - ``false``
-     - With filter\_rho > 0: add a compensating pass that restores the long-wavelength amplitude lost to the smoothing passes. Can be changed while running. Advanced.
+     - With rho\_filter\_num > 0: add a compensating pass that restores the long-wavelength amplitude lost to the smoothing passes. Can be changed while running. Advanced.
    * - ``type``
      -  
      -  
@@ -334,7 +334,7 @@ Advances the CDR plasma equations with implicit-explicit spectral deferred corre
      - number
      - ``0.8``
      - Courant number. The time step is this fraction of the largest stable explicit transport step (advection, plus diffusion when diffusion is explicit). Values of 1 or more are generally unstable. At least ``0.0``. Can be changed while running.
-   * - ``relax_time``
+   * - ``relax_dt_factor``
      - number
      - ``1e+99``
      - Limits the time step to this multiple of the dielectric relaxation time eps0/sigma. Use a value of about 1 or less with explicit field coupling. With semi-implicit coupling the limit is not needed, and a large value switches it off. At least ``0.0``. Can be changed while running.
@@ -384,111 +384,111 @@ Advances the CDR plasma equations with implicit-explicit spectral deferred corre
      - The cell tagger.
    * - ``quad_nodes``
      - string
-     - required
+     - ``lobatto``
      - Quadrature nodes. One of ``lobatto``, ``uniform``, ``chebyshev``. Can be changed while running.
    * - ``subintervals``
      - integer
-     - required
+     - ``1``
      - Number of subintervals. At least ``1.0``. Can be changed while running.
    * - ``corr_iter``
      - integer
-     - required
+     - ``1``
      - Number of correction iterations. At least ``0.0``. Can be changed while running.
    * - ``use_tga``
      - boolean
-     - required
+     - ``false``
      - Use the TGA scheme for diffusion. Can be changed while running.
    * - ``error_norm``
      - integer
-     - required
+     - ``2``
      - Norm of the error estimate. Can be changed while running.
    * - ``min_corr``
      - integer
-     - required
+     - ``0``
      - Smallest number of corrections with adaptive time steps. Can be changed while running.
    * - ``max_retries``
      - integer
-     - required
+     - ``100``
      - Largest number of retries of a step. Can be changed while running.
-   * - ``max_growth``
+   * - ``max_dt_growth``
      - number
-     - required
+     - ``1.2``
      - Largest relative growth of the time step. Can be changed while running.
    * - ``decrease_safety``
      - number
-     - required
+     - ``0.9``
      - Safety factor when the time step decreases. Can be changed while running.
    * - ``min_cfl``
      - number
-     - required
+     - ``0.1``
      - Smallest CFL number. Can be changed while running.
    * - ``max_cfl``
      - number
-     - required
+     - ``0.75``
      - Largest CFL number. Can be changed while running.
    * - ``max_error``
      - number
-     - required
+     - ``0.001``
      - Largest error of a step. Can be changed while running.
    * - ``error_index``
      - integer
-     - required
+     - ``-1``
      - Species whose error controls the time step. Can be changed while running.
    * - ``safety``
      - number
-     - required
+     - ``0.75``
      - Safety factor of the time step. Can be changed while running.
    * - ``print_report``
      - boolean
-     - required
+     - ``false``
      - Print a report of every step. Can be changed while running.
    * - ``adaptive_dt``
      - boolean
-     - required
+     - ``false``
      - Adapt the time step to the error. Can be changed while running.
    * - ``compute_D``
      - boolean
-     - required
+     - ``true``
      - Recompute diffusion coefficients at every node. Can be changed while running. Advanced.
    * - ``compute_v``
      - boolean
-     - required
+     - ``true``
      - Recompute velocities at every node. Can be changed while running. Advanced.
    * - ``compute_S``
      - boolean
-     - required
+     - ``true``
      - Recompute source terms at every node. Can be changed while running. Advanced.
    * - ``consistent_E``
      - boolean
-     - required
+     - ``true``
      - Recompute the field at every node. Can be changed while running. Advanced.
    * - ``consistent_rte``
      - boolean
-     - required
+     - ``true``
      - Solve the radiative transfer equations at every node. Can be changed while running. Advanced.
    * - ``do_advec_src``
      - boolean
-     - required
+     - ``true``
      - Do the advection-reaction step. Can be changed while running. Advanced.
    * - ``do_diffusion``
      - boolean
-     - required
+     - ``true``
      - Do the diffusion step. Can be changed while running. Advanced.
    * - ``do_rte``
      - boolean
-     - required
+     - ``true``
      - Solve the radiative transfer equations. Can be changed while running. Advanced.
    * - ``do_poisson``
      - boolean
-     - required
+     - ``true``
      - Solve the Poisson equation. Can be changed while running. Advanced.
    * - ``profile_steps``
      - boolean
-     - required
+     - ``false``
      - Profile the substeps. Can be changed while running. Advanced.
    * - ``extrap_advect``
      - boolean
-     - required
+     - ``false``
      - Extrapolate the advective term to the half interval. Can be changed while running. Advanced.
    * - ``type``
      -  
@@ -554,7 +554,7 @@ Computes inception voltages, or evolves the inception integrals in time.
      - boolean
      - ``true``
      - Integrate the inception integral along the whole field line. When false, integration stops where the integral reaches K\_inception, which is cheaper but caps the reported values there. Can be changed while running.
-   * - ``inception_alg``
+   * - ``inception_integrator``
      - string
      - ``trapz``
      - Integration rule for the inception integral along field lines; 'trapz' is second order. One of ``euler``, ``trapz``. Can be changed while running.
@@ -586,7 +586,7 @@ Computes inception voltages, or evolves the inception integrals in time.
      - number
      - ``2.0``
      - Step of the ion tracking for the Townsend criterion, in units of the grid spacing. Must be positive. At least ``0.0``. Can be changed while running.
-   * - ``transport_alg``
+   * - ``transport_integrator``
      - string
      - ``heun``
      - Transient mode: time integrator of the ion transport. One of ``euler``, ``heun``, ``imex``. Can be changed while running.
@@ -610,7 +610,7 @@ Computes inception voltages, or evolves the inception integrals in time.
      - number
      - ``1e+99``
      - Transient mode: largest time step. At least ``0.0``. Unit: s. Can be changed while running.
-   * - ``max_dt_growth``
+   * - ``max_dt_change``
      - number
      - ``0.05``
      - Transient mode: largest relative change of the voltage-curve time step from one step to the next, as a fraction (0.05 is 5 %). At least ``0.0``. Can be changed while running.
@@ -618,7 +618,7 @@ Computes inception voltages, or evolves the inception integrals in time.
      - number
      - ``0.02``
      - Transient mode: largest relative change of the voltage in one time step. At least ``0.0``. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``[]``
      - Extra variables in the plot files: field, poisson, tracer, ions, K (inception integral), Uinc (inception voltage), bg\_rate, detachment, emission, alpha, eta, T (Townsend criterion). Each element one of ``field``, ``poisson``, ``tracer``, ``ions``, ``K``, ``Uinc``, ``bg_rate``, ``detachment``, ``emission``, ``alpha``, ``eta``, ``T``. Can be changed while running.
@@ -758,7 +758,7 @@ Advances the ItoKMC equations with a Godunov splitting.
      - string
      - ``particle``
      - How the production of CDR species by the reactions reaches the mesh. 'particle' deposits it as particles with the Ito solvers' deposition and cut-cell treatment; 'mesh' adds it to the cell where it was produced. One of ``mesh``, ``particle``. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``[]``
      - Extra stepper variables in the plot files: conductivity, current\_density, particles\_per\_patch. Each element one of ``conductivity``, ``current_density``, ``particles_per_patch``. Can be changed while running.
@@ -830,11 +830,11 @@ Advances the ItoKMC equations with a Godunov splitting.
      - number
      - ``1e+99``
      - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
-   * - ``max_growth_dt``
+   * - ``max_dt_growth``
      - number
      - ``1e+99``
      - Largest factor by which the time step may grow from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
-   * - ``max_shrink_dt``
+   * - ``max_dt_shrink``
      - number
      - ``1e+99``
      - Largest factor by which the time step may shrink from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
@@ -878,7 +878,7 @@ Advances the ItoKMC equations with a Godunov splitting.
      - boolean
      - ``true``
      - Include the particles absorbed by the embedded boundary in this step's conductivity, which avoids an artificial drop of the conductivity next to the boundary. Can be changed while running.
-   * - ``algorithm``
+   * - ``integrator``
      - string
      - ``euler_maruyama``
      - Integrator of the particle transport. Only 'euler\_maruyama' is available. One of ``euler_maruyama``. Can be changed while running.
@@ -974,7 +974,7 @@ Evolves the background ionization until the field settles.
      - string
      - ``particle``
      - How the production of CDR species by the reactions reaches the mesh. 'particle' deposits it as particles with the Ito solvers' deposition and cut-cell treatment; 'mesh' adds it to the cell where it was produced. One of ``mesh``, ``particle``. Can be changed while running.
-   * - ``plt_vars``
+   * - ``plot_vars``
      - list of strings
      - ``[]``
      - Extra stepper variables in the plot files: conductivity, current\_density, particles\_per\_patch. Each element one of ``conductivity``, ``current_density``, ``particles_per_patch``. Can be changed while running.
@@ -1046,11 +1046,11 @@ Evolves the background ionization until the field settles.
      - number
      - ``1e+99``
      - Largest time step. At least ``0.0``. Unit: s. Can be changed while running.
-   * - ``max_growth_dt``
+   * - ``max_dt_growth``
      - number
      - ``1e+99``
      - Largest factor by which the time step may grow from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
-   * - ``max_shrink_dt``
+   * - ``max_dt_shrink``
      - number
      - ``1e+99``
      - Largest factor by which the time step may shrink from one step to the next; must be at least 1. At least ``1.0``. Can be changed while running.
@@ -1094,7 +1094,7 @@ Evolves the background ionization until the field settles.
      - boolean
      - ``true``
      - Include the particles absorbed by the embedded boundary in this step's conductivity, which avoids an artificial drop of the conductivity next to the boundary. Can be changed while running.
-   * - ``algorithm``
+   * - ``integrator``
      - string
      - ``euler_maruyama``
      - Integrator of the particle transport. Only 'euler\_maruyama' is available. One of ``euler_maruyama``. Can be changed while running.
@@ -1150,11 +1150,11 @@ Evolves the background ionization until the field settles.
      - boolean
      - ``false``
      - Write the Ito particles to H5Part files in particles/ at every plot file. Can be changed while running.
-   * - ``max_field_exit_crit``
+   * - ``max_field_growth``
      - number
      - ``0.0``
      - Stop when the largest field has grown by more than this fraction of the largest background (space-charge-free) field. 0 or less never stops.
-   * - ``rel_field_exit_crit``
+   * - ``rel_field_growth``
      - number
      - ``0.0``
      - Stop when the field in any cell differs from the background field by more than this fraction. 0 or less never stops.
@@ -1162,7 +1162,7 @@ Evolves the background ionization until the field settles.
      - string
      -  
      - Name of the CDR species whose density and source are integrated and reported each step, e.g. an optically emitting excited state. Nothing is reported when absent.
-   * - ``max_initial_time_step``
+   * - ``max_first_dt``
      - number
      - ``0.0``
      - Largest first time step. 0 places no limit. Unit: s.
@@ -1202,10 +1202,10 @@ Integrates an ordinary differential equation in every cell.
      - integer
      - ``1``
      - Number of coupled ODEs per cell; initial\_data and rhs then need one entry per component, and rhs can use y0, y1, ... At least ``1.0``.
-   * - ``integration``
+   * - ``integrator``
      - string
-     - ``rk2``
-     - Time integrator: 'euler' (first order) or 'rk2' (Heun, second order). One of ``euler``, ``rk2``. Can be changed while running.
+     - ``heun``
+     - Time integrator: 'euler' (first order) or 'heun' (second order). One of ``euler``, ``heun``. Can be changed while running.
    * - ``verbosity``
      - integer
      - ``-1``
@@ -1302,10 +1302,10 @@ Advects tracer particles.
      - number
      - ``1.0``
      - Time step as a fraction of the largest step at which no particle moves more than one cell in any direction. Must be positive. At least ``0.0``. Can be changed while running.
-   * - ``integration``
+   * - ``integrator``
      - string
      - ``rk4``
-     - Time integrator for the particle positions: 'euler' (first order), 'rk2' (Heun, second order) or 'rk4' (classical fourth-order Runge-Kutta). One of ``euler``, ``rk2``, ``rk4``. Can be changed while running.
+     - Time integrator for the particle positions: 'euler' (first order), 'heun' (second order) or 'rk4' (classical fourth-order Runge-Kutta). One of ``euler``, ``heun``, ``rk4``. Can be changed while running.
    * - ``velocity_field``
      - string
      - ``rotational``

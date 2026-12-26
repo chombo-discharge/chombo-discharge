@@ -141,7 +141,7 @@ taggers refine on the same criterion with the same thresholds.
 
 ``CdrPlasmaJSON`` takes the gas pressure in atmospheres while ``ItoKMCJSON`` takes it in Pascal, so the two chemistries
 say ``1`` and ``101325`` for the same gas.
-The cases write one plot file every 1 ns (``"output_dt": 1e-09``) and stop at 5 ns, so both models produce plot files
+The cases write one plot file every 1 ns (``"plot_dt": 1e-09``) and stop at 5 ns, so both models produce plot files
 at the same six output times.
 The two models do not agree exactly: the Ito-KMC results carry statistical noise and depend on the target number of
 particles per cell and the merging algorithm, and the two steppers select their time steps by different rules.

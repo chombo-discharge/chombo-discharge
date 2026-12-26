@@ -31,7 +31,7 @@ The field is set on the mesh at the start and after every regrid and restart.
 Time stepping
 -------------
 
-The particle positions are integrated with the explicit Euler method, Heun's method, or the classical fourth-order Runge-Kutta method, selected by ``integration`` (``"euler"``, ``"rk2"`` or ``"rk4"``, the default).
+The particle positions are integrated with the explicit Euler method, Heun's method, or the classical fourth-order Runge-Kutta method, selected by ``integrator`` (``"euler"``, ``"heun"`` or ``"rk4"``, the default).
 Each stage interpolates the mesh velocity to the particle positions.
 After a step the particles are remapped to the grid; particles that leave the domain are dropped, and those that enter the embedded boundary are removed.
 
@@ -49,7 +49,7 @@ Solver configuration
 
 The stepper is configured in the ``stepper`` block of the case file, with ``"type": "TracerParticleStepper"``:
 
-* ``velocity_field``, ``initial_particles`` and ``integration``: as above.
+* ``velocity_field``, ``initial_particles`` and ``integrator``: as above.
 * ``cfl``: the CFL number of the time step (1 by default), which must be positive.
 * ``tracer``: the options of the tracer particle solver, such as the deposition and interpolation methods and the plot variables.
 * ``verbosity``: the amount of diagnostic output from the stepper.
@@ -59,7 +59,7 @@ The stepper is configured in the ``stepper`` block of the case file, with ``"typ
    "stepper": {
      "type": "TracerParticleStepper",
      "velocity_field": "rotational",
-     "integration": "rk4",
+     "integrator": "rk4",
      "tracer": {
        "deposition": "cic",
        "interpolation": "cic",

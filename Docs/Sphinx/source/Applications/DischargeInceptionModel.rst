@@ -92,8 +92,8 @@ integrated with the trapezoidal rule, and the probability of a first electron in
 
 Other moments, such as the spread of the waiting time, follow from :math:`P` and :math:`\lambda` in the same way.
 
-The time step is the smallest of ``cfl`` times the ion transport limit (with ``ion_transport``), the step over which the voltage changes by the fraction ``voltage_eps`` (the first step is ``first_dt``, and the step changes by at most the fraction ``max_dt_growth`` from one step to the next), and ``max_dt``, and at least ``min_dt``.
-``transport_alg`` is the ion transport integrator, ``"euler"``, ``"heun"`` (the default) or ``"imex"`` (see :ref:`Chap:AdvectionDiffusionModel`).
+The time step is the smallest of ``cfl`` times the ion transport limit (with ``ion_transport``), the step over which the voltage changes by the fraction ``voltage_eps`` (the first step is ``first_dt``, and the step changes by at most the fraction ``max_dt_change`` from one step to the next), and ``max_dt``, and at least ``min_dt``.
+``transport_integrator`` is the ion transport integrator, ``"euler"``, ``"heun"`` (the default) or ``"imex"`` (see :ref:`Chap:AdvectionDiffusionModel`).
 Pay particular attention to the initial ion density, the ion mobility and the detachment rate, which set :math:`\lambda`.
 
 Algorithms
@@ -104,7 +104,7 @@ Inception integral
 
 :math:`K` is computed with tracer particles (see :ref:`Chap:TracerParticleSolver`).
 Every cell where :math:`\alpha_{\text{eff}} > 0` is seeded with one particle at its center (centroid in cut cells), and each particle moves along :math:`-\hat{\mathbf{E}}` while accumulating :math:`\alpha_{\text{eff}}` in its weight.
-With ``"inception_alg": "euler"`` a step of length :math:`\Delta X` is
+With ``"inception_integrator": "euler"`` a step of length :math:`\Delta X` is
 
 .. math::
 
@@ -193,7 +193,7 @@ For example, with tabulated Townsend coefficients scaled by the neutral density:
      "stepper": {
        "type": "DischargeInceptionStepper",
        "K_inception": 12,
-       "plt_vars": ["K", "Uinc", "T"],
+       "plot_vars": ["K", "Uinc", "T"],
        "field": {"type": "FieldSolverGMG"},
        "cdr": {"type": "CdrCTU"},
        "physics": {
@@ -225,13 +225,13 @@ The main options of the ``stepper`` block are
 
 * ``mode``, ``K_inception`` (required) and ``eval_townsend``.
 * ``rel_step_dU``, ``step_dK`` and ``limit_max_K``: the voltage sweep in stationary mode.
-* ``inception_alg`` and ``full_integration``: the integration of :math:`K`.
+* ``inception_integrator`` and ``full_integration``: the integration of :math:`K`.
 * ``min_phys_dx``, ``max_phys_dx``, ``min_grid_dx``, ``max_grid_dx``, ``alpha_dx``, ``grad_alpha_dx`` and ``townsend_grid_dx``: the step lengths along field lines.
-* ``transport_alg``, ``ion_transport``, ``cfl``, ``first_dt``, ``min_dt``, ``max_dt``, ``max_dt_growth`` and ``voltage_eps``: ion transport and time step in transient mode.
+* ``transport_integrator``, ``ion_transport``, ``cfl``, ``first_dt``, ``min_dt``, ``max_dt``, ``max_dt_change`` and ``voltage_eps``: ion transport and time step in transient mode.
 * ``output_file``.
 
 Every option, with its default and limits, is listed in :ref:`Chap:ReferenceDischargeInceptionStepper`.
-``plt_vars`` adds data to the plot files: ``field`` (potential, field and charges), ``K``, ``T``, ``Uinc`` (inception voltages), ``alpha``, ``eta``, ``bg_rate``, ``detachment``, ``emission``, and the variables of the ``poisson``, ``tracer`` and ``ions`` solvers.
+``plot_vars`` adds data to the plot files: ``field`` (potential, field and charges), ``K``, ``T``, ``Uinc`` (inception voltages), ``alpha``, ``eta``, ``bg_rate``, ``detachment``, ``emission``, and the variables of the ``poisson``, ``tracer`` and ``ions`` solvers.
 In stationary mode the plot files hold :math:`K` and :math:`T` for every sweep voltage and both polarities.
 
 Mesh refinement

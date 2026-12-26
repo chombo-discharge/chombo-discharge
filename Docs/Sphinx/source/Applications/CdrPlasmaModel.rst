@@ -54,11 +54,11 @@ The C++ base class of the time steppers is :doxy:`CdrPlasmaStepper <classPhysics
 Time integrators
 ================
 
-Both steppers share the time step limits ``cfl``, ``relax_time``, ``min_dt`` and ``max_dt``, the options ``fast_poisson`` and ``fast_rte`` that solve the field and the radiative transfer equations only every few steps, and ``source_comp``, which sets how densities enter the reaction terms.
+Both steppers share the time step limits ``cfl``, ``relax_dt_factor``, ``min_dt`` and ``max_dt``, the options ``fast_poisson`` and ``fast_rte`` that solve the field and the radiative transfer equations only every few steps, and ``source_comp``, which sets how densities enter the reaction terms.
 The time step is the smallest of
 
 * ``cfl`` times the explicit transport limit, i.e. advection, plus diffusion when diffusion is explicit,
-* ``relax_time`` times the dielectric relaxation time :math:`\epsilon_0/\sigma_c`, where :math:`\sigma_c = e\sum_i |Z_i|\mu_i n_i` is the conductivity,
+* ``relax_dt_factor`` times the dielectric relaxation time :math:`\epsilon_0/\sigma_c`, where :math:`\sigma_c = e\sum_i |Z_i|\mu_i n_i` is the conductivity,
 * ``max_dt``,
 
 and never smaller than ``min_dt``.
@@ -81,7 +81,7 @@ One step of length :math:`\Delta t` is
 The splitting error dominates for large time steps.
 
 **Field coupling** (``field_coupling``).
-``"explicit"`` transports the species in the field at the start of the step, which is stable only for time steps up to about the dielectric relaxation time, so it needs ``relax_time`` of about 1 or less.
+``"explicit"`` transports the species in the field at the start of the step, which is stable only for time steps up to about the dielectric relaxation time, so it needs ``relax_dt_factor`` of about 1 or less.
 ``"semi_implicit"`` (the default) first solves
 
 .. math::
@@ -89,13 +89,13 @@ The splitting error dominates for large time steps.
    \nabla\cdot\left[\left(\epsilon_r + \frac{\Delta t\,\sigma_c^k}{\epsilon_0}\right)\nabla\Phi^{k+1}\right] = -\frac{1}{\epsilon_0}\left(\rho^k + \Delta t\, e\sum_i Z_i\nabla\cdot\left(D_i\nabla n_i^k\right)\right),
 
 which includes the field change caused by the drift over the step and removes the relaxation time limit, and then transports the species in this field.
-``filter_rho`` and ``filter_compensate`` smooth the space charge before this solve, which damps grid-scale noise such as that from discrete photons.
+``rho_filter_num`` and ``rho_filter_compensate`` smooth the space charge before this solve, which damps grid-scale noise such as that from discrete photons.
 
-**Advection** (``advection``).
+**Advection** (``advection_integrator``).
 ``"muscl"`` (the default) extrapolates the face states to the half step, including transverse terms :cite:`trebotich2015`; it uses one flux evaluation and permits the largest step.
-``"euler"`` uses one evaluation without time extrapolation and ``"rk2"`` (Heun) two; both take the smaller unsplit time step.
+``"euler"`` uses one evaluation without time extrapolation and ``"heun"`` two; both take the smaller unsplit time step.
 
-**Diffusion** (``diffusion``, ``diffusion_order``).
+**Diffusion** (``diffusion_mode``, ``diffusion_order``).
 ``"explicit"`` (the default) limits the time step by the diffusion CFL condition.
 ``"implicit"`` solves a Helmholtz equation per diffusive species instead.
 ``"auto"`` chooses implicit diffusion per species and step when
@@ -117,8 +117,8 @@ A typical stepper block reads
    "stepper": {
      "type": "CdrPlasmaGodunovStepper",
      "field_coupling": "semi_implicit",
-     "advection": "muscl",
-     "diffusion": "auto",
+     "advection_integrator": "muscl",
+     "diffusion_mode": "auto",
      "max_dt": 1E-11,
      "field": {"type": "FieldSolverGMG"},
      "cdr": {"type": "CdrGodunov"},
@@ -179,7 +179,7 @@ It is selected with ``"type": "CdrPlasmaJSON"`` in ``stepper.physics``.
 The chemistry is given inline as ``stepper.physics.chemistry``, or in a separate JSON file named by ``stepper.physics.chemistry_file`` when ``chemistry`` is not given.
 The other options of ``stepper.physics`` are (see :ref:`Chap:ReferenceCdrPlasmaJSON`):
 
-* ``integrator``: the integrator of the reaction ODEs over a time step, ``"explicit_euler"``, ``"explicit_midpoint"`` (the default), ``"explicit_trapezoidal"`` or ``"explicit_rk4"``, with substeps of at most ``chemistry_dt``. The source term passed to the CDR solvers is :math:`S_i = \left(n_i^{k+1} - n_i^k\right)/\Delta t`. ``"none"`` evaluates the rates once at the start of the step.
+* ``integrator``: the integrator of the reaction ODEs over a time step, ``"euler"``, ``"midpoint"`` (the default), ``"heun"`` or ``"rk4"``, with substeps of at most ``chemistry_dt``. The source term passed to the CDR solvers is :math:`S_i = \left(n_i^{k+1} - n_i^k\right)/\Delta t`. ``"none"`` evaluates the rates once at the start of the step.
 * ``discrete_photons``: Poisson-sample the number of photons produced in each cell (see :ref:`Chap:CdrPlasmaDiscretePhotons`).
 * ``skip_reactions``: set all reaction terms to zero, for debugging.
 
