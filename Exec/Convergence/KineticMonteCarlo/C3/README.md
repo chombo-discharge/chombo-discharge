@@ -7,7 +7,7 @@ reaction turning its reactant over faster than the step.
 The model is two electron groups, a slow branching reaction feeding a fast one that relaxes back:
 
 ```
-e  -> el + el + M+     nu_i = 7.468e9  1/s
+e  -> el + el + M_plus     nu_i = 7.468e9  1/s
 el -> e                nu_r = 1.741e11 1/s     (23x faster)
 ```
 
@@ -24,7 +24,7 @@ equations itself, so the reference always matches the chemistry that was run.
 
 # Running the example
 
-```mpirun -np <num_proc> main2d.*ex convergence.inputs```
+```mpirun -np <num_proc> main2d.*ex convergence.json```
 
 Every rank prints the same table of means over all realizations on all ranks to its `pout.*` file,
 one row per step handed to `advanceKMC`, with the columns

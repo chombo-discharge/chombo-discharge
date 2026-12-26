@@ -16,6 +16,7 @@
 // Std includes
 #include <algorithm>
 #include <string>
+#include <vector>
 
 // Chombo includes
 #include <AMRMultiGrid.H>
@@ -27,6 +28,7 @@
 #include <CD_AMRMultigridKrylovOp.H>
 #include <CD_KrylovBiCGStab.H>
 #include <CD_KrylovGMRES.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -250,8 +252,8 @@ protected:
 
 /**
  * @brief Map a solver-type string to the corresponding enum.
- * @details Pure string-to-enum conversion; the host solver is responsible for reading the input database (the
- *          Krylov module deliberately does not call ParmParse). Aborts on an unrecognised string.
+ * @details Pure string-to-enum conversion; the host solver is responsible for reading its options. Aborts on an
+ *          unrecognised string.
  * @param[in] a_str One of 'gmg', 'gmres', or 'bicgstab'.
  * @return The corresponding SolverType.
  */
@@ -272,6 +274,65 @@ toSolverType(const std::string& a_str)
   }
 
   return SolverType::GMG;
+}
+
+/**
+ * @brief Add the options of the solver chain and the Krylov solvers to a table.
+ * @details The keys are a_keyPrefix + "solver" and a_keyPrefix + "krylov_*".
+ * @param[in,out] a_table         The table.
+ * @param[in]     a_keyPrefix     Prefix of the keys.
+ * @param[in]     a_solvers       Default solver chain.
+ * @param[in]     a_retryInterval Default number of solves between retries of multigrid after it failed.
+ */
+inline void
+addOptions(Options&                        a_table,
+           const std::string&              a_keyPrefix,
+           const std::vector<std::string>& a_solvers,
+           const int                       a_retryInterval)
+{
+  const std::string krylovKey = a_keyPrefix + "krylov_";
+
+  a_table
+    .add<std::vector<std::string>>(a_keyPrefix + "solver",
+                                   "Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric "
+                                   "multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by "
+                                   "multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES")
+    .defaultValue(a_solvers)
+    .choices({"gmg", "gmres", "bicgstab"})
+    .runtime()
+    .add<Real>(krylovKey + "eps",
+               "The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, "
+               "roughly the norm of the right-hand side")
+    .defaultValue(1.E-10)
+    .minimum(0.0)
+    .runtime()
+    .add<int>(krylovKey + "max_iter",
+              "Largest number of Krylov iterations in one solve before the next solver in the chain is tried")
+    .defaultValue(50)
+    .minimum(1)
+    .runtime()
+    .add<int>(krylovKey + "restart", "Number of GMRES iterations between restarts. Not used by BiCGStab")
+    .defaultValue(30)
+    .minimum(1)
+    .runtime()
+    .add<int>(krylovKey + "vcycles", "Number of multigrid cycles in each application of the Krylov preconditioner")
+    .defaultValue(1)
+    .minimum(1)
+    .atRegrid()
+    .add<int>(krylovKey + "retry_interval",
+              "When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many "
+              "solves. 1 tries multigrid on every solve")
+    .defaultValue(a_retryInterval)
+    .minimum(1)
+    .runtime()
+    .advanced()
+    .add<int>(krylovKey + "reprobe_iters",
+              "When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the "
+              "Krylov solver converged in at most this many iterations. 0 turns this off")
+    .defaultValue(0)
+    .minimum(0)
+    .runtime()
+    .advanced();
 }
 
 /**

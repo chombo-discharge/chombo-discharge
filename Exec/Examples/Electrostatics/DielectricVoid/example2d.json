@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "output_dt": 1e-09,
+    "plot_interval": 10,
+    "checkpoint_interval": 50,
+    "regrid_interval": 5,
+    "stop_time": 1e-05,
+    "max_steps": 0,
+    "output_names": "dielectricvoid2d",
+    "plt_vars": [],
+    "allow_coarsening": false,
+    "refine_angles": 10.0,
+    "refine_electrodes": 2,
+    "refine_dielectrics": 6
+  },
+  "mesh": {
+    "lo_corner": [-0.002, -0.002, 0.0],
+    "hi_corner": [0.002, 0.002, 0.0],
+    "coarsest_domain": [64, 64, 0],
+    "max_eb_depth": 6,
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "void.ebg",
+    "params": {
+      "radius": 5e-05,
+      "permittivity": 5.0
+    }
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.hi": ["dirichlet", 1.0],
+      "plt_vars": ["phi", "rho", "E", "Esol", "perm"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "verbosity": 2
+  },
+  "app": {
+    "num_worst": 10,
+    "max_radius": 3.0
+  }
+}

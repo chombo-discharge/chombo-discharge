@@ -26,7 +26,7 @@
 		    "min height" : 0.0,                 // Optional truncation of minimum height kept in internal table (occurs after scaling)
 		    "max height" : 2.0,                 // Optional truncation of maximum height kept in internal table (occurs after scaling)
 		    "num points" : 100,                 // Optional specification of number of data points kept in internal table (defaults to 1000)
-		    "spacing" : "linear"                // Optional specification of table representation. Can be 'linear' or 'exponential' (defaults to linear)
+		    "spacing" : "uniform"                // Optional specification of table representation. Can be 'uniform' or 'exponential' (defaults to uniform)
 		},
 		"plot" : false                          // Will not plot the molar fraction for this species
 	    }
@@ -165,7 +165,7 @@
         },
 	{
 	    // Definition of O2+ plasma species.
-            "id": "O2+",            // Species ID
+            "id": "O2_plus",            // Species ID
 	    "Z" : 1,                // Charge number
 	    "solver" : "cdr",       // Solver type. Either 'ito' or 'cdr'
 	    "mobile" : false,       // Mobile or not
@@ -181,7 +181,7 @@
 	},
 	{
 	    // Definition of O2- plasma species.
-            "id": "O2-",            // Species ID
+            "id": "O2_minus",            // Species ID
 	    "Z" : -1,               // Charge number
 	    "solver" : "cdr",       // Solver type. Either 'ito' or 'cdr'
 	    "mobile" : false,       // Mobile or not
@@ -197,7 +197,7 @@
 	},	
 	{
 	    // Definition of N2+ plasma species.
-	    "id": "N2+",            // Species ID
+	    "id": "N2_plus",            // Species ID
 	    "Z" : 1,                // Charge number
 	    "solver" : "cdr",       // Solver type. Either 'ito' or 'cdr'
 	    "mobile" : false,       // Mobile or not
@@ -239,7 +239,7 @@
 	// biparticle reactions, or scaling for reactions involving the same species).
 	{
 	    // Tabulated reaction rate for e + N2 -> e + e + N2+
-	    "reaction": "e + N2 -> e + e + N2+",		// Reaction. Must contain the '->'
+	    "reaction": "e + N2 -> e + e + N2_plus",		// Reaction. Must contain the '->'
 	    "description": "Rate/N2 ionization",		// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",				// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",				// File containing the data
@@ -249,7 +249,7 @@
 	    "min E/N" : 1.0,					// Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	    "max E/N" : 1000.0,					// Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	    "num points" : 1000,				// Optional number of points kept when resamplnig the table (defaults to 1000)
-	    "spacing" : "exponential",				// Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	    "spacing" : "exponential",				// Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	    "scale E/N" : 1.0,					// Optional scaling of the column containing E/N
 	    "scale rate/N" : 1.0,				// Optional scaling of the column containing rate/E
 	    "include_dt_calc": true,				// Optional inclusion/exclusion in calculation of dt
@@ -257,7 +257,7 @@
 	},
 	{
 	    // Tabulated reaction rate for e + O2 -> e + e + O2+	    
-	    "reaction": "e + O2 -> e + e + O2+",		// Reaction. Must contain the '->'
+	    "reaction": "e + O2 -> e + e + O2_plus",		// Reaction. Must contain the '->'
 	    "description": "Rate/O2 ionization",		// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",				// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",				// File containing the data
@@ -267,7 +267,7 @@
 	    "min E/N" : 1.0,					// Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	    "max E/N" : 1000.0,					// Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	    "num points" : 1000,				// Optional number of points kept when resamplnig the table (defaults to 1000)
-	    "spacing" : "exponential",				// Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	    "spacing" : "exponential",				// Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	    "scale E/N" : 1.0,					// Optional scaling of the column containing E/N
 	    "scale rate/N" : 1.0,				// Optional scaling of the column containing rate/E
 	    "include_dt_calc": true,				// Optional inclusion/exclusion in calculation of dt
@@ -275,7 +275,7 @@
 	},
 	{
 	    // Tabulated reaction rate for e + O2 -> e + e + O2+	    
-	    "reaction": "e + O2 -> O2-",		// Reaction. Must contain the '->'
+	    "reaction": "e + O2 -> O2_minus",		// Reaction. Must contain the '->'
 	    "description": "Rate/O2 attachment",	// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",			// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",			// File containing the data
@@ -285,7 +285,7 @@
 	    "min E/N" : 1.0,				// Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	    "max E/N" : 1000.0,				// Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	    "num points" : 1000,			// Optional number of points kept when resamplnig the table (defaults to 1000)
-	    "spacing" : "exponential",			// Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	    "spacing" : "exponential",			// Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	    "scale E/N" : 1.0,				// Optional scaling of the column containing E/N
 	    "scale rate/N" : 1.0,			// Optional scaling of the column containing rate/E
 	    "include_dt_calc": false,			// Optional inclusion/exclusion in calculation of dt	    
@@ -293,7 +293,7 @@
 	},
 	{
 	    // Tabulated reaction rate for e + O2 -> e + e + O2+	    
-	    "reaction": "e + O2 + O2 -> O2- + O2",      // Reaction. Must contain the '->'
+	    "reaction": "e + O2 + O2 -> O2_minus + O2",      // Reaction. Must contain the '->'
 	    "description": "Rate/O2 attachment",	// Optional description of the reaction. Used when plotting the rate
 	    "type": "table vs E/N",			// Specification of reaction rate type
 	    "file" : "bolsig_air.dat",			// File containing the data
@@ -303,7 +303,7 @@
 	    "min E/N" : 1.0,				// Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	    "max E/N" : 1000.0,				// Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	    "num points" : 1000,			// Optional number of points kept when resamplnig the table (defaults to 1000)
-	    "spacing" : "exponential",			// Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	    "spacing" : "exponential",			// Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	    "scale E/N" : 1.0,				// Optional scaling of the column containing E/N
 	    "scale rate/N" : 1.0,			// Optional scaling of the column containing rate/E
 	    "scale": 1.0E-6,				// Scaling as per BOLSIG+
@@ -322,7 +322,7 @@
 	    "min E/N" : 1.0,					// Optional truncation of minimum E/N kept when resampling the table (occurs after scaling)
 	    "max E/N" : 1000.0,					// Optional truncation of maximum E/N kept when resampling the table (happens after scaling)
 	    "num points" : 1000,				// Optional number of points kept when resamplnig the table (defaults to 1000)
-	    "spacing" : "exponential",				// Optional specification of table representation. Defaults to 'exponential' but can also be 'linear'
+	    "spacing" : "exponential",				// Optional specification of table representation. Defaults to 'exponential' but can also be 'uniform'
 	    "scale E/N" : 1.0,					// Optional scaling of the column containing E/N
 	    "scale rate/N" : 1.0,				// Optional scaling of the column containing rate/E
 	    "plot": true,					// Optional. If true, the reaction rate will be plotted.
@@ -336,7 +336,7 @@
     [
 	// List of photoionizing reactions. These must contain a reaction string (and possibly also an efficiency).
 	{
-	    "reaction": "Y + (O2) -> e + O2+"
+	    "reaction": "Y + (O2) -> e + O2_plus"
 	}
     ]
 }

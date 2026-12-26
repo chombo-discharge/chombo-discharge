@@ -16,7 +16,8 @@ Axisymmetric builds use ``DIM=RZ`` on the ``make`` command line, e.g.
    make -s -j8 OPT=HIGH DEBUG=FALSE MPI=TRUE DIM=RZ
 
 Chombo is then compiled in two dimensions, and ``chombo-discharge`` is compiled with the macro ``CD_RZ``.
-The executables and libraries get the suffix ``.RZ`` in their names, so that axisymmetric and Cartesian builds of the same application do not overwrite each other.
+The executables and libraries get the suffix ``.RZ`` in their names, so that axisymmetric and Cartesian builds do not overwrite each other, and ``make install`` installs the binary as :file:`dischargerz.ex`.
+Cases for this binary have ``"dim": "RZ"``, and ``discharge run`` chooses it from that key (see :ref:`Chap:Control`).
 ``DIM=RZ`` must be given on the command line, and cannot be set in ``Make.defs.local``.
 
 Conventions
@@ -24,12 +25,12 @@ Conventions
 
 * The first coordinate is the radius :math:`r` and the second the axial coordinate :math:`z`.
   Vectors such as the electric field have the components :math:`(E_r, E_z)`.
-* The domain must lie at :math:`r \geq 0`, i.e. ``AmrMesh.lo_corner`` must have a non-negative first component.
+* The domain must lie at :math:`r \geq 0`, i.e. ``mesh.lo_corner`` must have a non-negative first component.
   A domain that starts at :math:`r = 0` has the symmetry axis as its low :math:`r` boundary.
   A domain that starts at :math:`r > 0` is hollow.
 * Geometries are bodies of revolution about the axis.
   The implicit functions are evaluated in :math:`(r, z)`, e.g. a sphere centred on the axis is a circle centred at :math:`(0, z_0)`.
-* The embedded boundary is generated with ``Driver.geometry_generation = polyhedral``, which computes the cut-cell volumes, areas and centroids with the radius as a weight.
+* The embedded boundary is generated with ``driver.geometry_generation`` set to ``"polyhedral"``, which computes the cut-cell volumes, areas and centroids with the radius as a weight.
   The other geometry generators are refused.
 
 Discretization
@@ -43,10 +44,12 @@ Coarsening, interpolation between levels, refluxing and cut-cell redistribution 
 Boundary conditions on the axis
 _______________________________
 
-The axis is a boundary of the computational domain and needs a boundary condition in the input file.
+When ``mesh.lo_corner`` puts :math:`r = 0` on the low side of the domain, that side is the axis, and the solvers do not use ``bc.x.lo`` there.
 
-* The field solver and the Eddington SP1 radiative transfer solver require ``neumann 0.0`` on the axis, and stop with an error otherwise.
-* For the convection-diffusion-reaction solvers the choice does not matter since the axis faces have zero area, and ``wall`` is the natural one.
+* The field solver and the Eddington SP1 radiative transfer solver apply a homogeneous Neumann condition on the axis, which makes the solution symmetric across it.
+* For the convection-diffusion-reaction solvers the axis faces have zero area, so no condition is needed.
+
+A domain whose low side in :math:`r` is away from the axis (a hollow domain) takes ``bc.x.lo`` as usual.
 
 Particles
 ---------
@@ -80,7 +83,7 @@ Monte Carlo photons
 
 ``McPhoto`` photons are drawn in a random direction in three dimensions and fly in a straight line from :math:`(r, 0, z)`.
 Their path projects onto a curve in :math:`(r, z)`, and the domain and embedded boundaries are crossed where that curve crosses them.
-The crossings with the embedded boundaries are found by bisection, or with ``intersection_alg = raycast`` by marching along the straight line in steps of the distance to the boundary.
+The crossings with the embedded boundaries are found by bisection, or with ``stepper.rte.*.intersection_alg`` set to ``"raycast"`` by marching along the straight line in steps of the distance to the boundary.
 That distance, for a body of revolution, is the distance in :math:`(r, z)` from the projected point.
 In transient mode a photon carries its azimuthal velocity :math:`v_\theta` as well as :math:`(v_r, v_z)`.
 After each step it is placed at azimuth zero again, and its velocity is resolved along the new radial and azimuthal directions.
@@ -94,4 +97,4 @@ Axisymmetric plot and checkpoint files record the coordinate system, and a resta
 Limitations
 -----------
 
-* ``state`` redistribution in the convection-diffusion-reaction solvers is not supported; use ``volume``.
+* ``state`` redistribution in the convection-diffusion-reaction solvers is not supported. The default of ``which_redistribution`` is ``"state"``, so axisymmetric cases set it to ``"volume"`` in ``stepper.cdr["*"]``.

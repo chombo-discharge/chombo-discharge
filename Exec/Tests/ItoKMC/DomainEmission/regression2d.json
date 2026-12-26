@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "dim": "2",
+  "voltage": {
+    "kind": "constant",
+    "value": -1200
+  },
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 50,
+    "regrid_interval": 5,
+    "write_regrid_files": true,
+    "max_steps": 1000,
+    "plt_vars": [],
+    "refine_electrodes": 1,
+    "refine_dielectrics": 1
+  },
+  "mesh": {
+    "lo_corner": [-0.004, -0.004, -0.004],
+    "hi_corner": [0.004, 0.004, 0.004],
+    "coarsest_domain": [32, 32, 32],
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "rodneedledisk2d.ebg"
+  },
+  "stepper": {
+    "type": "ItoKMCGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.y.hi": ["neumann", 0.0],
+      "plt_vars": ["phi", "rho", "E", "perm"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "ito": {
+      "type": "ItoSolver",
+      "*": {
+        "merge_method": "reinitialize",
+        "regrid_superparticles": "none",
+        "kd_partition": "weight",
+        "kd_placement": "centroid",
+        "split_placement": "center",
+        "nn_fallback": 1
+      }
+    },
+    "rte": {
+      "type": "McPhoto",
+      "*": {
+        "max_photons_per_cell": 1,
+        "plt_vars": ["phi", "src_phot"]
+      }
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "abort_max_field": 10000,
+    "dual_grid": true,
+    "load_balance_particles": true,
+    "physics_dt_factor": 1e+99,
+    "max_particle_advection_cfl": 2.0,
+    "min_dt": 2.5e-11,
+    "physics": {
+      "type": "ItoKMCJSON",
+      "debug": true,
+      "prop_eps": 1e+99,
+      "SSA_num": 10,
+      "SSA_lim": 1.0,
+      "chemistry": {
+        "gas": {
+          "law": {
+            "id": "ideal_gas",
+            "ideal_gas": {
+              "type": "ideal",
+              "temperature": 300,
+              "pressure": 100000.0
+            }
+          },
+          "background species": [
+            {
+              "id": "N2",
+              "molar fraction": {
+                "type": "constant",
+                "value": 0.8
+              }
+            },
+            {
+              "id": "O2",
+              "molar fraction": {
+                "type": "constant",
+                "value": 0.2
+              }
+            }
+          ]
+        },
+        "particle placement": {
+          "method": "random"
+        },
+        "alpha": {
+          "type": "constant",
+          "value": 0.0
+        },
+        "eta": {
+          "type": "constant",
+          "value": 0.0
+        },
+        "plasma species": [
+          {
+            "id": "e",
+            "Z": -1,
+            "solver": "ito",
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "type": "constant",
+              "value": 0.03
+            },
+            "diffusion": {
+              "type": "constant",
+              "value": 0.1
+            },
+            "initial particles": [
+              {
+                "uniform distribution": {
+                  "low corner": [-0.004, -0.004, -0.004],
+                  "high corner": [0.004, 0.004, 0.004],
+                  "num particles": 400,
+                  "weight": 10
+                }
+              }
+            ]
+          },
+          {
+            "id": "M",
+            "Z": 0,
+            "solver": "ito",
+            "mobile": false,
+            "diffusive": false
+          }
+        ],
+        "photon species": [
+          {
+            "id": "Y",
+            "kappa": {
+              "type": "constant",
+              "value": 1000.0
+            }
+          }
+        ],
+        "plasma reactions": [
+          {
+            "reaction": "e -> e + Y",
+            "type": "constant",
+            "value": 100000000.0
+          }
+        ],
+        "domain emission": [
+          {
+            "reaction": "e -> M",
+            "efficiency": 1.0,
+            "boundaries": ["x lo", "x hi", "y lo", "y hi", "z lo", "z hi"]
+          },
+          {
+            "reaction": "Y -> @",
+            "@": ["M", "(null)"],
+            "efficiencies": [0.5, 0.5],
+            "boundaries": ["x lo", "x hi", "y lo", "y hi", "z lo", "z hi"]
+          }
+        ],
+        "field emission": [
+          {
+            "species": "e",
+            "surface": "domain",
+            "boundaries": ["y lo"],
+            "type": "fowler-nordheim",
+            "work": 4.5,
+            "beta": 1.0
+          }
+        ]
+      }
+    },
+    "tagger": {
+      "type": "ItoKMCStreamerTagger",
+      "buffer": 4,
+      "coarsen_alpha": 0.0,
+      "min_coarsen_level": 6
+    }
+  }
+}

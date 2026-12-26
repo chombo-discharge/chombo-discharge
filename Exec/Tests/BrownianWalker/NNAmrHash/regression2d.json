@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "stop_time": 6.0,
+    "max_steps": 1000,
+    "plt_vars": [],
+    "allow_coarsening": false,
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
+    "coarsest_domain": [64, 64, 0],
+    "max_eb_depth": 1,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_order": 1,
+    "mg_interp_radius": 1
+  },
+  "geometry": {
+    "file": "roddielectric2d.ebg"
+  },
+  "stepper": {
+    "type": "BrownianWalker",
+    "ito": {
+      "type": "ItoSolver",
+      "*": {
+        "particles_per_cell": [32],
+        "merge_method": "nn_amr",
+        "kd_partition": "weight",
+        "kd_placement": "centroid",
+        "split_placement": "center",
+        "nn_search": "hash",
+        "nn_fallback": 1
+      }
+    },
+    "blob_radius": 0.15,
+    "blob_center": [0, 0.25, 0.0],
+    "num_particles": 100000,
+    "verify_conservation": true,
+    "diffco": 0.01,
+    "constant_velocity": [1, 1, 0],
+    "tagger": {
+      "type": "ExpressionTagger",
+      "refine": [
+        {
+          "name": "density",
+          "value": "stepper.ito.phi",
+          "above": 0.01,
+          "max_level": 0
+        }
+      ]
+    }
+  }
+}

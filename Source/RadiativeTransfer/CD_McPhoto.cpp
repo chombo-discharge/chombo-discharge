@@ -17,7 +17,6 @@
 #include <chrono>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <ParticleIO.H>
 
 // Our includes
@@ -36,8 +35,9 @@ McPhoto::McPhoto() : m_dirtySampling(false)
 {
   CH_TIME("McPhoto::McPhoto");
 
-  m_name      = "McPhoto";
-  m_className = "McPhoto";
+  m_name         = "McPhoto";
+  m_className    = "McPhoto";
+  m_optionsTable = &McPhoto::options();
 
   m_stationary = false;
 }
@@ -156,6 +156,104 @@ McPhoto::isInstantaneous()
   return m_instantaneous;
 }
 
+const Options&
+McPhoto::options()
+{
+  static const Options table = []() {
+    Options ret = RtSolver::baseOptions("McPhoto");
+
+    ret
+      .add<bool>("instantaneous",
+                 "Absorb every photon in the step it is emitted, ignoring the travel time. With false, photons move a "
+                 "distance c dt per step and are kept until absorbed")
+      .defaultValue(true)
+      .runtime()
+      .add<int>("max_photons_per_cell",
+                "Largest number of computational photons generated in a cell per step; above this the photons carry "
+                "weights. 0 or less generates one computational photon per physical photon. Only used when the solver "
+                "generates photons from a source term, which ItoKMC does not")
+      .defaultValue(32)
+      .runtime()
+      .add<int>("num_sampling_packets",
+                "Generate the photons of a step in this many packets, one after another, to reduce memory when many "
+                "photons are generated per cell. Instantaneous mode only; not used in ItoKMC")
+      .defaultValue(1)
+      .minimum(1)
+      .runtime()
+      .advanced()
+      .add<std::string>("deposition_irreg",
+                        "Deposition of photons absorbed in cut cells: 'native' (as on the regular grid), 'ngp' (the "
+                        "whole cloud in the photon's own cell), or 'redistribute' or 'redistribute_blended' (the "
+                        "excess mass is moved to neighbouring cells, the latter with the blended divergence)")
+      .defaultValue(std::string("native"))
+      .choices({"native", "ngp", "redistribute", "redistribute_blended"})
+      .runtime()
+      .add<bool>("transparent_eb",
+                 "Let photons pass through the embedded boundary without being absorbed. Instantaneous mode only")
+      .defaultValue(false)
+      .runtime()
+      .add<std::vector<std::string>>("plt_vars",
+                                     "Variables written to plot files: 'phi' (absorbed photon density), 'src' (source "
+                                     "term), 'phot' (photons in flight), 'bulk_phot' (photons absorbed in the gas), "
+                                     "'eb_phot' and 'dom_phot' (photons absorbed on the embedded and domain "
+                                     "boundaries) and 'src_phot' (source photons)")
+      .defaultValue(std::vector<std::string>{"phi", "src", "phot"})
+      .choices({"phi", "src", "phot", "eb_phot", "dom_phot", "bulk_phot", "src_phot"})
+      .runtime()
+      .add<std::string>("intersection_alg",
+                        "How photon paths are intersected with the embedded boundary: 'raycast' steps along the path "
+                        "by the distance to the boundary, which needs an implicit function that does not overstate "
+                        "the distance; 'bisection' checks the sign of the implicit function every bisect_step along "
+                        "the path. Use bisection with geometries such as Perlin noise, which overstate the distance")
+      .defaultValue(std::string("raycast"))
+      .choices({"raycast", "bisection"})
+      .runtime()
+      .add<Real>("bisect_step",
+                 "Length of the intervals in which the bisection test checks the photon path, relative to the "
+                 "smallest grid spacing. Must be smaller than the thinnest body. Only used with intersection_alg "
+                 "'bisection'")
+      .defaultValue(0.5)
+      .minimum(0.0)
+      .runtime()
+      .advanced()
+      .add<std::string>("photon_generation",
+                        "How the number of physical photons in a cell is obtained from the source: 'deterministic' "
+                        "rounds the expected number, and 'stochastic' draws it from a Poisson distribution. Use "
+                        "deterministic if the source already holds sampled photon numbers. Not used in ItoKMC")
+      .defaultValue(std::string("deterministic"))
+      .choices({"deterministic", "stochastic"})
+      .runtime()
+      .add<std::string>("source_type",
+                        "What the source term holds: 'number' (photons per cell), 'volume' (photons per m^3), "
+                        "'volume_rate' (photons per m^3 per s) or 'rate' (photons per s). With CdrPlasmaJSON use "
+                        "number if its discrete_photons is true and volume_rate otherwise. Not used in ItoKMC")
+      .defaultValue(std::string("number"))
+      .choices({"number", "volume", "volume_rate", "rate"})
+      .runtime()
+      .add<std::string>("deposition",
+                        "Deposition kernel for absorbed photons: 'cic' (cloud-in-cell) or 'ngp' (nearest grid point)")
+      .defaultValue(std::string("cic"))
+      .choices({"cic", "ngp"})
+      .add<std::string>("deposition_cf",
+                        "Deposition of photons near refinement boundaries: 'interp' (fine mass interpolated from the "
+                        "coarser level), 'halo' (coarse-side photons deposited on the finer level with the coarse "
+                        "width), 'halo_ngp' (coarse-side photons deposited with NGP) or 'transition'. halo and "
+                        "transition do not work with periodic domains")
+      .defaultValue(std::string("transition"))
+      .choices({"interp", "halo", "halo_ngp", "transition"})
+      .add<bool>("dirty_sampling",
+                 "Cheap photon sampling that ignores boundary intersections and treats transport as instantaneous. "
+                 "For testing only. Not used in ItoKMC")
+      .defaultValue(false)
+      .runtime()
+      .advanced();
+
+    return ret;
+  }();
+
+  return table;
+}
+
 void
 McPhoto::parseOptions()
 {
@@ -164,6 +262,7 @@ McPhoto::parseOptions()
     pout() << m_name + "::parseOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseTransparentBoundaries();
   this->parsePseudoPhotons();
@@ -185,6 +284,7 @@ McPhoto::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseTransparentBoundaries();
   this->parsePseudoPhotons();
@@ -206,9 +306,7 @@ McPhoto::parseTransparentBoundaries()
     pout() << m_name + "::parseTransparentBoundaries" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("transparent_eb", m_transparentEB);
+  m_transparentEB = this->option<bool>("transparent_eb");
 }
 
 void
@@ -219,11 +317,9 @@ McPhoto::parseDirtySampling()
     pout() << m_name + "::parseDirtySampling" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   m_dirtySampling = false;
 
-  pp.query("dirty_sampling", m_dirtySampling);
+  m_dirtySampling = this->option<bool>("dirty_sampling");
 }
 
 void
@@ -234,10 +330,8 @@ McPhoto::parseDivergenceComputation()
     pout() << m_name + "::parseDivergenceComputation" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string irrStr;
-  pp.get("deposition_irreg", irrStr);
+  irrStr                = this->option<std::string>("deposition_irreg");
   m_irregularDeposition = irregularDepositionFromString(irrStr);
 
   if (m_irregularDeposition == IrregularDeposition::Mirror) {
@@ -253,9 +347,7 @@ McPhoto::parseInstantaneous()
     pout() << m_name + "::parseInstantaneous" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("instantaneous", m_instantaneous);
+  m_instantaneous = this->option<bool>("instantaneous");
 }
 
 void
@@ -266,12 +358,10 @@ McPhoto::parsePseudoPhotons()
     pout() << m_name + "::parsePseudoPhotons" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   int maxPhotons;
 
-  pp.get("num_sampling_packets", m_numSamplingPackets);
-  pp.get("max_photons_per_cell", maxPhotons);
+  m_numSamplingPackets = this->option<int>("num_sampling_packets");
+  maxPhotons           = this->option<int>("max_photons_per_cell");
 
   if (maxPhotons <= 0) {
     m_maxPhotonsGeneratedPerCell = std::numeric_limits<size_t>::max();
@@ -293,10 +383,8 @@ McPhoto::parsePhotoGeneration()
     pout() << m_name + "::parsePhotoGeneration" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("photon_generation", str);
+  str = this->option<std::string>("photon_generation");
 
   if (str == "deterministic") {
     m_photoGenerationMethod = PhotonGeneration::Deterministic;
@@ -317,10 +405,8 @@ McPhoto::parseSourceType()
     pout() << m_name + "::parseSourceType" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("source_type", str);
+  str = this->option<std::string>("source_type");
 
   if (str == "number") {
     m_sourceType = SourceType::Number;
@@ -347,12 +433,10 @@ McPhoto::parseIntersectionEB()
     pout() << m_name + "::parseIntersectionEB" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
 
-  pp.get("intersection_alg", str);
-  pp.get("bisect_step", m_bisectStep);
+  str          = this->option<std::string>("intersection_alg");
+  m_bisectStep = this->option<Real>("bisect_step");
 
   if (str == "raycast") {
     m_intersectionEB = IntersectionEB::Raycast;
@@ -373,17 +457,10 @@ McPhoto::parseDeposition()
     pout() << m_name + "::parseDeposition" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("deposition", str);
+  str = this->option<std::string>("deposition");
 
-  m_depositNumber = false;
-  if (str == "num") {
-    m_deposition    = DepositionType::NGP;
-    m_depositNumber = true;
-  }
-  else if (str == "ngp") {
+  if (str == "ngp") {
     m_deposition = DepositionType::NGP;
   }
   else if (str == "cic") {
@@ -393,7 +470,7 @@ McPhoto::parseDeposition()
     MayDay::Error("McPhoto::parseDeposition - unsupported deposition method requested");
   }
 
-  pp.get("deposition_cf", str);
+  str = this->option<std::string>("deposition_cf");
   if (str == "interp") {
     m_coarseFineDeposition = CoarseFineDeposition::Interp;
   }
@@ -427,10 +504,9 @@ McPhoto::parsePlotVariables()
   m_plotDomainPhotons = false;
   m_plotSourcePhotons = false;
 
-  ParmParse           pp(m_className.c_str());
-  const int           num = pp.countval("plt_vars");
-  Vector<std::string> str(num);
-  pp.getarr("plt_vars", str, 0, num);
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   for (int i = 0; i < num; i++) {
     if (str[i] == "phi") {
@@ -785,74 +861,76 @@ McPhoto::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 }
 #endif
 
-Vector<std::string>
-McPhoto::getPlotVariableNames() const
+VariableTable
+McPhoto::variables() const
 {
-  CH_TIME("McPhoto::getPlotVariableNames");
+  CH_TIME("McPhoto::variables");
   if (m_verbosity > 5) {
-    pout() << m_name + "::getPlotVariableNames" << endl;
+    pout() << m_name + "::variables" << endl;
   }
 
-  Vector<std::string> plotVarNames(0);
+  using Kind = VariableTable::Kind;
 
-  if (m_plotPhi) {
-    plotVarNames.push_back(m_name + " phi");
-  }
-  if (m_plotSource) {
-    plotVarNames.push_back(m_name + " source");
-  }
-  if (m_plotPhotons) {
-    plotVarNames.push_back(m_name + " active_photons");
-  }
-  if (m_plotBulkPhotons) {
-    plotVarNames.push_back(m_name + " bulk_photons");
-  }
-  if (m_plotEBPhotons) {
-    plotVarNames.push_back(m_name + " eb_photons");
-  }
-  if (m_plotDomainPhotons) {
-    plotVarNames.push_back(m_name + " domain_photons");
-  }
-  if (m_plotSourcePhotons) {
-    plotVarNames.push_back(m_name + " source_photons");
-  }
+  VariableTable table;
 
-  return plotVarNames;
-}
+  table.add(
+    "phi",
+    "1/m^3",
+    Kind::Cell,
+    Location::Cell::Center,
+    {},
+    m_plotPhi,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, false, true);
+    });
+  table.add(
+    "src",
+    "1/(m^3 s)",
+    Kind::Cell,
+    Location::Cell::Center,
+    {},
+    m_plotSource,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
+    });
 
-int
-McPhoto::getNumberOfPlotVariables() const
-{
-  CH_TIME("McPhoto::getNumberOfPlotVariables");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::getNumberOfPlotVariables" << endl;
-  }
+  // Photons are deposited on the mesh with NGP for plotting.
+  const auto photons = [this](const ParticleContainer<Photon>& a_photons) -> VariableTable::Plot {
+    const ParticleContainer<Photon>* photons = &a_photons;
 
-  int numPlotVars = 0;
+    return [this, photons](LevelData<EBCellFAB>& a_output,
+                           int&                  a_comp,
+                           const std::string&    a_outputRealm,
+                           const int             a_level) -> void {
+      Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
+                                                                       m_phase,
+                                                                       a_level,
+                                                                       m_nComp,
+                                                                       m_amr->getNumberOfGhostCells());
 
-  if (m_plotPhi) {
-    numPlotVars += 1;
-  }
-  if (m_plotSource) {
-    numPlotVars += 1;
-  }
-  if (m_plotPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotBulkPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotEBPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotDomainPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotSourcePhotons) {
-    numPlotVars += 1;
-  }
+      this->depositPhotonsNGP(*scratch, *photons, a_level);
 
-  return numPlotVars;
+      m_amr->copyData(a_output,
+                      *scratch,
+                      a_level,
+                      a_outputRealm,
+                      m_realm,
+                      Interval(a_comp, a_comp),
+                      Interval(0, 0),
+                      CopyStrategy::ValidGhost,
+                      CopyStrategy::ValidGhost);
+
+      a_comp++;
+    };
+  };
+
+  table.add("phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotPhotons, photons(m_photons));
+  table.add("bulk_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotBulkPhotons, photons(m_bulkPhotons));
+  table.add("eb_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotEBPhotons, photons(m_ebPhotons));
+  table.add("dom_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotDomainPhotons, photons(m_domainPhotons));
+  table.add("src_phot", "1", Kind::Cell, Location::Cell::Center, {}, m_plotSourcePhotons, photons(m_sourcePhotons));
+
+  return table;
 }
 
 int
@@ -1561,7 +1639,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
         bool checkEB  = false;
         bool checkDom = false;
 
-        if (!impFunc.isNull()) {
+        if (!impFunc.isNull() && !m_transparentEB) {
           checkEB = true;
         }
         for (int dir = 0; dir < SpaceDim; dir++) {
@@ -1577,7 +1655,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
         }
 #endif
 
-        if ((!checkEB && !checkDom) || m_transparentEB) {
+        if (!checkEB && !checkDom) {
           bulkPhotons.append(newPos, weight, payload);
         }
         else {
@@ -1626,7 +1704,7 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
                                                                         oldPos,
                                                                         direction3D,
                                                                         distance,
-                                                                        m_bisectStep,
+                                                                        m_bisectStep * dx[dx.minDir(false)],
                                                                         sEB);
 
               break;
@@ -1669,7 +1747,11 @@ McPhoto::advancePhotonsInstantaneous(ParticleContainer<Photon>& a_bulkPhotons,
               break;
             }
             case IntersectionEB::Bisection: {
-              contactEB = ParticleOps::ebIntersectionBisect(impFunc, oldPos, newPos, m_bisectStep, sEB);
+              contactEB = ParticleOps::ebIntersectionBisect(impFunc,
+                                                            oldPos,
+                                                            newPos,
+                                                            m_bisectStep * dx[dx.minDir(false)],
+                                                            sEB);
 
               break;
             }
@@ -1900,7 +1982,7 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
                                                                        oldPos,
                                                                        direction3D,
                                                                        pathLen,
-                                                                       m_bisectStep,
+                                                                       m_bisectStep * dx[dx.minDir(false)],
                                                                        sEB);
 
             break;
@@ -1926,7 +2008,11 @@ McPhoto::advancePhotonsTransient(ParticleContainer<Photon>& a_bulkPhotons,
             break;
           }
           case IntersectionEB::Bisection: {
-            absorbedEB = ParticleOps::ebIntersectionBisect(impFunc, oldPos, newPos, m_bisectStep, sEB);
+            absorbedEB = ParticleOps::ebIntersectionBisect(impFunc,
+                                                           oldPos,
+                                                           newPos,
+                                                           m_bisectStep * dx[dx.minDir(false)],
+                                                           sEB);
 
             break;
           }
@@ -2021,140 +2107,6 @@ McPhoto::countPhotons(const ParticleContainer<Photon>& a_photons) const
   }
 
   return static_cast<int>(a_photons.getNumberOfValidParticlesLocal());
-}
-
-void
-McPhoto::writePlotData(LevelData<EBCellFAB>& a_output,
-                       int&                  a_comp,
-                       const std::string&    a_outputRealm,
-                       const int             a_level) const noexcept
-{
-  CH_TIMERS("McPhoto::writePlotData");
-  CH_TIMER("McPhoto::writePlotData::mesh_data", t1);
-  CH_TIMER("McPhoto::writePlotData::particle_data", t2);
-  if (m_verbosity > 5) {
-    pout() << m_name + "::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  CH_START(t1);
-  if (m_plotPhi) {
-    this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, false, true);
-  }
-  if (m_plotSource) {
-    this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
-  }
-  CH_STOP(t1);
-
-  CH_START(t2);
-  const bool plotAnyPhotons = m_plotPhotons || m_plotBulkPhotons || m_plotEBPhotons || m_plotDomainPhotons ||
-                              m_plotSourcePhotons;
-
-  if (!plotAnyPhotons) {
-    CH_STOP(t2);
-
-    return;
-  }
-
-  Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
-                                                                   m_phase,
-                                                                   a_level,
-                                                                   m_nComp,
-                                                                   m_amr->getNumberOfGhostCells());
-
-  if (m_plotPhotons) {
-    this->depositPhotonsNGP(*scratch, m_photons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotBulkPhotons) {
-    this->depositPhotonsNGP(*scratch, m_bulkPhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotEBPhotons) {
-    this->depositPhotonsNGP(*scratch, m_ebPhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotDomainPhotons) {
-    this->depositPhotonsNGP(*scratch, m_domainPhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotSourcePhotons) {
-    this->depositPhotonsNGP(*scratch, m_sourcePhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  CH_STOP(t2);
 }
 
 ParticleContainer<Photon>&

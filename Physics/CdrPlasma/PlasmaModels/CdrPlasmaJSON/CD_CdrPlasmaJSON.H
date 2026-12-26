@@ -26,6 +26,8 @@
 
 // Our includes
 #include <CD_CdrPlasmaPhysics.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NeutralSpeciesJSON.H>
 #include <CD_CdrSpeciesJSON.H>
 #include <CD_RteSpeciesJSON.H>
@@ -107,6 +109,12 @@ public:
   CdrPlasmaJSON();
 
   /**
+   * @brief Constructor with the chemistry given inline instead of read from the chemistry file.
+   * @param[in] a_chemistry The chemistry, in the format of the chemistry file.
+   */
+  explicit CdrPlasmaJSON(const json& a_chemistry);
+
+  /**
    * @brief Dummy constructor. Leaves object in undefined state.
    * @details This constructor is present in order to allow new derived class of CdrPlasmaJSON that instantiate
    * without calling the all-defining base constructor. Such a class must call initializeEvaluationFlags() once its
@@ -119,6 +127,13 @@ public:
    * @brief Destructor
    */
   virtual ~CdrPlasmaJSON();
+
+  /**
+   * @brief The options of the plasma model.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse run-time class options.
@@ -990,7 +1005,13 @@ protected:
   parseIntegrator();
 
   /**
-   * @brief Parse the JSON file
+   * @brief Set up species, transport data and reactions from the chemistry in m_json.
+   */
+  void
+  parseChemistry();
+
+  /**
+   * @brief Read the chemistry from the chemistry file.
    */
   virtual void
   parseJSON();
@@ -1479,6 +1500,15 @@ protected:
    */
   static void
   throwParserError(const std::string& a_error);
+
+  /**
+   * @brief Stop with a parser error if a species name is not letters, digits and underscores, not starting with a
+   * digit. Expressions refer to species by name, as in stepper.cdr.N2_plus.phi.
+   * @param[in] a_name  Species name.
+   * @param[in] a_error Start of the error message.
+   */
+  static void
+  checkSpeciesName(const std::string& a_name, const std::string& a_error);
 
   /**
    * @brief Throw a parser warning

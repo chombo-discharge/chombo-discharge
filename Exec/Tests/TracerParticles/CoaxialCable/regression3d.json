@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 1,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "stop_time": 10.0,
+    "max_steps": 500,
+    "grow_geo_tags": 0,
+    "refine_angles": 1.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "coaxial3d.ebg"
+  },
+  "stepper": {
+    "type": "TracerParticleStepper",
+    "tracer": {
+      "verbosity": -1,
+      "deposition": "cic",
+      "interpolation": "cic",
+      "deposition_cf": "transition",
+      "plot_weight": true,
+      "plot_velocity": true,
+      "volume_scale": false
+    },
+    "integration": "rk2"
+  }
+}
