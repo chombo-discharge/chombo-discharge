@@ -28,6 +28,7 @@
 #include <RealVect.H>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -145,6 +146,13 @@ public:
   template <typename T>
   inline static size_t
   getDiscrete(T& a_distribution);
+
+  /**
+   * @brief The options of the random numbers, which form the random block of a case.
+   * @return The options.
+   */
+  inline static const Options&
+  options();
 
   /**
    * @brief Seed the RNG

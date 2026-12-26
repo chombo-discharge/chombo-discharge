@@ -27,7 +27,7 @@ main(int argc, char* argv[])
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
-  auto timestepper = RefCountedPtr<FieldStepper<FieldSolverMG>>(new FieldStepper<FieldSolverMG>());
+  auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverMG"));
   auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
   engine->setupAndRun();
