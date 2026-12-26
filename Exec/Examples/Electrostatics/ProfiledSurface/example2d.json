@@ -6,7 +6,7 @@
     "checkpoint_interval": 10,
     "regrid_interval": 10,
     "max_steps": 0,
-    "plt_vars": ["levelset", "mpi_rank"],
+    "plt_vars": ["levelset", "ranks"],
     "grow_geo_tags": 0,
     "refine_angles": 15.0,
     "refine_electrodes": 2

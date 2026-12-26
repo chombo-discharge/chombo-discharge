@@ -7,7 +7,7 @@
     "regrid_interval": 10,
     "max_steps": 0,
     "output_names": "petsc3d",
-    "plt_vars": ["levelset", "mpi_rank"],
+    "plt_vars": ["levelset", "ranks"],
     "grow_geo_tags": 0,
     "refine_angles": 45.0,
     "refine_electrodes": 1

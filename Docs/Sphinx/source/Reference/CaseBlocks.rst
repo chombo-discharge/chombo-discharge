@@ -137,7 +137,7 @@ Time stepping, output and regrids.
    * - ``plt_vars``
      - list of strings
      - ``["levelset"]``
-     - Driver variables written to plot files: 'tags' (cells tagged for refinement), 'mpi\_rank' (rank owning each box), 'levelset' (the level-set function of the geometry) and 'loads' (computational load of each box). An empty list writes none. Each element one of ``tags``, ``mpi_rank``, ``levelset``, ``loads``. Can be changed while running.
+     - Driver variables written to plot files: 'tags' (cells tagged for refinement), 'ranks' (rank owning each box), 'levelset' (the level-set function of the geometry) and 'loads' (computational load of each box). An empty list writes none. Each element one of ``tags``, ``ranks``, ``levelset``, ``loads``. Can be changed while running.
    * - ``restart``
      - integer
      - ``0``

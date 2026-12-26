@@ -1473,11 +1473,11 @@ Driver::options()
               .runtime()
               .add<std::vector<std::string>>("plt_vars",
                                              "Driver variables written to plot files: 'tags' (cells tagged for "
-                                             "refinement), 'mpi_rank' (rank owning each box), 'levelset' (the "
+                                             "refinement), 'ranks' (rank owning each box), 'levelset' (the "
                                              "level-set function of the geometry) and 'loads' (computational load of "
                                              "each box). An empty list writes none")
               .defaultValue(std::vector<std::string>{"levelset"})
-              .choices({"tags", "mpi_rank", "levelset", "loads"})
+              .choices({"tags", "ranks", "levelset", "loads"})
               .runtime()
               .add(&Driver::m_restartStep,
                    "restart",
@@ -1996,7 +1996,7 @@ Driver::parsePlotVariables()
     if (var == "tags") {
       m_plotTags = true;
     }
-    else if (var == "mpi_rank") {
+    else if (var == "ranks") {
       m_plotRanks = true;
     }
     else if (var == "levelset") {
