@@ -16,7 +16,6 @@
 #include <vector>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBCellFactory.H>
 #include <EBLevelGrid.H>
 #include <EBFluxFactory.H>
@@ -125,11 +124,6 @@ EBHelmholtzOp::EBHelmholtzOp(const Location::Cell                             a_
   m_spectralRadius   = 2.0;
   m_spectralStale    = true;
   m_rasInnerSweeps   = a_rasInnerSweeps;
-
-  ParmParse pp("EBHelmholtzOp");
-  pp.query("reflux_free", m_refluxFree);
-  pp.query("profile", m_profile);
-  pp.query("precond_smooth", m_numSmoothPreCond);
 
   m_timer = Timer("EBHelmholtzOp");
 

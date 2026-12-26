@@ -74,8 +74,10 @@ Solver configuration
 The ``BrownianWalkerStepper`` class comes with user-configurable input options that can be adjusted at runtime.
 The configuration options for ``BrownianWalkerStepper`` are given below:
 
-.. literalinclude:: ../../../../Physics/BrownianWalker/CD_BrownianWalkerStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/BrownianWalker/CD_BrownianWalkerStepper.cpp
+   :language: c++
+   :start-at: BrownianWalkerStepper::baseOptions(
+   :end-at: .object("tagger", "The cell tagger")
 
 Setting ``BrownianWalker.plot_particles = true`` will additionally write the bulk particles to an H5Part file on every plot step.
 

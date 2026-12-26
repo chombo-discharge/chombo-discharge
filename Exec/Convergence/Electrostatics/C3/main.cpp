@@ -77,7 +77,7 @@ main(int argc, char* argv[])
   RefCountedPtr<CellTagger>            tagger   = RefCountedPtr<CellTagger>(NULL);
 
   // Set up the time stepper.
-  auto timestepper = RefCountedPtr<FieldStepper<FieldSolverGMG>>(new FieldStepper<FieldSolverGMG>());
+  auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
 
   // Run simulations at various resolutions.
   for (const auto& cells : nCells) {
