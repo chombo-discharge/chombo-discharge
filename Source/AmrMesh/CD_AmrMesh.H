@@ -35,6 +35,7 @@
 #include <CD_ParticleGhostMask.H>
 #include <CD_IrregularDeposition.H>
 #include <CD_CopyStrategy.H>
+#include <CD_Options.H>
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
 
@@ -283,6 +284,13 @@ public:
    */
   EBAMRCellData
   slice(const EBAMRCellData& a_original, const Interval a_variables) const noexcept;
+
+  /**
+   * @brief The options of the mesh, which form the mesh block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse options. Called during the constructor.
@@ -2469,6 +2477,11 @@ public:
   }
 
 protected:
+  /**
+   * @brief The mesh block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
   /**
    * @brief Enum for having understandable notation for grid generation
    */

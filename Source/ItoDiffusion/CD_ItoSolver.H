@@ -29,6 +29,7 @@
 #include <CD_ParticleManagement.H>
 #include <CD_IrregularDeposition.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -604,6 +605,16 @@ public:
    */
   virtual Vector<std::string>
   getPlotVariableNames() const;
+
+  /**
+   * @brief The variables this solver publishes: the density, the diffusion coefficient and its gradient, the velocity,
+   * the particles of each container deposited on the mesh, and the energy density and average energy.
+   * @details The diffusion coefficient is published only if the solver is diffusive, its gradient only if the gradient
+   * drift is also on, and the velocity only if the solver is mobile.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Write plot data

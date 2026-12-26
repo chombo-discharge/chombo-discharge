@@ -1838,187 +1838,111 @@ ItoKMCStepper<I, C, R, F>::readCheckpointData(CheckpointData& a_checkpoint, cons
 #endif
 
 template <typename I, typename C, typename R, typename F>
-int
-ItoKMCStepper<I, C, R, F>::getNumberOfPlotVariables() const noexcept
+VariableTable
+ItoKMCStepper<I, C, R, F>::variables() const
 {
-  CH_TIME("ItoKMCStepper::getNumberOfPlotVariables");
+  CH_TIME("ItoKMCStepper::variables");
   if (m_verbosity > 5) {
-    pout() << m_name + "::getNumberOfPlotVariables" << endl;
+    pout() << m_name + "::variables" << endl;
   }
 
-  int numComp = 0;
+  using Kind = VariableTable::Kind;
 
-  // Ito solver variables.
-  for (ItoIterator<ItoSolver> solverIt = m_ito->iterator(); solverIt.ok(); ++solverIt) {
-    numComp += solverIt()->getNumberOfPlotVariables();
-  }
+  // Writes stepper data, filling the ghost cells but not moving the data to the centroids.
+  const auto mesh = [this](const EBAMRCellData& a_data) -> VariableTable::Plot {
+    const EBAMRCellData* data = &a_data;
 
-  // Cdr solver variables
-  for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    numComp += solverIt()->getNumberOfPlotVariables();
-  }
+    return
+      [this,
+       data](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        this->writeData(a_output, a_comp, *data, a_outputRealm, a_level, false, true);
+      };
+  };
 
-  // Solid species densities.
-  numComp += m_cdrSolid->getSolvers().size();
+  VariableTable table;
 
-  // RTE solver variables.
-  for (RtIterator<McPhoto> solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    numComp += solverIt()->getNumberOfPlotVariables();
-  }
+  table.append(m_fieldSolver->variables(), "field");
+  table.append(m_sigmaSolver->variables(), "surface");
 
-  // Field solver variables.
-  numComp += m_fieldSolver->getNumberOfPlotVariables();
-
-  // Surface charge solver variables.
-  numComp += m_sigmaSolver->getNumberOfPlotVariables();
-
-  // Surface species variables.
-  for (int i = 0; i < m_surfaceSolvers.size(); i++) {
-    numComp += m_surfaceSolvers[i]->getNumberOfPlotVariables();
-  }
-
-  // Conductivity
-  if (m_plotConductivity) {
-    numComp += 1;
-  }
-
-  // Current density.
-  if (m_plotCurrentDensity) {
-    numComp += SpaceDim;
-  }
-
-  // Number of particles per patch
-  if (m_plotParticlesPerPatch) {
-    numComp += 1;
-  }
-
-  // Physics plot variables
-  numComp += m_physics->getNumberOfPlotVariables();
-
-  return numComp;
-}
-
-template <typename I, typename C, typename R, typename F>
-Vector<std::string>
-ItoKMCStepper<I, C, R, F>::getPlotVariableNames() const noexcept
-{
-  CH_TIME("ItoKMCStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::getPlotVariableNames" << endl;
-  }
-
-  Vector<std::string> plotVarNames;
-
-  plotVarNames.append(m_fieldSolver->getPlotVariableNames());
-  plotVarNames.append(m_sigmaSolver->getPlotVariableNames());
+  const Vector<RefCountedPtr<CdrSpecies>>& surfaceSpecies = m_physics->getSurfaceSpecies();
 
   for (int i = 0; i < m_surfaceSolvers.size(); i++) {
-    plotVarNames.append(m_surfaceSolvers[i]->getPlotVariableNames());
+    table.append(m_surfaceSolvers[i]->variables(), "surface_species." + surfaceSpecies[i]->getName());
   }
 
   for (ItoIterator<ItoSolver> solverIt = m_ito->iterator(); solverIt.ok(); ++solverIt) {
-    plotVarNames.append(solverIt()->getPlotVariableNames());
+    table.append(solverIt()->variables(), "ito." + solverIt()->getName());
   }
 
   for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    plotVarNames.append(solverIt()->getPlotVariableNames());
+    table.append(solverIt()->variables(), "cdr." + solverIt()->getName());
   }
 
-  for (auto solverIt = m_cdrSolid->iterator(); solverIt.ok(); ++solverIt) {
-    plotVarNames.push_back(solverIt()->getName() + " phi");
-  }
-
-  for (RtIterator<McPhoto> solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    plotVarNames.append(solverIt()->getPlotVariableNames());
-  }
-
-  // Write the conductivity to the output
-  if (m_plotConductivity) {
-    plotVarNames.push_back("Conductivity");
-  }
-
-  // Write the current to the output
-  if (m_plotCurrentDensity) {
-    plotVarNames.push_back("x-J");
-    plotVarNames.push_back("y-J");
-    if (SpaceDim == 3) {
-      plotVarNames.push_back("z-J");
-    }
-  }
-
-  // Write the number of particles per patch
-  if (m_plotParticlesPerPatch) {
-    plotVarNames.push_back("Particles per patch");
-  }
-
-  // Physics plot variable names
-  plotVarNames.append(m_physics->getPlotVariableNames());
-
-  return plotVarNames;
-}
-
-template <typename I, typename C, typename R, typename F>
-void
-ItoKMCStepper<I, C, R, F>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                         int&                  a_icomp,
-                                         const std::string&    a_outputRealm,
-                                         const int             a_level) const noexcept
-{
-  CH_TIME("ItoKMCStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::writePlotData" << endl;
-  }
-
-  // Poisson solver copies over its output data
-  m_fieldSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-
-  // Surface charge solver writes
-  m_sigmaSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-
-  // Surface species solvers write
-  for (int i = 0; i < m_surfaceSolvers.size(); i++) {
-    m_surfaceSolvers[i]->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // Ito solvers copy their output data
-  for (ItoIterator<ItoSolver> solverIt = m_ito->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // Cdr solvers output their data
-  for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // Solid species densities. Without solid species there may be no solid phase at all, so its layouts are not read.
+  // The solid species densities are written together. Without solid species there may be no solid phase at all, so
+  // the variable is not published.
   if (m_cdrSolid->getSolvers().size() > 0) {
-    this->writeSolidPlotData(a_output, a_icomp, a_outputRealm, a_level);
+    std::vector<std::string> solidNames;
+
+    for (auto solverIt = m_cdrSolid->iterator(); solverIt.ok(); ++solverIt) {
+      solidNames.emplace_back(solverIt()->getName() + " phi");
+    }
+
+    table.add(
+      "solid",
+      "1/m^3",
+      Kind::Multiphase,
+      Location::Cell::Center,
+      solidNames,
+      true,
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        this->writeSolidPlotData(a_output, a_comp, a_outputRealm, a_level);
+      });
   }
 
-  // RTE solvers copy their output data
   for (RtIterator<McPhoto> solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+    table.append(solverIt()->variables(), "rte." + solverIt()->getName());
   }
 
-  // Write the conductivity to the output
-  if (m_plotConductivity) {
-    this->writeData(a_output, a_icomp, m_conductivityCell, a_outputRealm, a_level, false, true);
+  std::vector<std::string> currentNames = {"x-J", "y-J"};
+
+  if (SpaceDim == 3) {
+    currentNames.emplace_back("z-J");
   }
 
-  // Write the current to the output
-  if (m_plotCurrentDensity) {
-    this->writeData(a_output, a_icomp, m_currentDensity, a_outputRealm, a_level, false, true);
-  }
+  table.add("conductivity",
+            "S/m",
+            Kind::Cell,
+            Location::Cell::Center,
+            {"Conductivity"},
+            m_plotConductivity,
+            mesh(m_conductivityCell));
+  table
+    .add("J", "A/m^2", Kind::Cell, Location::Cell::Center, currentNames, m_plotCurrentDensity, mesh(m_currentDensity));
+  table.add(
+    "particles_per_patch",
+    "1",
+    Kind::Cell,
+    Location::Cell::Center,
+    {"Particles per patch"},
+    m_plotParticlesPerPatch,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeNumberOfParticlesPerPatch(a_output, a_comp, a_outputRealm, a_level);
+    });
 
-  // Write the number of particles per patch
-  if (m_plotParticlesPerPatch) {
-    this->writeNumberOfParticlesPerPatch(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // Write physics plot variables
+  // The physics variables are computed per cell before plotting.
   if (m_physics->getNumberOfPlotVariables() > 0) {
-    this->writeData(a_output, a_icomp, m_physicsPlotVariables, a_outputRealm, a_level, false, true);
+    Vector<std::string> physicsNames = m_physics->getPlotVariableNames();
+
+    table.add("physics",
+              "",
+              Kind::Cell,
+              Location::Cell::Center,
+              std::vector<std::string>(physicsNames.stdVector()),
+              true,
+              mesh(m_physicsPlotVariables));
   }
+
+  return table;
 }
 
 template <typename I, typename C, typename R, typename F>

@@ -785,74 +785,106 @@ McPhoto::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level)
 }
 #endif
 
-Vector<std::string>
-McPhoto::getPlotVariableNames() const
+VariableTable
+McPhoto::variables() const
 {
-  CH_TIME("McPhoto::getPlotVariableNames");
+  CH_TIME("McPhoto::variables");
   if (m_verbosity > 5) {
-    pout() << m_name + "::getPlotVariableNames" << endl;
+    pout() << m_name + "::variables" << endl;
   }
 
-  Vector<std::string> plotVarNames(0);
+  using Kind = VariableTable::Kind;
 
-  if (m_plotPhi) {
-    plotVarNames.push_back(m_name + " phi");
-  }
-  if (m_plotSource) {
-    plotVarNames.push_back(m_name + " source");
-  }
-  if (m_plotPhotons) {
-    plotVarNames.push_back(m_name + " active_photons");
-  }
-  if (m_plotBulkPhotons) {
-    plotVarNames.push_back(m_name + " bulk_photons");
-  }
-  if (m_plotEBPhotons) {
-    plotVarNames.push_back(m_name + " eb_photons");
-  }
-  if (m_plotDomainPhotons) {
-    plotVarNames.push_back(m_name + " domain_photons");
-  }
-  if (m_plotSourcePhotons) {
-    plotVarNames.push_back(m_name + " source_photons");
-  }
+  VariableTable table;
 
-  return plotVarNames;
-}
+  table.add(
+    "phi",
+    "1/m^3",
+    Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " phi"},
+    m_plotPhi,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, false, true);
+    });
+  table.add(
+    "src",
+    "1/(m^3 s)",
+    Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " source"},
+    m_plotSource,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
+    });
 
-int
-McPhoto::getNumberOfPlotVariables() const
-{
-  CH_TIME("McPhoto::getNumberOfPlotVariables");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::getNumberOfPlotVariables" << endl;
-  }
+  // Photons are deposited on the mesh with NGP for plotting.
+  const auto photons = [this](const ParticleContainer<Photon>& a_photons) -> VariableTable::Plot {
+    const ParticleContainer<Photon>* photons = &a_photons;
 
-  int numPlotVars = 0;
+    return [this, photons](LevelData<EBCellFAB>& a_output,
+                           int&                  a_comp,
+                           const std::string&    a_outputRealm,
+                           const int             a_level) -> void {
+      Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
+                                                                       m_phase,
+                                                                       a_level,
+                                                                       m_nComp,
+                                                                       m_amr->getNumberOfGhostCells());
 
-  if (m_plotPhi) {
-    numPlotVars += 1;
-  }
-  if (m_plotSource) {
-    numPlotVars += 1;
-  }
-  if (m_plotPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotBulkPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotEBPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotDomainPhotons) {
-    numPlotVars += 1;
-  }
-  if (m_plotSourcePhotons) {
-    numPlotVars += 1;
-  }
+      this->depositPhotonsNGP(*scratch, *photons, a_level);
 
-  return numPlotVars;
+      m_amr->copyData(a_output,
+                      *scratch,
+                      a_level,
+                      a_outputRealm,
+                      m_realm,
+                      Interval(a_comp, a_comp),
+                      Interval(0, 0),
+                      CopyStrategy::ValidGhost,
+                      CopyStrategy::ValidGhost);
+
+      a_comp++;
+    };
+  };
+
+  table.add("phot",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " active_photons"},
+            m_plotPhotons,
+            photons(m_photons));
+  table.add("bulk_phot",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " bulk_photons"},
+            m_plotBulkPhotons,
+            photons(m_bulkPhotons));
+  table.add("eb_phot",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " eb_photons"},
+            m_plotEBPhotons,
+            photons(m_ebPhotons));
+  table.add("dom_phot",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " domain_photons"},
+            m_plotDomainPhotons,
+            photons(m_domainPhotons));
+  table.add("src_phot",
+            "1",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " source_photons"},
+            m_plotSourcePhotons,
+            photons(m_sourcePhotons));
+
+  return table;
 }
 
 int
@@ -2021,140 +2053,6 @@ McPhoto::countPhotons(const ParticleContainer<Photon>& a_photons) const
   }
 
   return static_cast<int>(a_photons.getNumberOfValidParticlesLocal());
-}
-
-void
-McPhoto::writePlotData(LevelData<EBCellFAB>& a_output,
-                       int&                  a_comp,
-                       const std::string&    a_outputRealm,
-                       const int             a_level) const noexcept
-{
-  CH_TIMERS("McPhoto::writePlotData");
-  CH_TIMER("McPhoto::writePlotData::mesh_data", t1);
-  CH_TIMER("McPhoto::writePlotData::particle_data", t2);
-  if (m_verbosity > 5) {
-    pout() << m_name + "::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  CH_START(t1);
-  if (m_plotPhi) {
-    this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, false, true);
-  }
-  if (m_plotSource) {
-    this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
-  }
-  CH_STOP(t1);
-
-  CH_START(t2);
-  const bool plotAnyPhotons = m_plotPhotons || m_plotBulkPhotons || m_plotEBPhotons || m_plotDomainPhotons ||
-                              m_plotSourcePhotons;
-
-  if (!plotAnyPhotons) {
-    CH_STOP(t2);
-
-    return;
-  }
-
-  Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
-                                                                   m_phase,
-                                                                   a_level,
-                                                                   m_nComp,
-                                                                   m_amr->getNumberOfGhostCells());
-
-  if (m_plotPhotons) {
-    this->depositPhotonsNGP(*scratch, m_photons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotBulkPhotons) {
-    this->depositPhotonsNGP(*scratch, m_bulkPhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotEBPhotons) {
-    this->depositPhotonsNGP(*scratch, m_ebPhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotDomainPhotons) {
-    this->depositPhotonsNGP(*scratch, m_domainPhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  if (m_plotSourcePhotons) {
-    this->depositPhotonsNGP(*scratch, m_sourcePhotons, a_level);
-
-    const Interval srcInterv = Interval(0, 0);
-    const Interval dstInterv = Interval(a_comp, a_comp);
-
-    m_amr->copyData(a_output,
-                    *scratch,
-                    a_level,
-                    a_outputRealm,
-                    m_realm,
-                    dstInterv,
-                    srcInterv,
-                    CopyStrategy::ValidGhost,
-                    CopyStrategy::ValidGhost);
-
-    a_comp++;
-  }
-  CH_STOP(t2);
 }
 
 ParticleContainer<Photon>&

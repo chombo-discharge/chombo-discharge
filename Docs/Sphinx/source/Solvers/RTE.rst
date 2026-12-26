@@ -53,7 +53,7 @@ This variable can be set through the following functions:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSolver.H
    :language: c++
-   :lines: 265-284
+   :lines: 266-285
    :dedent: 2
 
 The usage of :math:`\eta` varies between the different solvers.
@@ -246,7 +246,7 @@ Various functions are in place for obtaining these particles:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
    :language: c++
-   :lines: 404-437
+   :lines: 385-418
    :dedent: 2
 
 Photon particle
@@ -274,7 +274,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 432-437
+      :lines: 413-418
       :dedent: 2
 
    The source photons can then be filled and added to the other photons.
@@ -283,7 +283,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 404-409
+      :lines: 385-390
       :dedent: 2
 
    Photons can then be added directly.
