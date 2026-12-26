@@ -100,7 +100,7 @@ The field solver.
      - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
-     - ``["ras", 4]``
+     - ``["red_black"]``
      - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', n], restricted additive Schwarz with n sweeps on each box per relaxation. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_relax_factor``
      - number
@@ -132,7 +132,7 @@ The field solver.
      - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
-     - ``1e-06``
+     - ``1e-10``
      - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
@@ -264,7 +264,7 @@ The field solver.
      - After algebraic multigrid has rescued a solve, try geometric multigrid again only every this many solves. 1 tries it on every solve. At least ``1.0``. Can be changed while running. Advanced.
    * - ``gmg_solver``
      - list of strings
-     - ``["bicgstab"]``
+     - ``["bicgstab", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
    * - ``gmg_krylov_eps``
      - number
@@ -300,7 +300,7 @@ The field solver.
      - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
-     - ``["ras", 4]``
+     - ``["red_black"]``
      - Multigrid smoother: ['jacobi'], ['red\_black'] or ['multi\_color'] Gauss-Seidel, ['chebyshev', order, eigenvalue ratio], or ['ras', n], restricted additive Schwarz with n sweeps on each box per relaxation. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_relax_factor``
      - number
@@ -332,7 +332,7 @@ The field solver.
      - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
-     - ``1e-06``
+     - ``1e-10``
      - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
