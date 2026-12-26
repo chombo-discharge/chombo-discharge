@@ -13,7 +13,6 @@
 // Chombo includes
 #include <CH_Timer.H>
 #include <EBCellFactory.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_EBCoarseFineParticleMesh.H>
@@ -57,9 +56,6 @@ EBCoarseFineParticleMesh::define(const EBLevelGrid& a_eblgCoar,
                                  const RealVect&    a_probLo) noexcept
 {
   CH_TIME("EBCoarseFineParticleMesh::define");
-
-  ParmParse pp("EBCoarseFineParticleMesh");
-  pp.query("verbose", m_verbose);
 
   if (m_verbose) {
     pout() << "EBCoarseFineParticleMesh::define" << endl;

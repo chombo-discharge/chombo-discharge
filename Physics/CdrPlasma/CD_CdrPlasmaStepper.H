@@ -27,6 +27,8 @@
 #include <CD_SurfaceODESolver.H>
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -63,16 +65,26 @@ public:
   ~CdrPlasmaStepper();
 
   /**
+   * @brief The options that every CDR plasma stepper reads, to which a stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
+
+  /**
    * @brief Instantiate solvers
    */
   virtual void
   setupSolvers() override;
 
   /**
-   * @brief Allocate data for the time stepper and solvers.
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
    */
-  virtual void
-  allocate() override;
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill all solvers with initial data
@@ -97,12 +109,6 @@ public:
    */
   virtual void
   registerRealms() override;
-
-  /**
-   * @brief Register operators to be used for the simulation
-   */
-  virtual void
-  registerOperators() override;
 
   /**
    * @brief Parse runtime options. Subclasses must implement this.
@@ -137,32 +143,11 @@ public:
 #endif
 
   /**
-   * @brief Get the number of plot variables for this time stepper.
-   * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names
-   * @return Plot variable names
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level       Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Compute the time step.
@@ -179,15 +164,6 @@ public:
    */
   virtual Real
   advance(const Real a_dt) override = 0;
-
-  /**
-   * @brief Synchronize solver times
-   * @param[in] a_step Time step
-   * @param[in] a_time Time (in seconds)
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report.
@@ -1178,6 +1154,13 @@ public:
   solveRadiativeTransfer(const Real a_dt);
 
   /**
+   * @brief Get the plasma physics.
+   * @return The plasma physics.
+   */
+  const RefCountedPtr<CdrPlasmaPhysics>&
+  getPhysics() const noexcept;
+
+  /**
    * @brief Set the CDR layout.
    * @param[in] a_cdr CDR solvers.
    */
@@ -1280,9 +1263,32 @@ protected:
   std::string m_realm;
 
   /**
-   * @brief Time stepper class name
+   * @brief Time stepper class name, which is the type of the stepper block.
    */
   std::string m_className;
+
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  virtual const Options&
+  stepperOptions() const = 0;
+
+  /**
+   * @brief Read the stepper block of the case.
+   * @return The validated block.
+   */
+  Case::Json
+  caseBlock() const;
+
+  /**
+   * @brief Get an option from the stepper block.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Plasma phase
@@ -1371,16 +1377,6 @@ protected:
    * @brief Scaling factor for the dielectric relaxation time step restriction.
    */
   Real m_relaxTime;
-
-  /**
-   * @brief Current simulation time in seconds.
-   */
-  Real m_time;
-
-  /**
-   * @brief Previous time step size
-   */
-  Real m_dt;
 
   /**
    * @brief Computed CFL time step
@@ -1506,6 +1502,13 @@ protected:
 };
 } // namespace CdrPlasma
 } // namespace Physics
+
+template <class T>
+T
+Physics::CdrPlasma::CdrPlasmaStepper::option(const std::string& a_key) const
+{
+  return this->stepperOptions().value<T>(this->caseBlock(), a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

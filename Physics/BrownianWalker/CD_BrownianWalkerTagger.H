@@ -54,10 +54,17 @@ public:
   regrid() override;
 
   /**
-   * @brief Parse tagging options from ParmParse. Reads m_refMagn.
+   * @brief Read the tagging options from the case. Reads m_refMagn.
    */
   void
   parseOptions() override;
+
+  /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Tag cells for refinement. Currently tags no cells but returns true to trigger load balancing.

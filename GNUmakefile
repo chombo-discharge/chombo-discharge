@@ -50,6 +50,27 @@ dischargeinception: discharge-source
 tracerparticle: discharge-source
 	$(MAKE) --directory=$(DISCHARGE_HOME)/Physics/TracerParticle
 
+# Install the binaries that run cases, the command line, and what custom builds need, in PREFIX; see
+# Bin/install_tree.py for the layout. The libraries and binaries are built without machine-specific flags, with the
+# configuration token .PORTABLE, so that they do not mix with a development build. Set the other build flags (MPI,
+# USE_HDF, USE_PETSC, ...) as for any build; OPT and DEBUG default to HIGH and FALSE.
+#
+# Each dimension is built by a make of its own, which computes its configuration afresh: the configuration this make
+# exports is removed from its environment.
+INSTALL_DIMS         ?= 2 3 RZ
+PORTABLE_CXXOPTFLAGS ?= -O3 -fno-math-errno
+PORTABLE_FOPTFLAGS   ?= -O3
+
+install:
+	@if [ -z "$(PREFIX)" ]; then echo "make install needs PREFIX=<directory>"; exit 1; fi
+	for dim in $(INSTALL_DIMS); do \
+	  env -u XTRACONFIG -u CD_CONFIG_PRECISION_DONE -u CD_RZ \
+	  $(MAKE) --directory=$(DISCHARGE_HOME)/Exec/Discharge DIM=$$dim PORTABLE=TRUE OPT=$(or $(OPT),HIGH) \
+	    DEBUG=$(or $(DEBUG),FALSE) cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" foptflags="$(PORTABLE_FOPTFLAGS)" main || exit 1; \
+	done
+	python3 $(DISCHARGE_HOME)/Bin/install_tree.py --home $(DISCHARGE_HOME) --chombo $(CHOMBO_HOME) --prefix $(PREFIX) \
+	  --dims "$(INSTALL_DIMS)" --cxxoptflags="$(PORTABLE_CXXOPTFLAGS)" --foptflags="$(PORTABLE_FOPTFLAGS)"
+
 libclean:
 	$(MAKE) --directory=$(DISCHARGE_HOME)/Source pristine
 
@@ -73,4 +94,4 @@ pristine: allclean
 	find . -type f -name "*.d" -delete
 	find . -type f -name "*.o" -delete
 
-.PHONY: all chombo discharge-lib discharge-physics discharge-source advectiondiffusion brownianwalker cdrplasma electrostatics geometry ito-kmc meshode radiativetransfer dischargeinception tracerparticle libclean allclean pristine
+.PHONY: install all chombo discharge-lib discharge-physics discharge-source advectiondiffusion brownianwalker cdrplasma electrostatics geometry ito-kmc meshode radiativetransfer dischargeinception tracerparticle libclean allclean pristine

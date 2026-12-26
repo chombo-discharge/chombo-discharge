@@ -10,9 +10,6 @@
  * @author  Robert Marskar
  */
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
