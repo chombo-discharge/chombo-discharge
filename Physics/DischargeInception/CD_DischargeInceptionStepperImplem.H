@@ -421,22 +421,21 @@ DischargeInceptionStepper<P>::options()
               .choices({"stationary", "transient"})
               .defaultValue(std::string("stationary"))
               .add<Real>(
-                "rel_step_dU",
-                "Stationary mode: largest relative increase of the voltage from one step of the sweep to the next. "
-                "Must be positive")
+                "rel_step_du",
+                "Stationary mode: largest relative increase of the voltage from one step of the sweep to the next")
               .defaultValue(0.05)
-              .minimum(0.0)
-              .add<Real>("step_dK",
+              .exclusiveMinimum(0.0)
+              .add<Real>("step_dk",
                          "Stationary mode: increase of the largest inception integral aimed for in each voltage step")
               .defaultValue(1.0)
               .minimum(0.0)
               .add<Real>(
-                "limit_max_K",
+                "limit_max_k",
                 "Stationary mode: the voltage sweep stops when the largest inception integral reaches this. Must be "
-                "larger than K_inception")
+                "larger than k_inception")
               .defaultValue(15.0)
               .add<Real>(
-                "K_inception",
+                "k_inception",
                 "Value of the inception integral, ln of the critical avalanche size, at which a streamer incepts. "
                 "Typically 9 to 18 in air")
               .add<bool>(
@@ -452,7 +451,7 @@ DischargeInceptionStepper<P>::options()
               .add<bool>(
                 "full_integration",
                 "Integrate the inception integral along the whole field line. When false, integration stops where "
-                "the integral reaches K_inception, which is cheaper but caps the reported values there")
+                "the integral reaches k_inception, which is cheaper but caps the reported values there")
               .defaultValue(true)
               .runtime()
               .add<std::string>(
@@ -461,46 +460,41 @@ DischargeInceptionStepper<P>::options()
               .choices({"euler", "trapz"})
               .defaultValue(std::string("trapz"))
               .runtime()
-              .add<Real>("min_phys_dx",
-                         "Smallest step along a field line; takes precedence over the grid bounds. Must be positive")
+              .add<Real>("min_phys_dx", "Smallest step along a field line; takes precedence over the grid bounds")
               .defaultValue(1.E-10)
               .unit("m")
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
-              .add<Real>("max_phys_dx",
-                         "Largest step along a field line; takes precedence over the grid bounds. Must be positive")
+              .add<Real>("max_phys_dx", "Largest step along a field line; takes precedence over the grid bounds")
               .defaultValue(1.E99)
               .unit("m")
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
               .add<Real>(
                 "min_grid_dx",
                 "Smallest step along a field line in units of the grid spacing; also the precision of the boundary "
-                "intersection. Must be positive")
+                "intersection")
               .defaultValue(0.5)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
-              .add<Real>("max_grid_dx",
-                         "Largest step along a field line in units of the grid spacing. Must be positive")
+              .add<Real>("max_grid_dx", "Largest step along a field line in units of the grid spacing")
               .defaultValue(5.0)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
-              .add<Real>("alpha_dx",
-                         "Step along a field line in units of the avalanche length 1/alpha_eff. Must be positive")
+              .add<Real>("alpha_dx", "Step along a field line in units of the avalanche length 1/alpha_eff")
               .defaultValue(5.0)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
               .add<Real>("grad_alpha_dx",
                          "Step along a field line in units of the length over which alpha_eff changes, "
-                         "alpha_eff/|grad alpha_eff|. Must be positive")
+                         "alpha_eff/|grad alpha_eff|")
               .defaultValue(0.1)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
-              .add<Real>(
-                "townsend_grid_dx",
-                "Step of the ion tracking for the Townsend criterion, in units of the grid spacing. Must be positive")
+              .add<Real>("townsend_grid_dx",
+                         "Step of the ion tracking for the Townsend criterion, in units of the grid spacing")
               .defaultValue(2.0)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
               .add<std::string>("transport_integrator", "Transient mode: time integrator of the ion transport")
               .choices({"euler", "heun", "imex"})
@@ -535,7 +529,7 @@ DischargeInceptionStepper<P>::options()
               .defaultValue(0.05)
               .minimum(0.0)
               .runtime()
-              .add<Real>("voltage_eps", "Transient mode: largest relative change of the voltage in one time step")
+              .add<Real>("voltage_tol", "Transient mode: largest relative change of the voltage in one time step")
               .defaultValue(0.02)
               .minimum(0.0)
               .runtime()
@@ -654,17 +648,17 @@ DischargeInceptionStepper<P>::parseVoltages() noexcept
   const Options&   options = DischargeInceptionStepper<P>::options();
   const Case::Json block   = Case::active().block("stepper", options, "DischargeInceptionStepper");
 
-  m_relativeDeltaU   = options.value<Real>(block, "rel_step_dU");
-  m_deltaK           = options.value<Real>(block, "step_dK");
-  m_maxKLimit        = options.value<Real>(block, "limit_max_K");
-  m_inceptionK       = options.value<Real>(block, "K_inception");
+  m_relativeDeltaU   = options.value<Real>(block, "rel_step_du");
+  m_deltaK           = options.value<Real>(block, "step_dk");
+  m_maxKLimit        = options.value<Real>(block, "limit_max_k");
+  m_inceptionK       = options.value<Real>(block, "k_inception");
   m_evaluateTownsend = options.value<bool>(block, "eval_townsend");
 
   if (m_relativeDeltaU <= 0.0) {
-    MayDay::Error("DischargeInceptionStepper.rel_step_dU must be > 0.0");
+    MayDay::Error("DischargeInceptionStepper.rel_step_du must be > 0.0");
   }
   if (m_mode == Mode::Stationary && m_maxKLimit <= m_inceptionK) {
-    MayDay::Warning("DischargeInceptionStepper.limit_max_K <= K_inception, so the inception voltage is not found");
+    MayDay::Warning("DischargeInceptionStepper.limit_max_k <= k_inception, so the inception voltage is not found");
   }
 
   m_relativeDeltaU = 1.0 + m_relativeDeltaU;
@@ -764,7 +758,7 @@ DischargeInceptionStepper<P>::parseTransportAlgorithm() noexcept
   m_minDt        = options.value<Real>(block, "min_dt");
   m_maxDt        = options.value<Real>(block, "max_dt");
   m_maxDtGrowth  = options.value<Real>(block, "max_dt_change");
-  m_epsVoltage   = options.value<Real>(block, "voltage_eps");
+  m_epsVoltage   = options.value<Real>(block, "voltage_tol");
 
   CH_assert(m_minDt >= 0.0);
   CH_assert(m_maxDt >= 0.0);

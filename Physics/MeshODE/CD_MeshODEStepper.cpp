@@ -155,9 +155,9 @@ MeshODEStepper::options()
                          "Frequency f of the default right-hand side dy/dt = cos(2 pi f t). Ignored when rhs is given")
               .defaultValue(1.0)
               .unit("1/s")
-              .add<Real>("dt", "Fixed time step. Must be positive")
+              .add<Real>("dt", "Fixed time step")
               .unit("s")
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .add<int>(
                 "components",
                 "Number of coupled ODEs per cell; initial_data and rhs then need one entry per component, and rhs "

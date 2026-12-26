@@ -62,7 +62,7 @@
     "num_particles": 0,
     "cfl": 0.5,
     "load_balance": true,
-    "which_balance": "mesh",
+    "balance": "mesh",
     "verify_conservation": false,
     "plot_particles": false,
     "diffco": 1.0,

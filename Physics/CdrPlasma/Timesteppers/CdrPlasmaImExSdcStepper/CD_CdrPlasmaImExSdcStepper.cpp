@@ -1464,8 +1464,7 @@ CdrPlasmaImExSdcStepper::allocateInternals()
   // does not support: its stabilized divergences are only valid with the time step they were computed for.
   for (CdrIterator<CdrSolver> solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
     if (solverIt()->usesStateRedistribution()) {
-      MayDay::Abort(
-        "CdrPlasmaImExSdcStepper -- state redistribution ('which_redistribution = state') is not supported");
+      MayDay::Abort("CdrPlasmaImExSdcStepper -- state redistribution ('redistribution = state') is not supported");
     }
   }
 

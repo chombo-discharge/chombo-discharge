@@ -64,14 +64,14 @@
         "solver": ["gmg", "gmres"],
         "gmg_pre_smooth": 12,
         "gmg_post_smooth": 12,
-        "gmg_bott_smooth": 12,
+        "gmg_bottom_smooth": 12,
         "gmg_bottom_solver": ["bicgstab"]
       }
     },
-    "K_inception": 12,
+    "k_inception": 12,
     "plot_vars": ["K", "Uinc", "bg_rate", "emission", "poisson"],
-    "rel_step_dU": 0.1,
-    "limit_max_K": 1.0,
+    "rel_step_du": 0.1,
+    "limit_max_k": 1.0,
     "physics": {
       "alpha": {
         "kind": "table",

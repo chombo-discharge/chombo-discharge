@@ -48,18 +48,19 @@ Options::addOption(const std::string& a_key, const std::string& a_description)
 
   Option option;
 
-  option.key          = a_key;
-  option.description  = a_description;
-  option.type         = Json::object();
-  option.defaultValue = Json();
-  option.minimum      = Json();
-  option.maximum      = Json();
-  option.runtime      = false;
-  option.atRegrid     = false;
-  option.advanced     = false;
-  option.optional     = false;
-  option.nested       = nullptr;
-  option.list         = false;
+  option.key              = a_key;
+  option.description      = a_description;
+  option.type             = Json::object();
+  option.defaultValue     = Json();
+  option.minimum          = Json();
+  option.maximum          = Json();
+  option.exclusiveMinimum = Json();
+  option.runtime          = false;
+  option.atRegrid         = false;
+  option.advanced         = false;
+  option.optional         = false;
+  option.nested           = nullptr;
+  option.list             = false;
 
   m_options.emplace_back(option);
 
@@ -218,6 +219,14 @@ Options::maximum(const Real a_value)
 }
 
 Options&
+Options::exclusiveMinimum(const Real a_value)
+{
+  this->last("exclusiveMinimum").exclusiveMinimum = a_value;
+
+  return *this;
+}
+
+Options&
 Options::choices(const std::vector<std::string>& a_choices)
 {
   Option& option = this->last("choices");
@@ -295,6 +304,9 @@ Options::checkLimits(const Option& a_option, const Json& a_value)
     }
     if (!(a_option.maximum.is_null()) && a_value.get<Real>() > a_option.maximum.get<Real>()) {
       return "must be at most " + a_option.maximum.dump();
+    }
+    if (!(a_option.exclusiveMinimum.is_null()) && a_value.get<Real>() <= a_option.exclusiveMinimum.get<Real>()) {
+      return "must be larger than " + a_option.exclusiveMinimum.dump();
     }
   }
   else if (a_value.is_string() && !(a_option.choices.empty())) {
@@ -552,6 +564,9 @@ Options::schema() const
     }
     if (!(option.maximum.is_null())) {
       bounded["maximum"] = option.maximum;
+    }
+    if (!(option.exclusiveMinimum.is_null())) {
+      bounded["exclusiveMinimum"] = option.exclusiveMinimum;
     }
     if (!(option.choices.empty())) {
       bounded["enum"] = option.choices;

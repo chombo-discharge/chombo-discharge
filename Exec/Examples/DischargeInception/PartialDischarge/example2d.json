@@ -66,13 +66,13 @@
         "solver": ["gmg", "gmres"],
         "gmg_pre_smooth": 12,
         "gmg_post_smooth": 12,
-        "gmg_bott_smooth": 12,
+        "gmg_bottom_smooth": 12,
         "gmg_bottom_solver": ["bicgstab"]
       }
     },
-    "K_inception": 15,
+    "k_inception": 15,
     "plot_vars": ["field", "K", "T", "Uinc", "bg_rate", "emission", "poisson", "tracer", "ions"],
-    "rel_step_dU": 0.1,
+    "rel_step_du": 0.1,
     "physics": {
       "alpha": {
         "kind": "table",

@@ -36,7 +36,7 @@
       "gmg_verbosity": 10,
       "gmg_pre_smooth": 12,
       "gmg_post_smooth": 12,
-      "gmg_bott_smooth": 12,
+      "gmg_bottom_smooth": 12,
       "gmg_min_iter": 5,
       "gmg_max_iter": 32,
       "gmg_exit_tol": 1e-10,

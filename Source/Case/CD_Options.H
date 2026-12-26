@@ -190,6 +190,14 @@ public:
   maximum(const Real a_value);
 
   /**
+   * @brief Require the option added last, or each of its components, to be larger than a value.
+   * @param[in] a_value Value that the option must exceed.
+   * @return The table.
+   */
+  Options&
+  exclusiveMinimum(const Real a_value);
+
+  /**
    * @brief Set the allowed values of the option added last, which must be a string or a list of strings.
    * @param[in] a_choices Allowed values.
    * @return The table.
@@ -373,6 +381,11 @@ protected:
      * @brief Largest allowed value, or null.
      */
     Json maximum;
+
+    /**
+     * @brief Value that the option must exceed, or null.
+     */
+    Json exclusiveMinimum;
 
     /**
      * @brief Allowed values of a string option, or empty.

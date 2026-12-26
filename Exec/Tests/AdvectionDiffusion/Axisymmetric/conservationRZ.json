@@ -40,7 +40,7 @@
         "solver": ["gmg", "gmres"],
         "gmg_pre_smooth": 6,
         "gmg_post_smooth": 6,
-        "gmg_bott_smooth": 6,
+        "gmg_bottom_smooth": 6,
         "gmg_exit_tol": 1e-08,
         "gmg_min_cells": 2,
         "gmg_bottom_solver": ["bicgstab"]

@@ -237,7 +237,7 @@ ItoKMCGodunovStepper::godunovOptions(const std::string& a_name, const std::strin
                "Turning it off makes the predicted charge less noisy but ignores diffusion in the field update")
     .defaultValue(true)
     .runtime()
-    .add<Real>("reactive_E_centering",
+    .add<Real>("reactive_e_centering",
                "Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 "
                "the field at the end, 0.5 the time-centered field")
     .defaultValue(0.5)
@@ -547,12 +547,12 @@ ItoKMCGodunovStepper::parseReactiveFieldCentering() noexcept
     pout() << this->m_name + "::parseReactiveFieldCentering" << endl;
   }
 
-  m_reactiveFieldCentering = this->option<Real>("reactive_E_centering");
+  m_reactiveFieldCentering = this->option<Real>("reactive_e_centering");
 
   // Anything outside [0,1] extrapolates past the two fields that were actually solved for, which has no
   // physical justification.
   if (m_reactiveFieldCentering < 0.0 || m_reactiveFieldCentering > 1.0) {
-    MayDay::Abort("ItoKMCGodunovStepper::parseReactiveFieldCentering -- 'reactive_E_centering' must lie in [0,1]");
+    MayDay::Abort("ItoKMCGodunovStepper::parseReactiveFieldCentering -- 'reactive_e_centering' must lie in [0,1]");
   }
 }
 

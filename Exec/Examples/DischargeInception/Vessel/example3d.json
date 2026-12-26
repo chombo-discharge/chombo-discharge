@@ -76,15 +76,15 @@
         "solver": ["gmg", "gmres"],
         "gmg_pre_smooth": 12,
         "gmg_post_smooth": 12,
-        "gmg_bott_smooth": 12,
+        "gmg_bottom_smooth": 12,
         "gmg_bottom_solver": ["bicgstab"]
       }
     },
     "mode": "transient",
-    "K_inception": 10,
+    "k_inception": 10,
     "plot_vars": ["K", "ions", "Uinc", "bg_rate", "detachment", "alpha", "eta", "field", "poisson", "tracer"],
     "min_dt": 1e-09,
-    "voltage_eps": 0.05,
+    "voltage_tol": 0.05,
     "max_dt_change": 0.15,
     "physics": {
       "alpha": {

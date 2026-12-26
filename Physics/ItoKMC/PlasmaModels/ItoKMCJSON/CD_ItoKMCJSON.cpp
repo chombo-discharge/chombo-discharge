@@ -427,17 +427,18 @@ ItoKMCJSON::options()
                          "reactions: the volume is the cell volume times max(kappa, min_reaction_kappa). The floor "
                          "keeps the propensities bounded in sliver cells; 1 uses the whole Cartesian cell")
               .defaultValue(0.1)
+              .exclusiveMinimum(0.0)
               .maximum(1.0)
               .add<bool>("print_rates",
                          "Write the fluid rate of every reaction as a function of E/N to a file at startup, to check a "
                          "chemistry")
               .defaultValue(false)
-              .add<Real>("print_rates_minEN",
+              .add<Real>("print_rates_min_en",
                          "Smallest reduced field of the rate table; must be positive with exponential spacing")
               .unit("Td")
               .defaultValue(1.0)
               .minimum(0.0)
-              .add<Real>("print_rates_maxEN", "Largest reduced field of the rate table")
+              .add<Real>("print_rates_max_en", "Largest reduced field of the rate table")
               .unit("Td")
               .defaultValue(1000.0)
               .add<int>("print_rates_num_points", "Number of reduced fields in the rate table")
@@ -482,10 +483,6 @@ ItoKMCJSON::parseReactionVolume() noexcept
   }
 
   m_minReactionKappa = this->option<Real>("min_reaction_kappa");
-
-  if (!(m_minReactionKappa > 0.0 && m_minReactionKappa <= 1.0)) {
-    MayDay::Abort("ItoKMCJSON::parseReactionVolume - 'min_reaction_kappa' must be in (0, 1]");
-  }
 }
 
 void
@@ -1313,8 +1310,8 @@ ItoKMCJSON::printFluidRates() const noexcept
   }
 
   const bool printRates = this->option<bool>("print_rates");
-  Real       minEByN    = this->option<Real>("print_rates_minEN");
-  Real       maxEByN    = this->option<Real>("print_rates_maxEN");
+  Real       minEByN    = this->option<Real>("print_rates_min_en");
+  Real       maxEByN    = this->option<Real>("print_rates_max_en");
 
   const RealVect    position  = this->option<RealVect>("print_rates_pos");
   const int         numPoints = this->option<int>("print_rates_num_points");
