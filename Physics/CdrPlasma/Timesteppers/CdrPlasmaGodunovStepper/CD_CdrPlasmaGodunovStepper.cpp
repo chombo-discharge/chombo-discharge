@@ -13,9 +13,6 @@
 // Std includes
 #include <limits>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_CdrPlasmaGodunovStepper.H>
 #include <CD_CdrPlasmaGodunovStorage.H>
@@ -47,6 +44,52 @@ CdrPlasmaGodunovStepper::~CdrPlasmaGodunovStepper()
   if (m_verbosity > 5) {
     pout() << "CdrPlasmaGodunovStepper::~CdrPlasmaGodunovStepper" << endl;
   }
+}
+
+const Options&
+CdrPlasmaGodunovStepper::options()
+{
+  static const Options table = CdrPlasmaStepper::baseOptions(
+                                 "CdrPlasmaGodunovStepper",
+                                 "Advances the CDR plasma equations with a Godunov splitting")
+                                 .add<std::string>("diffusion",
+                                                   "Diffusion: explicit, implicit, or chosen per species and step")
+                                 .choices({"explicit", "implicit", "auto"})
+                                 .runtime()
+                                 .add<Real>("diffusion_thresh",
+                                            "With auto, diffuse implicitly where dt_A/dt_AD exceeds this")
+                                 .runtime()
+                                 .add<int>("diffusion_order", "Order of the implicit diffusion")
+                                 .minimum(1)
+                                 .maximum(2)
+                                 .runtime()
+                                 .add<std::string>("field_coupling", "Coupling of the field to the transport")
+                                 .choices({"explicit", "semi_implicit"})
+                                 .runtime()
+                                 .add<std::string>("advection", "Advection integrator")
+                                 .choices({"euler", "rk2", "muscl"})
+                                 .runtime()
+                                 .add<bool>("floor_cdr", "Floor negative densities")
+                                 .runtime()
+                                 .add<bool>("debug", "Print debugging information")
+                                 .runtime()
+                                 .add<bool>("profile", "Profile the stepper")
+                                 .runtime()
+                                 .add<bool>("use_regrid_slopes", "Use slopes when interpolating to new grids")
+                                 .runtime()
+                                 .add<int>("filter_rho", "Number of filter passes over the space charge")
+                                 .minimum(0)
+                                 .runtime()
+                                 .add<bool>("filter_compensate", "Use a compensating filter pass")
+                                 .runtime();
+
+  return table;
+}
+
+const Options&
+CdrPlasmaGodunovStepper::stepperOptions() const
+{
+  return CdrPlasmaGodunovStepper::options();
 }
 
 void
@@ -121,14 +164,12 @@ CdrPlasmaGodunovStepper::parseDiffusion()
     pout() << "CdrPlasmaGodunovStepper::parseDiffusion()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   const int numCdrSpecies = m_physics->getNumCdrSpecies();
 
   m_useImplicitDiffusion.resize(numCdrSpecies, false);
 
   std::string str;
-  pp.get("diffusion", str);
+  str = this->option<std::string>("diffusion");
   if (str == "explicit") {
     m_diffusionAlgorithm = DiffusionAlgorithm::Explicit;
 
@@ -152,13 +193,13 @@ CdrPlasmaGodunovStepper::parseDiffusion()
   }
 
   // With 'auto', a species uses implicit diffusion when dt_A/dt_AD exceeds this threshold.
-  pp.get("diffusion_thresh", m_implicitDiffusionThreshold);
+  m_implicitDiffusionThreshold = this->option<Real>("diffusion_thresh");
   if (!(m_implicitDiffusionThreshold > 0.0)) {
     MayDay::Error("CdrPlasmaGodunovStepper::parseDiffusion - 'diffusion_thresh' must be positive");
   }
 
   m_diffusionOrder = -1;
-  pp.get("diffusion_order", m_diffusionOrder);
+  m_diffusionOrder = this->option<int>("diffusion_order");
   if (!(m_diffusionOrder == 1 || m_diffusionOrder == 2)) {
     MayDay::Error("CdrPlasmaGodunovStepper::parseDiffusion - unknown diffusion order requested. Must be 1 or 2. ");
   }
@@ -172,10 +213,8 @@ CdrPlasmaGodunovStepper::parseField()
     pout() << "CdrPlasmaGodunovStepper::parseField()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("field_coupling", str);
+  str = this->option<std::string>("field_coupling");
   if (str == "explicit") {
     m_fieldCoupling = FieldCoupling::Explicit;
   }
@@ -195,10 +234,8 @@ CdrPlasmaGodunovStepper::parseAdvection()
     pout() << "CdrPlasmaGodunovStepper::parseAdvection()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
-  pp.get("advection", str);
+  str = this->option<std::string>("advection");
 
   if (str == "euler") {
     m_advectionSolver = AdvectionSolver::Euler;
@@ -222,9 +259,7 @@ CdrPlasmaGodunovStepper::parseFloor()
     pout() << "CdrPlasmaGodunovStepper::parseFloor()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("floor_cdr", m_floor);
+  m_floor = this->option<bool>("floor_cdr");
 }
 
 void
@@ -235,9 +270,7 @@ CdrPlasmaGodunovStepper::parseDebug()
     pout() << "CdrPlasmaGodunovStepper::parseDebug()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("debug", m_debug);
+  m_debug = this->option<bool>("debug");
 }
 
 void
@@ -248,9 +281,7 @@ CdrPlasmaGodunovStepper::parseProfile()
     pout() << "CdrPlasmaGodunovStepper::parseProfile()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("profile", m_profile);
+  m_profile = this->option<bool>("profile");
 }
 
 void
@@ -261,9 +292,7 @@ CdrPlasmaGodunovStepper::parseRegridSlopes()
     pout() << "CdrPlasmaGodunovStepper::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 }
 
 void
@@ -274,10 +303,8 @@ CdrPlasmaGodunovStepper::parseFiltering()
     pout() << "CdrPlasmaGodunovStepper::parseFiltering" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("filter_rho", m_numFilterRho);
-  pp.get("filter_compensate", m_filterCompensate);
+  m_numFilterRho     = this->option<int>("filter_rho");
+  m_filterCompensate = this->option<bool>("filter_compensate");
 }
 
 Real

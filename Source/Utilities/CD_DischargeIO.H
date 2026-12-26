@@ -41,6 +41,21 @@
  * @brief Namespace which encapsulates chombo-discharge IO functionality.
  */
 namespace DischargeIO {
+
+/**
+ * @brief Set whether plot files written by the solvers carry the lower-left corner of the domain in their header.
+ * @details The Driver sets this from its use_prob_lo option, so that its own plot files and the solvers' agree.
+ * @param[in] a_useProbLo Write the lower-left corner.
+ */
+void
+setUseProbLo(const bool a_useProbLo) noexcept;
+
+/**
+ * @brief Whether plot files written by the solvers carry the lower-left corner of the domain in their header.
+ * @return The value set with setUseProbLo(), false before.
+ */
+bool
+getUseProbLo() noexcept;
 /**
  * @brief Maximum number of particles that a rank writes with one H5Dwrite when writing particles to a checkpoint file.
  * @details The particles are linearized into a buffer of at most this many particles, which is written each time it is
@@ -93,6 +108,7 @@ numberFmt(const Vector<long long>& a_numbers, char a_sep = ',') noexcept;
  * @param[in] a_dt               Time step
  * @param[in] a_time             Time
  * @param[in] a_probLo           Lower-left physical corner
+ * @param[in] a_useProbLo        Write the lower-left physical corner to the header
  * @param[in] a_numLevels        Number of AMR levels
  * @param[in] a_numGhost         Number of ghost cells included in the output.
  */
@@ -107,6 +123,7 @@ writeEBHDF5(const std::string&                   a_filename,
             Real                                 a_dt,
             Real                                 a_time,
             const RealVect&                      a_probLo,
+            bool                                 a_useProbLo,
             int                                  a_numLevels,
             int                                  a_numGhost) noexcept;
 #endif
@@ -117,12 +134,14 @@ writeEBHDF5(const std::string&                   a_filename,
  * @param[in,out] a_handleH5 Handle to HDF5 file
  * @param[in] a_numLevels Number of levels to write
  * @param[in] a_probLo Lower-left corner of problem domain
+ * @param[in] a_useProbLo Write the lower-left corner of the problem domain to the header
  * @param[in] a_variableNames Variable names
  */
 void
 writeEBHDF5Header(HDF5Handle&                a_handleH5,
                   int                        a_numLevels,
                   const RealVect&            a_probLo,
+                  bool                       a_useProbLo,
                   const Vector<std::string>& a_variableNames) noexcept;
 
 #endif
@@ -175,6 +194,27 @@ writeH5Table(HDF5Handle& a_handle, const std::string& a_name, const std::vector<
  */
 std::vector<int>
 readH5Table(HDF5Handle& a_handle, const std::string& a_name, const int a_columns);
+
+/**
+ * @brief Write a text, identical on every rank, to a dataset of characters in the handle's current group.
+ * @details The first rank writes it, the others take part in creating it. An empty text writes nothing, and readH5Text
+ * reads it back as empty. Collective.
+ * @param[in,out] a_handle File.
+ * @param[in]     a_name   Name of the dataset.
+ * @param[in]     a_text   The text.
+ */
+void
+writeH5Text(HDF5Handle& a_handle, const std::string& a_name, const std::string& a_text);
+
+/**
+ * @brief Read a text that writeH5Text wrote, on every rank.
+ * @details Collective.
+ * @param[in,out] a_handle File, at the group the text was written to.
+ * @param[in]     a_name   Name of the dataset.
+ * @return The text; empty if the file has no such dataset.
+ */
+std::string
+readH5Text(HDF5Handle& a_handle, const std::string& a_name);
 
 /**
  * @brief Debugging function for quickly writing EBAMRCellData to HDF5

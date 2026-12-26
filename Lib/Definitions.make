@@ -51,6 +51,9 @@ XTRACPPFLAGS += $(SOURCE_INCLUDE)
 XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/EBGeometry
 XTRALIBFLAGS += -pthread
 
+# The json submodule reads case files.
+XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/json/include
+
 # Build provenance. GenerateGitHash.sh writes CD_GIT_HASH -- the git description of this source tree
 # -- into a generated header, which CD_DischargeIO.cpp turns into DischargeIO::gitHash(). The header
 # lives outside Source/ so that it is invisible to Doxygen (Docs/doxygen.conf reads only
