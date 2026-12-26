@@ -262,32 +262,6 @@ BrownianWalkerStepper::loadBalanceBoxes(Vector<Vector<int>>&             a_procs
   }
 }
 
-#ifdef CH_USE_HDF5
-void
-BrownianWalkerStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("BrownianWalkerStepper::writeCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::writeCheckpointData" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-void
-BrownianWalkerStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("BrownianWalkerStepper::readCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::readCheckpointData" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
 void
 BrownianWalkerStepper::postCheckpointSetup()
 {
@@ -311,47 +285,6 @@ BrownianWalkerStepper::postCheckpointSetup()
   m_solver->interpolateVelocities();
 }
 
-int
-BrownianWalkerStepper::getNumberOfPlotVariables() const
-{
-  CH_TIME("BrownianWalkerStepper::getNumberOfPlotVariables");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::getNumberOfPlotVariables" << endl;
-  }
-
-  const int numPlotVars = m_solver->getNumberOfPlotVariables();
-
-  return numPlotVars;
-}
-
-Vector<std::string>
-BrownianWalkerStepper::getPlotVariableNames() const
-{
-  CH_TIME("BrownianWalkerStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::getPlotVariableNames" << endl;
-  }
-
-  return m_solver->getPlotVariableNames();
-}
-
-void
-BrownianWalkerStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                                     int&                  a_icomp,
-                                     const std::string&    a_outputRealm,
-                                     const int             a_level) const
-{
-  CH_TIME("BrownianWalkerStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-}
-
 Real
 BrownianWalkerStepper::computeDt()
 {
@@ -361,23 +294,6 @@ BrownianWalkerStepper::computeDt()
   }
 
   return m_cfl * m_solver->computeDt();
-}
-
-void
-BrownianWalkerStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("BrownianWalkerStepper::synchronizeSolverTimes");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::synchronizeSolverTimes" << endl;
-  }
-
-  // Solver needs to synchronize.
-  m_solver->setTime(a_step, a_time, a_dt);
-
-  // TimeStepper needs to synchronize.
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
 }
 
 void
@@ -514,6 +430,20 @@ BrownianWalkerStepper::setupSolvers()
   m_solver->setRealm(m_realm);
 }
 
+std::vector<std::pair<std::string, Solver*>>
+BrownianWalkerStepper::solvers() const
+{
+  CH_TIME("BrownianWalkerStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("ito", &(*m_solver));
+  }
+
+  return ret;
+}
+
 void
 BrownianWalkerStepper::registerRealms()
 {
@@ -523,26 +453,6 @@ BrownianWalkerStepper::registerRealms()
   }
 
   m_amr->registerRealm(m_realm);
-}
-
-void
-BrownianWalkerStepper::registerOperators()
-{
-  CH_TIME("BrownianWalkerStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::registerOperators" << endl;
-  }
-
-  m_solver->registerOperators();
-}
-
-void
-BrownianWalkerStepper::allocate()
-{
-  CH_TIME("BrownianWalkerStepper::allocate");
-
-  // Allocate solver storage -- it knows what to do.
-  m_solver->allocate();
 }
 
 Real
