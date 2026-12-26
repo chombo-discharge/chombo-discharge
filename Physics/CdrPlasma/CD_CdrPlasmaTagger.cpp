@@ -124,62 +124,42 @@ CdrPlasmaTagger::regrid()
   }
 }
 
-int
-CdrPlasmaTagger::getNumberOfPlotVariables() const
+VariableTable
+CdrPlasmaTagger::variables() const
 {
-  CH_TIME("CdrPlasmaTagger::getNumberOfPlotVariables()");
+  CH_TIME("CdrPlasmaTagger::variables()");
   if (m_verbosity > 5) {
-    pout() << m_name + "::getNumberOfPlotVariables()" << endl;
+    pout() << m_name + "::variables()" << endl;
   }
 
-  return m_numTracers;
-}
+  VariableTable table;
 
-Vector<std::string>
-CdrPlasmaTagger::getPlotVariableNames() const
-{
-  CH_TIME("CdrPlasmaTagger::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::getPlotVariableNames" << endl;
-  }
-
-  Vector<std::string> plotVars;
-
+  // The tracer fields are copied to the plot data, with zero in the covered cells.
   for (int i = 0; i < m_numTracers; i++) {
-    plotVars.push_back("Tracer field-" + std::to_string(i));
+    const EBAMRCellData* tracer = &m_tracers[i];
+
+    table.add(
+      "tracer" + std::to_string(i),
+      "",
+      VariableTable::Kind::Cell,
+      Location::Cell::Center,
+      {"Tracer field-" + std::to_string(i)},
+      true,
+      [this, tracer](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level)
+        -> void {
+        const Interval srcInterv(0, 0);
+        const Interval dstInterv(a_comp, a_comp);
+
+        m_amr
+          ->copyData(a_output, *(*tracer)[a_level], a_level, a_outputRealm, tracer->getRealm(), dstInterv, srcInterv);
+
+        DataOps::setCoveredValue(a_output, *m_amr->getCoveredCells(a_outputRealm, m_phase)[a_level], a_comp, 0.0);
+
+        a_comp++;
+      });
   }
 
-  return plotVars;
-}
-
-void
-CdrPlasmaTagger::writePlotData(LevelData<EBCellFAB>& a_output,
-                               int&                  a_icomp,
-                               const std::string&    a_outputRealm,
-                               const int             a_level) const
-{
-  CH_TIME("CdrPlasmaTagger::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  // Go through the fields and add them to file.
-  for (int i = 0; i < m_numTracers; i++) {
-    const Interval srcInterv(0, 0);
-    const Interval dstInterv(a_icomp, a_icomp);
-
-    const EBAMRCellData& tagField = m_tracers[i];
-
-    // Copy data to the output data holder. Covered data is bogus.
-    m_amr->copyData(a_output, *tagField[a_level], a_level, a_outputRealm, tagField.getRealm(), dstInterv, srcInterv);
-
-    DataOps::setCoveredValue(a_output, *m_amr->getCoveredCells(a_outputRealm, m_phase)[a_level], a_icomp, 0.0);
-
-    a_icomp++;
-  }
+  return table;
 }
 
 bool

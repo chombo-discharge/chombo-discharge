@@ -170,31 +170,11 @@ public:
 #endif
 
   /**
-   * @brief Get number of plot variables for the output file.
-   * @return Total number of plot variables contributed by all solvers and the physics model.
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const noexcept override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const noexcept override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output Output data holder.
-   * @param[in,out] a_icomp  Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level  Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const noexcept override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Get computational loads to be checkpointed.
