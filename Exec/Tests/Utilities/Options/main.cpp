@@ -1,0 +1,238 @@
+/*
+ * SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * @file   main.cpp
+ * @brief  Unit test for Options.
+ * @author Robert Marskar
+ */
+
+// Our includes
+#include <CD_Driver.H>
+#include <CD_Options.H>
+
+using namespace ChomboDischarge;
+
+/**
+ * @brief A class with one option of each type.
+ */
+class Example
+{
+public:
+  /**
+   * @brief Its options table.
+   * @return The table.
+   */
+  static const Options&
+  options()
+  {
+    static const Options table = Options("example", "Options of every type")
+                                   .add(&Example::m_flag, "flag", "A bool")
+                                   .defaultValue(false)
+                                   .add(&Example::m_count, "count", "An int")
+                                   .minimum(0)
+                                   .maximum(10)
+                                   .add(&Example::m_scale, "scale", "A Real")
+                                   .defaultValue(1.5)
+                                   .unit("m")
+                                   .runtime()
+                                   .add(&Example::m_method, "method", "A string")
+                                   .defaultValue(std::string("mc"))
+                                   .choices({"mc", "minmod", "superbee"})
+                                   .advanced()
+                                   .add(&Example::m_origin, "origin", "A RealVect")
+                                   .defaultValue(RealVect::Zero)
+                                   .add(&Example::m_cells, "cells", "An IntVect")
+                                   .add(&Example::m_ratios, "ratios", "A list of ints")
+                                   .defaultValue(std::vector<int>{2, 2})
+                                   .minimum(2);
+
+    return table;
+  }
+
+  /**
+   * @brief A bool.
+   */
+  bool m_flag = true;
+
+  /**
+   * @brief An int.
+   */
+  int m_count = -1;
+
+  /**
+   * @brief A Real.
+   */
+  Real m_scale = 0.0;
+
+  /**
+   * @brief A string.
+   */
+  std::string m_method;
+
+  /**
+   * @brief A RealVect.
+   */
+  RealVect m_origin = RealVect::Unit;
+
+  /**
+   * @brief An IntVect.
+   */
+  IntVect m_cells = IntVect::Zero;
+
+  /**
+   * @brief A list of ints.
+   */
+  std::vector<int> m_ratios;
+};
+
+/**
+ * @brief Options that are not bound to members, with an optional option and a nested block.
+ * @return The table.
+ */
+const Options&
+unboundOptions()
+{
+  static const Options nested = Options("inner", "A nested block")
+                                  .add<int>("verbosity", "An int")
+                                  .defaultValue(-1)
+                                  .add<RealVect>("lo", "A RealVect")
+                                  .defaultValue(RealVect::Zero);
+
+  static const Options table = Options("outer", "Unbound options")
+                                 .add<Real>("length", "A Real")
+                                 .defaultValue(2.0)
+                                 .runtime()
+                                 .add<int>("depth", "An optional int")
+                                 .optional()
+                                 .add<std::string>("name", "A string")
+                                 .defaultValue(std::string("none"))
+                                 .add<std::vector<int>>("sizes", "A list of ints")
+                                 .defaultValue(std::vector<int>{})
+                                 .block("inner", nested, "Inner");
+
+  return table;
+}
+
+/**
+ * @brief Stop the test if a condition does not hold.
+ * @param[in] a_condition Condition.
+ * @param[in] a_what      What the condition checks.
+ */
+void
+expect(const bool a_condition, const std::string& a_what)
+{
+  if (!a_condition) {
+    MayDay::Error(("Options test failed: " + a_what).c_str());
+  }
+}
+
+/**
+ * @brief Check that a block gives exactly one error, containing a given text.
+ * @param[in] a_block Block.
+ * @param[in] a_text  Text the error contains.
+ */
+void
+expectError(const Options::Json& a_block, const std::string& a_text)
+{
+  const std::vector<std::string> errors = Example::options().check(a_block, "example");
+
+  expect(errors.size() == 1, "one error for " + a_block.dump() + ", got " + std::to_string(errors.size()));
+  expect(errors[0].find(a_text) != std::string::npos, "'" + errors[0] + "' contains '" + a_text + "'");
+}
+
+int
+main(int argc, char* argv[])
+{
+  ChomboDischarge::initialize(argc, argv);
+
+  using Json = Options::Json;
+
+  // Reading sets the given options and the defaults of the others.
+  const Json block = Json::parse(R"({"count": 4, "cells": [8, 16, 32], "method": "minmod", "ratios": [2, 4]})");
+
+  Example example;
+
+  Example::options().read(example, block, "example");
+
+  expect(example.m_flag == false, "flag defaults to false");
+  expect(example.m_count == 4, "count is read");
+  expect(example.m_scale == 1.5, "scale defaults to 1.5");
+  expect(example.m_method == "minmod", "method is read");
+  expect(example.m_origin == RealVect::Zero, "origin defaults to zero");
+  expect(example.m_cells[0] == 8 && example.m_cells[1] == 16, "cells is read");
+  expect(example.m_ratios == std::vector<int>({2, 4}), "ratios is read");
+
+  // Errors are reported with the full path.
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "colour": 1})"), "example.colour: not an option");
+  expectError(Json::parse(R"({"cells": [8, 8, 8]})"), "example.count: required");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1.5})"), "expected an integer");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 11})"), "at most 10");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "flag": 1})"), "expected true or false");
+  expectError(Json::parse(R"({"cells": [8, 8], "count": 1})"), "expected three integers");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 3000000000})"), "the integer is out of range");
+  expectError(Json::parse(R"({"cells": [8, 8, -3000000000], "count": 1})"), "expected three integers");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "method": "upwind"})"), "must be one of mc, minmod");
+  expectError(Json::parse(R"({"cells": [8, 8, 8], "count": 1, "ratios": [2, 1]})"), "element 1: must be at least 2");
+
+  // Only runtime options change when the case is re-read.
+  Json changed     = block;
+  changed["count"] = 5;
+  changed["scale"] = 2.5;
+
+  Example::options().readRuntime(example, changed, block, "example");
+
+  expect(example.m_count == 4, "count is not changed while running");
+  expect(example.m_scale == 2.5, "scale is changed while running");
+
+  // The schema describes every option.
+  const Json schema = Example::options().schema();
+
+  expect(schema["additionalProperties"] == false, "the schema allows no other keys");
+  expect(schema["required"] == Json::parse(R"(["count", "cells"])"), "count and cells are required");
+  expect(schema["properties"]["scale"]["x-ebg-unit"] == "m", "scale has a unit");
+  expect(schema["properties"]["method"]["enum"].size() == 3, "method has three choices");
+  expect(schema["properties"]["method"]["x-ebg-level"] == "advanced", "method is advanced");
+  expect(schema["properties"]["ratios"]["items"]["minimum"] == 2, "ratios has a minimum per element");
+  expect(schema["properties"]["origin"]["default"] == Json::parse("[0.0, 0.0, 0.0]"), "origin has three components");
+
+  // Unbound options are read with value(), optional options may be left out and nested blocks are checked.
+  const Options& unbound = unboundOptions();
+
+  const Json outer = Json::parse(R"({"depth": 3, "inner": {"verbosity": 2}})");
+
+  unbound.validate(outer, "outer");
+
+  expect(unbound.value<Real>(outer, "length") == 2.0, "length defaults to 2");
+  expect(unbound.value<int>(outer, "depth") == 3, "depth is read");
+  expect(unbound.check(Json::object(), "outer").empty(), "depth and inner may be left out");
+  expect(unbound.check(Json::parse(R"({"inner": {"colour": 1}})"), "outer").size() == 1, "inner is checked");
+  expect(unbound.check(Json::parse(R"({"inner": {"colour": 1}})"), "outer")[0].find("outer.inner.colour") == 0,
+         "errors in inner have the full path");
+
+  const Json outerSchema = unbound.schema();
+
+  expect(!(outerSchema.contains("required")), "no option of outer is required");
+  expect(outerSchema["properties"]["inner"]["properties"]["verbosity"]["default"] == -1, "inner has a schema");
+
+  // A block built from ParmParse is typed by the options and pads vectors to three components.
+  const Json parsed = unbound.fromParmParse("Outer");
+
+  pout() << "Options test: block from ParmParse = " << parsed.dump() << endl;
+
+  expect(parsed["length"] == 4.5, "length is read from ParmParse");
+  expect(parsed["name"] == "two words", "a string of several words is joined");
+  expect(parsed["sizes"] == Json::parse("[1, 2, 3]"), "sizes is read from ParmParse");
+  expect(!(parsed.contains("depth")), "depth is not set in ParmParse");
+  expect(parsed["inner"]["verbosity"] == 5, "the nested block is read from its prefix");
+  expect(parsed["inner"]["lo"].size() == 3, "lo has three components");
+  expect(parsed["inner"]["lo"][0] == 1.0 && parsed["inner"]["lo"][1] == 2.0, "lo is read from ParmParse");
+  expect(unbound.check(parsed, "outer").empty(), "the block from ParmParse is valid");
+
+  pout() << "Options test passed" << endl;
+
+  ChomboDischarge::finalize();
+}

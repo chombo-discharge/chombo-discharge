@@ -18,6 +18,7 @@
 #include <CD_RealBox.H>
 #include <CD_AmrMesh.H>
 #include <CD_EBAMRTags.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -90,27 +91,35 @@ public:
   prePlot() const noexcept;
 
   /**
-   * @brief Get number of plot variables that will be written to file (by Driver).
-   * @return Returns number of plot variables that Driver will write to plot files.
+   * @brief The variables this tagger publishes, in plot order.
+   * @details The default implementation publishes no variables.
+   * @return The variables.
    */
-  virtual int
+  virtual VariableTable
+  variables() const;
+
+  /**
+   * @brief Get number of plot variables that will be written to file (by Driver).
+   * @return The number of plot components of the variables that are plotted.
+   */
+  int
   getNumberOfPlotVariables() const;
 
   /**
    * @brief Get plot variable names.
-   * @return Names of plot variables that will be written to file.
+   * @return Names of the plot components of the variables that are plotted.
    */
-  virtual Vector<std::string>
+  Vector<std::string>
   getPlotVariableNames() const;
 
   /**
-   * @brief Write plot data.
+   * @brief Write the variables that are plotted.
    * @param[in,out] a_output Output data holder
    * @param[in,out] a_icomp Starting variable in a_output where we begin appending data.
    * @param[in] a_outputRealm Realm where a_output belongs
    * @param[in] a_level Grid level
    */
-  virtual void
+  void
   writePlotData(LevelData<EBCellFAB>& a_output,
                 int&                  a_icomp,
                 const std::string&    a_outputRealm,

@@ -155,31 +155,11 @@ public:
   postCheckpointSetup() override;
 
   /**
-   * @brief Return the number of output variables contributed by this stepper.
-   * @return Number of plot variables (delegated to the solver).
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Return the names of the output variables contributed by this stepper.
-   * @return Variable name list (delegated to the solver).
-   */
-  Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data into the output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component index in a_output; incremented on return.
-   * @param[in]    a_outputRealm Realm that owns a_output.
-   * @param[in]    a_level       AMR level to write.
-   */
-  void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Compute the next time step as m_cfl * ItoSolver::computeDt().
