@@ -3963,7 +3963,7 @@ CdrPlasmaJSON::parsePhotoReactionScaling(const int a_reactionIndex, const json& 
     }
     if (!(helm.contains("species"))) {
       ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
-        baseError + " and got 'helmholtz' kappa but field 'neutral' is missing");
+        baseError + " and got 'helmholtz' kappa but field 'species' is missing");
     }
 
     const auto A       = JsonChecks::get<Real>(helm["A"], "helmholtz/A");
