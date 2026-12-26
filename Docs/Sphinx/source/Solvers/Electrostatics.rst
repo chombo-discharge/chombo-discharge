@@ -125,6 +125,7 @@ FieldSolverGMG
 --------------
 
 :doxy:`FieldSolverGMG <classFieldSolverGMG>` solves :eq:`Poisson` with the AMR geometric multigrid solver (:doxy:`MFHelmholtzOp <classMFHelmholtzOp>` in :ref:`Chap:LinearSolvers`), optionally as a preconditioner of a Krylov solver (``solver``, ``krylov_*``).
+By default it runs BiCGStab preconditioned by multigrid, falls back to GMRES (``"solver": ["bicgstab", "gmres"]``), smooths with red-black Gauss-Seidel, and stops at a relative residual of :math:`10^{-10}`.
 ``gmg_bc_order``/``gmg_bc_weight`` and ``gmg_jump_order``/``gmg_jump_weight`` are the order and least-squares weight of the stencils on electrodes and dielectric surfaces.
 The ``gmg_*`` options (smoother, cycle, bottom solver, exit criteria, coarse-level stencil order) are described in :ref:`Chap:MultigridTuning`.
 
@@ -177,7 +178,7 @@ FieldSolverMG
 -------------
 
 :doxy:`FieldSolverMG <classFieldSolverMG>` holds a ``FieldSolverGMG`` and, in PETSc builds, a ``FieldSolverAMG``, which share its data and read their options from the one field solver block.
-Each solve runs the geometric multigrid solver chain first (``gmg_solver``, by default BiCGStab preconditioned by multigrid).
+Each solve runs the geometric multigrid solver chain first (``gmg_solver``, by default BiCGStab preconditioned by multigrid, with GMRES as its fallback).
 If it does not converge, the potential is reset to the initial guess and the solve is repeated with algebraic multigrid, which is set up the first time it is needed after a regrid.
 After a fallback, the following solves go straight to algebraic multigrid, and geometric multigrid is tried again every ``amg_retry_interval`` solves.
 The switches are written to the ``pout`` files.
@@ -185,7 +186,7 @@ Without PETSc, or with ``"amg_fallback": false``, it solves with geometric multi
 
 ``bc_order`` and ``bc_weight`` set the stencils on electrodes and dielectric surfaces for both solvers.
 The geometric multigrid options are those of ``FieldSolverGMG`` with ``solver`` and ``krylov_*`` renamed ``gmg_solver`` and ``gmg_krylov_*``; the remaining options are the PETSc options above.
-The defaults favor robustness: second-order stencils, the ``["ras", 4]`` smoother, and first-order stencils on coarsened multigrid levels (``gmg_reduce_order``).
+The defaults favor robustness: second-order stencils, the ``["red_black"]`` smoother, a relative tolerance of :math:`10^{-10}` (``gmg_exit_tol``), and first-order stencils on coarsened multigrid levels (``gmg_reduce_order``).
 The fallback is skipped when algebraic multigrid does not support the problem: in periodic domains, and when ``bc_order`` exceeds ``mesh.mg_interp_radius``.
 
 Caveats
