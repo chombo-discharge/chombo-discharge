@@ -66,7 +66,7 @@ The field solver.
      - list of strings
      - ``["bicgstab", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
-   * - ``krylov_eps``
+   * - ``krylov_tol``
      - number
      - ``1e-10``
      - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
@@ -108,13 +108,13 @@ The field solver.
      - Damping (over-relaxation) factor of each smoother update, at most 2. At least ``0.0``. At most ``2.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_pre_smooth``
      - integer
-     - ``4``
+     - ``8``
      - Number of relaxations on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
-     - ``4``
+     - ``8``
      - Number of relaxations on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bott_smooth``
+   * - ``gmg_bottom_smooth``
      - integer
      - ``0``
      - Number of relaxations on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -133,7 +133,7 @@ The field solver.
    * - ``gmg_exit_tol``
      - number
      - ``1e-10``
-     - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_tol. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
@@ -266,7 +266,7 @@ The field solver.
      - list of strings
      - ``["bicgstab", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
-   * - ``krylov_eps``
+   * - ``krylov_tol``
      - number
      - ``1e-10``
      - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
@@ -308,13 +308,13 @@ The field solver.
      - Damping (over-relaxation) factor of each smoother update, at most 2. At least ``0.0``. At most ``2.0``. Can be changed while running; takes effect at the next regrid. Advanced.
    * - ``gmg_pre_smooth``
      - integer
-     - ``4``
+     - ``8``
      - Number of relaxations on each level before coarsening. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_post_smooth``
      - integer
-     - ``4``
+     - ``8``
      - Number of relaxations on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bott_smooth``
+   * - ``gmg_bottom_smooth``
      - integer
      - ``0``
      - Number of relaxations on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -333,7 +333,7 @@ The field solver.
    * - ``gmg_exit_tol``
      - number
      - ``1e-10``
-     - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is done when the starting guess already meets it. The Krylov tolerance is krylov\_tol. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
@@ -470,7 +470,7 @@ The convection-diffusion-reaction solver of each species.
      - boolean
      - ``true``
      - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighboring cells. Not used with state redistribution. Can be changed while running. Advanced.
-   * - ``which_redistribution``
+   * - ``redistribution``
      - string
      - ``volume``
      - Cut-cell stabilization: 'volume' redistributes the mass the hybrid divergence misses (conservative), 'state' is weighted state redistribution (conservative and monotone; not in RZ), and 'none' uses the hybrid divergence alone (not conservative). Cannot be switched to or from 'state' while running. One of ``volume``, ``state``, ``none``. Can be changed while running.
@@ -482,7 +482,7 @@ The convection-diffusion-reaction solver of each species.
      - list of strings
      - ``["bicgstab", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
-   * - ``krylov_eps``
+   * - ``krylov_tol``
      - number
      - ``1e-10``
      - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
@@ -509,7 +509,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - How much the diffusion solvers write to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
+     - How much the diffusion solvers writes to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_pre_smooth``
      - integer
      - ``8``
@@ -518,7 +518,7 @@ The convection-diffusion-reaction solver of each species.
      - integer
      - ``8``
      - Number of smoother sweeps on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bott_smooth``
+   * - ``gmg_bottom_smooth``
      - integer
      - ``8``
      - Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -533,7 +533,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``gmg_exit_tol``
      - number
      - ``1e-10``
-     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_tol. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
@@ -634,7 +634,7 @@ The convection-diffusion-reaction solver of each species.
      - boolean
      - ``true``
      - With volume or no redistribution, use the hybrid divergence in cut cells, which blends the conservative divergence with a volume-weighted average over the neighboring cells. Not used with state redistribution. Can be changed while running. Advanced.
-   * - ``which_redistribution``
+   * - ``redistribution``
      - string
      - ``volume``
      - Cut-cell stabilization: 'volume' redistributes the mass the hybrid divergence misses (conservative), 'state' is weighted state redistribution (conservative and monotone; not in RZ), and 'none' uses the hybrid divergence alone (not conservative). Cannot be switched to or from 'state' while running. One of ``volume``, ``state``, ``none``. Can be changed while running.
@@ -646,7 +646,7 @@ The convection-diffusion-reaction solver of each species.
      - list of strings
      - ``["bicgstab", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
-   * - ``krylov_eps``
+   * - ``krylov_tol``
      - number
      - ``1e-10``
      - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
@@ -673,7 +673,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``gmg_verbosity``
      - integer
      - ``-1``
-     - How much the diffusion solvers write to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
+     - How much the diffusion solvers writes to pout. Above 0 writes the multigrid residuals and a line per Krylov solve, 4 or more the Krylov residual histories. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_pre_smooth``
      - integer
      - ``8``
@@ -682,7 +682,7 @@ The convection-diffusion-reaction solver of each species.
      - integer
      - ``8``
      - Number of smoother sweeps on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bott_smooth``
+   * - ``gmg_bottom_smooth``
      - integer
      - ``8``
      - Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -697,7 +697,7 @@ The convection-diffusion-reaction solver of each species.
    * - ``gmg_exit_tol``
      - number
      - ``1e-10``
-     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_tol. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
@@ -906,7 +906,7 @@ The radiative transfer solver of each species.
      - boolean
      - ``true``
      - Interpolate the photon density to newly refined cells with limited (minmod) slopes instead of piecewise constant values. In stationary mode this only changes the starting guess of the next solve. Can be changed while running; takes effect at the next regrid.
-   * - ``ebbc``
+   * - ``eb_bc``
      - list of number or string or booleans
      - ``["larsen", 0.0]``
      - Condition on the embedded boundary: ['larsen', g] (absorbing, with surface source g, normally 0), ['dirichlet', value] or ['neumann', value].
@@ -930,7 +930,7 @@ The radiative transfer solver of each species.
      - list of strings
      - ``["gmg", "gmres"]``
      - Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES. Each element one of ``gmg``, ``gmres``, ``bicgstab``. Can be changed while running.
-   * - ``krylov_eps``
+   * - ``krylov_tol``
      - number
      - ``1e-10``
      - The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, roughly the norm of the right-hand side. At least ``0.0``. Can be changed while running.
@@ -966,7 +966,7 @@ The radiative transfer solver of each species.
      - integer
      - ``8``
      - Number of smoother sweeps on each level after the coarse-level correction. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``gmg_bott_smooth``
+   * - ``gmg_bottom_smooth``
      - integer
      - ``8``
      - Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
@@ -980,8 +980,8 @@ The radiative transfer solver of each species.
      - Largest number of multigrid iterations before the solve counts as failed and the next solver in the chain is tried. Only used when solver contains 'gmg'. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_tol``
      - number
-     - ``1e-06``
-     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_eps. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
+     - ``1e-10``
+     - Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used when solver contains 'gmg'; the Krylov tolerance is krylov\_tol. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_exit_hang``
      - number
      - ``0.2``
@@ -998,14 +998,6 @@ The radiative transfer solver of each species.
      - string
      - ``vcycle``
      - Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels. One of ``vcycle``, ``wcycle``. Can be changed while running; takes effect at the next regrid.
-   * - ``bc_order``
-     - integer
-     - ``2``
-     - Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and Dirichlet conditions. Lower orders are used where the fit would reach too far. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
-   * - ``bc_weight``
-     - integer
-     - ``2``
-     - Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``gmg_smoother``
      - list of number or string or booleans
      - ``["red_black"]``
@@ -1014,6 +1006,14 @@ The radiative transfer solver of each species.
      - string
      - ``reflux``
      - How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result. One of ``reflux``, ``coarsen``. Can be changed while running; takes effect at the next regrid. Advanced.
+   * - ``bc_order``
+     - integer
+     - ``2``
+     - Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and Dirichlet conditions. Lower orders are used where the fit would reach too far. At least ``1.0``. Can be changed while running; takes effect at the next regrid.
+   * - ``bc_weight``
+     - integer
+     - ``2``
+     - Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights them all equally. At least ``0.0``. Can be changed while running; takes effect at the next regrid.
    * - ``type``
      -  
      -  

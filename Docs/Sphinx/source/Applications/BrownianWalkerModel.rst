@@ -97,7 +97,7 @@ The main choices are:
 * ``velocity_field``: ``"rotational"`` (rotation about the :math:`z`-axis with angular velocity ``omega``) or ``"constant"`` (the velocity ``constant_velocity``), and ``diffco``, the diffusion coefficient.
 * ``num_particles``, ``blob_radius`` and ``blob_center``: the initial particles, drawn from a Gaussian blob.
 * ``cfl``: the CFL number of the time step.
-* ``load_balance`` and ``which_balance``: load balancing of the solver's realm (on by default), with loads estimated from the mesh or the particles.
+* ``load_balance`` and ``balance``: load balancing of the solver's realm (on by default), with loads estimated from the mesh or the particles.
 * ``realm``, ``verify_conservation`` and ``verbosity``: the solver realm, a check that the particle weight is conserved, and diagnostic output.
 
 Setting ``"plot_particles": true`` in ``stepper`` will additionally write the bulk particles to an H5Part file on every plot step.

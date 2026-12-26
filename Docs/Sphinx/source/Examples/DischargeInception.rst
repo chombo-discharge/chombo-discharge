@@ -19,7 +19,7 @@ Constants that the expressions use are set in the top-level ``parameters`` block
      "stepper": {
        "type": "DischargeInceptionStepper",
        "mode": "stationary",
-       "K_inception": 12,
+       "k_inception": 12,
        "output_file": "report.txt",
        "physics": {
          "alpha": {

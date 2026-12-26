@@ -146,7 +146,7 @@ Advances Brownian walkers.
      - boolean
      - ``true``
      - Load balance the realm of the solver. Can be changed while running.
-   * - ``which_balance``
+   * - ``balance``
      - string
      - ``mesh``
      - How loads are estimated. One of ``mesh``, ``particle``.
@@ -269,7 +269,7 @@ Advances the CDR plasma equations with a Godunov splitting.
    * - ``diffusion_thresh``
      - number
      - ``1.2``
-     - Only with diffusion\_mode 'auto': a species diffuses implicitly when its advection-only time step exceeds its advection-diffusion time step by more than this factor. Must be positive. At least ``0.0``. Can be changed while running.
+     - Only with diffusion\_mode 'auto': a species diffuses implicitly when its advection-only time step exceeds its advection-diffusion time step by more than this factor. Larger than ``0.0``. Can be changed while running.
    * - ``diffusion_order``
      - integer
      - ``2``
@@ -526,19 +526,19 @@ Computes inception voltages, or evolves the inception integrals in time.
      - string
      - ``stationary``
      - 'stationary' finds the inception voltage by sweeping the voltage; 'transient' evolves the inception integral and the ions in time along the voltage curve. One of ``stationary``, ``transient``.
-   * - ``rel_step_dU``
+   * - ``rel_step_du``
      - number
      - ``0.05``
-     - Stationary mode: largest relative increase of the voltage from one step of the sweep to the next. Must be positive. At least ``0.0``.
-   * - ``step_dK``
+     - Stationary mode: largest relative increase of the voltage from one step of the sweep to the next. Larger than ``0.0``.
+   * - ``step_dk``
      - number
      - ``1.0``
      - Stationary mode: increase of the largest inception integral aimed for in each voltage step. At least ``0.0``.
-   * - ``limit_max_K``
+   * - ``limit_max_k``
      - number
      - ``15.0``
-     - Stationary mode: the voltage sweep stops when the largest inception integral reaches this. Must be larger than K\_inception.
-   * - ``K_inception``
+     - Stationary mode: the voltage sweep stops when the largest inception integral reaches this. Must be larger than k\_inception.
+   * - ``k_inception``
      - number
      - required
      - Value of the inception integral, ln of the critical avalanche size, at which a streamer incepts. Typically 9 to 18 in air.
@@ -553,7 +553,7 @@ Computes inception voltages, or evolves the inception integrals in time.
    * - ``full_integration``
      - boolean
      - ``true``
-     - Integrate the inception integral along the whole field line. When false, integration stops where the integral reaches K\_inception, which is cheaper but caps the reported values there. Can be changed while running.
+     - Integrate the inception integral along the whole field line. When false, integration stops where the integral reaches k\_inception, which is cheaper but caps the reported values there. Can be changed while running.
    * - ``inception_integrator``
      - string
      - ``trapz``
@@ -561,31 +561,31 @@ Computes inception voltages, or evolves the inception integrals in time.
    * - ``min_phys_dx``
      - number
      - ``1e-10``
-     - Smallest step along a field line; takes precedence over the grid bounds. Must be positive. At least ``0.0``. Unit: m. Can be changed while running.
+     - Smallest step along a field line; takes precedence over the grid bounds. Larger than ``0.0``. Unit: m. Can be changed while running.
    * - ``max_phys_dx``
      - number
      - ``1e+99``
-     - Largest step along a field line; takes precedence over the grid bounds. Must be positive. At least ``0.0``. Unit: m. Can be changed while running.
+     - Largest step along a field line; takes precedence over the grid bounds. Larger than ``0.0``. Unit: m. Can be changed while running.
    * - ``min_grid_dx``
      - number
      - ``0.5``
-     - Smallest step along a field line in units of the grid spacing; also the precision of the boundary intersection. Must be positive. At least ``0.0``. Can be changed while running.
+     - Smallest step along a field line in units of the grid spacing; also the precision of the boundary intersection. Larger than ``0.0``. Can be changed while running.
    * - ``max_grid_dx``
      - number
      - ``5.0``
-     - Largest step along a field line in units of the grid spacing. Must be positive. At least ``0.0``. Can be changed while running.
+     - Largest step along a field line in units of the grid spacing. Larger than ``0.0``. Can be changed while running.
    * - ``alpha_dx``
      - number
      - ``5.0``
-     - Step along a field line in units of the avalanche length 1/alpha\_eff. Must be positive. At least ``0.0``. Can be changed while running.
+     - Step along a field line in units of the avalanche length 1/alpha\_eff. Larger than ``0.0``. Can be changed while running.
    * - ``grad_alpha_dx``
      - number
      - ``0.1``
-     - Step along a field line in units of the length over which alpha\_eff changes, alpha\_eff/\|grad alpha\_eff\|. Must be positive. At least ``0.0``. Can be changed while running.
+     - Step along a field line in units of the length over which alpha\_eff changes, alpha\_eff/\|grad alpha\_eff\|. Larger than ``0.0``. Can be changed while running.
    * - ``townsend_grid_dx``
      - number
      - ``2.0``
-     - Step of the ion tracking for the Townsend criterion, in units of the grid spacing. Must be positive. At least ``0.0``. Can be changed while running.
+     - Step of the ion tracking for the Townsend criterion, in units of the grid spacing. Larger than ``0.0``. Can be changed while running.
    * - ``transport_integrator``
      - string
      - ``heun``
@@ -614,7 +614,7 @@ Computes inception voltages, or evolves the inception integrals in time.
      - number
      - ``0.05``
      - Transient mode: largest relative change of the voltage-curve time step from one step to the next, as a fraction (0.05 is 5 %). At least ``0.0``. Can be changed while running.
-   * - ``voltage_eps``
+   * - ``voltage_tol``
      - number
      - ``0.02``
      - Transient mode: largest relative change of the voltage in one time step. At least ``0.0``. Can be changed while running.
@@ -926,7 +926,7 @@ Advances the ItoKMC equations with a Godunov splitting.
      - boolean
      - ``true``
      - Include the stochastic diffusion step in the predicted space charge of the semi-implicit field update. Turning it off makes the predicted charge less noisy but ignores diffusion in the field update. Can be changed while running.
-   * - ``reactive_E_centering``
+   * - ``reactive_e_centering``
      - number
      - ``0.5``
      - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centered field. At least ``0.0``. At most ``1.0``. Can be changed while running.
@@ -1142,7 +1142,7 @@ Evolves the background ionization until the field settles.
      - boolean
      - ``true``
      - Include the stochastic diffusion step in the predicted space charge of the semi-implicit field update. Turning it off makes the predicted charge less noisy but ignores diffusion in the field update. Can be changed while running.
-   * - ``reactive_E_centering``
+   * - ``reactive_e_centering``
      - number
      - ``0.5``
      - Where in the step the field used by the reactions is taken: 0 is the field at the start of the step, 1 the field at the end, 0.5 the time-centered field. At least ``0.0``. At most ``1.0``. Can be changed while running.
@@ -1197,7 +1197,7 @@ Integrates an ordinary differential equation in every cell.
    * - ``dt``
      - number
      - required
-     - Fixed time step. Must be positive. At least ``0.0``. Unit: s.
+     - Fixed time step. Larger than ``0.0``. Unit: s.
    * - ``components``
      - integer
      - ``1``
@@ -1253,7 +1253,7 @@ Solves the radiative transfer equation.
    * - ``dt``
      - number
      - ``1e-10``
-     - Fixed time step. Sets the implicit step of a time-dependent EddingtonSP1 solver and the photon flight time of a non-instantaneous McPhoto solver; for stationary solvers it only sets the output cadence. Must be positive. At least ``0.0``. Unit: s. Can be changed while running.
+     - Fixed time step. Sets the implicit step of a time-dependent EddingtonSP1 solver and the photon flight time of a non-instantaneous McPhoto solver; for stationary solvers it only sets the output cadence. Larger than ``0.0``. Unit: s. Can be changed while running.
    * - ``kappa``
      - number
      - required
@@ -1301,7 +1301,7 @@ Advects tracer particles.
    * - ``cfl``
      - number
      - ``1.0``
-     - Time step as a fraction of the largest step at which no particle moves more than one cell in any direction. Must be positive. At least ``0.0``. Can be changed while running.
+     - Time step as a fraction of the largest step at which no particle moves more than one cell in any direction. Larger than ``0.0``. Can be changed while running.
    * - ``integrator``
      - string
      - ``rk4``

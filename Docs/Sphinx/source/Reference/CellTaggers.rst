@@ -114,11 +114,11 @@ Refines where the density has a large relative gradient.
      - list of objects
      - ``[]``
      - Regions, given by their lower and upper corners, that are always refined to at least the given level, whatever the tagger's own criteria say. Each element is a block with ``lo`` (list of 3 numbers, required): Lower corner of the box. The third component is ignored in 2D; ``hi`` (list of 3 numbers, required): Upper corner of the box. The third component is ignored in 2D; ``level`` (integer, required): Level that the box is refined to.
-   * - ``refine_curv``
+   * - ``refine_curvature``
      - number
      - ``0.25``
-     - Refine cells where the relative gradient \|grad phi\| dx / \|phi\| exceeds this value, and \|phi\| exceeds refine\_magn. Smaller values refine more. At least ``0.0``. Can be changed while running.
-   * - ``refine_magn``
+     - Refine cells where the relative gradient \|grad phi\| dx / \|phi\| exceeds this value, and \|phi\| exceeds refine\_magnitude. Smaller values refine more. At least ``0.0``. Can be changed while running.
+   * - ``refine_magnitude``
      - number
      - required
      - Only cells where \|phi\| exceeds this value can be refined, which keeps the tagger from refining the noise in the tails of the solution. Same unit as phi. Can be changed while running.

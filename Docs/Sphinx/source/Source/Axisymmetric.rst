@@ -97,4 +97,4 @@ Axisymmetric plot and checkpoint files record the coordinate system, and a resta
 Limitations
 -----------
 
-* ``state`` redistribution in the convection-diffusion-reaction solvers (``which_redistribution``) is not supported, and stops the run.
+* ``state`` redistribution in the convection-diffusion-reaction solvers (``redistribution``) is not supported, and stops the run.

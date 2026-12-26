@@ -90,15 +90,15 @@ Plasma model read from a chemistry specification.
      - integer
      - ``5``
      - Hybrid algorithms: a reaction that can fire fewer than this many times before a reactant runs out is advanced exactly rather than leaped.
-   * - ``SSA_num``
+   * - ``ssa_num``
      - integer
      - ``5``
      - Hybrid algorithms: largest number of exact SSA steps taken in place of a leap that would fire too few reactions. 0 never falls back to the SSA. At least ``0.0``.
-   * - ``prop_eps``
+   * - ``prop_tol``
      - number
      - ``0.5``
      - Tau-leaping: largest expected relative change of a reactant population in one leap. Smaller values are more accurate and take more leaps; a very large value removes the bound. At least ``0.0``.
-   * - ``SSA_lim``
+   * - ``ssa_lim``
      - number
      - ``5.0``
      - Hybrid algorithms: use exact SSA steps instead of a leap when the leap would fire fewer than this many reactions in total. At least ``0.0``.
@@ -106,7 +106,7 @@ Plasma model read from a chemistry specification.
      - integer
      - ``50``
      - Implicit algorithms only: largest number of Newton iterations. At least ``1.0``.
-   * - ``exit_tolerance``
+   * - ``exit_tol``
      - number
      - ``1e-06``
      - Implicit algorithms only: relative residual reduction at which the Newton iterations stop. At least ``0.0``.
@@ -130,11 +130,11 @@ Plasma model read from a chemistry specification.
      - boolean
      - ``false``
      - Write the fluid rate of every reaction as a function of E/N to a file at startup, to check a chemistry.
-   * - ``print_rates_minEN``
+   * - ``print_rates_min_en``
      - number
      - ``1.0``
      - Smallest reduced field of the rate table; must be positive with exponential spacing. At least ``0.0``. Unit: Td.
-   * - ``print_rates_maxEN``
+   * - ``print_rates_max_en``
      - number
      - ``1000.0``
      - Largest reduced field of the rate table. Unit: Td.

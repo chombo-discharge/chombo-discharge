@@ -68,7 +68,7 @@ In cut cells the source is multiplied by the volume fraction (``kappa_scale``), 
 Boundary conditions
 ^^^^^^^^^^^^^^^^^^^
 
-The domain sides take ``bc.<dir>.<side>`` and the embedded boundary takes ``ebbc``, each a list ``[type, value]``:
+The domain sides take ``bc.<dir>.<side>`` and the embedded boundary takes ``eb_bc``, each a list ``[type, value]``:
 
 * ``["larsen", g]`` (default, with :math:`g=0`): the Marshak-type condition of :cite:`Larsen2002`, a Robin condition that lets photons leave through the boundary. Without reflection and surface source it is :math:`\Psi + \frac{2}{3\kappa}\partial_n\Psi = 0` with :math:`n` the outward normal. ``reflectivity`` (default 0) makes the boundary partially reflecting, and :math:`g` is a surface source.
 * ``["dirichlet", value]`` and ``["neumann", value]``: a fixed :math:`\Psi` or :math:`\partial_n\Psi`.
@@ -85,7 +85,7 @@ The domain conditions are not used on the axis in RZ.
        "stationary": true,
        "bc.x.lo": ["larsen", 0.0],
        "bc.x.hi": ["larsen", 0.0],
-       "ebbc": ["larsen", 0.0],
+       "eb_bc": ["larsen", 0.0],
        "plot_vars": ["phi", "src"]
      }
    }

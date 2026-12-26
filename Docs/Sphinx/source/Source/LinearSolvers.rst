@@ -203,6 +203,9 @@ Options
 
 The options belong to the block of the solver that uses them: ``stepper.field`` for the field solvers, and the ``"*"`` blocks of ``stepper.cdr`` and ``stepper.rte``.
 Which options each solver has, and their defaults, differ; see :ref:`Chap:ReferenceSolvers`.
+By default all of them relax 8 times on each level before and after the coarse correction and stop at a relative residual of :math:`10^{-10}`.
+The field solvers run at least 1 and at most 50 multigrid cycles and do not relax before the bottom solve.
+The implicit diffusion and Eddington solves run at least 5 and at most 32 cycles, relax 8 times before the bottom solve, and try multigrid again on every solve after a fallback.
 For example:
 
 .. code-block:: json
@@ -219,10 +222,10 @@ For example:
      }
    }
 
-* ``gmg_exit_tol``: multigrid stops when the residual :math:`|L\Phi - \rho|` is below this fraction of the residual of :math:`\Phi = 0`. ``krylov_eps`` is the same for the Krylov solvers.
+* ``gmg_exit_tol``: multigrid stops when the residual :math:`|L\Phi - \rho|` is below this fraction of the residual of :math:`\Phi = 0`. ``krylov_tol`` is the same for the Krylov solvers.
 * ``gmg_max_iter``, ``gmg_min_iter``: the largest and smallest number of multigrid cycles; at the largest, the solve counts as failed and the next solver of the chain is tried.
 * ``gmg_exit_hang``: the solve counts as stalled if a cycle reduces the residual by less than this fraction, :math:`r^{k+1} \geq (1-h)r^k`.
-* ``gmg_pre_smooth``, ``gmg_post_smooth``, ``gmg_bott_smooth``: relaxations per level before and after the coarse correction, and before the bottom solve.
+* ``gmg_pre_smooth``, ``gmg_post_smooth``, ``gmg_bottom_smooth``: relaxations per level before and after the coarse correction, and before the bottom solve.
 * ``gmg_cycle``: ``vcycle``, or ``wcycle``, which does more coarse-level work per cycle.
 * ``gmg_coarse_fine_fluxes``: ``reflux`` (correct the coarse fluxes on refinement boundaries afterwards) or ``coarsen`` (average the fine fluxes onto them). The two give the same result.
 * ``gmg_verbosity``: above 0, the multigrid residuals, a summary line per Krylov solve (relative residual, absolute residual, iterations, exit status) and every fallback; 4 and above, the Krylov residual histories.

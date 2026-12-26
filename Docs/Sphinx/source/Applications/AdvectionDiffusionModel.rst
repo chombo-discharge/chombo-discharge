@@ -202,7 +202,7 @@ The cell refinement is based on two criteria:
 #. The local curvature :math:`\left|\nabla\phi\right|\Delta x/\phi`.
 
 We refine if the curvature is above some threshold :math:`\epsilon_1` *and* the amplitude is above some threshold :math:`\epsilon_2`.
-These are set through ``refine_curv`` (0.25 by default) and ``refine_magn`` (no default, so a case must give it) in ``stepper.tagger``.
+These are set through ``refine_curvature`` (0.25 by default) and ``refine_magnitude`` (no default, so a case must give it) in ``stepper.tagger``.
 Both regular and cut cells are tagged.
 The options every tagger has (``buffer``, ``tag_boxes`` and ``ref_boxes``, see :ref:`Chap:CellTagger`) also apply.
 

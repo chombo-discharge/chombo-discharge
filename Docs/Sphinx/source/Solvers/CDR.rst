@@ -70,7 +70,7 @@ where the sum runs over the faces of the cell, :math:`\alpha_f` are face apertur
 
 The update :math:`\phi^{k+1} = \phi^k - \Delta t D^c` is unstable unless :math:`\Delta t` is proportional to the smallest :math:`\kappa`.
 The solvers therefore stabilize the update in cut cells so that the regular time step applies.
-The solver option ``which_redistribution`` selects how:
+The solver option ``redistribution`` selects how:
 
 ``volume`` (default)
    Flux redistribution.
@@ -123,7 +123,7 @@ This last rule differs from :cite:`BarrioSanchez2023`, which returns the mass to
 
    * State redistribution needs two ghost cells in the state and the divergence.
    * It is not available in axisymmetric (RZ) builds, and the ``CdrPlasma`` ``ImExSdc`` time stepper does not support it.
-   * ``which_redistribution`` can be changed while running between ``volume`` and ``none``, but not to or from ``state``.
+   * ``redistribution`` can be changed while running between ``volume`` and ``none``, but not to or from ``state``.
 
 Diffusion
 _________
@@ -237,7 +237,7 @@ The options go under the ``"*"`` key and apply to every species:
        "*": {
          "slope_limiter": "minmod",
          "use_ctu": true,
-         "which_redistribution": "volume",
+         "redistribution": "volume",
          "bc.x.lo": "outflow",
          "bc.x.hi": "outflow",
          "plot_vars": ["phi", "vel", "src"]
