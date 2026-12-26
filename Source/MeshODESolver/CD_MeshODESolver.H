@@ -14,36 +14,50 @@
 #define CD_MESHODESOLVER_H
 
 // Std includes
-#include <array>
+#include <functional>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
  * @brief Class for solving dy/dt = f on an AMR hierarchy.
- * @details The template parameter is the number of variables in y and f.
+ * @details The number of variables in y and f is set when the solver is constructed.
  */
-template <size_t N = 1>
-class MeshODESolver
+class MeshODESolver : public Solver
 {
 public:
   /**
-   * @brief Alias for right-hand side
+   * @brief Right-hand side f(y, t): reads the variables y and writes the right-hand side f, one value per variable.
    */
-  using RHSFunction = std::function<std::array<Real, N>(const std::array<Real, N>&, const Real)>;
+  using RHSFunction = std::function<void(const Real* a_y, const Real a_time, Real* a_f)>;
 
   /**
-   * @brief Default constructor. Must subsequently set everything through public member functions.
+   * @brief Initial data: writes y at a position, one value per variable.
    */
-  MeshODESolver();
+  using PhiFunction = std::function<void(const RealVect& a_position, Real* a_y)>;
+
+  /**
+   * @brief Disallowed default constructor.
+   */
+  MeshODESolver() = delete;
+
+  /**
+   * @brief Constructor. Must subsequently set everything through public member functions.
+   * @param[in] a_numComponents Number of variables in y and f.
+   */
+  explicit MeshODESolver(const int a_numComponents);
 
   /**
    * @brief Full constructor.
-   * @param[in] a_amr AMR core.
+   * @param[in] a_amr           AMR core.
+   * @param[in] a_numComponents Number of variables in y and f.
    */
-  MeshODESolver(const RefCountedPtr<AmrMesh>& a_amr) noexcept;
+  MeshODESolver(const RefCountedPtr<AmrMesh>& a_amr, const int a_numComponents) noexcept;
 
   /**
    * @brief Disallowed copy constructor
@@ -86,6 +100,13 @@ public:
   parseOptions() noexcept;
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse run-time configurable class options.
    */
   virtual void
@@ -110,7 +131,7 @@ public:
    * @param[in] a_phiFunc Phi function.
    */
   virtual void
-  setPhi(const std::function<std::array<Real, N>(const RealVect& a_pos)>& a_phiFunc) noexcept;
+  setPhi(const PhiFunction& a_phiFunc) noexcept;
 
   /**
    * @brief Set right-hand side for specified component.
@@ -210,7 +231,7 @@ public:
    * conservative coarsening.
    */
   virtual void
-  registerOperators() const noexcept;
+  registerOperators() noexcept;
 
   /**
    * @brief Set the realm for this solver.
@@ -266,6 +287,14 @@ public:
   getPlotVariableNames() const noexcept;
 
   /**
+   * @brief The variables this solver publishes: the solution and the right-hand side, with one component per variable
+   * each.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Write plot data to output holder.
    * @param[in,out] a_output            Output data holder.
    * @param[in,out] a_icomp             Starting component in a_output to begin at.
@@ -283,26 +312,27 @@ public:
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]   a_level Grid level
    */
-#ifdef CH_USE_HDF5
   virtual void
   writeCheckpointLevel(CheckpointData& a_checkpoint, int a_level) const noexcept;
-#endif
 
   /**
    * @brief Read checkpoint data from HDF5 file.
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in] a_level Grid level
    */
-#ifdef CH_USE_HDF5
   virtual void
   readCheckpointLevel(CheckpointData& a_checkpoint, int a_level) noexcept;
-#endif
 
 protected:
   /**
    * @brief AMR mesh reference
    */
   RefCountedPtr<AmrMesh> m_amr;
+
+  /**
+   * @brief Number of variables in y and f.
+   */
+  int m_numComponents;
 
   /**
    * @brief Chattiness
@@ -343,12 +373,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name.
-   * @details This will be different for different implementations of CdrSolver
-   */
-  std::string m_className;
 
   /**
    * @brief Realm where solver is registered
@@ -403,7 +427,5 @@ protected:
 };
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_MeshODESolverImplem.H>
 
 #endif

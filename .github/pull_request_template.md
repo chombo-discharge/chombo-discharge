@@ -6,7 +6,7 @@
 
 ### Side-effects
 
-### Alternative solutions 
+### Alternative solutions
 
 ### PR-review checklist
 
@@ -22,6 +22,6 @@ Mandatory:
 
 Optional:
 
-- [ ] I have run valgrind to make sure that this PR does not cause memory leaks. 
+- [ ] I have run valgrind to make sure that this PR does not cause memory leaks.
 - [ ] I have run clang-tidy and fixed all reported errors.
 - [ ] I have made sure that this PR does not change benchmark files (unless it is intended to do so).

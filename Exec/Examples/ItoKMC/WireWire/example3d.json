@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "dim": "3",
+  "voltage": {
+    "kind": "constant",
+    "value": 1500.0
+  },
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 5,
+    "initial_regrids": 3,
+    "stop_time": 1e-07,
+    "max_steps": 10000,
+    "plt_vars": [],
+    "refine_angles": 5.0
+  },
+  "mesh": {
+    "lo_corner": [-0.008, -0.008, -0.008],
+    "hi_corner": [0.008, 0.008, 0.008],
+    "coarsest_domain": [64, 64, 64],
+    "max_eb_depth": 8,
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "wirewire.ebg"
+  },
+  "stepper": {
+    "type": "ItoKMCGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.z.lo": ["dirichlet", 0.0],
+      "bc.z.hi": ["dirichlet", 0.0],
+      "plt_vars": ["phi", "rho", "E", "Esol"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "ito": {
+      "type": "ItoSolver",
+      "*": {
+        "particles_per_cell": [32],
+        "merge_method": "reinitialize",
+        "regrid_superparticles": "none",
+        "kd_partition": "weight",
+        "kd_placement": "centroid",
+        "split_placement": "center",
+        "nn_fallback": 1
+      }
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "rte": {
+      "type": "McPhoto",
+      "*": {
+        "intersection_alg": "bisection"
+      }
+    },
+    "abort_max_field": 10000,
+    "dual_grid": true,
+    "load_balance_particles": true,
+    "max_particle_advection_cfl": 1.0,
+    "relax_dt_factor": 100.0,
+    "min_dt": 2e-11,
+    "max_dt": 1e-09,
+    "max_growth_dt": 2.0,
+    "max_shrink_dt": 2.0,
+    "physics": {
+      "type": "ItoKMCJSON",
+      "prop_eps": 1e+99,
+      "chemistry": {
+        "gas": {
+          "background species": [
+            {
+              "id": "O2",
+              "molar fraction": {
+                "type": "constant",
+                "value": 0.2
+              }
+            },
+            {
+              "id": "N2",
+              "molar fraction": {
+                "type": "constant",
+                "value": 0.8
+              }
+            }
+          ],
+          "law": {
+            "id": "my_ideal_gas",
+            "plot": true,
+            "my_ideal_gas": {
+              "type": "ideal",
+              "temperature": 300,
+              "pressure": 100000.0
+            }
+          }
+        },
+        "particle placement": {
+          "method": "random"
+        },
+        "alpha": {
+          "type": "auto",
+          "species": "e",
+          "plot": true
+        },
+        "eta": {
+          "type": "auto",
+          "species": "e",
+          "plot": true
+        },
+        "plasma species": [
+          {
+            "id": "e",
+            "Z": -1,
+            "solver": "ito",
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "type": "table vs E/N",
+              "file": "bolsig_air.dat",
+              "header": "E/N (Td)\tMobility *N (1/m/V/s)",
+              "E/N column": 0,
+              "mu*N column": 1,
+              "min E/N": 1,
+              "max E/N": 2000000.0,
+              "num points": 1000,
+              "spacing": "exponential",
+              "scale E/N": 1.0,
+              "scale mu*N": 1.0
+            },
+            "diffusion": {
+              "type": "table vs E/N",
+              "file": "bolsig_air.dat",
+              "header": "E/N (Td)\tDiffusion coefficient *N (1/m/s)",
+              "E/N column": 0,
+              "D*N column": 1,
+              "min E/N": 10,
+              "max E/N": 2000000.0,
+              "spacing": "exponential",
+              "num points": 1000
+            },
+            "temperature": {
+              "type": "table vs E/N",
+              "file": "bolsig_air.dat",
+              "header": "E/N (Td)\tMean energy (eV)",
+              "E/N column": 0,
+              "eV column": 1,
+              "min E/N": 10,
+              "max E/N": 2000000.0,
+              "scale E/N": 1.0,
+              "scale eV": 1.0,
+              "spacing": "exponential",
+              "num points": 1000
+            },
+            "initial particles": [
+              {
+                "sphere distribution": {
+                  "center": [0.0002, 0, 0],
+                  "radius": 0.0002,
+                  "num particles": 1000,
+                  "weight": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "O2+",
+            "Z": 1,
+            "solver": "ito",
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "type": "constant",
+              "value": 0.0002
+            },
+            "diffusion": {
+              "type": "constant",
+              "value": 5e-06
+            }
+          },
+          {
+            "id": "O-",
+            "Z": -1,
+            "solver": "ito",
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "type": "constant",
+              "value": 0.0002
+            },
+            "diffusion": {
+              "type": "constant",
+              "value": 5e-06
+            }
+          },
+          {
+            "id": "N2+",
+            "Z": 1,
+            "solver": "ito",
+            "mobile": true,
+            "diffusive": true,
+            "mobility": {
+              "type": "constant",
+              "value": 0.0002
+            },
+            "diffusion": {
+              "type": "constant",
+              "value": 5e-06
+            }
+          }
+        ],
+        "photon species": [
+          {
+            "id": "Y",
+            "kappa": {
+              "type": "stochastic B",
+              "chi min": 0.02625,
+              "chi max": 1.5,
+              "neutral": "O2"
+            }
+          }
+        ],
+        "plasma reactions": [
+          {
+            "reaction": "e + N2 -> e + e + N2+",
+            "description": "Rate/N2 ionization",
+            "type": "table vs E/N",
+            "file": "bolsig_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N column": 0,
+            "rate/N column": 1,
+            "min E/N": 1.0,
+            "max E/N": 1000.0,
+            "num points": 1000,
+            "spacing": "exponential",
+            "scale E/N": 1.0,
+            "scale rate/N": 1.0,
+            "gradient correction": "e",
+            "include_dt_calc": true,
+            "plot": true
+          },
+          {
+            "reaction": "e + O2 -> e + e + O2+",
+            "description": "Rate/O2 ionization",
+            "type": "table vs E/N",
+            "file": "bolsig_air.dat",
+            "header": "C42   O2    Ionization    12.06 eV",
+            "E/N column": 0,
+            "rate/N column": 1,
+            "min E/N": 1.0,
+            "max E/N": 1000.0,
+            "num points": 1000,
+            "spacing": "exponential",
+            "scale E/N": 1.0,
+            "scale rate/N": 1.0,
+            "gradient correction": "e",
+            "include_dt_calc": true,
+            "plot": true
+          },
+          {
+            "reaction": "e + O2 -> (O) + O-",
+            "description": "Rate/O2 attachment",
+            "type": "table vs E/N",
+            "file": "bolsig_air.dat",
+            "header": "C27   O2    Attachment",
+            "E/N column": 0,
+            "rate/N column": 1,
+            "min E/N": 1.0,
+            "max E/N": 1000.0,
+            "num points": 1000,
+            "spacing": "exponential",
+            "scale E/N": 1.0,
+            "scale rate/N": 1.0,
+            "gradient correction": "e",
+            "include_dt_calc": false,
+            "plot": true
+          },
+          {
+            "reaction": "e + N2 -> e + Y + (N2)",
+            "description": "Rate/Photon generation",
+            "type": "table vs E/N",
+            "file": "bolsig_air.dat",
+            "header": "C25   N2    Ionization    15.60 eV",
+            "E/N column": 0,
+            "rate/N column": 1,
+            "min E/N": 1.0,
+            "max E/N": 1000.0,
+            "num points": 1000,
+            "spacing": "exponential",
+            "scale E/N": 1.0,
+            "scale rate/N": 1.0,
+            "gradient correction": "e",
+            "include_dt_calc": false,
+            "plot": true,
+            "efficiency": 1.0,
+            "quenching pressure": 4000.0
+          }
+        ],
+        "photoionization": [
+          {
+            "reaction": "Y + (O2) -> e + O2+",
+            "efficiency": 0.06
+          }
+        ],
+        "dielectric emission": [
+          {
+            "reaction": "Y -> @",
+            "@": ["e", "(null)"],
+            "efficiencies": [0.01, 0.99]
+          },
+          {
+            "reaction": "N2+ -> @",
+            "@": ["e", "(null)"],
+            "efficiencies": [0.01, 0.99]
+          },
+          {
+            "reaction": "O2+ -> @",
+            "@": ["e", "(null)"],
+            "efficiencies": [0.01, 0.99]
+          }
+        ]
+      }
+    },
+    "tagger": {
+      "type": "ItoKMCStreamerTagger",
+      "coarsen_alpha": 0.1,
+      "min_coarsen_level": 4
+    }
+  }
+}

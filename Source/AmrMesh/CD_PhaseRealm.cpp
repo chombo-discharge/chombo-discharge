@@ -16,7 +16,6 @@
 
 // Chombo includes
 #include <EBArith.H>
-#include <ParmParse.H>
 #include <BoxIterator.H>
 #include <BaseIVFactory.H>
 #include <EBCellFactory.H>
@@ -27,6 +26,7 @@
 
 // Our includes
 #include <CD_PhaseRealm.H>
+#include <CD_Case.H>
 #include <CD_Timer.H>
 #include <CD_LoadBalancing.H>
 #include <CD_EBLeastSquaresMultigridInterpolator.H>
@@ -50,15 +50,39 @@ PhaseRealm::PhaseRealm() : m_isDefined(false), m_profile(false), m_verbose(false
   this->registerOperator(s_eb_gradient);
   this->registerOperator(s_eb_irreg_interp);
 
-  // Adding this for debugging purposes. These are read with query rather than get -- they are optional debug knobs
-  // with working defaults, not physics parameters, so an input that says nothing about them is not an error.
-  ParmParse pp("PhaseRealm");
-  pp.query("profile", m_profile);
-  pp.query("verbosity", m_verbose);
-  pp.query("mirror_curvature_correction", m_mirrorCurvatureCorrection);
+  // Debugging options with working defaults.
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+
+  m_profile                   = PhaseRealm::options().value<bool>(block, "profile");
+  m_verbose                   = PhaseRealm::options().value<int>(block, "verbosity") > 0;
+  m_mirrorCurvatureCorrection = PhaseRealm::options().value<bool>(block, "mirror_curvature_correction");
 }
 
 PhaseRealm::~PhaseRealm() = default;
+
+const Options&
+PhaseRealm::options()
+{
+  static const Options
+    table = Options("phase_realm", "Grids and operators of a realm on one phase")
+              .add<bool>("profile",
+                         "Write the memory use and time of every step of building the operators of a realm to pout")
+              .defaultValue(false)
+              .atRegrid()
+              .advanced()
+              .add<int>("verbosity", "Verbosity of the realms. Above 0 announces every member function in pout")
+              .defaultValue(-1)
+              .atRegrid()
+              .advanced()
+              .add<bool>("mirror_curvature_correction",
+                         "With mirror deposition, correct the reflection for the curvature of the surface. "
+                         "False reflects across the tangent plane, which biases deposition on "
+                         "curved surfaces")
+              .defaultValue(true)
+              .advanced();
+
+  return table;
+}
 
 void
 PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
@@ -113,10 +137,11 @@ PhaseRealm::define(const Vector<DisjointBoxLayout>&      a_grids,
 
   m_hasEbCf = true;
 
-  // Adding this for debugging purposes.
-  ParmParse pp("PhaseRealm");
-  pp.query("profile", m_profile);
-  pp.query("verbosity", m_verbose);
+  // Debugging options with working defaults.
+  const Case::Json block = Case::active().block("mesh.phase_realm", PhaseRealm::options(), "PhaseRealm");
+
+  m_profile = PhaseRealm::options().value<bool>(block, "profile");
+  m_verbose = PhaseRealm::options().value<int>(block, "verbosity") > 0;
 }
 
 void
@@ -1437,10 +1462,6 @@ PhaseRealm::defineFluxReg(const int a_lmin, const int /*a_regsize*/)
   if (m_verbose) {
     pout() << "PhaseRealm::defineFluxReg" << endl;
   }
-
-  ParmParse pp("PhaseRealm");
-  bool      useChomboFluxRegister = false;
-  pp.query("use_chombo_fluxreg", useChomboFluxRegister);
 
   const bool doThisOperator = this->queryOperator(s_eb_flux_reg);
 

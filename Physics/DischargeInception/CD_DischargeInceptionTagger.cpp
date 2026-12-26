@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_DischargeInceptionTagger.H>
@@ -44,6 +43,27 @@ DischargeInceptionTagger::~DischargeInceptionTagger()
   }
 }
 
+const Options&
+DischargeInceptionTagger::options()
+{
+  static const Options
+    table = CellTagger::baseOptions("DischargeInceptionTagger",
+                                    "Refines where the ionization coefficient resolves poorly")
+              .add<Real>(
+                "refine_alpha",
+                "Refine where alpha dx, the effective ionization coefficient at max_voltage times the largest grid "
+                "spacing, exceeds this value")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>("max_voltage", "Voltage at which the ionization coefficient used for tagging is computed")
+              .unit("V")
+              .add<bool>("plot", "Write the tagging field alpha dx to plot files")
+              .defaultValue(false);
+
+  return table;
+}
+
 void
 DischargeInceptionTagger::parseOptions()
 {
@@ -52,15 +72,30 @@ DischargeInceptionTagger::parseOptions()
     pout() << "DischargeInceptionTagger::parseOptions()" << endl;
   }
 
-  ParmParse pp(m_name.c_str());
-
-  pp.get("verbosity", m_verbosity);
-  pp.get("buffer", m_buffer);
-  pp.get("ref_alpha", m_refAlpha);
-  pp.get("max_voltage", m_maxVoltage);
-  pp.get("plot", m_plot);
-
+  this->readCaseBlock(DischargeInceptionTagger::options(), "DischargeInceptionTagger");
+  this->parseVerbosity();
+  this->parseBuffer();
+  this->parseTagBoxes();
   this->parseRefinementBoxes();
+
+  m_refAlpha   = this->option<Real>("refine_alpha");
+  m_maxVoltage = this->option<Real>("max_voltage");
+  m_plot       = this->option<bool>("plot");
+}
+
+void
+DischargeInceptionTagger::parseRuntimeOptions()
+{
+  CH_TIME("DischargeInceptionTagger::parseRuntimeOptions()");
+  if (m_verbosity > 5) {
+    pout() << "DischargeInceptionTagger::parseRuntimeOptions()" << endl;
+  }
+
+  this->readCaseBlock(DischargeInceptionTagger::options(), "DischargeInceptionTagger");
+  this->parseVerbosity();
+  this->parseBuffer();
+
+  m_refAlpha = this->option<Real>("refine_alpha");
 }
 
 void
@@ -117,15 +152,15 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
       const EBCellFAB& tracerField    = (*m_tracerField[lvl])[din];
       const FArrayBox& tracerFieldReg = tracerField.getFArrayBox();
 
+      // The criterion applies inside the tag boxes; the refinement boxes refine everywhere.
       auto regularKernel = [&](const IntVect& iv) -> void {
-        if (ebisbox.isRegular(iv) && tracerFieldReg(iv, 0) >= m_refAlpha) {
+        const RealVect physPos = probLo + (iv + 0.5 * RealVect::Unit) * dx;
+
+        if (ebisbox.isRegular(iv) && tracerFieldReg(iv, 0) >= m_refAlpha && this->insideTagBox(physPos)) {
           foundTags = 1;
 
           tags |= iv;
         }
-
-        // Check for manual refinement
-        const RealVect physPos = probLo + (iv + 0.5 * RealVect::Unit) * dx;
 
         if (this->getManualRefinementLevel(physPos) > lvl) {
           foundTags = 1;
@@ -135,7 +170,9 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
       };
 
       auto irregularKernel = [&](const VolIndex& vof) -> void {
-        if (tracerField(vof, 0) >= m_refAlpha) {
+        const RealVect physPos = probLo + (vof.gridIndex() + 0.5 * RealVect::Unit) * dx;
+
+        if (tracerField(vof, 0) >= m_refAlpha && this->insideTagBox(physPos)) {
           foundTags = 1;
 
           tags |= vof.gridIndex();
@@ -156,36 +193,39 @@ DischargeInceptionTagger::tagCells(EBAMRTags& a_tags)
   return (ParallelOps::max(foundTags) > 0) ? true : false;
 }
 
-int
-DischargeInceptionTagger::getNumberOfPlotVariables() const
+VariableTable
+DischargeInceptionTagger::variables() const
 {
-  CH_TIME("DischargeInceptionTagger::getNumberOfPlotVariables()");
+  CH_TIME("DischargeInceptionTagger::variables()");
   if (m_verbosity > 5) {
-    pout() << "DischargeInceptionTagger::getNumberOfPlotVariables()" << endl;
+    pout() << "DischargeInceptionTagger::variables()" << endl;
   }
 
-  return m_plot ? 1 : 0;
-}
+  VariableTable table;
 
-void
-DischargeInceptionTagger::writePlotData(EBAMRCellData&       a_output,
-                                        Vector<std::string>& a_plotVariableNames,
-                                        int&                 a_icomp) const
-{
-  CH_TIME("DischargeInceptionTagger::writePlotData()");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionTagger::writePlotData()" << endl;
-  }
+  // The criterion is computed on every level for each level that is plotted.
+  table.add(
+    "alpha_criterion",
+    "1",
+    VariableTable::Kind::Cell,
+    Location::Cell::Center,
+    {},
+    m_plot,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->computeTracerField();
 
-  if (m_plot) {
-    this->computeTracerField();
+      m_amr->copyData(a_output,
+                      *m_tracerField[a_level],
+                      a_level,
+                      a_outputRealm,
+                      m_tracerField.getRealm(),
+                      Interval(a_comp, a_comp),
+                      Interval(0, 0));
 
-    DataOps::copy(a_output, m_tracerField, Interval(a_icomp, a_icomp), Interval(0, 0));
+      a_comp++;
+    });
 
-    a_plotVariableNames.push_back(m_name + " alpha-criterion");
-
-    a_icomp++;
-  }
+  return table;
 }
 
 void

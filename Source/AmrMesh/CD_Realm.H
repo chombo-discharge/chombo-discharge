@@ -26,6 +26,7 @@
 #include <CD_ParticleGhostMask.H>
 #include <CD_PetscGrid.H>
 #include <CD_ScratchPool.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -84,6 +85,13 @@ public:
    * @brief Destructor
    */
   ~Realm();
+
+  /**
+   * @brief The options of the realms, which form the mesh.realm block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Full define function

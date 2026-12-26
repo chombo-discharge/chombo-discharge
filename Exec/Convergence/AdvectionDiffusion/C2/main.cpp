@@ -16,7 +16,6 @@
 #include <CD_AdvectionDiffusionStepper.H>
 #include <CD_AdvectionDiffusionTagger.H>
 #include <CD_DischargeIO.H>
-#include <ParmParse.H>
 
 using namespace ChomboDischarge;
 using namespace Physics::AdvectionDiffusion;
@@ -60,6 +59,11 @@ main(int argc, char* argv[])
     // Run the simulation.
     RefCountedPtr<Driver> engine = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
     engine->setupAndRun();
+
+    // A check of the case stops after the first run.
+    if (dischargeCheckOnly) {
+      break;
+    }
 
     // Can compute error if i > 0
     if (i > 0) {

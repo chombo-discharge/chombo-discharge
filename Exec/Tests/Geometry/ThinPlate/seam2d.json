@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "geometry_generation": "polyhedral",
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "geometry_only": true,
+    "plt_vars": ["mpi_rank", "levelset"],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
+    "coarsest_domain": [64, 64, 0],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "num_ghost": 3,
+    "lsf_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {
+    "file": "plate.ebg",
+    "params": {
+      "thickness": 0.004,
+      "offset": 0.09
+    },
+    "polyhedral": {
+      "sanity_check": true
+    }
+  },
+  "stepper": {
+    "type": "GeometryStepper"
+  }
+}

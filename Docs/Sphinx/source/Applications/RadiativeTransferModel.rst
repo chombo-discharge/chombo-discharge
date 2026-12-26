@@ -5,7 +5,7 @@ Radiative transfer
 
 The radiative transfer model runs a single solver using the :ref:`Chap:RtSolver` interface, where the underlying solver can be derived from any subclass of :ref:`Chap:RtSolver`.
 This module is designed to show how to set up and run :ref:`Chap:RtSolver`, and the code was not written to solve any particular problem.
-Selecting between different types of solvers must be done at compile time. 
+The solver is chosen in the case file, with the ``type`` of ``stepper.rte`` (``EddingtonSP1`` or ``McPhoto``), and its options are under the ``"*"`` key of that block.
 
 .. tip::
 
@@ -30,35 +30,30 @@ Currently, ``RadiativeTransferStepper`` simply instantiates a solver and advance
    \eta\left(\mathbf{x}\right) = \eta_0\exp\left[-\frac{\left(\mathbf{x}-\mathbf{x}_0\right)^2}{2 R^2}\right],
 
 where the source strength :math:`\eta_0`, source radius :math:`R`, and source center :math:`\mathbf{x}_0` are set by the user.
-Similarly, the user can set the photon absorption length, see :ref:`Chap:RadiativeTransferStepperConfiguration`.
+They are read once, when the simulation starts.
+Similarly, the user sets the photon absorption coefficient ``kappa``, the inverse of the photon mean free path, see :ref:`Chap:RadiativeTransferStepperConfiguration`.
 
 .. _Chap:RadiativeTransferStepperConfiguration:
 
 Solver configuration
 --------------------
 
-The ``RadiativeTransferStepper`` class comes with user-configurable input options that can be adjusted at runtime.
-These configuration options are given below.
+The ``RadiativeTransferStepper`` class is configured in the ``stepper`` block of the case file, with ``"type": "RadiativeTransferStepper"``.
+Its options are given below.
 
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.cpp
+   :language: c++
+   :start-at: RadiativeTransferStepper::options()
+   :end-at: return table;
 
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new RadiativeTransfer mycase
 
-
-.. tip::
-
-   To set up a new problem using either a Monte-Carlo or diffusion-based radiative transfer solver, pass in the flag ``-RtSolver`` to set up the problem using the desired solver. 
+The template, :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer/Templates/case.json`, sets the options of ``RadiativeTransferStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceRadiativeTransferStepper`.

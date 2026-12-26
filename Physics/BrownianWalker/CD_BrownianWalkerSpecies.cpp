@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_ParticleManagement.H>
@@ -21,30 +20,17 @@
 
 using namespace Physics::BrownianWalker;
 
-BrownianWalkerSpecies::BrownianWalkerSpecies() : BrownianWalkerSpecies("BrownianWalker")
-{}
-
-BrownianWalkerSpecies::BrownianWalkerSpecies(const std::string& a_className)
+BrownianWalkerSpecies::BrownianWalkerSpecies(const Options& a_options, const Case::Json& a_block)
 {
   CH_TIME("BrownianWalkerSpecies::BrownianWalkerSpecies");
 
   m_name         = "scalar species";
   m_chargeNumber = 0;
-
-  // Parse input options.
-  ParmParse    pp(a_className.c_str());
-  Vector<Real> v;
-
-  int seed;
-
-  pp.get("seed", seed);
-  pp.get("diffusion", m_isDiffusive);
-  pp.get("advection", m_isMobile);
-  pp.get("num_particles", m_numParticles);
-  pp.get("blob_radius", m_blobRadius);
-
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  m_blobCenter = RealVect(D_DECL(v[0], v[1], v[2]));
+  m_isDiffusive  = a_options.value<bool>(a_block, "diffusion");
+  m_isMobile     = a_options.value<bool>(a_block, "advection");
+  m_numParticles = a_options.value<int>(a_block, "num_particles");
+  m_blobRadius   = a_options.value<Real>(a_block, "blob_radius");
+  m_blobCenter   = a_options.value<RealVect>(a_block, "blob_center");
 
   // Draw initial particles
   this->drawInitParticles();
