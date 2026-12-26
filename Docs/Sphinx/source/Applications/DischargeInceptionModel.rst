@@ -18,7 +18,7 @@ For every possible starting position :math:`\mathbf{x}` of a first electron, the
 
 along the electron's path, i.e. along the field line in the direction :math:`-\mathbf{E}`, where :math:`E = |\mathbf{E}|` and :math:`\alpha_{\text{eff}} = \alpha - \eta` is the effective ionization coefficient.
 The integration stops where :math:`\alpha_{\text{eff}} \leq 0` or where the path leaves the gas.
-A streamer incepts if :math:`K \geq K_c`, with :math:`K_c` set by ``K_inception``.
+A streamer incepts if :math:`K \geq K_c`, with :math:`K_c` set by ``k_inception``.
 Optionally (``eval_townsend``, on by default) it also evaluates the Townsend criterion for a self-sustained discharge by ion feedback,
 
 .. math::
@@ -40,9 +40,9 @@ Stationary mode
 ``"stationary"`` (the default) sweeps the voltage for both polarities:
 
 #. The critical field :math:`E_c`, the root of :math:`\alpha_{\text{eff}}(E) = 0`, is found with Brent's method, evaluating the coefficients at the origin.
-#. The sweep starts at :math:`(1 + \Delta_U)E_c/\max|\mathbf{E}_1|`, the lowest voltage at which :math:`\alpha_{\text{eff}} > 0` anywhere, with :math:`\Delta_U` given by ``rel_step_dU``.
-#. :math:`K(\mathbf{x}; \pm U)` is computed, and the next voltage is extrapolated from the last two so that the largest :math:`K` grows by ``step_dK``, but by at most a factor :math:`1+\Delta_U`.
-#. The sweep stops when the largest :math:`K` reaches ``limit_max_K``, or after 50 voltages.
+#. The sweep starts at :math:`(1 + \Delta_U)E_c/\max|\mathbf{E}_1|`, the lowest voltage at which :math:`\alpha_{\text{eff}} > 0` anywhere, with :math:`\Delta_U` given by ``rel_step_du``.
+#. :math:`K(\mathbf{x}; \pm U)` is computed, and the next voltage is extrapolated from the last two so that the largest :math:`K` grows by ``step_dk``, but by at most a factor :math:`1+\Delta_U`.
+#. The sweep stops when the largest :math:`K` reaches ``limit_max_k``, or after 50 voltages.
 
 The streamer inception voltage of each starting position is interpolated linearly between the two sweep voltages whose :math:`K` bracket :math:`K_c`,
 
@@ -92,7 +92,7 @@ integrated with the trapezoidal rule, and the probability of a first electron in
 
 Other moments, such as the spread of the waiting time, follow from :math:`P` and :math:`\lambda` in the same way.
 
-The time step is the smallest of ``cfl`` times the ion transport limit (with ``ion_transport``), the step over which the voltage changes by the fraction ``voltage_eps`` (the first step is ``first_dt``, and the step changes by at most the fraction ``max_dt_change`` from one step to the next), and ``max_dt``, and at least ``min_dt``.
+The time step is the smallest of ``cfl`` times the ion transport limit (with ``ion_transport``), the step over which the voltage changes by the fraction ``voltage_tol`` (the first step is ``first_dt``, and the step changes by at most the fraction ``max_dt_change`` from one step to the next), and ``max_dt``, and at least ``min_dt``.
 ``transport_integrator`` is the ion transport integrator, ``"euler"``, ``"heun"`` (the default) or ``"imex"`` (see :ref:`Chap:AdvectionDiffusionModel`).
 Pay particular attention to the initial ion density, the ion mobility and the detachment rate, which set :math:`\lambda`.
 
@@ -192,7 +192,7 @@ For example, with tabulated Townsend coefficients scaled by the neutral density:
      },
      "stepper": {
        "type": "DischargeInceptionStepper",
-       "K_inception": 12,
+       "k_inception": 12,
        "plot_vars": ["K", "Uinc", "T"],
        "field": {"type": "FieldSolverGMG"},
        "cdr": {"type": "CdrCTU"},
@@ -223,11 +223,11 @@ Configuration and output
 
 The main options of the ``stepper`` block are
 
-* ``mode``, ``K_inception`` (required) and ``eval_townsend``.
-* ``rel_step_dU``, ``step_dK`` and ``limit_max_K``: the voltage sweep in stationary mode.
+* ``mode``, ``k_inception`` (required) and ``eval_townsend``.
+* ``rel_step_du``, ``step_dk`` and ``limit_max_k``: the voltage sweep in stationary mode.
 * ``inception_integrator`` and ``full_integration``: the integration of :math:`K`.
 * ``min_phys_dx``, ``max_phys_dx``, ``min_grid_dx``, ``max_grid_dx``, ``alpha_dx``, ``grad_alpha_dx`` and ``townsend_grid_dx``: the step lengths along field lines.
-* ``transport_integrator``, ``ion_transport``, ``cfl``, ``first_dt``, ``min_dt``, ``max_dt``, ``max_dt_change`` and ``voltage_eps``: ion transport and time step in transient mode.
+* ``transport_integrator``, ``ion_transport``, ``cfl``, ``first_dt``, ``min_dt``, ``max_dt``, ``max_dt_change`` and ``voltage_tol``: ion transport and time step in transient mode.
 * ``output_file``.
 
 Every option, with its default and limits, is listed in :ref:`Chap:ReferenceDischargeInceptionStepper`.

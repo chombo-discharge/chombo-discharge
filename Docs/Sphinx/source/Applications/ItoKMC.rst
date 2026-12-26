@@ -228,7 +228,7 @@ The reactions are therefore evaluated at
 
    \mathbf{E} = \left(1-\theta\right)\mathbf{E}^k + \theta\mathbf{E}^{k+1},
 
-where :math:`\theta` is ``reactive_E_centering`` (default 0.5, the time-centered field; values must lie in
+where :math:`\theta` is ``reactive_e_centering`` (default 0.5, the time-centered field; values must lie in
 :math:`[0,1]`).
 The drift keeps using :math:`\mathbf{E}^{k+1}`, which is the pairing the semi-implicit field solve assumes.
 
@@ -437,8 +437,8 @@ surface and solid species) and the reaction lists (``m_kmcReactions``, and optio
 
 Virtual functions with defaults cover the initial surface charge, surface and solid species, and extra plot
 variables.
-The KMC options shared by all models (``algorithm``, ``crit_num``, ``SSA_num``, ``SSA_lim``, ``prop_eps``,
-``max_iter``, ``exit_tolerance``, ``max_new_particles``, ``max_new_photons`` and ``debug``) are listed in
+The KMC options shared by all models (``algorithm``, ``crit_num``, ``ssa_num``, ``ssa_lim``, ``prop_tol``,
+``max_iter``, ``exit_tol``, ``max_new_particles``, ``max_new_photons`` and ``debug``) are listed in
 :ref:`Chap:ReferencePlasmaModels`.
 
 .. _Chap:ItoKMCJSON:
@@ -459,7 +459,7 @@ Other options of the ``physics`` block:
   ``downstream``) are unknown otherwise.
 * ``print_rates`` (default ``false``): write the fluid rate :math:`k(E/N)` of every plasma reaction, in the order of
   the chemistry, to ``print_rates_filename`` (default ``fluid_rates.dat``), for :math:`E/N` from
-  ``print_rates_minEN`` to ``print_rates_maxEN`` (default 1 to 1000 Td) at ``print_rates_num_points`` points (default
+  ``print_rates_min_en`` to ``print_rates_max_en`` (default 1 to 1000 Td) at ``print_rates_num_points`` points (default
   200) with ``print_rates_spacing`` (default ``exponential``), evaluated at ``print_rates_pos``.
 * ``verbosity``: above 0, trace the parser.
 

@@ -117,14 +117,14 @@ In :ref:`Chap:ItoKMC`, the chemistry algorithm and its parameters are options of
    "physics": {
      "algorithm": "hybrid_midpoint",
      "crit_num": 5,
-     "prop_eps": 0.5,
-     "SSA_num": 5,
-     "SSA_lim": 5.0
+     "prop_tol": 0.5,
+     "ssa_num": 5,
+     "ssa_lim": 5.0
    }
 
 ``algorithm`` is ``ssa``, one of the leaps ``explicit_euler``, ``midpoint``, ``prc`` and ``implicit_euler``, or the hybrid algorithm with one of them (``hybrid_explicit_euler``, ``hybrid_midpoint`` (default), ``hybrid_prc``, ``hybrid_implicit_euler``).
-``crit_num`` is :math:`N_{\textrm{crit}}`, ``prop_eps`` is :math:`\epsilon`, ``SSA_lim`` is the SSA threshold on the expected number of firings, and ``SSA_num`` the largest number of SSA steps taken instead of a leap.
-``max_iter`` and ``exit_tolerance`` control the Newton iterations of the implicit leaps.
+``crit_num`` is :math:`N_{\textrm{crit}}`, ``prop_tol`` is :math:`\epsilon`, ``ssa_lim`` is the SSA threshold on the expected number of firings, and ``ssa_num`` the largest number of SSA steps taken instead of a leap.
+``max_iter`` and ``exit_tol`` control the Newton iterations of the implicit leaps.
 
 .. _Chap:KMCSolver:
 

@@ -36,7 +36,7 @@ The blob, the transport coefficients and the integrator are stepper options, and
        "diffco": 0.0001,
        "cfl": 0.7,
        "velocity": { "kind": "constant", "value": [1.0, 1.0, 0.0] },
-       "tagger": { "type": "AdvectionDiffusionTagger", "refine_curv": 0.1, "refine_magn": 0.01 }
+       "tagger": { "type": "AdvectionDiffusionTagger", "refine_curvature": 0.1, "refine_magnitude": 0.01 }
      }
    }
 

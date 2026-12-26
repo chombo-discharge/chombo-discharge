@@ -154,6 +154,8 @@ def option_rows(props_by_dim, required_by_dim):
             notes.append((each + "at least " if each else "At least ") + literal(bounded["minimum"]) + ".")
         if "maximum" in bounded:
             notes.append((each + "at most " if each else "At most ") + literal(bounded["maximum"]) + ".")
+        if "exclusiveMinimum" in bounded:
+            notes.append((each + "larger than " if each else "Larger than ") + literal(bounded["exclusiveMinimum"]) + ".")
         if "x-ebg-unit" in first:
             notes.append("Unit: " + first["x-ebg-unit"] + ".")
         if runtime:
