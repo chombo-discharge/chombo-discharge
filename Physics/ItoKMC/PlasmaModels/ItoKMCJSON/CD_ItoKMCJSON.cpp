@@ -4791,7 +4791,7 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
                                 const Vector<RealVect>&                          a_gradPhi,
                                 const Real                                       a_dt,
                                 const RealVect&                                  a_dx,
-                                const Real /*a_kappa*/) const noexcept
+                                const Real                                       a_kappa) const noexcept
 {
 #ifndef NDEBUG
   this->checkMolarFraction(a_pos);
@@ -4799,9 +4799,11 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
 
   // Update basic reaction rates.
   const Real E = a_E.vectorLength();
-  // The volume of the cell, the ring at the cell's radius in an axisymmetric build. The position is the cell centre in
-  // regular cells.
-  const Real V = Measure::cellVolume(a_pos, a_dx);
+  // The fluid volume of the cell: the cell volume, or the ring at the cell's radius in an axisymmetric build, scaled by
+  // the volume fraction. The particle numbers count the particles in this volume, so the higher-order propensities
+  // divide by it. The position is the cell centre in regular cells.
+  const Real cellVolume = Measure::cellVolume(a_pos, a_dx);
+  const Real V          = (a_kappa > 0.0) ? a_kappa * cellVolume : cellVolume;
 
   for (int i = 0; i < a_kmcReactions.size(); i++) {
     a_kmcReactions[i]->rate() = m_kmcReactionRates[i](E, V, a_dx, a_dt, a_pos, a_numParticles);

@@ -425,6 +425,7 @@ Note that if the reaction was :math:`A + A\xrightarrow{c_2}\varnothing` then the
 
 since there are :math:`\frac{1}{2}X_A\left(X_A-1\right)` distinct pairs of particles of type :math:`A`.
 Likewise, the fluid rate coefficient would be :math:`k_2 = c_2\Delta V/2`.
+Here :math:`\Delta V` is the volume that holds the particles, so in a cut cell with volume fraction :math:`\kappa` it is the fluid volume :math:`\kappa` times the cell volume; ``ItoKMCJSON`` uses this volume.
 
 The distinction between KMC and fluid rates is an important one; the reaction representation used in the Îto-KMC model only operates with the KMC rates :math:`c_j`, and it is up to the user to ensure that these are consistent with the fluid limit.
 Internally, these reactions are implemented through the dual state KMC implementation, see :ref:`Chap:KineticMonteCarlo`.
