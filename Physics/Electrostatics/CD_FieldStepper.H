@@ -26,7 +26,7 @@ namespace Electrostatics {
 /**
  * @brief TimeStepper for solving the electrostatic Poisson equation, optionally with surface charge.
  * @details This module solves the electrostatic problem on a static or adaptively refined AMR hierarchy.
- * The template parameter @p T is the concrete FieldSolver type (e.g. FieldSolverMG).
+ * The constructor names the FieldSolver class to use (e.g. FieldSolverMG).
  *
  * The solver decomposes the potential into contributions from the applied voltage and from space/surface
  * charges. On live electrodes the voltage defaults to 1 V; use setRho() and setSigma() before calling
@@ -35,14 +35,14 @@ namespace Electrostatics {
  * Adaptive mesh refinement is supported when a CellTagger is attached via Driver — the stepper
  * re-solves the Poisson equation after every regrid in postRegrid().
  */
-template <class T>
 class FieldStepper : public TimeStepper
 {
 public:
   /**
    * @brief Constructor -- parses some input options
+   * @param[in] a_fieldSolver Name of the field solver class.
    */
-  FieldStepper();
+  explicit FieldStepper(const std::string& a_fieldSolver);
 
   /**
    * @brief Destructor (does nothing)
@@ -56,6 +56,13 @@ public:
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Set initial data -- this sets the space and surface charges
    */
   void
@@ -66,12 +73,6 @@ public:
    */
   void
   postInitialize() override;
-
-  /**
-   * @brief Allocation method -- allocates memory and internal data for solvers
-   */
-  void
-  allocate() override;
 
   /**
    * @brief Get the electrostatic potential.
@@ -107,33 +108,6 @@ public:
   void
   postCheckpointSetup() override
   {}
-
-  /**
-   * @brief Get number of plot variables contributed by this TimeStepper.
-   * @return Number of plot variables written by writePlotData().
-   */
-  int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of plot variable name strings.
-   */
-  Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output       Output data holder.
-   * @param[in,out] a_icomp        Starting component in a_output; incremented by the number of components written.
-   * @param[in]    a_outputRealm  Realm where a_output lives.
-   * @param[in]    a_level        Grid level.
-   */
-  void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
 
   /**
    * @brief Compute time step
@@ -174,20 +148,6 @@ public:
    */
   void
   registerRealms() override;
-
-  /**
-   * @brief Register operators for this simulation module
-   */
-  void
-  registerOperators() override;
-
-  /**
-   * @brief Perform pre-regrid operations.
-   * @param[in] a_lbase        The coarsest level that changes.
-   * @param[in] a_finestLevel  The finest level before the regrid.
-   */
-  void
-  preRegrid(const int a_lbase, const int a_finestLevel) override;
 
   /**
    * @brief Load balancing query for a specified realm. If this returns true for a_realm, load balancing routines will
@@ -269,6 +229,11 @@ protected:
   RefCountedPtr<FieldSolver> m_fieldSolver;
 
   /**
+   * @brief Name of the field solver class.
+   */
+  std::string m_fieldSolverType;
+
+  /**
    * @brief Reference to the surface charge solver.
    */
   RefCountedPtr<SurfaceODESolver<1>> m_sigma;
@@ -304,7 +269,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_FieldStepperImplem.H>
 
 #endif

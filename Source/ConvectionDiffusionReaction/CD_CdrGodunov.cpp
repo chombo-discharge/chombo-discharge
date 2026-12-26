@@ -13,7 +13,6 @@
 // Chombo includes
 #include <ExtrapAdvectBC.H>
 #include <EBArith.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_CdrGodunov.H>
@@ -26,13 +25,35 @@ CdrGodunov::CdrGodunov()
   CH_TIME("CdrGodunov::CdrGodunov()");
 
   // Class name and instantiation name.
-  m_className = "CdrGodunov";
-  m_name      = "CdrGodunov";
+  m_className    = "CdrGodunov";
+  m_optionsTable = &CdrGodunov::options();
+  m_name         = "CdrGodunov";
 }
 
 CdrGodunov::~CdrGodunov()
 {
   CH_TIME("CdrGodunov::~CdrGodunov()");
+}
+
+const Options&
+CdrGodunov::options()
+{
+  static const Options table = []() {
+    Options ret = CdrSolver::baseOptions("CdrGodunov");
+
+    CdrMultigrid::addMultigridOptions(ret);
+
+    ret.add<bool>("limit_slopes", "Limit the slopes")
+      .defaultValue(true)
+      .runtime()
+      .add<bool>("extrap_source", "Include the source term in the extrapolation in time")
+      .defaultValue(false)
+      .runtime();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 void
@@ -43,6 +64,7 @@ CdrGodunov::parseOptions()
     pout() << m_name + "::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
   this->parsePlotVariables();         // Parses plot variables
@@ -61,6 +83,7 @@ CdrGodunov::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseSlopeLimiter();          // Parses slope limiter (on/off)
   this->parsePlotVariables();         // Parses plot variables
   this->parsePlotMode();              // Parses plot mode
@@ -153,9 +176,7 @@ CdrGodunov::parseExtrapolateSourceTerm()
     pout() << m_name + "::parseExtrapolateSourceTerm()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("extrap_source", m_extrapolateSourceTerm);
+  m_extrapolateSourceTerm = this->option<bool>("extrap_source");
 }
 
 void
@@ -166,9 +187,7 @@ CdrGodunov::parseSlopeLimiter()
     pout() << m_name + "::parseSlopeLimiter()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("limit_slopes", m_limitSlopes);
+  m_limitSlopes = this->option<bool>("limit_slopes");
 }
 
 void

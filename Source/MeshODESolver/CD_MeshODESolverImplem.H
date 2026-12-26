@@ -15,9 +15,9 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_MeshODESolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_BoxLoops.H>
@@ -26,9 +26,13 @@
 
 template <size_t N>
 MeshODESolver<N>::MeshODESolver()
-  : m_verbosity(-1), m_name("MeshODESolver"), m_className("MeshODESolver"), m_realm(Realm::Primal), m_phase(phase::gas)
+  : m_verbosity(-1), m_name("MeshODESolver"), m_realm(Realm::Primal), m_phase(phase::gas)
 {
   CH_TIME("MeshODESolver::MeshODESolver()");
+
+  m_className    = "MeshODESolver";
+  m_casePath     = "stepper.ode";
+  m_optionsTable = &MeshODESolver<N>::options();
 
   this->parseOptions();
 }
@@ -60,15 +64,33 @@ MeshODESolver<N>::setAmr(const RefCountedPtr<AmrMesh>& a_amrMesh) noexcept
 }
 
 template <size_t N>
+const Options&
+MeshODESolver<N>::options()
+{
+  static const Options table = Options("MeshODESolver", "The solver of ODEs in each cell")
+                                 .add<int>("verbosity", "Verbosity of the solver")
+                                 .defaultValue(-1)
+                                 .runtime()
+                                 .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rhs")
+                                 .defaultValue(std::vector<std::string>{"phi", "rhs"})
+                                 .runtime()
+                                 .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+                                 .defaultValue(false)
+                                 .runtime();
+
+  return table;
+}
+
+template <size_t N>
 void
 MeshODESolver<N>::parseOptions() noexcept
 {
   CH_TIME("MeshODESolver::parseOptions");
 
-  ParmParse pp(m_className.c_str());
+  this->readCaseBlock();
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_verbosity    = this->option<int>("verbosity");
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 
   this->parsePlotVariables();
 
@@ -86,10 +108,10 @@ MeshODESolver<N>::parseRuntimeOptions() noexcept
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
+  this->readCaseBlock();
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_verbosity    = this->option<int>("verbosity");
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 
   this->parsePlotVariables();
 }
@@ -106,12 +128,11 @@ MeshODESolver<N>::parsePlotVariables() noexcept
   m_plotPhi = false;
   m_plotRHS = false;
 
-  ParmParse pp(m_className.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     for (int i = 0; i < num; i++) {
       if (str[i] == "phi") {
@@ -474,7 +495,7 @@ MeshODESolver<N>::setName(const std::string& a_name) noexcept
 
 template <size_t N>
 void
-MeshODESolver<N>::registerOperators() const noexcept
+MeshODESolver<N>::registerOperators() noexcept
 {
   CH_TIME("MeshODESolver::registerOperators()");
   if (m_verbosity > 5) {
@@ -582,6 +603,7 @@ MeshODESolver<N>::writePlotFile() const noexcept
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           DischargeIO::getUseProbLo(),
                            m_amr->getFinestLevel() + 1,
                            numPlotGhost);
 #endif
@@ -596,17 +618,7 @@ MeshODESolver<N>::getNumberOfPlotVariables() const noexcept
     pout() << m_name + "::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotPhi) {
-    numPlotVars += static_cast<int>(N);
-  }
-
-  if (m_plotRHS) {
-    numPlotVars += static_cast<int>(N);
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 template <size_t N>
@@ -618,21 +630,46 @@ MeshODESolver<N>::getPlotVariableNames() const noexcept
     pout() << m_name + "::getPlotVariableNames()" << endl;
   }
 
-  Vector<std::string> plotVarNames(0);
+  return this->variables().plotNames();
+}
 
-  if (m_plotPhi) {
-    for (size_t i = 0; i < N; i++) {
-      plotVarNames.push_back(m_name + " phi-" + std::to_string(i));
-    }
+template <size_t N>
+VariableTable
+MeshODESolver<N>::variables() const
+{
+  CH_TIME("MeshODESolver::variables()");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables()" << endl;
   }
 
-  if (m_plotRHS) {
-    for (size_t i = 0; i < N; i++) {
-      plotVarNames.push_back(m_name + " source-" + std::to_string(i));
-    }
-  }
+  using Kind = VariableTable::Kind;
 
-  return plotVarNames;
+  const auto names = [this](const std::string& a_name) -> std::vector<std::string> {
+    std::vector<std::string> ret;
+
+    for (size_t i = 0; i < N; i++) {
+      ret.emplace_back(m_name + " " + a_name + "-" + std::to_string(i));
+    }
+
+    return ret;
+  };
+
+  const auto mesh = [this](const EBAMRCellData& a_data) -> VariableTable::Plot {
+    const EBAMRCellData* data = &a_data;
+
+    return
+      [this,
+       data](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        this->writeData(a_output, a_comp, *data, a_outputRealm, a_level, false, true);
+      };
+  };
+
+  VariableTable table;
+
+  table.add("phi", "", Kind::Cell, Location::Cell::Center, names("phi"), m_plotPhi, mesh(m_phi));
+  table.add("rhs", "", Kind::Cell, Location::Cell::Center, names("source"), m_plotRHS, mesh(m_rhs));
+
+  return table;
 }
 
 template <size_t N>
@@ -647,13 +684,7 @@ MeshODESolver<N>::writePlotData(LevelData<EBCellFAB>& a_output,
     pout() << m_name + "::writePlotData" << endl;
   }
 
-  if (m_plotPhi) {
-    this->writeData(a_output, a_icomp, m_phi, a_outputRealm, a_level, false, true);
-  }
-
-  if (m_plotRHS) {
-    this->writeData(a_output, a_icomp, m_rhs, a_outputRealm, a_level, false, true);
-  }
+  this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
 template <size_t N>
@@ -718,7 +749,6 @@ MeshODESolver<N>::writeData(LevelData<EBCellFAB>& a_output,
   a_comp += numComp;
 }
 
-#ifdef CH_USE_HDF5
 template <size_t N>
 void
 MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) const noexcept
@@ -731,9 +761,7 @@ MeshODESolver<N>::writeCheckpointLevel(CheckpointData& a_checkpoint, const int a
   a_checkpoint.writeVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
   a_checkpoint.writeVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
-#endif
 
-#ifdef CH_USE_HDF5
 template <size_t N>
 void
 MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_level) noexcept
@@ -746,7 +774,6 @@ MeshODESolver<N>::readCheckpointLevel(CheckpointData& a_checkpoint, const int a_
   a_checkpoint.readVariable(m_name, m_realm, m_phase, *m_phi[a_level]);
   a_checkpoint.readVariable(m_name + "_src", m_realm, m_phase, *m_rhs[a_level]);
 }
-#endif
 
 #include <CD_NamespaceFooter.H>
 

@@ -5,7 +5,7 @@
  */
 
 /**
- * @file   CD_RadiativeTransferStepperImplem.H
+ * @file   CD_RadiativeTransferStepper.cpp
  * @brief  Implementation of CD_RadiativeTransferStepper.H
  * @author Robert Marskar
  */
@@ -25,8 +25,7 @@
 
 using namespace Physics::RadiativeTransfer;
 
-template <typename T>
-RadiativeTransferStepper<T>::RadiativeTransferStepper()
+RadiativeTransferStepper::RadiativeTransferStepper(const std::string& a_rtSolver) : m_rtSolverType(a_rtSolver)
 {
   CH_TIME("RadiativeTransferStepper::RadiativeTransferStepper");
 
@@ -41,8 +40,7 @@ RadiativeTransferStepper<T>::RadiativeTransferStepper()
   m_forceDt = -1.0;
 }
 
-template <typename T>
-RadiativeTransferStepper<T>::~RadiativeTransferStepper()
+RadiativeTransferStepper::~RadiativeTransferStepper()
 {
   CH_TIME("RadiativeTransferStepper::~RadiativeTransferStepper");
   if (m_verbosity > 5) {
@@ -50,9 +48,8 @@ RadiativeTransferStepper<T>::~RadiativeTransferStepper()
   }
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::setupSolvers()
+RadiativeTransferStepper::setupSolvers()
 {
   CH_TIME("RadiativeTransferStepper::setupSolvers");
   if (m_verbosity > 5) {
@@ -62,7 +59,7 @@ RadiativeTransferStepper<T>::setupSolvers()
   m_species = RefCountedPtr<RtSpecies>(new RadiativeTransferSpecies());
 
   // Solver setup
-  m_solver = RefCountedPtr<RtSolver>(new T());
+  m_solver = RtSolver::registry().make(m_rtSolverType);
   m_solver->setVerbosity(m_verbosity);
   m_solver->setRtSpecies(m_species);
   m_solver->parseOptions();
@@ -72,9 +69,22 @@ RadiativeTransferStepper<T>::setupSolvers()
   m_solver->setRealm(m_realm);
 }
 
-template <typename T>
+std::vector<std::pair<std::string, Solver*>>
+RadiativeTransferStepper::solvers() const
+{
+  CH_TIME("RadiativeTransferStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("rte", &(*m_solver));
+  }
+
+  return ret;
+}
+
 void
-RadiativeTransferStepper<T>::parseRuntimeOptions()
+RadiativeTransferStepper::parseRuntimeOptions()
 {
   CH_TIME("RadiativeTransferStepper::parseRuntimeOptions");
   if (m_verbosity > 5) {
@@ -89,21 +99,8 @@ RadiativeTransferStepper<T>::parseRuntimeOptions()
   m_solver->parseRuntimeOptions();
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::allocate()
-{
-  CH_TIME("RadiativeTransferStepper::allocate");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::allocate" << endl;
-  }
-
-  m_solver->allocate();
-}
-
-template <typename T>
-void
-RadiativeTransferStepper<T>::initialData()
+RadiativeTransferStepper::initialData()
 {
   CH_TIME("RadiativeTransferStepper::initialData");
   if (m_verbosity > 5) {
@@ -118,9 +115,8 @@ RadiativeTransferStepper<T>::initialData()
   }
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::postInitialize()
+RadiativeTransferStepper::postInitialize()
 {
   CH_TIME("RadiativeTransferStepper::postInitialize");
   if (m_verbosity > 5) {
@@ -128,9 +124,8 @@ RadiativeTransferStepper<T>::postInitialize()
   }
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::forceDt(const Real a_dt)
+RadiativeTransferStepper::forceDt(const Real a_dt)
 {
   CH_TIME("RadiativeTransferStepper::forceDt");
   if (m_verbosity > 5) {
@@ -140,37 +135,8 @@ RadiativeTransferStepper<T>::forceDt(const Real a_dt)
   m_forceDt = a_dt;
 }
 
-#ifdef CH_USE_HDF5
-template <typename T>
 void
-RadiativeTransferStepper<T>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("RadiativeTransferStepper::writeCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::writeCheckpointData" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-template <typename T>
-void
-RadiativeTransferStepper<T>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("RadiativeTransferStepper::readCheckpointData");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::readCheckpointData" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-template <typename T>
-void
-RadiativeTransferStepper<T>::postCheckpointSetup()
+RadiativeTransferStepper::postCheckpointSetup()
 {
   CH_TIME("RadiativeTransferStepper::postCheckpointSetup");
   if (m_verbosity > 5) {
@@ -180,48 +146,8 @@ RadiativeTransferStepper<T>::postCheckpointSetup()
   this->setGaussianSource();
 }
 
-template <typename T>
-int
-RadiativeTransferStepper<T>::getNumberOfPlotVariables() const
-{
-  CH_TIME("RadiativeTransferStepper::getNumberOfPlotVariables");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::getNumberOfPlotVariables" << endl;
-  }
-
-  return m_solver->getNumberOfPlotVariables();
-}
-
-template <typename T>
-Vector<std::string>
-RadiativeTransferStepper<T>::getPlotVariableNames() const
-{
-  CH_TIME("RadiativeTransferStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::getPlotVariableNames" << endl;
-  }
-
-  return m_solver->getPlotVariableNames();
-}
-
-template <typename T>
-void
-RadiativeTransferStepper<T>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                           int&                  a_icomp,
-                                           const std::string&    a_outputRealm,
-                                           const int             a_level) const
-{
-  CH_TIME("RadiativeTransferStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::writePlotData" << endl;
-  }
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-}
-
-template <typename T>
 Real
-RadiativeTransferStepper<T>::computeDt()
+RadiativeTransferStepper::computeDt()
 {
   CH_TIME("RadiativeTransferStepper::computeDt");
   if (m_verbosity > 5) {
@@ -237,9 +163,8 @@ RadiativeTransferStepper<T>::computeDt()
   return dt;
 }
 
-template <typename T>
 Real
-RadiativeTransferStepper<T>::advance(const Real a_dt)
+RadiativeTransferStepper::advance(const Real a_dt)
 {
   CH_TIME("RadiativeTransferStepper::advance");
   if (m_verbosity > 5) {
@@ -251,9 +176,8 @@ RadiativeTransferStepper<T>::advance(const Real a_dt)
   return a_dt;
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
+RadiativeTransferStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
 {
   CH_TIME("RadiativeTransferStepper::synchronizeSolverTimes");
   if (m_verbosity > 5) {
@@ -268,9 +192,8 @@ RadiativeTransferStepper<T>::synchronizeSolverTimes(const int a_step, const Real
   m_solver->setTime(m_timeStep, m_time, a_dt);
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::printStepReport()
+RadiativeTransferStepper::printStepReport()
 {
   CH_TIME("RadiativeTransferStepper::printStepReport");
   if (m_verbosity > 5) {
@@ -278,9 +201,8 @@ RadiativeTransferStepper<T>::printStepReport()
   }
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::registerRealms()
+RadiativeTransferStepper::registerRealms()
 {
   CH_TIME("RadiativeTransferStepper::registerRealms");
   if (m_verbosity > 5) {
@@ -290,33 +212,8 @@ RadiativeTransferStepper<T>::registerRealms()
   m_amr->registerRealm(m_realm);
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::registerOperators()
-{
-  CH_TIME("RadiativeTransferStepper::registerOperators");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::registerOperators" << endl;
-  }
-
-  m_solver->registerOperators();
-}
-
-template <typename T>
-void
-RadiativeTransferStepper<T>::preRegrid(const int a_base, const int a_oldFinestLevel)
-{
-  CH_TIME("RadiativeTransferStepper::preRegrid");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::preRegrid" << endl;
-  }
-
-  m_solver->preRegrid(a_base, a_oldFinestLevel);
-}
-
-template <typename T>
-void
-RadiativeTransferStepper<T>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
+RadiativeTransferStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
 {
   CH_TIME("RadiativeTransferStepper::regrid");
   if (m_verbosity > 5) {
@@ -326,9 +223,8 @@ RadiativeTransferStepper<T>::regrid(const int a_lmin, const int a_oldFinestLevel
   m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::postRegrid()
+RadiativeTransferStepper::postRegrid()
 {
   CH_TIME("RadiativeTransferStepper::postRegrid");
   if (m_verbosity > 5) {
@@ -338,9 +234,8 @@ RadiativeTransferStepper<T>::postRegrid()
   this->setGaussianSource();
 }
 
-template <typename T>
 const EBAMRCellData&
-RadiativeTransferStepper<T>::getPhi() const
+RadiativeTransferStepper::getPhi() const
 {
   CH_TIME("RadiativeTransferStepper::getPhi");
   if (m_verbosity > 5) {
@@ -350,9 +245,8 @@ RadiativeTransferStepper<T>::getPhi() const
   return m_solver->getPhi();
 }
 
-template <typename T>
 void
-RadiativeTransferStepper<T>::setGaussianSource()
+RadiativeTransferStepper::setGaussianSource()
 {
   CH_TIME("RadiativeTransferStepper::setGaussianSource");
   if (m_verbosity > 5) {

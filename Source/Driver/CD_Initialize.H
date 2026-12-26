@@ -29,12 +29,18 @@
 #include <ParmParse.H>
 
 // Our includes
+#include <CD_Case.H>
 #include <CD_NamespaceHeader.H>
 
 /**
  * @brief Global chombo-discharge ParmParse input parameter object. This must have global lifetime.
  */
 extern ParmParse* dischargeParser;
+
+/**
+ * @brief The case the run reads, or nullptr if it reads an input file.
+ */
+extern Case* dischargeCase;
 
 /**
  * @brief Global chombo-discharge input file name

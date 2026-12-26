@@ -76,21 +76,6 @@ CdrPlasmaStepper::postRegrid()
   }
 }
 
-void
-CdrPlasmaStepper::registerOperators()
-{
-  CH_TIME("CdrPlasmaStepper::registerOperators()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::registerOperators()" << endl;
-  }
-
-  // Solvers know what they need so they can just register the operators themselves.
-  m_cdr->registerOperators();
-  m_fieldSolver->registerOperators();
-  m_rte->registerOperators();
-  m_sigma->registerOperators();
-}
-
 CdrPlasmaStepper::~CdrPlasmaStepper()
 {
   CH_TIME("CdrPlasmaStepper::~CdrPlasmaStepper()");
@@ -3421,6 +3406,35 @@ CdrPlasmaStepper::setupSolvers()
   this->allocateInternals();
 }
 
+std::vector<std::pair<std::string, Solver*>>
+CdrPlasmaStepper::solvers() const
+{
+  CH_TIME("CdrPlasmaStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_fieldSolver.isNull())) {
+    ret.emplace_back("field", &(*m_fieldSolver));
+  }
+  if (!(m_sigma.isNull())) {
+    ret.emplace_back("surface", &(*m_sigma));
+  }
+
+  if (!(m_cdr.isNull())) {
+    for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("cdr." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  if (!(m_rte.isNull())) {
+    for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
+      ret.emplace_back("rte." + solverIt()->getName(), &(*solverIt()));
+    }
+  }
+
+  return ret;
+}
+
 void
 CdrPlasmaStepper::initialData()
 {
@@ -3920,20 +3934,6 @@ CdrPlasmaStepper::parseSourceComputation()
 }
 
 void
-CdrPlasmaStepper::allocate()
-{
-  CH_TIME("CdrPlasmaStepper::allocate()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::allocate()" << endl;
-  }
-
-  m_cdr->allocate();
-  m_fieldSolver->allocate();
-  m_rte->allocate();
-  m_sigma->allocate();
-}
-
-void
 CdrPlasmaStepper::setSolverVerbosity()
 {
   CH_TIME("CdrPlasmaStepper::setSolverVerbosity()");
@@ -4043,24 +4043,6 @@ CdrPlasmaStepper::solveRadiativeTransfer(const Real a_dt)
 
     solver->advance(a_dt, phi, source);
   }
-}
-
-void
-CdrPlasmaStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("CdrPlasmaStepper::synchronizeSolverTimes(int, Real, Real)");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::synchronizeSolverTimes(int, Real, Real)" << endl;
-  }
-
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
-
-  m_cdr->setTime(a_step, a_time, a_dt);
-  m_fieldSolver->setTime(a_step, a_time, a_dt);
-  m_rte->setTime(a_step, a_time, a_dt);
-  m_sigma->setTime(a_step, a_time, a_dt);
 }
 
 Real
@@ -4524,113 +4506,50 @@ CdrPlasmaStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_l
 }
 #endif
 
-int
-CdrPlasmaStepper::getNumberOfPlotVariables() const
+VariableTable
+CdrPlasmaStepper::variables() const
 {
-  CH_TIME("CdrPlasmaStepper::getNumberOfPlotVariables()");
+  CH_TIME("CdrPlasmaStepper::variables()");
   if (m_verbosity > 3) {
-    pout() << "CdrPlasmaStepper::getNumberOfPlotVariables()" << endl;
+    pout() << "CdrPlasmaStepper::variables()" << endl;
   }
 
-  int numVars = 0;
+  VariableTable table = TimeStepper::variables();
 
-  // Number of output variables from CDR equations.
-  for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    RefCountedPtr<CdrSolver>& solver = solverIt();
-    numVars += solver->getNumberOfPlotVariables();
-  }
+  std::vector<std::string> currentNames = {"x-J", "y-J"};
 
-  // Number of output variables from RTE equations.
-  for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    RefCountedPtr<RtSolver>& solver = solverIt();
-    numVars += solver->getNumberOfPlotVariables();
-  }
-
-  // Number of output variables from field solver and surface charge solver.
-  numVars += m_fieldSolver->getNumberOfPlotVariables();
-  numVars += m_sigma->getNumberOfPlotVariables();
-
-  // Add variables from CdrPlasmaStepper when plotting the current density.
-  numVars += SpaceDim;
-
-  // Add variables from CdrPlasmaPhysics
-  numVars += m_physics->getNumberOfPlotVariables();
-
-  return numVars;
-}
-
-Vector<std::string>
-CdrPlasmaStepper::getPlotVariableNames() const
-{
-  CH_TIME("CdrPlasmaStepper::getPlotVariableNames");
-  if (m_verbosity > 3) {
-    pout() << "CdrPlasmaStepper::getPlotVariableNames" << endl;
-  }
-
-  Vector<std::string> plotVars;
-
-  plotVars.append(m_fieldSolver->getPlotVariableNames());
-  plotVars.append(m_sigma->getPlotVariableNames());
-
-  for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    RefCountedPtr<CdrSolver>& solver = solverIt();
-    plotVars.append(solver->getPlotVariableNames());
-  }
-
-  for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    RefCountedPtr<RtSolver>& solver = solverIt();
-    plotVars.append(solver->getPlotVariableNames());
-  }
-
-  plotVars.push_back("x-J");
-  plotVars.push_back("y-J");
   if (SpaceDim == 3) {
-    plotVars.push_back("z-J");
+    currentNames.emplace_back("z-J");
   }
 
-  // CdrPlasmaPhysics outputs its variable.
-  plotVars.append(m_physics->getPlotVariableNames());
+  table.add(
+    "J",
+    "A/m^2",
+    VariableTable::Kind::Cell,
+    Location::Cell::Center,
+    currentNames,
+    true,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_currentDensity, a_outputRealm, a_level, false, true);
+    });
 
-  return plotVars;
-}
-
-void
-CdrPlasmaStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                                int&                  a_icomp,
-                                const std::string&    a_outputRealm,
-                                const int             a_level) const
-{
-  CH_TIME("CdrPlasmaStepper::writePlotData");
-  if (m_verbosity > 3) {
-    pout() << "CdrPlasmaStepper::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  // Poisson solver copies over its output data
-  m_fieldSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-
-  // Surface charge solver writes
-  m_sigma->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-
-  // CDR solvers output their data
-  for (auto solverIt = m_cdr->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // RTE solvers output their data
-  for (auto solverIt = m_rte->iterator(); solverIt.ok(); ++solverIt) {
-    solverIt()->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // CdrPlasmaStepper adds the current to the output file.
-  this->writeData(a_output, a_icomp, m_currentDensity, a_outputRealm, a_level, false, true);
-
-  // CdrPlasmaPhysics outputs its variable.
+  // The physics variables are computed per cell before plotting.
   if (m_physics->getNumberOfPlotVariables() > 0) {
-    this->writeData(a_output, a_icomp, m_physicsPlotVars, a_outputRealm, a_level, false, true);
+    Vector<std::string> physicsNames = m_physics->getPlotVariableNames();
+
+    table.add(
+      "physics",
+      "",
+      VariableTable::Kind::Cell,
+      Location::Cell::Center,
+      std::vector<std::string>(physicsNames.stdVector()),
+      true,
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        this->writeData(a_output, a_comp, m_physicsPlotVars, a_outputRealm, a_level, false, true);
+      });
   }
+
+  return table;
 }
 
 void

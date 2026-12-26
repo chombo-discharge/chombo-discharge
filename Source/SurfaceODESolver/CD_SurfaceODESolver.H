@@ -17,8 +17,11 @@
 #include <array>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -26,7 +29,7 @@
  * @details This is a basic solver that acts as an ODE solver on cut-cells.
  */
 template <int N = 1>
-class SurfaceODESolver
+class SurfaceODESolver : public Solver
 {
 public:
   static_assert(N > 0, "SurfaceODESolver<N> must have N > 0");
@@ -78,6 +81,13 @@ public:
   parseOptions() noexcept;
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse runtime solver options
    */
   virtual void
@@ -103,6 +113,13 @@ public:
    */
   virtual void
   setName(const std::string& a_name) noexcept;
+
+  /**
+   * @brief Get the solver name.
+   * @return Returns m_name
+   */
+  std::string
+  getName() const noexcept override;
 
   /**
    * @brief Get the realm where the solver is registered.
@@ -379,6 +396,14 @@ public:
   getPlotVariableNames() const noexcept;
 
   /**
+   * @brief The variables this solver publishes: the solution and the right-hand side on the cut-cells, with N
+   * components each.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Write output data to a_output.
    * @param[in,out] a_output      Output data holder.
    * @param[in,out] a_comp        Starting component where this solver begins writing the output.
@@ -398,11 +423,6 @@ protected:
    * @brief Realm where this solver is registered.
    */
   std::string m_realm;
-
-  /**
-   * @brief Class name
-   */
-  std::string m_className;
 
   /**
    * @brief Solver name

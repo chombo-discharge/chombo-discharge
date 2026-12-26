@@ -19,10 +19,10 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_FieldSolverAMG.H>
+#include <CD_FieldSolverMG.H>
 #include <CD_PetscHelmholtzElectrostaticDomainBC.H>
 #include <CD_PetscHelmholtzElectrostaticEBBC.H>
 #include <CD_PetscHelmholtzNaturalJumpBC.H>
@@ -44,7 +44,27 @@ FieldSolverAMG::FieldSolverAMG()
 {
   CH_TIME("FieldSolverAMG::FieldSolverAMG()");
 
-  m_className = "FieldSolverAMG";
+  m_className    = "FieldSolverAMG";
+  m_optionsTable = &FieldSolverAMG::options();
+}
+
+const Options&
+FieldSolverAMG::options()
+{
+  static const Options table = []() {
+    Options ret = FieldSolver::baseOptions("FieldSolverAMG", {"phi", "rho", "E"});
+
+    FieldSolverMG::addAlgebraicMultigridOptions(ret);
+
+    ret.add<int>("eb_order", "Highest order of the EB stencils on electrodes and dielectric interfaces")
+      .defaultValue(1)
+      .add<int>("eb_weight", "Least squares weight of the EB stencils")
+      .defaultValue(2);
+
+    return ret;
+  }();
+
+  return table;
 }
 
 FieldSolverAMG::~FieldSolverAMG()
@@ -66,6 +86,7 @@ FieldSolverAMG::parseOptions()
     pout() << "FieldSolverAMG::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseDomainBc();
   this->parsePlotVariables();
@@ -82,9 +103,13 @@ FieldSolverAMG::parseRuntimeOptions()
     pout() << "FieldSolverAMG::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parsePlotVariables();
   this->parseRegridSlopes();
+  this->parseFillElectrodePotential();
+
+  m_kappaSource = this->option<bool>("kappa_source");
 }
 
 void
@@ -94,39 +119,36 @@ FieldSolverAMG::parseSolverSettings()
   if (m_verbosity > 5) {
     pout() << "FieldSolverAMG::parseSolverSettings()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-
   // The outer Krylov solver is any PETSc KSP type (checked by PETSc in setupSolver), with 'bicgstab' accepted for
   // PETSc's 'bcgs'.
-  pp.get("ksp_type", m_kspType);
+  m_kspType = this->option<std::string>("ksp_type");
 
   if (m_kspType == "bicgstab") {
     m_kspType = KSPBCGS;
   }
 
-  pp.get("ksp_gmres_restart", m_kspGmresRestart);
-  pp.get("pc_type", m_pcType);
+  m_kspGmresRestart = this->option<int>("ksp_gmres_restart");
+  m_pcType          = this->option<std::string>("pc_type");
 
   // The smoother on each level of a multigrid preconditioner (e.g. gamg): its KSP and PC types, and the number of
   // smoothing steps.
-  pp.get("amg_smoother_ksp", m_amgSmootherKsp);
-  pp.get("amg_smoother_pc", m_amgSmootherPc);
-  pp.get("amg_smoother_its", m_amgSmootherIts);
+  m_amgSmootherKsp = this->option<std::string>("amg_smoother_ksp");
+  m_amgSmootherPc  = this->option<std::string>("amg_smoother_pc");
+  m_amgSmootherIts = this->option<int>("amg_smoother_its");
 
   // GAMG's coarsening: the graph threshold below which weak connections are dropped, and the number of levels that
   // are coarsened aggressively. Other preconditioners ignore them.
-  pp.get("gamg_threshold", m_gamgThreshold);
-  pp.get("gamg_aggressive_coarsening", m_gamgAggressiveCoarsening);
-  pp.get("ksp_rtol", m_kspRtol);
-  pp.get("ksp_atol", m_kspAtol);
-  pp.get("ksp_max_iter", m_kspMaxIter);
-  pp.get("petsc_verbosity", m_petscVerbosity);
-  pp.get("kappa_source", m_kappaSource);
+  m_gamgThreshold            = this->option<Real>("gamg_threshold");
+  m_gamgAggressiveCoarsening = this->option<int>("gamg_aggressive_coarsening");
+  m_kspRtol                  = this->option<Real>("ksp_rtol");
+  m_kspAtol                  = this->option<Real>("ksp_atol");
+  m_kspMaxIter               = this->option<int>("ksp_max_iter");
+  m_petscVerbosity           = this->option<int>("petsc_verbosity");
+  m_kappaSource              = this->option<bool>("kappa_source");
 
   std::string jumpBc;
 
-  pp.get("jump_bc", jumpBc);
+  jumpBc = this->option<std::string>("jump_bc");
 
   if (jumpBc == "natural") {
     m_jumpBcType = JumpBCType::Natural;
@@ -146,12 +168,9 @@ FieldSolverAMG::parseStencilSettings()
   if (m_verbosity > 5) {
     pout() << "FieldSolverAMG::parseStencilSettings()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
-
   // EB face stencils, for the electrodes and the interface between the gas and the dielectrics.
-  pp.get("eb_order", m_ebOrder);
-  pp.get("eb_weight", m_ebWeight);
+  m_ebOrder  = this->option<int>("eb_order");
+  m_ebWeight = this->option<int>("eb_weight");
 }
 
 bool

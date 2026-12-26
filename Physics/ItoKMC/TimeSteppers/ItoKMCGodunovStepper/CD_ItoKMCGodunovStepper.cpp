@@ -5,13 +5,10 @@
  */
 
 /**
- * @file   CD_ItoKMCGodunovStepperImplem.H
+ * @file   CD_ItoKMCGodunovStepper.cpp
  * @brief  Implementation of CD_ItoKMCGodunovStepper.H
  * @author Robert Marskar
  */
-
-#ifndef CD_ITOKMCGODUNOVSTEPPERIMPLEM_H
-#define CD_ITOKMCGODUNOVSTEPPERIMPLEM_H
 
 // Std includes
 #include <filesystem>
@@ -43,7 +40,7 @@ namespace {
 // No coarsenAndFillGhosts() here: every caller sums these deposits into rho or the cell conductivity and then
 // coarsens and fills ghost cells on that sum, so doing it per species would only produce values that are
 // immediately overwritten.
-inline void
+void
 depositPointParticlesLikeSolver(const RefCountedPtr<ItoSolver>&     a_solver,
                                 EBAMRCellData&                      a_phi,
                                 const ParticleContainer<NoPayload>& a_particles) noexcept
@@ -53,9 +50,13 @@ depositPointParticlesLikeSolver(const RefCountedPtr<ItoSolver>&     a_solver,
 
 } // namespace
 
-template <typename I, typename C, typename R, typename F>
-ItoKMCGodunovStepper<I, C, R, F>::ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysics>& a_physics, bool a_parseOptions)
-  : ItoKMCStepper<I, C, R, F>(a_physics)
+ItoKMCGodunovStepper::ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                                           const std::string&            a_itoSolver,
+                                           const std::string&            a_cdrSolver,
+                                           const std::string&            a_rteSolver,
+                                           const std::string&            a_fieldSolver,
+                                           bool                          a_parseOptions)
+  : ItoKMCStepper(a_physics, a_itoSolver, a_cdrSolver, a_rteSolver, a_fieldSolver)
 {
   CH_TIME("ItoKMCGodunovStepper::ItoKMCGodunovStepper");
 
@@ -75,8 +76,7 @@ ItoKMCGodunovStepper<I, C, R, F>::ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysi
   }
 }
 
-template <typename I, typename C, typename R, typename F>
-ItoKMCGodunovStepper<I, C, R, F>::~ItoKMCGodunovStepper()
+ItoKMCGodunovStepper::~ItoKMCGodunovStepper()
 {
   CH_TIME("ItoKMCGodunovStepper::~ItoKMCGodunovStepper");
   if (this->m_verbosity > 5) {
@@ -84,32 +84,30 @@ ItoKMCGodunovStepper<I, C, R, F>::~ItoKMCGodunovStepper()
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::registerOperators() noexcept
+ItoKMCGodunovStepper::registerOperators() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::registerOperators");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCGodunovStepper::registerOperators" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::registerOperators();
+  ItoKMCStepper::registerOperators();
 
   // Register this because we must be able to deposit particles inside dielectrics (due to particle diffusion across the
   // EB).
   (this->m_amr)->registerOperator(s_particle_mesh, this->m_particleRealm, phase::solid);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::allocate() noexcept
+ItoKMCGodunovStepper::allocate() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::allocate");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCGodunovStepper::allocate" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::allocate();
+  ItoKMCStepper::allocate();
 
   // Now allocate for the conductivity particles and rho^dagger particles. This is only done in the 'allocate' routine
   // and not in 'allocateInternals' because that would discard the particles during regrids. That has definitely never
@@ -133,16 +131,15 @@ ItoKMCGodunovStepper<I, C, R, F>::allocate() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::allocateInternals() noexcept
+ItoKMCGodunovStepper::allocateInternals() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::allocateInternals");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::allocateInternals" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::allocateInternals();
+  ItoKMCStepper::allocateInternals();
 
   this->m_amr->allocate(m_semiImplicitRhoCDR, this->m_fluidRealm, this->m_plasmaPhase, 1);
   this->m_amr->allocate(m_semiImplicitConductivityCDR, this->m_fluidRealm, this->m_plasmaPhase, 1);
@@ -154,9 +151,8 @@ ItoKMCGodunovStepper<I, C, R, F>::allocateInternals() noexcept
   DataOps::setValue(m_semiImplicitConductivityCDR, 0.0);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::barrier() const noexcept
+ItoKMCGodunovStepper::barrier() const noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::barrier");
   if (this->m_verbosity > 5) {
@@ -168,16 +164,15 @@ ItoKMCGodunovStepper<I, C, R, F>::barrier() const noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseOptions() noexcept
+ItoKMCGodunovStepper::parseOptions() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseOptions");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::parseOptions" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::parseOptions();
+  ItoKMCStepper::parseOptions();
 
   this->parseAlgorithm();
   this->parseFiltering();
@@ -188,16 +183,15 @@ ItoKMCGodunovStepper<I, C, R, F>::parseOptions() noexcept
   this->parseReactiveFieldCentering();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseRuntimeOptions() noexcept
+ItoKMCGodunovStepper::parseRuntimeOptions() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseRuntimeOptions");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::parseRuntimeOptions" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::parseRuntimeOptions();
+  ItoKMCStepper::parseRuntimeOptions();
 
   this->parseAlgorithm();
   this->parseFiltering();
@@ -208,9 +202,8 @@ ItoKMCGodunovStepper<I, C, R, F>::parseRuntimeOptions() noexcept
   this->parseReactiveFieldCentering();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseAlgorithm() noexcept
+ItoKMCGodunovStepper::parseAlgorithm() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseAlgorithm");
   if (this->m_verbosity > 5) {
@@ -233,9 +226,8 @@ ItoKMCGodunovStepper<I, C, R, F>::parseAlgorithm() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseFiltering() noexcept
+ItoKMCGodunovStepper::parseFiltering() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseFiltering");
   if (this->m_verbosity > 5) {
@@ -269,9 +261,8 @@ ItoKMCGodunovStepper<I, C, R, F>::parseFiltering() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseCheckpointParticles() noexcept
+ItoKMCGodunovStepper::parseCheckpointParticles() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseCheckpointParticles");
   if (this->m_verbosity > 5) {
@@ -283,9 +274,8 @@ ItoKMCGodunovStepper<I, C, R, F>::parseCheckpointParticles() noexcept
   pp.query("checkpoint_particles", m_writeCheckpointParticles);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseSecondaryEmissionSpecification() noexcept
+ItoKMCGodunovStepper::parseSecondaryEmissionSpecification() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseSecondaryEmissionSpecifiation");
   if (this->m_verbosity > 5) {
@@ -314,14 +304,13 @@ ItoKMCGodunovStepper<I, C, R, F>::parseSecondaryEmissionSpecification() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 RealVect
-ItoKMCGodunovStepper<I, C, R, F>::reflectDiffusionHop(const RealVect&      a_pos,
-                                                      const RealVect&      a_disp,
-                                                      const Real           a_fOld,
-                                                      const RealVect&      a_dx,
-                                                      const EBIntersection a_intersectionAlg,
-                                                      const Real           a_bisectStep) const noexcept
+ItoKMCGodunovStepper::reflectDiffusionHop(const RealVect&      a_pos,
+                                          const RealVect&      a_disp,
+                                          const Real           a_fOld,
+                                          const RealVect&      a_dx,
+                                          const EBIntersection a_intersectionAlg,
+                                          const Real           a_bisectStep) const noexcept
 {
   // One reflection places the particle in the fluid unless the surface curves back on it, so the second attempt is
   // for concave corners and thin features. There is no third: the fallback is always available and always safe.
@@ -413,9 +402,8 @@ ItoKMCGodunovStepper<I, C, R, F>::reflectDiffusionHop(const RealVect&      a_pos
   return RealVect::Zero;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseDiffusiveDeposit() noexcept
+ItoKMCGodunovStepper::parseDiffusiveDeposit() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseDiffusiveDeposit");
   if (this->m_verbosity > 5) {
@@ -449,9 +437,8 @@ ItoKMCGodunovStepper<I, C, R, F>::parseDiffusiveDeposit() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseRhoDaggerHop() noexcept
+ItoKMCGodunovStepper::parseRhoDaggerHop() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseRhoDaggerHop");
   if (this->m_verbosity > 5) {
@@ -463,9 +450,8 @@ ItoKMCGodunovStepper<I, C, R, F>::parseRhoDaggerHop() noexcept
   pp.get("rho_dagger_hop", m_rhoDaggerHop);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::parseReactiveFieldCentering() noexcept
+ItoKMCGodunovStepper::parseReactiveFieldCentering() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::parseReactiveFieldCentering");
   if (this->m_verbosity > 5) {
@@ -483,16 +469,15 @@ ItoKMCGodunovStepper<I, C, R, F>::parseReactiveFieldCentering() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCGodunovStepper<I, C, R, F>::computeDt()
+ItoKMCGodunovStepper::computeDt()
 {
   CH_TIME("ItoKMCGodunovStepper::computeDt");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::computeDt" << endl;
   }
 
-  Real dt = ItoKMCStepper<I, C, R, F>::computeDt();
+  Real dt = ItoKMCStepper::computeDt();
 
   if ((this->m_maxReducedField > m_maxFieldAbort) && (m_maxFieldAbort > 0.0)) {
     pout() << this->m_name + " stopping because maximum field is too high (" << this->m_maxReducedField << ")" << endl;
@@ -503,9 +488,8 @@ ItoKMCGodunovStepper<I, C, R, F>::computeDt()
   return dt;
 }
 
-template <typename I, typename C, typename R, typename F>
 Real
-ItoKMCGodunovStepper<I, C, R, F>::advance(const Real a_dt)
+ItoKMCGodunovStepper::advance(const Real a_dt)
 {
   CH_TIME("ItoKMCGodunovStepper::advance");
   if (this->m_verbosity > 5) {
@@ -908,9 +892,8 @@ ItoKMCGodunovStepper<I, C, R, F>::advance(const Real a_dt)
   return a_dt;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::preRegrid(const int a_lmin, const int a_oldFinestLevel) noexcept
+ItoKMCGodunovStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::preRegrid");
   if (this->m_verbosity > 5) {
@@ -921,7 +904,7 @@ ItoKMCGodunovStepper<I, C, R, F>::preRegrid(const int a_lmin, const int a_oldFin
   const int numPlasmaSpecies = (this->m_physics)->getNumPlasmaSpecies();
   const int numPhotonSpecies = (this->m_physics)->getNumPhotonSpecies();
 
-  ItoKMCStepper<I, C, R, F>::preRegrid(a_lmin, a_oldFinestLevel);
+  ItoKMCStepper::preRegrid(a_lmin, a_oldFinestLevel);
 
   for (auto solverIt = (this->m_ito)->iterator(); solverIt.ok(); ++solverIt) {
     const int idx = solverIt.index();
@@ -941,11 +924,8 @@ ItoKMCGodunovStepper<I, C, R, F>::preRegrid(const int a_lmin, const int a_oldFin
   m_semiImplicitConductivityCDR.clear();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::regrid(const int a_lmin,
-                                         const int a_oldFinestLevel,
-                                         const int a_newFinestLevel) noexcept
+ItoKMCGodunovStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::regrid");
   if (this->m_verbosity > 5) {
@@ -1116,9 +1096,8 @@ ItoKMCGodunovStepper<I, C, R, F>::regrid(const int a_lmin,
   this->fillNeutralDensity();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::setOldPositions() noexcept
+ItoKMCGodunovStepper::setOldPositions() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::setOldPositions");
   if (this->m_verbosity > 5) {
@@ -1155,10 +1134,9 @@ ItoKMCGodunovStepper<I, C, R, F>::setOldPositions() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::remapPointParticles(Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
-                                                      const SpeciesSubset a_subset) noexcept
+ItoKMCGodunovStepper::remapPointParticles(Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
+                                          const SpeciesSubset                                  a_subset) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::remapPointParticles");
   if (this->m_verbosity > 5) {
@@ -1260,11 +1238,9 @@ ItoKMCGodunovStepper<I, C, R, F>::remapPointParticles(Vector<RefCountedPtr<Parti
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::depositPointParticles(
-  const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
-  const SpeciesSubset                                        a_subset) noexcept
+ItoKMCGodunovStepper::depositPointParticles(const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
+                                            const SpeciesSubset a_subset) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::depositPointParticles");
   if (this->m_verbosity > 5) {
@@ -1362,11 +1338,9 @@ ItoKMCGodunovStepper<I, C, R, F>::depositPointParticles(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::clearPointParticles(
-  const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
-  const SpeciesSubset                                        a_subset) noexcept
+ItoKMCGodunovStepper::clearPointParticles(const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
+                                          const SpeciesSubset                                        a_subset) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::clearPointParticles");
   if (this->m_verbosity > 5) {
@@ -1468,9 +1442,8 @@ ItoKMCGodunovStepper<I, C, R, F>::clearPointParticles(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::computeCdrConductivity() noexcept
+ItoKMCGodunovStepper::computeCdrConductivity() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::computeCdrConductivity");
   if (this->m_verbosity > 5) {
@@ -1504,14 +1477,12 @@ ItoKMCGodunovStepper<I, C, R, F>::computeCdrConductivity() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::computeConductivities(
-  EBAMRCellData&                                             a_conductivityCell,
-  EBAMRFluxData&                                             a_conductivityFace,
-  EBAMRIVData&                                               a_conductivityEB,
-  const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
-  const bool                                                 a_useStoredCdrConductivity) noexcept
+ItoKMCGodunovStepper::computeConductivities(EBAMRCellData& a_conductivityCell,
+                                            EBAMRFluxData& a_conductivityFace,
+                                            EBAMRIVData&   a_conductivityEB,
+                                            const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
+                                            const bool a_useStoredCdrConductivity) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::computeConductivities");
   if (this->m_verbosity > 5) {
@@ -1522,12 +1493,10 @@ ItoKMCGodunovStepper<I, C, R, F>::computeConductivities(
   this->computeFaceConductivity(a_conductivityFace, a_conductivityEB, a_conductivityCell);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::computeCellConductivity(
-  EBAMRCellData&                                             a_conductivityCell,
-  const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
-  const bool                                                 a_useStoredCdrConductivity) noexcept
+ItoKMCGodunovStepper::computeCellConductivity(EBAMRCellData& a_conductivityCell,
+                                              const Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
+                                              const bool a_useStoredCdrConductivity) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::computeCellConductivity(EBAMRCellData, ParticleContainer)");
   if (this->m_verbosity > 5) {
@@ -1624,11 +1593,10 @@ ItoKMCGodunovStepper<I, C, R, F>::computeCellConductivity(
   DataOps::floor(a_conductivityCell, 0.0, (this->m_amr)->getVofIterator(this->m_fluidRealm, this->m_plasmaPhase));
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::computeFaceConductivity(EBAMRFluxData&       a_conductivityFace,
-                                                          EBAMRIVData&         a_conductivityEB,
-                                                          const EBAMRCellData& a_conductivityCell) noexcept
+ItoKMCGodunovStepper::computeFaceConductivity(EBAMRFluxData&       a_conductivityFace,
+                                              EBAMRIVData&         a_conductivityEB,
+                                              const EBAMRCellData& a_conductivityCell) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::computeFaceConductivity");
   if (this->m_verbosity > 5) {
@@ -1663,9 +1631,8 @@ ItoKMCGodunovStepper<I, C, R, F>::computeFaceConductivity(EBAMRFluxData&       a
                 (this->m_amr)->getVofIterator(this->m_fluidRealm, this->m_plasmaPhase));
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::computeSemiImplicitRho() noexcept
+ItoKMCGodunovStepper::computeSemiImplicitRho() noexcept
 {
   CH_TIMERS("ItoKMCGodunovStepper::computeSemiImplicitRho");
   CH_TIMER("ItoKMCGodunovStepper::computeSemiImplicitRho::plasma_phase", t1);
@@ -1842,11 +1809,10 @@ ItoKMCGodunovStepper<I, C, R, F>::computeSemiImplicitRho() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::setupSemiImplicitPoisson(const EBAMRFluxData& a_conductivityFace,
-                                                           const EBAMRIVData&   a_conductivityEB,
-                                                           const Real           a_dt) noexcept
+ItoKMCGodunovStepper::setupSemiImplicitPoisson(const EBAMRFluxData& a_conductivityFace,
+                                               const EBAMRIVData&   a_conductivityEB,
+                                               const Real           a_dt) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::setupSemiImplicitPoisson");
   if (this->m_verbosity > 5) {
@@ -1881,12 +1847,10 @@ ItoKMCGodunovStepper<I, C, R, F>::setupSemiImplicitPoisson(const EBAMRFluxData& 
   (this->m_fieldSolver)->setSolverPermittivities(permCell, permFace, permEB);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::removeCoveredPointParticles(
-  Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
-  const EBRepresentation                               a_representation,
-  const Real                                           a_tolerance) const noexcept
+ItoKMCGodunovStepper::removeCoveredPointParticles(Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_particles,
+                                                  const EBRepresentation                               a_representation,
+                                                  const Real a_tolerance) const noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::removeCoveredPointParticles");
   if (this->m_verbosity > 5) {
@@ -1921,9 +1885,8 @@ ItoKMCGodunovStepper<I, C, R, F>::removeCoveredPointParticles(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::copyConductivityParticles(
+ItoKMCGodunovStepper::copyConductivityParticles(
   Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_conductivityParticles) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::copyConductivityParticles");
@@ -1979,9 +1942,8 @@ ItoKMCGodunovStepper<I, C, R, F>::copyConductivityParticles(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 bool
-ItoKMCGodunovStepper<I, C, R, F>::solvePoisson() noexcept
+ItoKMCGodunovStepper::solvePoisson() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::solvePoisson()");
   if (this->m_verbosity > 5) {
@@ -2018,9 +1980,8 @@ ItoKMCGodunovStepper<I, C, R, F>::solvePoisson() noexcept
   return converged;
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::advanceEulerMaruyama(const Real a_dt) noexcept
+ItoKMCGodunovStepper::advanceEulerMaruyama(const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::advanceEulerMaruyama");
   if (this->m_verbosity > 5) {
@@ -2151,9 +2112,8 @@ ItoKMCGodunovStepper<I, C, R, F>::advanceEulerMaruyama(const Real a_dt) noexcept
   m_timer.stopEvent("Solid species step");
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
+ItoKMCGodunovStepper::diffuseParticlesEulerMaruyama(
   Vector<RefCountedPtr<ParticleContainer<NoPayload>>>& a_rhoDaggerParticles,
   const Real                                           a_dt) noexcept
 {
@@ -2456,11 +2416,10 @@ ItoKMCGodunovStepper<I, C, R, F>::diffuseParticlesEulerMaruyama(
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::computeDiffusionTermCDR(Vector<EBAMRCellData*>& a_cdrDivD,
-                                                          EBAMRCellData&          a_semiImplicitRhoCDR,
-                                                          const Real              a_dt) noexcept
+ItoKMCGodunovStepper::computeDiffusionTermCDR(Vector<EBAMRCellData*>& a_cdrDivD,
+                                              EBAMRCellData&          a_semiImplicitRhoCDR,
+                                              const Real              a_dt) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::diffuseCDREulerMaruyama");
   if (this->m_verbosity > 5) {
@@ -2513,9 +2472,8 @@ ItoKMCGodunovStepper<I, C, R, F>::computeDiffusionTermCDR(Vector<EBAMRCellData*>
   this->m_amr->interpGhostPwl(a_semiImplicitRhoCDR, this->m_fluidRealm, this->m_plasmaPhase);
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::stepEulerMaruyamaParticles(const Real a_dt) noexcept
+ItoKMCGodunovStepper::stepEulerMaruyamaParticles(const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::stepEulerMaruyamaParticles");
   if (this->m_verbosity > 5) {
@@ -2576,10 +2534,8 @@ ItoKMCGodunovStepper<I, C, R, F>::stepEulerMaruyamaParticles(const Real a_dt) no
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::stepEulerMaruyamaCDR(const Vector<EBAMRCellData*>& a_cdrDivD,
-                                                       const Real                    a_dt) noexcept
+ItoKMCGodunovStepper::stepEulerMaruyamaCDR(const Vector<EBAMRCellData*>& a_cdrDivD, const Real a_dt) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::stepEulerMaruyamaCDR");
   if (this->m_verbosity > 5) {
@@ -2642,16 +2598,15 @@ ItoKMCGodunovStepper<I, C, R, F>::stepEulerMaruyamaCDR(const Vector<EBAMRCellDat
 }
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointHeader(HDF5HeaderData& a_header) const noexcept
+ItoKMCGodunovStepper::writeCheckpointHeader(HDF5HeaderData& a_header) const noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::writeCheckpointHeader");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::writeCheckpointHeader" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::writeCheckpointHeader(a_header);
+  ItoKMCStepper::writeCheckpointHeader(a_header);
 
   a_header.m_real["prev_dt"]             = this->m_prevDt;
   a_header.m_real["physics_dt"]          = this->m_physicsDt;
@@ -2660,16 +2615,15 @@ ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointHeader(HDF5HeaderData& a_header
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::readCheckpointHeader(HDF5HeaderData& a_header) noexcept
+ItoKMCGodunovStepper::readCheckpointHeader(HDF5HeaderData& a_header) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::readCheckpointHeader");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::readCheckpointHeader" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::readCheckpointHeader(a_header);
+  ItoKMCStepper::readCheckpointHeader(a_header);
 
   this->m_prevDt    = a_header.m_real["prev_dt"];
   this->m_physicsDt = a_header.m_real["physics_dt"];
@@ -2680,16 +2634,15 @@ ItoKMCGodunovStepper<I, C, R, F>::readCheckpointHeader(HDF5HeaderData& a_header)
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept
+ItoKMCGodunovStepper::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::writeCheckpointData");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::writeCheckpointData" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::writeCheckpointData(a_checkpoint, a_lvl);
+  ItoKMCStepper::writeCheckpointData(a_checkpoint, a_lvl);
 
   // Write the point-particles.
   if (m_writeCheckpointParticles) {
@@ -2716,16 +2669,15 @@ ItoKMCGodunovStepper<I, C, R, F>::writeCheckpointData(CheckpointData& a_checkpoi
 #endif
 
 #ifdef CH_USE_HDF5
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) noexcept
+ItoKMCGodunovStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::readCheckpointData");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::readCheckpointData" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::readCheckpointData(a_checkpoint, a_lvl);
+  ItoKMCStepper::readCheckpointData(a_checkpoint, a_lvl);
 
   // Read the point-particles.
   if (m_readCheckpointParticles) {
@@ -2751,16 +2703,15 @@ ItoKMCGodunovStepper<I, C, R, F>::readCheckpointData(CheckpointData& a_checkpoin
 }
 #endif
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::prePlot() noexcept
+ItoKMCGodunovStepper::prePlot() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::prePlot");
   if (this->m_verbosity > 5) {
     pout() << "ItoKMCGodunovStepper::prePlot" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::prePlot();
+  ItoKMCStepper::prePlot();
 
   // The conductivity of the last semi-implicit field solve. The conductivity particles and the stored CDR
   // conductivity are kept between steps and remapped at regrids, so this reproduces it.
@@ -2770,7 +2721,7 @@ ItoKMCGodunovStepper<I, C, R, F>::prePlot() noexcept
 
   // Deposit the photons that were absorbed on the mesh during the last advance. This used to run at the top
   // of every advance(); it belongs here because McPhoto's mesh density has exactly two readers, both of them
-  // output paths (McPhoto::writePlotData and McPhoto::writeCheckpointLevel), and a full deposit is a halo
+  // output paths (McPhoto's plot variables and McPhoto::writeCheckpointLevel), and a full deposit is a halo
   // exchange plus a hybrid-divergence redistribution per photon species. The checkpoint writer has no
   // pre-write hook, so a checkpoint written on a non-plot step now records the density from the last plot
   // rather than from the last step -- nothing reads that field back on restart, where the photons are
@@ -2785,23 +2736,21 @@ ItoKMCGodunovStepper<I, C, R, F>::prePlot() noexcept
   }
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::postPlot() noexcept
+ItoKMCGodunovStepper::postPlot() noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::postPlot");
   if (this->m_verbosity > 5) {
     pout() << this->m_name + "::postPlot" << endl;
   }
 
-  ItoKMCStepper<I, C, R, F>::postPlot();
+  ItoKMCStepper::postPlot();
 
   this->plotParticles();
 }
 
-template <typename I, typename C, typename R, typename F>
 void
-ItoKMCGodunovStepper<I, C, R, F>::plotParticles() const noexcept
+ItoKMCGodunovStepper::plotParticles() const noexcept
 {
   CH_TIME("ItoKMCGodunovStepper::plotParticles");
   if (this->m_verbosity > 2) {
@@ -2850,5 +2799,3 @@ ItoKMCGodunovStepper<I, C, R, F>::plotParticles() const noexcept
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif

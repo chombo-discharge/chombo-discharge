@@ -17,6 +17,8 @@
 #include <optional>
 
 // Our includes
+#include <CD_Registry.H>
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_ItoSpecies.H>
@@ -29,6 +31,8 @@
 #include <CD_ParticleManagement.H>
 #include <CD_IrregularDeposition.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -38,9 +42,16 @@
  * coefficient by D(fluid) = sqrt(2*D(Ito)).
  * @note To use this class, the user must add a species and set the realm and phase where the solver will live.
  */
-class ItoSolver
+class ItoSolver : public Solver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<ItoSolver>&
+  registry();
+
   /**
    * @brief Enum class for distinguishing various types of particle containers.
    * @details This exists because the ItoSolver can partition particles into various containers, which is very useful
@@ -130,6 +141,13 @@ public:
    */
   virtual void
   parseOptions();
+
+  /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse class runtime configurable options.
@@ -606,6 +624,16 @@ public:
   getPlotVariableNames() const;
 
   /**
+   * @brief The variables this solver publishes: the density, the diffusion coefficient and its gradient, the velocity,
+   * the particles of each container deposited on the mesh, and the energy density and average energy.
+   * @details The diffusion coefficient is published only if the solver is diffusive, its gradient only if the gradient
+   * drift is also on, and the velocity only if the solver is mobile.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Write plot data
    * @param[in,out] a_output Output data holder.
    * @param[in]    a_outputRealm Realm where a_output belongs
@@ -633,7 +661,7 @@ public:
    * @details This will register the required operators for running this class.
    */
   virtual void
-  registerOperators() const;
+  registerOperators();
 
   /**
    * @brief Set computational geometry
@@ -1415,12 +1443,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name
-   * @details ItoSolver for parent class -- derived classes might be named something else.
-   */
-  std::string m_className;
 
   /**
    * @brief Truncation value for normal distribution.

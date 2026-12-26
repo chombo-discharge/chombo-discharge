@@ -88,10 +88,11 @@ public:
   setupSolvers() override;
 
   /**
-   * @brief Allocate storage for solvers and time stepper.
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
    */
-  void
-  allocate() override;
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill problem with initial data.
@@ -118,13 +119,6 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Register operators.
-   * @details Only need the solver's operators.
-   */
-  void
-  registerOperators() override;
-
-  /**
    * @brief Parse options
    */
   void
@@ -135,53 +129,6 @@ public:
    */
   void
   parseRuntimeOptions() override;
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write checkpoint data to file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read checkpoint data from file
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level
-   */
-  virtual void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-  /**
-   * @brief Get the number of plot variables for this time stepper.
-   * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
-   */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings contributed by this TimeStepper.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output       Output data holder.
-   * @param[in,out] a_icomp        Starting component in a_output; incremented on exit.
-   * @param[in]    a_outputRealm  Realm where a_output lives.
-   * @param[in]    a_level        Grid level.
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
 
   /**
    * @brief Compute a time step.
@@ -215,14 +162,6 @@ public:
   virtual void
   printStepReport() override
   {}
-
-  /**
-   * @brief Perform pre-regrid operations.
-   * @param[in] a_lmin           The coarsest level that changes
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  virtual void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
 
   /**
    * @brief Time stepper regrid method.

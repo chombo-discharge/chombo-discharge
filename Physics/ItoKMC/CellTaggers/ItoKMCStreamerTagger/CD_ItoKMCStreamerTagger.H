@@ -26,8 +26,7 @@ namespace ItoKMC {
  * when the normalised curvature of |E| exceeds another threshold. Coarsening uses the same fields with
  * separate (lower) thresholds.
  */
-template <typename S>
-class ItoKMCStreamerTagger : public ItoKMCFieldTagger<S>
+class ItoKMCStreamerTagger : public ItoKMCFieldTagger
 {
 public:
   /**
@@ -42,7 +41,7 @@ public:
    * @param[in] a_amr Reference to AmrMesh
    */
   ItoKMCStreamerTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-                       const RefCountedPtr<S>&             a_timeStepper,
+                       const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
                        const RefCountedPtr<AmrMesh>&       a_amr) noexcept;
 
   /**
@@ -152,7 +151,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCStreamerTaggerImplem.H>
 
 #endif
