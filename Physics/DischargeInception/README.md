@@ -2,18 +2,12 @@
 This physics module predicts discharge inception. 
 The user must supply transport coefficients, geometry, and electron sources. 
 
-## Setting up a new application
-To set up a new problem, use the Python script. For example:
+## Running
+A simulation is described by a case file. Start from one of the cases in `Exec/Tests/DischargeInception`, edit it, and run it with the shared
+executable in `Exec/Discharge`:
 
 ```shell
-python setup.py -base_dir=/home/foo/MyApplications -app_name=MyDischargeInception
+mpirun -np 4 $DISCHARGE_HOME/Exec/Discharge/main2d.<config>.ex case.json
 ```
 
-To install within chombo-discharge:
-
-```shell
-python setup.py -base_dir=$DISCHARGE_HOME/MyApplications -app_name=MyDischargeInception
-```
-
-The application will then be installed to $DISCHARGE_HOME/MyApplications/MyDischargeInception.
-The setup copies a starting geometry, `template.ebg`, into the application. Edit it, set `ComputationalGeometry.file = template.ebg` in the inputs file, and set the transport coefficients and electron sources in the application. Writing a geometry is described in the [documentation](https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry).
+Writing a geometry is described in the [documentation](https://chombo-discharge.github.io/chombo-discharge/Source/ComputationalGeometry.html#writing-a-geometry).
