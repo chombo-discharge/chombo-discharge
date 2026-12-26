@@ -43,6 +43,7 @@
 #include <CD_DischargeIO.H>
 #include <CD_OpenMP.H>
 #include <CD_Measure.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_NamespaceHeader.H>
 
 namespace {
@@ -148,22 +149,7 @@ Driver::getNumberOfPlotVariables() const
     pout() << "Driver::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotTags) {
-    numPlotVars += 1;
-  }
-  if (m_plotRanks) {
-    numPlotVars += static_cast<int>(m_amr->getRealms().size());
-  }
-  if (m_plotLevelset) {
-    numPlotVars = numPlotVars + 2;
-  }
-  if (m_plotLoads) {
-    numPlotVars += static_cast<int>(m_amr->getRealms().size());
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -174,39 +160,54 @@ Driver::getPlotVariableNames() const
     pout() << "Driver::getPlotVariableNames()" << endl;
   }
 
-  // TLDR: Need to write string identifiers for the internal variables that Driver
-  //       will write to plot files. These are the cell tags, MPI ranks (for showing patch ownership)
-  //       and level-sets. If we use multiple realms, MPI ownshiper of a grid patch will differ among
-  //       the ranks.
+  return this->variables().plotNames();
+}
 
-  Vector<std::string> plotVarNames(0);
-
-  if (m_plotTags) {
-    plotVarNames.push_back("cell_tags");
-  }
-  if (m_plotRanks) {
-    const std::string base = "_rank";
-
-    for (const auto& str : m_amr->getRealms()) {
-      const std::string id = str + base;
-      plotVarNames.push_back(id);
-    }
-  }
-  if (m_plotLevelset) {
-    plotVarNames.push_back("levelset_gas");
-    plotVarNames.push_back("levelset_solid");
-  }
-  if (m_plotLoads) {
-    const std::string base = "_load";
-
-    for (const auto& str : m_amr->getRealms()) {
-      const std::string id = str + base;
-
-      plotVarNames.push_back(id);
-    }
+VariableTable
+Driver::variables() const
+{
+  CH_TIME("Driver::variables()");
+  if (m_verbosity > 5) {
+    pout() << "Driver::variables()" << endl;
   }
 
-  return plotVarNames;
+  using Kind = VariableTable::Kind;
+
+  // Driver's writers take no realm because they always write to Driver's realm.
+  using Writer = void (Driver::*)(LevelData<EBCellFAB>&, int&, const int) const noexcept;
+
+  const auto plot = [this](const Writer a_writer) -> VariableTable::Plot {
+    return [this, a_writer](LevelData<EBCellFAB>& a_output,
+                            int&                  a_comp,
+                            const std::string& /*a_outputRealm*/,
+                            const int a_level) -> void {
+      (this->*a_writer)(a_output, a_comp, a_level);
+    };
+  };
+
+  // The ranks and loads have one component per realm.
+  std::vector<std::string> rankNames;
+  std::vector<std::string> loadNames;
+
+  for (const auto& realm : m_amr->getRealms()) {
+    rankNames.emplace_back(realm + "_rank");
+    loadNames.emplace_back(realm + "_load");
+  }
+
+  VariableTable table;
+
+  table.add("tags", "1", Kind::Cell, Location::Cell::Center, {"cell_tags"}, m_plotTags, plot(&Driver::writeTags));
+  table.add("ranks", "1", Kind::Cell, Location::Cell::Center, rankNames, m_plotRanks, plot(&Driver::writeRanks));
+  table.add("levelset",
+            "m",
+            Kind::Cell,
+            Location::Cell::Center,
+            {"levelset_gas", "levelset_solid"},
+            m_plotLevelset,
+            plot(&Driver::writeLevelset));
+  table.add("loads", "1", Kind::Cell, Location::Cell::Center, loadNames, m_plotLoads, plot(&Driver::writeLoads));
+
+  return table;
 }
 
 void
@@ -1037,6 +1038,11 @@ Driver::run(const Real a_startTime, const Real a_endTime, const int a_maxSteps)
     }
   }
 
+  // Keys of a case that nothing read are reported at the end of the run, after every lazily read key has been read.
+  if (dischargeCase != nullptr) {
+    ParmParseBridge::reportUnread();
+  }
+
   if (m_verbosity > 0) {
     pout() << "==================================" << endl;
     pout() << "Driver::run -- ending run  " << endl;
@@ -1080,6 +1086,16 @@ Driver::rebuildParmParse()
   CH_TIME("Driver::rebuildParmParse()");
   if (m_verbosity > 5) {
     pout() << "Driver::rebuildParmParse()" << endl;
+  }
+
+  // A case is re-read by Case, which broadcasts it from rank 0 and keeps the previous settings if the file cannot be
+  // read or parsed. The table is rebuilt only if the case changed.
+  if (dischargeCase != nullptr) {
+    if (dischargeCase->reread()) {
+      ParmParseBridge::define(*dischargeCase);
+    }
+
+    return;
   }
 
   // Rank 0 reads the input file and compares it with the contents the table was last built from, and all ranks
@@ -1159,47 +1175,147 @@ Driver::setCellTagger(const RefCountedPtr<CellTagger>& a_cellTagger)
   }
 }
 
+const Options&
+Driver::options()
+{
+  static const Options
+    table = Options("driver", "Time stepping, output and regrids")
+              .add(&Driver::m_verbosity, "verbosity", "Verbosity of the Driver")
+              .defaultValue(2)
+              .runtime()
+              .add(&Driver::m_profile, "profile", "Profile the run")
+              .defaultValue(false)
+              .advanced()
+              .add<std::string>("geometry_generation", "Geometry generator")
+              .defaultValue(std::string("chombo-discharge"))
+              .choices({"chombo-discharge", "chombo", "polyhedral"})
+              .add<int>("geometry_scan_level", "Geometry scan level of the chombo-discharge geometry generator")
+              .defaultValue(0)
+              .advanced()
+              .add(&Driver::m_ebisMemoryLoadBalance,
+                   "ebis_memory_load_balance",
+                   "Use the memory as loads when Chombo generates the geometry")
+              .defaultValue(false)
+              .advanced()
+              .add(&Driver::m_outputDt,
+                   "output_dt",
+                   "Time between plot files. Values of 0 or less give step-based output")
+              .defaultValue(-1.0)
+              .unit("s")
+              .runtime()
+              .add(&Driver::m_plotInterval, "plot_interval", "Steps between plot files. 0 or less means no plot files")
+              .defaultValue(50)
+              .runtime()
+              .add(&Driver::m_checkpointInterval,
+                   "checkpoint_interval",
+                   "Steps between checkpoint files. 0 or less means no checkpoint files")
+              .defaultValue(500)
+              .runtime()
+              .add(&Driver::m_regridInterval, "regrid_interval", "Steps between regrids. 0 or less means no regrids")
+              .defaultValue(2)
+              .runtime()
+              .add(&Driver::m_writeRegridFiles, "write_regrid_files", "Write plot files during regrids")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_writeRestartFiles, "write_restart_files", "Write a plot file after a restart")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_initialRegrids, "initial_regrids", "Number of regrids before the first step")
+              .defaultValue(0)
+              .add(&Driver::m_doInitLoadBalancing, "do_init_load_balance", "Load balance the first step of a fresh run")
+              .defaultValue(false)
+              .add(&Driver::m_startTime, "start_time", "Start time of a fresh run")
+              .defaultValue(0.0)
+              .unit("s")
+              .add(&Driver::m_stopTime, "stop_time", "Stop time")
+              .defaultValue(1.0)
+              .unit("s")
+              .runtime()
+              .add(&Driver::m_maxSteps, "max_steps", "Maximum number of steps")
+              .defaultValue(100)
+              .runtime()
+              .add(&Driver::m_geometryOnly, "geometry_only", "Write the geometry and stop")
+              .defaultValue(false)
+              .add(&Driver::m_writeMemory, "write_memory", "Write a memory report")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_writeLoads, "write_loads", "Write the accumulated computational loads")
+              .defaultValue(false)
+              .runtime()
+              .advanced()
+              .add(&Driver::m_outputDirectory, "output_directory", "Output directory")
+              .defaultValue(std::string("./"))
+              .add(&Driver::m_outputFileNames, "output_names", "Stem of the output file names")
+              .defaultValue(std::string("simulation"))
+              .add(&Driver::m_maxPlotLevel, "max_plot_depth", "Finest level in plot files. -1 means the finest level")
+              .defaultValue(-1)
+              .runtime()
+              .add(&Driver::m_maxCheckpointDepth,
+                   "max_chk_depth",
+                   "Finest level in checkpoint files. -1 means the finest level")
+              .defaultValue(-1)
+              .add(&Driver::m_numPlotGhost, "num_plot_ghost", "Number of ghost cells in plot files")
+              .defaultValue(1)
+              .runtime()
+              .add<std::vector<std::string>>("plt_vars",
+                                             "Driver variables in plot files: tags, mpi_rank, levelset, loads")
+              .defaultValue(std::vector<std::string>{"levelset"})
+              .runtime()
+              .add(&Driver::m_restartStep, "restart", "Step to restart from. 0 or less means a fresh run")
+              .defaultValue(0)
+              .add(&Driver::m_allowCoarsening, "allow_coarsening", "Allow the cell tagger to remove levels")
+              .defaultValue(true)
+              .runtime()
+              .add<int>("grow_geo_tags", "Number of cells by which geometric tags are grown")
+              .defaultValue(2)
+              .runtime()
+              .add<Real>("refine_angles", "Refine cut cells where the normals differ by more than this angle")
+              .defaultValue(30.0)
+              .minimum(0.0)
+              .unit("degree")
+              .runtime()
+              .add<int>("refine_electrodes",
+                        "Level to which electrode surfaces are refined. Less than 0 means every level")
+              .defaultValue(0)
+              .runtime()
+              .add<int>("refine_dielectrics",
+                        "Level to which dielectric surfaces are refined. Less than 0 means every level")
+              .defaultValue(0)
+              .runtime()
+              .add(&Driver::m_doCoarsening, "coarsening", "Let the cell tagger coarsen cells")
+              .defaultValue(true)
+              .advanced()
+              .add(&Driver::m_useOldCheckpoint,
+                   "use_old_checkpoint",
+                   "Checkpoint format. True gives one data set per variable, false batches them")
+              .defaultValue(false)
+              .advanced()
+              .add(&Driver::m_useProbLo,
+                   "use_prob_lo",
+                   "Write the lower-left corner of the domain to plot file headers")
+              .defaultValue(false)
+              .advanced();
+
+  return table;
+}
+
 void
 Driver::parseOptions()
 {
   CH_TIME("Driver::parseOptions()");
 
-  ParmParse pp("Driver");
+  m_caseBlock = ParmParseBridge::block("driver", Driver::options(), "Driver");
 
-  pp.get("verbosity", m_verbosity);
-  pp.query("profile", m_profile);
+  Driver::options().read(*this, m_caseBlock, "driver");
+
+  DischargeIO::setUseProbLo(m_useProbLo);
+
   if (m_verbosity > 5) {
     pout() << "Driver::parseOptions()" << endl;
   }
-
-  pp.get("regrid_interval", m_regridInterval);
-  pp.get("initial_regrids", m_initialRegrids);
-  pp.get("restart", m_restartStep);
-  pp.get("write_memory", m_writeMemory);
-  pp.get("write_loads", m_writeLoads);
-  pp.get("output_directory", m_outputDirectory);
-  pp.get("output_names", m_outputFileNames);
-  pp.get("plot_interval", m_plotInterval);
-  pp.get("checkpoint_interval", m_checkpointInterval);
-  pp.get("write_regrid_files", m_writeRegridFiles);
-  pp.get("write_restart_files", m_writeRestartFiles);
-  pp.get("num_plot_ghost", m_numPlotGhost);
-  pp.get("allow_coarsening", m_allowCoarsening);
-  pp.get("geometry_only", m_geometryOnly);
-  pp.get("ebis_memory_load_balance", m_ebisMemoryLoadBalance);
-  pp.get("max_steps", m_maxSteps);
-  pp.get("start_time", m_startTime);
-  pp.get("stop_time", m_stopTime);
-  pp.get("max_plot_depth", m_maxPlotLevel);
-  pp.get("max_chk_depth", m_maxCheckpointDepth);
-  pp.get("do_init_load_balance", m_doInitLoadBalancing);
-  pp.get("output_dt", m_outputDt);
-
-  // The checkpoint format: one data set per variable, or the variables of a realm and phase batched into one data set.
-  ParmParse ppIO("discharge_io");
-
-  m_useOldCheckpoint = false;
-  ppIO.query("use_old_checkpoint", m_useOldCheckpoint);
 
   m_restart = (m_restartStep > 0) ? true : false;
 
@@ -1208,9 +1324,6 @@ Driver::parseOptions()
   this->parseGeometryGeneration();
   this->parseGeometryRefinement();
   this->parseIrregTagGrowth();
-
-  // Not a required thing.
-  pp.query("coarsening", m_doCoarsening);
 }
 
 void
@@ -1218,25 +1331,17 @@ Driver::parseRuntimeOptions()
 {
   CH_TIME("Driver::parseRuntimeOptions()");
 
-  ParmParse pp("Driver");
+  const Case::Json block = ParmParseBridge::block("driver", Driver::options(), "Driver");
 
-  pp.get("verbosity", m_verbosity);
+  Driver::options().readRuntime(*this, block, m_caseBlock, "driver");
+
+  DischargeIO::setUseProbLo(m_useProbLo);
+
+  m_caseBlock = block;
+
   if (m_verbosity > 5) {
     pout() << "Driver::parseRuntimeOptions()" << endl;
   }
-  pp.get("write_memory", m_writeMemory);
-  pp.get("write_loads", m_writeLoads);
-  pp.get("plot_interval", m_plotInterval);
-  pp.get("regrid_interval", m_regridInterval);
-  pp.get("checkpoint_interval", m_checkpointInterval);
-  pp.get("write_regrid_files", m_writeRegridFiles);
-  pp.get("write_restart_files", m_writeRestartFiles);
-  pp.get("num_plot_ghost", m_numPlotGhost);
-  pp.get("allow_coarsening", m_allowCoarsening);
-  pp.get("max_plot_depth", m_maxPlotLevel);
-  pp.get("max_steps", m_maxSteps);
-  pp.get("stop_time", m_stopTime);
-  pp.get("output_dt", m_outputDt);
 
   this->parseGeometryRefinement();
   this->parsePlotVariables();
@@ -1258,23 +1363,19 @@ Driver::parsePlotVariables()
   m_plotLoads    = false;
 
   // Check input script to see which variables to include in plot files.
-  ParmParse pp("Driver");
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = Driver::options().value<std::vector<std::string>>(m_caseBlock, "plt_vars");
 
-  Vector<std::string> str(num);
-  pp.getarr("plt_vars", str, 0, num);
-
-  for (int i = 0; i < num; i++) {
-    if (str[i] == "tags") {
+  for (const auto& var : str) {
+    if (var == "tags") {
       m_plotTags = true;
     }
-    else if (str[i] == "mpi_rank") {
+    else if (var == "mpi_rank") {
       m_plotRanks = true;
     }
-    else if (str[i] == "levelset") {
+    else if (var == "levelset") {
       m_plotLevelset = true;
     }
-    else if (str[i] == "loads") {
+    else if (var == "loads") {
       m_plotLoads = true;
     }
   }
@@ -1288,11 +1389,7 @@ Driver::parseIrregTagGrowth()
     pout() << "Driver::parseIrregTagGrowth()" << endl;
   }
 
-  ParmParse pp("Driver");
-
-  pp.get("grow_geo_tags", m_irregTagGrowth);
-
-  m_irregTagGrowth = std::max(0, m_irregTagGrowth);
+  m_irregTagGrowth = std::max(0, Driver::options().value<int>(m_caseBlock, "grow_geo_tags"));
 }
 
 void
@@ -1303,10 +1400,8 @@ Driver::parseGeometryGeneration()
     pout() << "Driver::parseGeometryGeneration()" << endl;
   }
 
-  ParmParse pp("Driver");
-
-  pp.get("geometry_generation", m_geometryGeneration);
-  pp.get("geometry_scan_level", m_geoScanLevel);
+  m_geometryGeneration = Driver::options().value<std::string>(m_caseBlock, "geometry_generation");
+  m_geoScanLevel       = Driver::options().value<int>(m_caseBlock, "geometry_scan_level");
 
   if (!(m_geometryGeneration == "chombo-discharge" || m_geometryGeneration == "chombo" ||
         m_geometryGeneration == "polyhedral")) {
@@ -1331,19 +1426,13 @@ Driver::parseGeometryRefinement()
   // This routine parses the default depth at which we refine EBs, and also the refinement angle. This is used for
   // setting up grids where only flags on the EB are involved.
   //
-  ParmParse pp("Driver");
-
   const auto c1 = m_refineAngle;
   const auto c2 = m_conductorTagsDepth;
   const auto c3 = m_dielectricTagsDepth;
 
-  pp.get("refine_angles", m_refineAngle);
-  pp.get("refine_electrodes", m_conductorTagsDepth);
-  pp.get("refine_dielectrics", m_dielectricTagsDepth);
-
-  if (m_refineAngle < 0.0) {
-    MayDay::Error("Driver::parseGeometryRefinement - Driver.refine_angles must not be negative");
-  }
+  m_refineAngle         = Driver::options().value<Real>(m_caseBlock, "refine_angles");
+  m_conductorTagsDepth  = Driver::options().value<int>(m_caseBlock, "refine_electrodes");
+  m_dielectricTagsDepth = Driver::options().value<int>(m_caseBlock, "refine_dielectrics");
   if (m_conductorTagsDepth < 0) {
     m_conductorTagsDepth = m_amr->getMaxEbDepth();
   }
@@ -2471,6 +2560,7 @@ Driver::writeGeometry()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           m_useProbLo,
                            1 + m_amr->getFinestLevel(),
                            m_numPlotGhost);
 #endif
@@ -2616,7 +2706,7 @@ Driver::writePlotFile(const std::string& a_filename)
     timer.stopEvent("Open file");
 
     timer.startEvent("Header");
-    DischargeIO::writeEBHDF5Header(handle, numPlotLevels, m_amr->getProbLo(), plotVariableNames);
+    DischargeIO::writeEBHDF5Header(handle, numPlotLevels, m_amr->getProbLo(), m_useProbLo, plotVariableNames);
     timer.stopEvent("Header");
 #endif
 
@@ -2700,18 +2790,7 @@ Driver::writePlotData(LevelData<EBCellFAB>& a_output, int& a_comp, const int a_l
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  if (m_plotTags) {
-    this->writeTags(a_output, a_comp, a_level);
-  }
-  if (m_plotRanks) {
-    this->writeRanks(a_output, a_comp, a_level);
-  }
-  if (m_plotLevelset) {
-    this->writeLevelset(a_output, a_comp, a_level);
-  }
-  if (m_plotLoads) {
-    this->writeLoads(a_output, a_comp, a_level);
-  }
+  this->variables().writePlotData(a_output, a_comp, m_realm, a_level);
 }
 
 void
@@ -3138,17 +3217,17 @@ Driver::readCheckpointFile(const std::string& a_restartFile)
                     .c_str());
   }
 
-  // The solver data is read in the format selected by discharge_io.use_old_checkpoint, which must be the format the
+  // The solver data is read in the format selected by Driver.use_old_checkpoint, which must be the format the
   // file was written in.
   const bool batchedFile = header.m_int.find(batchedCheckpointKey) != header.m_int.end();
 
   if (batchedFile && m_useOldCheckpoint) {
     MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the batched format, restart it "
-                  "with discharge_io.use_old_checkpoint = false");
+                  "with Driver.use_old_checkpoint = false");
   }
   if (!batchedFile && !m_useOldCheckpoint) {
     MayDay::Error("Driver::readCheckpointFile -- the checkpoint file was written in the per-variable format, restart "
-                  "it with discharge_io.use_old_checkpoint = true");
+                  "it with Driver.use_old_checkpoint = true");
   }
 
   // Get the names of the realms that were checkpointed. This is a part of the HDF header, where each realm is written

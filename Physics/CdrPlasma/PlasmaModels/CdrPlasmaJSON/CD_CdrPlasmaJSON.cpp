@@ -64,6 +64,25 @@ CdrPlasmaJSON::CdrPlasmaJSON()
   this->parseOptions();
   this->parseJSON();
 
+  this->parseChemistry();
+}
+
+CdrPlasmaJSON::CdrPlasmaJSON(const json& a_chemistry)
+{
+  CH_TIME("CdrPlasmaJSON::CdrPlasmaJSON(json)");
+
+  this->parseOptions();
+
+  m_json = a_chemistry;
+
+  this->parseChemistry();
+}
+
+void
+CdrPlasmaJSON::parseChemistry()
+{
+  CH_TIME("CdrPlasmaJSON::parseChemistry()");
+
   // Parse initial data.
   this->initializeNeutralSpecies();
   this->initializePlasmaSpecies();
@@ -207,7 +226,6 @@ CdrPlasmaJSON::parseOptions()
   ParmParse pp("CdrPlasmaJSON");
 
   pp.get("verbose", m_verbose);
-  pp.get("chemistry_file", m_jsonFile);
   pp.get("discrete_photons", m_discretePhotons);
   pp.get("skip_reactions", m_skipReactions);
 
@@ -267,6 +285,10 @@ CdrPlasmaJSON::parseJSON()
   if (m_verbose) {
     pout() << "CdrPlasmaJSON::parseJSON()" << endl;
   }
+
+  ParmParse pp("CdrPlasmaJSON");
+
+  pp.get("chemistry_file", m_jsonFile);
 
   if (!(ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::doesFileExist(m_jsonFile))) {
     ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
