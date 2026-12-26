@@ -57,7 +57,7 @@ BrownianWalkerStepper::baseOptions(const std::string& a_name, const std::string&
     .add<bool>("load_balance", "Load balance the realm of the solver")
     .defaultValue(true)
     .runtime()
-    .add<std::string>("which_balance", "How loads are estimated")
+    .add<std::string>("balance", "How loads are estimated")
     .choices({"mesh", "particle"})
     .defaultValue(std::string("mesh"))
     .add<bool>("verify_conservation", "Check that the particle weight is conserved")
@@ -108,9 +108,8 @@ BrownianWalkerStepper::BrownianWalkerStepper(const std::string& a_className, con
   m_cfl                = m_options->value<Real>(block, "cfl");
   m_loadBalance        = m_options->value<bool>(block, "load_balance");
   m_verifyConservation = m_options->value<bool>(block, "verify_conservation");
-  m_whichLoadBalance   = (m_options->value<std::string>(block, "which_balance") == "mesh")
-                           ? LoadBalancingMethod::Mesh
-                           : LoadBalancingMethod::Particle;
+  m_whichLoadBalance   = (m_options->value<std::string>(block, "balance") == "mesh") ? LoadBalancingMethod::Mesh
+                                                                                     : LoadBalancingMethod::Particle;
 }
 
 BrownianWalkerStepper::BrownianWalkerStepper(RefCountedPtr<ItoSolver>& a_solver)

@@ -424,12 +424,12 @@ ItoKMCJSON::options()
                          "Write the fluid rate of every reaction as a function of E/N to a file at startup, to check a "
                          "chemistry")
               .defaultValue(false)
-              .add<Real>("print_rates_minEN",
+              .add<Real>("print_rates_min_en",
                          "Smallest reduced field of the rate table; must be positive with exponential spacing")
               .unit("Td")
               .defaultValue(1.0)
               .minimum(0.0)
-              .add<Real>("print_rates_maxEN", "Largest reduced field of the rate table")
+              .add<Real>("print_rates_max_en", "Largest reduced field of the rate table")
               .unit("Td")
               .defaultValue(1000.0)
               .add<int>("print_rates_num_points", "Number of reduced fields in the rate table")
@@ -1290,8 +1290,8 @@ ItoKMCJSON::printFluidRates() const noexcept
   }
 
   const bool printRates = this->option<bool>("print_rates");
-  Real       minEByN    = this->option<Real>("print_rates_minEN");
-  Real       maxEByN    = this->option<Real>("print_rates_maxEN");
+  Real       minEByN    = this->option<Real>("print_rates_min_en");
+  Real       maxEByN    = this->option<Real>("print_rates_max_en");
 
   const RealVect    position  = this->option<RealVect>("print_rates_pos");
   const int         numPoints = this->option<int>("print_rates_num_points");

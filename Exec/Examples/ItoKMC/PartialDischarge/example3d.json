@@ -92,7 +92,7 @@
       "type": "ItoKMCJSON",
       "debug": true,
       "max_new_particles": 16,
-      "prop_eps": 1e+99,
+      "prop_tol": 1e+99,
       "chemistry": {
         "gas": {
           "background species": [

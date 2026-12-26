@@ -1158,7 +1158,7 @@ protected:
                    const int                                                  a_level) const noexcept;
 
   /**
-   * @brief Interpolate between K values to find voltage giving K_inception and store values in m_inceptionVoltage.
+   * @brief Interpolate between K values to find voltage giving k_inception and store values in m_inceptionVoltage.
    * @details This is the volumetric version.
    */
   virtual void

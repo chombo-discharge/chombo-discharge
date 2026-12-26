@@ -47,14 +47,14 @@ AdvectionDiffusionTagger::options()
     table = CellTagger::baseOptions("AdvectionDiffusionTagger",
                                     "Refines where the density has a large relative gradient")
               .add<Real>(
-                "refine_curv",
+                "refine_curvature",
                 "Refine cells where the relative gradient |grad phi| dx / |phi| exceeds this value, and |phi| exceeds "
-                "refine_magn. Smaller values refine more")
+                "refine_magnitude. Smaller values refine more")
               .defaultValue(0.25)
               .minimum(0.0)
               .runtime()
               .add<Real>(
-                "refine_magn",
+                "refine_magnitude",
                 "Only cells where |phi| exceeds this value can be refined, which keeps the tagger from refining the "
                 "noise in the tails of the solution. Same unit as phi")
               .runtime();
@@ -69,8 +69,8 @@ AdvectionDiffusionTagger::parseOptions()
 
   this->readCaseBlock(AdvectionDiffusionTagger::options(), "AdvectionDiffusionTagger");
 
-  m_refCurv = this->option<Real>("refine_curv");
-  m_refMagn = this->option<Real>("refine_magn");
+  m_refCurv = this->option<Real>("refine_curvature");
+  m_refMagn = this->option<Real>("refine_magnitude");
 
   this->parseVerbosity();
   this->parseBuffer();
@@ -85,8 +85,8 @@ AdvectionDiffusionTagger::parseRuntimeOptions()
 
   this->readCaseBlock(AdvectionDiffusionTagger::options(), "AdvectionDiffusionTagger");
 
-  m_refCurv = this->option<Real>("refine_curv");
-  m_refMagn = this->option<Real>("refine_magn");
+  m_refCurv = this->option<Real>("refine_curvature");
+  m_refMagn = this->option<Real>("refine_magnitude");
 
   this->parseVerbosity();
   this->parseBuffer();

@@ -70,7 +70,7 @@
         "solver": ["gmg", "gmres"],
         "gmg_pre_smooth": 12,
         "gmg_post_smooth": 12,
-        "gmg_bott_smooth": 12,
+        "gmg_bottom_smooth": 12,
         "gmg_bottom_solver": ["bicgstab"]
       }
     },
@@ -95,9 +95,9 @@
     "physics": {
       "type": "ItoKMCJSON",
       "debug": true,
-      "prop_eps": 1e+99,
-      "SSA_num": 10,
-      "SSA_lim": 1.0,
+      "prop_tol": 1e+99,
+      "ssa_num": 10,
+      "ssa_lim": 1.0,
       "chemistry": {
         "gas": {
           "background species": [

@@ -55,4 +55,4 @@ The algorithm and the solver parameters can be varied in the input script or on 
 e.g. `ItoKMCJSON.algorithm=ssa` or `initial_particles=1000`. `ssa` is exact and serves as a
 reference; the second-order `hybrid_midpoint` and `hybrid_prc` agree with it to within the sampling
 error, while the first-order Euler propagators carry a truncation error that is linear in the leap
-and hence in `prop_eps`.
+and hence in `prop_tol`.

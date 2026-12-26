@@ -37,7 +37,7 @@
       "bc.x.hi": ["neumann", 0.0],
       "bc.y.hi": ["dirichlet", 1.0],
       "solver": ["bicgstab"],
-      "krylov_eps": 1e-06,
+      "krylov_tol": 1e-06,
       "krylov_retry_interval": 1,
       "gmg_precond_smooth": 40,
       "gmg_max_iter": 32,
@@ -54,7 +54,7 @@
         "solver": ["gmg", "gmres"],
         "gmg_pre_smooth": 12,
         "gmg_post_smooth": 12,
-        "gmg_bott_smooth": 12,
+        "gmg_bottom_smooth": 12,
         "gmg_bottom_solver": ["bicgstab"]
       }
     },

@@ -91,7 +91,7 @@ EddingtonSP1::options()
                  "piecewise constant values. In stationary mode this only changes the starting guess of the next solve")
       .defaultValue(true)
       .atRegrid()
-      .tokens("ebbc",
+      .tokens("eb_bc",
               "Condition on the embedded boundary: ['larsen', g] (absorbing, with surface source g, normally 0), "
               "['dirichlet', value] or ['neumann', value]")
       .defaultValue(Case::Json::array({"larsen", 0.0}));
@@ -108,66 +108,12 @@ EddingtonSP1::options()
       }
     }
 
-    EllipticSolverChain::addOptions(ret, "", {"gmg", "gmres"}, 1);
+    EllipticSolverChain::addMultigridOptions(ret,
+                                             {"gmg", "gmres"},
+                                             Case::Json::array({"bicgstab"}),
+                                             "How much the radiative transfer solver");
 
     ret
-      .add<int>("gmg_verbosity",
-                "How much the radiative transfer solver writes to pout. Above 0 writes the multigrid residuals and a "
-                "line per Krylov solve, 4 or more the Krylov residual histories")
-      .defaultValue(-1)
-      .atRegrid()
-      .add<int>("gmg_pre_smooth", "Number of smoother sweeps on each level before coarsening")
-      .defaultValue(8)
-      .minimum(0)
-      .atRegrid()
-      .add<int>("gmg_post_smooth", "Number of smoother sweeps on each level after the coarse-level correction")
-      .defaultValue(8)
-      .minimum(0)
-      .atRegrid()
-      .add<int>("gmg_bott_smooth",
-                "Number of smoother sweeps on the coarsest multigrid level before the bottom solver is called")
-      .defaultValue(8)
-      .minimum(0)
-      .atRegrid()
-      .add<int>("gmg_min_iter",
-                "Smallest number of multigrid iterations in a solve, also when the tolerance is met earlier. Only used "
-                "when solver contains 'gmg'")
-      .defaultValue(5)
-      .minimum(0)
-      .atRegrid()
-      .add<int>("gmg_max_iter",
-                "Largest number of multigrid iterations before the solve counts as failed and the next solver in the "
-                "chain is tried. Only used when solver contains 'gmg'")
-      .defaultValue(32)
-      .minimum(1)
-      .atRegrid()
-      .add<Real>("gmg_exit_tol",
-                 "Multigrid stops when the residual is this fraction of the residual of a zero solution. Only used "
-                 "when solver contains 'gmg'; the Krylov tolerance is krylov_eps")
-      .defaultValue(1.E-10)
-      .minimum(0.0)
-      .atRegrid()
-      .add<Real>("gmg_exit_hang",
-                 "Multigrid counts as stalled, and the next solver in the chain is tried, when an iteration reduces "
-                 "the residual by less than this fraction. Only used when solver contains 'gmg'")
-      .defaultValue(0.2)
-      .minimum(0.0)
-      .maximum(1.0)
-      .atRegrid()
-      .add<int>("gmg_min_cells",
-                "Multigrid coarsens the coarsest grid level until its shortest side has fewer than twice this many "
-                "cells. Smaller values give more multigrid levels and a cheaper bottom solve")
-      .defaultValue(16)
-      .minimum(2)
-      .tokens("gmg_bottom_solver",
-              "Solver on the coarsest multigrid level: ['simple', N] runs N smoother sweeps, and ['bicgstab'] or "
-              "['gmres'] run a Krylov solver")
-      .defaultValue(Case::Json::array({"bicgstab"}))
-      .atRegrid()
-      .add<std::string>("gmg_cycle", "Multigrid cycle: 'vcycle', or 'wcycle', which does more work on coarse levels")
-      .defaultValue(std::string("vcycle"))
-      .choices({"vcycle", "wcycle"})
-      .atRegrid()
       .add<int>("bc_order",
                 "Order of the least-squares fit for the gradient on the embedded boundary, used by the Larsen and "
                 "Dirichlet conditions. Lower orders are used where the fit would reach too far")
@@ -179,19 +125,7 @@ EddingtonSP1::options()
                 "them all equally")
       .defaultValue(2)
       .minimum(0)
-      .atRegrid()
-      .tokens("gmg_smoother",
-              "Multigrid smoother: ['jacobi'], ['red_black'] or ['multi_color'] Gauss-Seidel, ['chebyshev', order, "
-              "eigenvalue ratio], or ['ras', inner sweeps] (restricted additive Schwarz)")
-      .defaultValue(Case::Json::array({"red_black"}))
-      .atRegrid()
-      .add<std::string>("gmg_coarse_fine_fluxes",
-                        "How the coarse-side fluxes on refinement boundaries are found: 'reflux' corrects the coarse "
-                        "flux afterwards, and 'coarsen' averages the fine fluxes. The two give the same result")
-      .defaultValue(std::string("reflux"))
-      .choices({"reflux", "coarsen"})
-      .atRegrid()
-      .advanced();
+      .atRegrid();
 
     return ret;
   }();
@@ -210,7 +144,7 @@ EddingtonSP1::parseOptions()
   this->readCaseBlock();
   this->parseVerbosity();         // Parse verbosity
   this->parseDomainBC();          // Parses domain bc
-  this->parseEBBC();              // Parse ebbc
+  this->parseEBBC();              // Parse eb_bc
   this->parseReflection();        // Parses "reflection coefficients"
   this->parseStationary();        // Parse stationary solver
   this->parsePlotVariables();     // Parses plot variables
@@ -420,7 +354,7 @@ EddingtonSP1::parseEBBC()
     pout() << m_name + "::parseEBBC" << endl;
   }
 
-  const std::string bcString = "ebbc";
+  const std::string bcString = "eb_bc";
   const Case::Json  tokens   = this->option<Case::Json>(bcString);
   const int         num      = static_cast<int>(tokens.size());
 
@@ -503,7 +437,7 @@ EddingtonSP1::parseMultigridSettings()
   m_multigridVerbosity     = this->option<int>("gmg_verbosity");
   m_multigridPreSmooth     = this->option<int>("gmg_pre_smooth");
   m_multigridPostSmooth    = this->option<int>("gmg_post_smooth");
-  m_multigridBottomSmooth  = this->option<int>("gmg_bott_smooth");
+  m_multigridBottomSmooth  = this->option<int>("gmg_bottom_smooth");
   m_multigridMaxIterations = this->option<int>("gmg_max_iter");
   m_multigridMinIterations = this->option<int>("gmg_min_iter");
   m_multigridExitTolerance = this->option<Real>("gmg_exit_tol");
@@ -626,7 +560,7 @@ EddingtonSP1::parseMultigridSettings()
     m_krylovSettings.solvers[i] = EllipticSolverChain::toSolverType(solvers[i]);
   }
 
-  m_krylovSettings.eps        = this->option<Real>("krylov_eps");
+  m_krylovSettings.eps        = this->option<Real>("krylov_tol");
   m_krylovSettings.maxIter    = this->option<int>("krylov_max_iter");
   m_krylovSettings.restart    = this->option<int>("krylov_restart");
   m_krylovSettings.numVCycles = this->option<int>("krylov_vcycles");

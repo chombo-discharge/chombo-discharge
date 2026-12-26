@@ -74,9 +74,9 @@
     "physics": {
       "type": "ItoKMCJSON",
       "debug": true,
-      "prop_eps": 1e+99,
-      "SSA_num": 10,
-      "SSA_lim": 1.0,
+      "prop_tol": 1e+99,
+      "ssa_num": 10,
+      "ssa_lim": 1.0,
       "chemistry": {
         "gas": {
           "background species": [

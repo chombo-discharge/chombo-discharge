@@ -14,11 +14,11 @@
       "max_new_particles": 16,
       "max_new_photons": 256,
       "crit_num": 5,
-      "prop_eps": 500.0,
-      "SSA_num": 5,
-      "SSA_lim": 2.0,
+      "prop_tol": 500.0,
+      "ssa_num": 5,
+      "ssa_lim": 2.0,
       "max_iter": 5,
-      "exit_tolerance": 1e-06,
+      "exit_tol": 1e-06,
       "algorithm": "prc"
     }
   },

@@ -2811,7 +2811,7 @@ CdrSolver::baseOptions(const std::string& a_name)
     .runtime()
     .advanced()
     .add<std::string>(
-      "which_redistribution",
+      "redistribution",
       "Cut-cell stabilization: 'volume' redistributes the mass the hybrid divergence misses "
       "(conservative), 'state' is weighted state redistribution (conservative and monotone; not in RZ), "
       "and 'none' uses the hybrid divergence alone (not conservative). Cannot be switched to or from "
@@ -2885,7 +2885,7 @@ CdrSolver::parseDivergenceComputation()
   std::string str;
 
   // Get redistribution type.
-  str = this->option<std::string>("which_redistribution");
+  str = this->option<std::string>("redistribution");
   if (str == "volume") {
     m_whichRedistribution = Redistribution::VolumeWeighted;
   }
@@ -2911,7 +2911,7 @@ CdrSolver::parseDivergenceComputation()
   if (!m_redistribution.isNull() &&
       (m_whichRedistribution != previousRedistribution || m_blendConservation != previousBlend)) {
     if ((m_whichRedistribution == Redistribution::State) != (previousRedistribution == Redistribution::State)) {
-      MayDay::Abort("CdrSolver::parseDivergenceComputation -- 'which_redistribution' cannot be changed to or from "
+      MayDay::Abort("CdrSolver::parseDivergenceComputation -- 'redistribution' cannot be changed to or from "
                     "'state' at runtime");
     }
 

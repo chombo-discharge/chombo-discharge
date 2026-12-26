@@ -157,9 +157,9 @@ TracerParticleStepper<P>::options()
               .add<Real>(
                 "cfl",
                 "Time step as a fraction of the largest step at which no particle moves more than one cell in any "
-                "direction. Must be positive")
+                "direction")
               .defaultValue(1.0)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
               .add<std::string>(
                 "integrator",

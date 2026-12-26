@@ -293,17 +293,17 @@ ItoKMCPhysics::baseOptions(const std::string& a_name, const std::string& a_descr
               "Hybrid algorithms: a reaction that can fire fewer than this many times before a reactant runs out is "
               "advanced exactly rather than leaped")
     .defaultValue(5)
-    .add<int>("SSA_num",
+    .add<int>("ssa_num",
               "Hybrid algorithms: largest number of exact SSA steps taken in place of a leap that would fire too few "
               "reactions. 0 never falls back to the SSA")
     .defaultValue(5)
     .minimum(0)
-    .add<Real>("prop_eps",
+    .add<Real>("prop_tol",
                "Tau-leaping: largest expected relative change of a reactant population in one leap. Smaller values "
                "are more accurate and take more leaps; a very large value removes the bound")
     .defaultValue(0.5)
     .minimum(0.0)
-    .add<Real>("SSA_lim",
+    .add<Real>("ssa_lim",
                "Hybrid algorithms: use exact SSA steps instead of a leap when the leap would fire fewer than this many "
                "reactions in total")
     .defaultValue(5.0)
@@ -311,8 +311,7 @@ ItoKMCPhysics::baseOptions(const std::string& a_name, const std::string& a_descr
     .add<int>("max_iter", "Implicit algorithms only: largest number of Newton iterations")
     .defaultValue(50)
     .minimum(1)
-    .add<Real>("exit_tolerance",
-               "Implicit algorithms only: relative residual reduction at which the Newton iterations stop")
+    .add<Real>("exit_tol", "Implicit algorithms only: relative residual reduction at which the Newton iterations stop")
     .defaultValue(1.E-6)
     .minimum(0.0);
 }
@@ -355,11 +354,11 @@ ItoKMCPhysics::parseAlgorithm() noexcept
 
   str       = this->option<std::string>("algorithm");
   m_Ncrit   = this->option<int>("crit_num");
-  m_NSSA    = this->option<int>("SSA_num");
-  m_eps     = this->option<Real>("prop_eps");
-  m_SSAlim  = this->option<Real>("SSA_lim");
+  m_NSSA    = this->option<int>("ssa_num");
+  m_eps     = this->option<Real>("prop_tol");
+  m_SSAlim  = this->option<Real>("ssa_lim");
   m_maxIter = this->option<int>("max_iter");
-  m_exitTol = this->option<Real>("exit_tolerance");
+  m_exitTol = this->option<Real>("exit_tol");
 
   if (str == "ssa") {
     m_algorithm = Algorithm::SSA;

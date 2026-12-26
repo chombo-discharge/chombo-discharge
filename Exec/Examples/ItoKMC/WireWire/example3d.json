@@ -85,7 +85,7 @@
     "max_dt_shrink": 2.0,
     "physics": {
       "type": "ItoKMCJSON",
-      "prop_eps": 1e+99,
+      "prop_tol": 1e+99,
       "chemistry": {
         "gas": {
           "background species": [

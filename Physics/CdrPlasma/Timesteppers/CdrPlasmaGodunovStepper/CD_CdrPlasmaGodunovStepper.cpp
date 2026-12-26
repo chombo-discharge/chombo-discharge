@@ -63,9 +63,9 @@ CdrPlasmaGodunovStepper::options()
               .add<Real>(
                 "diffusion_thresh",
                 "Only with diffusion_mode 'auto': a species diffuses implicitly when its advection-only time step exceeds "
-                "its advection-diffusion time step by more than this factor. Must be positive")
+                "its advection-diffusion time step by more than this factor")
               .defaultValue(1.2)
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
               .add<int>(
                 "diffusion_order",

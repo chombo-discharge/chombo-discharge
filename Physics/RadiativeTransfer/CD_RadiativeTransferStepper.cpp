@@ -39,10 +39,10 @@ RadiativeTransferStepper::options()
                 "dt",
                 "Fixed time step. Sets the implicit step of a time-dependent EddingtonSP1 solver and the photon "
                 "flight time of a non-instantaneous McPhoto solver; for stationary solvers it only sets the output "
-                "cadence. Must be positive")
+                "cadence")
               .defaultValue(1.E-10)
               .unit("s")
-              .minimum(0.0)
+              .exclusiveMinimum(0.0)
               .runtime()
               .add<Real>("kappa", "Absorption coefficient: the inverse of the photon mean free path")
               .unit("1/m")

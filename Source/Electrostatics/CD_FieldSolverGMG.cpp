@@ -87,7 +87,7 @@ FieldSolverGMG::addMultigridOptions(Options& a_table)
     .defaultValue(8)
     .minimum(0)
     .atRegrid()
-    .add<int>("gmg_bott_smooth",
+    .add<int>("gmg_bottom_smooth",
               "Number of relaxations on the coarsest multigrid level before the bottom solver is called")
     .defaultValue(0)
     .minimum(0)
@@ -113,7 +113,7 @@ FieldSolverGMG::addMultigridOptions(Options& a_table)
     .atRegrid()
     .add<Real>("gmg_exit_tol",
                "Multigrid stops when the residual is this fraction of the residual of a zero solution. No solve is "
-               "done when the starting guess already meets it. The Krylov tolerance is krylov_eps")
+               "done when the starting guess already meets it. The Krylov tolerance is krylov_tol")
     .defaultValue(1.E-10)
     .minimum(0.0)
     .atRegrid()
@@ -254,7 +254,7 @@ FieldSolverGMG::parseMultigridSettings()
   m_multigridVerbosity             = this->option<int>("gmg_verbosity");
   m_multigridPreSmooth             = this->option<int>("gmg_pre_smooth");
   m_multigridPostSmooth            = this->option<int>("gmg_post_smooth");
-  m_multigridBottomSmooth          = this->option<int>("gmg_bott_smooth");
+  m_multigridBottomSmooth          = this->option<int>("gmg_bottom_smooth");
   m_multigridPreCondSmooth         = this->option<int>("gmg_precond_smooth");
   m_multigridMaxIterations         = this->option<int>("gmg_max_iter");
   m_multigridMinIterations         = this->option<int>("gmg_min_iter");
@@ -419,7 +419,7 @@ FieldSolverGMG::parseKrylovSettings(const std::string& a_keyPrefix)
     m_krylovSettings.solvers[i] = EllipticSolverChain::toSolverType(solvers[i]);
   }
 
-  m_krylovSettings.eps        = this->option<Real>(krylovKey + "eps");
+  m_krylovSettings.eps        = this->option<Real>(krylovKey + "tol");
   m_krylovSettings.maxIter    = this->option<int>(krylovKey + "max_iter");
   m_krylovSettings.restart    = this->option<int>(krylovKey + "restart");
   m_krylovSettings.numVCycles = this->option<int>(krylovKey + "vcycles");
