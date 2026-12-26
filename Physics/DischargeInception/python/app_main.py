@@ -20,8 +20,7 @@ def write_template(args):
     mainf.write("using namespace ChomboDischarge;\n")
     mainf.write("using namespace Physics::DischargeInception;\n\n")
     mainf.write("using P = DischargeInceptionParticle;\n")
-    mainf.write("using F = " + args.field_solver + ";\n")
-    mainf.write("using C = CdrCTU;\n\n")
+    mainf.write("\n")
     mainf.write("int main(int argc, char* argv[]){\n")
     mainf.write("  ChomboDischarge::initialize(argc, argv);\n")        
     mainf.write("\n")    
@@ -39,7 +38,7 @@ def write_template(args):
     mainf.write("\n")
     mainf.write("  auto compgeom    = RefCountedPtr<ComputationalGeometry> (new ComputationalGeometry());\n")
     mainf.write("  auto amr         = RefCountedPtr<AmrMesh> (new AmrMesh());\n")
-    mainf.write("  auto timestepper = RefCountedPtr<DischargeInceptionStepper<P, F, C>> (new DischargeInceptionStepper<P, F, C>());\n")
+    mainf.write("  auto timestepper = RefCountedPtr<DischargeInceptionStepper<P>> (new DischargeInceptionStepper<P>(\"" + args.field_solver + "\", \"CdrCTU\"));\n")
     mainf.write("  auto celltagger  = RefCountedPtr<DischargeInceptionTagger> (new DischargeInceptionTagger(amr, timestepper->getElectricField(), alphaEff));\n");
     mainf.write("  auto driver      = RefCountedPtr<Driver> (new Driver(compgeom, timestepper, amr, celltagger));\n")
     mainf.write("\n")    

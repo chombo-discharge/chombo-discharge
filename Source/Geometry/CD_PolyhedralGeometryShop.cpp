@@ -56,6 +56,7 @@
 #include <CD_PolyhedralEBUtils.H>
 #include <CD_PolyUtils.H>
 #include <CD_PolyhedralGeometryShop.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_LoadBalancing.H>
 #include <CD_ParallelOps.H>
@@ -711,23 +712,22 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
   m_extensionLoadByCutCells = false;
 
   // Hidden options, as ScanShop keeps its own.
-  ParmParse pp("PolyhedralGeometryShop");
+  const Options&   options = PolyhedralGeometryShop::options();
+  const Case::Json block   = ParmParseBridge::block("geometry.polyhedral", options, "PolyhedralGeometryShop");
 
-  pp.query("write_surface", m_writeSurface);
-  pp.query("write_graph", m_writeGraph);
-  pp.query("sanity_check", m_sanityCheck);
-  pp.query("profile", m_profile);
-  pp.query("test_copy", m_testCopy);
-  pp.query("verbose", m_verbose);
-  pp.query("max_refinement", m_maxRefinement);
+  m_writeSurface  = options.value<bool>(block, "write_surface");
+  m_writeGraph    = options.value<bool>(block, "write_graph");
+  m_sanityCheck   = options.value<bool>(block, "sanity_check");
+  m_profile       = options.value<bool>(block, "profile");
+  m_testCopy      = options.value<bool>(block, "test_copy");
+  m_verbose       = options.value<bool>(block, "verbose");
+  m_maxRefinement = options.value<int>(block, "max_refinement");
 
   if (m_maxRefinement < 1 || (m_maxRefinement & (m_maxRefinement - 1)) != 0) {
     MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - max_refinement must be a power of two");
   }
 
-  std::string action = "warn";
-
-  pp.query("unresolved_cells", action);
+  const std::string action = options.value<std::string>(block, "unresolved_cells");
 
   if (action == "warn") {
     m_unresolvedAction = UnresolvedAction::Warn;
@@ -752,9 +752,7 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
                   "collapse");
   }
 
-  std::string splitFluid = "always";
-
-  pp.query("fill_split_fluid", splitFluid);
+  const std::string splitFluid = options.value<std::string>(block, "fill_split_fluid");
 
   if (splitFluid == "always") {
     m_fillSplitFluid = true;
@@ -766,7 +764,7 @@ PolyhedralGeometryShop::PolyhedralGeometryShop(const BaseIF&        a_localGeom,
     MayDay::Error("PolyhedralGeometryShop::PolyhedralGeometryShop - fill_split_fluid must be always or majority");
   }
 
-  pp.query("extension_cut_cell_loads", m_extensionLoadByCutCells);
+  m_extensionLoadByCutCells = options.value<bool>(block, "extension_cut_cell_loads");
 
   if (m_verbose) {
     pout() << "PolyhedralGeometryShop::PolyhedralGeometryShop()" << endl;
@@ -5058,9 +5056,7 @@ PolyhedralGeometryShop::testCopyPlan() const
     pout() << "PolyhedralGeometryShop::testCopyPlan" << endl;
   }
 
-  int ghost = 0;
-
-  ParmParse("AmrMesh").get("eb_ghost", ghost);
+  const int ghost = m_ebGhost;
 
   const int numLevels = m_compGeom->getNumGridLevels();
 
@@ -5576,9 +5572,7 @@ PolyhedralGeometryShop::testCopyRoundTrip() const
   using PolyhedralEB::CutCellFaceOverrides;
   using PolyhedralEB::CutCellSurface;
 
-  int ghost = 0;
-
-  ParmParse("AmrMesh").get("eb_ghost", ghost);
+  const int ghost = m_ebGhost;
 
   long long numCompared = 0;
   long long numDiffered = 0;
@@ -5776,9 +5770,7 @@ PolyhedralGeometryShop::testCopyBodies() const
 
   using PolyhedralEB::CutCellBody;
 
-  int ghost = 0;
-
-  ParmParse("AmrMesh").get("eb_ghost", ghost);
+  const int ghost = m_ebGhost;
 
   const auto globalSum = [](const std::uint64_t a_value) -> std::uint64_t {
     std::uint64_t sum = a_value;
@@ -9247,6 +9239,55 @@ PolyhedralGeometryShop::testGraphCopy() const
       timer.eventReport(pout(), false);
     }
   }
+}
+
+const Options&
+PolyhedralGeometryShop::options()
+{
+#ifndef NDEBUG
+  const bool sanityCheck = true;
+#else
+  const bool sanityCheck = false;
+#endif
+
+  static const Options
+    table = Options("polyhedral", "Options of the polyhedral geometry generator")
+              .add<bool>("write_surface", "Write the surface to the geo directory")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("write_graph", "Write the graph to the geo directory")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("sanity_check", "Check the graph and the moments. On by default in debug builds")
+              .defaultValue(sanityCheck)
+              .advanced()
+              .add<bool>("profile", "Report the timings of the geometry generation")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("test_copy", "Check the copy of the graph to the grids")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("verbose", "Announce every member function in pout")
+              .defaultValue(false)
+              .advanced()
+              .add<int>("max_refinement", "Largest refinement of a cut cell, a power of two")
+              .defaultValue(1)
+              .minimum(1)
+              .advanced()
+              .add<std::string>("unresolved_cells", "What is done with cells the generator cannot resolve")
+              .defaultValue(std::string("warn"))
+              .choices({"warn", "cover", "collapse"})
+              .advanced()
+              .add<std::string>("fill_split_fluid",
+                                "Fill cells whose fluid falls apart: always, or when most of it is solid")
+              .defaultValue(std::string("always"))
+              .choices({"always", "majority"})
+              .advanced()
+              .add<bool>("extension_cut_cell_loads", "Load balance the extension by the number of cut cells")
+              .defaultValue(false)
+              .advanced();
+
+  return table;
 }
 
 PolyhedralGeometryShop::~PolyhedralGeometryShop()
