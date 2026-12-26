@@ -11,7 +11,6 @@
  */
 
 // Chombo includes
-#include <ParmParse.H>
 #include <BaseIVFactory.H>
 #include <NeighborIterator.H>
 #include <CH_Timer.H>
@@ -94,10 +93,6 @@ EBAMRSurfaceDeposition::define(const Vector<RefCountedPtr<EBLevelGrid>>& a_ebGri
   }
 
   // Put in debug mode or not.
-  ParmParse pp("EBAMRSurfaceDeposition");
-  pp.query("debug", m_debug);
-  pp.query("verbose", m_verbose);
-
   this->defineBuffers();
   this->defineDataMotion();
   this->defineDepositionStencils();

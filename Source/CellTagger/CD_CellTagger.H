@@ -18,6 +18,10 @@
 #include <CD_RealBox.H>
 #include <CD_AmrMesh.H>
 #include <CD_EBAMRTags.H>
+#include <CD_VariableTable.H>
+#include <CD_Registry.H>
+#include <CD_BuildContext.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -32,6 +36,15 @@
 class CellTagger
 {
 public:
+  /**
+   * @brief The tagger classes that a case can name, by name.
+   * @details The library adds RefinementBoxTagger, which tags the primal realm. The physics modules and custom
+   * applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<CellTagger, BuildContext&>&
+  registry();
+
   /**
    * @brief Weak constructor (does nothing)
    */
@@ -90,27 +103,35 @@ public:
   prePlot() const noexcept;
 
   /**
-   * @brief Get number of plot variables that will be written to file (by Driver).
-   * @return Returns number of plot variables that Driver will write to plot files.
+   * @brief The variables this tagger publishes, in plot order.
+   * @details The default implementation publishes no variables.
+   * @return The variables.
    */
-  virtual int
+  virtual VariableTable
+  variables() const;
+
+  /**
+   * @brief Get number of plot variables that will be written to file (by Driver).
+   * @return The number of plot components of the variables that are plotted.
+   */
+  int
   getNumberOfPlotVariables() const;
 
   /**
    * @brief Get plot variable names.
-   * @return Names of plot variables that will be written to file.
+   * @return Names of the plot components of the variables that are plotted.
    */
-  virtual Vector<std::string>
+  Vector<std::string>
   getPlotVariableNames() const;
 
   /**
-   * @brief Write plot data.
+   * @brief Write the variables that are plotted.
    * @param[in,out] a_output Output data holder
    * @param[in,out] a_icomp Starting variable in a_output where we begin appending data.
    * @param[in] a_outputRealm Realm where a_output belongs
    * @param[in] a_level Grid level
    */
-  virtual void
+  void
   writePlotData(LevelData<EBCellFAB>& a_output,
                 int&                  a_icomp,
                 const std::string&    a_outputRealm,
@@ -121,16 +142,66 @@ public:
    * @details This returns an integer > 0 which adds additional tags around the cells that were refined. This is used by
    * Driver to grow the refined region.
    * @return Returns m_buffer
-   * @note This will look for a string in the form "m_name.buffer = &lt;integer&gt;".
    */
   virtual int
   getBuffer() const;
+
+  /**
+   * @brief The options that every tagger reads: verbosity, buffer, tag boxes and refinement boxes.
+   * @details A tagger adds its own options to these.
+   * @param[in] a_name        Name of the block, the class of the tagger.
+   * @param[in] a_description Description of the block.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
+
+  /**
+   * @brief The options of a tag box.
+   * @return The options.
+   */
+  static const Options&
+  tagBoxOptions();
+
+  /**
+   * @brief The options of a refinement box.
+   * @return The options.
+   */
+  static const Options&
+  refBoxOptions();
 
 protected:
   /**
    * @brief Cell tagger class name (default is CellTagger).
    */
   std::string m_name;
+
+  /**
+   * @brief The block of the case that the tagger reads its options from, set by readCaseBlock().
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief The options the block is read with, set by readCaseBlock().
+   */
+  const Options* m_optionsTable = nullptr;
+
+  /**
+   * @brief Read the block stepper.tagger of the case.
+   * @param[in] a_options Options of the tagger, which include baseOptions().
+   * @param[in] a_type    Class of the tagger, which the block must name as its type.
+   */
+  void
+  readCaseBlock(const Options& a_options, const std::string& a_type);
+
+  /**
+   * @brief Get an option from the block that readCaseBlock() read.
+   * @param[in] a_key Key of the option.
+   * @return The value, or the default if the block does not set it.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Class verbosity.
@@ -169,37 +240,38 @@ protected:
   getManualRefinementLevel(const RealVect& a_pos) const;
 
   /**
-   * @brief Parse boxes.
-   * @details This will look for input parameters in the form m_name.num_boxes = &lt;integer&gt;. If &lt;integer&gt; = 0
-   * then the function will process additional lines in the form "m_name.box1_lo = <float> <float> <float>" which
-   * indicates the lower corner of the "tag box".
+   * @brief Read the tag boxes, the list tag_boxes, from the block of the tagger.
    */
   virtual void
   parseTagBoxes();
 
   /**
-   * @brief Parse refinement boxes
+   * @brief Read the refinement boxes, the list ref_boxes, from the block of the tagger.
    */
   virtual void
   parseRefinementBoxes();
 
   /**
-   * @brief Parse refinement buffer.
-   * @details This will look for an input parameter in the form "m_name.buffer = &lt;integer&gt;". If this is called but
-   * the string does not exist, it will cause a run-time error.
+   * @brief Read the refinement buffer from the block of the tagger.
    */
   virtual void
   parseBuffer();
 
   /**
-   * @brief Parse the verbosity from the input file or command line.
-   * @details This will look for an input parameter in the form "m_name.verbosity = &lt;integer&gt;". This is used to
-   * control "verbosity" for the cell tagger class. Turning on verbosity for this class is mostly for debugging
-   * purposes.
+   * @brief Read the verbosity from the block of the tagger.
    */
   virtual void
   parseVerbosity();
 };
+
+template <class T>
+T
+CellTagger::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 
