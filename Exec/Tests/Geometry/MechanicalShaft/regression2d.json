@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plt_vars": ["mpi_rank", "levelset"],
+    "grow_geo_tags": 0,
+    "refine_angles": 45.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [32, 32, 32],
+    "max_eb_depth": 1,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "shaft.ebg"
+  },
+  "stepper": {
+    "type": "GeometryStepper"
+  }
+}

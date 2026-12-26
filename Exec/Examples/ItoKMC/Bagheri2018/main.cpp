@@ -15,7 +15,7 @@
 #include <fstream>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -34,18 +34,13 @@
 using namespace ChomboDischarge;
 using namespace Physics::ItoKMC;
 
-using I = ItoSolver;
-using C = CdrCTU;
-using R = McPhoto;
-using F = FieldSolverGMG;
-
 /**
  * @brief The Godunov stepper, which also writes the quantities the comparison reports, at a fixed interval.
  * @details Each line of the report holds the time (ns), the streamer length L = L_z - z_max (cm), where z_max is the
  * height of the largest field strength, the largest field strength E_max (kV/cm), the number of electrons N_e, and the
  * total charge Q (nC). These are the quantities of the paper's figures 5-7, 8-11 and 13-14.
  */
-class Bagheri2018Stepper : public ItoKMCGodunovStepper<I, C, R, F>
+class Bagheri2018Stepper : public ItoKMCGodunovStepper
 {
 public:
   /**
@@ -55,7 +50,10 @@ public:
    * @param[in] a_interval Time between two lines of the report.
    */
   Bagheri2018Stepper(RefCountedPtr<ItoKMCPhysics>& a_physics, const std::string& a_file, const Real a_interval)
-    : ItoKMCGodunovStepper<I, C, R, F>(a_physics), m_file(a_file), m_interval(a_interval), m_nextReport(0.0)
+    : ItoKMCGodunovStepper(a_physics, "ItoSolver", "CdrCTU", "McPhoto", "FieldSolverGMG"),
+      m_file(a_file),
+      m_interval(a_interval),
+      m_nextReport(0.0)
   {}
 
   /**
@@ -67,7 +65,7 @@ public:
   void
   synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) noexcept override
   {
-    ItoKMCGodunovStepper<I, C, R, F>::synchronizeSolverTimes(a_step, a_time, a_dt);
+    ItoKMCGodunovStepper::synchronizeSolverTimes(a_step, a_time, a_dt);
 
     // The Driver also sets the solver times during the setup, before the solvers hold any data.
     const MFAMRCellData& E = m_fieldSolver->getElectricField();
@@ -231,35 +229,42 @@ protected:
   }
 };
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Bagheri2018 example")
+                                 .add<std::string>("report_file", "File the report is written to")
+                                 .add<Real>("report_interval", "Time between reports")
+                                 .unit("s");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   // Seed the RNG.
   Random::seed();
 
-  ParmParse pp("Bagheri2018");
-
-  Real        voltage;
-  Real        interval;
-  std::string report;
-
-  pp.get("voltage", voltage);
-  pp.get("report_file", report);
-  pp.get("report_interval", interval);
+  const Case::Json  app      = applicationBlock();
+  const std::string report   = applicationOptions().value<std::string>(app, "report_file");
+  const Real        interval = applicationOptions().value<Real>(app, "report_interval");
 
   // With ComputationalGeometry.file = regular the electrodes are the domain boundaries, as in the paper; rod.ebg adds
   // a rod electrode.
   auto compgeom = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr      = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto physics  = RefCountedPtr<ItoKMCPhysics>(new ItoKMCJSON());
-  auto stepper  = RefCountedPtr<ItoKMCStepper<I, C, R, F>>(new Bagheri2018Stepper(physics, report, interval));
-  auto tagger   = RefCountedPtr<CellTagger>(new ItoKMCStreamerTagger<ItoKMCStepper<I, C, R, F>>(physics, stepper, amr));
-
-  stepper->setVoltage([voltage](const Real /*a_time*/) -> Real {
-    return voltage;
-  });
+  auto stepper  = RefCountedPtr<ItoKMCStepper>(new Bagheri2018Stepper(physics, report, interval));
+  auto tagger   = RefCountedPtr<CellTagger>(new ItoKMCStreamerTagger(physics, stepper, amr));
 
   auto engine = RefCountedPtr<Driver>(new Driver(compgeom, stepper, amr, tagger));
 

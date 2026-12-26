@@ -13,12 +13,24 @@
 #ifndef CD_ELECTROSTATICS_H
 #define CD_ELECTROSTATICS_H
 
+// Our includes
+#include <CD_NamespaceHeader.H>
+
 namespace Physics {
 /**
  * @brief Namespace for encapsulating physics code for electrostatic problems
  */
-namespace Electrostatics {}
+namespace Electrostatics {
 
+/**
+ * @brief Add the classes of the module to the registries.
+ * @details Adds FieldStepper to TimeStepper::registry(). Its field solver is the class named by stepper.field.type.
+ */
+void
+registerClasses();
+} // namespace Electrostatics
 } // namespace Physics
+
+#include <CD_NamespaceFooter.H>
 
 #endif

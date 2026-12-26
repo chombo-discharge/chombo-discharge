@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_AdvectionDiffusionTagger.H>
@@ -41,17 +40,56 @@ AdvectionDiffusionTagger::regrid()
   CH_TIME("AdvectionDiffusionTagger::regrid");
 }
 
+const Options&
+AdvectionDiffusionTagger::options()
+{
+  static const Options
+    table = CellTagger::baseOptions("AdvectionDiffusionTagger",
+                                    "Refines where the density has a large relative gradient")
+              .add<Real>(
+                "refine_curv",
+                "Refine cells where the relative gradient |grad phi| dx / |phi| exceeds this value, and |phi| exceeds "
+                "refine_magn. Smaller values refine more")
+              .defaultValue(0.25)
+              .minimum(0.0)
+              .runtime()
+              .add<Real>(
+                "refine_magn",
+                "Only cells where |phi| exceeds this value can be refined, which keeps the tagger from refining the "
+                "noise in the tails of the solution. Same unit as phi")
+              .runtime();
+
+  return table;
+}
+
 void
 AdvectionDiffusionTagger::parseOptions()
 {
   CH_TIME("AdvectionDiffusionTagger::parseOptions");
 
-  ParmParse pp(m_name.c_str());
+  this->readCaseBlock(AdvectionDiffusionTagger::options(), "AdvectionDiffusionTagger");
 
-  pp.get("refine_curv", m_refCurv);
-  pp.get("refine_magn", m_refMagn);
+  m_refCurv = this->option<Real>("refine_curv");
+  m_refMagn = this->option<Real>("refine_magn");
 
-  this->parseBuffer(); // Derived from CellTagger -- sets buffer region for cell refinement.
+  this->parseVerbosity();
+  this->parseBuffer();
+  this->parseTagBoxes();
+  this->parseRefinementBoxes();
+}
+
+void
+AdvectionDiffusionTagger::parseRuntimeOptions()
+{
+  CH_TIME("AdvectionDiffusionTagger::parseRuntimeOptions");
+
+  this->readCaseBlock(AdvectionDiffusionTagger::options(), "AdvectionDiffusionTagger");
+
+  m_refCurv = this->option<Real>("refine_curv");
+  m_refMagn = this->option<Real>("refine_magn");
+
+  this->parseVerbosity();
+  this->parseBuffer();
 }
 
 bool
@@ -91,6 +129,8 @@ AdvectionDiffusionTagger::tagCells(EBAMRTags& a_tags) // NOLINT(readability-conv
                            0,
                            0.0); // Set covered cell values to zero.
 
+  const RealVect probLo = m_amr->getProbLo();
+
   int foundTags = 0;
 
   // Never tag on finest possible AMR level.
@@ -99,7 +139,9 @@ AdvectionDiffusionTagger::tagCells(EBAMRTags& a_tags) // NOLINT(readability-conv
   const int finestTagLevel = (finestLevel == maxLevel) ? maxLevel - 1 : finestLevel;
 
   for (int lvl = 0; lvl <= finestTagLevel; lvl++) {
-    DataOps::scale(*(*sca)[lvl], m_amr->getDx()[lvl][m_amr->getDx()[lvl].maxDir(false)]); // sca = |grad(phi)|*dx
+    const RealVect dx = m_amr->getDx()[lvl];
+
+    DataOps::scale(*(*sca)[lvl], dx[dx.maxDir(false)]); // sca = |grad(phi)|*dx
 
     constexpr Real SAFETY = 1.E-6; // To avoid division by zero
 
@@ -122,16 +164,25 @@ AdvectionDiffusionTagger::tagCells(EBAMRTags& a_tags) // NOLINT(readability-conv
       DenseIntVectSet& tags = (*a_tags[lvl])[din];
       tags.makeEmptyBits();
 
-      // Go through regular grid cells.
+      // Single-valued data of every cell.
       const BaseFab<Real>& gradReg = gradPhi.getSingleValuedFAB();
       const BaseFab<Real>& phiReg  = phi.getSingleValuedFAB();
 
-      // Kernel for tagging
+      // Kernel for tagging. Cut cells are tagged by their single-valued data, as regular cells are. Cells in a
+      // refinement box are tagged until the box's level is reached.
       auto taggingKernel = [&](const IntVect& iv) -> void {
-        if (ebisBox.isRegular(iv)) {
+        if (!(ebisBox.isCovered(iv))) {
+          const RealVect pos = probLo + (RealVect(iv) + 0.5 * RealVect::Unit) * dx;
 
-          const Real curv = std::abs(gradReg(iv, 0)) / (SAFETY + std::abs(phiReg(iv, 0)));
-          if (curv > m_refCurv && std::abs(phiReg(iv, 0)) > m_refMagn) {
+          bool refine = this->getManualRefinementLevel(pos) > lvl;
+
+          if (this->insideTagBox(pos)) {
+            const Real curv = std::abs(gradReg(iv, 0)) / (SAFETY + std::abs(phiReg(iv, 0)));
+
+            refine = refine || (curv > m_refCurv && std::abs(phiReg(iv, 0)) > m_refMagn);
+          }
+
+          if (refine) {
             tags |= iv;
 
             foundTags += 1;
@@ -139,8 +190,8 @@ AdvectionDiffusionTagger::tagCells(EBAMRTags& a_tags) // NOLINT(readability-conv
         }
       };
 
-      // Execute kernel. Regular cells only. Not vectorizable: data-dependent curvature test + DenseIntVectSet
-      // insertion (tags |= iv). reduction(+ : foundTags) + per-box tags -> no race. One-time tagging.
+      // Not vectorizable: data-dependent tests and DenseIntVectSet insertion (tags |= iv). reduction(+ : foundTags)
+      // and per-box tags, so there is no race.
       BoxLoops::loop<D_DECL(1, 1, 1)>(cellBox, taggingKernel);
     }
   }

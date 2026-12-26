@@ -15,7 +15,7 @@
 #include <limits>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -176,20 +176,31 @@ protected:
   }
 };
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Bagheri2018 example")
+                                 .add<std::string>("report_file", "File the report is written to")
+                                 .add<Real>("report_interval", "Time between reports")
+                                 .unit("s");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("Bagheri2018");
-
-  Real        voltage;
-  Real        interval;
-  std::string report;
-
-  pp.get("voltage", voltage);
-  pp.get("report_file", report);
-  pp.get("report_interval", interval);
+  const Case::Json  app      = applicationBlock();
+  const std::string report   = applicationOptions().value<std::string>(app, "report_file");
+  const Real        interval = applicationOptions().value<Real>(app, "report_interval");
 
   // With ComputationalGeometry.file = regular the electrodes are the domain boundaries, as in the paper; rod.ebg adds
   // a rod electrode.
@@ -211,10 +222,6 @@ main(int argc, char* argv[])
   timestepper->setFieldSolver(poi);
   timestepper->setCdrSolvers(cdr);
   timestepper->setRadiativeTransferSolvers(rte);
-
-  timestepper->setVoltage([voltage](const Real /*a_time*/) -> Real {
-    return voltage;
-  });
 
   auto engine = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
