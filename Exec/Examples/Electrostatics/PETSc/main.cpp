@@ -44,10 +44,10 @@ main(int argc, char* argv[])
     RefCountedPtr<TimeStepper> timestepper;
 
     if (fieldSolver == "amg") {
-      timestepper = RefCountedPtr<TimeStepper>(new FieldStepper<FieldSolverAMG>());
+      timestepper = RefCountedPtr<TimeStepper>(new FieldStepper("FieldSolverAMG"));
     }
     else if (fieldSolver == "gmg") {
-      timestepper = RefCountedPtr<TimeStepper>(new FieldStepper<FieldSolverGMG>());
+      timestepper = RefCountedPtr<TimeStepper>(new FieldStepper("FieldSolverGMG"));
     }
     else {
       MayDay::Abort("PETScExample -- 'field_solver' must be 'amg' or 'gmg'");

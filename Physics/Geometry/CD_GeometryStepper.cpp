@@ -59,25 +59,6 @@ GeometryStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lv
 {}
 #endif
 
-void
-GeometryStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                               int&                  a_icomp,
-                               const std::string&    a_outputRealm,
-                               const int             a_level) const
-{}
-
-int
-GeometryStepper::getNumberOfPlotVariables() const
-{
-  return 0;
-}
-
-Vector<std::string>
-GeometryStepper::getPlotVariableNames() const
-{
-  return Vector<std::string>();
-}
-
 Real
 GeometryStepper::computeDt()
 {
