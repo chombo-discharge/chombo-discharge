@@ -152,60 +152,31 @@ I/O routines
 In general, plot and checkpoint data do not contain the same data, and ``TimeStepper`` therefore requires that plot and checkpoint files are filled separately.
 We discuss these below:
 
-getNumberOfPlotVariables
-------------------------
+variables
+---------
 
-``getNumberOfPlotVariables`` must return the number of components that will be plotted by ``TimeStepper``.
-The reason why this routine exists is the :ref:`Chap:Driver` will pre-allocate the necessary memory on each AMR level, and ``TimeStepper`` will then copy solver data into this data holder. 
-Specifically, if ``TimeStepper`` will plot a single scalar, it must return a value of one.
-If it plots a single vector, it must return a value of ``SpaceDim``.
-Below we include the implementation of this routine for the :ref:`Chap:AdvectionDiffusionModel`:
-
-.. _List:AdvectionDiffusionStepperGetNumPlotVars:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``getNumberOfPlotVariables`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 267-277
-
-getPlotVariableNames
---------------------
-
-``getPlotVariableNames`` provides a list of plot variable names for the HDF5 file.
-This list must have the same length as the returned value of ``getNumberOfPlotVariables``.
-Below we include the implementation of this routine for the :ref:`Chap:AdvectionDiffusionModel`:
-
-.. _List:AdvectionDiffusionStepperGetPlotVarNames:
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``getPlotVariableNames`` routine for a simple advection-diffusion problem.
-   :language: c++
-   :lines: 279-288
-
-.. tip::
-
-   When writing some vector data :math:`F` to the HDF5-file, one can write the variables as ``x-F``, ``y-F``, and ``z-F``, and VisIt visualization will automatically recognize :math:`F` as a vector field.
-
-
-writePlotData
--------------
-
-``writePlotData`` will write the plot data to the provided data holder.
+``variables`` returns the variables that ``TimeStepper`` publishes, its solvers' variables included, in the order they are plotted.
 The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 189-197
+   :lines: 174-179
    :dedent: 2
-	   
-In this function, ``a_output`` is a pre-allocated block of memory that ``TimeStepper`` will write its components to (beginning at ``a_icomp``).
-Note that if ``TimeStepper`` writes :math:`N` components, the implementation must increment ``a_icomp`` by :math:`N`.
-Usually, solvers will have their own ``writePlotData`` routines which lets ``TimeStepper`` simply call the solver functions.
+
+Each variable has a name, a unit, the kind of data it is stored as, where in the cell it is stored, the names of its components in plot files, whether it is plotted, and a function that writes it to one level of a plot file.
+The :ref:`Chap:Driver` uses the table to allocate the plot data, to name its components, and to fill it level by level, so a variable's plot function must write as many components as it has plot names.
+Solvers publish their own tables, which a ``TimeStepper`` adds to its table with ``VariableTable::append``, prefixing the names of the solver's variables.
 An example is given below for the :ref:`Chap:AdvectionDiffusionModel`:
 
-.. _List:AdvectionDiffusionStepperWritePlotData:
+.. _List:AdvectionDiffusionStepperVariables:
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
-   :caption: Implementation of the ``writePlotData`` routine for a simple advection-diffusion problem.
+   :caption: Implementation of the ``variables`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 290-305
+   :lines: 267-280
+
+.. tip::
+
+   When writing some vector data :math:`F` to the HDF5-file, one can name the components ``x-F``, ``y-F``, and ``z-F``, and VisIt visualization will automatically recognize :math:`F` as a vector field.
 
 writeCheckpointData
 -------------------
@@ -214,12 +185,12 @@ writeCheckpointData
 This data is used when restarting simulations from a checkpoint file. 
 Note that checkpoint data is written on a level-by-level basis.
 The data is declared in a ``CheckpointData`` object, under a name per variable, with ``writeVariable`` for mesh data and ``writeParticles`` for particles.
-``Driver`` then writes all declared data in the format selected by ``discharge_io.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
+``Driver`` then writes all declared data in the format selected by ``Driver.use_old_checkpoint`` (see :ref:`Chap:RestartingSimulations`).
 The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 151-159
+   :lines: 152-160
    :dedent: 2
 
 Usually, the solvers know themselves what data to put in the checkpoint files and these routines are then pretty simple.
@@ -249,7 +220,7 @@ The data is read on a level-by-level basis, with a function signature
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 163-171
+   :lines: 164-172
    :dedent: 2
 
 Solvers will normally already know what data to read into their data members.
@@ -281,7 +252,7 @@ For the :ref:`Chap:AdvectionDiffusionModel` the implementation is as follows:
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``computeDt`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 307-360
+   :lines: 282-335
 
 In the code above, ``TimeStepper`` supports both fully explicit advection-diffusion advances as well as split-step advances with implicit diffusion.
 Depending on how the user chooses to run the code, the time step is therefore computed differently.
@@ -295,7 +266,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 239-246
+   :lines: 247-254
    :dedent: 2
 
 As mentioned in the documentation for this method, the function takes a trial time step ``a_dt`` which is the physical time step.
@@ -309,7 +280,7 @@ For simpler problems this routine is relatively straightforward to implement, ho
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``advance`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 362-456
+   :lines: 337-431
 
 In the above code we have included the part of the ``advance`` routine that executes Heun's method for advancing the scalar.
 This code also fetches temporaries from the ``AmrMesh`` scratch pool for the coefficients and the intermediate state, and enforces boundary conditions, all of which include AMR.
@@ -327,7 +298,7 @@ The implementation for :ref:`Chap:AdvectionDiffusionModel` is
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``synchronizeSolverTimes`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 458-471
+   :lines: 433-446
 
 printStepReport
 ---------------
@@ -350,7 +321,7 @@ The function signature is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 300-307
+   :lines: 308-315
    :dedent: 2
 
 Regrid routines
@@ -371,7 +342,7 @@ Solvers usually know how to do this, and in some cases this function can be dece
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``preRegrid`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 473-482
+   :lines: 448-457
 
 Other implementations of ``TimeStepper`` may have substantially more complicated ``preRegrid`` routines.
 
@@ -386,7 +357,7 @@ Solvers are usually implemented with their own regrid routine, and if the only t
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
    :caption: Implementation of the ``regrid`` routine for a simple advection-diffusion problem.
    :language: c++
-   :lines: 484-503
+   :lines: 459-478
 
 
 For other ``TimeStepper`` implementations this routine can become much more complex.
@@ -421,7 +392,7 @@ The function signature for this function is
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 309-316
+   :lines: 317-324
    :dedent: 2
 
 This function must return true if the input :ref:`Chap:Realm` (``a_realm``) should be load balanced.
@@ -433,7 +404,7 @@ If ``loadBalanceThisRealm`` returns true, the following function is responsible 
 
 .. literalinclude:: ../../../../Source/Driver/CD_TimeStepper.H
    :language: c++
-   :lines: 318-338
+   :lines: 326-346
    :dedent: 2
 
 This is called if ``loadBalanceThisRealm`` evaluates to true, and in this case the ``TimeStepper`` should compute a new set of rank ownership for the input grid boxes.

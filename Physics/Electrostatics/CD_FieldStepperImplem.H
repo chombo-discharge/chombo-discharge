@@ -304,57 +304,20 @@ FieldStepper<T>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lv
 #endif
 
 template <class T>
-int
-FieldStepper<T>::getNumberOfPlotVariables() const
+VariableTable
+FieldStepper<T>::variables() const
 {
-  CH_TIME("FieldStepper::getNumberOfPlotVariables");
+  CH_TIME("FieldStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "FieldStepper<T>::getNumberOfPlotVariables" << endl;
+    pout() << "FieldStepper<T>::variables" << endl;
   }
 
-  int ncomp = 0;
+  VariableTable table;
 
-  ncomp += m_fieldSolver->getNumberOfPlotVariables();
-  ncomp += m_sigma->getNumberOfPlotVariables();
+  table.append(m_fieldSolver->variables(), "field");
+  table.append(m_sigma->variables(), "surface");
 
-  return ncomp;
-}
-
-template <class T>
-Vector<std::string>
-FieldStepper<T>::getPlotVariableNames() const
-{
-  CH_TIME("FieldStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper<T>::getPlotVariableNames" << endl;
-  }
-
-  Vector<std::string> plotVars;
-
-  plotVars.append(m_fieldSolver->getPlotVariableNames());
-  plotVars.append(m_sigma->getPlotVariableNames());
-
-  return plotVars;
-}
-
-template <class T>
-void
-FieldStepper<T>::writePlotData(LevelData<EBCellFAB>& a_output,
-                               int&                  a_icomp,
-                               const std::string&    a_outputRealm,
-                               const int             a_level) const
-{
-  CH_TIME("FieldStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper<T>::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  // Write into plot data holder memory.
-  m_fieldSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  m_sigma->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+  return table;
 }
 
 template <class T>

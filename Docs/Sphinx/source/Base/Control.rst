@@ -312,7 +312,7 @@ This also implies that you cannot change the ``Driver.output_names`` or ``Driver
 Checkpoint file format
 ^^^^^^^^^^^^^^^^^^^^^^
 
-The solvers and time steppers declare the data they checkpoint, and ``Driver`` writes it in one of two formats, chosen by the optional input ``discharge_io.use_old_checkpoint``:
+The solvers and time steppers declare the data they checkpoint, and ``Driver`` writes it in one of two formats, chosen by the optional input ``Driver.use_old_checkpoint``:
 
 * ``false`` (the default): the mesh variables of a level are written as one multi-component data set per realm and phase, and every particle set as a data set of its own.
   This makes far fewer HDF5 operations per checkpoint file.
@@ -320,7 +320,7 @@ The solvers and time steppers declare the data they checkpoint, and ``Driver`` w
 
 The same input selects the format that a restart reads, so a checkpoint file must be restarted with the setting it was written with.
 A restart with the other setting stops with an error that names the setting to use.
-Checkpoint files written by older versions are restarted with ``discharge_io.use_old_checkpoint = true``.
+Checkpoint files written by older versions are restarted with ``Driver.use_old_checkpoint = true``.
 The exception is ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC`` alone wrote batched data sets, with names that start with ``ItoKMC::``: they cannot be restarted with either setting.
 
 A restart stops with an error that names the variable or particle set if the checkpoint file lacks one that the simulation reads.

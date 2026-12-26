@@ -671,196 +671,82 @@ DischargeInceptionStepper<P, F, C>::readCheckpointData(CheckpointData& a_checkpo
 #endif
 
 template <typename P, typename F, typename C>
-int
-DischargeInceptionStepper<P, F, C>::getNumberOfPlotVariables() const
+VariableTable
+DischargeInceptionStepper<P, F, C>::variables() const
 {
-  CH_TIME("DischargeInceptionStepper::getNumberOfPlotVariables");
+  CH_TIME("DischargeInceptionStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::getNumberOfPlotVariables" << endl;
+    pout() << "DischargeInceptionStepper::variables" << endl;
   }
 
-  int ncomp = 0;
+  VariableTable table;
 
-  if (m_plotPoisson) {
-    ncomp += m_fieldSolver->getNumberOfPlotVariables();
-  }
-  if (m_plotTracer) {
-    ncomp += m_tracerParticleSolver->getNumberOfPlotVariables();
-  }
-  if (m_plotNegativeIons) {
-    ncomp += m_ionSolver->getNumberOfPlotVariables();
-  }
+  // The solvers' variables are plotted if the solver is, with their plot names prefixed by the solver.
+  const auto appendSolver = [&table](const VariableTable& a_solverTable,
+                                     const std::string&   a_prefix,
+                                     const std::string&   a_plotPrefix,
+                                     const bool           a_plotted) -> void {
+    for (const auto& variable : a_solverTable.variables()) {
+      std::vector<std::string> plotNames;
+
+      for (const auto& name : variable.plotNames) {
+        plotNames.emplace_back(a_plotPrefix + name);
+      }
+
+      table.add(a_prefix + "." + variable.name,
+                variable.unit,
+                variable.kind,
+                variable.location,
+                plotNames,
+                variable.plotted && a_plotted,
+                variable.plot);
+    }
+  };
+
+  appendSolver(m_fieldSolver->variables(), "field", "Poisson/", m_plotPoisson);
+  appendSolver(m_tracerParticleSolver->variables(), "tracer", "Tracer/", m_plotTracer);
+  appendSolver(m_ionSolver->variables(), "cdr", "CDR/", m_plotNegativeIons);
+
+  // The stepper's own variables differ between the stationary and transient modes, and each mode writes them together.
+  Vector<std::string> names;
+
+  VariableTable::Plot plot;
 
   switch (m_mode) {
   case Mode::Stationary: {
-
-    if (m_plotField) {
-      // Electric potential for each voltage
-      ncomp += 2 * m_voltageSweeps.size();
-
-      // Electric field magnitude
-      ncomp += 2 * m_voltageSweeps.size();
-
-      // All the electric field components
-      ncomp += 2 * SpaceDim * m_voltageSweeps.size();
-
-      // Surface and space charge densities
-      ncomp += 2;
-    }
-
-    // K-values
-    if (m_plotInceptionIntegral) {
-      ncomp += 2 * m_voltageSweeps.size();
-    }
-
-    // Inception voltage.
-    if (m_plotInceptionVoltage) {
-      ncomp += 6;
-    }
-
-    // Background ionization rates
-    if (m_plotBackgroundIonization) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Detachment rates
-    if (m_plotDetachment) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Field emission rates
-    if (m_plotFieldEmission) {
-      ncomp += 2 * m_voltageSweeps.size();
-    }
-
-    // Plotting alpha
-    if (m_plotAlpha) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Plotting eta
-    if (m_plotEta) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // When plotting both, add the effective ionization coefficient
-    if (m_plotAlpha && m_plotEta) {
-      ncomp += m_voltageSweeps.size();
-    }
-
-    // Plotting gamma coefficient
-    if (m_plotTownsend) {
-      ncomp += 2 * m_voltageSweeps.size();
-    }
+    names = this->getStationaryPlotVariableNames();
+    plot =
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writePlotDataStationary(a_output, a_comp, a_outputRealm, a_level);
+    };
 
     break;
   }
   case Mode::Transient: {
-
-    if (m_plotField) {
-
-      // Potential
-      ncomp += 1;
-
-      // Field magnitude
-      ncomp += 1;
-
-      // Field components
-      ncomp += SpaceDim;
-
-      // Space and surface charge
-      ncomp += 2;
-    }
-
-    if (m_plotInceptionIntegral) {
-      ncomp += 1;
-    }
-    if (m_plotTownsend) {
-      ncomp += 1;
-    }
-    if (m_plotBackgroundIonization) {
-      ncomp += 1;
-    }
-    if (m_plotDetachment) {
-      ncomp += 1;
-    }
-    if (m_plotFieldEmission) {
-      ncomp += 1;
-    }
-    if (m_plotAlpha) {
-      ncomp += 1;
-    }
-    if (m_plotEta) {
-      ncomp += 1;
-    }
-    if (m_plotAlpha && m_plotEta) {
-      ncomp += 1;
-    }
+    names = this->getTransientPlotVariableNames();
+    plot =
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writePlotDataTransient(a_output, a_comp, a_outputRealm, a_level);
+    };
 
     break;
   }
   default: {
-    break;
-  }
-  }
-
-  return ncomp;
-}
-
-template <typename P, typename F, typename C>
-Vector<std::string>
-DischargeInceptionStepper<P, F, C>::getPlotVariableNames() const
-{
-  CH_TIME("DischargeInceptionStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::getPlotVariableNames" << endl;
-  }
-
-  Vector<std::string> plotVars;
-
-  if (m_plotPoisson) {
-    Vector<std::string> poissonVars = m_fieldSolver->getPlotVariableNames();
-    for (int i = 0; i < poissonVars.size(); i++) {
-      poissonVars[i] = "Poisson/" + poissonVars[i];
-    }
-    plotVars.append(poissonVars);
-  }
-
-  if (m_plotTracer) {
-    Vector<std::string> tracerVars = m_tracerParticleSolver->getPlotVariableNames();
-    for (int i = 0; i < tracerVars.size(); i++) {
-      tracerVars[i] = "Tracer/" + tracerVars[i];
-    }
-    plotVars.append(tracerVars);
-  }
-
-  if (m_plotNegativeIons) {
-    Vector<std::string> cdrVars = m_ionSolver->getPlotVariableNames();
-    for (int i = 0; i < cdrVars.size(); i++) {
-      cdrVars[i] = "CDR/" + cdrVars[i];
-    }
-    plotVars.append(cdrVars);
-  }
-
-  switch (m_mode) {
-  case Mode::Stationary: {
-    plotVars.append(this->getStationaryPlotVariableNames());
-
-    break;
-  }
-  case Mode::Transient: {
-    plotVars.append(this->getTransientPlotVariableNames());
-
-    break;
-  }
-  default: {
-    MayDay::Error("DischargeInceptionStepper::getPlotVariableNames - logic bust");
+    MayDay::Error("DischargeInceptionStepper::variables - logic bust");
 
     break;
   }
   }
 
-  return plotVars;
+  table.add("inception",
+            "",
+            VariableTable::Kind::Cell,
+            Location::Cell::Center,
+            std::vector<std::string>(names.stdVector()),
+            names.size() > 0,
+            plot);
+
+  return table;
 }
 
 template <typename P, typename F, typename C>
@@ -1071,49 +957,6 @@ DischargeInceptionStepper<P, F, C>::getTransientPlotVariableNames() const noexce
   }
 
   return plotVars;
-}
-
-template <typename P, typename F, typename C>
-void
-DischargeInceptionStepper<P, F, C>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                                  int&                  a_icomp,
-                                                  const std::string&    a_outputRealm,
-                                                  const int             a_level) const
-{
-  CH_TIME("DischargeInceptionStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "DischargeInceptionStepper::writePlotData" << endl;
-  }
-
-  if (m_plotPoisson) {
-    m_fieldSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  if (m_plotTracer) {
-    m_tracerParticleSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  if (m_plotNegativeIons) {
-    m_ionSolver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
-  }
-
-  // Write internal data -- this differs between the 'stationary' and 'transient' modes
-  switch (m_mode) {
-  case Mode::Stationary: {
-    this->writePlotDataStationary(a_output, a_icomp, a_outputRealm, a_level);
-
-    break;
-  }
-  case Mode::Transient:
-    this->writePlotDataTransient(a_output, a_icomp, a_outputRealm, a_level);
-
-    break;
-  default: {
-    MayDay::Error("DischargeInceptionStepper::writePlotData - logic bust");
-
-    break;
-  }
-  }
 }
 
 template <typename P, typename F, typename C>
