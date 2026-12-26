@@ -9,8 +9,8 @@ in axisymmetric coordinates.
 A positive streamer starts from a Gaussian seed of ionization next to the upper electrode of a 1.25 cm plane-plane gap, with 15 kV/cm across the gap, and propagates towards the grounded lower electrode.
 The model has drift-diffusion electrons and immobile ions, with the paper's analytic transport coefficients for dry air.
 
-* Input script: case1.inputs, case2.inputs and case3.inputs
-* Plasma chemistry: case1.json, case2.json and case3.json, corresponding to the ones above. 
+* Input script: case1.json, case2.json and case3.json
+* Plasma chemistry: chemistry1.json, chemistry2.json and chemistry3.json, corresponding to the ones above. 
 * Transport table: bagheri2018_coefficients.dat
 * make_chemistry.py writes the transport table and the chemistry files.
 
@@ -33,7 +33,7 @@ To compile:
 
 To run with MPI:
 
-```mpirun -np <num_proc> main2d.*.RZ.ex case1.inputs```
+```mpirun -np <num_proc> main2d.*.RZ.ex case1.json```
 
 # Output
 

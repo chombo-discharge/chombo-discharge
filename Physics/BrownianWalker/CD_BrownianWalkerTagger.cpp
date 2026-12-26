@@ -12,7 +12,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_BrownianWalkerTagger.H>
@@ -41,13 +40,24 @@ BrownianWalkerTagger::regrid()
   CH_TIME("BrownianWalkerTagger::regrid");
 }
 
+const Options&
+BrownianWalkerTagger::options()
+{
+  static const Options table = CellTagger::baseOptions("BrownianWalkerTagger",
+                                                       "Refines where the particle density is large")
+                                 .add<Real>("refine_magn", "Refine where the density exceeds this");
+
+  return table;
+}
+
 void
 BrownianWalkerTagger::parseOptions()
 {
   CH_TIME("BrownianWalkerTagger::parseOptions");
 
-  ParmParse pp(m_name.c_str());
-  pp.get("refine_magn", m_refMagn);
+  this->readCaseBlock(BrownianWalkerTagger::options(), "BrownianWalkerTagger");
+
+  m_refMagn = this->option<Real>("refine_magn");
 
   this->parseBuffer();
 }

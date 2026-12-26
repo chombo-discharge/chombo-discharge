@@ -13,6 +13,11 @@
 #ifndef CD_DRIVER_H
 #define CD_DRIVER_H
 
+// Std includes
+#include <string>
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <RefCountedPtr.H>
 
@@ -24,6 +29,9 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_Initialize.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
+#include <CD_RunLog.H>
+#include <CD_DerivedVariables.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -61,7 +69,31 @@ public:
   void
   setupAndRun();
 
+  /**
+   * @brief The options of the Driver, which form the driver block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
+   * @brief Options of an integral: one entry of the integrals block of a case.
+   * @return The options.
+   */
+  static const Options&
+  integralOptions();
+
 protected:
+  /**
+   * @brief The driver block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief If true, plot files carry the lower-left corner of the domain in their header.
+   */
+  bool m_useProbLo;
+
   /**
    * @brief Index space
    */
@@ -91,18 +123,6 @@ protected:
    * @brief Input file
    */
   std::string m_inputFile;
-
-  /**
-   * @brief True if m_inputFileContents holds the input file as it was when the ParmParse table was last built from it.
-   * @details Only used on rank 0.
-   */
-  bool m_hasInputFileContents;
-
-  /**
-   * @brief Contents of the input file when the ParmParse table was last built from it.
-   * @details Only used on rank 0.
-   */
-  std::string m_inputFileContents;
 
   /**
    * @brief Name of realm where Driver allocates his data. This is always Realm::Primal.
@@ -195,6 +215,48 @@ protected:
    * batched into one data set.
    */
   bool m_useOldCheckpoint;
+
+  /**
+   * @brief What a new run segment does with the outputs of earlier segments that it supersedes: "move", "keep" or
+   * "delete".
+   */
+  std::string m_superseded;
+
+  /**
+   * @brief Log of the run segments in the output directory.
+   */
+  RefCountedPtr<RunLog> m_runLog;
+
+  /**
+   * @brief The derived variables of the case, or nullptr if it has none.
+   */
+  RefCountedPtr<DerivedVariables> m_derived;
+
+  /**
+   * @brief Names of the integrals of the case, in the order of the case.
+   */
+  std::vector<std::string> m_integralNames;
+
+  /**
+   * @brief Whether each integral is over the embedded boundary rather than the gas volume.
+   */
+  std::vector<bool> m_integralOverSurface;
+
+  /**
+   * @brief Surface group of geometry.domain that each surface integral is restricted to, or empty for the whole
+   * embedded boundary.
+   */
+  std::vector<std::string> m_integralGroups;
+
+  /**
+   * @brief The parameter table of the run, see Case::parameters(), as last recorded in the run log.
+   */
+  Case::Json m_parameters;
+
+  /**
+   * @brief The parameter table stored in the checkpoint the run restarts from, or null.
+   */
+  Case::Json m_parentParameters;
 
   /**
    * @brief Number of initial regrids
@@ -445,6 +507,41 @@ protected:
    */
   void
   createOutputDirectories();
+
+  /**
+   * @brief Start the run segment of this launch.
+   * @details Records the start of the segment in the run log and, unless only the geometry is generated, handles the
+   * outputs of earlier segments with a time step beyond the one the segment starts from, as Driver.superseded says.
+   * @param[in] a_restart     True if the simulation restarts from a checkpoint file.
+   * @param[in] a_restartFile Checkpoint file the simulation restarts from.
+   */
+  void
+  startRunSegment(const bool a_restart, const std::string& a_restartFile);
+
+#ifdef CH_USE_HDF5
+  /**
+   * @brief Read the polyhedral graph file that a checkpoint file reads its geometry from.
+   * @details Reads the file directly, without MPI, so it is called on one rank.
+   * @param[in] a_checkpointFile Checkpoint file.
+   * @return The graph file relative to the checkpoint file's directory, or an empty string if the checkpoint file has
+   * none or cannot be read.
+   */
+  std::string
+  readGraphReference(const std::string& a_checkpointFile) const;
+#endif
+
+  /**
+   * @brief Find the outputs of earlier run segments with a time step beyond a given one.
+   * @details These are the files in the plt, chk, regrid, restart, crash, mpi/memory and mpi/loads directories of the
+   * output directory named &lt;output_names&gt;.&lt;tag&gt;&lt;step&gt;.&lt;dim&gt;d.&lt;extension&gt; as Driver writes
+   * them, and the particle plot files named
+   * particles/&lt;species&gt;/&lt;species&gt;.step&lt;step&gt;.&lt;dim&gt;d.h5part in the working directory. Only files
+   * of this dimension are returned.
+   * @param[in] a_step Files with a time step beyond this are returned.
+   * @return Paths of the files, and the path of each relative to the directory it is moved from.
+   */
+  std::vector<std::pair<std::string, std::string>>
+  findSupersededOutputs(const int a_step) const;
 
   /**
    * @brief Allocate internal storage for Driver.
@@ -765,6 +862,13 @@ protected:
   coarsenTags(EBAMRTags& a_cellTags) const noexcept;
 
   /**
+   * @brief The variables Driver publishes: the cell tags, the ranks and loads of each realm, and the level-sets.
+   * @return The variables.
+   */
+  VariableTable
+  variables() const;
+
+  /**
    * @brief Get number of plot variables
    * @return Returns the number of internal plot variables that Driver will write to file.
    */
@@ -838,12 +942,57 @@ protected:
   getFinestTagLevel(const EBAMRTags& a_cellTags) const;
 
   /**
-   * @brief Rebuild the ParmParse table from the input file and the command line, if the input file changed.
-   * @details The input file counts as changed if its contents differ from those the table was last built from. Rank 0
-   * reads the file and broadcasts the result, so all ranks rebuild the table together.
+   * @brief The variables that the time stepper, the cell tagger and the Driver publish, under stepper, tagger and
+   * driver.
+   * @return The variables.
+   */
+  VariableTable
+  publishedVariables() const;
+
+  /**
+   * @brief Read the integrals block of the case, and add each integrand to the derived variables as a hidden
+   * expression.
    */
   void
-  rebuildParmParse();
+  parseIntegrals();
+
+  /**
+   * @brief Check the integrals once the derived variables are checked.
+   * @details Stops the run if an integrand is not a scalar, or if a surface group is not a surface group of
+   * geometry.domain.
+   */
+  void
+  checkIntegrals() const;
+
+  /**
+   * @brief Integrate the integrands of the last evaluation of the derived variables, and append a row to
+   * integrals.\<segment\>.csv in the output directory.
+   * @details A volume integral sums value * volume fraction * cell volume over the valid cells that are not covered. A
+   * surface integral sums value * boundary area over the valid cut cells, restricted to the cut cells whose boundary
+   * centroid lies closest to the surface group when one is given.
+   */
+  void
+  writeIntegrals() const;
+
+  /**
+   * @brief Read the case again, if its file changed.
+   * @return True if the case changed.
+   */
+  bool
+  rereadCase();
+
+  /**
+   * @brief Write the parameter table of the run segment beside the run log, and record it and its differences from
+   * the table of the checkpoint the segment restarts from.
+   */
+  void
+  writeParameters();
+
+  /**
+   * @brief Record the differences between the parameter table and the one last recorded, if any.
+   */
+  void
+  recordParameterChanges();
 };
 
 #include <CD_NamespaceFooter.H>
