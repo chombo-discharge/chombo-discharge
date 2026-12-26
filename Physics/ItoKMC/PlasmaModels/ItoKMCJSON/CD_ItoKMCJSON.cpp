@@ -43,6 +43,35 @@ ItoKMCJSON::ItoKMCJSON() : m_verbose(false), m_previewRates(false), m_abortOnUnk
   this->parseDebug();
   this->parseAlgorithm();
   this->parseJSON();
+  this->checkJSON();
+
+  this->parseChemistry();
+}
+
+ItoKMCJSON::ItoKMCJSON(const nlohmann::json& a_chemistry)
+  : m_verbose(false), m_previewRates(false), m_abortOnUnknownKeys(true)
+{
+  CH_TIME("ItoKMCJSON::ItoKMCJSON(json)");
+
+  m_className    = "ItoKMCJSON";
+  m_hasKMCSolver = false;
+
+  this->parseVerbose();
+  this->parsePPC();
+  this->parseDebug();
+  this->parseAlgorithm();
+
+  m_json = a_chemistry;
+
+  this->checkJSON();
+
+  this->parseChemistry();
+}
+
+void
+ItoKMCJSON::parseChemistry()
+{
+  CH_TIME("ItoKMCJSON::parseChemistry");
 
   // Initialize the gas law and background species
   this->initializeGasLaw();
@@ -457,20 +486,6 @@ ItoKMCJSON::parseJSON()
 
   pp.get("chemistry_file", m_jsonFile);
 
-  std::string unknownKeys;
-
-  pp.get("unknown_keys", unknownKeys);
-
-  if (unknownKeys == "abort") {
-    m_abortOnUnknownKeys = true;
-  }
-  else if (unknownKeys == "warn") {
-    m_abortOnUnknownKeys = false;
-  }
-  else {
-    this->throwParserError(baseError + " -- 'unknown_keys' must be 'warn' or 'abort'");
-  }
-
   if (!(this->doesFileExist(m_jsonFile))) {
     const std::string parseError = baseError + " -- file '" + m_jsonFile + "' does not exist";
 
@@ -486,28 +501,55 @@ ItoKMCJSON::parseJSON()
 
     m_json = nlohmann::json::parse(f, callback, allowExceptions, ignoreComments);
 
-    this->checkKeys(m_json,
-                    {"gas",
-                     "plasma species",
-                     "photon species",
-                     "alpha",
-                     "eta",
-                     "plasma reactions",
-                     "photoionization",
-                     "electrode emission",
-                     "dielectric emission",
-                     "domain emission",
-                     "field emission",
-                     "particle placement",
-                     "surface species",
-                     "surface reactions",
-                     "solid species"},
-                    "(top level)");
-
     if (m_verbose) {
       pout() << m_className + "::parseJSON - done reading file!" << endl;
     }
   }
+}
+
+void
+ItoKMCJSON::checkJSON()
+{
+  CH_TIME("ItoKMCJSON::checkJSON");
+  if (m_verbose) {
+    pout() << m_className + "::checkJSON" << endl;
+  }
+
+  const std::string baseError = m_className + "::checkJSON";
+
+  ParmParse pp(m_className.c_str());
+
+  std::string unknownKeys;
+
+  pp.get("unknown_keys", unknownKeys);
+
+  if (unknownKeys == "abort") {
+    m_abortOnUnknownKeys = true;
+  }
+  else if (unknownKeys == "warn") {
+    m_abortOnUnknownKeys = false;
+  }
+  else {
+    this->throwParserError(baseError + " -- 'unknown_keys' must be 'warn' or 'abort'");
+  }
+
+  this->checkKeys(m_json,
+                  {"gas",
+                   "plasma species",
+                   "photon species",
+                   "alpha",
+                   "eta",
+                   "plasma reactions",
+                   "photoionization",
+                   "electrode emission",
+                   "dielectric emission",
+                   "domain emission",
+                   "field emission",
+                   "particle placement",
+                   "surface species",
+                   "surface reactions",
+                   "solid species"},
+                  "(top level)");
 }
 
 void

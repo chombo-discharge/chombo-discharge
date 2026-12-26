@@ -109,9 +109,15 @@ public:
   using FunctionTT = std::function<Real(const Real a_T1, const Real a_T2)>;
 
   /**
-   * @brief Default constructor
+   * @brief Default constructor. Reads the chemistry from the chemistry file.
    */
   ItoKMCJSON();
+
+  /**
+   * @brief Constructor with the chemistry given inline instead of read from the chemistry file.
+   * @param[in] a_chemistry The chemistry, in the format of the chemistry file.
+   */
+  explicit ItoKMCJSON(const nlohmann::json& a_chemistry);
 
   /**
    * @brief Destructor
@@ -738,10 +744,22 @@ protected:
   trim(const std::string& a_string) const noexcept;
 
   /**
-   * @brief Parse the JSON file
+   * @brief Read the chemistry from the chemistry file.
    */
   virtual void
   parseJSON();
+
+  /**
+   * @brief Check the top-level keys of the chemistry.
+   */
+  void
+  checkJSON();
+
+  /**
+   * @brief Set up species, transport data and reactions from the chemistry.
+   */
+  void
+  parseChemistry();
 
   /**
    * @brief Parse chattiness
