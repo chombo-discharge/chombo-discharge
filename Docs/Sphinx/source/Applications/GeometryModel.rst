@@ -14,21 +14,26 @@ E.g., calling the ``advance`` method simply returns an infinitely large time ste
 
    Using ``GeometryStepper`` is the simplest way of creating new geometries since all other functionality other than geometry generation is essentially turned off.
 
+In a case file, ``GeometryStepper`` is selected by its type and takes no other settings:
+
+.. code-block:: json
+
+   {
+     "stepper": {"type": "GeometryStepper"}
+   }
+
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/Geometry` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/Geometry/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new Geometry mycase
 
-The new application holds :file:`template.ebg`, a starting geometry to edit.
-Set ``ComputationalGeometry.file = template.ebg`` in its input file and run it to see the grids.
+The template, :file:`$DISCHARGE_HOME/Physics/Geometry/Templates/case.json`, spells out every option of ``GeometryStepper`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceGeometryStepper`.
+
+:file:`$DISCHARGE_HOME/Source/Geometry/template.ebg` is a starting geometry to edit.
+Copy it into the case directory, set ``geometry.file`` to it, and run the case to see the grids.
 Writing a geometry is described in :ref:`Chap:EBGFile`.

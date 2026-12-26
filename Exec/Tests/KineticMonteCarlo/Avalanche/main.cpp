@@ -1,6 +1,7 @@
 #include <CD_Driver.H>
 #include <CD_KMCSolver.H>
 #include <CD_KMCSingleStateReaction.H>
+#include <CD_Initialize.H>
 
 using namespace ChomboDischarge;
 
@@ -11,9 +12,36 @@ using KMCState      = KMCSingleState<FPR>;
 using KMCReaction   = KMCSingleStateReaction<KMCState, FPR>;
 using KMCSolverType = KMCSolver<KMCReaction, KMCState, FPR>;
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Avalanche example")
+                                 .add<int>("nsteps", "Number of time steps")
+                                 .add<Real>("stop_time", "Stop time")
+                                 .add<Real>("ionization_rate", "Ionization rate")
+                                 .add<Real>("attachment_rate", "Attachment rate")
+                                 .add<int>("initial_particles", "Initial number of particles")
+                                 .add<std::string>("algorithm", "Integration algorithm")
+                                 .add<int>("num_crit",
+                                           "Firings from a negative population that make a reaction critical")
+                                 .add<int>("num_ssa", "Number of SSA steps when tau-leaping is inefficient")
+                                 .add<Real>("eps", "Largest relative change of the propensities in a step")
+                                 .add<Real>("ssa_lim", "When to switch from tau-leaping to SSA")
+                                 .add<int>("max_iter", "Maximum number of iterations of implicit algorithms")
+                                 .add<Real>("exit_tol", "Exit tolerance of implicit algorithms");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   Random::setRandomSeed();
@@ -49,21 +77,21 @@ main(int argc, char* argv[])
 
   std::string alg;
 
-  ParmParse pp;
+  const Case::Json app = applicationBlock();
 
   // Read program input variables
-  pp.get("nsteps", numSteps);
-  pp.get("stop_time", stopTime);
-  pp.get("ionization_rate", ionizationRate);
-  pp.get("attachment_rate", attachmentRate);
-  pp.get("initial_particles", initVal);
-  pp.get("algorithm", alg);
-  pp.get("num_crit", numCrit);
-  pp.get("num_ssa", numSSA);
-  pp.get("eps", eps);
-  pp.get("ssa_lim", SSAlim);
-  pp.get("max_iter", maxIter);
-  pp.get("exit_tol", exitTol);
+  numSteps       = applicationOptions().value<int>(app, "nsteps");
+  stopTime       = applicationOptions().value<Real>(app, "stop_time");
+  ionizationRate = applicationOptions().value<Real>(app, "ionization_rate");
+  attachmentRate = applicationOptions().value<Real>(app, "attachment_rate");
+  initVal        = applicationOptions().value<int>(app, "initial_particles");
+  alg            = applicationOptions().value<std::string>(app, "algorithm");
+  numCrit        = applicationOptions().value<int>(app, "num_crit");
+  numSSA         = applicationOptions().value<int>(app, "num_ssa");
+  eps            = applicationOptions().value<Real>(app, "eps");
+  SSAlim         = applicationOptions().value<Real>(app, "ssa_lim");
+  maxIter        = applicationOptions().value<int>(app, "max_iter");
+  exitTol        = applicationOptions().value<Real>(app, "exit_tol");
 
   state[0] = (long long)initVal;
 

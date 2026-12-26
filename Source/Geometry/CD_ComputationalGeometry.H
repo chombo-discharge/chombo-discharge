@@ -37,6 +37,7 @@
 #include <CD_Electrode.H>
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_RealBox.H>
+#include <CD_Options.H>
 // Chombo's own namespace, which HDF5Handle lives in whether or not HDF5 is used
 #include <NamespaceHeader.H>
 class HDF5Handle;
@@ -85,12 +86,25 @@ public:
   using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K>;
 
   /**
-   * @brief Constructor. Reads the class options and, unless ComputationalGeometry.file is 'regular', the file.
-   * @details Each param of the file can be set with ComputationalGeometry.param.\<name\>, written as in the file. A
-   * name the file does not define stops the run, and so does any such key with 'regular'. ParmParse reads the value
-   * first, so it may not hold double quotes, an '=' or a leading '-name'.
+   * @brief Constructor. Reads the class options and, unless geometry.file is 'regular', the file.
+   * @details Each param of the file can be set in geometry.params, written as in the file. A name the file does not
+   * define stops the run, and so does any param with 'regular'.
    */
   ComputationalGeometry();
+
+  /**
+   * @brief The options of the geometry, which form the geometry block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
+   * @brief The options of a box in geometry.tag_boxes.
+   * @return The options.
+   */
+  static const Options&
+  tagBoxOptions();
 
   /**
    * @brief Destructor
@@ -101,7 +115,7 @@ public:
    * @brief Get the depth that geometric tags may refine to in a cell.
    * @details Driver::getGeometryTags() keeps a geometric tag (angle-based, multi-valued, or depth-based) on level
    * lvl only where lvl is less than this depth for the cell, before the tags are grown by Driver.grow_geo_tags. The
-   * default reads the boxes ComputationalGeometry.tag_box<n>_lo/hi/depth and tests the cell center against them.
+   * default reads the boxes of geometry.tag_boxes and tests the cell center against them.
    * Without boxes it permits every depth. With boxes, a cell whose center is inside one or more boxes gets the largest
    * depth among them, and a cell whose center is outside every box gets depth zero, so the grid there stays on the
    * coarsest level. The file's refinement domain limits the depth further: the cell center and each of the cell's
@@ -118,6 +132,23 @@ public:
    */
   virtual int
   getMaxGeometricTagDepth(const RealVect& a_cellCenter, const RealVect& a_dx) const;
+
+  /**
+   * @brief The names of the surface groups of the domain that chombo-discharge reads (geometry.domain), in order.
+   * @return The names; empty if the case names no domain or the domain has no surface groups.
+   */
+  const std::vector<std::string>&
+  getSurfaceGroups() const noexcept;
+
+  /**
+   * @brief The surface group of geometry.domain that a point on a surface belongs to.
+   * @details The point is mapped to the surface closest to it within the region it is in, and that surface to its
+   * group.
+   * @param[in] a_point Point in physical space, e.g. the boundary centroid of a cut cell.
+   * @return The index of the group in getSurfaceGroups(), or -1 if the surface is in no group or there is no domain.
+   */
+  int
+  getSurfaceGroup(const RealVect& a_point) const;
 
   /**
    * @brief Get dielectrics
@@ -611,9 +642,19 @@ protected:
   Real m_eps0;
 
   /**
-   * @brief The .ebg file the geometry is read from (ComputationalGeometry.file), or 'regular' for none.
+   * @brief The .ebg file the geometry is read from (geometry.file), or 'regular' for none.
    */
   std::string m_file;
+
+  /**
+   * @brief Params of the file set by the case (geometry.params), by name.
+   */
+  Case::Json m_params;
+
+  /**
+   * @brief Domain of the file that chombo-discharge reads (geometry.domain), or empty if none is named.
+   */
+  std::string m_domain;
 
   /**
    * @brief Gas-phase function from the file: outside the electrode and dielectric regions taken as one solid. Null
@@ -645,8 +686,19 @@ protected:
   std::vector<int> m_maxRefine;
 
   /**
+   * @brief The domain that chombo-discharge reads (geometry.domain), which maps a surface to its surface group. Empty
+   * when the case names no domain.
+   */
+  std::optional<EBGeometry::Domain<Real, EBGeometry::TapeFeature::Weld>> m_surfaceDomain;
+
+  /**
+   * @brief The names of the surface groups of geometry.domain, in order.
+   */
+  std::vector<std::string> m_surfaceGroups;
+
+  /**
    * @brief Boxes in physical space, each with the depth that geometric tags may refine to inside it.
-   * @details Read from ComputationalGeometry.num_tag_boxes and ComputationalGeometry.tag_box<n>_lo/hi/depth. Empty
+   * @details Read from geometry.tag_boxes. Empty
    * means geometric tags are not restricted.
    */
   std::vector<std::pair<RealBox, int>> m_tagBoxes;
