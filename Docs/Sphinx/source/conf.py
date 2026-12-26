@@ -125,15 +125,18 @@ pygments_style = 'sphinx'
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'shibuya'
 
-# Theme options are theme-specific and customize the look and feel of a theme
-# further.  For a list of options available for each theme, see the
-# documentation.
-#html_theme_options = {}
-
-# Add any paths that contain custom themes here, relative to this directory.
-html_theme_path = ['/usr/local/lib/python2.7/dist-packages']
+html_theme_options = {
+    'accent_color': 'blue',
+    'color_mode': 'dark',
+    'github_url': 'https://github.com/chombo-discharge/chombo-discharge',
+    'nav_links': [
+        {'title': 'Install', 'url': 'GettingStarted/Installation'},
+        {'title': 'Examples', 'url': 'Examples/Examples'},
+        {'title': 'API reference', 'url': 'doxygen/html/index'},
+    ],
+}
 
 # The name for this set of Sphinx documents.  If None, it defaults to
 # "<project> v<release> documentation".
@@ -292,8 +295,8 @@ texinfo_documents = [
 #texinfo_no_detailmenu = False
 
 extlinks = {'doxy': ('../doxygen/html/%s.html', None) }
-#extlinks = {'doxy': ('/home/marskar/chombo-discharge/doc/doxygen/html/%s.html', None) }
-sys.path.append(os.path.abspath("/home/marskar/chombo-discharge"))
+
+# Our CSS on top of the theme's (my_theme.css): colors, widths and the landing page's parts.
 def setup(app):
     app.add_css_file('my_theme.css')
 

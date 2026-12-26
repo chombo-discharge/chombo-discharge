@@ -19,8 +19,8 @@ module load HDF5/1.14.0-foss-2023a
 executable=main3d.Linux.64.mpicxx.gfortran.OPTHIGH.MPI.ex
 
 # Input file
-input_file=armadillo3d.inputs
-mesh_file=armadillo.ply
+input_file=armadillo3d.json
+mesh_file=armadillo.ebg
 
 # Create directory, copy executable and input script
 workdir=$USERWORK/$SLURM_JOB_NAME

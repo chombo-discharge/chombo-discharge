@@ -35,6 +35,7 @@
 #include <CD_ParticleGhostMask.H>
 #include <CD_IrregularDeposition.H>
 #include <CD_CopyStrategy.H>
+#include <CD_Options.H>
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
 
@@ -283,6 +284,13 @@ public:
    */
   EBAMRCellData
   slice(const EBAMRCellData& a_original, const Interval a_variables) const noexcept;
+
+  /**
+   * @brief The options of the mesh, which form the mesh block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse options. Called during the constructor.
@@ -1310,7 +1318,7 @@ public:
    * @param[out]   a_ebParticles     Particles that intersected the EB (cleared and remapped here).
    * @param[out]   a_domainParticles Particles that intersected the domain faces (cleared and remapped here).
    * @param[in]    a_phase           Phase where the input particles live.
-   * @param[in]    a_bisectionStep   Length of the bisection step.
+   * @param[in]    a_bisectionStep   Length of the bisection step, relative to the smallest grid spacing.
    * @param[in]    a_deleteParticles If true, intersected particles are removed from a_activeParticles.
    * @param[in]    a_nonDeletionModifier Callback applied to each intersected-but-not-deleted particle, given its
    * home leaf and slot index (used e.g. to flag the original particle via a payload column).
@@ -2470,6 +2478,11 @@ public:
 
 protected:
   /**
+   * @brief The mesh block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
    * @brief Enum for having understandable notation for grid generation
    */
   enum class GridGenerationMethod
@@ -2797,7 +2810,6 @@ protected:
 
   /**
    * @brief Parse the finest level the geometry is resolved on, AmrMesh.max_eb_depth.
-   * @details An input that still sets the former AmrMesh.max_amr_depth stops the run, naming the new option.
    */
   void
   parseMaxEbDepth();

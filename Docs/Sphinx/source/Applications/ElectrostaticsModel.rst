@@ -29,51 +29,77 @@ This is enforced by making the ``TimeStepper::advance`` method throw an error, w
 
 .. warning::
    
-   To run the solver, one must set ``Driver.max_steps = 0``.
+   To run the solver, one must set ``"max_steps": 0`` in the ``driver`` block.
 
 Setting the space charge
 ------------------------
 
-Default behavior
-________________
-
-By default, the initial space charge for this problem is given by a Gaussian
+By default there is no space charge.
+In a case file, ``stepper.rho`` sets the space charge in both phases as a function setting of the position ``pos``.
+A Gaussian
 
 .. math::
 
    \rho\left(\mathbf{x}\right) = \rho_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^2}{2R^2}\right),
 
-where :math:`\rho_0` is an amplitude, :math:`\mathbf{x}_0` is the center and :math:`R` is the Gaussian radius.
-These are set through respective configuration options, see :ref:`Chap:FieldStepperConfiguration`. 
+with amplitude :math:`\rho_0 = 10^{-6}\,\textrm{C/m}^3`, centre :math:`\mathbf{x}_0 = 0` and :math:`2R^2 = 0.01\,\textrm{m}^2` reads
 
-For a more general way of specifying the space charge, ``FieldStepper`` has a public member function
+.. code-block:: json
+
+   {
+     "rho": {"kind": "expression", "expr": "1E-6 * exp(-dot(pos, pos) / 0.01)"}
+   }
+
+In code, ``FieldStepper`` has a public member function
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
-   :lines: 240-246
+   :lines: 208-214
    :dedent: 2
 
 Setting the surface charge
 --------------------------
 
-By default, the initial surface charge is set to a constant, see :ref:`Chap:FieldStepperConfiguration`.
-For a more general way of specifying the surface charge, ``FieldStepper`` has a public member function
+By default there is no surface charge.
+In a case file, ``stepper.sigma`` sets the surface charge as a function setting of the position ``pos``, for example a constant:
+
+.. code-block:: json
+
+   {
+     "sigma": {"kind": "constant", "value": 1E-10}
+   }
+
+In code, ``FieldStepper`` has a public member function
 
 .. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.H
    :language: c++
-   :lines: 248-253
+   :lines: 216-221
    :dedent: 2
+
+Setting the voltage
+-------------------
+
+The applied voltage is 1 V unless it is set. In a case file, the top-level ``voltage``, which the field solver reads,
+sets it as a function setting of the time ``t``:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 10E3}
+   }
 
 .. _Chap:FieldStepperConfiguration: 
 
 Solver configuration
 --------------------
 
-The ``FieldStepper`` has relatively few configuration options, which are mostly limited to setting the space and surface charge.
+The ``FieldStepper`` has relatively few configuration options.
 The configuration options for ``FieldStepper`` are given below:
 
-.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/Electrostatics/CD_FieldStepper.cpp
+   :language: c++
+   :start-at: FieldStepper::options()
+   :end-at: return table;
 
 .. important::
 
@@ -82,22 +108,19 @@ The configuration options for ``FieldStepper`` are given below:
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/Electrostatics` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/Electrostatics/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new Electrostatics mycase
 
-Example programs
-----------------
+The template, :file:`$DISCHARGE_HOME/Physics/Electrostatics/Templates/case.json`, sets the options of ``FieldStepper`` that have no default, and the ones whose value differs from the default, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceFieldStepper`.
 
-Some example programs for this module are given in
+Examples
+--------
+
+Some examples for this module are given in
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Armadillo`
 * :file:`$DISCHARGE_HOME/Exec/Examples/Electrostatics/Mechshaft`
