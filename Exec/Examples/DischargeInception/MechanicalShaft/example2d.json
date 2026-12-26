@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "dim": "2",
+  "parameters": {
+    "N": 2.45e+25,
+    "T": 300.0,
+    "phi": 4.5,
+    "beta": 1.0
+  },
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "initial_regrids": 2,
+    "max_steps": 0,
+    "plt_vars": []
+  },
+  "mesh": {
+    "lo_corner": [-0.07, 0.0, -0.07],
+    "hi_corner": [0.07, 0.07, 0.07],
+    "coarsest_domain": [128, 64, 128],
+    "max_eb_depth": 6,
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "shaft.ebg"
+  },
+  "stepper": {
+    "type": "DischargeInceptionStepper",
+    "tracer": {
+      "verbosity": -1,
+      "interpolation": "cic",
+      "deposition_cf": "transition",
+      "plot_weight": true,
+      "plot_velocity": true
+    },
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.lo": ["dirichlet", 1.0],
+      "plt_vars": ["phi", "rho", "E", "Esol"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "gmg_drop_order": 256,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "K_inception": 12,
+    "plt_vars": ["alpha", "eta", "K", "Uinc", "bg_rate", "emission", "poisson", "T"],
+    "physics": {
+      "alpha": {
+        "kind": "table",
+        "file": "transport_data.txt",
+        "header": "E/N (Td)\tTownsend ioniz. coef. alpha/N (m2)",
+        "of": "E",
+        "scale": ["N * 1E-21", "N"],
+        "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+        "spacing": "exponential",
+        "points": 500
+      },
+      "eta": {
+        "kind": "table",
+        "file": "transport_data.txt",
+        "header": "E/N (Td)\tTownsend attach. coef. eta/N (m2)",
+        "of": "E",
+        "scale": ["N * 1E-21", "N"],
+        "range": ["10 * (N * 1E-21)", "2000 * (N * 1E-21)"],
+        "spacing": "exponential",
+        "points": 500
+      },
+      "detachment_rate": {
+        "kind": "expression",
+        "expr": "1.24E-11 * 1E-6 * N * exp(-pow(179.0 / (8.8 + E / (N * 1E-21)), 2))"
+      },
+      "field_emission": {
+        "kind": "expression",
+        "expr": "1.54E-6 * pow(10, 4.52 / sqrt(phi)) / phi * (E * E) * exp(-(2.84E9 * pow(phi, 1.5)) / (beta * E))"
+      },
+      "secondary_emission": {
+        "kind": "constant",
+        "value": 0.0001
+      },
+      "ion_mobility": {
+        "kind": "constant",
+        "value": 0.0002
+      },
+      "ion_diffusion": {
+        "kind": "expression",
+        "expr": "2E-4 * kB * T / qe"
+      },
+      "ion_density": {
+        "kind": "constant",
+        "value": 4000000.0
+      }
+    },
+    "tagger": {
+      "type": "DischargeInceptionTagger",
+      "max_voltage": 60000.0
+    }
+  }
+}

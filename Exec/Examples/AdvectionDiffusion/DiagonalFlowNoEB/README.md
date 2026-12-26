@@ -1,18 +1,18 @@
 ## Exec/Examples/AdvectionDiffusion/DiagonalFlowNoEB
 
-This example solve an advection-diffusion problem with a flow diagonal to the grid. 
-It was set up from $DISCHARGE_HOME/Physics/AdvectionDiffusion using
+This example solves an advection-diffusion problem with a flow diagonal to the grid, without embedded boundaries.
+A Gaussian blob is advected by a constant velocity and diffuses while the mesh is refined around it.
 
-> ./setup.py -base_dir=Exec/Examples/AdvectionDiffusion -app_name=DiagonalFlowNoEB
+Case files:
 
-To compile and run in 2D/3D:
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
 
-```
-make -s -j<num_proc> OPT=HIGH DIM=2 program
-```
-
-and to run:
+To run:
 
 ```
-mpirun -np <num_proc> program<bunch_of_options>.ex example.inputs
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
 ```
+
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
