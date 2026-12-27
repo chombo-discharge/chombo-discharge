@@ -11,11 +11,13 @@
  */
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBAMRIO.H>
 #include <EBArith.H>
 
 // Our includes
+#include <CD_CdrGodunov.H>
+#include <CD_CdrCTU.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_CdrSolver.H>
 #include <CD_DataOps.H>
 #include <CD_BoxLoops.H>
@@ -28,8 +30,11 @@
 constexpr int CdrSolver::m_comp;
 constexpr int CdrSolver::m_nComp;
 
-CdrSolver::CdrSolver() : m_name("CdrSolver"), m_className("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
+CdrSolver::CdrSolver() : m_name("CdrSolver"), m_verbosity(-1), m_regridSlopes(true)
 {
+  m_className = "CdrSolver";
+  m_casePath  = "stepper.cdr";
+
   // Default options.
   m_whichRedistribution = Redistribution::VolumeWeighted;
   m_blendConservation   = true;
@@ -141,36 +146,7 @@ CdrSolver::getPlotVariableNames() const
     pout() << m_name + "::getPlotVariableNames()" << endl;
   }
 
-  // clang-format off
-  // TLDR: Possible plot variables is the density (m_phi), diffusion coefficient, source term, velocity, and eb flux. This
-  //       function returns the associated plot variable names, and will be used in the plot files.
-  // clang-format on
-
-  Vector<std::string> plotVarNames(0);
-
-  if (m_plotPhi) {
-    plotVarNames.push_back(m_name + " phi");
-  }
-  if (m_plotDiffusionCoefficient && m_isDiffusive) {
-    plotVarNames.push_back(m_name + " diffusion_coefficient");
-  }
-  if (m_plotSource) {
-    plotVarNames.push_back(m_name + " source");
-  }
-  if (m_plotVelocity && m_isMobile) {
-    plotVarNames.push_back("x-Velocity " + m_name);
-  }
-  if (m_plotVelocity && m_isMobile) {
-    plotVarNames.push_back("y-Velocity " + m_name);
-  }
-  if (m_plotVelocity && m_isMobile && SpaceDim == 3) {
-    plotVarNames.push_back("z-Velocity " + m_name);
-  }
-  if (m_plotEbFlux && (m_isMobile || m_isDiffusive)) {
-    plotVarNames.push_back(m_name + " eb_flux");
-  }
-
-  return plotVarNames;
+  return this->variables().plotNames();
 }
 
 int
@@ -181,30 +157,135 @@ CdrSolver::getNumberOfPlotVariables() const
     pout() << m_name + "::getNumberOfPlotVariables()" << endl;
   }
 
-  // clang-format off
-  // TLDR: Possible plot variables is the density (m_phi), diffusion coefficient, source term, velocity, and eb flux. This
-  //       function returns the number of variables that this sum up to (a vector field is 2/3 variables in 2D/3D)
-  // clang-format on
+  return this->variables().numberOfPlotComponents();
+}
 
-  int numPlotVars = 0;
-
-  if (m_plotPhi) {
-    numPlotVars = numPlotVars + 1;
-  }
-  if (m_plotDiffusionCoefficient && m_isDiffusive) {
-    numPlotVars = numPlotVars + 1;
-  }
-  if (m_plotSource) {
-    numPlotVars = numPlotVars + 1;
-  }
-  if (m_plotVelocity && m_isMobile) {
-    numPlotVars = numPlotVars + SpaceDim;
-  }
-  if (m_plotEbFlux && m_isMobile) {
-    numPlotVars = numPlotVars + 1;
+VariableTable
+CdrSolver::variables() const
+{
+  CH_TIME("CdrSolver::variables()");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables()" << endl;
   }
 
-  return numPlotVars;
+  using Kind = VariableTable::Kind;
+
+  // Plotting moves the density to the centroids, and scales the density and the source term by the cell volume if
+  // the solver plots numbers.
+  const auto plotNumbers = [this](LevelData<EBCellFAB>& a_output, const int a_comp, const int a_level) -> void {
+    if (m_plotNumbers) {
+      LevelData<EBCellFAB> alias;
+
+      aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_comp, a_comp));
+
+      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
+    }
+  };
+
+  VariableTable table;
+
+  table.add("phi",
+            "1/m^3",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " phi"},
+            m_plotPhi,
+            [this, plotNumbers](LevelData<EBCellFAB>& a_output,
+                                int&                  a_comp,
+                                const std::string&    a_outputRealm,
+                                const int             a_level) -> void {
+              this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, true, true);
+
+              plotNumbers(a_output, a_comp - 1, a_level);
+            });
+
+  // The diffusion coefficients are stored on the faces and averaged to the cells, on the coarser level too because
+  // plotting fills the ghost cells. The scratch data is zeroed because the averaging leaves the ghost cells outside the
+  // domain untouched, and the plot data includes them.
+  if (m_isDiffusive) {
+    table.add(
+      "dco",
+      "m^2/s",
+      Kind::Cell,
+      Location::Cell::Center,
+      {m_name + " diffusion_coefficient"},
+      m_plotDiffusionCoefficient,
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        Scratch<EBAMRCellData> scratch = m_amr->fetchScratch<EBAMRCellData>(m_realm,
+                                                                            m_phase,
+                                                                            1,
+                                                                            m_amr->getNumberOfGhostCells());
+
+        DataOps::setValue(scratch, 0.0);
+
+        for (int lvl = std::max(0, a_level - 1); lvl <= a_level; lvl++) {
+          DataOps::averageFaceToCell(*(*scratch)[lvl],
+                                     *m_faceCenteredDiffusionCoefficient[lvl],
+                                     m_amr->getDomains()[lvl],
+                                     *m_amr->getVofIterator(m_realm, m_phase)[lvl]);
+        }
+
+        this->writeData(a_output, a_comp, scratch, a_outputRealm, a_level, false, true);
+      });
+  }
+
+  table.add("src",
+            "1/(m^3 s)",
+            Kind::Cell,
+            Location::Cell::Center,
+            {m_name + " source"},
+            m_plotSource,
+            [this, plotNumbers](LevelData<EBCellFAB>& a_output,
+                                int&                  a_comp,
+                                const std::string&    a_outputRealm,
+                                const int             a_level) -> void {
+              this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
+
+              plotNumbers(a_output, a_comp - 1, a_level);
+            });
+
+  if (m_isMobile) {
+    std::vector<std::string> names = {"x-Velocity " + m_name, "y-Velocity " + m_name};
+
+    if (SpaceDim == 3) {
+      names.emplace_back("z-Velocity " + m_name);
+    }
+
+    table.add(
+      "vel",
+      "m/s",
+      Kind::Cell,
+      Location::Cell::Center,
+      names,
+      m_plotVelocity,
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        this->writeData(a_output, a_comp, m_cellVelocity, a_outputRealm, a_level, false, true);
+      });
+  }
+
+  // The EB flux is stored on the cut-cells and copied to cell data for plotting.
+  if (m_isMobile || m_isDiffusive) {
+    table.add(
+      "ebflux",
+      "1/(m^2 s)",
+      Kind::Irregular,
+      Location::Cell::Boundary,
+      {m_name + " eb_flux"},
+      m_plotEbFlux,
+      [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        Scratch<EBAMRCellData> scratch = m_amr->fetchScratch<EBAMRCellData>(m_realm,
+                                                                            m_phase,
+                                                                            1,
+                                                                            m_amr->getNumberOfGhostCells());
+
+        DataOps::setValue(scratch, 0.0);
+        DataOps::incr(*(*scratch)[a_level], *m_ebFlux[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
+
+        this->writeData(a_output, a_comp, scratch, a_outputRealm, a_level, false, false);
+      });
+  }
+
+  return table;
 }
 
 void
@@ -1752,6 +1833,7 @@ CdrSolver::writePlotFile()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           DischargeIO::getUseProbLo(),
                            m_amr->getFinestLevel() + 1,
                            numPlotGhost);
 #endif
@@ -1768,73 +1850,7 @@ CdrSolver::writePlotData(LevelData<EBCellFAB>& a_output,
     pout() << m_name + "::writePlotData" << endl;
   }
 
-  // TLDR: This routine writes plot data to an "external" data holder a_output, starting on a_icomp. The intention
-  //       behind that is that a_output is a plot file which accumulates data over many solvers. Note that because
-  //       this solver is cell-centered, we interpolate m_phi to centroids when outputting it.
-
-  // Zeroed because the plot file includes ghost cells, and the averaging of face data to cells below leaves the ghost
-  // cells outside the domain untouched.
-  Scratch<EBAMRCellData> scratch = m_amr->fetchScratch<EBAMRCellData>(m_realm,
-                                                                      m_phase,
-                                                                      1,
-                                                                      m_amr->getNumberOfGhostCells());
-  DataOps::setValue(scratch, 0.0);
-
-  // Plot state
-  if (m_plotPhi) {
-    this->writeData(a_output, a_icomp, m_phi, a_outputRealm, a_level, true, true);
-    if (m_plotNumbers) {
-      LevelData<EBCellFAB> alias;
-
-      aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
-
-      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
-    }
-  }
-
-  // Plot diffusion coefficients. These are stored on face centers but we need cell-centered data for output.
-  if (m_plotDiffusionCoefficient && m_isDiffusive) {
-    DataOps::averageFaceToCell(*(*scratch)[a_level],
-                               *m_faceCenteredDiffusionCoefficient[a_level],
-                               m_amr->getDomains()[a_level],
-                               *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
-
-    // Do the previous because we need the ghost cells too.
-    if (a_level > 0) {
-      DataOps::averageFaceToCell(*(*scratch)[a_level - 1],
-                                 *m_faceCenteredDiffusionCoefficient[a_level - 1],
-                                 m_amr->getDomains()[a_level - 1],
-                                 *m_amr->getVofIterator(m_realm, m_phase)[a_level - 1]);
-    }
-
-    this->writeData(a_output, a_icomp, scratch, a_outputRealm, a_level, false, true);
-  }
-
-  // Plot source terms
-  if (m_plotSource) {
-    this->writeData(a_output, a_icomp, m_source, a_outputRealm, a_level, false, true);
-
-    if (m_plotNumbers) {
-      LevelData<EBCellFAB> alias;
-
-      aliasLevelData<EBCellFAB>(alias, &a_output, Interval(a_icomp - 1, a_icomp - 1));
-
-      DataOps::volumeScale(alias, m_amr->getDx()[a_level], m_amr->getProbLo());
-    }
-  }
-
-  // Plot velocities
-  if (m_plotVelocity && m_isMobile) {
-    this->writeData(a_output, a_icomp, m_cellVelocity, a_outputRealm, a_level, false, true);
-  }
-
-  // Plot EB fluxes. These are stored on sparse data structures but we need them on cell centers. So copy them to
-  // scratch and write data.
-  if (m_plotEbFlux && m_isMobile) {
-    DataOps::setValue(*(*scratch)[a_level], 0.0);
-    DataOps::incr(*(*scratch)[a_level], *m_ebFlux[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
-    this->writeData(a_output, a_icomp, scratch, a_outputRealm, a_level, false, false);
-  }
+  this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
 void
@@ -2757,6 +2773,43 @@ CdrSolver::makeBcString(const int a_dir, const Side::LoHiSide a_side) const
   return ret;
 }
 
+Options
+CdrSolver::baseOptions(const std::string& a_name)
+{
+  Options table = Options(a_name, "The convection-diffusion-reaction solver of each species");
+
+  for (const std::string dir : {"x", "y", "z"}) {
+    for (const std::string side : {"lo", "hi"}) {
+      table.add<std::string>("bc." + dir + "." + side, "Condition on the " + side + " side in " + dir)
+        .defaultValue(std::string("wall"))
+        .choices({"data", "function", "wall", "outflow", "solver"})
+        .runtime();
+    }
+  }
+
+  table.add<std::vector<std::string>>("plt_vars", "Plot variables: phi, vel, dco, src, ebflux")
+    .defaultValue(std::vector<std::string>{"phi", "vel", "src", "dco", "ebflux"})
+    .runtime()
+    .add<std::string>("plot_mode", "Plot densities or particle numbers")
+    .defaultValue(std::string("density"))
+    .choices({"density", "numbers"})
+    .runtime()
+    .add<bool>("blend_conservation", "Blend the conservative divergence with the nonconservative one")
+    .defaultValue(true)
+    .runtime()
+    .advanced()
+    .add<std::string>("which_redistribution",
+                      "Redistribution: volume, state or none. The run cannot switch to or from state")
+    .defaultValue(std::string("state"))
+    .choices({"volume", "state", "none"})
+    .runtime()
+    .add<bool>("use_regrid_slopes", "Use slopes when regridding")
+    .defaultValue(true)
+    .runtime();
+
+  return table;
+}
+
 void
 CdrSolver::parseDomainBc()
 {
@@ -2764,8 +2817,6 @@ CdrSolver::parseDomainBc()
   if (m_verbosity > 5) {
     pout() << m_name + "::parseDomainBc()" << endl;
   }
-
-  ParmParse pp(m_className.c_str());
 
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
@@ -2775,7 +2826,7 @@ CdrSolver::parseDomainBc()
       const std::string             bcString   = this->makeBcString(dir, side);
 
       std::string str;
-      pp.get(bcString.c_str(), str);
+      str = this->option<std::string>(bcString);
 
       // Set domain bc from input script evaluations.
       if (str == "data") {
@@ -2809,8 +2860,6 @@ CdrSolver::parseDivergenceComputation()
     pout() << m_name + "::parseDivergenceComputation()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   // The settings before parsing, for runtime changes.
   const Redistribution previousRedistribution = m_whichRedistribution;
   const bool           previousBlend          = m_blendConservation;
@@ -2818,7 +2867,7 @@ CdrSolver::parseDivergenceComputation()
   std::string str;
 
   // Get redistribution type.
-  pp.get("which_redistribution", str);
+  str = this->option<std::string>("which_redistribution");
   if (str == "volume") {
     m_whichRedistribution = Redistribution::VolumeWeighted;
   }
@@ -2837,7 +2886,7 @@ CdrSolver::parseDivergenceComputation()
   }
 
   // Blend conservation or not.
-  pp.get("blend_conservation", m_blendConservation);
+  m_blendConservation = this->option<bool>("blend_conservation");
 
   // A change at runtime rebuilds the stabilization. State redistribution needs an operator that is registered at setup,
   // so it cannot be switched on or off at runtime.
@@ -2866,13 +2915,11 @@ CdrSolver::parsePlotVariables()
   m_plotSource               = false;
   m_plotEbFlux               = false;
 
-  // Parse plot variables from command line
-  ParmParse pp(m_className.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+
+  const int num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     // Set plot variables
     for (int i = 0; i < num; i++) {
@@ -2905,12 +2952,10 @@ CdrSolver::parsePlotMode()
 
   // Parses plot mode.
 
-  ParmParse pp(m_className.c_str());
-
   m_plotNumbers = false;
 
   std::string str;
-  pp.get("plot_mode", str);
+  str = this->option<std::string>("plot_mode");
   if (str == "density") {
     m_plotNumbers = false;
   }
@@ -2927,9 +2972,22 @@ CdrSolver::parseRegridSlopes()
     pout() << m_name + "::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
+}
 
-  pp.get("use_regrid_slopes", m_regridSlopes);
+const Registry<CdrSolver>&
+CdrSolver::registry()
+{
+  static const Registry<CdrSolver> table = []() {
+    Registry<CdrSolver> ret("CDR solver");
+
+    ret.add<CdrCTU>();
+    ret.add<CdrGodunov>();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 #include <CD_NamespaceFooter.H>
