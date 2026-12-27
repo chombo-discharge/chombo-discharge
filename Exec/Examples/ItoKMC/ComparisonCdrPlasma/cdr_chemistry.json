@@ -74,7 +74,7 @@
 	    }
 	},
 	{
-	    "name" : "O2+",
+	    "name" : "O2_plus",
 	    "Z" : 1,
 	    "mobile" : false,
 	    "diffusive" : false,
@@ -92,7 +92,7 @@
 	    }
 	},
 	{
-	    "name" : "O2-",
+	    "name" : "O2_minus",
 	    "Z" : -1,
 	    "mobile" : false,
 	    "diffusive" : false,
@@ -102,7 +102,7 @@
 	    }
 	},
 	{
-	    "name" : "N2+",
+	    "name" : "N2_plus",
 	    "Z" : 1,
 	    "mobile" : false,
 	    "diffusive" : false,
@@ -159,7 +159,7 @@
     [
 	{
 	    "description" : "N2 ionization",
-	    "reaction" : "e + N2 -> e + e + N2+",
+	    "reaction" : "e + N2 -> e + e + N2_plus",
 	    "lookup" : "table E/N",
 	    "file" : "bolsig_air.dat",
 	    "header" : "C25   N2    Ionization    15.60 eV",
@@ -174,7 +174,7 @@
 	},
 	{
 	    "description" : "O2 ionization",
-	    "reaction" : "e + O2 -> e + e + O2+",
+	    "reaction" : "e + O2 -> e + e + O2_plus",
 	    "lookup" : "table E/N",
 	    "file" : "bolsig_air.dat",
 	    "header" : "C42   O2    Ionization    12.06 eV",
@@ -189,7 +189,7 @@
 	},
 	{
 	    "description" : "O2 dissociative attachment",
-	    "reaction" : "e + O2 -> O2-",
+	    "reaction" : "e + O2 -> O2_minus",
 	    "lookup" : "table E/N",
 	    "file" : "bolsig_air.dat",
 	    "header" : "C27   O2    Attachment",
@@ -204,7 +204,7 @@
 	},
 	{
 	    "description" : "O2 three-body attachment",
-	    "reaction" : "e + O2 + O2 -> O2- + O2",
+	    "reaction" : "e + O2 + O2 -> O2_minus + O2",
 	    "lookup" : "table E/N",
 	    "file" : "bolsig_air.dat",
 	    "header" : "C26   O2    Attachment",
@@ -237,7 +237,7 @@
     "photo reactions" :
     [
 	{
-	    "reaction" : "Y -> e + O2+"
+	    "reaction" : "Y -> e + O2_plus"
 	}
     ],
     // Electrons that reach the needle are extrapolated out of the domain, which is what happens to Ito particles

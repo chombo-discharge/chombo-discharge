@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "dim": "RZ",
+  "driver": {
+    "geometry_generation": "polyhedral",
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "max_steps": 1,
+    "plt_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [0, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
+    "coarsest_domain": [64, 128, 0],
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "RadiativeTransferStepper",
+    "rte": {
+      "type": "McPhoto",
+      "*": {
+        "max_photons_per_cell": 1000,
+        "intersection_alg": "bisection",
+        "source_type": "volume"
+      }
+    },
+    "kappa": 10.0,
+    "blob_amplitude": 1000000000.0,
+    "blob_center": [0, 0, 0]
+  },
+  "app": {
+    "tolerance": 0.02
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "geometry_generation": "polyhedral",
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "geometry_only": true,
+    "plt_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "cylinder.ebg",
+    "polyhedral": {
+      "sanity_check": true,
+      "write_surface": true,
+      "profile": true
+    }
+  },
+  "stepper": {
+    "type": "GeometryStepper"
+  }
+}

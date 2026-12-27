@@ -1,41 +1,40 @@
-## Exec/Examples/CdrPlasma/DeterministicAir
+## Exec/Examples/CdrPlasma/StochasticAir
 
-This example runs a model 2D and 3D streamer discharges in a high-voltage vessel geometry.
-the input scripts and plasma chemistry are defined in
+This example runs model 2D, 3D and axisymmetric streamer discharges in a high-voltage vessel geometry: a rod electrode
+above a mushroom-shaped electrode (`vessel2d.ebg`, `vessel3d.ebg`).
 
-* Plasma chemistry: air_chemistry.json
-* 2D input: positive2d.inputs and negative2d.inputs
-* 3D input: positive3d.inputs and negative3d.inputs
+The model uses drift-diffusion for the electrons and ions, and Monte Carlo transport for the ionizing photons, which
+makes the photoionization stochastic. For an explanation of the chemistry parameters, see the
+[chombo-discharge documentation](https://chombo-discharge.github.io/chombo-discharge/Applications/CdrPlasmaModel.html#json-interface).
 
-This model uses a drift-diffusion for the electrons and ions, and Monte Carlo transport for the ionizing photons.
-For a further explanation to the parameters in the chemistry file, see the [chombo-discharge documentation](https://chombo-discharge.github.io/chombo-discharge/Applications/CdrPlasmaModel.html#json-interface).
+Case files:
 
-# Compilation
+* `positive2d.json` and `negative2d.json`: 2D positive and negative streamers.
+* `positive3d.json`: 3D positive streamer.
+* `rz.json`: axisymmetric positive streamer.
 
-To compile:
+Data files:
 
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=2 program```
+* `bolsig_air.dat`: transport data for air, computed with BOLSIG+.
+* `air_chemistry.json`: the plasma chemistry, with comments. The case files hold the same chemistry in
+  `stepper.physics.chemistry` and do not read this file.
+* `transport_data.txt`: a transport table that no case reads.
 
-or in 3D
+To run:
 
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=3 program```
+```
+discharge run positive2d.json -np 8
+discharge run positive3d.json -np 8
+discharge run rz.json -np 8
+```
 
-# Running the example
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
+The algorithms and initial conditions are set in the case files.
 
-To run with MPI:
+## Output
 
-```mpirun -np <num_proc> program2d.*ex positive2d.inputs```
-
-or in 3D
-
-```mpirun -np <num_proc> program3d.*ex positive3d.inputs```
-
-The user can select between different algorithms and initial conditions in the input script and chemistry file. 
-
-# Output
-
-Output is given to HDF5 files in the plt folder.
-Panels below show typical output for positive (top) and negative (bottom).
+Output is written to HDF5 files in the `plt` folder.
+The panels below show typical output for positive (top) and negative (bottom) streamers.
 
 <img src="positive2d.png" alt="Positive streamer" width="400"/>
 <img src="negative2d.png" alt="Negative streamer" width="400"/>

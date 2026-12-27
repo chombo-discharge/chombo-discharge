@@ -41,9 +41,15 @@ Gallery
 Installation
 ------------
 
-Installation of ``chombo-discharge`` depends on the level of parallelism that is desired (if any). 
-The code supports OpenMP, MPI, and MPI+OpenMP types of parallelism.
-For complete installation instructions for serial or parallel execution, see https://chombo-discharge.github.io/chombo-discharge/Base/Installation.html. 
+```bash
+git clone --recursive https://github.com/chombo-discharge/chombo-discharge.git
+cd chombo-discharge
+./configure --prefix=$HOME/opt/chombo-discharge
+make -j8 install
+export PATH=$HOME/opt/chombo-discharge/bin:$PATH
+```
+
+`./configure` finds the compilers, MPI, HDF5, LAPACK and BLAS. For its options and the prerequisites, see https://chombo-discharge.github.io/chombo-discharge/GettingStarted/Installation.html.
 
 Documentation
 -------------
