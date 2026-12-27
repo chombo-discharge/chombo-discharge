@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "dim": "2",
+  "app": {
+    "tolerance": 1e-10
+  }
+}

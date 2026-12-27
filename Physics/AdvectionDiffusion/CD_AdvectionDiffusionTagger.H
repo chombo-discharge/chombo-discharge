@@ -27,7 +27,7 @@ namespace AdvectionDiffusion {
  * @details Flags cells for refinement based on two criteria applied to the scalar field phi:
  * - Curvature: refine if |grad(phi)|*dx / (phi + epsilon) > m_refCurv.
  * - Magnitude: refine only if |phi| > m_refMagn (guards against refining near-zero regions).
- * Both thresholds are read from ParmParse at setup time.
+ * Both thresholds are read from the tagger block of the case at setup time.
  */
 class AdvectionDiffusionTagger : public CellTagger
 {
@@ -56,11 +56,18 @@ public:
   regrid() override;
 
   /**
-   * @brief Parse tagging thresholds from ParmParse.
+   * @brief Read the tagging thresholds from the case.
    * @details Reads m_refCurv (curvature threshold) and m_refMagn (magnitude threshold).
    */
   void
   parseOptions() override;
+
+  /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Flag cells for refinement based on curvature and magnitude of the scalar field.
