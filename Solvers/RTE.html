@@ -312,7 +312,7 @@ All of these boundary condition specifications take the form <code class="docuti
 <li><p>Neumann, using a fixed value of <span class="math notranslate nohighlight">\(\partial_n\Phi\)</span>. E.g., <code class="docutils literal notranslate"><span class="pre">neumann</span> <span class="pre">0.0</span></code>.</p></li>
 <li><p>A <em>Larsen-type</em> boundary condition, which is an absorbing boundary condition in the form</p>
 <div class="math notranslate nohighlight">
-\[\kappa\partial_n\Psi + \frac{3\kappa^2}{2}\frac{1-3r_2}{1-2r_1}\Psi = g,\]</div>
+\[\kappa\partial_n\Psi + \frac{3\kappa^2}{2}\frac{1-2r_1}{1+3r_2}\Psi = g,\]</div>
 <p>where <span class="math notranslate nohighlight">\(r_1\)</span> and <span class="math notranslate nohighlight">\(r_2\)</span> are reflection coefficients and <span class="math notranslate nohighlight">\(g\)</span> is a surface source, see <span id="id1">[<a class="reference internal" href="../ZZReferences.html#id51" title="Edward W. Larsen, Guido Thömmes, Axel Klar, Seaid Mohammed, and Thomas Götz. Simplified PN Approximations to the Equations of Radiative Heat Transfer and Applications. Journal of Computational Physics, 183(2):652–675, dec 2002. URL: https://www.sciencedirect.com/science/article/pii/S0021999102972104, doi:10.1006/JCPH.2002.7210.">Larsen <em>et al.</em>, 2002</a>]</span>.
 Note that when the user specifies the boundary condition value (e.g. by setting the BC function), he is setting the surface source <span class="math notranslate nohighlight">\(g\)</span>.
 In the majority of cases, however, we will have <span class="math notranslate nohighlight">\(r_1 = r_2 = g = 0\)</span> and the BC becomes</p>
