@@ -103,11 +103,7 @@ By default, the initial data for this problem is given by a super-Gaussian blob
    \phi\left(\mathbf{x},t=0\right) = \phi_0\exp\left(-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^4}{2R^4}\right),
 
 where :math:`\phi_0` is an amplitude, :math:`\mathbf{x}_0` is the blob center and :math:`R` is the blob radius.
-These are set by the input options
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 11-13
+These are set by the options ``stepper.blob_amplitude``, ``stepper.blob_radius`` and ``stepper.blob_center``.
 
 Custom value
 ____________
@@ -117,7 +113,15 @@ For a more general way of specifying initial data, ``AdvectionDiffusionStepper``
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 216-221
+   :lines: 155-160
+
+In a case file, ``stepper.initial_data`` sets the initial data as a function setting of the position ``pos``, e.g.
+
+.. code-block:: json
+
+   {
+     "initial_data": {"kind": "expression", "expr": "exp(-dot(pos, pos) / 0.01)"}
+   }
 
 Velocity field
 --------------
@@ -136,11 +140,7 @@ The default velocity field for this class is
 where :math:`r = \sqrt{x^2 + y^2}`, :math:`\tan\theta = \frac{x}{y}`.
 I.e. the flow field is a circulation around the Cartesian grid origin.
 
-To adjust the velocity field through :math:`\omega`, simply set the following option:
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 14
+To adjust the velocity field through :math:`\omega`, set ``stepper.omega``.
 
 Custom value
 ____________
@@ -150,7 +150,15 @@ For a more general way of setting a user-specified velocity, ``AdvectionDiffusio
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 223-228
+   :lines: 162-167
+
+In a case file, ``stepper.velocity`` sets the velocity, a vector, as a function setting of the position ``pos``, e.g.
+
+.. code-block:: json
+
+   {
+     "velocity": {"kind": "expression", "expr": "if(norm(pos) > 0, pos / norm(pos), 0 * pos)"}
+   }
 
 
 Diffusion coefficient
@@ -160,13 +168,7 @@ Default behavior
 ________________
 
 The default diffusion coefficient for this problem is set to a constant.
-To adjust it, set
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 15
-
-to a chosen value.
+To adjust it, set ``stepper.diffco``.
 
 Custom value
 ____________
@@ -176,13 +178,21 @@ For a more general way of setting the diffusion coefficient, ``AdvectionDiffusio
 .. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.H
    :language: c++
    :dedent: 2
-   :lines: 230-235
+   :lines: 169-174
+
+In a case file, ``stepper.diffusion_coefficient`` sets the diffusion coefficient as a function setting of the position ``pos``, e.g.
+
+.. code-block:: json
+
+   {
+     "diffusion_coefficient": {"kind": "constant", "value": 1E-3}
+   }
 
 Boundary conditions
 -------------------
 
 At the EB, this module uses a wall boundary condition (i.e. no flux into or out of the EB).
-On domain edges (faces in 3D), the user can select between wall boundary conditions or outflow boundary conditions by selecting the corresponding input option for the solver.
+On domain edges (faces in 3D), the user can select between wall boundary conditions or outflow boundary conditions with the ``bc`` options of the solver in ``stepper.cdr["*"]``, e.g. ``"bc": { "x": { "lo": "wall", "hi": "outflow" } }``.
 See :ref:`Chap:CdrCTU`.
 
 Cell refinement
@@ -194,44 +204,39 @@ The cell refinement is based on two criteria:
 #. The local curvature :math:`\left|\nabla\phi\right|\Delta x/\phi`.
 
 We refine if the curvature is above some threshold :math:`\epsilon_1` *and* the amplitude is above some threshold :math:`\epsilon_2`.
-These can be adjusted through
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
-   :lines: 23-27
+These can be adjusted through ``refine_curv``, ``refine_magn`` and ``buffer`` in ``stepper.tagger``.
 
 By default, every cell that fails to meet the above two criteria is coarsened.
 
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/AdvectionDiffusion` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new AdvectionDiffusion mycase
+
+The template, :file:`$DISCHARGE_HOME/Physics/AdvectionDiffusion/Templates/case.json`, spells out every option of ``AdvectionDiffusion`` with its default value, together with the files it refers to.
+Check it and run it as in :ref:`Chap:FirstCase`. Every option is listed in :ref:`Chap:ReferenceAdvectionDiffusion`.
 
 .. _Chap:AdvectionDiffusionOptions:
 
 Solver configuration
 --------------------
 
-The ``AdvectionDiffusionStepper`` and ``AdvectionDiffusionTagger`` classes come with user-configurable input options that can be adjusted at runtime.
+The ``AdvectionDiffusionStepper`` and ``AdvectionDiffusionTagger`` classes are configured in the ``stepper`` block (with ``"type": "AdvectionDiffusion"``) and the ``stepper.tagger`` block (with ``"type": "AdvectionDiffusionTagger"``) of the case file.
 The configuration options for ``AdvectionDiffusionStepper`` are given below:
 
-.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.options
-   :language: text
+.. literalinclude:: ../../../../Physics/AdvectionDiffusion/CD_AdvectionDiffusionStepper.cpp
+   :language: c++
+   :start-at: AdvectionDiffusionStepper::options()
+   :end-at: return table;
 
-Example programs
-----------------
+Examples
+--------
 
-Some example programs for this module are given in
+Some examples for this module are given in
 
 * :file:`$DISCHARGE_HOME/Exec/Examples/AdvectionDiffusion/DiagonalFlowNoEB`
 * :file:`$DISCHARGE_HOME/Exec/Examples/AdvectionDiffusion/PipeFlow`
