@@ -28,7 +28,7 @@
  * allocation), and the omega numerator/denominator inner products are fused into a single mDotProduct so the
  * adapter issues one MPI reduction instead of two. The matrix-vector product and preconditioner are the
  * homogeneous AMR operator and multigrid cycle supplied by the adapter; solve() updates the solution in place and
- * honours a non-zero initial guess (warm start).
+ * honors a non-zero initial guess (warm start).
  * @note T is the FAB type (EBCellFAB or MFCellFAB).
  */
 template <class T>
@@ -115,7 +115,7 @@ public:
 
   /**
    * @brief Solve a_op(a_phi) = a_rhs (homogeneous operator) with preconditioned BiCGStab.
-   * @param[in,out] a_phi Solution (in: initial guess; out: solution). Warm starts are honoured.
+   * @param[in,out] a_phi Solution (in: initial guess; out: solution). Warm starts are honored.
    * @param[in]     a_rhs Right-hand side.
    * @return True if converged (m_exitStatus == 1).
    */

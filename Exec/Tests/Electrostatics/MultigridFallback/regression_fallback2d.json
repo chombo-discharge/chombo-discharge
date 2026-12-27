@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "regrid_interval": 10,
+    "checkpoint_interval": 10,
+    "max_steps": 0,
+    "output_name": "poisson2d",
+    "plot_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, 0.0],
+    "hi_corner": [1, 1, 0.0],
+    "coarsest_domain": [64, 64, 0],
+    "max_eb_depth": 2,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {
+    "file": "roddielectric2d.ebg"
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverMG",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.hi": ["dirichlet", 1.0],
+      "solver": ["gmg"],
+      "gmg_pre_smooth": 3,
+      "gmg_post_smooth": 3,
+      "gmg_max_iter": 2,
+      "gmg_exit_tol": 1e-10
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plot_vars": ["phi"]
+    },
+    "rho": {
+      "kind": "expression",
+      "expr": "1e-10 * exp(-((pos.x + 0.5) * (pos.x + 0.5) + (pos.y + 0.5) * (pos.y + 0.5)) / (2 * 0.25 * 0.25))"
+    },
+    "sigma": {
+      "kind": "constant",
+      "value": 1e-10
+    }
+  }
+}

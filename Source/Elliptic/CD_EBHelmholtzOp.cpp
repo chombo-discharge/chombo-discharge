@@ -16,7 +16,6 @@
 #include <vector>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBCellFactory.H>
 #include <EBLevelGrid.H>
 #include <EBFluxFactory.H>
@@ -125,11 +124,6 @@ EBHelmholtzOp::EBHelmholtzOp(const Location::Cell                             a_
   m_spectralRadius   = 2.0;
   m_spectralStale    = true;
   m_rasInnerSweeps   = a_rasInnerSweeps;
-
-  ParmParse pp("EBHelmholtzOp");
-  pp.query("reflux_free", m_refluxFree);
-  pp.query("profile", m_profile);
-  pp.query("precond_smooth", m_numSmoothPreCond);
 
   m_timer = Timer("EBHelmholtzOp");
 
@@ -857,7 +851,7 @@ EBHelmholtzOp::dotProductMaskedLocal(Real&                           a_sumKappaX
 
     const EBISBox& ebisbox = X.getEBISBox();
 
-    // Cells masked out (covered by a finer level) are kept in the volume normalisation but excluded from the
+    // Cells masked out (covered by a finer level) are kept in the volume normalization but excluded from the
     // numerator -- this matches Chombo's MultilevelLinearOp, which zeroes covered data before the per-level dot.
     auto regularKernel = [&](const IntVect& iv) -> void {
       if (ebisbox.isRegular(iv)) {

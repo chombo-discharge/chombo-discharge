@@ -7,7 +7,7 @@ reaction turning its reactant over faster than the step.
 The model is two electron groups, a slow branching reaction feeding a fast one that relaxes back:
 
 ```
-e  -> el + el + M+     nu_i = 7.468e9  1/s
+e  -> el + el + M_plus     nu_i = 7.468e9  1/s
 el -> e                nu_r = 1.741e11 1/s     (23x faster)
 ```
 
@@ -24,7 +24,7 @@ equations itself, so the reference always matches the chemistry that was run.
 
 # Running the example
 
-```mpirun -np <num_proc> main2d.*ex convergence.inputs```
+```mpirun -np <num_proc> main2d.*ex convergence.json```
 
 Every rank prints the same table of means over all realizations on all ranks to its `pout.*` file,
 one row per step handed to `advanceKMC`, with the columns
@@ -55,4 +55,4 @@ The algorithm and the solver parameters can be varied in the input script or on 
 e.g. `ItoKMCJSON.algorithm=ssa` or `initial_particles=1000`. `ssa` is exact and serves as a
 reference; the second-order `hybrid_midpoint` and `hybrid_prc` agree with it to within the sampling
 error, while the first-order Euler propagators carry a truncation error that is linear in the leap
-and hence in `prop_eps`.
+and hence in `prop_tol`.

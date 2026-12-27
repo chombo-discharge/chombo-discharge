@@ -1,6 +1,6 @@
 ebg 1
 
-# A live sphere of the given radius, centred on the axis at z = center.
+# A live sphere of the given radius, centered on the axis at z = center.
 param radius = 0.25
 param center = 0.3
 

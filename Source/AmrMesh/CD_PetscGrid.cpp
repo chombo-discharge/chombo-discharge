@@ -20,7 +20,6 @@
 // Chombo includes
 #include <CH_Timer.H>
 #include <AMRIO.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_PetscGrid.H>
@@ -70,12 +69,6 @@ PetscGrid::define(const Vector<RefCountedPtr<MFLevelGrid>>&              a_level
   if (m_verbose) {
     pout() << "PetscGrid::define" << endl;
   }
-
-  ParmParse pp("PetscGrid");
-
-  pp.query("verbose", m_verbose);
-  pp.query("debug", m_debug);
-  pp.query("profile", m_profile);
 
   CH_assert(a_finestLevel >= 0);
   CH_assert(a_numGhost >= 0);
@@ -714,7 +707,7 @@ PetscGrid::definePetscRows() noexcept
   }
 
   // The rows installed above are local to this rank. Offset them to global rows, then fill ghost cells so that they
-  // hold the global rows of neighbouring boxes, including boxes owned by other ranks.
+  // hold the global rows of neighboring boxes, including boxes owned by other ranks.
   for (int lvl = 0; lvl <= m_finestLevel; lvl++) {
     const DisjointBoxLayout& dbl  = m_levelGrids[lvl]->getGrids();
     const DataIterator&      dit  = dbl.dataIterator();

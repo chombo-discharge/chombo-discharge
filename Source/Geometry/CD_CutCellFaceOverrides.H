@@ -33,7 +33,7 @@ namespace PolyhedralEB {
  * quadrant across which the finer level filled a cell. A face onto a cell this level filled is closed, and what it gave
  * up becomes interface in the plane of that face; such a face stores no polygon, only that it is closed. With these the
  * body of every cut cell is a function of its own surface and its own entries here, and needs nothing from its
- * neighbours or from the finer level.
+ * neighbors or from the finer level.
  *
  * In two dimensions a face is a segment, and the finer level's description of it is its crossing, which the surface
  * already carries. What is left to store is which half of a face on a refinement boundary is closed, where the finer

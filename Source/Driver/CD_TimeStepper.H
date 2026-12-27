@@ -13,6 +13,11 @@
 #ifndef CD_TIMESTEPPER_H
 #define CD_TIMESTEPPER_H
 
+// Std includes
+#include <string>
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <CH_HDF5.H>
 
@@ -21,6 +26,10 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
+#include <CD_Registry.H>
+#include <CD_BuildContext.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -32,6 +41,14 @@
 class TimeStepper
 {
 public:
+  /**
+   * @brief The time stepper classes that a case can name, by name.
+   * @details The physics modules and custom applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<TimeStepper, BuildContext&>&
+  registry();
+
   /**
    * @brief Default constructor (does nothing)
    */
@@ -86,10 +103,21 @@ public:
   setupSolvers() = 0;
 
   /**
+   * @brief The solvers of the time stepper, each with the instance name its variables are published under.
+   * @details The defaults of allocate(), registerOperators(), writeCheckpointData(), readCheckpointData(),
+   * variables(), synchronizeSolverTimes() and preRegrid() act on these solvers, in this order. The list is only
+   * complete after setupSolvers(). The default is no solvers.
+   * @return The instance names and the solvers.
+   */
+  virtual std::vector<std::pair<std::string, Solver*>>
+  solvers() const;
+
+  /**
    * @brief Allocate data for the time stepper and solvers.
+   * @details The default allocates the data of each solver.
    */
   virtual void
-  allocate() = 0;
+  allocate();
 
   /**
    * @brief Fill solvers with initial data
@@ -117,9 +145,10 @@ public:
 
   /**
    * @brief Register operators to be used for the simulation
+   * @details The default registers the operators of each solver.
    */
   virtual void
-  registerOperators() = 0;
+  registerOperators();
 
   /**
    * @brief Parse runtime options
@@ -151,50 +180,67 @@ public:
   /**
    * @brief Declare the data that is written to a level of a checkpoint file.
    * @details Implement this routine for checkpointing data for restarts. This will typically call the solvers'
-   * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards.
+   * writeCheckpointLevel, and can declare more data. Driver writes the declared data afterwards. The default declares
+   * the data of each solver.
    * @param[in,out] a_checkpoint Data of the level.
    * @param[in]     a_lvl        Grid level.
    */
   virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const = 0;
+  writeCheckpointData(CheckpointData& a_checkpoint, int a_lvl) const;
 #endif
 
 #ifdef CH_USE_HDF5
   /**
    * @brief Declare the data that is read from a level of a checkpoint file.
    * @details Implement this routine for reading data for restarts. This will typically call the solvers'
-   * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards.
+   * readCheckpointLevel, with the same names as writeCheckpointData. Driver reads the declared data afterwards. The
+   * default declares the data of each solver.
    * @param[in,out] a_checkpoint Data of the level.
    * @param[in]     a_lvl        Grid level.
    */
   virtual void
-  readCheckpointData(CheckpointData& a_checkpoint, int a_lvl) = 0;
+  readCheckpointData(CheckpointData& a_checkpoint, int a_lvl);
 #endif
+
+  /**
+   * @brief The variables this time stepper publishes, its solvers' included, in plot order.
+   * @details The default publishes the variables of each solver under its instance name.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
+   * @brief Get the time of the time stepper, as last set by synchronizeSolverTimes().
+   * @return The time.
+   */
+  Real
+  getTime() const noexcept;
 
   /**
    * @brief Get the number of plot variables for this time stepper.
    * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
+   * @return The number of plot components of the variables that are plotted.
    */
-  virtual int
-  getNumberOfPlotVariables() const = 0;
+  int
+  getNumberOfPlotVariables() const;
 
   /**
    * @brief Get plot variable names.
-   * @return Names of plot variables written by this time stepper.
+   * @return Names of the plot components of the variables that are plotted.
    */
-  virtual Vector<std::string>
-  getPlotVariableNames() const = 0;
+  Vector<std::string>
+  getPlotVariableNames() const;
 
   /**
-   * @brief Write plot data to output holder.
+   * @brief Write the variables that are plotted to an output holder.
    * @param[in,out] a_output      Output data holder.
    * @param[in,out] a_icomp       Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level       Grid level
+   * @param[in]     a_outputRealm Realm where a_output belongs
+   * @param[in]     a_level       Grid level
    */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output, int& a_icomp, const std::string& a_outputRealm, int a_level) const = 0;
+  void
+  writePlotData(LevelData<EBCellFAB>& a_output, int& a_icomp, const std::string& a_outputRealm, int a_level) const;
 
   /**
    * @brief An option for calling special functions prior to plotting data.
@@ -250,9 +296,10 @@ public:
    * @param[in] a_step Time step
    * @param[in] a_time Time (in seconds)
    * @param[in] a_dt   Time step that was used.
+   * @details The default sets the time of the time stepper and of each solver.
    */
   virtual void
-  synchronizeSolverTimes(int a_step, Real a_time, Real a_dt) = 0;
+  synchronizeSolverTimes(int a_step, Real a_time, Real a_dt);
 
   /**
    * @brief Print a step report.
@@ -268,9 +315,10 @@ public:
    * include deallocating memory in case the regrid operation takes a lot of memory.
    * @param[in] a_lmin           The coarsest level that changes
    * @param[in] a_oldFinestLevel The finest level before the regrid.
+   * @details The default prepares each solver for the regrid.
    */
   virtual void
-  preRegrid(int a_lmin, int a_oldFinestLevel) = 0;
+  preRegrid(int a_lmin, int a_oldFinestLevel);
 
   /**
    * @brief Time stepper regrid method.
@@ -327,7 +375,10 @@ public:
    * implementation uses volume-based loads for the grid patches. If the user wants to load balance boxes on a realm,
    * this routine must be overwritten and he should compute loads for the various patches in a_grids and call
    * LoadBalancing::makeBalance on each level. It is up to the user/programmer to decide if load balancing should be
-   * done independently on each level, or if loads per MPI rank are accumulated across levels.
+   * done independently on each level, or if loads per MPI rank are accumulated across levels. The default takes the
+   * load of a box to be its number of cells and accumulates the per-rank loads (one Loads object) across levels, from
+   * coarsest to finest, so that the boxes on a level are assigned with the loads already given to each rank on coarser
+   * levels taken into account.
    */
   virtual void
   loadBalanceBoxes(Vector<Vector<int>>&             a_procs,

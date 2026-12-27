@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": -1,
+    "regrid_interval": 10,
+    "checkpoint_interval": -1,
+    "initial_regrids": 2,
+    "max_steps": 0,
+    "output_name": "petscregular2d",
+    "plot_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [0, 0, 0.0],
+    "hi_corner": [1, 1, 0.0],
+    "coarsest_domain": [32, 32, 0],
+    "max_eb_depth": 1,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.lo": ["dirichlet_custom"],
+      "bc.x.hi": ["dirichlet_custom"],
+      "bc.y.lo": ["dirichlet_custom"],
+      "bc.y.hi": ["neumann_custom"],
+      "kappa_source": false,
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 30,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plot_vars": ["phi"]
+    },
+    "tagger": {
+      "type": "RefinementBoxTagger",
+      "ref_boxes": [
+        {
+          "lo": [0.2, 0.2, 0.0],
+          "hi": [0.7, 0.7, 0.0],
+          "level": 1
+        },
+        {
+          "lo": [0.35, 0.35, 0.0],
+          "hi": [0.55, 0.55, 0.0],
+          "level": 2
+        },
+        {
+          "lo": [0.0, 0.0, 0.0],
+          "hi": [0.15, 0.15, 0.0],
+          "level": 2
+        },
+        {
+          "lo": [0.85, 0.85, 0.0],
+          "hi": [1.0, 1.0, 0.0],
+          "level": 2
+        }
+      ]
+    },
+    "rho": {
+      "kind": "expression",
+      "expr": "1e-10 * exp(-((pos.x + 0.5) * (pos.x + 0.5) + (pos.y + 0.5) * (pos.y + 0.5)) / (2 * 0.25 * 0.25))"
+    },
+    "sigma": {
+      "kind": "constant",
+      "value": 1e-10
+    }
+  },
+  "app": {
+    "amg": {
+      "type": "FieldSolverAMG",
+      "verbosity": 2,
+      "bc.x.lo": ["dirichlet_custom"],
+      "bc.x.hi": ["dirichlet_custom"],
+      "bc.y.lo": ["dirichlet_custom"],
+      "bc.y.hi": ["neumann_custom"],
+      "plot_vars": ["phi", "rho", "E"],
+      "use_regrid_slopes": true,
+      "ksp_type": "gmres",
+      "ksp_gmres_restart": 30,
+      "pc_type": "gamg",
+      "amg_smoother_ksp": "chebyshev",
+      "amg_smoother_pc": "sor",
+      "amg_smoother_its": 2,
+      "gamg_threshold": 0.02,
+      "gamg_aggressive_coarsening": 1,
+      "ksp_rtol": 1e-10,
+      "ksp_atol": 1e-50,
+      "ksp_max_iter": 200,
+      "petsc_verbosity": -1,
+      "kappa_source": false,
+      "eb_order": 1,
+      "eb_weight": 4,
+      "jump_bc": "natural"
+    },
+    "max_error_constant": 0.6,
+    "max_difference": 1e-08
+  }
+}
