@@ -107,6 +107,12 @@ public:
   CdrPlasmaJSON();
 
   /**
+   * @brief Constructor with the chemistry given inline instead of read from the chemistry file.
+   * @param[in] a_chemistry The chemistry, in the format of the chemistry file.
+   */
+  explicit CdrPlasmaJSON(const json& a_chemistry);
+
+  /**
    * @brief Dummy constructor. Leaves object in undefined state.
    * @details This constructor is present in order to allow new derived class of CdrPlasmaJSON that instantiate
    * without calling the all-defining base constructor. Such a class must call initializeEvaluationFlags() once its
@@ -990,7 +996,13 @@ protected:
   parseIntegrator();
 
   /**
-   * @brief Parse the JSON file
+   * @brief Set up species, transport data and reactions from the chemistry in m_json.
+   */
+  void
+  parseChemistry();
+
+  /**
+   * @brief Read the chemistry from the chemistry file.
    */
   virtual void
   parseJSON();

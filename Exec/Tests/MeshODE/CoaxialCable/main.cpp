@@ -12,7 +12,7 @@ main(int argc, char* argv[])
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
-  auto timestepper = RefCountedPtr<TimeStepper>(new MeshODEStepper<1>());
+  auto timestepper = RefCountedPtr<TimeStepper>(new MeshODEStepper());
   auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr));
 
   engine->setupAndRun();
