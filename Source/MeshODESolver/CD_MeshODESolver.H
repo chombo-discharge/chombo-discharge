@@ -17,8 +17,11 @@
 #include <array>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -26,7 +29,7 @@
  * @details The template parameter is the number of variables in y and f.
  */
 template <size_t N = 1>
-class MeshODESolver
+class MeshODESolver : public Solver
 {
 public:
   /**
@@ -84,6 +87,13 @@ public:
    */
   virtual void
   parseOptions() noexcept;
+
+  /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse run-time configurable class options.
@@ -210,7 +220,7 @@ public:
    * conservative coarsening.
    */
   virtual void
-  registerOperators() const noexcept;
+  registerOperators() noexcept;
 
   /**
    * @brief Set the realm for this solver.
@@ -266,6 +276,13 @@ public:
   getPlotVariableNames() const noexcept;
 
   /**
+   * @brief The variables this solver publishes: the solution and the right-hand side, with N components each.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Write plot data to output holder.
    * @param[in,out] a_output            Output data holder.
    * @param[in,out] a_icomp             Starting component in a_output to begin at.
@@ -283,20 +300,16 @@ public:
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]   a_level Grid level
    */
-#ifdef CH_USE_HDF5
   virtual void
   writeCheckpointLevel(CheckpointData& a_checkpoint, int a_level) const noexcept;
-#endif
 
   /**
    * @brief Read checkpoint data from HDF5 file.
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in] a_level Grid level
    */
-#ifdef CH_USE_HDF5
   virtual void
   readCheckpointLevel(CheckpointData& a_checkpoint, int a_level) noexcept;
-#endif
 
 protected:
   /**
@@ -343,12 +356,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name.
-   * @details This will be different for different implementations of CdrSolver
-   */
-  std::string m_className;
 
   /**
    * @brief Realm where solver is registered

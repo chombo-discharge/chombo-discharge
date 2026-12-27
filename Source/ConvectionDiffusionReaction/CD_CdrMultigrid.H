@@ -390,6 +390,13 @@ protected:
   computeKappaLphi(EBAMRCellData& a_kappaLphi, const EBAMRCellData& a_phi);
 
   /**
+   * @brief Add the options of the multigrid solver to a table.
+   * @param[in,out] a_table The table.
+   */
+  static void
+  addMultigridOptions(Options& a_table);
+
+  /**
    * @brief Parse solver settings for geometric multigrid
    */
   virtual void

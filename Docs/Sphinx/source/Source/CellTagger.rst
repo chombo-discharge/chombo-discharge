@@ -32,7 +32,7 @@ A part of the current C++ header file for ``CellTagger`` is included below, wher
    :language: c++
    :dedent: 2
    :caption: Header file for ``CellTagger``.
-   :lines: 51-64,73-84
+   :lines: 63-76,85-96
    :emphasize-lines: 6-7,13-14,25-26
 
 Implementing a new ``CellTagger``
@@ -66,16 +66,16 @@ Note that it is also useful to overwrite the function ``parseRuntimeOptions`` if
 Plot data
 _________
 
-It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is identical to the plot file interface in :ref:`Chap:TimeStepper`.
-The three functions below must then be implemented:
+It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is the same as the plot file interface in :ref:`Chap:TimeStepper`.
+The function below must then be overridden:
 
 .. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
    :language: c++
-   :lines: 92-117
+   :lines: 104-110
    :dedent: 2
-   :emphasize-lines: 5-6, 12-13, 22-23
 
-The interpretation of these functions is exactly the same as for :ref:`Chap:TimeStepper`, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
+It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
+The default implementation publishes no variables.
 
 Manual refinement and restriction
 ---------------------------------
