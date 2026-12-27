@@ -1,25 +1,26 @@
 ## Exec/Examples/Electrostatics/ProfiledSurface
 
-It was set up from $DISCHARGE_HOME/Physics/Electrostatics using
+This example solves the Poisson equation for the electric field around a live wheel electrode above a dielectric plate
+with a profiled surface (`profile_2d.ebg`, `profile_3d.ebg`), using `FieldSolverGMG`.
 
-```./setup.py -base_dir=Examples/Electrostatics -app_name=ProfiledSurface```
+Case files:
 
-To compile it in 2D and run it, type
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
 
-```make -s -j<num_proc> OPT=HIGH DIM=2 program```
+To run:
 
-```make -s -j<num_proc> OPT=HIGH DIM=3 program```
+```
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
+```
 
-To run it, type
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
 
-```mpirun -np <num_proc> program2d.*.ex example2d.inputs```
+## Output
 
-```mpirun -np <num_proc> program3d.*.ex example3d.inputs```
+Output is written to HDF5 files in the `plt` folder.
 
-# Output
-
-Output is given to HDF5 files in the plt folder.
-
-2D                  | 3D   
+2D                  | 3D
 :------------------:|:-------------------------:
 ![](2d.png)         |  ![](3d.png)

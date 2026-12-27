@@ -32,6 +32,8 @@
 #include <CD_FieldSolverMG.H>
 #include <CD_SurfaceODESolver.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -62,15 +64,9 @@ enum class SpeciesSubset
  * ItoKMCPhysics interface. Subclasses must implement `advance()` to define the time-integration scheme.
  * The default template arguments use standard chombo-discharge solver implementations.
  */
-template <typename I = ItoSolver, typename C = CdrCTU, typename R = McPhoto, typename F = FieldSolverMG>
 class ItoKMCStepper : public TimeStepper
 {
 public:
-  static_assert(std::is_base_of<ItoSolver, I>::value, "I must derive from ItoSolver");
-  static_assert(std::is_base_of<CdrSolver, C>::value, "C must derive from CdrSolver");
-  static_assert(std::is_base_of<McPhoto, R>::value, "R must derive from McPhoto");
-  static_assert(std::is_base_of<FieldSolver, F>::value, "F must derive from FieldSolver");
-
   /**
    * @brief Default constructor. Sets default options.
    */
@@ -79,13 +75,31 @@ public:
   /**
    * @brief Full constructor. Calls the other constructor
    * @param[in] a_physics Implementation of the Ito plasma physics model.
+   * @param[in] a_itoSolver   Name of the Ito solver class, empty if the physics has no Ito species.
+   * @param[in] a_cdrSolver   Name of the CDR solver class, empty if the physics has no CDR or solid species.
+   * @param[in] a_rteSolver   Name of the radiative transfer solver class, which must be a McPhoto, empty if the physics
+   *                          has no photon species.
+   * @param[in] a_fieldSolver Name of the field solver class.
    */
-  ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics) noexcept;
+  ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                const std::string&            a_itoSolver,
+                const std::string&            a_cdrSolver,
+                const std::string&            a_rteSolver,
+                const std::string&            a_fieldSolver) noexcept;
 
   /**
    * @brief Destructor
    */
   virtual ~ItoKMCStepper() noexcept;
+
+  /**
+   * @brief The options that every ItoKMC stepper reads, to which a stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
 
   /**
    * @brief Parse options
@@ -110,6 +124,13 @@ public:
    */
   virtual void
   setupSolvers() noexcept override;
+
+  /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill solvers with initial data
@@ -151,16 +172,6 @@ public:
 
 #ifdef CH_USE_HDF5
   /**
-   * @brief Write checkpoint data to file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    Grid level.
-   */
-  virtual void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const noexcept override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
    * @brief Read checkpoint data from file
    * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
    * @param[in]    a_lvl    Grid level
@@ -170,31 +181,11 @@ public:
 #endif
 
   /**
-   * @brief Get number of plot variables for the output file.
-   * @return Total number of plot variables contributed by all solvers and the physics model.
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const noexcept override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const noexcept override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output Output data holder.
-   * @param[in,out] a_icomp  Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level  Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const noexcept override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Get computational loads to be checkpointed.
@@ -317,6 +308,13 @@ public:
                    const int                        a_finestLevel) override;
 
   /**
+   * @brief Get the plasma physics.
+   * @return The plasma physics.
+   */
+  const RefCountedPtr<ItoKMCPhysics>&
+  getPhysics() const noexcept;
+
+  /**
    * @brief Set voltage used for the simulation
    * @param[in] a_voltage Voltage
    * @note This should be done BEFORE calling setupSolvers.
@@ -403,6 +401,29 @@ protected:
   std::string m_name;
 
   /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  virtual const Options&
+  stepperOptions() const = 0;
+
+  /**
+   * @brief Read the stepper block of the case.
+   * @return The validated block.
+   */
+  Case::Json
+  caseBlock() const;
+
+  /**
+   * @brief Get an option from the stepper block.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
+
+  /**
    * @brief Phase where we solve for the plasma.
    * @note This is hardcoded to phase::gas
    */
@@ -433,6 +454,26 @@ protected:
    * @brief Field solver.
    */
   RefCountedPtr<FieldSolver> m_fieldSolver;
+
+  /**
+   * @brief Name of the Ito solver class.
+   */
+  std::string m_itoSolverType;
+
+  /**
+   * @brief Name of the CDR solver class.
+   */
+  std::string m_cdrSolverType;
+
+  /**
+   * @brief Name of the radiative transfer solver class.
+   */
+  std::string m_rteSolverType;
+
+  /**
+   * @brief Name of the field solver class.
+   */
+  std::string m_fieldSolverType;
 
   /**
    * @brief Surface charge solver.
@@ -1995,8 +2036,13 @@ protected:
 } // namespace ItoKMC
 } // namespace Physics
 
-#include <CD_NamespaceFooter.H>
+template <class T>
+T
+Physics::ItoKMC::ItoKMCStepper::option(const std::string& a_key) const
+{
+  return this->stepperOptions().value<T>(this->caseBlock(), a_key);
+}
 
-#include <CD_ItoKMCStepperImplem.H>
+#include <CD_NamespaceFooter.H>
 
 #endif

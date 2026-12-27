@@ -1,0 +1,9 @@
+ebg 1
+
+# A coaxial cable, as circles around the origin: an outer electrode of radius 0.75 (live).
+
+material outer_metal { kind = "electrode", live = true }
+
+object overlay {
+  region outer = complement(sphere((0, 0, 0), 0.75)) material outer_metal
+}
