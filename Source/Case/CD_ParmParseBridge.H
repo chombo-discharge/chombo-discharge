@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * @file   CD_ParmParseBridge.H
+ * @brief  Feeds a case to the classes that still read ParmParse.
+ * @author Robert Marskar
+ */
+
+#ifndef CD_PARMPARSEBRIDGE_H
+#define CD_PARMPARSEBRIDGE_H
+
+// Std includes
+#include <string>
+
+// Our includes
+#include <CD_Case.H>
+#include <CD_NamespaceHeader.H>
+
+/**
+ * @brief Flattens a case into ParmParse's table, for the classes that read ParmParse.
+ * @details Each block of the case is the options of one class, and its keys are written with that class's ParmParse
+ * prefix:
+ * - driver, mesh, geometry and random are the Driver, AmrMesh, ComputationalGeometry and Random options, and
+ *   geometry.polyhedral those of PolyhedralGeometryShop.
+ * - stepper holds the stepper's options, with its class as type. Its blocks field, cdr, ito, rte, physics and tagger
+ *   hold the options of the classes chosen for those roles, each with its class as type. The cdr, ito and rte blocks
+ *   hold the options shared by every species in a "*" block. A field block of type FieldSolverMG holds the options of
+ *   its stages in gmg and amg blocks. The blocks surface, tracer and ode hold the SurfaceODESolver,
+ *   TracerParticleSolver and MeshODESolver options.
+ * - app holds options that applications read themselves: each block's key is its prefix, and a key that is not a block
+ *   has no prefix.
+ *
+ * Inside a block, a key is written as it stands, so a key may contain dots (bc.x.lo). A value is a scalar or an array
+ * of scalars. Reals are written in the shortest form that reads back to the same value.
+ */
+namespace ParmParseBridge {
+/**
+ * @brief Flatten a case into the text of an input file.
+ * @param[in] a_case The case.
+ * @return The input file text.
+ */
+std::string
+flatten(const Case::Json& a_case);
+
+/**
+ * @brief Replace ParmParse's table with the flattened case.
+ * @param[in] a_case The case.
+ */
+void
+define(const Case& a_case);
+
+/**
+ * @brief Report the keys of the case that no class has read.
+ * @details Keys that are read only later in a run, or only by some builds, are not reported.
+ */
+void
+reportUnread();
+} // namespace ParmParseBridge
+
+#include <CD_NamespaceFooter.H>
+
+#endif
