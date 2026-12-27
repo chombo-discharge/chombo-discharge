@@ -7,15 +7,16 @@ ItoKMCJSON.unknown_keys       = abort             ## 'warn' or 'abort' on JSON k
 
 # Kinetic Monte Carlo solver settings.
 # --------------------------------------
-ItoKMCJSON.max_new_particles     = 16       ## Maximum number of computational particles to produce in reaction step
-ItoKMCJSON.max_new_photons       = 256      ## Maximum number of computational photons to produce in reaction step
-ItoKMCJSON.crit_num              = 5        ## How many firings away from a Negative particle number?
-ItoKMCJSON.prop_eps              = 500.0    ## Maximum relative change in propensity function
-ItoKMCJSON.SSA_num               = 5        ## How many SSA steps to run when tau-leaping is inefficient
-ItoKMCJSON.SSA_lim               = 2.0      ## When to enter SSA instead of tau-leaping
-ItoKMCJSON.max_iter              = 5        ## Maximum number of iterations for implicit algorithms
-ItoKMCJSON.exit_tolerance        = 1.E-6    ## Exit tolerance for implicit algorithms
-ItoKMCJSON.algorithm             = prc      ## Integration algorithm to use
+ItoKMCJSON.max_new_particles      = 16       ## Maximum number of computational particles to produce in reaction step
+ItoKMCJSON.max_new_photons        = 256      ## Maximum number of computational photons to produce in reaction step
+ItoKMCJSON.crit_num               = 5        ## How many firings away from a Negative particle number?
+ItoKMCJSON.prop_eps               = 500.0    ## Maximum relative change in propensity function
+ItoKMCJSON.SSA_num                = 5        ## How many SSA steps to run when tau-leaping is inefficient
+ItoKMCJSON.SSA_lim                = 2.0      ## When to enter SSA instead of tau-leaping
+ItoKMCJSON.max_iter               = 5        ## Maximum number of iterations for implicit algorithms
+ItoKMCJSON.exit_tolerance         = 1.E-6    ## Exit tolerance for implicit algorithms
+ItoKMCJSON.min_reaction_kappa     = 0.1      ## Floor on the cut-cell volume fraction in the reaction volume of higher-order reactions
+ItoKMCJSON.algorithm              = prc      ## Integration algorithm to use
 
 # Other numerical settings
 # --------------------------

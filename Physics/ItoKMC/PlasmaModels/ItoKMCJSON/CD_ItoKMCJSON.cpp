@@ -42,6 +42,7 @@ ItoKMCJSON::ItoKMCJSON() : m_verbose(false), m_previewRates(false), m_abortOnUnk
   this->parsePPC();
   this->parseDebug();
   this->parseAlgorithm();
+  this->parseReactionVolume();
   this->parseJSON();
 
   // Initialize the gas law and background species
@@ -111,6 +112,7 @@ ItoKMCJSON::parseRuntimeOptions() noexcept
   this->parsePPC();
   this->parseDebug();
   this->parseAlgorithm();
+  this->parseReactionVolume();
 }
 
 std::string
@@ -441,6 +443,23 @@ ItoKMCJSON::parseVerbose() noexcept
   ParmParse pp(m_className.c_str());
 
   pp.get("verbose", m_verbose);
+}
+
+void
+ItoKMCJSON::parseReactionVolume() noexcept
+{
+  CH_TIME("ItoKMCJSON::parseReactionVolume");
+  if (m_verbose) {
+    pout() << m_className + "::parseReactionVolume" << endl;
+  }
+
+  ParmParse pp(m_className.c_str());
+
+  pp.get("min_reaction_kappa", m_minReactionKappa);
+
+  if (!(m_minReactionKappa > 0.0 && m_minReactionKappa <= 1.0)) {
+    MayDay::Abort("ItoKMCJSON::parseReactionVolume - 'min_reaction_kappa' must be in (0, 1]");
+  }
 }
 
 void
@@ -4791,7 +4810,7 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
                                 const Vector<RealVect>&                          a_gradPhi,
                                 const Real                                       a_dt,
                                 const RealVect&                                  a_dx,
-                                const Real /*a_kappa*/) const noexcept
+                                const Real                                       a_kappa) const noexcept
 {
 #ifndef NDEBUG
   this->checkMolarFraction(a_pos);
@@ -4799,9 +4818,11 @@ ItoKMCJSON::updateReactionRates(std::vector<std::shared_ptr<const KMCReaction>>&
 
   // Update basic reaction rates.
   const Real E = a_E.vectorLength();
-  // The volume of the cell, the ring at the cell's radius in an axisymmetric build. The position is the cell centre in
-  // regular cells.
-  const Real V = Measure::cellVolume(a_pos, a_dx);
+  // The reaction volume that the higher-order propensities divide by: the cell volume, or the ring at the cell's radius
+  // in an axisymmetric build, scaled by the volume fraction. The volume fraction is floored at m_minReactionKappa
+  // because the particle count in a sliver cell does not shrink with its volume fraction, and dividing by a near-zero
+  // volume would make the propensities arbitrarily large. The position is the cell centre in regular cells.
+  const Real V = std::max(a_kappa, m_minReactionKappa) * Measure::cellVolume(a_pos, a_dx);
 
   for (int i = 0; i < a_kmcReactions.size(); i++) {
     a_kmcReactions[i]->rate() = m_kmcReactionRates[i](E, V, a_dx, a_dt, a_pos, a_numParticles);

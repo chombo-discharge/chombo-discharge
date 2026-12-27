@@ -425,6 +425,10 @@ Note that if the reaction was :math:`A + A\xrightarrow{c_2}\varnothing` then the
 
 since there are :math:`\frac{1}{2}X_A\left(X_A-1\right)` distinct pairs of particles of type :math:`A`.
 Likewise, the fluid rate coefficient would be :math:`k_2 = c_2\Delta V/2`.
+In a cut cell with volume fraction :math:`\kappa` the particles occupy only the fluid volume :math:`\kappa\Delta V`.
+``ItoKMCJSON`` uses :math:`\max(\kappa, \kappa_{\textrm{min}})\Delta V` as the reaction volume, where :math:`\kappa_{\textrm{min}}` is set by ``ItoKMCJSON.min_reaction_kappa`` (default 0.1).
+The floor is needed because the particle count in a sliver cell does not shrink with :math:`\kappa`, so dividing by :math:`\kappa\Delta V` there would make the propensities arbitrarily large.
+Setting ``min_reaction_kappa = 1`` uses the whole Cartesian cell.
 
 The distinction between KMC and fluid rates is an important one; the reaction representation used in the Îto-KMC model only operates with the KMC rates :math:`c_j`, and it is up to the user to ensure that these are consistent with the fluid limit.
 Internally, these reactions are implemented through the dual state KMC implementation, see :ref:`Chap:KineticMonteCarlo`.
