@@ -17,6 +17,8 @@
 #include <optional>
 
 // Our includes
+#include <CD_Registry.H>
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_ItoSpecies.H>
@@ -29,6 +31,7 @@
 #include <CD_ParticleManagement.H>
 #include <CD_IrregularDeposition.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -41,6 +44,13 @@
 class ItoSolver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<ItoSolver>&
+  registry();
+
   /**
    * @brief Enum class for distinguishing various types of particle containers.
    * @details This exists because the ItoSolver can partition particles into various containers, which is very useful
@@ -130,6 +140,13 @@ public:
    */
   virtual void
   parseOptions();
+
+  /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse class runtime configurable options.
@@ -604,6 +621,16 @@ public:
    */
   virtual Vector<std::string>
   getPlotVariableNames() const;
+
+  /**
+   * @brief The variables this solver publishes: the density, the diffusion coefficient and its gradient, the velocity,
+   * the particles of each container deposited on the mesh, and the energy density and average energy.
+   * @details The diffusion coefficient is published only if the solver is diffusive, its gradient only if the gradient
+   * drift is also on, and the velocity only if the solver is mobile.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Write plot data
@@ -1423,6 +1450,32 @@ protected:
   std::string m_className;
 
   /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable = nullptr;
+
+  /**
+   * @brief The block of the solver (stepper.ito), as last read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
+
+  /**
    * @brief Truncation value for normal distribution.
    * @details This is used when drawing numbers from the Gaussian distribution, replacing all values above
    * m_normalDistributionTruncation by m_normalDistributionTruncation.
@@ -2038,6 +2091,15 @@ protected:
             bool                  a_interpToCentroids,
             bool                  a_interpGhost) const noexcept;
 };
+
+template <class T>
+T
+ItoSolver::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

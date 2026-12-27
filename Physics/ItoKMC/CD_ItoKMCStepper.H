@@ -62,15 +62,9 @@ enum class SpeciesSubset
  * ItoKMCPhysics interface. Subclasses must implement `advance()` to define the time-integration scheme.
  * The default template arguments use standard chombo-discharge solver implementations.
  */
-template <typename I = ItoSolver, typename C = CdrCTU, typename R = McPhoto, typename F = FieldSolverMG>
 class ItoKMCStepper : public TimeStepper
 {
 public:
-  static_assert(std::is_base_of<ItoSolver, I>::value, "I must derive from ItoSolver");
-  static_assert(std::is_base_of<CdrSolver, C>::value, "C must derive from CdrSolver");
-  static_assert(std::is_base_of<McPhoto, R>::value, "R must derive from McPhoto");
-  static_assert(std::is_base_of<FieldSolver, F>::value, "F must derive from FieldSolver");
-
   /**
    * @brief Default constructor. Sets default options.
    */
@@ -79,8 +73,16 @@ public:
   /**
    * @brief Full constructor. Calls the other constructor
    * @param[in] a_physics Implementation of the Ito plasma physics model.
+   * @param[in] a_itoSolver   Name of the Ito solver class.
+   * @param[in] a_cdrSolver   Name of the CDR solver class.
+   * @param[in] a_rteSolver   Name of the radiative transfer solver class, which must be a McPhoto.
+   * @param[in] a_fieldSolver Name of the field solver class.
    */
-  ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics) noexcept;
+  ItoKMCStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                const std::string&            a_itoSolver,
+                const std::string&            a_cdrSolver,
+                const std::string&            a_rteSolver,
+                const std::string&            a_fieldSolver) noexcept;
 
   /**
    * @brief Destructor
@@ -170,31 +172,11 @@ public:
 #endif
 
   /**
-   * @brief Get number of plot variables for the output file.
-   * @return Total number of plot variables contributed by all solvers and the physics model.
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const noexcept override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const noexcept override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output Output data holder.
-   * @param[in,out] a_icomp  Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level  Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const noexcept override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Get computational loads to be checkpointed.
@@ -433,6 +415,26 @@ protected:
    * @brief Field solver.
    */
   RefCountedPtr<FieldSolver> m_fieldSolver;
+
+  /**
+   * @brief Name of the Ito solver class.
+   */
+  std::string m_itoSolverType;
+
+  /**
+   * @brief Name of the CDR solver class.
+   */
+  std::string m_cdrSolverType;
+
+  /**
+   * @brief Name of the radiative transfer solver class.
+   */
+  std::string m_rteSolverType;
+
+  /**
+   * @brief Name of the field solver class.
+   */
+  std::string m_fieldSolverType;
 
   /**
    * @brief Surface charge solver.
@@ -1996,7 +1998,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCStepperImplem.H>
 
 #endif

@@ -23,15 +23,22 @@ namespace ItoKMC {
 /**
  * @brief Implementation of ItoKMCGodunovStepper that also evaluates the background field at every regrid/time step.
  */
-template <typename I = ItoSolver, typename C = CdrCTU, typename R = McPhoto, typename F = FieldSolverMG>
-class ItoKMCBackgroundEvaluator : public ItoKMCGodunovStepper<I, C, R, F>
+class ItoKMCBackgroundEvaluator : public ItoKMCGodunovStepper
 {
 public:
   /**
    * @brief Constructor.
    * @param[in] a_physics Physics kernel that will be used.
+   * @param[in] a_itoSolver   Name of the Ito solver class.
+   * @param[in] a_cdrSolver   Name of the CDR solver class.
+   * @param[in] a_rteSolver   Name of the radiative transfer solver class, which must be a McPhoto.
+   * @param[in] a_fieldSolver Name of the field solver class.
    */
-  ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics>& a_physics) noexcept;
+  ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                            const std::string&            a_itoSolver,
+                            const std::string&            a_cdrSolver,
+                            const std::string&            a_rteSolver,
+                            const std::string&            a_fieldSolver) noexcept;
 
   /**
    * @brief Post-initialization operations. Computes the background field.
@@ -179,7 +186,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCBackgroundEvaluatorImplem.H>
 
 #endif

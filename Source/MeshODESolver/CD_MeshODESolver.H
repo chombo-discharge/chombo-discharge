@@ -17,8 +17,10 @@
 #include <array>
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -84,6 +86,13 @@ public:
    */
   virtual void
   parseOptions() noexcept;
+
+  /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse run-time configurable class options.
@@ -266,6 +275,13 @@ public:
   getPlotVariableNames() const noexcept;
 
   /**
+   * @brief The variables this solver publishes: the solution and the right-hand side, with N components each.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Write plot data to output holder.
    * @param[in,out] a_output            Output data holder.
    * @param[in,out] a_icomp             Starting component in a_output to begin at.
@@ -349,6 +365,32 @@ protected:
    * @details This will be different for different implementations of CdrSolver
    */
   std::string m_className;
+
+  /**
+   * @brief The options the solver reads its block with.
+   */
+  const Options* m_optionsTable = nullptr;
+
+  /**
+   * @brief The block of the solver (stepper.ode), as last read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief Read the block of the solver into m_caseBlock, reporting changes to options that cannot change while
+   * running.
+   */
+  void
+  readCaseBlock();
+
+  /**
+   * @brief Get an option from the block of the solver.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Realm where solver is registered
