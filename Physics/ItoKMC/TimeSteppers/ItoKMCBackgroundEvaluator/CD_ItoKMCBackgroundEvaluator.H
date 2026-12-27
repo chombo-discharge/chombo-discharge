@@ -23,15 +23,30 @@ namespace ItoKMC {
 /**
  * @brief Implementation of ItoKMCGodunovStepper that also evaluates the background field at every regrid/time step.
  */
-template <typename I = ItoSolver, typename C = CdrCTU, typename R = McPhoto, typename F = FieldSolverMG>
-class ItoKMCBackgroundEvaluator : public ItoKMCGodunovStepper<I, C, R, F>
+class ItoKMCBackgroundEvaluator : public ItoKMCGodunovStepper
 {
 public:
   /**
    * @brief Constructor.
    * @param[in] a_physics Physics kernel that will be used.
+   * @param[in] a_itoSolver   Name of the Ito solver class, empty if the physics has no Ito species.
+   * @param[in] a_cdrSolver   Name of the CDR solver class, empty if the physics has no CDR or solid species.
+   * @param[in] a_rteSolver   Name of the radiative transfer solver class, which must be a McPhoto, empty if the physics
+   * has no photon species.
+   * @param[in] a_fieldSolver Name of the field solver class.
    */
-  ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics>& a_physics) noexcept;
+  ItoKMCBackgroundEvaluator(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                            const std::string&            a_itoSolver,
+                            const std::string&            a_cdrSolver,
+                            const std::string&            a_rteSolver,
+                            const std::string&            a_fieldSolver) noexcept;
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Post-initialization operations. Computes the background field.
@@ -75,6 +90,12 @@ public:
   computeDt() override;
 
 protected:
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  const Options&
+  stepperOptions() const override;
   /**
    * @brief Exit criterion for maximum field -- if the background field changes by this much the simulation is
    * terminated.
@@ -179,7 +200,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCBackgroundEvaluatorImplem.H>
 
 #endif

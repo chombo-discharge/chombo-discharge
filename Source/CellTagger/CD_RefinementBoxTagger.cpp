@@ -35,11 +35,20 @@ RefinementBoxTagger::~RefinementBoxTagger() noexcept
   CH_TIME("RefinementBoxTagger::~RefinementBoxTagger");
 }
 
+const Options&
+RefinementBoxTagger::options()
+{
+  static const Options table = CellTagger::baseOptions("RefinementBoxTagger", "Refines boxes to given levels");
+
+  return table;
+}
+
 void
 RefinementBoxTagger::parseOptions()
 {
   CH_TIME("RefinementBoxTagger::parseOptions");
 
+  this->readCaseBlock(RefinementBoxTagger::options(), "RefinementBoxTagger");
   this->parseVerbosity();
   this->parseRefinementBoxes();
   this->parseBuffer();
