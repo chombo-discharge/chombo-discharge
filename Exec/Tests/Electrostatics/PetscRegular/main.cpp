@@ -218,7 +218,7 @@ main(int argc, char* argv[])
     ppStepper.get("realm", realm);
 
     auto tagger      = RefCountedPtr<CellTagger>(new RefinementBoxTagger(amr, realm));
-    auto timestepper = RefCountedPtr<FieldStepper<FieldSolverGMG>>(new FieldStepper<FieldSolverGMG>());
+    auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
     auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
     engine->setupAndRun();

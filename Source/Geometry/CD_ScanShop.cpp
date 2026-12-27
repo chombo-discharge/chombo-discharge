@@ -15,10 +15,10 @@
 
 // Chombo includes
 #include <BRMeshRefine.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_ScanShop.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
 
@@ -47,12 +47,12 @@ ScanShop::ScanShop(const BaseIF&        a_localGeom,
   ScanShop::makeDomains(a_dx, a_probLo, a_finestDomain, a_scanLevel);
 
   // These are settings that I want to hide from the user.
-  ParmParse pp("ScanShop");
+  const Case::Json block = ParmParseBridge::block("geometry.scan", ScanShop::options(), "ScanShop");
 
-  std::string str;
-  pp.query("profile", m_profile);
-  pp.query("distance_skip", m_distanceSkip);
-  pp.query("box_sorting", str);
+  m_profile      = ScanShop::options().value<bool>(block, "profile");
+  m_distanceSkip = ScanShop::options().value<bool>(block, "distance_skip");
+
+  const std::string str = ScanShop::options().value<std::string>(block, "box_sorting");
 
   if (str == "none") {
     m_boxSorting = BoxSorting::None;
@@ -71,6 +71,24 @@ ScanShop::ScanShop(const BaseIF&        a_localGeom,
   }
 
   m_timer = Timer("ScanShop");
+}
+
+const Options&
+ScanShop::options()
+{
+  static const Options table = Options("scan", "Options of the chombo-discharge geometry generator")
+                                 .add<bool>("profile", "Report the timings of the geometry generation")
+                                 .defaultValue(false)
+                                 .advanced()
+                                 .add<bool>("distance_skip", "Skip boxes by the distance to the surface")
+                                 .defaultValue(false)
+                                 .advanced()
+                                 .add<std::string>("box_sorting", "Ordering of the boxes before load balancing")
+                                 .defaultValue(std::string("morton"))
+                                 .choices({"none", "std", "morton", "hilbert", "shuffle"})
+                                 .advanced();
+
+  return table;
 }
 
 ScanShop::~ScanShop()

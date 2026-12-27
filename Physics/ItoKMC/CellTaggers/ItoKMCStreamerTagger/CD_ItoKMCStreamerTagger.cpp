@@ -5,13 +5,10 @@
  */
 
 /**
- * @file   CD_ItoKMCStreamerTaggerImplem.H
+ * @file   CD_ItoKMCStreamerTagger.cpp
  * @brief  Implementation of CD_ItoKMCStreamerTagger.H
  * @author Robert Marskar
  */
-
-#ifndef CD_ITOKMCSTREAMERTAGGERIMPLEM_H
-#define CD_ITOKMCSTREAMERTAGGERIMPLEM_H
 
 // Chombo includes
 #include <ParmParse.H>
@@ -22,8 +19,7 @@
 
 using namespace Physics::ItoKMC;
 
-template <typename S>
-ItoKMCStreamerTagger<S>::ItoKMCStreamerTagger() noexcept
+ItoKMCStreamerTagger::ItoKMCStreamerTagger() noexcept
 {
   CH_TIME("ItoKMCStreamerTagger::ItoKMCStreamerTagger");
 
@@ -31,15 +27,13 @@ ItoKMCStreamerTagger<S>::ItoKMCStreamerTagger() noexcept
   this->m_numTagFields = 2;
 }
 
-template <typename S>
-ItoKMCStreamerTagger<S>::~ItoKMCStreamerTagger() noexcept
+ItoKMCStreamerTagger::~ItoKMCStreamerTagger() noexcept
 {}
 
-template <typename S>
-ItoKMCStreamerTagger<S>::ItoKMCStreamerTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-                                              const RefCountedPtr<S>&             a_timeStepper,
-                                              const RefCountedPtr<AmrMesh>&       a_amr) noexcept
-  : ItoKMCStreamerTagger<S>()
+ItoKMCStreamerTagger::ItoKMCStreamerTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
+                                           const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
+                                           const RefCountedPtr<AmrMesh>&       a_amr) noexcept
+  : ItoKMCStreamerTagger()
 {
   CH_TIME("ItoKMCStreamerTagger::ItoKMCStreamerTagger");
   if (this->m_verbosity > 5) {
@@ -49,9 +43,8 @@ ItoKMCStreamerTagger<S>::ItoKMCStreamerTagger(const RefCountedPtr<ItoKMCPhysics>
   this->define(a_physics, a_timeStepper, a_amr);
 }
 
-template <typename S>
 void
-ItoKMCStreamerTagger<S>::parseOptions() noexcept
+ItoKMCStreamerTagger::parseOptions() noexcept
 {
   CH_TIME("ItoKMCStreamerTagger::parseOptions");
   if (this->m_verbosity > 5) {
@@ -71,9 +64,8 @@ ItoKMCStreamerTagger<S>::parseOptions() noexcept
   pp.get("max_coarsen_lvl", this->m_maxCoarsenLevel);
 }
 
-template <typename S>
 void
-ItoKMCStreamerTagger<S>::parseRuntimeOptions() noexcept
+ItoKMCStreamerTagger::parseRuntimeOptions() noexcept
 {
   CH_TIME("ItoKMCStreamerTagger::parseRuntimeOptions");
   if (this->m_verbosity > 5) {
@@ -93,17 +85,16 @@ ItoKMCStreamerTagger<S>::parseRuntimeOptions() noexcept
   pp.get("max_coarsen_lvl", this->m_maxCoarsenLevel);
 }
 
-template <typename S>
 Vector<Real>
-ItoKMCStreamerTagger<S>::computeTagFields(const RealVect& a_pos,
-                                          const Real      a_time,
-                                          const RealVect& a_dx,
-                                          const RealVect& a_E,
-                                          const Real      a_minE,
-                                          const Real      a_maxE,
-                                          const RealVect& a_gradE,
-                                          const Real      a_minGradE,
-                                          const Real      a_maxGradE) const noexcept
+ItoKMCStreamerTagger::computeTagFields(const RealVect& a_pos,
+                                       const Real      a_time,
+                                       const RealVect& a_dx,
+                                       const RealVect& a_E,
+                                       const Real      a_minE,
+                                       const Real      a_maxE,
+                                       const RealVect& a_gradE,
+                                       const Real      a_minGradE,
+                                       const Real      a_maxGradE) const noexcept
 {
   Vector<Real> tagFields(this->m_numTagFields);
 
@@ -115,14 +106,13 @@ ItoKMCStreamerTagger<S>::computeTagFields(const RealVect& a_pos,
   return tagFields;
 }
 
-template <typename S>
 bool
-ItoKMCStreamerTagger<S>::coarsenCell(const RealVect&         a_pos,
-                                     const Real              a_time,
-                                     const RealVect&         a_dx,
-                                     const int               a_lvl,
-                                     const Vector<Real>&     a_tagFields,
-                                     const Vector<RealVect>& a_gradTagFields) const noexcept
+ItoKMCStreamerTagger::coarsenCell(const RealVect&         a_pos,
+                                  const Real              a_time,
+                                  const RealVect&         a_dx,
+                                  const int               a_lvl,
+                                  const Vector<Real>&     a_tagFields,
+                                  const Vector<RealVect>& a_gradTagFields) const noexcept
 {
   bool coarsen = false;
 
@@ -143,14 +133,13 @@ ItoKMCStreamerTagger<S>::coarsenCell(const RealVect&         a_pos,
   return coarsen;
 }
 
-template <typename S>
 bool
-ItoKMCStreamerTagger<S>::refineCell(const RealVect&         a_pos,
-                                    const Real              a_time,
-                                    const RealVect&         a_dx,
-                                    const int               a_lvl,
-                                    const Vector<Real>&     a_tagFields,
-                                    const Vector<RealVect>& a_gradTagFields) const noexcept
+ItoKMCStreamerTagger::refineCell(const RealVect&         a_pos,
+                                 const Real              a_time,
+                                 const RealVect&         a_dx,
+                                 const int               a_lvl,
+                                 const Vector<Real>&     a_tagFields,
+                                 const Vector<RealVect>& a_gradTagFields) const noexcept
 {
   const Real     E       = a_tagFields[0];
   const Real     alphaDx = a_tagFields[1];
@@ -164,5 +153,3 @@ ItoKMCStreamerTagger<S>::refineCell(const RealVect&         a_pos,
 }
 
 #include <CD_NamespaceFooter.H>
-
-#endif

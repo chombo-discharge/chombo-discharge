@@ -19,7 +19,7 @@ The file fills in the class members specified in :numref:`ComputationalGeometryM
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of ``ComputationalGeometry`` that describe the geometry. The highlighted members are filled in from the file.
-   :lines: 529-611
+   :lines: 544-626
    :emphasize-lines: 55, 60, 83
    :dedent: 2
 
@@ -96,7 +96,7 @@ It is possible to retrieve the implicit functions for the electrodes and dielect
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :caption: Member functions for retrieving the defined electrodes and dielectrics. 
    :language: c++
-   :lines: 122-134
+   :lines: 137-149
    :dedent: 2
 
 Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
