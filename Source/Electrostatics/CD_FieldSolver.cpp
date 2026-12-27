@@ -1403,6 +1403,7 @@ FieldSolver::writePlotFile()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           DischargeIO::getUseProbLo(),
                            m_amr->getFinestLevel() + 1,
                            numPlotGhost);
 #endif
@@ -1482,29 +1483,103 @@ FieldSolver::writePlotData(LevelData<EBCellFAB>& a_output,
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  // This routine always outputs data on the centroid. If the data was defined on the center we move it to the centroid
-  // (but not forcefully)
+  this->makeVariables(a_forceNoInterp).writePlotData(a_output, a_comp, a_outputRealm, a_level);
+}
+
+VariableTable
+FieldSolver::variables() const
+{
+  CH_TIME("FieldSolver::variables");
+  if (m_verbosity > 5) {
+    pout() << "FieldSolver::variables" << endl;
+  }
+
+  return this->makeVariables(false);
+}
+
+VariableTable
+FieldSolver::makeVariables(const bool a_forceNoInterp) const
+{
+  CH_TIME("FieldSolver::makeVariables");
+  if (m_verbosity > 5) {
+    pout() << "FieldSolver::makeVariables" << endl;
+  }
+
+  // Plotting writes the potential and the field on the centroids. If they are stored on the centers they are moved to
+  // the centroids, unless a_forceNoInterp is true.
   const bool doInterp = (m_dataLocation == Location::Cell::Center) && !a_forceNoInterp;
 
-  // Add phi to output
-  if (m_plotPotential) {
-    this->writeMultifluidData(a_output, a_comp, m_potential, phase::gas, a_outputRealm, a_level, doInterp);
+  const auto multifluid =
+    [this](const MFAMRCellData& a_data, const phase::which_phase a_phase, const bool a_interp) -> VariableTable::Plot {
+    const MFAMRCellData* data = &a_data;
+
+    return [this, data, a_phase, a_interp](LevelData<EBCellFAB>& a_output,
+                                           int&                  a_comp,
+                                           const std::string&    a_outputRealm,
+                                           const int             a_level) -> void {
+      this->writeMultifluidData(a_output, a_comp, *data, a_phase, a_outputRealm, a_level, a_interp);
+    };
+  };
+
+  std::vector<std::string> fieldNames    = {"x-Electric field", "y-Electric field"};
+  std::vector<std::string> fieldSolNames = {"x-Electric field solid", "y-Electric field solid"};
+
+  if (SpaceDim == 3) {
+    fieldNames.emplace_back("z-Electric field");
+    fieldSolNames.emplace_back("z-Electric field solid");
   }
-  if (m_plotRho) {
-    this->writeMultifluidData(a_output, a_comp, m_rho, phase::gas, a_outputRealm, a_level, false);
-  }
-  if (m_plotSigma) {
-    this->writeSurfaceData(a_output, a_comp, *m_sigma[a_level], a_outputRealm, a_level);
-  }
-  if (m_plotPermittivity) {
-    this->writeMultifluidData(a_output, a_comp, m_permittivityCell, phase::gas, a_outputRealm, a_level, false);
-  }
-  if (m_plotElectricField) {
-    this->writeMultifluidData(a_output, a_comp, m_electricField, phase::gas, a_outputRealm, a_level, doInterp);
-  }
-  if (m_plotElectricFieldSolid) {
-    this->writeMultifluidData(a_output, a_comp, m_electricField, phase::solid, a_outputRealm, a_level, doInterp);
-  }
+
+  using Kind = VariableTable::Kind;
+
+  VariableTable table;
+
+  table.add("phi",
+            "V",
+            Kind::Multiphase,
+            m_dataLocation,
+            {"Electrostatic potential"},
+            m_plotPotential,
+            multifluid(m_potential, phase::gas, doInterp));
+  table.add("rho",
+            "C/m^3",
+            Kind::Multiphase,
+            m_dataLocation,
+            {"Space charge density"},
+            m_plotRho,
+            multifluid(m_rho, phase::gas, false));
+  table.add(
+    "sigma",
+    "C/m^2",
+    Kind::Irregular,
+    Location::Cell::Boundary,
+    {"Electrostatic sigma"},
+    m_plotSigma,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeSurfaceData(a_output, a_comp, *m_sigma[a_level], a_outputRealm, a_level);
+    });
+  table.add("perm",
+            "1",
+            Kind::Multiphase,
+            m_dataLocation,
+            {"Electrostatic permittivity"},
+            m_plotPermittivity,
+            multifluid(m_permittivityCell, phase::gas, false));
+  table.add("E",
+            "V/m",
+            Kind::Multiphase,
+            m_dataLocation,
+            fieldNames,
+            m_plotElectricField,
+            multifluid(m_electricField, phase::gas, doInterp));
+  table.add("Esol",
+            "V/m",
+            Kind::Multiphase,
+            m_dataLocation,
+            fieldSolNames,
+            m_plotElectricFieldSolid,
+            multifluid(m_electricField, phase::solid, doInterp));
+
+  return table;
 }
 
 void
@@ -1822,28 +1897,7 @@ FieldSolver::getNumberOfPlotVariables() const
     pout() << "FieldSolver::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPltVars = 0;
-
-  if (m_plotPotential) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotRho) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotSigma) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotPermittivity) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotElectricField) {
-    numPltVars = numPltVars + SpaceDim;
-  }
-  if (m_plotElectricFieldSolid) {
-    numPltVars = numPltVars + SpaceDim;
-  }
-
-  return numPltVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -1854,38 +1908,7 @@ FieldSolver::getPlotVariableNames() const
     pout() << "FieldSolver::getPlotVariableNames()" << endl;
   }
 
-  Vector<std::string> pltVarNames(0);
-
-  if (m_plotPotential) {
-    pltVarNames.push_back("Electrostatic potential");
-  }
-  if (m_plotRho) {
-    pltVarNames.push_back("Space charge density");
-  }
-  if (m_plotSigma) {
-    pltVarNames.push_back("Electrostatic sigma");
-  }
-  if (m_plotPermittivity) {
-    pltVarNames.push_back("Electrostatic permittivity");
-  }
-
-  if (m_plotElectricField) {
-    pltVarNames.push_back("x-Electric field");
-    pltVarNames.push_back("y-Electric field");
-    if (SpaceDim == 3) {
-      pltVarNames.push_back("z-Electric field");
-    }
-  }
-
-  if (m_plotElectricFieldSolid) {
-    pltVarNames.push_back("x-Electric field solid");
-    pltVarNames.push_back("y-Electric field solid");
-    if (SpaceDim == 3) {
-      pltVarNames.push_back("z-Electric field solid");
-    }
-  }
-
-  return pltVarNames;
+  return this->variables().plotNames();
 }
 
 Vector<long long>
