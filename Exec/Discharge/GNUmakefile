@@ -1,0 +1,23 @@
+include $(DISCHARGE_HOME)/Lib/Definitions.make
+
+# Things for the Chombo makefile system.
+ebase    = main
+include $(CHOMBO_HOME)/mk/Make.example
+
+# For building this application -- it needs the chombo-discharge source code and every physics module.
+$(ebaseobject): dependencies
+.DEFAULT_GOAL=$(ebase)
+
+# Build dependencies if they do not exist.
+dependencies:
+	$(MAKE) --directory=$(DISCHARGE_HOME) discharge-lib
+
+# Make the physics headers and libraries visible.
+XTRACPPFLAGS += $(ADVDIFF_INCLUDE)
+XTRACPPFLAGS += $(BROWNIAN_INCLUDE)
+XTRACPPFLAGS += $(ELECTROSTATICS_INCLUDE)
+XTRACPPFLAGS += $(RADTRANSFER_INCLUDE)
+XTRALIBFLAGS += $(addprefix -l, $(ADVDIFF_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(BROWNIAN_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(ELECTROSTATICS_LIB))$(config)
+XTRALIBFLAGS += $(addprefix -l, $(RADTRANSFER_LIB))$(config)
