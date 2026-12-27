@@ -180,15 +180,6 @@ FieldStepper::getPotential()
 }
 
 void
-FieldStepper::initialData()
-{
-  CH_TIME("FieldStepper::initialData");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper::initialData" << endl;
-  }
-}
-
-void
 FieldStepper::solvePoisson()
 {
   CH_TIME("FieldStepper::solvePoisson");

@@ -42,12 +42,8 @@ The pure virtual functions, which every time stepper implements, are
 
    void setupSolvers() override;
    void registerRealms() override;
-   void initialData() override;
-   void postInitialize() override;
-   void postCheckpointSetup() override;
    Real computeDt() override;
    Real advance(Real a_dt) override;
-   void printStepReport() override;
 
 The other virtual functions have defaults.
 Most of them act on the list that ``solvers()`` returns, so a time stepper whose versions would only forward to its solvers lists the solvers and implements none of them:
@@ -93,12 +89,15 @@ The routines below are called by the :ref:`Chap:Driver` in this order (see its s
 ``initialData``
    Fills the solvers with initial data, e.g. densities, and solves for the electric field when the model needs it.
    It is called again after each initial regrid.
+   The default does nothing.
 
 ``postInitialize``
    Runs once, after the initial regrids, for work that need not repeat on every initial regrid.
+   The default does nothing.
 
 ``postCheckpointSetup``
    Runs after a restart has read the checkpoint data, and computes what was not checkpointed, e.g. the electric field from the potential.
+   The default does nothing.
 
 Advancing
 =========
@@ -131,7 +130,7 @@ Advancing
 
 ``printStepReport``
    Writes extra information to the ``pout.*`` files after each step, e.g. how the time step was limited.
-   It must not change the simulation state.
+   It must not change the simulation state, and prints nothing by default.
 
 ``needToRegrid``
    Returns true to make the :ref:`Chap:Driver` regrid before the next step, outside the regular ``driver.regrid_interval``.

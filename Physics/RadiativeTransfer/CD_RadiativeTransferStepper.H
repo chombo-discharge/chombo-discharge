@@ -75,12 +75,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Post-initialization functionality -- sets the source term.
-   */
-  void
-  postInitialize() override;
-
-  /**
    * @brief Perform post-checkpoint setup routines (sets the source in the solver)
    */
   void
@@ -109,13 +103,6 @@ public:
    */
   void
   synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
-   * @brief Print a step report (does nothing)
-   * @details This is called by Driver after time step.
-   */
-  void
-  printStepReport() override;
 
   /**
    * @brief Parse runtime options.

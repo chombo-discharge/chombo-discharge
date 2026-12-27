@@ -66,13 +66,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Post-initialization hook. No operations are performed.
-   */
-  void
-  postInitialize() override
-  {}
-
-  /**
    * @brief Post-checkpoint setup. Re-applies velocity, diffusion coefficient, source, and EB flux
    * after a restart so the solver fields are consistent with the loaded state.
    */
@@ -88,13 +81,6 @@ public:
    */
   Real
   computeDt() override;
-
-  /**
-   * @brief Print a step report. No output is produced.
-   */
-  void
-  printStepReport() override
-  {}
 
   /**
    * @brief Re-read runtime options from the case. Re-reads verbosity, CFL bounds, and integrator.

@@ -169,14 +169,6 @@ public:
   postInitialize() override;
 
   /**
-   * @brief Post checkpoint operations.
-   * @note Not needed for this time stepper because checkpoint-restart is not supported.
-   */
-  void
-  postCheckpointSetup() override
-  {}
-
-  /**
    * @brief Register realms. Primal is the only realm we need.
    */
   void

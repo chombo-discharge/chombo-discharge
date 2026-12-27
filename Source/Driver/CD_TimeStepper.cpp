@@ -213,6 +213,30 @@ TimeStepper::allocate()
 }
 
 void
+TimeStepper::initialData()
+{
+  CH_TIME("TimeStepper::initialData");
+}
+
+void
+TimeStepper::postInitialize()
+{
+  CH_TIME("TimeStepper::postInitialize");
+}
+
+void
+TimeStepper::postCheckpointSetup()
+{
+  CH_TIME("TimeStepper::postCheckpointSetup");
+}
+
+void
+TimeStepper::printStepReport()
+{
+  CH_TIME("TimeStepper::printStepReport");
+}
+
+void
 TimeStepper::registerOperators()
 {
   CH_TIME("TimeStepper::registerOperators");

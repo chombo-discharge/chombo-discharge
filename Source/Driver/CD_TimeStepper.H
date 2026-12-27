@@ -120,22 +120,25 @@ public:
   allocate();
 
   /**
-   * @brief Fill solvers with initial data
+   * @brief Fill solvers with initial data.
+   * @details The default does nothing.
    */
   virtual void
-  initialData() = 0;
+  initialData();
 
   /**
    * @brief Post-initialize operations to be performed at end of setup stage.
+   * @details The default does nothing.
    */
   virtual void
-  postInitialize() = 0;
+  postInitialize();
 
   /**
    * @brief Post-initialize operations to be performed after filling solvers with data read from checkpoint files.
+   * @details The default does nothing.
    */
   virtual void
-  postCheckpointSetup() = 0;
+  postCheckpointSetup();
 
   /**
    * @brief Register realms to be used for the simulation.
@@ -304,10 +307,10 @@ public:
   /**
    * @brief Print a step report.
    * @details This is called by Driver after time step. The routine can be used to display use information about the
-   * simulation progress.
+   * simulation progress. The default prints nothing.
    */
   virtual void
-  printStepReport() = 0;
+  printStepReport();
 
   /**
    * @brief Perform pre-regrid operations.

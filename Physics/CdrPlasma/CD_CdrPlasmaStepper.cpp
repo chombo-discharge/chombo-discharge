@@ -44,15 +44,6 @@ CdrPlasmaStepper::CdrPlasmaStepper(RefCountedPtr<CdrPlasmaPhysics>& a_physics) :
 }
 
 void
-CdrPlasmaStepper::postInitialize()
-{
-  CH_TIME("CdrPlasmaStepper::postInitialize()");
-  if (m_verbosity > 5) {
-    pout() << "CdrPlasmaStepper::postInitialize()" << endl;
-  }
-}
-
-void
 CdrPlasmaStepper::registerRealms()
 {
   CH_TIME("CdrPlasmaStepper::registerRealms()");

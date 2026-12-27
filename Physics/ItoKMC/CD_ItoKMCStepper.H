@@ -146,12 +146,6 @@ public:
   virtual void
   postCheckpointSetup() noexcept override;
 
-  /**
-   * @brief Post-initialization operations. Default does nothing
-   */
-  virtual void
-  postInitialize() noexcept override;
-
 #ifdef CH_USE_HDF5
   /**
    * @brief Write header data to checkpoint file.

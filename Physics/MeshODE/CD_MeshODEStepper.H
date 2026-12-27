@@ -104,12 +104,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Perform any post-initialization steps.
-   */
-  void
-  postInitialize() override;
-
-  /**
    * @brief Post checkpoint operations.
    */
   void
@@ -156,15 +150,6 @@ public:
    */
   virtual void
   synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
-   * @brief Print a step report.
-   * @details This is called by Driver after time step. The routine can be used to display use information about the
-   * simulation progress. Not used by this class.
-   */
-  virtual void
-  printStepReport() override
-  {}
 
   /**
    * @brief Perform post-regrid operations.

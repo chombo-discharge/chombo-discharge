@@ -106,12 +106,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Post-initialization hook. No operations are performed.
-   */
-  void
-  postInitialize() override;
-
-  /**
    * @brief Return whether the given realm should be load balanced by this stepper.
    * @param[in] a_realm Realm identifier to query.
    * @return True if a_realm matches m_realm and load balancing is enabled.

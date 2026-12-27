@@ -164,15 +164,6 @@ RadiativeTransferStepper::initialData()
 }
 
 void
-RadiativeTransferStepper::postInitialize()
-{
-  CH_TIME("RadiativeTransferStepper::postInitialize");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::postInitialize" << endl;
-  }
-}
-
-void
 RadiativeTransferStepper::forceDt(const Real a_dt)
 {
   CH_TIME("RadiativeTransferStepper::forceDt");
@@ -238,15 +229,6 @@ RadiativeTransferStepper::synchronizeSolverTimes(const int a_step, const Real a_
   m_time     = a_time;
 
   m_solver->setTime(m_timeStep, m_time, a_dt);
-}
-
-void
-RadiativeTransferStepper::printStepReport()
-{
-  CH_TIME("RadiativeTransferStepper::printStepReport");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::printStepReport" << endl;
-  }
 }
 
 void

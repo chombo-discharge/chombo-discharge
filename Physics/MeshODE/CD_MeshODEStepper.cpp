@@ -86,15 +86,6 @@ MeshODEStepper::initialData()
 }
 
 void
-MeshODEStepper::postInitialize()
-{
-  CH_TIME("MeshODEStepper::postInitialize()");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::postInitialize()" << endl;
-  }
-}
-
-void
 MeshODEStepper::postCheckpointSetup()
 {
   CH_TIME("MeshODEStepper::postCheckpointSetup()");

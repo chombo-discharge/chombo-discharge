@@ -44,18 +44,6 @@ GeometryStepper::allocate()
 {}
 
 void
-GeometryStepper::initialData()
-{}
-
-void
-GeometryStepper::postInitialize()
-{}
-
-void
-GeometryStepper::postCheckpointSetup()
-{}
-
-void
 GeometryStepper::registerRealms()
 {}
 
@@ -89,10 +77,6 @@ GeometryStepper::advance(const Real /*a_dt*/)
 
 void
 GeometryStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{}
-
-void
-GeometryStepper::printStepReport()
 {}
 
 #include <CD_NamespaceFooter.H>

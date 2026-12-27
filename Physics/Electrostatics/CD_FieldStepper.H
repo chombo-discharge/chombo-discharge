@@ -71,12 +71,6 @@ public:
   solvers() const override;
 
   /**
-   * @brief Set initial data -- this sets the space and surface charges
-   */
-  void
-  initialData() override;
-
-  /**
    * @brief Post-initialization routine. This solves the Poisson equation.
    */
   void
@@ -111,13 +105,6 @@ public:
 #endif
 
   /**
-   * @brief Post-initialize operations to be performed -- does nothing.
-   */
-  void
-  postCheckpointSetup() override
-  {}
-
-  /**
    * @brief Compute time step
    * @details This is a static solver so it returns 0.0
    *         @return Computed dt
@@ -144,12 +131,6 @@ public:
    */
   void
   synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
-   * @brief Print step report -- this does nothing.
-   */
-  void
-  printStepReport() override {};
 
   /**
    * @brief Register simulation realms to be used for this simulation module.

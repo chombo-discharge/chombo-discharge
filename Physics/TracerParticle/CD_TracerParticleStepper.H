@@ -127,13 +127,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Perform any post-initialization steps. Not needed for this time stepper.
-   */
-  void
-  postInitialize() override
-  {}
-
-  /**
    * @brief Post checkpoint operations. Sets the velocity field and the velocities of the particles read from the
    * checkpoint file.
    */
@@ -172,15 +165,6 @@ public:
    */
   virtual Real
   advance(const Real a_dt) override;
-
-  /**
-   * @brief Print a step report.
-   * @details This is called by Driver after time step. The routine can be used to display use information about the
-   * simulation progress. Not used by this class.
-   */
-  virtual void
-  printStepReport() override
-  {}
 
   /**
    * @brief Time stepper regrid method.

@@ -93,12 +93,6 @@ public:
   initialData() override;
 
   /**
-   * @brief Post-initialize operations to be performed after filling solvers with initialData.
-   */
-  virtual void
-  postInitialize() override;
-
-  /**
    * @brief Post-initialize operations to be performed after filling solvers with data read from checkpoint files.
    */
   virtual void

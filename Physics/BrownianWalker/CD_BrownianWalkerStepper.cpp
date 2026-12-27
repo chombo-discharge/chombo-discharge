@@ -184,15 +184,6 @@ BrownianWalkerStepper::initialData()
 }
 
 void
-BrownianWalkerStepper::postInitialize()
-{
-  CH_TIME("BrownianWalkerStepper::postInitialize");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::postInitialize" << endl;
-  }
-}
-
-void
 BrownianWalkerStepper::setAdvectionDiffusion()
 {
   CH_TIME("BrownianWalkerStepper::setAdvectionDiffusion");

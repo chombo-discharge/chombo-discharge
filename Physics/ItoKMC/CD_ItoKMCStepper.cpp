@@ -925,15 +925,6 @@ ItoKMCStepper::allocateInternals() noexcept
 }
 
 void
-ItoKMCStepper::postInitialize() noexcept
-{
-  CH_TIME("ItoKMCStepper::postInitialize");
-  if (m_verbosity > 5) {
-    pout() << m_name + "::postInitialize" << endl;
-  }
-}
-
-void
 ItoKMCStepper::initialData() noexcept
 {
   CH_TIME("ItoKMCStepper::initialData");

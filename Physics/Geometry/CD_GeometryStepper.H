@@ -67,24 +67,6 @@ public:
   allocate() override;
 
   /**
-   * @brief Fill solver initial data (no-op).
-   */
-  virtual void
-  initialData() override;
-
-  /**
-   * @brief Post-initialization hook (no-op).
-   */
-  virtual void
-  postInitialize() override;
-
-  /**
-   * @brief Post-restart hook (no-op).
-   */
-  virtual void
-  postCheckpointSetup() override;
-
-  /**
    * @brief Register realms (no-op).
    */
   virtual void
@@ -139,12 +121,6 @@ public:
    */
   virtual void
   synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
-   * @brief Print a step report (no-op).
-   */
-  virtual void
-  printStepReport() override;
 };
 } // namespace Geometry
 } // namespace Physics
