@@ -54,29 +54,27 @@ describe the post-merge population directly.
 
 ```
 make -s -j<num_proc> OPT=HIGH DIM=2
-mpirun -np <num_proc> main2d*.ex example2d.inputs
+mpirun -np <num_proc> main2d*.ex example2d.json
 ```
 
-The report is written to `pout.0`. Set `ParticleMergeStepper.plot_particles = true` to also write the
+The report is written to `pout.0`. Set `stepper.plot_particles` to `true` to also write the
 particles on every plot step to `particles/<solver name>/<solver name>.step*.<dim>d.h5part`, which can be
 opened directly in a particle viewer -- the sub-cell lattice is visible by eye.
 
-Point `ItoSolver.merge_method` at any of the merge algorithms to compare them. The most instructive
+Point `stepper.ito.*.merge_method` at any of the merge algorithms to compare them. The most instructive
 contrasts:
 
-- `kd_cell` with `ItoSolver.kd_placement` set to `centroid`, `sample` and `random` in turn -- the
+- `kd_cell` with `kd_placement` set to `centroid`, `sample` and `random` in turn -- the
   same partition, differing only in where each leaf's particle is put.
-- `ItoSolver.kd_partition` set to `weight` and `count` -- the same placement, differing only in
+- `kd_partition` set to `weight` and `count` -- the same placement, differing only in
   how a node is divided. Watch `N_eff`.
 - `kd_cell` against `kd_patch` and `kd_amr` -- the same two axes over a wider scope. Their leaves are
   not confined to one cell, so they can merge across a cell face; watch the per-cell density instead.
-- `ParticleMergeTagger.ref_box1_*` -- move or resize the refined slab, or set `num_ref_boxes = 0` to run
-  on a single level.
+- `stepper.tagger.ref_boxes` -- move or resize the refined slab, or make the list empty to run on a
+  single level.
 
-### A note on the option prefix
+### Options
 
-`ParticleMergeStepper` derives from `BrownianWalkerStepper`, and hands its own class name down to the
-base class, which reads every one of its options under that prefix instead of the default
-`BrownianWalker`. An input script therefore has one prefix per class, and it is the class the
-application actually instantiates. `CD_ParticleMergeStepper.options` lists the full inherited set
-alongside the two options this class adds.
+`ParticleMergeStepper` derives from `BrownianWalkerStepper` and reads the base class options from the same
+`stepper` block, together with the two it adds: `new_particles_per_cell` and `print_stats`. The tagger
+reads `stepper.tagger`.
