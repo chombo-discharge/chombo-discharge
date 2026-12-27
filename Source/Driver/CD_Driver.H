@@ -13,6 +13,11 @@
 #ifndef CD_DRIVER_H
 #define CD_DRIVER_H
 
+// Std includes
+#include <string>
+#include <utility>
+#include <vector>
+
 // Chombo includes
 #include <RefCountedPtr.H>
 
@@ -24,6 +29,9 @@
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_Initialize.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
+#include <CD_RunLog.H>
+#include <CD_DerivedVariables.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -61,7 +69,31 @@ public:
   void
   setupAndRun();
 
+  /**
+   * @brief The options of the Driver, which form the driver block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
+   * @brief Options of a diagnostic: one entry of the diagnostics block of a case, an integral or a value.
+   * @return The options.
+   */
+  static const Options&
+  diagnosticOptions();
+
 protected:
+  /**
+   * @brief The driver block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
+  /**
+   * @brief If true, plot files carry the lower-left corner of the domain in their header.
+   */
+  bool m_useProbLo;
+
   /**
    * @brief Index space
    */
@@ -91,18 +123,6 @@ protected:
    * @brief Input file
    */
   std::string m_inputFile;
-
-  /**
-   * @brief True if m_inputFileContents holds the input file as it was when the ParmParse table was last built from it.
-   * @details Only used on rank 0.
-   */
-  bool m_hasInputFileContents;
-
-  /**
-   * @brief Contents of the input file when the ParmParse table was last built from it.
-   * @details Only used on rank 0.
-   */
-  std::string m_inputFileContents;
 
   /**
    * @brief Name of realm where Driver allocates his data. This is always Realm::Primal.
@@ -186,15 +206,68 @@ protected:
   int m_maxPlotLevel;
 
   /**
-   * @brief Maximum plot depth
+   * @brief What a new run segment does with the outputs of earlier segments that it supersedes: "move", "keep" or
+   * "delete".
    */
-  int m_maxCheckpointDepth;
+  std::string m_superseded;
 
   /**
-   * @brief If true, checkpoint files hold one data set per variable, otherwise the variables of a realm and phase are
-   * batched into one data set.
+   * @brief Log of the run segments in the output directory.
    */
-  bool m_useOldCheckpoint;
+  RefCountedPtr<RunLog> m_runLog;
+
+  /**
+   * @brief The derived variables of the case, or nullptr if it has none.
+   */
+  RefCountedPtr<DerivedVariables> m_derived;
+
+  /**
+   * @brief Names of the diagnostics of the case, in the order of the case.
+   */
+  std::vector<std::string> m_diagnosticNames;
+
+  /**
+   * @brief What each diagnostic is: "volume" or "surface" for an integral, and empty for a value.
+   */
+  std::vector<std::string> m_diagnosticOver;
+
+  /**
+   * @brief Surface group of geometry.domain that each surface integral is restricted to, or empty for the whole
+   * embedded boundary.
+   */
+  std::vector<std::string> m_diagnosticGroups;
+
+  /**
+   * @brief Simulation time between rows of the diagnostics file. When positive, a row is written at the first step
+   * that reaches or passes each multiple.
+   */
+  Real m_diagnosticsDt;
+
+  /**
+   * @brief Steps between rows of the diagnostics file, when m_diagnosticsDt is not positive. Zero or less writes a row
+   * with each plot file.
+   */
+  int m_diagnosticsInterval;
+
+  /**
+   * @brief Simulation time of the last row of the diagnostics file.
+   */
+  Real m_diagnosticsLastTime;
+
+  /**
+   * @brief Whether the diagnostics file of this run has been started: written afresh, or cut back to the restart step.
+   */
+  bool m_diagnosticsFileReady;
+
+  /**
+   * @brief The parameter table of the run, see Case::parameters(), as last recorded in the run log.
+   */
+  Case::Json m_parameters;
+
+  /**
+   * @brief The parameter table stored in the checkpoint the run restarts from, or null.
+   */
+  Case::Json m_parentParameters;
 
   /**
    * @brief Number of initial regrids
@@ -285,11 +358,6 @@ protected:
    * @brief Profile or not
    */
   bool m_profile;
-
-  /**
-   * @brief Turn on/off geometry coarsening below the base level
-   */
-  bool m_doCoarsening;
 
   /**
    * @brief Special option for when geometric tags are changed during a simulation.
@@ -445,6 +513,41 @@ protected:
    */
   void
   createOutputDirectories();
+
+  /**
+   * @brief Start the run segment of this launch.
+   * @details Records the start of the segment in the run log and, unless only the geometry is generated, handles the
+   * outputs of earlier segments with a time step beyond the one the segment starts from, as Driver.superseded says.
+   * @param[in] a_restart     True if the simulation restarts from a checkpoint file.
+   * @param[in] a_restartFile Checkpoint file the simulation restarts from.
+   */
+  void
+  startRunSegment(const bool a_restart, const std::string& a_restartFile);
+
+#ifdef CH_USE_HDF5
+  /**
+   * @brief Read the polyhedral graph file that a checkpoint file reads its geometry from.
+   * @details Reads the file directly, without MPI, so it is called on one rank.
+   * @param[in] a_checkpointFile Checkpoint file.
+   * @return The graph file relative to the checkpoint file's directory, or an empty string if the checkpoint file has
+   * none or cannot be read.
+   */
+  std::string
+  readGraphReference(const std::string& a_checkpointFile) const;
+#endif
+
+  /**
+   * @brief Find the outputs of earlier run segments with a time step beyond a given one.
+   * @details These are the files in the plt, chk, regrid, restart, crash, mpi/memory and mpi/loads directories of the
+   * output directory named &lt;output_names&gt;.&lt;tag&gt;&lt;step&gt;.&lt;dim&gt;d.&lt;extension&gt; as Driver writes
+   * them, and the particle plot files named
+   * particles/&lt;species&gt;/&lt;species&gt;.step&lt;step&gt;.&lt;dim&gt;d.h5part in the working directory. Only files
+   * of this dimension are returned.
+   * @param[in] a_step Files with a time step beyond this are returned.
+   * @return Paths of the files, and the path of each relative to the directory it is moved from.
+   */
+  std::vector<std::pair<std::string, std::string>>
+  findSupersededOutputs(const int a_step) const;
 
   /**
    * @brief Allocate internal storage for Driver.
@@ -765,6 +868,13 @@ protected:
   coarsenTags(EBAMRTags& a_cellTags) const noexcept;
 
   /**
+   * @brief The variables Driver publishes: the cell tags, the ranks and loads of each realm, and the level-sets.
+   * @return The variables.
+   */
+  VariableTable
+  variables() const;
+
+  /**
    * @brief Get number of plot variables
    * @return Returns the number of internal plot variables that Driver will write to file.
    */
@@ -838,12 +948,83 @@ protected:
   getFinestTagLevel(const EBAMRTags& a_cellTags) const;
 
   /**
-   * @brief Rebuild the ParmParse table from the input file and the command line, if the input file changed.
-   * @details The input file counts as changed if its contents differ from those the table was last built from. Rank 0
-   * reads the file and broadcasts the result, so all ranks rebuild the table together.
+   * @brief The variables that the time stepper, the cell tagger and the Driver publish, under stepper, tagger and
+   * driver.
+   * @return The variables.
+   */
+  VariableTable
+  publishedVariables() const;
+
+  /**
+   * @brief Read the diagnostics block of the case, and add each integrand to the derived variables as a hidden
+   * expression and each value as a value.
    */
   void
-  rebuildParmParse();
+  parseDiagnostics();
+
+  /**
+   * @brief Check the diagnostics once the derived variables are checked.
+   * @details Stops the run if an integrand is not a scalar, or if a surface group is not a surface group of
+   * geometry.domain.
+   */
+  void
+  checkDiagnostics() const;
+
+  /**
+   * @brief Whether rows of the diagnostics file follow their own schedule rather than the plot files.
+   * @return True if the case has diagnostics and driver.diagnostics_dt or driver.diagnostics_interval is positive.
+   */
+  bool
+  diagnosticsScheduled() const noexcept;
+
+  /**
+   * @brief Prepare the plot-time data of the time stepper and the cell tagger, evaluate the derived variables, and
+   * append a row to the diagnostics file. No plot file is written.
+   */
+  void
+  writeDiagnosticsRow();
+
+  /**
+   * @brief Compute the diagnostics from the last evaluation of the derived variables, and append a row to
+   * diagnostics.csv in the output directory.
+   * @details A volume integral sums value * volume fraction * cell volume over the valid cells that are not covered. A
+   * surface integral sums value * boundary area over the valid cut cells, restricted to the cut cells whose boundary
+   * centroid lies closest to the surface group when one is given. A value is written as it is, a vector as one column
+   * per component. The first row of a run starts the file, see startDiagnosticsFile().
+   */
+  void
+  writeDiagnostics();
+
+  /**
+   * @brief Start the diagnostics file of this run, on the master rank.
+   * @details A fresh run writes the file afresh. A restart keeps the rows up to the restart step and drops the rest,
+   * unless the columns changed: then the old file is renamed diagnostics.to_step_\<step\>.csv, after its last step,
+   * and a new file is started.
+   * @param[in] a_file   The diagnostics file.
+   * @param[in] a_header The header row.
+   */
+  void
+  startDiagnosticsFile(const std::string& a_file, const std::string& a_header) const;
+
+  /**
+   * @brief Read the case again, if its file changed.
+   * @return True if the case changed.
+   */
+  bool
+  rereadCase();
+
+  /**
+   * @brief Write the parameter table of the run segment beside the run log, and record it and its differences from
+   * the table of the checkpoint the segment restarts from.
+   */
+  void
+  writeParameters();
+
+  /**
+   * @brief Record the differences between the parameter table and the one last recorded, if any.
+   */
+  void
+  recordParameterChanges();
 };
 
 #include <CD_NamespaceFooter.H>

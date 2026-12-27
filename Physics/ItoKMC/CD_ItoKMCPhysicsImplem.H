@@ -16,9 +16,6 @@
 // Std includes
 #include <algorithm>
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_ItoKMCPhysics.H>
 #include <CD_ParticleManagement.H>
@@ -261,15 +258,80 @@ ItoKMCPhysics::parseRuntimeOptions() noexcept
   this->parseAlgorithm();
 }
 
+inline Options
+ItoKMCPhysics::baseOptions(const std::string& a_name, const std::string& a_description)
+{
+  return Options(a_name, a_description)
+    .add<int>("max_new_particles",
+              "Largest number of computational particles that the reactions create per cell, species and time step. "
+              "The new physical particles are shared among them as integer weights")
+    .defaultValue(32)
+    .minimum(1)
+    .add<int>("max_new_photons",
+              "Largest number of computational photons that the reactions create per cell, species and time step")
+    .defaultValue(256)
+    .minimum(1)
+    .add<bool>("debug",
+               "Check particle counts and charge conservation in every cell after the reactions, and stop on "
+               "violations. Costs time; use it when developing a chemistry")
+    .defaultValue(false)
+    .add<std::string>("algorithm",
+                      "Algorithm that advances the reactions in each cell. 'ssa' is exact but slow; the tau-leaping "
+                      "methods are fast; the 'hybrid_' methods treat reactions with few firings exactly and leap the "
+                      "rest, and are the usual choice")
+    .choices({"ssa",
+              "explicit_euler",
+              "midpoint",
+              "prc",
+              "implicit_euler",
+              "hybrid_explicit_euler",
+              "hybrid_midpoint",
+              "hybrid_prc",
+              "hybrid_implicit_euler"})
+    .defaultValue(std::string("hybrid_midpoint"))
+    .add<int>("crit_num",
+              "Hybrid algorithms: a reaction that can fire fewer than this many times before a reactant runs out is "
+              "advanced exactly rather than leaped")
+    .defaultValue(5)
+    .add<int>("SSA_num",
+              "Hybrid algorithms: largest number of exact SSA steps taken in place of a leap that would fire too few "
+              "reactions. 0 never falls back to the SSA")
+    .defaultValue(5)
+    .minimum(0)
+    .add<Real>("prop_eps",
+               "Tau-leaping: largest expected relative change of a reactant population in one leap. Smaller values "
+               "are more accurate and take more leaps; a very large value removes the bound")
+    .defaultValue(0.5)
+    .minimum(0.0)
+    .add<Real>("SSA_lim",
+               "Hybrid algorithms: use exact SSA steps instead of a leap when the leap would fire fewer than this many "
+               "reactions in total")
+    .defaultValue(5.0)
+    .minimum(0.0)
+    .add<int>("max_iter", "Implicit algorithms only: largest number of Newton iterations")
+    .defaultValue(50)
+    .minimum(1)
+    .add<Real>("exit_tolerance",
+               "Implicit algorithms only: relative residual reduction at which the Newton iterations stop")
+    .defaultValue(1.E-6)
+    .minimum(0.0);
+}
+
+template <class T>
+inline T
+ItoKMCPhysics::option(const std::string& a_key) const
+{
+  return this->physicsOptions().value<T>(Case::active().block("stepper.physics", this->physicsOptions(), m_className),
+                                         a_key);
+}
+
 inline void
 ItoKMCPhysics::parsePPC() noexcept
 {
   CH_TIME("ItoKMCPhysics::parsePPC");
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("max_new_particles", m_maxNewParticles);
-  pp.get("max_new_photons", m_maxNewPhotons);
+  m_maxNewParticles = this->option<int>("max_new_particles");
+  m_maxNewPhotons   = this->option<int>("max_new_photons");
 
   if (m_maxNewParticles < 1) {
     MayDay::Abort(("ItoKMCPhysics::parsePPC - '" + m_className + ".max_new_particles' must be >= 1").c_str());
@@ -281,9 +343,7 @@ ItoKMCPhysics::parseDebug() noexcept
 {
   CH_TIME("ItoKMCPhysics::parseDebug");
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("debug", m_debug);
+  m_debug = this->option<bool>("debug");
 }
 
 inline void
@@ -291,17 +351,15 @@ ItoKMCPhysics::parseAlgorithm() noexcept
 {
   CH_TIME("ItoKMCPhysics::parseAlgorithm");
 
-  ParmParse pp(m_className.c_str());
-
   std::string str;
 
-  pp.get("algorithm", str);
-  pp.get("crit_num", m_Ncrit);
-  pp.get("SSA_num", m_NSSA);
-  pp.get("prop_eps", m_eps);
-  pp.get("SSA_lim", m_SSAlim);
-  pp.get("max_iter", m_maxIter);
-  pp.get("exit_tolerance", m_exitTol);
+  str       = this->option<std::string>("algorithm");
+  m_Ncrit   = this->option<int>("crit_num");
+  m_NSSA    = this->option<int>("SSA_num");
+  m_eps     = this->option<Real>("prop_eps");
+  m_SSAlim  = this->option<Real>("SSA_lim");
+  m_maxIter = this->option<int>("max_iter");
+  m_exitTol = this->option<Real>("exit_tolerance");
 
   if (str == "ssa") {
     m_algorithm = Algorithm::SSA;

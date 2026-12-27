@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "plt_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [32, 32, 32],
+    "max_eb_depth": 1,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 3,
+    "num_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 3
+  },
+  "geometry": {
+    "file": "roddielectric3d.ebg"
+  },
+  "stepper": {
+    "type": "RadiativeTransferStepper",
+    "rte": {
+      "type": "McPhoto",
+      "*": {
+        "max_photons_per_cell": 1,
+        "intersection_alg": "bisection"
+      }
+    },
+    "kappa": 0.1,
+    "blob_amplitude": 100.0,
+    "blob_center": [0.5, 0.5, 0.5]
+  }
+}

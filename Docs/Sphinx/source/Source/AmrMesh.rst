@@ -26,7 +26,7 @@ In some cases ``AmrMesh`` certainly holds operators that have an underlying disc
 But in virtually all cases one should simply think of these operators as AMR operators that handle specific types of common data operations on mesh and particle data. 
 
 ``AmrMesh`` is an integral part of ``chombo-discharge``, and users will never have the need to modify it unless they are implementing something entirely new.
-The behavior of :ref:`Chap:AmrMesh` is modified through its available input parameters.
+The behavior of :ref:`Chap:AmrMesh` is set by the ``mesh`` block of the case file.
 
 .. tip::
 
@@ -35,12 +35,27 @@ The behavior of :ref:`Chap:AmrMesh` is modified through its available input para
 Class options
 -------------
 
-Various class options are available for adjusting the behavior of the ``AmrMesh`` class.
-Below, we include the current template options file for the ``AmrMesh`` class.
+The options of ``AmrMesh`` are set in the ``mesh`` block of the case file, for example
 
-.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.options
-   :emphasize-lines: 9-15,21-26
-   :caption: Template input options for the ``AmrMesh`` class. Runtime adjustable options are highlighted.   
+.. code-block:: json
+
+   "mesh": {
+     "lo_corner": [-1.0, -1.0, 0.0],
+     "hi_corner": [1.0, 1.0, 0.0],
+     "coarsest_domain": [128, 128, 0],
+     "max_eb_depth": 2,
+     "ref_rat": [2, 2],
+     "min_block_size": 16,
+     "max_block_size": 16
+   }
+
+The options are declared in ``AmrMesh::options()``, and are listed with their defaults in :ref:`Chap:ReferenceCase`:
+
+.. literalinclude:: ../../../../Source/AmrMesh/CD_AmrMesh.cpp
+   :language: c++
+   :start-at: AmrMesh::options()
+   :end-at: return table;
+   :caption: Options of the ``AmrMesh`` class (the ``mesh`` block).
 
 For users, modifying the behavior of ``AmrMesh`` is comparatively easy.
 We have listed the most commonly adjusted grid parameters above, which include the specification of the physical domain, the maximum number of AMR levels that are permitted, as well as how grids are generated.
@@ -48,55 +63,55 @@ We have listed the most commonly adjusted grid parameters above, which include t
 Coarse-grid decomposition
 -------------------------
 
-``AmrMesh.lo_corner`` and ``AmrMesh.hi_corner`` are the physical corners of the simulation domain.
-``AmrMesh.coarsest_domain`` is the number of grid cells on the coarsest grid level (i.e., without AMR).
+``mesh.lo_corner`` and ``mesh.hi_corner`` are the physical corners of the simulation domain.
+``mesh.coarsest_domain`` is the number of grid cells on the coarsest grid level (i.e., without AMR).
 The grid spacing in each direction is the domain length in that direction divided by the number of cells in it.
-With polyhedral geometry generation (``Driver.geometry_generation = polyhedral``) the spacing may differ between directions; with the other generators it must be the same, :math:`\Delta x = \Delta y = \Delta z`.
-This means that ``AmrMesh.lo_corner``, ``AmrMesh.hi_corner``, and ``AmrMesh.coarsest_domain`` must all be consistently defined. Moreover, it is normally desirable to make ``AmrMesh.coarsest_domain`` a factor of 2 (e.g., 64, 128, 256, etc.), since this permits arbitrarily deep multigrid coarsening.
-This is not a requirement, however, although we do note that ``AmrMesh.coarsest_domain`` *must* be divisible by ``AmrMesh.min_block_size``.
+With polyhedral geometry generation (``driver.geometry_generation`` set to ``"polyhedral"``) the spacing may differ between directions; with the other generators it must be the same, :math:`\Delta x = \Delta y = \Delta z`.
+This means that ``mesh.lo_corner``, ``mesh.hi_corner``, and ``mesh.coarsest_domain`` must all be consistently defined. Moreover, it is normally desirable to make ``mesh.coarsest_domain`` a factor of 2 (e.g., 64, 128, 256, etc.), since this permits arbitrarily deep multigrid coarsening.
+This is not a requirement, however, although we do note that ``mesh.coarsest_domain`` *must* be divisible by ``mesh.min_block_size``.
 
 Domain decomposition
 --------------------
 
 With Cartesian AMR, each grid level is decomposed into grid blocks of constant size, or sizes that potentially vary between some min/max size along each dimension.
-In ``chombo-discharge`` this is encapsulated by ``AmrMesh.min_block_size``, which is the smallest grid box that can be generated when meshing the domain.
-Likewise, ``AmrMesh.max_block_size`` is the maximum box size that can be produced.
-When ``AmrMesh.max_block_size`` is larger than ``AmrMesh.min_block_size`` the grids may contain variable-sized (and anisotropic) boxes, each box being a union of aligned ``AmrMesh.min_block_size`` tiles; see :ref:`Chap:MeshGeneration`.
+In ``chombo-discharge`` this is encapsulated by ``mesh.min_block_size``, which is the smallest grid box that can be generated when meshing the domain.
+Likewise, ``mesh.max_block_size`` is the maximum box size that can be produced.
+When ``mesh.max_block_size`` is larger than ``mesh.min_block_size`` the grids may contain variable-sized (and anisotropic) boxes, each box being a union of aligned ``mesh.min_block_size`` tiles; see :ref:`Chap:MeshGeneration`.
 This is supported by all solvers, including the particle infrastructure.
 
 .. tip::
 
-   Setting ``AmrMesh.min_block_size`` equal to ``AmrMesh.max_block_size`` yields fixed-size boxes, which is the most common configuration.
+   Setting ``mesh.min_block_size`` equal to ``mesh.max_block_size`` yields fixed-size boxes. The defaults, 8 and 16, give boxes of 8 to 16 cells per side.
 
 The block sizes must satisfy a few requirements, which are checked at run time:
 
-* ``AmrMesh.min_block_size`` must be a multiple of every refinement ratio in ``AmrMesh.ref_rat`` (so refined boxes coarsen cleanly), which in particular requires ``min_block_size`` :math:`\geq` the refinement ratio.
-* ``AmrMesh.max_block_size`` must be greater than or equal to ``AmrMesh.min_block_size`` and an integer multiple of it.
-* ``AmrMesh.coarsest_domain`` must be a multiple of ``AmrMesh.min_block_size`` in every direction.
+* ``mesh.min_block_size`` must be a multiple of every refinement ratio in ``mesh.ref_rat`` (so refined boxes coarsen cleanly), which in particular requires ``min_block_size`` :math:`\geq` the refinement ratio.
+* ``mesh.max_block_size`` must be greater than or equal to ``mesh.min_block_size`` and an integer multiple of it.
+* ``mesh.coarsest_domain`` must be a multiple of ``mesh.min_block_size`` in every direction.
 
-There is no lower bound of 8 on the box sizes; e.g. ``min_block_size = max_block_size = 4`` is permitted (with factor-2 refinement).
+There is no lower bound of 8 on the box sizes; e.g. ``"min_block_size": 4`` with ``"max_block_size": 4`` is permitted (with factor-2 refinement).
 
-The flag ``AmrMesh.max_ebis_box`` indicates essentially the blocking factor when generating the cut-cell information at the start of a simulation.
+The flag ``mesh.max_ebis_box`` indicates essentially the blocking factor when generating the cut-cell information at the start of a simulation.
 It may happen for very large simulations that one has to increase the box size (e.g., to 32) in order to trim grid metadata.
 
-``AmrMesh.ref_rat`` determines the refinement ratio between grid levels, and factors of 2 and 4 are supported.
+``mesh.ref_rat`` determines the refinement ratio between grid levels, and factors of 2 and 4 are supported.
 We want to point out that mixed refinement factors are supported.
 
 Two depths bound the grid levels:
 
-* ``AmrMesh.max_eb_depth`` is the finest level the geometry is resolved on.
-  The cut-cell geometry is generated down to this level, and geometric refinement (``Driver.refine_electrodes`` and ``Driver.refine_dielectrics``) reaches at most one level finer.
-* ``AmrMesh.max_sim_depth`` is the finest level the simulation may refine to, and equals ``AmrMesh.max_eb_depth`` when set to -1.
-  With the polyhedral geometry generator (``Driver.geometry_generation = polyhedral``) it may be finer than ``AmrMesh.max_eb_depth``.
+* ``mesh.max_eb_depth`` is the finest level the geometry is resolved on.
+  The cut-cell geometry is generated down to this level, and geometric refinement (``driver.refine_electrodes`` and ``driver.refine_dielectrics``) reaches at most one level finer.
+* ``mesh.max_sim_depth`` is the finest level the simulation may refine to, and equals ``mesh.max_eb_depth`` when set to -1.
+  With the polyhedral geometry generator (``driver.geometry_generation`` set to ``"polyhedral"``) it may be finer than ``mesh.max_eb_depth``.
   The geometry of the finer levels is then cut from the resolved levels where a level needs it, and kept for the rest of the run.
-  The other generators require ``AmrMesh.max_sim_depth`` to be at most ``AmrMesh.max_eb_depth``.
+  The other generators require ``mesh.max_sim_depth`` to be at most ``mesh.max_eb_depth``.
 
 .. tip::
 
-   If the deeper of ``AmrMesh.max_eb_depth`` and ``AmrMesh.max_sim_depth`` is greater than the number of refinement ratios specified in ``AmrMesh.ref_rat``, ``chombo-discharge`` will automatically fill in the remaining refinement ratios (padding with the last entry). I.e., one obtains factor 2 refinement everywhere if ``AmrMesh.ref_rat = 2``.
+   If the deeper of ``mesh.max_eb_depth`` and ``mesh.max_sim_depth`` is greater than the number of refinement ratios specified in ``mesh.ref_rat``, ``chombo-discharge`` will automatically fill in the remaining refinement ratios (padding with the last entry). I.e., one obtains factor 2 refinement everywhere if ``mesh.ref_rat`` is ``[2]``.
 
 Two gridding algorithms are supported, called Tiled mesh refinement and the classical Berger-Rigoutsos refinement algorithm.
-These are discussed in :ref:`Chap:MeshGeneration`, and the user can specify which one to use by setting ``AmrMesh.grid_algorithm`` accordingly.
+These are discussed in :ref:`Chap:MeshGeneration`, and the user can specify which one to use by setting ``mesh.grid_algorithm`` accordingly.
 In general, the tiled algorithm is exceedingly more performant at larger scales.
 
 Ghost cells
@@ -104,22 +119,22 @@ Ghost cells
 
 It is normally not necessary to adjust the number of ghost cells in ``chombo-discharge`` simulations since most discretizations require at most 2 ghost cells.
 Substantial efforts have been made to avoid increasing the required number of ghost cells.
-Regardless, the number of ghost cells can be adjusted by setting ``AmrMesh.num_ghost`` to a specified value.
-A companion parameter is ``AmrMesh.eb_ghost``, which specifies the maximum number of ghost cells that are used when computing the cut-cell discretization.
+Regardless, the number of ghost cells can be adjusted by setting ``mesh.num_ghost`` to a specified value.
+A companion parameter is ``mesh.eb_ghost``, which specifies the maximum number of ghost cells that are used when computing the cut-cell discretization.
 
 .. warning::
    
-   One must always have ``AmrMesh.eb_ghost`` > ``AmrMesh.num_ghost``.
+   One must always have ``mesh.eb_ghost`` :math:`\geq` ``mesh.num_ghost``, because mesh data with ``num_ghost`` ghost cells is defined on geometry data with ``eb_ghost`` ghost cells; the run stops at setup otherwise.
 
 Finally, it is possible to evaluate implicit functions on the mesh (e.g., for figuring out how far a cell is from a boundary).
-It can be useful to include a larger ghost region in these data holders, which is adjusted by ``AmrMesh.lsf_ghost``.
+It can be useful to include a larger ghost region in these data holders, which is adjusted by ``mesh.lsf_ghost``.
 
 Multigrid interpolation
 -----------------------
 
 Multigrid interpolation is done using least squares reconstruction, as discussed in :ref:`Chap:MultigridInterpolation`.
-The user can set the order, radius, and least squares weighting for this interpolation by setting ``AmrMesh.mg_interp_order``, ``AmrMesh.mg_interp_radius``, and ``AmrMesh.mg_interp_weight``.
-Note that specifying ``AmrMesh.mg_interp_radius`` > ``AmrMesh.eb_ghost`` is sure to lead to a run-time error (possibly a segfault).
+The user can set the order, radius, and least squares weighting for this interpolation by setting ``mesh.mg_interp_order``, ``mesh.mg_interp_radius``, and ``mesh.mg_interp_weight``.
+``mesh.mg_interp_radius`` is the number of ghost cells the interpolation fills, so it must be at most ``mesh.num_ghost``; the run stops at setup otherwise.
 
 Cut-cell redistribution
 -----------------------
@@ -128,14 +143,14 @@ The cut-cell stabilization of explicit updates (see :ref:`Chap:ExplicitDivergenc
 The mass redistribution and the non-conservative divergence always use a radius of one cell; the operators accept larger radii, but these are not verified or validated.
 The state redistribution is configured by:
 
-* ``AmrMesh.srd_order`` is the reconstruction order of state redistribution, 0 (constant) or 2 (linear, limited).
-* ``AmrMesh.srd_target_volfrac`` is the target volume fraction of state redistribution: cut cells with smaller volume fractions are merged with neighbors.
+* ``mesh.srd_order`` is the reconstruction order of state redistribution, 0 (constant) or 2 (linear, limited).
+* ``mesh.srd_target_volfrac`` is the target volume fraction of state redistribution: cut cells with smaller volume fractions are merged with neighbors.
 
 Interpolation near the EB
 -------------------------
 
 Most data in ``chombo-discharge`` is cell-centered, although data can be interpolated or extrapolated to cell centroids and EB centroids.
-The interpolation type is done by setting ``AmrMesh.centroid_interp`` and ``AmrMesh.eb_interp`` accordingly.
+The interpolation type is done by setting ``mesh.centroid_interp`` and ``mesh.eb_interp`` accordingly.
 Currently, we support the following options:
 
 #. ``constant`` i.e., use the cell centered value.

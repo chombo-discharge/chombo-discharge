@@ -32,7 +32,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          python3 -m pip install sphinx==5.0.0 sphinx_rtd_theme sphinxcontrib-bibtex
+          python3 -m pip install sphinx==9.1.1 shibuya==2026.7.12 sphinxcontrib-bibtex
 
       - name: Build doxygen
         run: |

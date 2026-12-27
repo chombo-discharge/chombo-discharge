@@ -14,7 +14,7 @@
 #include <random>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -390,15 +390,14 @@ main(int argc, char* argv[])
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
-  auto timestepper = RefCountedPtr<FieldStepper<FieldSolverGMG>>(new FieldStepper<FieldSolverGMG>());
+  auto timestepper = RefCountedPtr<FieldStepper>(new FieldStepper("FieldSolverGMG"));
   auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
   engine->setupAndRun();
 
-  std::string realm;
-
-  ParmParse pp("FieldStepper");
-  pp.get("realm", realm);
+  const std::string realm = Physics::Electrostatics::FieldStepper::options().value<std::string>(
+    dischargeCase->block("stepper", Physics::Electrostatics::FieldStepper::options(), "FieldStepper"),
+    "realm");
 
   runTests(*amr, realm);
 #else
