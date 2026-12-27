@@ -25,7 +25,7 @@ namespace CdrPlasma {
  * @details Cells are flagged for refinement if either the ionization criterion
  * alpha(E)*dx exceeds a user-specified threshold m_refiAlpha, or the electric field
  * curvature |grad(|E|)|*dx/|E| exceeds m_refiCurv. Coarsening is the reverse of both
- * criteria. Both thresholds are runtime-configurable via ParmParse.
+ * criteria. Both thresholds are runtime-configurable.
  */
 class CdrPlasmaStreamerTagger : public CdrPlasmaFieldTagger
 {
@@ -57,6 +57,13 @@ public:
    */
   virtual void
   parseOptions() override;
+
+  /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse runtime options.

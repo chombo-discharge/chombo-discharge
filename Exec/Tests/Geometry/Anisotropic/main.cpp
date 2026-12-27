@@ -14,6 +14,8 @@
 #include <CD_Units.H>
 #include <EllipsoidIF.H>
 
+#include <CD_Initialize.H>
+
 using namespace ChomboDischarge;
 using namespace Physics::Geometry;
 
@@ -255,9 +257,27 @@ checkStretch(const RealVect& a_stretch, const Real a_tolerance)
   check(maxDiff <= a_tolerance, "a stretched sphere on a stretched grid has other moments than the sphere");
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AnisotropicSphere test")
+                                 .add<Real>("tolerance", "Largest relative error of the sphere volume")
+                                 .add<Real>("normal_tolerance", "Largest error of the cut-cell normals")
+                                 .add<Real>("moment_tolerance", "Largest relative error of the stretched moments")
+                                 .add<std::vector<Real>>("stretch", "Grid stretch in each direction");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
@@ -269,20 +289,13 @@ main(int argc, char* argv[])
   engine->setupAndRun();
 
   // The sphere is read from sphere.ebg, with its radius set by ComputationalGeometry.param.radius.
-  ParmParse ppGeometry("ComputationalGeometry.param");
-  ParmParse pp("AnisotropicSphere");
+  const Case::Json app = applicationBlock();
 
-  Real         radius;
-  Real         volumeTolerance;
-  Real         normalTolerance;
-  Real         momentTolerance;
-  Vector<Real> stretch(SpaceDim);
-
-  ppGeometry.get("radius", radius);
-  pp.get("tolerance", volumeTolerance);
-  pp.get("normal_tolerance", normalTolerance);
-  pp.get("moment_tolerance", momentTolerance);
-  pp.getarr("stretch", stretch, 0, SpaceDim);
+  const Real              radius          = dischargeCase->value("geometry.params.radius").get<Real>();
+  const Real              volumeTolerance = applicationOptions().value<Real>(app, "tolerance");
+  const Real              normalTolerance = applicationOptions().value<Real>(app, "normal_tolerance");
+  const Real              momentTolerance = applicationOptions().value<Real>(app, "moment_tolerance");
+  const std::vector<Real> stretch         = applicationOptions().value<std::vector<Real>>(app, "stretch");
 
   checkSphere(*amr, radius, volumeTolerance);
   checkNormals(*amr, normalTolerance);

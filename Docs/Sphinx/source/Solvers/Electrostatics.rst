@@ -69,7 +69,7 @@ The function signature for setting the voltage on various parts is
 
 .. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolver.H
    :language: c++
-   :lines: 390-397
+   :lines: 401-408
    :dedent: 2
 
 This allows setting a time-dependent voltage on electrodes and domain boundaries.
@@ -352,7 +352,7 @@ The member function that does this is
 
 .. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolver.H
    :language: c++
-   :lines: 412-418
+   :lines: 423-429
    :dedent: 2
 
 Here, the type ``ElectrostaticEbBc::BcFunction`` is just an alias of ``std::function<Real(const RealVect a_position, const Real a_time)>``.
@@ -405,7 +405,7 @@ This is encapsulated by the pure member function
 
 .. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolver.H
    :language: c++
-   :lines: 113-123
+   :lines: 124-134
    :dedent: 2
 
 where ``a_phi`` is the resulting potential that was computed with the space charge density ``a_rho``, and surface charge density ``a_sigma``.
@@ -428,10 +428,11 @@ ____________________
 Some of these switches are intended for parsing boundary conditions, whereas others are settings for operating multigrid or for I/O.
 The current list of configuration options are indicated below
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverGMG.options
-   :language: text
-   :emphasize-lines: 4,12-14,16-36
-   :caption: Input options for the ``FieldSolverGMG`` class. Runtime adjustable options are highlighted.	      
+.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverGMG.cpp
+   :language: c++
+   :start-at: FieldSolverGMG::options()
+   :end-at: return table;
+   :caption: Input options for the ``FieldSolverGMG`` class.	      
 
 Note that *all* options pertaining to IO or multigrid are run-time configurable (see :ref:`Chap:RuntimeConfig`).
 
@@ -505,7 +506,7 @@ FieldSolverAMG
 --------------
 
 ``FieldSolverAMG`` solves the same problem as ``FieldSolverGMG``, but assembles it as one PETSc matrix over all AMR levels and both phases, and solves it with a PETSc Krylov solver preconditioned by algebraic multigrid (GAMG by default).
-It requires a build with ``USE_PETSC = TRUE`` (see :ref:`Chap:Installation`), and is used like any other ``FieldSolver``, e.g. as ``FieldStepper<FieldSolverAMG>``; ``Exec/Examples/Electrostatics/PETSc`` selects between the two solvers with an input option.
+It requires a build with ``USE_PETSC = TRUE`` (see :ref:`Chap:Installation`), and is used like any other ``FieldSolver``, e.g. as ``FieldStepper("FieldSolverAMG")``; ``Exec/Examples/Electrostatics/PETSc`` selects between the two solvers with an input option.
 
 When to use it
 ______________
@@ -529,8 +530,10 @@ The matrix is still not symmetric: the coarse-fine interpolation stencils and th
 Solver configuration
 ____________________
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverAMG.options
-   :language: text
+.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverAMG.cpp
+   :language: c++
+   :start-at: FieldSolverAMG::options()
+   :end-at: return table;
    :caption: Input options for the ``FieldSolverAMG`` class.
 
 The domain boundary conditions (``bc.coord.side``), ``jump_bc``, ``kappa_source`` and ``plt_vars`` are as for ``FieldSolverGMG``.
@@ -587,7 +590,7 @@ FieldSolverMG
 -------------
 
 ``FieldSolverMG`` solves :eq:`Poisson` with geometric multigrid, as ``FieldSolverGMG`` does, and repeats the solve with algebraic multigrid, as ``FieldSolverAMG`` does, when geometric multigrid fails to converge.
-It is used like any other ``FieldSolver``, e.g. as ``FieldStepper<FieldSolverMG>``, and is the default field solver of the ``ItoKMC`` and ``DischargeInception`` time steppers, and of the application setup scripts in :file:`/Physics`.
+It is used like any other ``FieldSolver``, e.g. as ``FieldStepper("FieldSolverMG")``, and is the default field solver of the ``ItoKMC`` and ``DischargeInception`` time steppers, and of the application setup scripts in :file:`/Physics`.
 The algebraic multigrid fallback requires a build with ``USE_PETSC = TRUE`` (see :ref:`Chap:Installation`).
 Without PETSc, ``FieldSolverMG`` solves with geometric multigrid only.
 
@@ -617,8 +620,10 @@ Geometric and algebraic multigrid assemble the operator differently, so a solve 
 Solver configuration
 ____________________
 
-.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverMG.options
-   :language: text
+.. literalinclude:: ../../../../Source/Electrostatics/CD_FieldSolverMG.cpp
+   :language: c++
+   :start-at: FieldSolverMG::options()
+   :end-at: return table;
    :caption: Input options for the ``FieldSolverMG`` class.
 
 The domain boundary conditions (``bc.coord.side``), ``jump_bc``, ``kappa_source``, ``plt_vars`` and ``use_regrid_slopes`` are as for ``FieldSolverGMG``.

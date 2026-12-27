@@ -74,6 +74,19 @@ Running ``chombo-discharge``
 How one runs ``chombo-discharge`` depends on the type of parallelism.
 Below, we consider basic examples for serial and parallel execution.
 
+A binary takes the case file, optionally preceded by ``run`` or ``check``:
+
+.. code-block:: bash
+
+   ./<application_executable> case.json [path=value ...]
+   ./<application_executable> run case.json [path=value ...]
+   ./<application_executable> check case.json [path=value ...]
+
+``run`` is the same as giving no command.
+``check`` reads and validates the case, builds the geometry and the coarsest grids, and stops before the first time
+step; it writes nothing, and reports every invalid option.
+The ``discharge`` command (see :ref:`Chap:Install`) chooses the binary from the case's ``dim`` and runs these.
+
 Serial
 ______
 
@@ -263,13 +276,15 @@ Parallel processor verbosity
 ____________________________
 
 By default, ``Chombo`` will write a process output file *per MPI process* and this file will be named :file:`pout.n` where ``n`` is the MPI rank.
-These files are written in the directory where you executed your application, and are *not* related to plot files or checkpoint files.
+With MPI, ``chombo-discharge`` writes these files to :file:`pout/segment_<s>/` in the output directory (``driver.output_directory``), where ``<s>`` is the run segment of the launch (see :ref:`Chap:RunSegments`), so that every launch keeps its own files.
+A serial run writes no process output files: its output goes to standard output.
+They are *not* related to plot files or checkpoint files.
 However, ``chombo-discharge`` prints information to these files as simulations advance (for example by displaying information of the current time step, or convergence rates for multigrid solvers).
 To see information regarding the latest time steps, simply print a few lines in these files, e.g.
 
 .. code-block:: bash
 
-   tail -200 pout.0
+   tail -200 pout/segment_0/pout.0
 
 While it is possible to monitor the evolution of ``chombo-discharge`` for each MPI rank, most of these files contain redundant information.
 To adjust the number of files that will be written, ``Chombo`` can read an environment variable ``CH_OUTPUT_INTERVAL`` that determines which MPI ranks write :file:`pout.n` files. 
@@ -312,7 +327,7 @@ This also implies that you cannot change the ``Driver.output_names`` or ``Driver
 Checkpoint file format
 ^^^^^^^^^^^^^^^^^^^^^^
 
-The solvers and time steppers declare the data they checkpoint, and ``Driver`` writes it in one of two formats, chosen by the optional input ``discharge_io.use_old_checkpoint``:
+The solvers and time steppers declare the data they checkpoint, and ``Driver`` writes it in one of two formats, chosen by the optional input ``Driver.use_old_checkpoint``:
 
 * ``false`` (the default): the mesh variables of a level are written as one multi-component data set per realm and phase, and every particle set as a data set of its own.
   This makes far fewer HDF5 operations per checkpoint file.
@@ -320,26 +335,163 @@ The solvers and time steppers declare the data they checkpoint, and ``Driver`` w
 
 The same input selects the format that a restart reads, so a checkpoint file must be restarted with the setting it was written with.
 A restart with the other setting stops with an error that names the setting to use.
-Checkpoint files written by older versions are restarted with ``discharge_io.use_old_checkpoint = true``.
+Checkpoint files written by older versions are restarted with ``Driver.use_old_checkpoint = true``.
 The exception is ``ItoKMC`` checkpoint files from the versions in which ``ItoKMC`` alone wrote batched data sets, with names that start with ``ItoKMC::``: they cannot be restarted with either setting.
 
 A restart stops with an error that names the variable or particle set if the checkpoint file lacks one that the simulation reads.
 This happens, for example, when ``ItoSolver.checkpointing`` is changed between ``particles`` and ``numbers``, when a species is added, or when the file was written by a version that did not checkpoint the variable.
 
+.. _Chap:RunSegments:
+
+Run segments and the run log
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Every launch of a simulation is a numbered *run segment* of its output directory.
+The first launch in a directory is segment 0, and each further launch gets the next number.
+The parent of a restarted segment is the segment that wrote the checkpoint file it restarts from; every checkpoint file records the segment that wrote it.
+
+The output directory holds the run log :file:`run.log`, to which every launch appends.
+Each line is one JSON object with a ``record`` field and the ``segment`` it belongs to:
+
+* ``segment_start``: the wall-clock time, the git description of the executable, the executable, the input file, the number of MPI ranks and OpenMP threads, and for a restart the checkpoint file with its step and time and the parent segment.
+  The parent is ``null`` if the checkpoint file was written by a version that did not record segments.
+* ``file``: a plot file (``kind`` is ``plot``) or checkpoint file (``kind`` is ``checkpoint``) that the segment wrote, with its step and time.
+* ``regrid``: a regrid, with the step, the time and the finest level.
+* ``superseded``: the outputs of earlier segments that the segment superseded (see below).
+* ``parameters``: the parameter table of the segment (see :ref:`Chap:ParameterTable`), with the differences from the table of the checkpoint file it restarts from, or ``null`` for a fresh start or a checkpoint file without a table.
+* ``parameters_changed``: the differences in the parameter table after the case file changed while running, with the step after which it was read again.
+* ``segment_end``: the reason the segment ended, with the final step and time.
+  The reason is ``stop_time``, ``max_steps``, ``time_stepper`` (the time stepper stopped the simulation), ``geometry_only`` or ``aborted``.
+
+A segment without a ``segment_end`` record did not finish: it was killed or stopped by an error.
+
+A launch that restarts from step ``N`` supersedes the outputs of earlier segments with a step beyond ``N``, which it would otherwise overwrite one at a time or leave mixed with its own.
+A fresh start supersedes all of them.
+Only outputs of the current dimension are superseded:
+
+* in :file:`plt`, :file:`chk`, :file:`regrid`, :file:`restart`, :file:`crash`, :file:`mpi/memory` and :file:`mpi/loads` of the output directory, the files named ``<output_names>.<kind><step>.<dim>d.<ext>`` as ``Driver`` writes them, where ``<output_names>`` is ``driver.output_names`` exactly;
+* the particle plot files :file:`particles/<species>/<species>.step<step>.<dim>d.h5part`.
+
+The particle plot files are written to :file:`particles` in the directory the simulation runs in, not the output directory, and their names carry no ``driver.output_names``.
+Runs that share a run directory therefore share them, and a launch sets aside the particle plot files of the other runs as well.
+
+The input ``driver.superseded`` says what happens to the superseded files:
+
+* ``move`` (the default): they are moved to :file:`superseded/segment_<s>/` in the output directory, where ``<s>`` is the superseding segment, under the same relative paths.
+  :file:`plt` and :file:`chk` then hold one consistent series.
+  A superseded checkpoint file of a simulation with polyhedral geometry reads its graph file from its own directory, so the graph file goes with it: it is copied on a restart, which still reads it, and moved on a fresh start, which writes a new one.
+* ``keep``: they are left where they are.
+* ``delete``: they are deleted.
+  The graph file of a simulation with polyhedral geometry is not deleted, because every checkpoint file of the simulation reads the same graph file: a restart still reads it, and a fresh start replaces it.
+
+Either way, the ``superseded`` record lists them.
+No file is ever overwritten.
+If a file cannot be moved or deleted, the launch stops with an error before it writes any output.
+No file is overwritten or lost: the files handled before the failure are listed in the ``superseded`` record, and the files that could not be handled in :file:`pout/segment_<s>/pout.0` (standard output for a serial run).
+A launch with ``driver.geometry_only`` set to ``true`` supersedes nothing.
+
+To restart from a superseded checkpoint file, copy it back into :file:`chk` in the output directory, together with its graph file for polyhedral geometry, and restart as usual.
+Pointing ``driver.output_directory`` into :file:`superseded` instead starts a separate run log there, whose parent segment refers to the run log of the original output directory.
+
+.. _Chap:ParameterTable:
+
+Parameter table
+^^^^^^^^^^^^^^^
+
+Once every class has read its block, a launch writes the case with the value of every option, defaults included, to :file:`parameters.<s>.json` in the output directory, where ``<s>`` is the run segment.
+The blocks that classes read whole, such as an inline chemistry, are as in the case.
+Every checkpoint file stores the table of the run that wrote it.
+
+A restart takes its values from the case, never from the checkpoint file.
+The ``parameters`` record of the restarted segment lists each value that differs from the table of the checkpoint file, by its JSON pointer, with the value in each table:
+
+.. code-block:: json
+
+   {"record": "parameters", "segment": 1, "file": "parameters.1.json",
+    "changes": {"/driver/restart": {"from": 0, "to": 5}, "/stepper/cfl": {"from": 0.8, "to": 0.4}}}
+
+The differences are also written to :file:`pout.0`.
+When the case file changes while running, the differences in the table are recorded in a ``parameters_changed`` record.
+Values given on the command line take precedence over the case file, so changing them in the file changes nothing.
+
+.. _Chap:DerivedVariables:
+
+Derived variables
+^^^^^^^^^^^^^^^^^
+
+The ``derived`` block of a case defines variables by expressions, which are written to every plot file under their names:
+
+.. code-block:: json
+
+   "derived": {
+     "grad_phi": "grad(stepper.cdr.phi)",
+     "relative_gradient": "norm(grad_phi) * dx_max / max_all(stepper.cdr.phi)",
+     "radius": "norm(pos)"
+   }
+
+An expression may use
+
+* the variables that the time stepper, its solvers, the cell tagger and the ``Driver`` publish, under ``stepper``, ``tagger`` and ``driver`` (``stepper.cdr.phi``, ``stepper.field.E``), with the values they plot;
+* the derived variables before it;
+* the mesh variables ``pos`` (the cell centre), ``x``, ``y``, ``z``, ``t``, ``dx`` (a vector), ``dx_max``, ``dx_min``, ``level`` and ``n``, the unit normal of the embedded boundary out of the gas in cut cells and 0 in other cells;
+* the functions, constants and ``parameters`` of the case.
+
+Four operators take the name of a published or derived variable, not an expression:
+
+* ``grad(phi)``, the gradient of a scalar, computed with the cell-centred gradient of ``AmrMesh`` after the ghost cells of ``phi`` are filled;
+* ``div(v)``, the divergence of a vector, as the sum of the gradients of its components, with the term :math:`v_r/r` in axisymmetric coordinates;
+* ``max_all(phi)`` and ``min_all(phi)``, the largest and smallest value of a scalar over the valid cells of every level that are not covered.
+
+Derived variables are evaluated at cell centres on the gas phase, for each plot file, on the valid cells of every level.
+Covered cells are 0, and the values are averaged from finer to coarser levels, weighted by volume fraction.
+Each variable an expression reads is filled once per plot file; nothing is kept from one plot file to the next.
+In a cell with several volumes, the volumes are not evaluated separately.
+
+.. _Chap:Integrals:
+
+Integrals
+^^^^^^^^^
+
+The ``integrals`` block of a case names integrals of scalar expressions over the gas volume or over the embedded boundary:
+
+.. code-block:: json
+
+   "integrals": {
+     "mass":      { "integrand": "stepper.cdr.phi", "over": "volume" },
+     "area_left": { "integrand": "1", "over": "surface", "surface_group": "left" },
+     "flux_left": { "integrand": "dot(n, stepper.field.E)", "over": "surface", "surface_group": "left" }
+   }
+
+An integrand may use whatever a derived variable may use, including the derived variables.
+For each plot file, the integrals are computed after the derived variables, and :file:`integrals.<segment>.csv` in the output directory gets a row with the time step, the time and the integrals, in the order of the case.
+
+* A volume integral sums the value times the volume fraction and the cell volume over the valid cells of every level that are not covered.
+* A surface integral sums the value times the area of the embedded boundary over the valid cut cells of every level.
+  With ``surface_group``, it is restricted to the cut cells whose boundary centroid lies closest to that surface group of the domain that ``geometry.domain`` names in the ``.ebg`` file:
+
+  .. code-block:: text
+
+     domain surfaces {
+       group left  = label("left")
+       group right = remaining()
+     }
+
+Volumes and areas are those of the coordinate system, so in axisymmetric coordinates they include the factor :math:`2\pi r`.
+
 Restarting with polyhedral geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-With ``Driver.geometry_generation = polyhedral``, a simulation that writes checkpoints (``Driver.checkpoint_interval > 0``) also writes the geometry, once, to :file:`chk/<output_names>.graph.<dim>d.hdf5`.
+With ``driver.geometry_generation = polyhedral``, a simulation that writes checkpoints (``driver.checkpoint_interval > 0``) also writes the geometry, once, to :file:`chk/<output_names>.graph.<dim>d.hdf5`.
 The file holds the grids the geometry was generated on and, for every cell the implicit function was evaluated in, what it gave: the cell and face states and the surface of every cut cell.
 Every checkpoint records the file, relative to its own directory, together with an identifier the file carries.
 Any simulation that generates its geometry -- a new one, or a restart from a checkpoint without a graph file -- writes a new graph file and replaces one of the same name.
 
 A restart reads the geometry from that file instead of generating it, so the simulation continues on exactly the geometry it was checkpointed with, on any number of MPI ranks.
-The settings the geometry was generated with -- the refinement angle (``ComputationalGeometry.refine_angles``, or ``Driver.refine_angles``), ``Driver.refine_electrodes``, ``Driver.refine_dielectrics``, and the EB tile sizes and ghost cells -- are then taken from the file for the geometry, and each one that differs in the input file is reported in :file:`pout.0`.
+The settings the geometry was generated with -- the refinement angle (``ComputationalGeometry.refine_angles``, or ``driver.refine_angles``), ``driver.refine_electrodes``, ``driver.refine_dielectrics``, and the EB tile sizes and ghost cells -- are then taken from the file for the geometry, and each one that differs in the input file is reported in :file:`pout.0`.
 The grid tags still use the values in the input file, since they may change during a run; only the geometry is fixed by the file.
 The restart aborts if
 
-* the graph file is missing, or carries another identifier, which happens when another simulation with the same ``Driver.output_names`` has written over it;
+* the graph file is missing, or carries another identifier, which happens when another simulation with the same ``driver.output_names`` has written over it;
 * the graph file lacks part of its header, or its tables are inconsistent, so it is not a complete graph file;
 * the input file adds or removes a dielectric, so that the geometry has other phases than the file holds;
 * the domain, its lower corner, the grid spacing or ``AmrMesh.max_eb_depth`` differ from those the file was written with, since the stored geometry does not fit another index space;
