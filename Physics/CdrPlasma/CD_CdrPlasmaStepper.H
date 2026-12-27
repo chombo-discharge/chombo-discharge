@@ -69,10 +69,11 @@ public:
   setupSolvers() override;
 
   /**
-   * @brief Allocate data for the time stepper and solvers.
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
    */
-  virtual void
-  allocate() override;
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill all solvers with initial data
@@ -97,12 +98,6 @@ public:
    */
   virtual void
   registerRealms() override;
-
-  /**
-   * @brief Register operators to be used for the simulation
-   */
-  virtual void
-  registerOperators() override;
 
   /**
    * @brief Parse runtime options. Subclasses must implement this.
@@ -137,32 +132,11 @@ public:
 #endif
 
   /**
-   * @brief Get the number of plot variables for this time stepper.
-   * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names
-   * @return Plot variable names
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level       Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Compute the time step.
@@ -179,15 +153,6 @@ public:
    */
   virtual Real
   advance(const Real a_dt) override = 0;
-
-  /**
-   * @brief Synchronize solver times
-   * @param[in] a_step Time step
-   * @param[in] a_time Time (in seconds)
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report.
@@ -1371,16 +1336,6 @@ protected:
    * @brief Scaling factor for the dielectric relaxation time step restriction.
    */
   Real m_relaxTime;
-
-  /**
-   * @brief Current simulation time in seconds.
-   */
-  Real m_time;
-
-  /**
-   * @brief Previous time step size
-   */
-  Real m_dt;
 
   /**
    * @brief Computed CFL time step

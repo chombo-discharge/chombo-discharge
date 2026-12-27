@@ -20,6 +20,14 @@
 #include <CD_CellTagger.H>
 #include <CD_NamespaceHeader.H>
 
+Registry<CellTagger, BuildContext&>&
+CellTagger::registry()
+{
+  static Registry<CellTagger, BuildContext&> registry("tagger");
+
+  return registry;
+}
+
 CellTagger::CellTagger() : m_name("CellTagger"), m_verbosity(-1), m_buffer(0)
 {
   CH_TIME("CellTagger::CellTagger()");
@@ -50,6 +58,17 @@ CellTagger::prePlot() const noexcept
   }
 }
 
+VariableTable
+CellTagger::variables() const
+{
+  CH_TIME("CellTagger::variables()");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables()" << endl;
+  }
+
+  return VariableTable();
+}
+
 int
 CellTagger::getNumberOfPlotVariables() const
 {
@@ -58,7 +77,7 @@ CellTagger::getNumberOfPlotVariables() const
     pout() << m_name + "::getNumberOfPlotVariables()" << endl;
   }
 
-  return 0;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -69,19 +88,21 @@ CellTagger::getPlotVariableNames() const
     pout() << m_name + "::getPlotVariableNames" << endl;
   }
 
-  return Vector<std::string>();
+  return this->variables().plotNames();
 }
 
 void
-CellTagger::writePlotData(LevelData<EBCellFAB>& /*a_output*/,
-                          int& /*a_icomp*/,
-                          const std::string& /*a_outputRealm*/,
-                          const int /*a_level*/) const
+CellTagger::writePlotData(LevelData<EBCellFAB>& a_output,
+                          int&                  a_icomp,
+                          const std::string&    a_outputRealm,
+                          const int             a_level) const
 {
   CH_TIME("CellTagger::writePlotData)");
   if (m_verbosity > 5) {
     pout() << m_name + "::writePlotData" << endl;
   }
+
+  this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
 int
