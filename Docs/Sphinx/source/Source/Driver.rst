@@ -13,7 +13,7 @@ The primary purpose of the ``Driver`` class is to
 The constructor for this class is
 
 .. literalinclude:: ../../../../Source/Driver/CD_Driver.H
-   :lines: 41-51
+   :lines: 48-58
    :language: c++
    :dedent: 2
 
@@ -158,13 +158,26 @@ In C++ pseudo-code, this looks something like:
 Class options
 -------------
 
-Various class options are available for adjusting the behavior of the ``Driver`` class.
-Below, we include the current template options file for the ``Driver`` class.
+The options of the ``Driver`` class are set in the ``driver`` block of the case file, e.g.
 
-.. literalinclude:: ../../../../Source/Driver/CD_Driver.options
-   :emphasize-lines: 4,8-13,17-18,20-21,24-27,29-33
-   :caption: Template input options for the ``Driver`` class. Runtime adjustable options are highlighted.
+.. code-block:: json
 
-We point out that the ``output_directory`` directory variable is *only* for the HDF5 plot files, whereas other files like ``pout.*`` are put in the directory in which the executable was run.
+   "driver": {
+     "max_steps": 1000,
+     "stop_time": 1e-8,
+     "plot_interval": 10,
+     "checkpoint_interval": 100,
+     "regrid_interval": 5
+   }
+
+The options are declared in ``Driver::options()`` and listed with their defaults in :ref:`Chap:ReferenceCase`:
+
+.. literalinclude:: ../../../../Source/Driver/CD_Driver.cpp
+   :language: c++
+   :start-at: Driver::options()
+   :end-at: return table;
+   :caption: Options of the ``Driver`` class (the ``driver`` block).
+
+The ``output_directory`` holds the plot and checkpoint files, the run log and the ``pout.*`` files of every run segment (see :ref:`Chap:RunSegments`). Particle plot files are written to :file:`particles/` in the directory in which the executable was run.
 
 From the user perspective, the most commonly adjusted parameters concern the I/O operations (plot and checkpoint intervals), and geometric refinement parameters.

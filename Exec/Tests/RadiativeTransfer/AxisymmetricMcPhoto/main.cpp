@@ -15,7 +15,7 @@
 #include <memory>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -56,29 +56,41 @@ check(const bool a_condition, const std::string& a_what)
  * Flights in three dimensions against a sphere centred on the axis then check the EB intersection algorithms: raycast
  * and bisection must both find where the line first crosses the sphere.
  */
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AxisymmetricMcPhoto test")
+                                 .add<Real>("tolerance", "Statistical tolerance of the photon counts");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("RadiativeTransferStepper");
+  const Case::Json stepperBlock = dischargeCase->block("stepper",
+                                                       RadiativeTransferStepper::options(),
+                                                       "RadiativeTransferStepper");
 
-  Real         kappa;
-  Real         sigma;
-  Real         tolerance;
-  Vector<Real> v(SpaceDim);
-
-  pp.get("kappa", kappa);
-  pp.get("blob_radius", sigma);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  ParmParse("AxisymmetricMcPhoto").get("tolerance", tolerance);
+  const Real     kappa     = RadiativeTransferStepper::options().value<Real>(stepperBlock, "kappa");
+  const Real     sigma     = RadiativeTransferStepper::options().value<Real>(stepperBlock, "blob_radius");
+  const RealVect v         = RadiativeTransferStepper::options().value<RealVect>(stepperBlock, "blob_center");
+  const Real     tolerance = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
   check(v[0] == 0.0, "the source must be centred on the axis");
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
-  auto timestepper = RefCountedPtr<RadiativeTransferStepper<McPhoto>>(new RadiativeTransferStepper<McPhoto>());
+  auto timestepper = RefCountedPtr<RadiativeTransferStepper>(new RadiativeTransferStepper("McPhoto"));
   auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
   engine->setupAndRun();

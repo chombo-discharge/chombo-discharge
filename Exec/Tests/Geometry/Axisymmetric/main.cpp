@@ -9,6 +9,8 @@
 #include <CD_Measure.H>
 #include <CD_Units.H>
 
+#include <CD_Initialize.H>
+
 using namespace ChomboDischarge;
 using namespace Physics::Geometry;
 
@@ -134,9 +136,25 @@ checkNormals(const AmrMesh& a_amr, const RealVect& a_center, const Real a_tolera
   check(maxError <= a_tolerance, "the EB normal differs from the circle's normal");
 }
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AxisymmetricSphere test")
+                                 .add<Real>("tolerance", "Largest relative error of the sphere volume and area")
+                                 .add<Real>("normal_tolerance", "Largest error of the cut-cell normals");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
@@ -148,20 +166,13 @@ main(int argc, char* argv[])
   engine->setupAndRun();
 
   // The sphere is read from sphere.ebg, with its radius and centre set by ComputationalGeometry.param.<name>.
-  ParmParse ppGeometry("ComputationalGeometry.param");
-  ParmParse pp("AxisymmetricSphere");
+  const Case::Json app = applicationBlock();
 
-  Real radius;
-  Real centerR;
-  Real centerZ;
-  Real tolerance;
-  Real normalTolerance;
-
-  ppGeometry.get("radius", radius);
-  ppGeometry.get("center_r", centerR);
-  ppGeometry.get("center_z", centerZ);
-  pp.get("tolerance", tolerance);
-  pp.get("normal_tolerance", normalTolerance);
+  const Real radius          = dischargeCase->value("geometry.params.radius").get<Real>();
+  const Real centerR         = dischargeCase->value("geometry.params.center_r").get<Real>();
+  const Real centerZ         = dischargeCase->value("geometry.params.center_z").get<Real>();
+  const Real tolerance       = applicationOptions().value<Real>(app, "tolerance");
+  const Real normalTolerance = applicationOptions().value<Real>(app, "normal_tolerance");
 
   const RealVect c = RealVect(D_DECL(centerR, centerZ, 0.0));
 

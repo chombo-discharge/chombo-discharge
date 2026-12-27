@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "plt_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [16, 16, 16],
+    "grid_algorithm": "br",
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "shaft.ebg"
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.hi": ["dirichlet", 1.0],
+      "bc.z.lo": ["neumann", 0.0],
+      "bc.z.hi": ["neumann", 0.0],
+      "plt_vars": ["phi", "rho", "E", "Esol"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-12,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    }
+  },
+  "app": {
+    "num_refine": 4
+  }
+}

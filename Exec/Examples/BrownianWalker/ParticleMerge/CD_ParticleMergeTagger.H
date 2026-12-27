@@ -53,6 +53,13 @@ public:
   define(const RefCountedPtr<AmrMesh>& a_amr) noexcept;
 
   /**
+   * @brief The options of the tagger, which are those of CellTagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse the manual refinement boxes and the tag buffer.
    */
   void

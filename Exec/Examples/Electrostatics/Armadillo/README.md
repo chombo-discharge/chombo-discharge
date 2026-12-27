@@ -1,23 +1,20 @@
 ## Exec/Examples/Electrostatics/Armadillo
 
-This example solves the Poisson equation for the electric field for a single electrode in the shape of an armadillo.
-It was set up from $DISCHARGE_HOME/Physics/Electrostatics using
+This example solves the Poisson equation for the electric field around a single electrode in the shape of an
+armadillo. The geometry `armadillo.ebg` reads the surface mesh `armadillo.stl`, which was supplied externally.
 
-> ./setup.py -base_dir=Exec/Examples/Electrostatics -app_name=Armadillo
+Case files:
 
-The file armadillo.ply was supplied externally.
+* `armadillo3d.json`: 3D case.
 
-This example will take several minutes to complete, and should be used with MPI.
-To compile it and run it, type
+This example takes several minutes to complete, and should be run with MPI:
 
-> make -s -j<num_proc> OPT=HIGH DIM=3 program
+```
+discharge run armadillo3d.json -np 8
+```
 
-To run it, type
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
 
-> mpirun -np <num_proc> program3d.*.ex armadillo3d.inputs
-
-
-The figure below shows the electric field magnitude on the surface (with an effective resolution of 512x512x512)
+The figure below shows the electric field magnitude on the surface (with an effective resolution of 512x512x512).
 
 <img src="ElectricField.png" alt="Electric field" width="400"/>
-

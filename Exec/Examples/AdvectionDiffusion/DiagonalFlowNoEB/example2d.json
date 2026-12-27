@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "initial_regrids": 4,
+    "stop_time": 1.5,
+    "max_steps": 10000,
+    "plt_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [64, 64, 64],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "AdvectionDiffusion",
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.x.lo": "outflow",
+        "bc.x.hi": "outflow",
+        "bc.y.lo": "outflow",
+        "bc.y.hi": "outflow",
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "integrator": "heun",
+    "blob_radius": 0.1,
+    "blob_center": [0, 0, 0],
+    "diffco": 0.0001,
+    "cfl": 0.7,
+    "velocity": {
+      "kind": "constant",
+      "value": [1.0, 1.0, 0.0]
+    },
+    "tagger": {
+      "type": "AdvectionDiffusionTagger",
+      "refine_curv": 0.1,
+      "refine_magn": 0.01
+    }
+  }
+}

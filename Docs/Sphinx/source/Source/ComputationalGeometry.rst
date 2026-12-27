@@ -12,14 +12,14 @@ For other problems, such as ones involving electric fields, the classification i
    Here is the `ComputationalGeometry C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classComputationalGeometry.html>`_.
    
 ``ComputationalGeometry`` reads the geometry from an ``.ebg`` file, see :ref:`Chap:EBGFile`.
-With ``ComputationalGeometry.file = regular`` the geometry has no solid objects.
+The file is named by ``geometry.file`` in the case file, and with ``"file": "regular"`` the geometry has no solid objects.
 The file fills in the class members specified in :numref:`ComputationalGeometryMembers`.
 
 .. _ComputationalGeometryMembers:		    
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :language: c++
    :caption: Data members of ``ComputationalGeometry`` that describe the geometry. The highlighted members are filled in from the file.
-   :lines: 529-611
+   :lines: 560-642
    :emphasize-lines: 55, 60, 83
    :dedent: 2
 
@@ -96,7 +96,7 @@ It is possible to retrieve the implicit functions for the electrodes and dielect
 .. literalinclude:: ../../../../Source/Geometry/CD_ComputationalGeometry.H
    :caption: Member functions for retrieving the defined electrodes and dielectrics. 
    :language: c++
-   :lines: 122-134
+   :lines: 153-165
    :dedent: 2
 
 Obtaining the implicit functions for each part can be useful when determining which object is closest to some physical location :math:`\mathbf{x}`.
@@ -132,7 +132,7 @@ Writing a geometry
 __________________
 
 The file below is the starting point for a new geometry.
-The Python setup tools of every physics module copy it into a new application as :file:`template.ebg`, and it is found in :file:`$DISCHARGE_HOME/Source/Geometry/template.ebg`.
+It is found in :file:`$DISCHARGE_HOME/Source/Geometry/template.ebg`; the templates that ``discharge new <Module> <dir>`` copies come with a geometry file of their own.
 It describes a live rod above a dielectric slab on a grounded plate, and fits the domain :math:`-1 < x, y, z < 1`:
 
 .. literalinclude:: ../../../../Source/Geometry/template.ebg
@@ -142,7 +142,7 @@ It describes a live rod above a dielectric slab on a grounded plate, and fits th
 Line by line:
 
 * ``ebg 1`` is the version of the language, on the first line of every file.
-* A ``param`` is a value that can be set from the input file without changing the ``.ebg`` file, e.g. ``ComputationalGeometry.param.gap = 0.5``.
+* A ``param`` is a value that can be set from the case file without changing the ``.ebg`` file, e.g. ``"params": { "gap": 0.5 }`` in the ``geometry`` block.
   ``plate_top`` and ``slab_top`` are plain values, which can not be set from outside.
 * Each ``material`` gives its ``kind`` and the keys of that kind, see `Materials and their keys`_.
   ``metal`` is a live electrode, ``ground`` a grounded electrode and ``solid`` a dielectric with relative permittivity ``eps``.
@@ -153,26 +153,45 @@ Line by line:
   Everything outside the regions is gas.
 * ``domain refinement`` limits how far geometric tags refine near the rod and near the other surfaces, see `Refinement limits`_.
 
-To use the file, set ``ComputationalGeometry.file = template.ebg`` in the input file.
+To use the file, copy it into the run directory and name it in the case file:
+
+.. code-block:: json
+
+   "geometry": {
+     "file": "template.ebg",
+     "params": { "gap": 0.5 }
+   }
+
 The shapes reach beyond the domain, so that the plate and the slab fill it from side to side and the rod enters through the upper boundary.
 The file is 3D; a 2D simulation slices it through :math:`z = 0`, see `Dimensions`_.
 
-Input options
-_____________
+Options
+_______
 
-The input options of ``ComputationalGeometry`` are all required:
+The options of ``ComputationalGeometry`` are in the ``geometry`` block of the case file (see :ref:`Chap:ReferenceCase`):
 
-* ``ComputationalGeometry.file`` names the file, relative to the run directory, or is ``regular`` for a geometry without solid objects.
+* ``file`` names the file, relative to the run directory, or is ``"regular"`` (the default) for a geometry without solid objects.
   Every MPI rank reads the file itself.
-* ``ComputationalGeometry.verbose`` makes every member function announce itself in ``pout``.
-* ``ComputationalGeometry.profile`` reports the levels and timings of the grid generation.
-* ``ComputationalGeometry.refine_angles`` splits irregular boxes whose normals differ by more than this angle; a negative value uses ``Driver.refine_angles``.
-* ``ComputationalGeometry.num_tag_boxes`` is the number of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
+* ``domain`` names a domain of the file; surface integrals use its surface groups (see :ref:`Chap:Integrals`).
+  A name the file does not define stops the run.
+* ``verbose`` makes every member function announce itself in ``pout``.
+* ``profile`` reports the levels and timings of the grid generation.
+* ``refine_angles`` splits irregular boxes whose normals differ by more than this angle; a negative value uses ``driver.refine_angles``.
+* ``tag_boxes`` is a list of boxes restricting geometric tags, see :ref:`Chap:SpatialDiscretization`.
+* ``polyhedral`` and ``scan`` hold the options of the polyhedral generator and of the ``chombo-discharge`` generator, chosen by ``driver.geometry_generation``.
 
-``ComputationalGeometry.param.<name> = <value>`` sets the file's ``param <name>``, written as in the file, e.g. ``ComputationalGeometry.param.r_wire = 0.12``.
-A name the file does not define stops the run, and so does any ``ComputationalGeometry.param.<name>`` with ``ComputationalGeometry.file = regular``.
-ParmParse reads the value first: it drops double quotes, takes an ``=`` as the start of another option, and takes a ``-`` followed by a letter as a flag.
-A value with a string, a keyword argument or a leading ``-name`` therefore belongs in the file; write ``0 - name`` for the negated param.
+``params`` sets the file's params by name, each written as in the file, e.g.
+
+.. code-block:: json
+
+   "geometry": {
+     "file": "wirewire.ebg",
+     "params": { "r_wire": 0.12 }
+   }
+
+A string is passed as it stands, a number or a boolean as JSON writes it, and a list as its elements separated by spaces.
+A name the file does not define stops the run, and so does any param with ``"file": "regular"``.
+Params can also be set on the command line, e.g. ``geometry.params.r_wire=0.12``.
 
 Materials and their keys
 ________________________
@@ -205,7 +224,7 @@ Each of its regions needs a material, and each material a ``kind``:
      - The region is gas, as is everything outside the regions.
        A gas region is only needed where it covers a part of a region written before it.
 
-The applied voltage is set by the application, which passes it to the field solver.
+The applied voltage is the ``voltage`` setting of the case (see :ref:`Chap:CaseFile`), which the field solver reads; it is 1 V without it.
 Any other key stops the run, as does any error in the file.
 A file without electrode or dielectric regions gives a geometry without solid objects; it can still carry refinement limits.
 The message gives the file, line and column where they are known.
@@ -256,7 +275,7 @@ For a tagged cell, the cell center and each of its corners is mapped to the surf
 The cell takes the smallest ``max_refine`` among the groups of those surfaces, and the smaller of that and the tag boxes' depth (see :ref:`Chap:SpatialDiscretization`).
 A surface in no group sets no limit, and neither does a file without a ``refinement`` domain.
 The domain takes no subdomains.
-With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``Driver.refine_electrodes`` or ``Driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
+With polyhedral geometry generation the limits also stop the geometry from being resolved finer where ``driver.refine_electrodes`` or ``driver.refine_dielectrics`` alone would resolve it, as described for the tag boxes in :ref:`Chap:SpatialDiscretization`.
 
 Dimensions
 __________
