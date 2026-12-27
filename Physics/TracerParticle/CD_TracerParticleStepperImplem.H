@@ -376,6 +376,21 @@ TracerParticleStepper<P>::regrid(const int a_lmin, const int a_oldFinestLevel, c
 
 template <typename P>
 inline void
+TracerParticleStepper<P>::postCheckpointSetup()
+{
+  CH_TIME("TracerParticleStepper::postCheckpointSetup()");
+  if (m_verbosity > 5) {
+    pout() << "TracerParticleStepper::postCheckpointSetup()" << endl;
+  }
+
+  // The checkpoint file holds the particles but not their velocities, which follow from the velocity field.
+  this->setVelocity();
+  m_solver->setVelocity(m_velocity);
+  m_solver->interpolateVelocities();
+}
+
+template <typename P>
+inline void
 TracerParticleStepper<P>::postRegrid()
 {
   CH_TIME("TracerParticleStepper::postRegrid()");
