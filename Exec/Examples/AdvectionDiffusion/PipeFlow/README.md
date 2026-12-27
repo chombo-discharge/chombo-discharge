@@ -1,18 +1,19 @@
-## Exec/Examples/AdvectionDiffusion/PipeFlow.
+## Exec/Examples/AdvectionDiffusion/PipeFlow
 
-This example solve an advection-diffusion problem with a flow diagonal to the grid inside a pipe.
-It was set up from $DISCHARGE_HOME/Physics/AdvectionDiffusion using
+This example solves an advection-diffusion problem with a flow diagonal to the grid inside a pipe.
+The pipe is defined in `pipe.ebg`: the gas fills a pipe along the diagonal of the xy plane, and the region outside it is
+an electrode.
 
-> ./setup.py -base_dir=Exec/Examples/AdvectionDiffusion -app_name=DiagonalFlowNoEB
+Case files:
 
-To compile and run in 2D/3D:
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
 
-```
-make -s -j<num_proc> OPT=HIGH DIM=2 program
-```
-
-and to run:
+To run:
 
 ```
-mpirun -np <num_proc> program<bunch_of_options>.ex example.inputs
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
 ```
+
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.

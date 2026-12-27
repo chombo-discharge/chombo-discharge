@@ -18,7 +18,6 @@
 #include <EBAMRIO.H>
 #include <EBCellFactory.H>
 #include <PolyGeom.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_DischargeIO.H>
@@ -27,6 +26,23 @@
 #include <CD_GitHash.H>
 #include <CD_Measure.H>
 #include <CD_NamespaceHeader.H>
+
+/**
+ * @brief Whether the solvers' plot files carry the lower-left corner of the domain.
+ */
+static bool s_useProbLo = false;
+
+void
+DischargeIO::setUseProbLo(const bool a_useProbLo) noexcept
+{
+  s_useProbLo = a_useProbLo;
+}
+
+bool
+DischargeIO::getUseProbLo() noexcept
+{
+  return s_useProbLo;
+}
 
 const std::size_t DischargeIO::particleBlockSize = 1000000000000;
 
@@ -76,6 +92,7 @@ void
 DischargeIO::writeEBHDF5Header(HDF5Handle&                a_handleH5,
                                const int                  a_numLevels,
                                const RealVect&            a_probLo,
+                               const bool                 a_useProbLo,
                                const Vector<std::string>& a_variableNames) noexcept
 {
   CH_TIME("DischargeIO::writeEBHDF5Header");
@@ -134,15 +151,11 @@ DischargeIO::writeEBHDF5Header(HDF5Handle&                a_handleH5,
   // Write the header to file.
   HDF5HeaderData header;
 
-  bool      useProbLo = false;
-  ParmParse pp("DischargeIO");
-  pp.query("use_prob_lo", useProbLo);
-
   header.m_string["filetype"]    = "VanillaAMRFileType";
   header.m_string["git_hash"]    = gitHash();
   header.m_int["num_levels"]     = a_numLevels;
   header.m_int["num_components"] = numCompTotal;
-  if (useProbLo) {
+  if (a_useProbLo) {
     header.m_realvect["prob_lo"] = a_probLo;
   }
 
@@ -428,6 +441,7 @@ DischargeIO::writeEBHDF5(const std::string&                   a_filename,
                          const Real                           a_dt,
                          const Real                           a_time,
                          const RealVect&                      a_probLo,
+                         const bool                           a_useProbLo,
                          const int                            a_numLevels,
                          const int                            a_numGhost) noexcept
 {
@@ -447,7 +461,7 @@ DischargeIO::writeEBHDF5(const std::string&                   a_filename,
   HDF5Handle handle(a_filename, HDF5Handle::CREATE);
 
   // write header data
-  DischargeIO::writeEBHDF5Header(handle, a_numLevels, a_probLo, a_variableNames);
+  DischargeIO::writeEBHDF5Header(handle, a_numLevels, a_probLo, a_useProbLo, a_variableNames);
 
   // Write levfle-by-level
   for (int lvl = 0; lvl < a_numLevels; lvl++) {
@@ -559,6 +573,79 @@ DischargeIO::readH5Table(HDF5Handle& a_handle, const std::string& a_name, const 
   H5Dclose(dataset);
 
   return values;
+}
+
+void
+DischargeIO::writeH5Text(HDF5Handle& a_handle, const std::string& a_name, const std::string& a_text)
+{
+  CH_TIME("DischargeIO::writeH5Text");
+
+  if (a_text.empty()) {
+    return;
+  }
+
+  const hsize_t dims[1] = {a_text.size()};
+
+  const hid_t space   = H5Screate_simple(1, dims, nullptr);
+  const hid_t dataset = H5Dcreate2(a_handle.groupID(),
+                                   a_name.c_str(),
+                                   H5T_NATIVE_CHAR,
+                                   space,
+                                   H5P_DEFAULT,
+                                   H5P_DEFAULT,
+                                   H5P_DEFAULT);
+
+  if (dataset < 0) {
+    MayDay::Error(("DischargeIO::writeH5Text - could not create dataset '" + a_name + "'").c_str());
+  }
+
+  if (procID() == 0) {
+    if (H5Dwrite(dataset, H5T_NATIVE_CHAR, H5S_ALL, H5S_ALL, H5P_DEFAULT, a_text.data()) < 0) {
+      MayDay::Error(("DischargeIO::writeH5Text - could not write dataset '" + a_name + "'").c_str());
+    }
+  }
+
+  H5Dclose(dataset);
+  H5Sclose(space);
+}
+
+std::string
+DischargeIO::readH5Text(HDF5Handle& a_handle, const std::string& a_name)
+{
+  CH_TIME("DischargeIO::readH5Text");
+
+  std::string text;
+
+  if (H5Lexists(a_handle.groupID(), a_name.c_str(), H5P_DEFAULT) <= 0) {
+    return text;
+  }
+
+  const hid_t dataset = H5Dopen2(a_handle.groupID(), a_name.c_str(), H5P_DEFAULT);
+
+  if (dataset < 0) {
+    MayDay::Error(("DischargeIO::readH5Text - could not open dataset '" + a_name + "'").c_str());
+  }
+
+  const hid_t space = H5Dget_space(dataset);
+
+  if (space < 0 || H5Sget_simple_extent_ndims(space) != 1) {
+    MayDay::Error(("DischargeIO::readH5Text - dataset '" + a_name + "' is not a text").c_str());
+  }
+
+  hsize_t dims[1] = {0};
+
+  H5Sget_simple_extent_dims(space, dims, nullptr);
+
+  text.resize(dims[0]);
+
+  if (H5Dread(dataset, H5T_NATIVE_CHAR, H5S_ALL, H5S_ALL, H5P_DEFAULT, text.data()) < 0) {
+    MayDay::Error(("DischargeIO::readH5Text - could not read dataset '" + a_name + "'").c_str());
+  }
+
+  H5Sclose(space);
+  H5Dclose(dataset);
+
+  return text;
 }
 
 void

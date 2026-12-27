@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 SINTEF Energy Research
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""
+The chombo-discharge command line.
+
+  discharge new <module> <dir> [--cpp]   start a case directory from the template of a physics module
+  discharge check case.json [path=value ...]
+                                         check a case without running it
+  discharge run case.json [path=value ...] [-np N]
+                                         run a case, with mpirun if -np is given
+  discharge schema [--dim 2|3|RZ]        write the schema of a case to standard output
+  discharge binary case.json             print the binary that runs a case
+  discharge migrate case.json            bring a case up to the current case version
+
+The binaries are discharge2d.ex, discharge3d.ex and dischargerz.ex beside this script, as `make install' places them.
+In a source tree, the shared executables in $DISCHARGE_HOME/Exec/Discharge are used instead. 'binary' prints the
+binary without running anything, so that a job script can run a case without Python on the compute nodes:
+
+  srun $(discharge binary case.json) run case.json
+"""
+
+import argparse
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+# The case version this script writes and migrates to.
+CASE_VERSION = 1
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+# Physics modules, by the name 'discharge new' takes, with the header that declares their registration and the C++
+# namespace that registers their classes.
+MODULES = {
+    "AdvectionDiffusion": ("CD_AdvectionDiffusion.H", "AdvectionDiffusion"),
+    "BrownianWalker": ("CD_BrownianWalker.H", "BrownianWalker"),
+    "CdrPlasma": ("CD_CdrPlasma.H", "CdrPlasma"),
+    "DischargeInception": ("CD_DischargeInception.H", "DischargeInception"),
+    "Electrostatics": ("CD_Electrostatics.H", "Electrostatics"),
+    "Geometry": ("CD_Geometry.H", "Geometry"),
+    "ItoKMC": ("CD_ItoKMC.H", "ItoKMC"),
+    "MeshODE": ("CD_MeshODE.H", "MeshODE"),
+    "RadiativeTransfer": ("CD_RadiativeTransfer.H", "RadiativeTransfer"),
+    "TracerParticle": ("CD_TracerParticlePhysics.H", "TracerParticle"),
+}
+
+
+def fail(message):
+    """Print an error and stop."""
+    print("discharge: " + message, file=sys.stderr)
+    sys.exit(1)
+
+
+def share_directory():
+    """The directory with the templates and the schemas: share/chombo-discharge of an installation, or the source tree."""
+    installed = os.path.join(os.path.dirname(HERE), "share", "chombo-discharge")
+
+    if os.path.isdir(installed):
+        return installed
+
+    if "DISCHARGE_HOME" in os.environ:
+        return os.environ["DISCHARGE_HOME"]
+
+    fail("cannot find an installation beside this script, and DISCHARGE_HOME is not set")
+
+
+def is_output(name):
+    """Whether a file in a template directory is the output of running the template rather than part of it."""
+    return name in ("run.log", "report.txt") or name.startswith(("parameters.", "diagnostics.", "pout"))
+
+
+def case_dimension(case_file):
+    """The dimension of a case: its 'dim' key."""
+    try:
+        with open(case_file) as stream:
+            case = json.load(stream)
+    except (OSError, ValueError) as error:
+        fail("cannot read '" + case_file + "': " + str(error))
+
+    if "dim" not in case:
+        fail("'" + case_file + "' has no 'dim'")
+
+    dim = str(case["dim"])
+
+    if dim not in ("2", "3", "RZ"):
+        fail("'" + case_file + "' has dim '" + dim + "', which is not one of 2, 3 and RZ")
+
+    return dim
+
+
+def binary(dim):
+    """The binary that runs cases of a dimension."""
+    installed = os.path.join(HERE, {"2": "discharge2d.ex", "3": "discharge3d.ex", "RZ": "dischargerz.ex"}[dim])
+
+    if os.path.isfile(installed):
+        return installed
+
+    if "DISCHARGE_HOME" in os.environ:
+        pattern = {"2": "main2d.*.ex", "3": "main3d.*.ex", "RZ": "main2d.*.RZ.*ex"}[dim]
+        found   = glob.glob(os.path.join(os.environ["DISCHARGE_HOME"], "Exec", "Discharge", pattern))
+
+        if dim == "2":
+            found = [f for f in found if ".RZ." not in os.path.basename(f)]
+
+        if found:
+            return max(found, key=os.path.getmtime)
+
+    fail("no binary for dim " + dim + ": install it (./configure --dims, then make install), or build Exec/Discharge")
+
+
+def command_new(args):
+    if args.module not in MODULES:
+        fail("unknown module '" + args.module + "'; the modules are " + ", ".join(sorted(MODULES)))
+
+    share    = share_directory()
+    template = os.path.join(share, "Physics", args.module, "Templates")
+
+    if not os.path.isdir(template):
+        fail("no template for " + args.module + " in " + share)
+
+    if os.path.exists(args.dir) and os.listdir(args.dir):
+        fail("'" + args.dir + "' exists and is not empty")
+
+    # The files of the template, without the output of running it in place in a source tree.
+    os.makedirs(args.dir, exist_ok=True)
+
+    for name in sorted(os.listdir(template)):
+        path = os.path.join(template, name)
+
+        if os.path.isfile(path) and not is_output(name):
+            shutil.copy2(path, args.dir)
+
+    if args.cpp:
+        custom = os.path.join(share, "Lib", "Templates", "Custom")
+
+        for name in ("GNUmakefile", "main.cpp"):
+            with open(os.path.join(custom, name)) as stream:
+                text = stream.read()
+
+            header, namespace = MODULES[args.module]
+
+            text = text.replace("@HEADER@", header).replace("DISCHARGE_NAMESPACE", namespace).replace("@SHARE@", share)
+
+            with open(os.path.join(args.dir, name), "w") as stream:
+                stream.write(text)
+
+    print("discharge: wrote a " + args.module + " case to " + args.dir)
+
+
+def command_check(args):
+    exe = binary(case_dimension(args.case))
+
+    sys.exit(subprocess.call([exe, "check", args.case] + args.overrides))
+
+
+def command_run(args):
+    exe     = binary(case_dimension(args.case))
+    command = [exe, "run", args.case] + args.overrides
+
+    if args.np is not None:
+        command = ["mpirun", "-np", str(args.np)] + command
+
+    sys.exit(subprocess.call(command))
+
+
+def command_schema(args):
+    sys.exit(subprocess.call([binary(args.dim), "schema"]))
+
+
+def command_binary(args):
+    print(binary(case_dimension(args.case)))
+
+
+def command_migrate(args):
+    try:
+        with open(args.case) as stream:
+            case = json.load(stream)
+    except (OSError, ValueError) as error:
+        fail("cannot read '" + args.case + "': " + str(error))
+
+    version = case.get("version")
+
+    if version == CASE_VERSION:
+        print("discharge: " + args.case + " is at the current case version " + str(CASE_VERSION))
+    else:
+        fail(args.case + " has case version " + str(version) + ", which this version cannot migrate")
+
+
+def main():
+    parser   = argparse.ArgumentParser(prog="discharge", description="The chombo-discharge command line.")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    new = commands.add_parser("new", help="start a case directory from the template of a physics module")
+    new.add_argument("module", help="physics module: " + ", ".join(sorted(MODULES)))
+    new.add_argument("dir", help="directory to write the case to")
+    new.add_argument("--cpp", action="store_true", help="also write a main.cpp and a GNUmakefile for a custom binary")
+    new.set_defaults(handler=command_new)
+
+    check = commands.add_parser("check", help="check a case without running it")
+    check.add_argument("case")
+    check.add_argument("overrides", nargs="*", help="settings path=value")
+    check.set_defaults(handler=command_check)
+
+    run = commands.add_parser("run", help="run a case")
+    run.add_argument("case")
+    run.add_argument("overrides", nargs="*", help="settings path=value")
+    run.add_argument("-np", type=int, default=None, help="number of MPI ranks, with mpirun")
+    run.set_defaults(handler=command_run)
+
+    schema = commands.add_parser("schema", help="write the schema of a case to standard output")
+    schema.add_argument("--dim", default="2", choices=["2", "3", "RZ"])
+    schema.set_defaults(handler=command_schema)
+
+    which = commands.add_parser("binary", help="print the binary that runs a case")
+    which.add_argument("case")
+    which.set_defaults(handler=command_binary)
+
+    migrate = commands.add_parser("migrate", help="bring a case up to the current case version")
+    migrate.add_argument("case")
+    migrate.set_defaults(handler=command_migrate)
+
+    # Overrides may come after -np: argparse leaves those as unknown arguments, so they are added to the overrides.
+    args, unknown = parser.parse_known_args()
+
+    if unknown:
+        if hasattr(args, "overrides") and all("=" in u and not u.startswith("-") for u in unknown):
+            args.overrides += unknown
+        else:
+            parser.error("unrecognized arguments: " + " ".join(unknown))
+
+    args.handler(args)
+
+
+if __name__ == "__main__":
+    main()

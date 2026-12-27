@@ -17,7 +17,7 @@ The surface charge solver is implemented as
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 24-29
+   :lines: 26-31
    :dedent: 0
 
 where :math:`N` indicates the number of variables stored in each cut cell.
@@ -30,7 +30,7 @@ To instantiate the solver, use one of the following constructors:
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 34-45
+   :lines: 37-48
    :dedent: 2
 
 The solver also requires a reference to :ref:`Chap:AmrMesh`, and the computational geometry such that a full instantiation example is
@@ -52,7 +52,7 @@ To set :math:`\vec{\phi}` on the mesh, one can fetch the underlying data by call
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 214-219
+   :lines: 231-236
    :dedent: 2
 
 This returns a reference to the underlying data which is defined on all cut-cells.
@@ -65,7 +65,7 @@ To set the data directly, ``SurfaceODESolver<N>`` defines functions
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 192-204
+   :lines: 209-221
    :dedent: 2
 
 Setting :math:`\vec{F}`
@@ -75,7 +75,7 @@ In order to set the right-hand side of the equation, functions exist that are en
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 228-255
+   :lines: 245-272
    :dedent: 2
 
 Resetting cells
@@ -88,7 +88,7 @@ The function signatures are
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 302-338
+   :lines: 319-355
    :dedent: 2
 
 Note that one can always call ``SurfaceODESolver<N>::getPhi()`` to iterate over other types of cell subsets and set the values from there.
@@ -100,7 +100,7 @@ When regridding the ``SurfaceODESolver<N>``, one must first call
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 283-290
+   :lines: 300-307
    :dedent: 2
 
 This must be done *before* :ref:`Chap:AmrMesh` creates the new grids, and will store :math:`\vec{\phi}` on the old mesh.
@@ -108,7 +108,7 @@ After :ref:`Chap:AmrMesh` has generated the new grids, :math:`\vec{\phi}` can be
 
 .. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.H
    :language: c++
-   :lines: 292-300
+   :lines: 309-317
    :dedent: 2
 
 Note that when interpolating to the new grids one can choose to initialize data in the new cells using the value in the underlying coarse cells, i.e.
@@ -131,16 +131,20 @@ which gives
 
 where :math:`\mathbf{i}_{\textrm{fine}}` is the set of cut-cells that occur when refining the coarse-grid cut-cell :math:`\mathbf{i}_{\textrm{coar}}` and :math:`r` is the refinement factor between the two grid levels. 
 In this case :math:`\vec{\phi}` is strictly conserved.
-Users can switch between these two methods by specifying the proper configuration option in the configuration file.
+Users can switch between these two methods with the option ``regrid``, which is ``"conservative"`` (the default) or ``"arithmetic"``.
 
-Input options
--------------
+Options
+-------
 
-Several input options are available for configuring the run-time configuration of ``SurfaceODESolver``, which are listed below
+The options of ``SurfaceODESolver`` are set in its block of the case file, which is ``stepper.surface`` in the time steppers that have one, such as those of ``CdrPlasma`` and ``ItoKMC``.
+They are listed with their defaults in :ref:`Chap:ReferenceSurfaceODESolver`, and declared below
 
-.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolver.options
-   :caption: Input options for the ``SurfaceODESolver<N>`` class.
-	     All options are run-time configurable.   
+.. literalinclude:: ../../../../Source/SurfaceODESolver/CD_SurfaceODESolverImplem.H
+   :language: c++
+   :start-at: SurfaceODESolver<N>::options()
+   :end-at: return table;
+   :caption: Options of the ``SurfaceODESolver<N>`` class.
+	     All options can be changed while running.
 
 .. note::
 

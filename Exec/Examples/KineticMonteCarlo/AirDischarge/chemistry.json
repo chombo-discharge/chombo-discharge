@@ -82,21 +82,21 @@
 	    }
         },
 	{
-            "id": "O2+",       
+            "id": "O2_plus",       
 	    "Z" : 1,           
 	    "solver" : "ito",  
 	    "mobile" : false,  
 	    "diffusive" : false
 	},
 	{
-            "id": "O-",            
+            "id": "O_minus",            
 	    "Z" : -1,               
 	    "solver" : "ito",       
 	    "mobile" : false,       
 	    "diffusive" : false
 	},	
 	{
-	    "id": "N2+",       
+	    "id": "N2_plus",       
 	    "Z" : 1,           
 	    "solver" : "ito",  
 	    "mobile" : false,  
@@ -120,7 +120,7 @@
     "plasma reactions":
     [
 	{
-	    "reaction": "e + N2 -> e + e + N2+",             
+	    "reaction": "e + N2 -> e + e + N2_plus",             
 	    "description": "Rate/N2 ionization",             
 	    "type": "table vs E/N",                          
 	    "file" : "bolsig_air.dat",                       
@@ -133,7 +133,7 @@
 	    "spacing" : "exponential"
 	},
 	{
-	    "reaction": "e + O2 -> e + e + O2+",            
+	    "reaction": "e + O2 -> e + e + O2_plus",            
 	    "description": "Rate/O2 ionization",            
 	    "type": "table vs E/N",                         
 	    "file" : "bolsig_air.dat",                      
@@ -146,7 +146,7 @@
 	    "spacing" : "exponential"          
 	},
 	{
-	    "reaction": "e + O2 -> O-",         
+	    "reaction": "e + O2 -> O_minus",         
 	    "description": "Rate/O2 attachment",
 	    "type": "table vs E/N",             
 	    "file" : "bolsig_air.dat",          

@@ -28,8 +28,7 @@ namespace ItoKMC {
  * @brief Implementation of ItoKMCStepper that uses a semi-implicit split-step formalism for advancing the
  * Ito-Poisson-KMC system.
  */
-template <typename I = ItoSolver, typename C = CdrCTU, typename R = McPhoto, typename F = FieldSolverMG>
-class ItoKMCGodunovStepper : public ItoKMCStepper<I, C, R, F>
+class ItoKMCGodunovStepper : public ItoKMCStepper
 {
 public:
   /**
@@ -40,15 +39,41 @@ public:
   /**
    * @brief Full constructor.
    * @param[in] a_physics      Physics implementation.
+   * @param[in] a_itoSolver      Name of the Ito solver class, empty if the physics has no Ito species.
+   * @param[in] a_cdrSolver      Name of the CDR solver class, empty if the physics has no CDR or solid species.
+   * @param[in] a_rteSolver      Name of the radiative transfer solver class, which must be a McPhoto, empty if the
+   * physics has no photon species.
+   * @param[in] a_fieldSolver    Name of the field solver class.
    * @param[in] a_parseOptions If true, parse options immediately. Set to false when constructing through a derived
    * class that will re-parse with its own name.
    */
-  ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysics>& a_physics, bool a_parseOptions = true);
+  ItoKMCGodunovStepper(RefCountedPtr<ItoKMCPhysics>& a_physics,
+                       const std::string&            a_itoSolver,
+                       const std::string&            a_cdrSolver,
+                       const std::string&            a_rteSolver,
+                       const std::string&            a_fieldSolver,
+                       bool                          a_parseOptions = true);
 
   /**
    * @brief Destructor. Does nothing
    */
   virtual ~ItoKMCGodunovStepper();
+
+  /**
+   * @brief The options that this stepper reads, to which a derived stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  godunovOptions(const std::string& a_name, const std::string& a_description);
+
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Compute a time step used for the advance method.
@@ -162,6 +187,12 @@ public:
   postPlot() noexcept override;
 
 protected:
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  const Options&
+  stepperOptions() const override;
   /**
    * @brief Simple enum for distinguishing between algorithms
    */
@@ -403,7 +434,8 @@ protected:
    * @param[in] a_dx              Grid resolution, used to size the gradient stencil and the ray-cast tolerance in each
    * direction.
    * @param[in] a_intersectionAlg Intersection algorithm, taken from the solver that owns the particle.
-   * @param[in] a_bisectStep      Bisection path-march length, taken from the solver that owns the particle.
+   * @param[in] a_bisectStep      Bisection path-march length relative to the smallest grid spacing, taken from the
+   * solver that owns the particle.
    * @return The reflected displacement, or zero if reflection could not place the particle in the fluid.
    */
   virtual RealVect
@@ -629,7 +661,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCGodunovStepperImplem.H>
 
 #endif

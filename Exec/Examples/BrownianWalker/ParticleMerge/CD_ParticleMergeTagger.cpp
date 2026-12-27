@@ -10,9 +10,6 @@
  * @author Robert Marskar
  */
 
-// Chombo includes
-#include <ParmParse.H>
-
 // Our includes
 #include <CD_ParticleMergeTagger.H>
 #include <CD_NamespaceHeader.H>
@@ -34,11 +31,20 @@ ParticleMergeTagger::define(const RefCountedPtr<AmrMesh>& a_amr) noexcept
   m_amr = a_amr;
 }
 
+const Options&
+ParticleMergeTagger::options()
+{
+  static const Options table = CellTagger::baseOptions("ParticleMergeTagger", "Refines the manual refinement boxes");
+
+  return table;
+}
+
 void
 ParticleMergeTagger::parseOptions()
 {
   CH_TIME("ParticleMergeTagger::parseOptions");
 
+  this->readCaseBlock(ParticleMergeTagger::options(), "ParticleMergeTagger");
   this->parseRefinementBoxes();
   this->parseBuffer();
 }

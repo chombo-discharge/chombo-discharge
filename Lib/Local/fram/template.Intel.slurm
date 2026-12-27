@@ -19,8 +19,8 @@ module load HDF5/1.8.18-intel-2017a
 executable=main3d.Linux.64.mpiicpc.ifort.OPTHIGH.MPI.ex
 
 # Input file and one dependency. 
-input_file=armadillo3d.inputs
-mesh_file=armadillo.ply
+input_file=armadillo3d.json
+mesh_file=armadillo.ebg
 
 # Create directory, copy executable and input script
 workdir=$USERWORK/$SLURM_JOB_NAME

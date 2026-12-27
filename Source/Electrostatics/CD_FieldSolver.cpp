@@ -15,12 +15,18 @@
 
 // Chombo includes
 #include <EBArith.H>
-#include <ParmParse.H>
 #include <MFAMRIO.H>
 #include <EBAMRIO.H>
 
 // Our includes
+#ifdef CH_USE_PETSC
+#include <CD_FieldSolverAMG.H>
+#endif
+#include <CD_FieldSolverMG.H>
+#include <CD_FieldSolverGMG.H>
 #include <CD_FieldSolver.H>
+#include <CD_Case.H>
+#include <CD_BuildContext.H>
 #include <CD_MultifluidAlias.H>
 #include <CD_DataOps.H>
 #include <CD_DischargeIO.H>
@@ -34,8 +40,6 @@ constexpr int FieldSolver::m_nComp;
 
 FieldSolver::FieldSolver()
   : m_realm(Realm::Primal),
-    m_className("FieldSolver"),
-    m_isVoltageSet(false),
     m_regridSlopes(true),
     m_fillElectrodePotential(false),
     m_verbosity(-1),
@@ -45,13 +49,80 @@ FieldSolver::FieldSolver()
 {
   CH_TIME("FieldSolver::FieldSolver()");
 
-  // Default settings.
+  m_className = "FieldSolver";
+  m_casePath  = "stepper.field";
+
+  // Default settings. The voltage is 1 V until the case or the program sets it.
+  m_voltage = [](const Real /*a_time*/) -> Real {
+    return 1.0;
+  };
 
   this->setDataLocation(Location::Cell::Center);
   this->setDefaultDomainBcFunctions();
 }
 
 FieldSolver::~FieldSolver() = default;
+
+Options
+FieldSolver::baseOptions(const std::string& a_name)
+{
+  Options table = Options(a_name, "The field solver");
+
+  table
+    .add<int>("verbosity",
+              "Amount of diagnostic output from the field solver; above 5 every call is traced. The convergence "
+              "output of the linear solvers is set separately")
+    .defaultValue(-1)
+    .runtime()
+    .add<std::string>("jump_bc",
+                      "Condition on surfaces between gas and dielectrics. 'natural': the surface charge is given and "
+                      "sets the jump in the displacement field. 'saturation_charge': the normal field on the gas side "
+                      "is zero, and the surface charge is whatever makes it so. Not used without dielectrics")
+    .defaultValue(std::string("natural"))
+    .choices({"natural", "saturation_charge"});
+
+  for (const std::string& dir : std::vector<std::string>{D_DECL("x", "y", "z")}) {
+    for (const std::string side : {"lo", "hi"}) {
+      table
+        .tokens("bc." + dir + "." + side,
+                "Condition on the " + side + " side in " + dir +
+                  ": ['dirichlet', f] is the potential f times the applied voltage, ['neumann', g] the normal "
+                  "derivative of the potential, g in V/m, ['dirichlet_custom'] or ['neumann_custom'] a function set "
+                  "in code, and ['file', 'dirichlet' or 'neumann', path, points or identifier, f] or "
+                  "['file_radial', 'dirichlet' or 'neumann', path, points, f] values read from a file, scaled by f "
+                  "(and by the voltage for Dirichlet). Not used on the axis in RZ")
+        .defaultValue(Case::Json::array({"dirichlet", 0.0}));
+    }
+  }
+
+  table
+    .add<std::vector<std::string>>("plt_vars",
+                                   "Variables written to plot files: 'phi' (potential), 'rho' (space charge density), "
+                                   "'E' (electric field), 'Esol' (electric field inside dielectrics), 'perm' "
+                                   "(relative permittivity) and 'sigma' (surface charge density)")
+    .defaultValue(std::vector<std::string>{"phi", "rho", "E"})
+    .choices({"phi", "rho", "E", "Esol", "perm", "sigma"})
+    .runtime()
+    .add<bool>("use_regrid_slopes",
+               "Interpolate the potential to new grids with limited slopes rather than piecewise constant values. The "
+               "result is only the starting guess of the next solve")
+    .defaultValue(true)
+    .atRegrid()
+    .add<bool>("fill_electrode_potential",
+               "Write the electrode potential into cells inside electrodes, so that plots show the electrodes at their "
+               "potential. Only affects plots")
+    .defaultValue(false)
+    .runtime()
+    .advanced()
+    .add<bool>("kappa_source",
+               "Multiply the space charge density by the cut-cell volume fraction before solving. Set it to false only "
+               "when the program already passes volume-weighted charge")
+    .defaultValue(true)
+    .runtime()
+    .advanced();
+
+  return table;
+}
 
 void
 FieldSolver::setDataLocation(const Location::Cell a_dataLocation)
@@ -96,8 +167,6 @@ FieldSolver::solve(const bool a_zeroPhi)
     pout() << "FieldSolver::solve(bool)" << endl;
   }
 
-  CH_assert(m_isVoltageSet);
-
   const bool converged = this->solve(m_potential, m_rho, a_zeroPhi);
 
   return converged;
@@ -110,8 +179,6 @@ FieldSolver::solve(MFAMRCellData& a_potential, const bool a_zeroPhi)
   if (m_verbosity > 5) {
     pout() << "FieldSolver::solve(MFAMRCellData, bool)" << endl;
   }
-
-  CH_assert(m_isVoltageSet);
 
   const bool converged = this->solve(a_potential, m_rho, a_zeroPhi);
 
@@ -149,27 +216,14 @@ FieldSolver::allocate()
   }
 
 #ifdef CD_RZ
-  // On the axis the potential is symmetric. No flux crosses an r-face at r = 0 whatever the condition says, but the
-  // ghost cells there feed the gradients, so the condition must say the same: a homogeneous Neumann condition.
+  // On the axis the solution is symmetric. No flux crosses an r-face at r = 0, but the ghost cells there feed the
+  // gradients, so the low side in r takes a homogeneous Neumann condition whatever bc.x.lo says.
   if (m_amr->getProbLo()[0] == 0.0) {
-    ParmParse pp(m_className.c_str());
+    const std::function<Real(const RealVect, const Real)> zero = [](const RealVect /*a_pos*/, const Real /*a_time*/) {
+      return 0.0;
+    };
 
-    const std::string bcString = this->makeBcString(0, Side::Lo);
-
-    std::string type;
-    Real        value = 1.0;
-
-    pp.get(bcString.c_str(), type, 0);
-
-    if (type == "neumann" && pp.countval(bcString.c_str()) == 2) {
-      pp.get(bcString.c_str(), value, 1);
-    }
-
-    if (!(type == "neumann" && value == 0.0)) {
-      MayDay::Error(("FieldSolver::allocate -- in axisymmetric coordinates (DIM=RZ) with r = 0 on the low side, " +
-                     m_className + "." + bcString + " is the axis and must be 'neumann 0.0'")
-                      .c_str());
-    }
+    m_domainBc.setBc(std::make_pair(0, Side::Lo), std::make_pair(ElectrostaticDomainBc::BcType::Neumann, zero));
   }
 #endif
 
@@ -385,8 +439,6 @@ FieldSolver::computeCapacitance()
     pout() << "FieldSolver::computeCapacitance()" << endl;
   }
 
-  CH_assert(m_isVoltageSet);
-
   // clang-format off
   // TLDR: The energy density U = 0.5*C*V^2, or U = Int(E*D dV). We set the potential to one and solve the Poisson equation.
   //       We then compute U from E*D without sources and use C = 2*U/(V*V). The caveat to this approach is that the solver
@@ -580,8 +632,7 @@ FieldSolver::setVoltage(std::function<Real(const Real a_time)> a_voltage)
     pout() << "FieldSolver::setVoltage(std::function<Real(const Real a_time)>)" << endl;
   }
 
-  m_voltage      = std::move(a_voltage);
-  m_isVoltageSet = true;
+  m_voltage = std::move(a_voltage);
 }
 
 void
@@ -641,6 +692,12 @@ FieldSolver::getRealm() const
   return m_realm;
 }
 
+std::string
+FieldSolver::getName() const
+{
+  return m_className;
+}
+
 void
 FieldSolver::parseVerbosity()
 {
@@ -649,9 +706,7 @@ FieldSolver::parseVerbosity()
     pout() << "FieldSolver::parseVerbosity()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 void
@@ -669,26 +724,16 @@ FieldSolver::parsePlotVariables()
   m_plotSigma              = false;
   m_plotElectricFieldSolid = false;
 
-  ParmParse pp(m_className.c_str());
-  const int num = pp.countval("plt_vars");
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
+  const int                      num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
-
     for (int i = 0; i < num; i++) {
       if (str[i] == "phi") {
         m_plotPotential = true;
       }
       else if (str[i] == "rho") {
         m_plotRho = true;
-      }
-      else if (str[i] == "res") {
-        const std::string err = "FieldSolver::parsePlotVariables - the plot variable 'res' was removed, because the "
-                                "solvers no longer store the residual. Remove it from " +
-                                m_className + ".plt_vars";
-
-        MayDay::Error(err.c_str());
       }
       else if (str[i] == "E") {
         m_plotElectricField = true;
@@ -720,9 +765,7 @@ FieldSolver::parseRegridSlopes()
     pout() << "FieldSolver::parseRegridSlopes()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("use_regrid_slopes", m_regridSlopes);
+  m_regridSlopes = this->option<bool>("use_regrid_slopes");
 }
 
 void
@@ -733,11 +776,22 @@ FieldSolver::parseFillElectrodePotential()
     pout() << "FieldSolver::parseFillElectrodePotential()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
+  m_fillElectrodePotential = this->option<bool>("fill_electrode_potential");
+}
 
-  m_fillElectrodePotential = false;
+void
+FieldSolver::parseVoltage()
+{
+  CH_TIME("FieldSolver::parseVoltage()");
+  if (m_verbosity > 5) {
+    pout() << "FieldSolver::parseVoltage()" << endl;
+  }
 
-  pp.query("fill_electrode_potential", m_fillElectrodePotential);
+  if (Case::hasActive() && Case::active().has("voltage")) {
+    const Case::Json& caseJson = Case::active().json();
+
+    this->setVoltage(BuildContext::caseVoltage(caseJson, BuildContext::makeOperators(caseJson)));
+  }
 }
 
 std::string
@@ -884,17 +938,15 @@ FieldSolver::parseDomainBc()
   //       The same approach is used for Neumann boundary conditions.
   // clang-format on
 
-  ParmParse pp(m_className.c_str());
-
   for (int dir = 0; dir < SpaceDim; dir++) {
     for (SideIterator sit; sit.ok(); ++sit) {
 
       const ElectrostaticDomainBc::DomainSide domainSide = std::make_pair(dir, sit());
       const std::string                       bcString   = this->makeBcString(dir, sit());
-      const int                               num        = pp.countval(bcString.c_str());
+      const Case::Json                        tokens     = this->option<Case::Json>(bcString);
+      const int                               num        = static_cast<int>(tokens.size());
 
-      std::string str;
-      pp.get(bcString.c_str(), str, 0);
+      const std::string str = Options::token<std::string>(tokens, 0, bcString);
 
       ElectrostaticDomainBc::BcType      bcType;
       ElectrostaticDomainBc::BcFunction& bcFunc = m_domainBcFunctions.at(domainSide); // = F(x,t) in the comments below
@@ -913,15 +965,15 @@ FieldSolver::parseDomainBc()
 
         Real val;
 
-        pp.get(bcString.c_str(), bcTypeStr, 1);
-        pp.get(bcString.c_str(), filename, 2);
-        pp.get(bcString.c_str(), val, 4);
+        bcTypeStr = Options::token<decltype(bcTypeStr)>(tokens, 1, bcString);
+        filename  = Options::token<decltype(filename)>(tokens, 2, bcString);
+        val       = Options::token<decltype(val)>(tokens, 4, bcString);
 
         bcType = this->parseBcString(bcTypeStr);
 
 #if CH_SPACEDIM == 2
         int numPoints;
-        pp.get(bcString.c_str(), numPoints, 3);
+        numPoints = Options::token<decltype(numPoints)>(tokens, 3, bcString);
 
         auto table = std::make_shared<LookupTable1D<Real, 1>>(DataParser::simpleFileReadASCII(filename));
         table->prepareTable(0, static_cast<size_t>(numPoints), LookupTable::Spacing::Uniform);
@@ -952,7 +1004,7 @@ FieldSolver::parseDomainBc()
 
 #elif CH_SPACEDIM == 3
         std::string identifier;
-        pp.get(bcString.c_str(), identifier, 3);
+        identifier = Options::token<decltype(identifier)>(tokens, 3, bcString);
 
         auto triColl = std::make_shared<TriangleCollection>(filename, identifier);
 
@@ -996,10 +1048,10 @@ FieldSolver::parseDomainBc()
         int         numPoints;
         Real        val;
 
-        pp.get(bcString.c_str(), bcTypeStr, 1);
-        pp.get(bcString.c_str(), filename, 2);
-        pp.get(bcString.c_str(), numPoints, 3);
-        pp.get(bcString.c_str(), val, 4);
+        bcTypeStr = Options::token<decltype(bcTypeStr)>(tokens, 1, bcString);
+        filename  = Options::token<decltype(filename)>(tokens, 2, bcString);
+        numPoints = Options::token<decltype(numPoints)>(tokens, 3, bcString);
+        val       = Options::token<decltype(val)>(tokens, 4, bcString);
 
         bcType = this->parseBcString(bcTypeStr);
 
@@ -1060,7 +1112,7 @@ FieldSolver::parseDomainBc()
 
         Real val;
 
-        pp.get(bcString.c_str(), val, 1);
+        val = Options::token<decltype(val)>(tokens, 1, bcString);
 
         bcType = this->parseBcString(str);
 
@@ -1403,6 +1455,7 @@ FieldSolver::writePlotFile()
                            m_dt,
                            m_time,
                            m_amr->getProbLo(),
+                           DischargeIO::getUseProbLo(),
                            m_amr->getFinestLevel() + 1,
                            numPlotGhost);
 #endif
@@ -1482,29 +1535,89 @@ FieldSolver::writePlotData(LevelData<EBCellFAB>& a_output,
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  // This routine always outputs data on the centroid. If the data was defined on the center we move it to the centroid
-  // (but not forcefully)
+  this->makeVariables(a_forceNoInterp).writePlotData(a_output, a_comp, a_outputRealm, a_level);
+}
+
+VariableTable
+FieldSolver::variables() const
+{
+  CH_TIME("FieldSolver::variables");
+  if (m_verbosity > 5) {
+    pout() << "FieldSolver::variables" << endl;
+  }
+
+  return this->makeVariables(false);
+}
+
+VariableTable
+FieldSolver::makeVariables(const bool a_forceNoInterp) const
+{
+  CH_TIME("FieldSolver::makeVariables");
+  if (m_verbosity > 5) {
+    pout() << "FieldSolver::makeVariables" << endl;
+  }
+
+  // Plotting writes the potential and the field on the centroids. If they are stored on the centers they are moved to
+  // the centroids, unless a_forceNoInterp is true.
   const bool doInterp = (m_dataLocation == Location::Cell::Center) && !a_forceNoInterp;
 
-  // Add phi to output
-  if (m_plotPotential) {
-    this->writeMultifluidData(a_output, a_comp, m_potential, phase::gas, a_outputRealm, a_level, doInterp);
-  }
-  if (m_plotRho) {
-    this->writeMultifluidData(a_output, a_comp, m_rho, phase::gas, a_outputRealm, a_level, false);
-  }
-  if (m_plotSigma) {
-    this->writeSurfaceData(a_output, a_comp, *m_sigma[a_level], a_outputRealm, a_level);
-  }
-  if (m_plotPermittivity) {
-    this->writeMultifluidData(a_output, a_comp, m_permittivityCell, phase::gas, a_outputRealm, a_level, false);
-  }
-  if (m_plotElectricField) {
-    this->writeMultifluidData(a_output, a_comp, m_electricField, phase::gas, a_outputRealm, a_level, doInterp);
-  }
-  if (m_plotElectricFieldSolid) {
-    this->writeMultifluidData(a_output, a_comp, m_electricField, phase::solid, a_outputRealm, a_level, doInterp);
-  }
+  const auto multifluid =
+    [this](const MFAMRCellData& a_data, const phase::which_phase a_phase, const bool a_interp) -> VariableTable::Plot {
+    const MFAMRCellData* data = &a_data;
+
+    return [this, data, a_phase, a_interp](LevelData<EBCellFAB>& a_output,
+                                           int&                  a_comp,
+                                           const std::string&    a_outputRealm,
+                                           const int             a_level) -> void {
+      this->writeMultifluidData(a_output, a_comp, *data, a_phase, a_outputRealm, a_level, a_interp);
+    };
+  };
+
+  using Kind = VariableTable::Kind;
+
+  VariableTable table;
+
+  table.add("phi",
+            "V",
+            Kind::Multiphase,
+            m_dataLocation,
+            {},
+            m_plotPotential,
+            multifluid(m_potential, phase::gas, doInterp));
+  table.add("rho", "C/m^3", Kind::Multiphase, m_dataLocation, {}, m_plotRho, multifluid(m_rho, phase::gas, false));
+  table.add(
+    "sigma",
+    "C/m^2",
+    Kind::Irregular,
+    Location::Cell::Boundary,
+    {},
+    m_plotSigma,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeSurfaceData(a_output, a_comp, *m_sigma[a_level], a_outputRealm, a_level);
+    });
+  table.add("perm",
+            "1",
+            Kind::Multiphase,
+            m_dataLocation,
+            {},
+            m_plotPermittivity,
+            multifluid(m_permittivityCell, phase::gas, false));
+  table.add("E",
+            "V/m",
+            Kind::Multiphase,
+            m_dataLocation,
+            VariableTable::vectorComponents(),
+            m_plotElectricField,
+            multifluid(m_electricField, phase::gas, doInterp));
+  table.add("Esol",
+            "V/m",
+            Kind::Multiphase,
+            m_dataLocation,
+            VariableTable::vectorComponents(),
+            m_plotElectricFieldSolid,
+            multifluid(m_electricField, phase::solid, doInterp));
+
+  return table;
 }
 
 void
@@ -1822,28 +1935,7 @@ FieldSolver::getNumberOfPlotVariables() const
     pout() << "FieldSolver::getNumberOfPlotVariables()" << endl;
   }
 
-  int numPltVars = 0;
-
-  if (m_plotPotential) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotRho) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotSigma) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotPermittivity) {
-    numPltVars = numPltVars + 1;
-  }
-  if (m_plotElectricField) {
-    numPltVars = numPltVars + SpaceDim;
-  }
-  if (m_plotElectricFieldSolid) {
-    numPltVars = numPltVars + SpaceDim;
-  }
-
-  return numPltVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -1854,38 +1946,7 @@ FieldSolver::getPlotVariableNames() const
     pout() << "FieldSolver::getPlotVariableNames()" << endl;
   }
 
-  Vector<std::string> pltVarNames(0);
-
-  if (m_plotPotential) {
-    pltVarNames.push_back("Electrostatic potential");
-  }
-  if (m_plotRho) {
-    pltVarNames.push_back("Space charge density");
-  }
-  if (m_plotSigma) {
-    pltVarNames.push_back("Electrostatic sigma");
-  }
-  if (m_plotPermittivity) {
-    pltVarNames.push_back("Electrostatic permittivity");
-  }
-
-  if (m_plotElectricField) {
-    pltVarNames.push_back("x-Electric field");
-    pltVarNames.push_back("y-Electric field");
-    if (SpaceDim == 3) {
-      pltVarNames.push_back("z-Electric field");
-    }
-  }
-
-  if (m_plotElectricFieldSolid) {
-    pltVarNames.push_back("x-Electric field solid");
-    pltVarNames.push_back("y-Electric field solid");
-    if (SpaceDim == 3) {
-      pltVarNames.push_back("z-Electric field solid");
-    }
-  }
-
-  return pltVarNames;
+  return this->variables().plotNames();
 }
 
 Vector<long long>
@@ -2117,7 +2178,6 @@ FieldSolver::aliasState(const FieldSolver& a_owner)
   m_multifluidIndexSpace   = a_owner.m_multifluidIndexSpace;
   m_computationalGeometry  = a_owner.m_computationalGeometry;
   m_amr                    = a_owner.m_amr;
-  m_isVoltageSet           = a_owner.m_isVoltageSet;
   m_regridSlopes           = a_owner.m_regridSlopes;
   m_fillElectrodePotential = a_owner.m_fillElectrodePotential;
   m_verbosity              = a_owner.m_verbosity;
@@ -2129,6 +2189,24 @@ FieldSolver::aliasState(const FieldSolver& a_owner)
   m_domainBcFunctions      = a_owner.m_domainBcFunctions;
   m_electrodeBcFunctions   = a_owner.m_electrodeBcFunctions;
   m_voltage                = a_owner.m_voltage;
+}
+
+const Registry<FieldSolver>&
+FieldSolver::registry()
+{
+  static const Registry<FieldSolver> table = []() {
+    Registry<FieldSolver> ret("field solver");
+
+    ret.add<FieldSolverGMG>();
+    ret.add<FieldSolverMG>();
+#ifdef CH_USE_PETSC
+    ret.add<FieldSolverAMG>();
+#endif
+
+    return ret;
+  }();
+
+  return table;
 }
 
 #include <CD_NamespaceFooter.H>

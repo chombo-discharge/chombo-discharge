@@ -37,7 +37,7 @@ Patch lookup (tile hash grid)
 -----------------------------
 
 Each ``Realm`` maintains, on every grid level, a *tile hash grid* that maps a physical position to the grid box (and the owning MPI rank) that covers it.
-The hierarchy is decomposed into uniform tiles of ``AmrMesh.min_block_size`` cells, and every grid box is registered under each tile it spans.
+The hierarchy is decomposed into uniform tiles of ``mesh.min_block_size`` cells, and every grid box is registered under each tile it spans.
 Because a box is always a union of aligned ``min_block_size`` tiles -- even when the grids contain variable-sized or anisotropic boxes (see :ref:`Chap:MeshGeneration`) -- the tile-to-box map stays uniform and is stored as a hash map (``std::unordered_map`` keyed by the tile index).
 A position is therefore mapped to its owning box in :math:`\mathcal{O}(1)`: the position is converted to a tile by integer division, and that tile is looked up in the per-level hash, finest level first.
 A box that spans more than one tile (i.e. larger than ``min_block_size``) is simply registered under each of its tiles; when ``min_block_size`` equals ``max_block_size`` every box is a single tile and the map holds one entry per box.

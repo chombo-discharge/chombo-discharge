@@ -12,12 +12,28 @@
 
 // Our includes
 #include <CD_GeometryStepper.H>
+#include <CD_Case.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::Geometry;
 
-GeometryStepper::GeometryStepper()  = default;
+GeometryStepper::GeometryStepper()
+{
+  CH_TIME("GeometryStepper::GeometryStepper");
+
+  // The stepper has no options, but its block is checked for keys it does not have.
+  Case::active().block("stepper", GeometryStepper::options(), "GeometryStepper");
+}
+
 GeometryStepper::~GeometryStepper() = default;
+
+const Options&
+GeometryStepper::options()
+{
+  static const Options table = Options("GeometryStepper", "Generates the geometry and the grids, and advances nothing");
+
+  return table;
+}
 
 void
 GeometryStepper::setupSolvers()
@@ -58,25 +74,6 @@ void
 GeometryStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
 {}
 #endif
-
-void
-GeometryStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                               int&                  a_icomp,
-                               const std::string&    a_outputRealm,
-                               const int             a_level) const
-{}
-
-int
-GeometryStepper::getNumberOfPlotVariables() const
-{
-  return 0;
-}
-
-Vector<std::string>
-GeometryStepper::getPlotVariableNames() const
-{
-  return Vector<std::string>();
-}
 
 Real
 GeometryStepper::computeDt()

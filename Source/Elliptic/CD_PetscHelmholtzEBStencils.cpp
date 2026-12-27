@@ -15,7 +15,6 @@
 // Chombo includes
 #include <CH_Timer.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #include <BoxIterator.H>
 
 // Our includes
@@ -34,9 +33,6 @@ PetscHelmholtzEBStencils::PetscHelmholtzEBStencils() noexcept
   m_order                  = -1;
   m_weight                 = -1;
   m_numCellsWithoutStencil = 0;
-
-  ParmParse pp("PetscHelmholtzEBStencils");
-  pp.query("verbose", m_verbose);
 }
 
 PetscHelmholtzEBStencils::~PetscHelmholtzEBStencils() noexcept
