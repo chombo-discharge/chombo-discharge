@@ -51,6 +51,16 @@ public:
   CdrLayout(const Vector<RefCountedPtr<CdrSpecies>>& a_species);
 
   /**
+   * @brief Build a layout with a solver for each species, of the class with a name.
+   * @details The class is built by T::registry().
+   * @param[in] a_species List of species.
+   * @param[in] a_type    Name of the solver class.
+   * @return The layout.
+   */
+  static RefCountedPtr<CdrLayout<T>>
+  make(const Vector<RefCountedPtr<CdrSpecies>>& a_species, const std::string& a_type);
+
+  /**
    * @brief Destructor
    */
   virtual ~CdrLayout();

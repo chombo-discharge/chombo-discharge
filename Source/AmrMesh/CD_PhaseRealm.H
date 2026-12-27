@@ -44,6 +44,7 @@
 #include <CD_CellCentroidInterpolation.H>
 #include <CD_EBCentroidInterpolation.H>
 #include <CD_EBStateRedistribution.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 // These are operators that can be defined.
@@ -117,6 +118,13 @@ public:
    * @brief Destructor
    */
   virtual ~PhaseRealm();
+
+  /**
+   * @brief The options of the realms, which form the mesh.phase_realm block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Full define function
