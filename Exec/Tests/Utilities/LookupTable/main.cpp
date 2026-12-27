@@ -12,21 +12,38 @@
 
 #include <CD_Driver.H>
 #include <CD_LookupTable.H>
+#include <CD_Initialize.H>
 
 using namespace ChomboDischarge;
+
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the LookupTable test")
+                                 .add<std::string>("input_file", "")
+                                 .add<int>("num_points", "");
+
+  return table;
+}
 
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp;
+  const Case::Json app = applicationBlock();
 
   std::string inputFile;
   int         numPoints;
 
-  pp.get("input_file", inputFile);
-  pp.get("num_points", numPoints);
+  inputFile = applicationOptions().value<std::string>(app, "input_file");
+  numPoints = applicationOptions().value<int>(app, "num_points");
 
   // Create a standard table and regularize it
   LookupTable1D<Real, 4> table;
