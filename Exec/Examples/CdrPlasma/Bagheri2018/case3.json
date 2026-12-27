@@ -1,188 +1,246 @@
 {
-  "gas": {
-    "law": "ideal",
-    "temperature": 300,
-    "pressure": 0.9869232667160128,
-    "plot": false,
-    "neutral species": [
-      {
-        "name": "N2",
-        "molar fraction": 0.8
-      },
-      {
-        "name": "O2",
-        "molar fraction": 0.2
-      }
-    ]
+  "version": 1,
+  "dim": "RZ",
+  "driver": {
+    "verbosity": 2,
+    "geometry_generation": "polyhedral",
+    "geometry_scan_level": 0,
+    "ebis_memory_load_balance": false,
+    "output_dt": 1e-09,
+    "plot_interval": 100,
+    "checkpoint_interval": -1,
+    "regrid_interval": 5,
+    "write_regrid_files": false,
+    "write_restart_files": false,
+    "initial_regrids": 5,
+    "do_init_load_balance": false,
+    "start_time": 0,
+    "stop_time": 1.6e-08,
+    "max_steps": 1000000,
+    "geometry_only": false,
+    "write_memory": false,
+    "write_loads": false,
+    "output_directory": "./",
+    "output_names": "case3",
+    "max_plot_depth": -1,
+    "max_chk_depth": -1,
+    "num_plot_ghost": 1,
+    "plt_vars": [],
+    "restart": 0,
+    "allow_coarsening": true,
+    "grow_geo_tags": 4,
+    "refine_angles": 15,
+    "refine_electrodes": 0,
+    "refine_dielectrics": 0
   },
-  "plasma species": [
-    {
-      "name": "e",
-      "Z": -1,
-      "mobile": true,
-      "diffusive": true,
-      "mobility": {
-        "lookup": "functionEN A",
-        "c1": 2.3987,
-        "c2": -0.26,
-        "c3": 0.0
-      },
-      "diffusion": {
-        "lookup": "functionEN A",
-        "c1": 0.0043628,
-        "c2": 0.22,
-        "c3": 0.0
-      },
-      "initial data": {
-        "uniform": 1000000000.0
-      }
-    },
-    {
-      "name": "M+",
-      "Z": 1,
-      "mobile": false,
-      "diffusive": false,
-      "initial data": {
-        "uniform": 1000000000.0,
-        "gauss2": [
-          {
-            "radius": 0.000282842712474619,
-            "amplitude": 5e+18,
-            "position": [
-              0.0,
-              0.01,
-              0.0
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "name": "M-",
-      "Z": -1,
-      "mobile": false,
-      "diffusive": false,
-      "initial data": {
-        "uniform": 0.0
-      }
-    }
-  ],
-  "alpha": {
-    "lookup": "table E/N",
-    "file": "bagheri2018_coefficients.dat",
-    "header": "E/N (Td)\talpha/N (m2)",
-    "E/N": 0,
-    "alpha/N": 1,
-    "min E/N": 1,
-    "max E/N": 10000,
-    "points": 1000,
-    "spacing": "exponential",
-    "plot": true
+  "mesh": {
+    "lo_corner": [0, 0, 0.0],
+    "hi_corner": [0.0125, 0.0125, 0.0],
+    "verbosity": -1,
+    "coarsest_domain": [128, 128, 0],
+    "max_eb_depth": 5,
+    "max_sim_depth": 5,
+    "fill_ratio": 1.0,
+    "buffer_size": 2,
+    "grid_algorithm": "tiled",
+    "box_sorting": "morton",
+    "min_block_size": 16,
+    "max_block_size": 16,
+    "max_ebis_box": 16,
+    "eb_min_block_size": 8,
+    "eb_max_block_size": 8,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "num_ghost": 2,
+    "lsf_ghost": 2,
+    "eb_ghost": 2,
+    "mg_interp_order": 2,
+    "mg_interp_radius": 2,
+    "mg_interp_weight": 2,
+    "centroid_interp": "minmod",
+    "eb_interp": "minmod",
+    "srd_order": 2,
+    "srd_target_volfrac": 0.5,
+    "mirror_band_radius": 2,
+    "mirror_cond_tol": 0.001,
+    "mirror_crease_tol": 0.1,
+    "mirror_max_jacobian": 10000.0,
+    "mirror_min_denom": 0.0001
   },
-  "eta": {
-    "lookup": "table E/N",
-    "file": "bagheri2018_coefficients.dat",
-    "header": "E/N (Td)\teta/N (m2)",
-    "E/N": 0,
-    "eta/N": 1,
-    "min E/N": 1,
-    "max E/N": 10000,
-    "points": 1000,
-    "spacing": "exponential",
-    "plot": true
+  "geometry": {
+    "file": "regular",
+    "verbose": false,
+    "profile": false,
+    "refine_angles": -1
   },
-  "plasma reactions": [
-    {
-      "description": "Impact ionization",
-      "reaction": "e -> e + e + M+",
-      "lookup": "alpha*v",
-      "species": "e"
+  "stepper": {
+    "type": "CdrPlasmaGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "verbosity": -1,
+      "jump_bc": "natural",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.lo": ["dirichlet", 0.0],
+      "bc.y.hi": ["dirichlet", 1.0],
+      "plt_vars": ["phi", "rho", "E"],
+      "use_regrid_slopes": true,
+      "kappa_source": true,
+      "solver": ["bicgstab"],
+      "krylov_eps": 1e-06,
+      "krylov_max_iter": 50,
+      "krylov_restart": 30,
+      "krylov_vcycles": 1,
+      "krylov_retry_interval": 1,
+      "krylov_reprobe_iters": 0,
+      "gmg_verbosity": -1,
+      "gmg_pre_smooth": 4,
+      "gmg_post_smooth": 4,
+      "gmg_bott_smooth": 0,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 1,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-06,
+      "gmg_exit_hang": 0.2,
+      "gmg_min_cells": 16,
+      "gmg_drop_order": 0,
+      "gmg_bc_order": 2,
+      "gmg_bc_weight": 2,
+      "gmg_jump_order": 2,
+      "gmg_jump_weight": 2,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 10],
+      "gmg_bottom_verbosity": -1,
+      "gmg_cycle": "vcycle",
+      "gmg_smoother": ["red_black"],
+      "gmg_relax_factor": 1.0,
+      "gmg_coarse_fine_fluxes": "reflux"
     },
-    {
-      "description": "Attachment",
-      "reaction": "e -> M-",
-      "lookup": "eta*v",
-      "species": "e"
-    },
-    {
-      "description": "Photon production (Bourdon1)",
-      "reaction": "e -> e + Bourdon1",
-      "lookup": "alpha*v",
-      "species": "e",
-      "scale": 0.075,
-      "quenching pressure": 4000.0
-    },
-    {
-      "description": "Photon production (Bourdon2)",
-      "reaction": "e -> e + Bourdon2",
-      "lookup": "alpha*v",
-      "species": "e",
-      "scale": 0.075,
-      "quenching pressure": 4000.0
-    },
-    {
-      "description": "Photon production (Bourdon3)",
-      "reaction": "e -> e + Bourdon3",
-      "lookup": "alpha*v",
-      "species": "e",
-      "scale": 0.075,
-      "quenching pressure": 4000.0
-    }
-  ],
-  "domain reactions": [],
-  "electrode reactions": [
-    {
-      "reaction": "@ -> extrap",
-      "@": [
-        "e"
-      ]
-    }
-  ],
-  "dielectric reactions": [],
-  "photon species": [
-    {
-      "name": "Bourdon1",
-      "kappa": "helmholtz",
-      "neutral": "O2",
-      "lambda": 0.04147841118453582
-    },
-    {
-      "name": "Bourdon2",
-      "kappa": "helmholtz",
-      "neutral": "O2",
-      "lambda": 0.10950900602065512
-    },
-    {
-      "name": "Bourdon3",
-      "kappa": "helmholtz",
-      "neutral": "O2",
-      "lambda": 0.6675548997149525
-    }
-  ],
-  "photo reactions": [
-    {
-      "reaction": "Bourdon1 -> e + M+",
-      "helmholtz": {
-        "A": 0.00011173087673892342,
-        "lambda": 0.04147841118453582,
-        "species": "O2"
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.x.lo": "wall",
+        "bc.x.hi": "outflow",
+        "bc.y.lo": "outflow",
+        "bc.y.hi": "outflow",
+        "bc.z.lo": "wall",
+        "bc.z.hi": "wall",
+        "slope_limiter": "minmod",
+        "use_ctu": true,
+        "eb_inflow_state": true,
+        "flux_correction": true,
+        "plt_vars": ["phi", "vel", "src", "dco", "ebflux"],
+        "plot_mode": "density",
+        "blend_conservation": true,
+        "which_redistribution": "volume",
+        "use_regrid_slopes": true,
+        "solver": ["gmg", "gmres"],
+        "krylov_eps": 1e-10,
+        "krylov_max_iter": 50,
+        "krylov_restart": 30,
+        "krylov_vcycles": 1,
+        "krylov_retry_interval": 1,
+        "krylov_reprobe_iters": 0,
+        "gmg_verbosity": -1,
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_min_iter": 5,
+        "gmg_max_iter": 32,
+        "gmg_exit_tol": 1e-10,
+        "gmg_exit_hang": 0.2,
+        "gmg_min_cells": 16,
+        "gmg_bottom_solver": ["bicgstab"],
+        "gmg_cycle": "vcycle",
+        "gmg_smoother": ["red_black"]
       }
     },
-    {
-      "reaction": "Bourdon2 -> e + M+",
-      "helmholtz": {
-        "A": 0.002869221910214046,
-        "lambda": 0.10950900602065512,
-        "species": "O2"
+    "rte": {
+      "type": "EddingtonSP1",
+      "*": {
+        "verbosity": -1,
+        "stationary": true,
+        "reflectivity": 0.0,
+        "kappa_scale": true,
+        "plt_vars": ["phi", "src"],
+        "use_regrid_slopes": true,
+        "ebbc": ["larsen", 0.0],
+        "bc.x.lo": ["neumann", 0.0],
+        "bc.x.hi": ["dirichlet", 0.0],
+        "bc.y.lo": ["dirichlet", 0.0],
+        "bc.y.hi": ["dirichlet", 0.0],
+        "bc.z.lo": ["larsen", 0.0],
+        "bc.z.hi": ["larsen", 0.0],
+        "solver": ["gmg", "gmres"],
+        "krylov_eps": 1e-10,
+        "krylov_max_iter": 50,
+        "krylov_restart": 30,
+        "krylov_vcycles": 1,
+        "krylov_retry_interval": 1,
+        "krylov_reprobe_iters": 0,
+        "gmg_verbosity": -1,
+        "gmg_pre_smooth": 8,
+        "gmg_post_smooth": 8,
+        "gmg_bott_smooth": 8,
+        "gmg_min_iter": 5,
+        "gmg_max_iter": 32,
+        "gmg_exit_tol": 1e-06,
+        "gmg_exit_hang": 0.2,
+        "gmg_min_cells": 16,
+        "gmg_bottom_solver": ["bicgstab"],
+        "gmg_cycle": "vcycle",
+        "gmg_ebbc_weight": 2,
+        "gmg_ebbc_order": 2,
+        "gmg_smoother": ["red_black"]
       }
     },
-    {
-      "reaction": "Bourdon3 -> e + M+",
-      "helmholtz": {
-        "A": 0.27488271084913385,
-        "lambda": 0.6675548997149525,
-        "species": "O2"
-      }
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "verbosity": -1,
+    "solver_verbosity": -1,
+    "min_dt": 0.0,
+    "max_dt": 5e-11,
+    "cfl": 0.8,
+    "use_regrid_slopes": false,
+    "filter_rho": 0,
+    "filter_compensate": false,
+    "field_coupling": "semi_implicit",
+    "advection": "muscl",
+    "diffusion": "explicit",
+    "diffusion_thresh": 1.2,
+    "diffusion_order": 2,
+    "relax_time": 100.0,
+    "fast_poisson": 1,
+    "fast_rte": 1,
+    "source_comp": ["interp"],
+    "floor_cdr": true,
+    "debug": false,
+    "profile": false,
+    "physics": {
+      "type": "CdrPlasmaJSON",
+      "verbose": false,
+      "chemistry_file": "chemistry3.json",
+      "discrete_photons": false,
+      "skip_reactions": false,
+      "integrator": "explicit_midpoint",
+      "chemistry_dt": 1e+99
+    },
+    "tagger": {
+      "type": "CdrPlasmaStreamerTagger",
+      "verbosity": -1,
+      "buffer": 0,
+      "refine_curvature": 1e+99,
+      "coarsen_curvature": 1e+99,
+      "refine_alpha": 0.8,
+      "coarsen_alpha": 0.2,
+      "max_coarsen_lvl": 3
     }
-  ]
+  },
+  "app": {
+    "voltage": 18750.0,
+    "report_file": "case3.dat",
+    "report_interval": 1e-09
+  }
 }

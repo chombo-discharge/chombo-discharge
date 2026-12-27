@@ -21,7 +21,10 @@
 // Our includes
 #include <CD_CdrSpecies.H>
 #include <CD_RtSpecies.H>
+#include <CD_Registry.H>
 #include <CD_NamespaceHeader.H>
+
+class BuildContext;
 
 namespace Physics {
 namespace CdrPlasma {
@@ -51,6 +54,14 @@ namespace CdrPlasma {
 class CdrPlasmaPhysics
 {
 public:
+  /**
+   * @brief The plasma physics classes that a case can name, by name.
+   * @details The physics module and custom applications add their classes before the run is set up.
+   * @return The registry.
+   */
+  static Registry<CdrPlasmaPhysics, BuildContext&>&
+  registry();
+
   /**
    * @brief Default constructor. Does nothing.
    */

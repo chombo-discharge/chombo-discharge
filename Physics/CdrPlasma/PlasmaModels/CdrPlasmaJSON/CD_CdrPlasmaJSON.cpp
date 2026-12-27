@@ -20,7 +20,6 @@
 #include <algorithm>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <CH_Timer.H>
 
 // Our includes
@@ -63,6 +62,25 @@ CdrPlasmaJSON::CdrPlasmaJSON()
   // Parse options and read JSON file.
   this->parseOptions();
   this->parseJSON();
+
+  this->parseChemistry();
+}
+
+CdrPlasmaJSON::CdrPlasmaJSON(const json& a_chemistry)
+{
+  CH_TIME("CdrPlasmaJSON::CdrPlasmaJSON(json)");
+
+  this->parseOptions();
+
+  m_json = a_chemistry;
+
+  this->parseChemistry();
+}
+
+void
+CdrPlasmaJSON::parseChemistry()
+{
+  CH_TIME("CdrPlasmaJSON::parseChemistry()");
 
   // Parse initial data.
   this->initializeNeutralSpecies();
@@ -199,17 +217,39 @@ CdrPlasmaJSON::~CdrPlasmaJSON()
   CH_TIME("CdrPlasmaJSON::~CdrPlasmaJSON()");
 }
 
+const Options&
+CdrPlasmaJSON::options()
+{
+  static const Options
+    table = Options("CdrPlasmaJSON", "Plasma model read from a chemistry specification")
+              .add<bool>("verbose", "Print what the model does")
+              .add<bool>("discrete_photons", "Sample discrete photons in the photoionization terms")
+              .add<bool>("skip_reactions", "Skip the plasma reactions")
+              .add<std::string>("integrator", "Integrator of the reaction terms")
+              .choices({"none", "explicit_euler", "explicit_trapezoidal", "explicit_midpoint", "explicit_rk4"})
+              .runtime()
+              .add<Real>("chemistry_dt", "Largest substep of the reaction integrator")
+              .unit("s")
+              .runtime()
+              .add<std::string>("chemistry_file", "File with the chemistry, unless chemistry is given")
+              .optional()
+              .object("chemistry", "The chemistry")
+              .optional();
+
+  return table;
+}
+
 void
 CdrPlasmaJSON::parseOptions()
 {
   CH_TIME("CdrPlasmaJSON::parseOptions");
 
-  ParmParse pp("CdrPlasmaJSON");
+  const Options&   options = CdrPlasmaJSON::options();
+  const Case::Json block   = Case::active().block("stepper.physics", options, "CdrPlasmaJSON");
 
-  pp.get("verbose", m_verbose);
-  pp.get("chemistry_file", m_jsonFile);
-  pp.get("discrete_photons", m_discretePhotons);
-  pp.get("skip_reactions", m_skipReactions);
+  m_verbose         = options.value<bool>(block, "verbose");
+  m_discretePhotons = options.value<bool>(block, "discrete_photons");
+  m_skipReactions   = options.value<bool>(block, "skip_reactions");
 
   this->parseIntegrator();
 }
@@ -227,12 +267,13 @@ CdrPlasmaJSON::parseIntegrator()
 {
   CH_TIME("CdrPlasmaJSON::parseIntegrator");
 
-  ParmParse pp("CdrPlasmaJSON");
+  const Options&   options = CdrPlasmaJSON::options();
+  const Case::Json block   = Case::active().block("stepper.physics", options, "CdrPlasmaJSON");
 
   std::string str;
 
-  pp.get("integrator", str);
-  pp.get("chemistry_dt", m_chemistryDt);
+  str           = options.value<std::string>(block, "integrator");
+  m_chemistryDt = options.value<Real>(block, "chemistry_dt");
 
   if (m_chemistryDt <= 0.0) {
     ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
@@ -267,6 +308,11 @@ CdrPlasmaJSON::parseJSON()
   if (m_verbose) {
     pout() << "CdrPlasmaJSON::parseJSON()" << endl;
   }
+
+  const Options&   options = CdrPlasmaJSON::options();
+  const Case::Json block   = Case::active().block("stepper.physics", options, "CdrPlasmaJSON");
+
+  m_jsonFile = options.value<std::string>(block, "chemistry_file");
 
   if (!(ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::doesFileExist(m_jsonFile))) {
     ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(
@@ -1433,7 +1479,7 @@ CdrPlasmaJSON::initializePhotonSpecies()
       if (!(species.contains("f2"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " -- got 'stochastic A' but field 'f2' is missing");
 }
-      if (!(species.contains("chi min"))) {
+      if (!(species.contains("chi max"))) {
         ChomboDischarge::Physics::CdrPlasma::CdrPlasmaJSON::throwParserError(baseError + " -- got 'stochastic A' but field 'chi max' is missing");
 }
       if (!(species.contains("chi min"))) {

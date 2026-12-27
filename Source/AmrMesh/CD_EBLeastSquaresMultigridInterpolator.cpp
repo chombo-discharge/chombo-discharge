@@ -18,7 +18,6 @@
 #include <EBCellFactory.H>
 #include <NeighborIterator.H>
 #include <EBAlias.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_EBLeastSquaresMultigridInterpolator.H>
