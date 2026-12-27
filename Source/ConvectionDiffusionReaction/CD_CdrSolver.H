@@ -26,6 +26,7 @@
 #include <CD_CdrDomainBC.H>
 #include <CD_EBRedistribution.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -560,6 +561,16 @@ public:
    */
   virtual int
   getNumberOfPlotVariables() const;
+
+  /**
+   * @brief The variables this solver publishes: the density, the diffusion coefficient, the source term, the velocity
+   * and the flux into the EB.
+   * @details The diffusion coefficient is published only if the solver is diffusive, the velocity only if it is mobile,
+   * and the EB flux only if it is either.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Compute the largest possible diffusive time step (for explicit methods)

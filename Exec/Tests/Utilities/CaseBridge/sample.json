@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "max_steps": 20,
+    "stop_time": 1e-09,
+    "plot_interval": 5,
+    "plt_vars": [],
+    "output_names": "sample",
+    "write_restart_files": false
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, 0],
+    "hi_corner": [1, 1, 0],
+    "ref_rat": [2, 2, 4],
+    "realm": {
+      "verbosity": 2
+    }
+  },
+  "geometry": {
+    "file": "coaxial.ebg",
+    "params": {
+      "radius": 0.001,
+      "offsets": [1, 2.5, "three"]
+    },
+    "polyhedral": {
+      "max_refinement": 2
+    },
+    "scan": {
+      "box_sorting": "std"
+    },
+    "tag_boxes": [
+      {
+        "lo": [-1, -1, 0.0],
+        "hi": [1, 1, 0.0],
+        "depth": 2
+      }
+    ]
+  },
+  "stepper": {
+    "type": "ItoKMCGodunovStepper",
+    "cfl": 0.8,
+    "max_dt": 0.1,
+    "min_dt": 1e-12,
+    "field": {
+      "type": "FieldSolverMG",
+      "gmg_exit_tol": 1e-10,
+      "ksp_rtol": 1e-06
+    },
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "limit_slopes": true,
+        "bc.x.lo": ["data", 0.0]
+      }
+    },
+    "tagger": {
+      "type": "ItoKMCStreamerTagger",
+      "buffer": 2
+    }
+  },
+  "app": {
+    "ItoKMC": {
+      "potential": -1500.0
+    }
+  }
+}

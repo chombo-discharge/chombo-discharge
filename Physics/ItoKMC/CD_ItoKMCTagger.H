@@ -64,31 +64,11 @@ public:
          const RefCountedPtr<AmrMesh>&       a_amr) noexcept;
 
   /**
-   * @brief Get number of plot variables that will be written to file (by Driver).
-   * @return Returns number of plot variables that Driver will write to plot files.
+   * @brief The variables this tagger publishes: its tag fields.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const noexcept override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Vector of variable name strings for the tag fields.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const noexcept override;
-
-  /**
-   * @brief Write plot data.
-   * @param[in,out] a_output Output data holder
-   * @param[in,out] a_icomp Starting variable in a_output where we begin appending data.
-   * @param[in] a_level Grid level
-   *         @param[in] a_outputRealm Description
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const noexcept override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Compute tagging fields.

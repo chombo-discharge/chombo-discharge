@@ -156,5 +156,35 @@ void
 TimeStepper::postPlot()
 {}
 
+int
+TimeStepper::getNumberOfPlotVariables() const
+{
+  CH_TIME("TimeStepper::getNumberOfPlotVariables");
+
+  return this->variables().numberOfPlotComponents();
+}
+
+Vector<std::string>
+TimeStepper::getPlotVariableNames() const
+{
+  CH_TIME("TimeStepper::getPlotVariableNames");
+
+  return this->variables().plotNames();
+}
+
+void
+TimeStepper::writePlotData(LevelData<EBCellFAB>& a_output,
+                           int&                  a_icomp,
+                           const std::string&    a_outputRealm,
+                           const int             a_level) const
+{
+  CH_TIME("TimeStepper::writePlotData");
+
+  CH_assert(a_level >= 0);
+  CH_assert(a_level <= m_amr->getFinestLevel());
+
+  this->variables().writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+}
+
 #include <CD_NamespaceFooter.H>
 #include <utility>

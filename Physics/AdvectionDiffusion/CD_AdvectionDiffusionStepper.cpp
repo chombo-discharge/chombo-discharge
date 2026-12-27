@@ -264,44 +264,19 @@ AdvectionDiffusionStepper::postCheckpointSetup()
   }
 }
 
-int
-AdvectionDiffusionStepper::getNumberOfPlotVariables() const
+VariableTable
+AdvectionDiffusionStepper::variables() const
 {
-  CH_TIME("AdvectionDiffusionStepper::getNumberOfPlotVariables");
+  CH_TIME("AdvectionDiffusionStepper::variables");
   if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::getNumberOfPlotVariables" << endl;
+    pout() << "AdvectionDiffusionStepper::variables" << endl;
   }
 
-  // Not plotting anything of our own, so return whatever the solver wants to plot.
-  return m_solver->getNumberOfPlotVariables();
-}
+  VariableTable table;
 
-Vector<std::string>
-AdvectionDiffusionStepper::getPlotVariableNames() const
-{
-  CH_TIME("AdvectionDiffusionStepper::getPlotVariableNames");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::getPlotVariableNames" << endl;
-  }
+  table.append(m_solver->variables(), "cdr");
 
-  return m_solver->getPlotVariableNames();
-}
-
-void
-AdvectionDiffusionStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                                         int&                  a_icomp,
-                                         const std::string&    a_outputRealm,
-                                         const int             a_level) const
-{
-  CH_TIME("AdvectionDiffusionStepper::writePlotData");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::writePlotData" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
+  return table;
 }
 
 Real
