@@ -62,6 +62,21 @@ TracerParticleStepper<P>::setupSolvers()
 }
 
 template <typename P>
+inline std::vector<std::pair<std::string, Solver*>>
+TracerParticleStepper<P>::solvers() const
+{
+  CH_TIME("TracerParticleStepper::solvers");
+
+  std::vector<std::pair<std::string, Solver*>> ret;
+
+  if (!(m_solver.isNull())) {
+    ret.emplace_back("tracer", &(*m_solver));
+  }
+
+  return ret;
+}
+
+template <typename P>
 inline void
 TracerParticleStepper<P>::allocate()
 {
@@ -104,18 +119,6 @@ TracerParticleStepper<P>::registerRealms()
 
 template <typename P>
 inline void
-TracerParticleStepper<P>::registerOperators()
-{
-  CH_TIME("TracerParticleStepper::registerOperators()");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::registerOperators()" << endl;
-  }
-
-  m_solver->registerOperators();
-}
-
-template <typename P>
-inline void
 TracerParticleStepper<P>::parseOptions()
 {
   CH_TIME("TracerParticleStepper::parseOptions()");
@@ -143,6 +146,27 @@ TracerParticleStepper<P>::parseRuntimeOptions()
 }
 
 template <typename P>
+inline const Options&
+TracerParticleStepper<P>::options()
+{
+  static const Options table = Options("TracerParticleStepper", "Advects tracer particles")
+                                 .add<int>("verbosity", "Verbosity")
+                                 .add<Real>("cfl", "CFL number of the time step")
+                                 .minimum(0.0)
+                                 .add<std::string>("integration", "Time integrator")
+                                 .choices({"euler", "rk2", "rk4"})
+                                 .add<int>("velocity_field", "Velocity field: 0 is diagonal, 1 is rotational")
+                                 .minimum(0)
+                                 .maximum(1)
+                                 .add<Real>("initial_particles", "Number of initial particles")
+                                 .minimum(0.0)
+                                 .object("tracer", "The tracer particle solver")
+                                 .optional();
+
+  return table;
+}
+
+template <typename P>
 inline void
 TracerParticleStepper<P>::parseIntegrator()
 {
@@ -151,13 +175,13 @@ TracerParticleStepper<P>::parseIntegrator()
     pout() << "TracerParticleStepper::parseIntegrator()" << endl;
   }
 
-  ParmParse pp("TracerParticleStepper");
+  const Options&    options = TracerParticleStepper<P>::options();
+  const Case::Json  block   = Case::active().block("stepper", options, "TracerParticleStepper");
+  const std::string str     = options.value<std::string>(block, "integration");
 
-  std::string str;
+  m_verbosity = options.value<int>(block, "verbosity");
+  m_cfl       = options.value<Real>(block, "cfl");
 
-  pp.get("verbosity", m_verbosity);
-  pp.get("cfl", m_cfl);
-  pp.get("integration", str);
   if (str == "euler") {
     m_algorithm = IntegrationAlgorithm::Euler;
   }
@@ -181,10 +205,9 @@ TracerParticleStepper<P>::parseVelocityField()
     pout() << "TracerParticleStepper::parseVelocityField()" << endl;
   }
 
-  ParmParse pp("TracerParticleStepper");
-
-  int v;
-  pp.get("velocity_field", v);
+  const int v = TracerParticleStepper<P>::options().value<int>(
+    Case::active().block("stepper", TracerParticleStepper<P>::options(), "TracerParticleStepper"),
+    "velocity_field");
 
   if (v == 0) {
     m_velocityField = VelocityField::Diagonal;
@@ -206,82 +229,11 @@ TracerParticleStepper<P>::parseInitialConditions()
     pout() << "TracerParticleStepper::parseInitialConditions()" << endl;
   }
 
-  ParmParse pp("TracerParticleStepper");
-
-  Real numParticles;
-  pp.get("initial_particles", numParticles);
+  const Real numParticles = TracerParticleStepper<P>::options().value<Real>(
+    Case::active().block("stepper", TracerParticleStepper<P>::options(), "TracerParticleStepper"),
+    "initial_particles");
 
   m_numInitialParticles = size_t(std::max(0.0, numParticles));
-}
-
-#ifdef CH_USE_HDF5
-template <typename P>
-inline void
-TracerParticleStepper<P>::writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const
-{
-  CH_TIME("TracerParticleStepper::writeCheckpointData(CheckpointData, int)");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::writeCheckpointData(CheckpointData, int)" << endl;
-  }
-
-  m_solver->writeCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-#ifdef CH_USE_HDF5
-template <typename P>
-inline void
-TracerParticleStepper<P>::readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl)
-{
-  CH_TIME("TracerParticleStepper::readCheckpointData(CheckpointData, int)");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::readCheckpointData(CheckpointData, int)" << endl;
-  }
-
-  m_solver->readCheckpointLevel(a_checkpoint, a_lvl);
-}
-#endif
-
-template <typename P>
-inline int
-TracerParticleStepper<P>::getNumberOfPlotVariables() const
-{
-  CH_TIME("TracerParticleStepper::getNumberOfPlotVariables()");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::getNumberOfPlotVariables()" << endl;
-  }
-
-  return m_solver->getNumberOfPlotVariables();
-}
-
-template <typename P>
-inline Vector<std::string>
-TracerParticleStepper<P>::getPlotVariableNames() const
-{
-  CH_TIME("TracerParticleStepper::getPlotVariableNames()");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::getPlotVariableNames()" << endl;
-  }
-
-  return m_solver->getPlotVariableNames();
-}
-
-template <typename P>
-inline void
-TracerParticleStepper<P>::writePlotData(LevelData<EBCellFAB>& a_output,
-                                        int&                  a_icomp,
-                                        const std::string&    a_outputRealm,
-                                        const int             a_level) const
-{
-  CH_TIME("TracerParticleStepper::writePlotData(EBAMRCellData, Vector<std::string>, int)");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::writePlotData(EBAMRCellData, Vector<std::string>, int)" << endl;
-  }
-
-  CH_assert(a_level >= 0);
-  CH_assert(a_level <= m_amr->getFinestLevel());
-
-  m_solver->writePlotData(a_output, a_icomp, a_outputRealm, a_level);
 }
 
 template <typename P>
@@ -331,34 +283,6 @@ TracerParticleStepper<P>::advance(const Real a_dt)
 
 template <typename P>
 inline void
-TracerParticleStepper<P>::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{
-  CH_TIME("TracerParticleStepper::synchronizeSolverTimes");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::synchronizeSolverTimes" << endl;
-  }
-
-  m_timeStep = a_step;
-  m_time     = a_time;
-  m_dt       = a_dt;
-
-  m_solver->setTime(a_step, a_time, a_dt);
-}
-
-template <typename P>
-inline void
-TracerParticleStepper<P>::preRegrid(const int a_lmin, const int a_oldFinestLevel)
-{
-  CH_TIME("TracerParticleStepper::preRegrid(int, int)");
-  if (m_verbosity > 5) {
-    pout() << "TracerParticleStepper::preRegrid(int, int)" << endl;
-  }
-
-  m_solver->preRegrid(a_lmin, a_oldFinestLevel);
-}
-
-template <typename P>
-inline void
 TracerParticleStepper<P>::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
 {
   CH_TIME("TracerParticleStepper::regrid(int, int, int)");
@@ -372,6 +296,21 @@ TracerParticleStepper<P>::regrid(const int a_lmin, const int a_oldFinestLevel, c
 
   // Regrid tracer particles.
   m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
+}
+
+template <typename P>
+inline void
+TracerParticleStepper<P>::postCheckpointSetup()
+{
+  CH_TIME("TracerParticleStepper::postCheckpointSetup()");
+  if (m_verbosity > 5) {
+    pout() << "TracerParticleStepper::postCheckpointSetup()" << endl;
+  }
+
+  // The checkpoint file holds the particles but not their velocities, which follow from the velocity field.
+  this->setVelocity();
+  m_solver->setVelocity(m_velocity);
+  m_solver->interpolateVelocities();
 }
 
 template <typename P>

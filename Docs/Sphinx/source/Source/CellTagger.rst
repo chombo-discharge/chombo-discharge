@@ -32,7 +32,7 @@ A part of the current C++ header file for ``CellTagger`` is included below, wher
    :language: c++
    :dedent: 2
    :caption: Header file for ``CellTagger``.
-   :lines: 51-64,73-84
+   :lines: 64-77,86-97
    :emphasize-lines: 6-7,13-14,25-26
 
 Implementing a new ``CellTagger``
@@ -66,16 +66,16 @@ Note that it is also useful to overwrite the function ``parseRuntimeOptions`` if
 Plot data
 _________
 
-It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is identical to the plot file interface in :ref:`Chap:TimeStepper`.
-The three functions below must then be implemented:
+It is also possible to have ``CellTagger`` write data to plot files, and the interface for this is the same as the plot file interface in :ref:`Chap:TimeStepper`.
+The function below must then be overridden:
 
 .. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.H
    :language: c++
-   :lines: 92-117
+   :lines: 105-111
    :dedent: 2
-   :emphasize-lines: 5-6, 12-13, 22-23
 
-The interpretation of these functions is exactly the same as for :ref:`Chap:TimeStepper`, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
+It returns the variables that the tagger publishes, and we refer to the :ref:`Chap:TimeStepper` documentation for a detailed explanation.
+The default implementation publishes no variables.
 
 Manual refinement and restriction
 ---------------------------------
@@ -92,9 +92,11 @@ The input parameters in this case are
 An example of the manual refinement syntax is given in :numref:`CellTaggerOptions`.
 
 .. _CellTaggerOptions:
-.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.options
+.. literalinclude:: ../../../../Source/CellTagger/CD_CellTagger.cpp
+   :language: c++
+   :start-at: CellTagger::baseOptions(
+   :end-at: .list("ref_boxes"
    :caption: Default class options for ``CellTagger``, including the manual refinement syntax and buffer region definition.
-   :language: text
 
 It is possible to prevent ``CellTagger`` from adding refinement flags in specified regions by specifying ``num_tag_boxes``.
 The default behavior is to add a number of boxes where refinement and coarsening is allowed, and prevent tags from being generated outside of these regions.
@@ -121,3 +123,41 @@ Just before passing the flags into ``AmrMesh`` grid generation routines, the tag
 
 
 
+
+.. _Chap:ExpressionTagger:
+
+Expression tagger
+-----------------
+
+``ExpressionTagger`` refines and coarsens cells by conditions on expressions, so that a case can set its refinement criteria without C++.
+Its block holds two lists of conditions:
+
+.. code-block:: json
+
+   "tagger": {
+     "type": "ExpressionTagger",
+     "buffer": 2,
+     "refine":  [ { "value": "norm(stepper.field.E) * dx_max / max_all(stepper.field.phi)", "above": 0.05 } ],
+     "coarsen": [ { "value": "norm(stepper.field.E) * dx_max / max_all(stepper.field.phi)", "below": 0.01, "min_level": 1 } ]
+   }
+
+Each condition has an expression, ``value``, which must be a scalar, and one of ``above`` and ``below``.
+It may also have a ``name``, and ``min_level`` and ``max_level``, the coarsest and finest levels it is checked on (``max_level = -1``, the default, means every level).
+A cell is refined if any refine condition holds, and coarsened if every coarsen condition that is checked on its level holds and no refine condition does.
+Expressions use the variables the time stepper publishes, under ``stepper``, with the values they plot, and the mesh variables, operators, functions, constants and parameters of :ref:`Chap:DerivedVariables`.
+The derived variables of the case are not available to the tagger.
+The values under a finer level are those of the coarser level itself, not averages of the finer cells.
+
+The mesh variable ``n`` is zero in cells that are not cut, so ``norm(n) == 0`` restricts a condition to regular cells.
+For example, this tagger gives the same tags as ``AdvectionDiffusionTagger`` with ``refine_curv = 0.25`` and ``refine_magn = 0.01``:
+
+.. code-block:: json
+
+   "tagger": {
+     "type": "ExpressionTagger",
+     "refine":  [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01 && norm(n) == 0", "above": 0.5 } ],
+     "coarsen": [ { "value": "norm(grad(stepper.cdr.phi)) * dx_max / (1e-6 + abs(stepper.cdr.phi)) > 0.25 && stepper.cdr.phi > 0.01 && norm(n) == 0", "below": 0.5 } ]
+   }
+
+The tag boxes restrict the conditions, the refinement boxes refine as for every tagger, and the buffer grows the tags.
+The conditions are evaluated on the primal realm each time the cells are tagged, between the time stepper's ``prePlot()`` and ``postPlot()``.

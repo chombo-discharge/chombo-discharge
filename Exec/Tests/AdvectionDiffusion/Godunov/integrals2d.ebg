@@ -1,0 +1,18 @@
+ebg 1
+
+# Two dielectric spheres. The domain surfaces names the surface of each, for surface integrals.
+
+param permittivity = 4
+param radius = 0.15
+
+material insulation { kind = "dielectric", permittivity = permittivity }
+
+object overlay {
+  region left  = sphere((-0.4, 0, 0), radius).label("left") material insulation
+  region right = sphere((0.4, 0, 0), radius).label("right") material insulation
+}
+
+domain surfaces {
+  group left  = label("left")
+  group right = remaining()
+}
