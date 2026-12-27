@@ -140,6 +140,13 @@ public:
   ~PolyhedralGeometryShop() override;
 
   /**
+   * @brief The options of the generator, which form the geometry.polyhedral block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Disallow copy construction.
    */
   PolyhedralGeometryShop(const PolyhedralGeometryShop& a_other) = delete;
