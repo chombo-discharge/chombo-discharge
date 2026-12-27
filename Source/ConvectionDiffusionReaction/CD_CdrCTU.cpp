@@ -14,7 +14,6 @@
 #include <optional>
 
 // Chombo includes
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_CdrCTU.H>
@@ -30,13 +29,55 @@ CdrCTU::CdrCTU()
   CH_TIME("CdrCTU::CdrCTU()");
 
   // Class and object name
-  m_className = "CdrCTU";
-  m_name      = "CdrCTU";
+  m_className    = "CdrCTU";
+  m_optionsTable = &CdrCTU::options();
+  m_name         = "CdrCTU";
 }
 
 CdrCTU::~CdrCTU()
 {
   CH_TIME("CdrCTU::~CdrCTU()");
+}
+
+const Options&
+CdrCTU::options()
+{
+  static const Options table = []() {
+    Options ret = CdrSolver::baseOptions("CdrCTU");
+
+    CdrMultigrid::addMultigridOptions(ret);
+
+    ret
+      .add<std::string>("slope_limiter",
+                        "Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' "
+                        "(most diffusive), 'mc' (monotonized central) or 'superbee' (most compressive). 'mc' and "
+                        "'superbee' sharpen profiles along grid diagonals together with the transverse terms")
+      .defaultValue(std::string("minmod"))
+      .choices({"none", "minmod", "mc", "superbee"})
+      .runtime()
+      .add<bool>("use_ctu",
+                 "Add the transverse (corner transport upwind) terms to the face states, which allows the time step "
+                 "dx/max|v_i| instead of the donor-cell bound dx/sum|v_i|. Only has effect with time integrators that "
+                 "extrapolate the face states in time")
+      .defaultValue(true)
+      .runtime()
+      .add<bool>("eb_inflow_state",
+                 "Where the flow leaves the embedded boundary, treat it as an inflow boundary with a state given by "
+                 "the boundary flux. This limits the outflow of small cut cells to their content")
+      .defaultValue(true)
+      .runtime()
+      .advanced()
+      .add<bool>("flux_correction",
+                 "Limit the second-order corrections of the face fluxes so that one advective update stays "
+                 "non-negative. No effect with slope_limiter 'none', which is non-negative already. Cut cells are not "
+                 "covered")
+      .defaultValue(true)
+      .runtime();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 void
@@ -47,6 +88,8 @@ CdrCTU::parseOptions()
     pout() << m_name + "::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
+  this->parseVerbosity();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -64,6 +107,8 @@ CdrCTU::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
+  this->parseVerbosity();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -258,13 +303,11 @@ CdrCTU::parseSlopeLimiter()
     pout() << m_name + "::parseSlopeLimiter()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string slopeLimiter;
-  pp.get("use_ctu", m_useCTU);
-  pp.get("slope_limiter", slopeLimiter);
-  pp.get("eb_inflow_state", m_ebInflowState);
-  pp.get("flux_correction", m_fluxCorrection);
+  m_useCTU         = this->option<bool>("use_ctu");
+  slopeLimiter     = this->option<std::string>("slope_limiter");
+  m_ebInflowState  = this->option<bool>("eb_inflow_state");
+  m_fluxCorrection = this->option<bool>("flux_correction");
 
   if (slopeLimiter == "none") {
     m_limiter = Limiter::None;
@@ -438,7 +481,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
 
     // Computation box for the regular kernel. We need slopes outside the grid patch, so grow the box by one, but leave
     // out the cells on the domain boundaries in direction dir, which the boundary kernels below handle. Cells on the
-    // domain boundaries in the other directions have both neighbours in direction dir and get the regular slope.
+    // domain boundaries in the other directions have both neighbors in direction dir and get the regular slope.
     Box interiorCells = grow(a_cellBox, 1);
     interiorCells &= grow(domainBox, -BASISV(dir));
 
@@ -571,7 +614,7 @@ CdrCTU::computeNormalSlopes(EBCellFAB&           a_normalSlopes,
         dwr = dwl;
       }
 
-      // Where the flow leaves the EB, the neighbour on the side that the EB closes (no face, and not the domain
+      // Where the flow leaves the EB, the neighbor on the side that the EB closes (no face, and not the domain
       // boundary) is the EB inflow state, one cell away, instead of a copy of the difference on the other side.
       const bool closedLeft = (neighborsLeft.size() == 0) && !onLoSide;
       const bool closedRigh = (neighborsRigh.size() == 0) && !onHiSide;
@@ -719,7 +762,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     //
     //    (dt/dx)^2 * |v_t| * |v_s| * (phi - phi_t - phi_s + phi_ts)/3,
     //
-    // with t and s the transverse directions and phi_t, phi_s, phi_ts the upwind neighbours in t, in s, and across the
+    // with t and s the transverse directions and phi_t, phi_s, phi_ts the upwind neighbors in t, in s, and across the
     // corner. Summed over the three face directions, it completes the update to the product of one-dimensional upwind
     // updates. Without it the update is unstable for Courant numbers above 1/2 in all three directions.
     auto regularCornerTerm = [&](const IntVect& a_cell) -> Real {
@@ -778,7 +821,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return graphFaces;
     };
 
-    // The upwind neighbour of a cut cell in a direction, if it is reached through a single face inside the domain.
+    // The upwind neighbor of a cut cell in a direction, if it is reached through a single face inside the domain.
     auto upwindNeighbour =
       [&](VolIndex& a_neighbour, const VolIndex& a_vof, const int a_dir, const Real a_vel) -> bool {
       const Side::LoHiSide side = (a_vel > 0.0) ? Side::Lo : Side::Hi;
@@ -799,7 +842,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
       return true;
     };
 
-    // The corner term in cut cells. It is left out where the upwind neighbours cannot be reached.
+    // The corner term in cut cells. It is left out where the upwind neighbors cannot be reached.
     auto irregularCornerTerm = [&](const VolIndex& a_vof) -> Real {
       Real term = 0.0;
 
@@ -826,7 +869,7 @@ CdrCTU::upwind(EBFluxFAB&           a_facePhi,
     };
 
     // The upwind difference of a regular cell in a transverse direction. Cells outside the domain have no state, so
-    // the difference is zero where the upwind neighbour lies outside it.
+    // the difference is zero where the upwind neighbor lies outside it.
     auto transverseSlope = [&](const IntVect& a_cell, const int a_transverseDir) -> Real {
       const Real    vel        = regCellVel(a_cell, a_transverseDir);
       const IntVect upwindCell = (vel > 0.0) ? a_cell - BASISV(a_transverseDir) : a_cell + BASISV(a_transverseDir);

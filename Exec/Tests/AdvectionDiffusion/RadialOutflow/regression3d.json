@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "verbosity": 3,
+    "plot_interval": 10,
+    "regrid_interval": -1,
+    "checkpoint_interval": -1,
+    "initial_regrids": 2,
+    "max_steps": 1000,
+    "output_names": "RadialOutflow3d",
+    "plt_vars": [],
+    "allow_coarsening": false,
+    "grow_geo_tags": 0,
+    "refine_angles": 180.0
+  },
+  "mesh": {
+    "lo_corner": [-2, -2, -2],
+    "hi_corner": [2, 2, 2],
+    "coarsest_domain": [32, 32, 32],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "sphere.ebg"
+  },
+  "stepper": {
+    "type": "AdvectionDiffusion",
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.x.lo": "outflow",
+        "bc.x.hi": "outflow",
+        "bc.y.lo": "outflow",
+        "bc.y.hi": "outflow",
+        "bc.z.lo": "outflow",
+        "bc.z.hi": "outflow",
+        "which_redistribution": "state",
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 6,
+        "gmg_post_smooth": 6,
+        "gmg_bott_smooth": 6,
+        "gmg_exit_tol": 1e-08,
+        "gmg_min_cells": 2,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "tagger": {
+      "type": "RefinementBoxTagger",
+      "ref_boxes": [
+        {
+          "lo": [0, -2, -2],
+          "hi": [2, 2, 2],
+          "level": 1
+        },
+        {
+          "lo": [0, 0, -2],
+          "hi": [2, 2, 2],
+          "level": 2
+        }
+      ]
+    },
+    "diffusion": false,
+    "debug": true,
+    "blob_center": [0, 0, 0],
+    "diffco": 0.0,
+    "cfl": 0.9,
+    "initial_data": {
+      "kind": "constant",
+      "value": 1.0
+    },
+    "velocity": {
+      "kind": "expression",
+      "expr": "if(norm(pos) > 0, speed * pos / norm(pos), 0 * pos)"
+    }
+  },
+  "parameters": {
+    "speed": 1.0
+  }
+}

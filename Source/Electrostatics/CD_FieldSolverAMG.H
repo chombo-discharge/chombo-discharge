@@ -35,6 +35,16 @@
  * -div(eps * grad(phi)) = rho/eps0, assembled by PetscHelmholtzOp. The operator spans all AMR levels and both phases,
  * with electrodes on the EB (PetscHelmholtzElectrostaticEBBC) and the natural or saturation-charge condition on the
  * interface between the gas and the dielectrics. Periodic domains and multi-valued cells are not supported.
+ *
+ * The EB face stencils use the same neighborhoods and least-squares fits as those of FieldSolverGMG, but are built
+ * from PETSc rows only: cells on the same level, coarse-fine ghost cells through their interpolation stencils, and
+ * cells on the next finer level in place of cells covered by it.
+ *
+ * The matrix rows are volume-weighted (see PetscHelmholtzOp::getRowWeight), and the right-hand side carries the same
+ * weights. This does not change the solution, but without it the row scale grows by refRat^2 per level, and a flux
+ * through a refinement boundary enters the fine and the coarse row with weights that differ by the volume ratio.
+ * Algebraic multigrid, which assumes a nearly symmetric matrix, converges much more slowly on such a matrix. The
+ * matrix is still not symmetric, since the coarse-fine interpolation stencils and the EB stencils are one-sided.
  */
 class FieldSolverAMG : public FieldSolver
 {
@@ -49,6 +59,13 @@ public:
    * @brief Default constructor.
    */
   FieldSolverAMG();
+
+  /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Disallowed copy constructor.

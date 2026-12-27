@@ -1,118 +1,117 @@
 {
-  "gas": {
-    "law": "ideal",
-    "temperature": 300,
-    "pressure": 0.9869232667160128,
-    "plot": false,
-    "neutral species": [
-      {
-        "name": "N2",
-        "molar fraction": 0.8
-      },
-      {
-        "name": "O2",
-        "molar fraction": 0.2
-      }
-    ]
+  "version": 1,
+  "dim": "RZ",
+  "voltage": {
+    "kind": "constant",
+    "value": 18750.0
   },
-  "plasma species": [
-    {
-      "name": "e",
-      "Z": -1,
-      "mobile": true,
-      "diffusive": true,
-      "mobility": {
-        "lookup": "functionEN A",
-        "c1": 2.3987,
-        "c2": -0.26,
-        "c3": 0.0
-      },
-      "diffusion": {
-        "lookup": "functionEN A",
-        "c1": 0.0043628,
-        "c2": 0.22,
-        "c3": 0.0
-      },
-      "initial data": {
-        "uniform": 1000000000.0
+  "driver": {
+    "geometry_generation": "polyhedral",
+    "output_dt": 1e-09,
+    "diagnostics_dt": 1e-09,
+    "plot_interval": 100,
+    "checkpoint_interval": -1,
+    "regrid_interval": 5,
+    "initial_regrids": 5,
+    "stop_time": 1.6e-08,
+    "max_steps": 1000000,
+    "output_names": "case2",
+    "plt_vars": [],
+    "grow_geo_tags": 4,
+    "refine_angles": 15
+  },
+  "mesh": {
+    "lo_corner": [0, 0, 0.0],
+    "hi_corner": [0.0125, 0.0125, 0.0],
+    "coarsest_domain": [128, 128, 0],
+    "max_eb_depth": 6,
+    "max_sim_depth": 6,
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "CdrPlasmaGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.hi": ["dirichlet", 1.0],
+      "solver": ["bicgstab"],
+      "krylov_eps": 1e-06,
+      "krylov_retry_interval": 1,
+      "gmg_precond_smooth": 40,
+      "gmg_max_iter": 32,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 10],
+      "gmg_smoother": ["red_black"]
+    },
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.x.hi": "outflow",
+        "bc.y.lo": "outflow",
+        "bc.y.hi": "outflow",
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
       }
     },
-    {
-      "name": "M+",
-      "Z": 1,
-      "mobile": false,
-      "diffusive": false,
-      "initial data": {
-        "uniform": 1000000000.0,
-        "gauss2": [
-          {
-            "radius": 0.000282842712474619,
-            "amplitude": 5e+18,
-            "position": [
-              0.0,
-              0.01,
-              0.0
-            ]
-          }
-        ]
-      }
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
     },
-    {
-      "name": "M-",
-      "Z": -1,
-      "mobile": false,
-      "diffusive": false,
-      "initial data": {
-        "uniform": 0.0
-      }
-    }
-  ],
-  "alpha": {
-    "lookup": "table E/N",
-    "file": "bagheri2018_coefficients.dat",
-    "header": "E/N (Td)\talpha/N (m2)",
-    "E/N": 0,
-    "alpha/N": 1,
-    "min E/N": 1,
-    "max E/N": 10000,
-    "points": 1000,
-    "spacing": "exponential",
-    "plot": true
-  },
-  "eta": {
-    "lookup": "table E/N",
-    "file": "bagheri2018_coefficients.dat",
-    "header": "E/N (Td)\teta/N (m2)",
-    "E/N": 0,
-    "eta/N": 1,
-    "min E/N": 1,
-    "max E/N": 10000,
-    "points": 1000,
-    "spacing": "exponential",
-    "plot": true
-  },
-  "plasma reactions": [
-    {
-      "description": "Impact ionization",
-      "reaction": "e -> e + e + M+",
-      "lookup": "alpha*v",
-      "species": "e"
+    "max_dt": 5e-11,
+    "cfl": 0.9,
+    "relax_time": 100.0,
+    "physics": {
+      "type": "CdrPlasmaJSON",
+      "chemistry_file": "chemistry2.json"
     },
-    {
-      "description": "Attachment",
-      "reaction": "e -> M-",
-      "lookup": "eta*v",
-      "species": "e"
-    }
-  ],
-  "domain reactions": [],
-  "electrode reactions": [
-    {
-      "reaction": "@ -> extrap",
-      "@": [
-        "e"
+    "tagger": {
+      "type": "ExpressionTagger",
+      "refine": [
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 0.8
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.2,
+          "min_level": 3
+        }
       ]
     }
-  ],
-  "dielectric reactions": []
+  },
+  "parameters": {
+    "L_z": 0.0125
+  },
+  "derived": {
+    "Emag": "norm(stepper.field.E)"
+  },
+  "diagnostics": {
+    "t_ns": {
+      "value": "1e9 * t"
+    },
+    "L_cm": {
+      "value": "100 * (L_z - argmax(Emag).y)"
+    },
+    "E_max_kV_cm": {
+      "value": "1e-5 * max_all(Emag)"
+    },
+    "N_e": {
+      "integrand": "stepper.cdr.e.phi",
+      "over": "volume"
+    },
+    "Q_nC": {
+      "integrand": "1e9 * qe * (stepper.cdr.M_plus.phi - stepper.cdr.M_minus.phi - stepper.cdr.e.phi)",
+      "over": "volume"
+    }
+  }
 }

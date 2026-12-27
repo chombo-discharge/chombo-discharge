@@ -16,6 +16,7 @@
 // Std includes
 #include <algorithm>
 #include <string>
+#include <vector>
 
 // Chombo includes
 #include <AMRMultiGrid.H>
@@ -27,6 +28,7 @@
 #include <CD_AMRMultigridKrylovOp.H>
 #include <CD_KrylovBiCGStab.H>
 #include <CD_KrylovGMRES.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -118,7 +120,7 @@ struct Settings
  * is wasteful when the failure is persistent (e.g. a fixed, hard field operator). This policy latches onto
  * the Krylov fallback after a GMG failure and only re-probes GMG every ``retryInterval`` solves, reclaiming
  * multigrid's speed whenever the problem becomes tractable again. ``retryInterval == 1`` reproduces the
- * memoryless "always retry GMG first" behaviour; a large value approaches a permanent latch. Optionally,
+ * memoryless "always retry GMG first" behavior; a large value approaches a permanent latch. Optionally,
  * ``reprobeIters`` arms an *adaptive* early re-probe: if the Krylov fallback converges in very few iterations
  * the preconditioner is clearly strong, so GMG alone is likely to succeed and is re-probed on the next solve
  * without waiting for ``retryInterval``.
@@ -129,7 +131,7 @@ struct Settings
 struct FallbackPolicy
 {
   /**
-   * @brief Re-probe GMG every this many solves while latched. Clamped to >= 1; 1 reproduces always-retry behaviour.
+   * @brief Re-probe GMG every this many solves while latched. Clamped to >= 1; 1 reproduces always-retry behavior.
    */
   int retryInterval = 1;
 
@@ -250,8 +252,8 @@ protected:
 
 /**
  * @brief Map a solver-type string to the corresponding enum.
- * @details Pure string-to-enum conversion; the host solver is responsible for reading the input database (the
- *          Krylov module deliberately does not call ParmParse). Aborts on an unrecognised string.
+ * @details Pure string-to-enum conversion; the host solver is responsible for reading its options. Aborts on an
+ *          unrecognized string.
  * @param[in] a_str One of 'gmg', 'gmres', or 'bicgstab'.
  * @return The corresponding SolverType.
  */
@@ -272,6 +274,65 @@ toSolverType(const std::string& a_str)
   }
 
   return SolverType::GMG;
+}
+
+/**
+ * @brief Add the options of the solver chain and the Krylov solvers to a table.
+ * @details The keys are a_keyPrefix + "solver" and a_keyPrefix + "krylov_*".
+ * @param[in,out] a_table         The table.
+ * @param[in]     a_keyPrefix     Prefix of the keys.
+ * @param[in]     a_solvers       Default solver chain.
+ * @param[in]     a_retryInterval Default number of solves between retries of multigrid after it failed.
+ */
+inline void
+addOptions(Options&                        a_table,
+           const std::string&              a_keyPrefix,
+           const std::vector<std::string>& a_solvers,
+           const int                       a_retryInterval)
+{
+  const std::string krylovKey = a_keyPrefix + "krylov_";
+
+  a_table
+    .add<std::vector<std::string>>(a_keyPrefix + "solver",
+                                   "Linear solvers tried in order until one converges: 'gmg' is stand-alone geometric "
+                                   "multigrid, and 'bicgstab' and 'gmres' are Krylov solvers preconditioned by "
+                                   "multigrid cycles. ['gmg', 'gmres'] tries multigrid first and falls back to GMRES")
+    .defaultValue(a_solvers)
+    .choices({"gmg", "gmres", "bicgstab"})
+    .runtime()
+    .add<Real>(krylovKey + "eps",
+               "The Krylov solvers stop when the residual is this fraction of the residual of a zero solution, "
+               "roughly the norm of the right-hand side")
+    .defaultValue(1.E-10)
+    .minimum(0.0)
+    .runtime()
+    .add<int>(krylovKey + "max_iter",
+              "Largest number of Krylov iterations in one solve before the next solver in the chain is tried")
+    .defaultValue(50)
+    .minimum(1)
+    .runtime()
+    .add<int>(krylovKey + "restart", "Number of GMRES iterations between restarts. Not used by BiCGStab")
+    .defaultValue(30)
+    .minimum(1)
+    .runtime()
+    .add<int>(krylovKey + "vcycles", "Number of multigrid cycles in each application of the Krylov preconditioner")
+    .defaultValue(1)
+    .minimum(1)
+    .atRegrid()
+    .add<int>(krylovKey + "retry_interval",
+              "When the chain starts with 'gmg' and multigrid fails, skip it and try it again only every this many "
+              "solves. 1 tries multigrid on every solve")
+    .defaultValue(a_retryInterval)
+    .minimum(1)
+    .runtime()
+    .advanced()
+    .add<int>(krylovKey + "reprobe_iters",
+              "When the chain starts with 'gmg' and multigrid is being skipped, try it again on the next solve if the "
+              "Krylov solver converged in at most this many iterations. 0 turns this off")
+    .defaultValue(0)
+    .minimum(0)
+    .runtime()
+    .advanced();
 }
 
 /**
@@ -304,7 +365,7 @@ solverTypeName(const SolverType a_type)
  * (lazily defined) custom solvers and the work vectors across all subsequent solves, so there is no per-solve
  * work-vector allocation. solve() runs in residual-correction form so the inhomogeneous boundary/jump contribution
  * enters only through the initial residual r0 = rhs - L(phi); the matvec and preconditioner are applied with
- * homogeneous boundary conditions, and warm starts are honoured.
+ * homogeneous boundary conditions, and warm starts are honored.
  * @note T is the FAB type (EBCellFAB or MFCellFAB).
  */
 template <class T>

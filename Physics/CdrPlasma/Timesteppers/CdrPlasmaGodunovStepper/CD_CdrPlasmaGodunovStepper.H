@@ -64,6 +64,13 @@ public:
    */
   ~CdrPlasmaGodunovStepper() override;
 
+  /**
+   * @brief The options of the stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
   CdrPlasmaGodunovStepper(const CdrPlasmaGodunovStepper&) = delete;
   CdrPlasmaGodunovStepper&
   operator=(const CdrPlasmaGodunovStepper&)          = delete;
@@ -136,6 +143,12 @@ public:
   postCheckpointSetup() override;
 
 protected:
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  const Options&
+  stepperOptions() const override;
   /**
    * @brief Coupling strategy between the electric field and charge transport.
    */

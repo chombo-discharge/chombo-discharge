@@ -18,6 +18,7 @@
 #include <CD_CdrSolver.H>
 #include <CD_AdvectionDiffusionSpecies.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -27,7 +28,7 @@ namespace AdvectionDiffusion {
  * @brief TimeStepper implementation for advancing a single advection-diffusion equation.
  * @details This class drives a single CdrSolver through a sequence of time steps. The velocity
  * field, diffusion coefficient, and initial data are specified as functors and can be set either
- * through ParmParse input or programmatically via the setter methods. Two explicit integrators
+ * through the case or programmatically via the setter methods. Two explicit integrators
  * are supported: a second-order Heun (explicit trapezoidal) method and an IMEX method that
  * treats advection explicitly and diffusion implicitly via Crank-Nicholson.
  */
@@ -35,7 +36,7 @@ class AdvectionDiffusionStepper : public TimeStepper
 {
 public:
   /**
-   * @brief Default constructor. Parses all options from ParmParse and sets default velocity,
+   * @brief Default constructor. Reads the options from the stepper block of the case and sets default velocity,
    * diffusion coefficient, and initial data functors.
    */
   AdvectionDiffusionStepper();
@@ -52,16 +53,17 @@ public:
   virtual ~AdvectionDiffusionStepper();
 
   /**
+   * @brief The options of the time stepper.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Fill the solver with initial data and set velocity, diffusion coefficient, and source term.
    */
   void
   initialData() override;
-
-  /**
-   * @brief Allocate internal storage in the solver.
-   */
-  void
-  allocate() override;
 
   /**
    * @brief Post-initialization hook. No operations are performed.
@@ -70,59 +72,12 @@ public:
   postInitialize() override
   {}
 
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Write the solver state to an HDF5 checkpoint file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    AMR level to write.
-   */
-  void
-  writeCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) const override;
-#endif
-
-#ifdef CH_USE_HDF5
-  /**
-   * @brief Read the solver state from an HDF5 checkpoint file.
-   * @param[in,out] a_checkpoint Data of the level of the checkpoint file.
-   * @param[in]    a_lvl    AMR level to read.
-   */
-  void
-  readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
-#endif
-
   /**
    * @brief Post-checkpoint setup. Re-applies velocity, diffusion coefficient, source, and EB flux
    * after a restart so the solver fields are consistent with the loaded state.
    */
   void
   postCheckpointSetup() override;
-
-  /**
-   * @brief Return the number of output variables contributed by this stepper.
-   * @return Number of plot variables (delegated to the solver).
-   */
-  int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Return the names of the output variables contributed by this stepper.
-   * @return Variable name list (delegated to the solver).
-   */
-  Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data into the output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component index in a_output; incremented on return.
-   * @param[in]    a_outputRealm Realm that owns a_output.
-   * @param[in]    a_level       AMR level to write.
-   */
-  void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
 
   /**
    * @brief Compute the next time step.
@@ -135,15 +90,6 @@ public:
   computeDt() override;
 
   /**
-   * @brief Update internal time/step counters and forward them to the solver.
-   * @param[in] a_step Current time step number.
-   * @param[in] a_time Current simulation time in seconds.
-   * @param[in] a_dt   Time step that was used.
-   */
-  void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
-
-  /**
    * @brief Print a step report. No output is produced.
    */
   void
@@ -151,7 +97,7 @@ public:
   {}
 
   /**
-   * @brief Parse runtime options from ParmParse. Re-reads verbosity, CFL bounds, and integrator.
+   * @brief Re-read runtime options from the case. Re-reads verbosity, CFL bounds, and integrator.
    */
   void
   parseRuntimeOptions() override;
@@ -163,27 +109,26 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Register the operators required by the solver.
-   */
-  void
-  registerOperators() override;
-
-  /**
-   * @brief Pre-regrid hook. Notifies the solver to store data before the mesh changes.
-   * @param[in] a_lbase          Coarsest level that will change.
-   * @param[in] a_oldFinestLevel Finest level before the regrid.
-   */
-  void
-  preRegrid(const int a_lbase, const int a_oldFinestLevel) override;
-
-  /**
    * @brief Instantiate the species and configure the solver with realm, phase, and AMR data.
    */
   void
   setupSolvers() override;
 
   /**
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
+   */
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
+
+  /**
    * @brief Advance the solution by one time step using the selected integrator.
+   * @details Heun's method computes k1 = div(J) of the state, the intermediate state yp = state - dt*k1, k2 = div(J)
+   * of yp, and the final state state - dt*(k1 + k2)/2. The IMEX method computes the explicit advective divergence,
+   * scales it by the volume fraction, and uses it as the source of a Crank-Nicolson diffusion solve; without diffusion
+   * it is a forward Euler advection step. The intermediate states are fetched from the AmrMesh scratch pool. At the
+   * end, the state is coarsened conservatively and its ghost cells are interpolated. With debug enabled, rank 0 prints
+   * the relative change in mass over the step.
    * @param[in] a_dt Time step size in seconds.
    * @return The time step actually used (equal to a_dt).
    */
@@ -233,6 +178,13 @@ public:
    */
   void
   setDiffusionCoefficient(const std::function<Real(const RealVect& a_position)>& a_diffusion) noexcept;
+
+  /**
+   * @brief Get the CDR solver.
+   * @return The CDR solver.
+   */
+  const RefCountedPtr<CdrSolver>&
+  getSolver() const noexcept;
 
 protected:
   /**
@@ -320,7 +272,7 @@ protected:
   Integrator m_integrator;
 
   /**
-   * @brief Parse the integration method from ParmParse input.
+   * @brief Read the integration method from the case.
    */
   void
   parseIntegrator();

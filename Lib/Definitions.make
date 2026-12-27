@@ -1,3 +1,7 @@
+# Chombo defaults to the submodule of the source tree.
+CHOMBO_HOME ?= $(DISCHARGE_HOME)/Submodules/Chombo-3.3/lib
+export CHOMBO_HOME
+
 # These are the names for the various chombo-discharge components. Because we build various components into libraries,
 # it makes sense to give the libraries a name through the makefile system. Here, SOURCE_LIB is the library name for the
 # the library compiled from $DISCHARGE_HOME/Source and so on.
@@ -50,6 +54,9 @@ XTRACPPFLAGS += $(SOURCE_INCLUDE)
 # EBGeometry submodule needs to be visible. Its headers use std::thread, so linking needs -pthread.
 XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/EBGeometry
 XTRALIBFLAGS += -pthread
+
+# The json submodule reads case files.
+XTRACPPFLAGS += -I$(DISCHARGE_HOME)/Submodules/json/include
 
 # Build provenance. GenerateGitHash.sh writes CD_GIT_HASH -- the git description of this source tree
 # -- into a generated header, which CD_DischargeIO.cpp turns into DischargeIO::gitHash(). The header
@@ -142,9 +149,11 @@ PRECISION ?= DOUBLE
 # it, makes the append happen exactly once across the whole recursive build.
 #
 # An RZ build appends a further .RZ token, so that its libraries and executables (e.g.
-# main2d....DOUBLE.DOUBLE.RZ.ex) never mix with those of a Cartesian 2D build.
+# main2d....DOUBLE.DOUBLE.RZ.ex) never mix with those of a Cartesian 2D build. A portable build
+# (PORTABLE=TRUE, which `make install' uses to compile without machine-specific flags) appends
+# .PORTABLE for the same reason.
 ifndef CD_CONFIG_PRECISION_DONE
-XTRACONFIG += .$(PRECISION).$(PARTICLE_PRECISION)$(if $(filter TRUE,$(CD_RZ)),.RZ)
+XTRACONFIG += .$(PRECISION).$(PARTICLE_PRECISION)$(if $(filter TRUE,$(CD_RZ)),.RZ)$(if $(filter TRUE,$(PORTABLE)),.PORTABLE)
 CD_CONFIG_PRECISION_DONE := 1
 endif
 export CD_CONFIG_PRECISION_DONE

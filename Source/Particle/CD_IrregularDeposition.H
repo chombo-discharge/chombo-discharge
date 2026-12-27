@@ -62,7 +62,7 @@ enum class IrregularDeposition
   Mirror,
 
   /**
-   * @brief Hybrid divergence: the cut-cell mass excess deltaM = (1-kappa)*dc is redistributed to the neighbours.
+   * @brief Hybrid divergence: the cut-cell mass excess deltaM = (1-kappa)*dc is redistributed to the neighbors.
    * @details Conservative, but kappa appears in a denominator, so small kappa is a singular limit.
    */
   Redistribute,

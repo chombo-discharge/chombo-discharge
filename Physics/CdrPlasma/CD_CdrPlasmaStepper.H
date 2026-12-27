@@ -27,6 +27,8 @@
 #include <CD_SurfaceODESolver.H>
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
@@ -63,16 +65,26 @@ public:
   ~CdrPlasmaStepper();
 
   /**
+   * @brief The options that every CDR plasma stepper reads, to which a stepper adds its own.
+   * @param[in] a_name        Name of the table.
+   * @param[in] a_description Description of the table.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name, const std::string& a_description);
+
+  /**
    * @brief Instantiate solvers
    */
   virtual void
   setupSolvers() override;
 
   /**
-   * @brief Allocate data for the time stepper and solvers.
+   * @brief The solvers of the time stepper.
+   * @return The instance names and the solvers.
    */
-  virtual void
-  allocate() override;
+  std::vector<std::pair<std::string, Solver*>>
+  solvers() const override;
 
   /**
    * @brief Fill all solvers with initial data
@@ -97,12 +109,6 @@ public:
    */
   virtual void
   registerRealms() override;
-
-  /**
-   * @brief Register operators to be used for the simulation
-   */
-  virtual void
-  registerOperators() override;
 
   /**
    * @brief Parse runtime options. Subclasses must implement this.
@@ -137,32 +143,11 @@ public:
 #endif
 
   /**
-   * @brief Get the number of plot variables for this time stepper.
-   * @details This is necessary because Driver, not TimeStepper, is responsible for allocating the necessary memory.
-   * @return Returns number of plot variables that will be written during writePlotData
+   * @brief The variables this stepper publishes, its solvers' included, in plot order.
+   * @return The variables.
    */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names
-   * @return Plot variable names
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder.
-   * @param[in,out] a_output      Output data holder.
-   * @param[in,out] a_icomp       Starting component in a_output to begin at.
-   * @param[in]    a_outputRealm Realm where a_output belongs
-   * @param[in]    a_level       Grid level
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
+  virtual VariableTable
+  variables() const override;
 
   /**
    * @brief Compute the time step.
@@ -179,15 +164,6 @@ public:
    */
   virtual Real
   advance(const Real a_dt) override = 0;
-
-  /**
-   * @brief Synchronize solver times
-   * @param[in] a_step Time step
-   * @param[in] a_time Time (in seconds)
-   * @param[in] a_dt   Time step that was used.
-   */
-  virtual void
-  synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt) override;
 
   /**
    * @brief Print a step report.
@@ -1150,24 +1126,10 @@ public:
   setupSigma();
 
   /**
-   * @brief Set solver verbosity.
-   * @details This will set the solver verbosity to m_solverVerbosity.
-   */
-  virtual void
-  setSolverVerbosity();
-
-  /**
    * @brief All solvers writes plot files. These are *not* the same as the plot files written by Driver.
    */
   virtual void
   solverDump();
-
-  /**
-   * @brief Set voltage curve.
-   * @param[in] a_voltage Voltage curve
-   */
-  virtual void
-  setVoltage(std::function<Real(const Real a_time)> a_voltage);
 
   /**
    * @brief Solve the radiative transfer problem.
@@ -1176,6 +1138,13 @@ public:
    */
   virtual void
   solveRadiativeTransfer(const Real a_dt);
+
+  /**
+   * @brief Get the plasma physics.
+   * @return The plasma physics.
+   */
+  const RefCountedPtr<CdrPlasmaPhysics>&
+  getPhysics() const noexcept;
 
   /**
    * @brief Set the CDR layout.
@@ -1280,9 +1249,32 @@ protected:
   std::string m_realm;
 
   /**
-   * @brief Time stepper class name
+   * @brief Time stepper class name, which is the type of the stepper block.
    */
   std::string m_className;
+
+  /**
+   * @brief The options of the stepper block.
+   * @return The options.
+   */
+  virtual const Options&
+  stepperOptions() const = 0;
+
+  /**
+   * @brief Read the stepper block of the case.
+   * @return The validated block.
+   */
+  Case::Json
+  caseBlock() const;
+
+  /**
+   * @brief Get an option from the stepper block.
+   * @param[in] a_key Key of the option.
+   * @return The value.
+   */
+  template <class T>
+  T
+  option(const std::string& a_key) const;
 
   /**
    * @brief Plasma phase
@@ -1348,11 +1340,6 @@ protected:
   EBAMRCellData m_physicsPlotVars;
 
   /**
-   * @brief Applied voltage as a function of time. Used to set the Poisson solver boundary condition.
-   */
-  std::function<Real(const Real a_time)> m_voltage;
-
-  /**
    * @brief Minimum allowed time step
    */
   Real m_minDt;
@@ -1373,16 +1360,6 @@ protected:
   Real m_relaxTime;
 
   /**
-   * @brief Current simulation time in seconds.
-   */
-  Real m_time;
-
-  /**
-   * @brief Previous time step size
-   */
-  Real m_dt;
-
-  /**
    * @brief Computed CFL time step
    */
   Real m_dtCFL;
@@ -1391,11 +1368,6 @@ protected:
    * @brief Time code for step restriction
    */
   TimeCode m_timeCode;
-
-  /**
-   * @brief Verbosity for solvers
-   */
-  int m_solverVerbosity;
 
   /**
    * @brief Solve RTE every m_fastRTE steps instead of every step. 0 or 1 means every step.
@@ -1417,12 +1389,6 @@ protected:
    */
   virtual void
   parseVerbosity();
-
-  /**
-   * @brief Parse solver verbosities.
-   */
-  virtual void
-  parseSolverVerbosity();
 
   /**
    * @brief Parse the CFL number.
@@ -1485,6 +1451,23 @@ protected:
   computePhysicsPlotVars(EBAMRCellData& a_plotVars) const noexcept;
 
   /**
+   * @brief Write the Townsend ionization or attachment coefficient to output, computed per cell from the field.
+   * @details The coefficient is evaluated by the plasma model at the cell center, from the magnitude of the
+   * cell-centered electric field. Covered cells are zero.
+   * @param[in,out] a_output      Output data holder.
+   * @param[in,out] a_comp        Component in a_output to write to. Incremented by one.
+   * @param[in]     a_outputRealm Realm where a_output lives.
+   * @param[in]     a_level       Grid level.
+   * @param[in]     a_ionization  If true, write the ionization coefficient, otherwise the attachment coefficient.
+   */
+  virtual void
+  writeTownsendCoefficient(LevelData<EBCellFAB>& a_output,
+                           int&                  a_comp,
+                           const std::string&    a_outputRealm,
+                           const int             a_level,
+                           const bool            a_ionization) const noexcept;
+
+  /**
    * @brief Write data to output. Convenience function.
    * @param[in,out] a_output Output data holder.
    * @param[in]    a_data   Data to write.
@@ -1506,6 +1489,13 @@ protected:
 };
 } // namespace CdrPlasma
 } // namespace Physics
+
+template <class T>
+T
+Physics::CdrPlasma::CdrPlasmaStepper::option(const std::string& a_key) const
+{
+  return this->stepperOptions().value<T>(this->caseBlock(), a_key);
+}
 
 #include <CD_NamespaceFooter.H>
 

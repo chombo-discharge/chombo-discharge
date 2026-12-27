@@ -15,7 +15,6 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_FieldSolverMG.H>
@@ -37,7 +36,8 @@ FieldSolverMG::FieldSolverMG()
 {
   CH_TIME("FieldSolverMG::FieldSolverMG()");
 
-  m_className = "FieldSolverMG";
+  m_className    = "FieldSolverMG";
+  m_optionsTable = &FieldSolverMG::options();
 
   m_gmg = RefCountedPtr<FieldSolverGMG>(new FieldSolverGMG());
 }
@@ -45,6 +45,97 @@ FieldSolverMG::FieldSolverMG()
 FieldSolverMG::~FieldSolverMG()
 {
   CH_TIME("FieldSolverMG::~FieldSolverMG()");
+}
+
+const Options&
+FieldSolverMG::options()
+{
+  static const Options table = []() {
+    Options ret = FieldSolver::baseOptions("FieldSolverMG");
+
+    ret
+      .add<int>("bc_order",
+                "Order of the least-squares fit for the gradient on electrodes and dielectric surfaces, in both "
+                "geometric and algebraic multigrid. Needs mesh.num_ghost, mesh.eb_ghost and, for the algebraic "
+                "fallback, mesh.mg_interp_radius at least this large")
+      .defaultValue(2)
+      .minimum(1)
+      .atRegrid()
+      .add<int>("bc_weight",
+                "Distance weighting of that fit: points are weighted by distance to the power -weight, and 0 weights "
+                "them all equally")
+      .defaultValue(2)
+      .minimum(0)
+      .atRegrid()
+      .add<bool>("amg_fallback",
+                 "When geometric multigrid fails, solve again with PETSc's algebraic multigrid. Needs a PETSc build "
+                 "and is ignored otherwise. Not available for periodic domains")
+      .defaultValue(true)
+      .runtime()
+      .add<int>("amg_retry_interval",
+                "After algebraic multigrid has rescued a solve, try geometric multigrid again only every this many "
+                "solves. 1 tries it on every solve")
+      .defaultValue(10)
+      .minimum(1)
+      .runtime()
+      .advanced();
+
+    EllipticSolverChain::addOptions(ret, "gmg_", {"bicgstab", "gmres"}, 10);
+    FieldSolverGMG::addMultigridOptions(ret);
+
+    FieldSolverMG::addAlgebraicMultigridOptions(ret);
+
+    return ret;
+  }();
+
+  return table;
+}
+
+void
+FieldSolverMG::addAlgebraicMultigridOptions(Options& a_table)
+{
+  a_table.add<std::string>("ksp_type", "PETSc Krylov solver, e.g. gmres, fgmres, bicgstab or cg")
+    .defaultValue(std::string("gmres"))
+    .add<int>("ksp_gmres_restart", "Restart length of GMRES and FGMRES")
+    .defaultValue(30)
+    .minimum(1)
+    .add<std::string>("pc_type",
+                      "PETSc preconditioner, e.g. gamg or hypre. With dielectrics it is applied to each phase "
+                      "separately")
+    .defaultValue(std::string("gamg"))
+    .add<std::string>("amg_smoother_ksp",
+                      "PETSc Krylov type of the smoother on each level, e.g. chebyshev or richardson")
+    .defaultValue(std::string("chebyshev"))
+    .advanced()
+    .add<std::string>("amg_smoother_pc", "PETSc preconditioner of the smoother on each level, e.g. sor or jacobi")
+    .defaultValue(std::string("sor"))
+    .advanced()
+    .add<int>("amg_smoother_its", "Number of smoothing steps on each level")
+    .defaultValue(2)
+    .minimum(1)
+    .advanced()
+    .add<Real>("gamg_threshold", "Threshold below which GAMG drops weak connections; a negative value keeps them all")
+    .defaultValue(0.02)
+    .advanced()
+    .add<int>("gamg_aggressive_coarsening", "Number of levels that GAMG coarsens aggressively")
+    .defaultValue(1)
+    .minimum(0)
+    .advanced()
+    .add<Real>("ksp_rtol",
+               "Relative tolerance of the PETSc solver. It is measured on the volume-weighted system and, for GMRES, "
+               "in the preconditioned norm, so the true residual can be larger")
+    .defaultValue(1.E-10)
+    .minimum(0.0)
+    .add<Real>("ksp_atol", "Absolute tolerance of the PETSc solver; the default effectively turns it off")
+    .defaultValue(1.E-50)
+    .minimum(0.0)
+    .advanced()
+    .add<int>("ksp_max_iter", "Maximum number of Krylov iterations")
+    .defaultValue(200)
+    .minimum(1)
+    .add<int>("petsc_verbosity",
+              "PETSc output: the residual of each iteration (1), also the true residual (2), and the solver setup (3)")
+    .defaultValue(-1);
 }
 
 void
@@ -55,8 +146,10 @@ FieldSolverMG::parseOptions()
     pout() << "FieldSolverMG::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseDomainBc();
+  this->parseVoltage();
   this->parsePlotVariables();
   this->parseRegridSlopes();
   this->parseFillElectrodePotential();
@@ -75,6 +168,7 @@ FieldSolverMG::parseRuntimeOptions()
     pout() << "FieldSolverMG::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parsePlotVariables();
   this->parseRegridSlopes();
@@ -90,10 +184,8 @@ FieldSolverMG::parseSolverSettings()
     pout() << "FieldSolverMG::parseSolverSettings()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("bc_order", m_bcOrder);
-  pp.get("bc_weight", m_bcWeight);
+  m_bcOrder  = this->option<int>("bc_order");
+  m_bcWeight = this->option<int>("bc_weight");
 
   if (m_bcOrder < 1 || m_bcWeight < 0) {
     MayDay::Abort("FieldSolverMG::parseSolverSettings -- 'bc_order' must be at least 1 and 'bc_weight' non-negative");
@@ -101,8 +193,10 @@ FieldSolverMG::parseSolverSettings()
 
   // The geometric multigrid solver reads its settings under this class's name. Its stencil settings come from
   // bc_order/bc_weight.
-  m_gmg->m_className = m_className;
-  m_gmg->m_verbosity = m_verbosity;
+  m_gmg->m_className    = m_className;
+  m_gmg->m_verbosity    = m_verbosity;
+  m_gmg->m_optionsTable = m_optionsTable;
+  m_gmg->m_caseBlock    = m_caseBlock;
 
   m_gmg->parseMultigridSettings();
   m_gmg->parseKrylovSettings("gmg_");
@@ -113,27 +207,27 @@ FieldSolverMG::parseSolverSettings()
   m_gmg->m_multigridJumpOrder  = m_bcOrder;
   m_gmg->m_multigridJumpWeight = m_bcWeight;
 
-  bool amgFallback      = false;
-  int  amgRetryInterval = 1;
-
-  pp.get("amg_fallback", amgFallback);
-  pp.get("amg_retry_interval", amgRetryInterval);
+  const bool amgFallback      = this->option<bool>("amg_fallback");
+  const int  amgRetryInterval = this->option<int>("amg_retry_interval");
 
 #ifdef CH_USE_PETSC
   m_amgFallback      = amgFallback;
   m_amgRetryInterval = std::max(1, amgRetryInterval);
 
   if (m_amgFallback) {
+    // The algebraic multigrid solver also reads its settings under this class's name, and uses the same EB stencils
+    // as geometric multigrid. Its settings cannot change while running, so they are read when the solver is made.
     if (m_amg.isNull()) {
       m_amg = RefCountedPtr<FieldSolverAMG>(new FieldSolverAMG());
+
+      m_amg->m_className    = m_className;
+      m_amg->m_optionsTable = m_optionsTable;
+      m_amg->m_caseBlock    = m_caseBlock;
+
+      m_amg->parseSolverSettings();
     }
 
-    // The algebraic multigrid solver also reads its settings under this class's name, and uses the same EB stencils
-    // as geometric multigrid.
-    m_amg->m_className = m_className;
     m_amg->m_verbosity = m_verbosity;
-
-    m_amg->parseSolverSettings();
 
     m_amg->m_ebOrder  = m_bcOrder;
     m_amg->m_ebWeight = m_bcWeight;
@@ -327,8 +421,6 @@ FieldSolverMG::solve(MFAMRCellData& a_phi, const MFAMRCellData& a_rho, const EBA
   if (m_verbosity > 5) {
     pout() << "FieldSolverMG::solve(MFAMRCellData, MFAMRCellData, EBAMRIVData, bool)" << endl;
   }
-
-  CH_assert(m_isVoltageSet);
 
   if (!m_isSolverSetup) {
     this->setupSolver();

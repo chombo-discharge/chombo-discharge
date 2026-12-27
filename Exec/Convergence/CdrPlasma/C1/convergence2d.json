@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "dim": "2",
+  "voltage": {
+    "kind": "constant",
+    "value": 2000.0
+  },
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "stop_time": 1e-13,
+    "max_steps": 1000,
+    "plt_vars": [],
+    "grow_geo_tags": 4,
+    "refine_angles": 15,
+    "refine_electrodes": 3
+  },
+  "mesh": {
+    "lo_corner": [-0.0005, 0, 0.0],
+    "hi_corner": [0.0005, 0.001, 0.0],
+    "coarsest_domain": [128, 128, 0],
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "roddielectric.ebg"
+  },
+  "stepper": {
+    "type": "CdrPlasmaGodunovStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.y.hi": ["neumann", 0.0],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_bc_order": 1,
+      "gmg_bc_weight": 4,
+      "gmg_jump_order": 1,
+      "gmg_jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "cdr": {
+      "type": "CdrGodunov",
+      "*": {
+        "bc.x.lo": "data",
+        "bc.x.hi": "data",
+        "bc.y.lo": "data",
+        "bc.y.hi": "data",
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bott_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "rte": {
+      "type": "EddingtonSP1",
+      "*": {}
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "min_dt": 1e-14,
+    "max_dt": 1e-14,
+    "use_regrid_slopes": false,
+    "field_coupling": "explicit",
+    "relax_time": 100.0,
+    "physics": {
+      "type": "CdrPlasmaJSON",
+      "chemistry_file": "air_chemistry.json"
+    },
+    "tagger": {
+      "type": "ExpressionTagger",
+      "buffer": 4,
+      "refine": [
+        {
+          "name": "refine_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "above": 1.5
+        }
+      ],
+      "coarsen": [
+        {
+          "name": "coarsen_ionization",
+          "value": "(stepper.alpha - stepper.eta) * dx_max",
+          "below": 0.2,
+          "min_level": 3
+        }
+      ]
+    }
+  }
+}

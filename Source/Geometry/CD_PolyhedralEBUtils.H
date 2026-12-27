@@ -31,7 +31,7 @@ namespace PolyhedralEB {
  * @details One predicate for corners and crossings alike: negative is fluid, and anything else,
  * an exact zero of either sign included, is solid. GeometryShop reads an exact zero by its sign
  * bit, which a negated distance function turns over, and then rescues the regular cell that
- * leaves beside a covered one by looking at its neighbour. A cell here is classified from its own
+ * leaves beside a covered one by looking at its neighbor. A cell here is classified from its own
  * corners alone, so the zero has to fall on one side by rule: on the solid side, so that a fluid
  * cell whose face lies in the interface is cut with that face as its interface, and the cell on
  * the other side is covered.
@@ -49,7 +49,7 @@ isFluid(const Real a_value) noexcept;
  * e / (s_numEdges / SpaceDim), and the remainder holds the offsets of the edge's low corner in
  * the transverse directions, one bit per direction in increasing order. An edge is
  * parameterised from its low corner. Faces are indexed as 2 * dir + side with side 0 the low
- * face and side 1 the high face. Two neighbouring cells therefore address a shared corner,
+ * face and side 1 the high face. Two neighboring cells therefore address a shared corner,
  * edge or face identically.
  */
 namespace detail {
@@ -171,7 +171,7 @@ polygonMoments(const RealVect* a_vertex,
  * @brief The chords on a cell face, each an unordered pair of edge indices.
  * @details A face with two crossings carries one chord. A face whose corners alternate fluid
  * and solid carries four crossings and there are two ways to join them; the surface's face decision
- * (CutCellSurface::m_fluidJoined, read from the implicit function at the centre of the face) says
+ * (CutCellSurface::m_fluidJoined, read from the implicit function at the center of the face) says
  * which diagonal meets through the middle, and the other is the pair the chords cut off. Both cells
  * adjoining the face read the same point, so they cannot disagree. With four crossings each chord
  * joins two consecutive edges of the face circuit.
@@ -273,8 +273,8 @@ class CutCellBody;
  * @details A node that lands exactly on the interface is solid by rule, so the cells around it classify as cut
  * from their corners while their bodies hold no solid and no interface whatsoever -- the reconstruction finds
  * an empty polyhedron. Those cells are regular, and dropping them discards nothing, since there is no surface
- * in them for a neighbour to meet. Emptiness is exact rather than thresholded: a body with any solid in it,
- * however little, keeps its cell, because its interface is what closes the surface against its neighbours, and
+ * in them for a neighbor to meet. Emptiness is exact rather than thresholded: a body with any solid in it,
+ * however little, keeps its cell, because its interface is what closes the surface against its neighbors, and
  * a rule that discarded it by size would leave a hole the size of what it discarded. A cell whose interface
  * lies in one of its faces has no solid volume either, but it does have boundary area, and it is not dust.
  * @param[in] a_body Body of the cell.
@@ -287,9 +287,9 @@ isDust(const PolyhedralEB::CutCellBody& a_body) noexcept;
  * @brief Evaluate the implicit function at every node of a region.
  * @details One evaluation per node rather than per cell corner, since the cells meeting at a node share it and must
  * agree on its value. Values are read through snappedValue.
- * @param[out] a_nodeValues Node-centred values over a_region
+ * @param[out] a_nodeValues Node-centered values over a_region
  * @param[in]  a_function   Implicit function
- * @param[in]  a_region     Cell-centred region whose nodes are wanted
+ * @param[in]  a_region     Cell-centered region whose nodes are wanted
  * @param[in]  a_probLo     Lower-left corner of computational domain
  * @param[in]  a_dx         Grid resolution in each direction
  */
@@ -304,8 +304,8 @@ fillNodeValues(BaseFab<Real>&  a_nodeValues,
  * @brief Size the edge-crossing cache for a region and mark every edge as not yet bisected.
  * @details One fab per direction, over the edges of the region's cells, addressed by the node at the low end of the
  * edge as edgeCrossing addresses them.
- * @param[out] a_intercept Edge-centred cache, one fab per direction
- * @param[in]  a_region    Cell-centred region whose edges are wanted
+ * @param[out] a_intercept Edge-centered cache, one fab per direction
+ * @param[in]  a_region    Cell-centered region whose edges are wanted
  */
 void
 defineIntercepts(BaseFab<Real> a_intercept[SpaceDim], const Box& a_region);
@@ -313,10 +313,10 @@ defineIntercepts(BaseFab<Real> a_intercept[SpaceDim], const Box& a_region);
 /**
  * @brief Find where the implicit function changes sign along a cell edge.
  * @details Bisection between the two endpoints, looked up in a cache first. Every cut edge is reached from both of
- * its adjoining faces and from each neighbouring cell, always with the same endpoints, so the root is found
+ * its adjoining faces and from each neighboring cell, always with the same endpoints, so the root is found
  * once and reused. That is what makes two cells agree on a shared aperture bit for bit.
  * @param[in]     a_function  Implicit function
- * @param[in,out] a_intercept Edge-centred cache, one component per direction
+ * @param[in,out] a_intercept Edge-centered cache, one component per direction
  * @param[in]     a_cell      Cell the edge is being read from
  * @param[in]     a_edge      Edge index within the cell
  * @param[in]     a_lo        Implicit function at the edge's low corner
@@ -339,7 +339,7 @@ edgeCrossing(const BaseIF&   a_function,
  * @brief Read one cell's corner values off the node values.
  * @details Corner c of the cell is the node offset by ((c >> d) & 1) in each direction d.
  * @param[out] a_surface    Surface whose corners are filled. Its crossings are left alone.
- * @param[in]  a_nodeValues Node-centred implicit function values
+ * @param[in]  a_nodeValues Node-centered implicit function values
  * @param[in]  a_cell       The cell
  */
 void
@@ -350,10 +350,10 @@ fillCorners(PolyhedralEB::CutCellSurface& a_surface, const BaseFab<Real>& a_node
  * @details The corners come from the shared node values and every edge whose ends disagree gets its crossing through
  * the shared cache, so every caller that reconstructs a cell -- the graph, the surface pass and the grid
  * builder's curvature test -- builds the same cell.
- * @param[in,out] a_intercept  Edge-centred crossing cache
+ * @param[in,out] a_intercept  Edge-centered crossing cache
  * @param[out]    a_surface    The values the cell's body is reconstructed from
  * @param[in]     a_function   Implicit function
- * @param[in]     a_nodeValues Node-centred implicit function values
+ * @param[in]     a_nodeValues Node-centered implicit function values
  * @param[in]     a_cell       The cell
  * @param[in]     a_probLo     Lower-left corner of computational domain
  * @param[in]     a_dx         Grid resolution in each direction
@@ -373,8 +373,8 @@ buildSurface(BaseFab<Real>                 a_intercept[SpaceDim],
  * @details Four alternating corners admit both readings, and the bilinear interpolant of the corners picks the one
  * its saddle falls on, which for a feature thinner than the face is the wrong one: the large values at two corners
  * outweigh the small ones of a thin plate at the other two, and the chords pierce the plate. The implicit function
- * at the centre of the face is read instead, with the value snap of a grid twice as fine, so that it is the very
- * node a finer level holds there. Every cell sharing the face reads the same point. A centre that reads exactly
+ * at the center of the face is read instead, with the value snap of a grid twice as fine, so that it is the very
+ * node a finer level holds there. Every cell sharing the face reads the same point. A center that reads exactly
  * zero falls back to the bilinear saddle. In two dimensions the face is the cell itself.
  * @param[in,out] a_surface  Surface whose corners are filled; its face decisions are set.
  * @param[in]     a_function Implicit function.
@@ -432,7 +432,7 @@ constexpr Real s_rootSnap = 1.0E-4;
  * @brief Fraction of the grid spacing along each axis the implicit function is read at either side of a point, to tell
  * a surface through the point from a zero no surface passes through.
  * @details Large enough that a function of unit gradient reads well clear of s_snapTolerance beside the point, and
- * small enough that the reading belongs to the point rather than to its neighbourhood.
+ * small enough that the reading belongs to the point rather than to its neighborhood.
  */
 constexpr Real s_probeSpacing = 1.0E-6;
 
@@ -440,7 +440,7 @@ constexpr Real s_probeSpacing = 1.0E-6;
  * @brief Read the implicit function at a point, with a value within s_snapTolerance of the smallest grid spacing of
  * zero read as exactly zero, and a zero that is a tangency read from beside the point instead.
  * @details A face of the geometry lying in a node plane evaluates to zero there only up to round-off: the same face
- * comes back as plus zero, minus zero and a few parts in 1e19 at neighbouring nodes, and cells on either
+ * comes back as plus zero, minus zero and a few parts in 1e19 at neighboring nodes, and cells on either
  * side of it would then be classified by which of those they were handed. Reading everything within a fixed
  * fraction of the cell width of zero as zero puts every such node on one side by rule, in the corner values
  * and in the bisection alike. A zero that no surface passes through is then read through resolveTangency, so

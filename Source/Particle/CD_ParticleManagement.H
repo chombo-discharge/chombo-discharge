@@ -60,6 +60,13 @@ enum class KDPartition
  * DISTINCT positions a cell holds falls below its particle count. That loss is invisible in the weight
  * statistics -- the weights stay perfectly uniform -- while the cell's effective spatial sampling
  * degrades. Displacing the pieces restores it, at the cost of moving mass a little.
+ *
+ * The jitter kernel is truncated to the cell, not clamped and not reflected. Clamping stacks every
+ * out-of-range draw onto the wall. Reflecting folds the overhanging part of the kernel back onto the
+ * part that stayed, doubling the density within half a bandwidth of each wall, and because the fold
+ * happens independently per direction, a parent near a corner is folded once per direction and the
+ * corner receives 2^D times the density it should. Truncation is the correct conditional distribution
+ * and has no directional structure.
  */
 enum class KDSplitPlacement
 {
@@ -71,7 +78,7 @@ enum class KDSplitPlacement
 /**
  * @brief Where a kd merge puts the particle a leaf reduces to.
  * @details The centroid keeps the leaf's mean position and discards its spread, so repeated merges
- * contract the sub-cell distribution onto a lattice of leaf centres. Sampling draws one of the leaf's own
+ * contract the sub-cell distribution onto a lattice of leaf centers. Sampling draws one of the leaf's own
  * particles with probability proportional to weight, which is distribution-preserving and inherits a
  * position some particle actually occupied. Random draws uniformly from the leaf's bounding box, which
  * also avoids the lattice but from a distribution that is not quite the leaf's own.
@@ -88,16 +95,16 @@ enum class KDPlacement
  * @details Both tiers see the same tree: the difference is only what happens to a leaf whose members are
  * not all owned by one patch. Carve arbitrates the contested particles between the competing patches in a
  * single non-iterative exchange, so a boundary leaf merges as one group. Nn leaves the boundary skin to a
- * nearest-neighbour pair merge instead, which needs no arbitration but drains the skin in rounds.
+ * nearest-neighbor pair merge instead, which needs no arbitration but drains the skin in rounds.
  */
 enum class KDAmrBoundary
 {
   Carve, ///< Arbitrate contested particles between patches (z-buffer carve).
-  Nn     ///< Merge the interior with the kd tree and the boundary skin with nearest-neighbour pairs.
+  Nn     ///< Merge the interior with the kd tree and the boundary skin with nearest-neighbor pairs.
 };
 
 /**
- * @brief How the AMR-scope nearest-neighbour merge finds a particle's merge candidates.
+ * @brief How the AMR-scope nearest-neighbor merge finds a particle's merge candidates.
  * @details The merge protocol is identical for all three; only the per-patch spatial index differs, and
  * with it the reachable merge distance.
  */
@@ -112,7 +119,7 @@ enum class NNSearch
  * @brief The super-particle merge methods, named by the scope they group particles over.
  * @details The scope is the part that changes what the merge can do; how a method groups within that
  * scope is a separate axis (KDPartition/KDPlacement for the kd methods, NNSearch for the
- * nearest-neighbour one), so it is not spelled into the selector.
+ * nearest-neighbor one), so it is not spelled into the selector.
  */
 enum class ParticleMergeMethod
 {
@@ -120,7 +127,7 @@ enum class ParticleMergeMethod
   KdCell,       ///< Cell: makeKDCellMerger, one kd tree per cell.
   KdPatch,      ///< Patch: mergeKDPatch, one kd tree per patch, patch-local (no ghosts).
   KdAmr,        ///< AMR: one kd tree per patch, resolved across patches -- see KDAmrBoundary.
-  NnAmr,        ///< AMR: nearest-neighbour pair merge over the hierarchy -- see NNSearch.
+  NnAmr,        ///< AMR: nearest-neighbor pair merge over the hierarchy -- see NNSearch.
   Reinitialize, ///< Cell: makeReinitializeMerger; positions discarded and redrawn.
   External      ///< Cell: caller-supplied per-cell merger.
 };
@@ -178,7 +185,7 @@ inline KDAmrBoundary
 kdAmrBoundaryFromString(const std::string& a_str) noexcept;
 
 /**
- * @brief Turn an input string into a nearest-neighbour search backend.
+ * @brief Turn an input string into a nearest-neighbor search backend.
  * @details Valid inputs are 'tree', 'hash' and 'onecell'.
  * @param[in] a_str Input string.
  * @return The corresponding NNSearch.
@@ -284,7 +291,7 @@ buildKDCellLeaves(const std::vector<P>&                           a_particles,
  *
  * @c a_scatterLeaf receives the raw [first, last) pointer range of the leaf (pointers into the internal
  * KD scratch buffer, valid only until the next call) and the current CellInfo, so it can implement either
- * a weighted-centroid reduction or a spatially-reinitialised reduction (e.g. random point in the leaf
+ * a weighted-centroid reduction or a spatially-reinitialized reduction (e.g. random point in the leaf
  * bounding box for non-cut-cells).
  *
  * Thread-local scratch vectors are reused across cells — no per-cell heap allocation after warmup.
@@ -454,7 +461,7 @@ drawRandomParticles(ParticleSoA<P, Traits>&          a_particles,
  * @details Each rank draws its own a_numParticles share with weight 1; routing to owners happens when
  * the buffer is added to a ParticleContainer. The particle density is proportional to
  * exp(-|x - a_center|^2/(2 a_radius^2)), i.e. each coordinate is normally distributed with standard deviation
- * a_radius. In axisymmetric builds the blob is the three-dimensional one centred at (r, 0, z), with (r, z) =
+ * a_radius. In axisymmetric builds the blob is the three-dimensional one centered at (r, 0, z), with (r, z) =
  * a_center, and the drawn positions are projected onto (r, z).
  * @param[out] a_particles    Output SoA buffer (cleared on entry).
  * @param[in]  a_numParticles Number of particles.
@@ -496,7 +503,7 @@ drawBoxParticles(ParticleSoA<P, Traits>& a_particles,
  * @brief Draw sphere-distributed particles into an SoA container (unit weight; positions only).
  * @details Each rank draws its own a_numParticles share with weight 1; routing to owners happens when
  * the buffer is added to a ParticleContainer.
- * @details In axisymmetric builds the sphere is the three-dimensional one centred at (r, 0, z), and the particles
+ * @details In axisymmetric builds the sphere is the three-dimensional one centered at (r, 0, z), and the particles
  * are uniform in its volume and projected onto (r, z).
  * @param[out] a_particles    Output SoA buffer (cleared on entry).
  * @param[in]  a_numParticles Number of particles.
@@ -553,7 +560,7 @@ struct MergeParticle
   /**
    * @brief True iff this is a ghost copy in the patch currently holding it, i.e. not physically
    * stored there. NOT the same question as ownerRank: a particle owned by this rank via one patch is
-   * still a ghost in a neighbouring patch this same rank owns. Used by the kd mergers; left false by
+   * still a ghost in a neighboring patch this same rank owns. Used by the kd mergers; left false by
    * the nearest-neighbor mergers, which track the distinction separately.
    */
   bool isGhost = false;

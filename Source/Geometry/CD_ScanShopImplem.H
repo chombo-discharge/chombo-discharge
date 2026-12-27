@@ -23,7 +23,7 @@
 inline int
 ScanShop::getScanSkip(Real a_slack, Real a_dx) const
 {
-  // A signed distance function changes by at most the distance travelled, so no cell centre closer than
+  // A signed distance function changes by at most the distance traveled, so no cell center closer than
   // a_slack to the evaluated point can cross the threshold. Those cells are passed over. The guard keeps
   // the skipped distance strictly below a_slack, so a cell exactly a_slack away is still evaluated.
   if (!m_distanceSkip || a_slack <= 0.0) {

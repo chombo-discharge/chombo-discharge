@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "dim": "RZ",
+  "driver": {
+    "verbosity": 3,
+    "geometry_generation": "polyhedral",
+    "plot_interval": -1,
+    "regrid_interval": -1,
+    "checkpoint_interval": -1,
+    "stop_time": 0.05,
+    "max_steps": 100000,
+    "output_names": "AxisymmetricDiffusionRZ",
+    "plt_vars": [],
+    "allow_coarsening": false,
+    "grow_geo_tags": 0,
+    "refine_angles": 180.0
+  },
+  "mesh": {
+    "lo_corner": [0, -2, 0.0],
+    "hi_corner": [2, 2, 0.0],
+    "coarsest_domain": [32, 64, 0],
+    "max_sim_depth": 0,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {},
+  "stepper": {
+    "type": "AdvectionDiffusion",
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 6,
+        "gmg_post_smooth": 6,
+        "gmg_bott_smooth": 6,
+        "gmg_exit_tol": 1e-08,
+        "gmg_min_cells": 2,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "advection": false,
+    "integrator": "heun",
+    "blob_center": [0, 0, 0],
+    "diffco": 1.0,
+    "cfl": 0.5
+  },
+  "app": {
+    "mode": "diffusion",
+    "diffco": 1.0,
+    "t0": 0.05,
+    "source_center": 0.0,
+    "min_order": 1.8
+  }
+}
