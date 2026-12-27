@@ -14,7 +14,7 @@
 #include <cmath>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -42,7 +42,7 @@ check(const bool a_condition, const std::string& a_what)
 }
 
 /**
- * @details The walkers start in a blob centred on the axis, with each Cartesian component of the starting point drawn
+ * @details The walkers start in a blob centered on the axis, with each Cartesian component of the starting point drawn
  * from a normal distribution with the variance sigma^2. Diffusion adds 2 D t to each. With r^2 = x^2 + y^2 the exact
  * moments at the time t are
  *
@@ -55,26 +55,33 @@ check(const bool a_condition, const std::string& a_what)
  * must deposit the uniform density in every cell, and must interpolate the linear field E = (r, z) exactly, with the
  * radial component odd across the axis.
  */
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the Axisymmetric test")
+                                 .add<Real>("tolerance", "Statistical tolerance of the particle moments");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("BrownianWalker");
+  const Real              sigma     = dischargeCase->value("stepper.blob_radius").get<Real>();
+  const Real              diffco    = dischargeCase->value("stepper.diffco").get<Real>();
+  const std::vector<Real> v         = dischargeCase->value("stepper.blob_center").get<std::vector<Real>>();
+  const Real              stopTime  = dischargeCase->value("driver.stop_time").get<Real>();
+  const Real              tolerance = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
-  Real         sigma;
-  Real         diffco;
-  Real         stopTime;
-  Real         tolerance;
-  Vector<Real> v(SpaceDim);
-
-  pp.get("blob_radius", sigma);
-  pp.get("diffco", diffco);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  ParmParse("Driver").get("stop_time", stopTime);
-  ParmParse("Axisymmetric").get("tolerance", tolerance);
-
-  check(v[0] == 0.0, "the blob must be centred on the axis");
+  check(v[0] == 0.0, "the blob must be centered on the axis");
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
@@ -232,7 +239,7 @@ main(int argc, char* argv[])
 
     check(densityError <= 1.E-2, name + " deposit of a uniform density is not uniform");
 
-    // The field E = (r, z) at the cell centres must interpolate exactly, also next to the axis where the stencil reads
+    // The field E = (r, z) at the cell centers must interpolate exactly, also next to the axis where the stencil reads
     // the mirrored cells.
     EBAMRCellData field;
 

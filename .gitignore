@@ -50,14 +50,10 @@ Exec/Examples/DischargeInception/**/report.txt
 Exec/Examples/DischargeInception/**/report.txt
 Exec/Tests/DischargeInception/**/report.txt
 
-Exec/Examples/CdrPlasma/Bagheri2018/case1.dat
-Exec/Examples/CdrPlasma/Bagheri2018/case2.dat
-Exec/Examples/CdrPlasma/Bagheri2018/case3.dat
-Exec/Examples/ItoKMC/Bagheri2018/case1.dat
-Exec/Examples/ItoKMC/Bagheri2018/case2.dat
-Exec/Examples/ItoKMC/Bagheri2018/case3.dat
-
 pout.*
+parameters.[0-9]*.json
+diagnostics.csv
+diagnostics.to_step_*.csv
 time.table*
 
 myApplications/*
@@ -84,3 +80,14 @@ Dev/
 .\#*
 \#*\#
 *~
+
+# Written by every run into its output directory
+parameters.[0-9]*.json
+**/pout/segment_*/
+
+# Output of running the case templates in place (Exec/Tests/Templates.ini)
+Physics/*/Templates/*/
+Physics/*/Templates/run.log
+Physics/*/Templates/parameters.*.json
+Physics/*/Templates/report.txt
+/config.mk

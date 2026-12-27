@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "plot_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [0.0, 0.0, 0.0],
+    "hi_corner": [0.04, 0.02, 0.0],
+    "coarsest_domain": [64, 32, 0],
+    "max_eb_depth": 2,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "profile.ebg"
+  },
+  "stepper": {
+    "type": "GeometryStepper"
+  }
+}

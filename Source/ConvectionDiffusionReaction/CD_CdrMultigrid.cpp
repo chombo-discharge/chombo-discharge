@@ -14,7 +14,6 @@
 #include <optional>
 
 // Chombo includes
-#include <ParmParse.H>
 #include <EBAMRIO.H>
 
 // Our includes
@@ -61,6 +60,9 @@ CdrMultigrid::allocate()
   }
 
   CdrSolver::allocate();
+
+  // The multigrid solver lives on the grids it was set up on.
+  m_hasMultigridSolver = false;
 }
 
 void
@@ -639,6 +641,7 @@ CdrMultigrid::setupMultigrid()
                                          1.E-99); // Residue set through other means
 
   m_multigridSolver->m_imin      = m_multigridMinIterations;
+  m_multigridSolver->m_iterMin   = m_multigridMinIterations;
   m_multigridSolver->m_verbosity = m_multigridVerbosity;
 
   // Dummies for init
@@ -664,7 +667,7 @@ CdrMultigrid::setupMultigrid()
   // Init solver. This instantiates all the operators in AMRMultiGrid so we can just call "solve"
   m_multigridSolver->init(phi, rhs, finestLevel, 0);
 
-  // Define the outer-Krylov adapter if requested (reuses the just-initialised multigrid solver as preconditioner).
+  // Define the outer-Krylov adapter if requested (reuses the just-initialized multigrid solver as preconditioner).
   if (m_krylovSettings.usesKrylov()) {
     m_multigridSolver->setBottomSolver(finestLevel, 0);
 
@@ -884,6 +887,15 @@ CdrMultigrid::computeDivD(EBAMRCellData& a_divD,
 }
 
 void
+CdrMultigrid::addMultigridOptions(Options& a_table)
+{
+  EllipticSolverChain::addMultigridOptions(a_table,
+                                           {"bicgstab", "gmres"},
+                                           Case::Json::array({"simple", 16}),
+                                           "How much the diffusion solvers");
+}
+
+void
 CdrMultigrid::parseMultigridSettings()
 {
   CH_TIME("CdrMultigrid::parseMultigridSettings()");
@@ -891,28 +903,28 @@ CdrMultigrid::parseMultigridSettings()
     pout() << m_name + "::parseMultigridSettings()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   m_multigridRefluxFree = false;
 
   std::string str;
 
-  pp.get("gmg_verbosity", m_multigridVerbosity);
-  pp.get("gmg_pre_smooth", m_multigridPreSmooth);
-  pp.get("gmg_post_smooth", m_multigridPostSmooth);
-  pp.get("gmg_bott_smooth", m_multigridBottomSmooth);
-  pp.get("gmg_max_iter", m_multigridMaxIterations);
-  pp.get("gmg_min_iter", m_multigridMinIterations);
-  pp.get("gmg_exit_tol", m_multigridExitTolerance);
-  pp.get("gmg_exit_hang", m_multigridExitHang);
-  pp.get("gmg_min_cells", m_minCellsBottom);
-  pp.query("gmg_reflux_free", m_multigridRefluxFree);
+  m_multigridVerbosity     = this->option<int>("gmg_verbosity");
+  m_multigridPreSmooth     = this->option<int>("gmg_pre_smooth");
+  m_multigridPostSmooth    = this->option<int>("gmg_post_smooth");
+  m_multigridBottomSmooth  = this->option<int>("gmg_bottom_smooth");
+  m_multigridMaxIterations = this->option<int>("gmg_max_iter");
+  m_multigridMinIterations = this->option<int>("gmg_min_iter");
+  m_multigridExitTolerance = this->option<Real>("gmg_exit_tol");
+  m_multigridExitHang      = this->option<Real>("gmg_exit_hang");
+  m_minCellsBottom         = this->option<int>("gmg_min_cells");
+  m_multigridRefluxFree    = (this->option<std::string>("gmg_coarse_fine_fluxes") == "coarsen");
 
   // Fetch the desired bottom solver from the input script. We look for things like CdrMultigrid.gmg_bottom_solver =
   // bicgstab or '= simple <number>' where <number> is the number of relaxation for the smoothing solver.
-  const int num = pp.countval("gmg_bottom_solver");
+  const Case::Json bottomSolver = this->option<Case::Json>("gmg_bottom_solver");
+
+  const int num = static_cast<int>(bottomSolver.size());
   if (num == 1) {
-    pp.get("gmg_bottom_solver", str);
+    str = Options::token<std::string>(bottomSolver, 0, "gmg_bottom_solver");
     if (str == "bicgstab") {
       m_bottomSolverType = BottomSolverType::BiCGStab;
     }
@@ -926,8 +938,8 @@ CdrMultigrid::parseMultigridSettings()
   }
   else if (num == 2) {
     int numSmooth;
-    pp.get("gmg_bottom_solver", str, 0);
-    pp.get("gmg_bottom_solver", numSmooth, 1);
+    str       = Options::token<std::string>(bottomSolver, 0, "gmg_bottom_solver");
+    numSmooth = Options::token<int>(bottomSolver, 1, "gmg_bottom_solver");
     if (str == "simple") {
       m_bottomSolverType = BottomSolverType::Simple;
       m_simpleSolver.setNumSmooths(numSmooth);
@@ -949,7 +961,9 @@ CdrMultigrid::parseMultigridSettings()
   m_chebyEigRatio  = 4.0;
   m_rasInnerSweeps = 2;
 
-  pp.get("gmg_smoother", str, 0);
+  const Case::Json smoother = this->option<Case::Json>("gmg_smoother");
+
+  str = Options::token<std::string>(smoother, 0, "gmg_smoother");
   if (str == "jacobi") {
     m_smoother = EBHelmholtzOp::Smoother::PointJacobi;
   }
@@ -962,30 +976,30 @@ CdrMultigrid::parseMultigridSettings()
   else if (str == "chebyshev") {
     m_smoother = EBHelmholtzOp::Smoother::Chebyshev;
 
-    if (pp.countval("gmg_smoother") != 3) {
+    if (smoother.size() != 3) {
       MayDay::Error(
         "CdrMultigrid::parseMultigridSettings - the Chebyshev smoother requires 'gmg_smoother = chebyshev <order> <eig_ratio>'");
     }
 
-    pp.get("gmg_smoother", m_chebyOrder, 1);
-    pp.get("gmg_smoother", m_chebyEigRatio, 2);
+    m_chebyOrder    = Options::token<int>(smoother, 1, "gmg_smoother");
+    m_chebyEigRatio = Options::token<Real>(smoother, 2, "gmg_smoother");
   }
   else if (str == "ras") {
     m_smoother = EBHelmholtzOp::Smoother::RestrictedAdditiveSchwarz;
 
-    if (pp.countval("gmg_smoother") != 2) {
+    if (smoother.size() != 2) {
       MayDay::Error(
         "CdrMultigrid::parseMultigridSettings - the restricted additive Schwarz smoother requires 'gmg_smoother = ras <inner_sweeps>'");
     }
 
-    pp.get("gmg_smoother", m_rasInnerSweeps, 1);
+    m_rasInnerSweeps = Options::token<int>(smoother, 1, "gmg_smoother");
   }
   else {
     MayDay::Error("CdrMultigrid::parseMultigridSettings - unknown relaxation method requested");
   }
 
   // Cycle type
-  pp.get("gmg_cycle", str);
+  str = this->option<std::string>("gmg_cycle");
   if (str == "vcycle") {
     m_multigridType = MultigridType::VCycle;
   }
@@ -1004,7 +1018,9 @@ CdrMultigrid::parseMultigridSettings()
   // Outer solver path: 'solver' = gmg | gmres | bicgstab (a space-separated list is a fallback chain), plus the
   // krylov_* settings. When the solver is not gmg, the gmg_* settings above configure the V-cycle that preconditions
   // the outer Krylov solver. These are read here (mandatory, like the gmg_* keys) and passed to the Krylov driver.
-  const int numKrylovSolvers = pp.countval("solver");
+  const std::vector<std::string> solvers = this->option<std::vector<std::string>>("solver");
+
+  const int numKrylovSolvers = static_cast<int>(solvers.size());
 
   if (numKrylovSolvers < 1) {
     MayDay::Error("CdrMultigrid::parseMultigridSettings - 'solver' must list at least one of 'gmg', 'gmres', "
@@ -1014,23 +1030,21 @@ CdrMultigrid::parseMultigridSettings()
   m_krylovSettings.solvers.resize(numKrylovSolvers);
 
   for (int i = 0; i < numKrylovSolvers; i++) {
-    std::string solverStr;
-    pp.get("solver", solverStr, i);
-    m_krylovSettings.solvers[i] = EllipticSolverChain::toSolverType(solverStr);
+    m_krylovSettings.solvers[i] = EllipticSolverChain::toSolverType(solvers[i]);
   }
 
-  pp.get("krylov_eps", m_krylovSettings.eps);
-  pp.get("krylov_max_iter", m_krylovSettings.maxIter);
-  pp.get("krylov_restart", m_krylovSettings.restart);
-  pp.get("krylov_vcycles", m_krylovSettings.numVCycles);
+  m_krylovSettings.eps        = this->option<Real>("krylov_tol");
+  m_krylovSettings.maxIter    = this->option<int>("krylov_max_iter");
+  m_krylovSettings.restart    = this->option<int>("krylov_restart");
+  m_krylovSettings.numVCycles = this->option<int>("krylov_vcycles");
 
   // Re-probe GMG every this many solves while latched onto the Krylov fallback (1 = always retry
   // GMG first); larger values approach a permanent latch. State persists across regrids (see FallbackPolicy).
-  pp.get("krylov_retry_interval", m_fallbackPolicy.retryInterval);
+  m_fallbackPolicy.retryInterval = this->option<int>("krylov_retry_interval");
 
   // Adaptive early re-probe: if the Krylov fallback converges in <= this many iterations the V-cycle
   // preconditioner is clearly strong, so re-probe GMG on the next solve. 0 disables it (only retry_interval applies).
-  pp.get("krylov_reprobe_iters", m_fallbackPolicy.reprobeIters);
+  m_fallbackPolicy.reprobeIters = this->option<int>("krylov_reprobe_iters");
 
   // The Krylov solvers reuse the gmg_verbosity setting.
   m_krylovSettings.verbosity = m_multigridVerbosity;

@@ -37,6 +37,7 @@
 #include <CD_Electrode.H>
 #include <CD_MultiFluidIndexSpace.H>
 #include <CD_RealBox.H>
+#include <CD_Options.H>
 // Chombo's own namespace, which HDF5Handle lives in whether or not HDF5 is used
 #include <NamespaceHeader.H>
 class HDF5Handle;
@@ -85,12 +86,25 @@ public:
   using BoxTree = EBGeometry::BVH::PackedBVH<Real, int, K>;
 
   /**
-   * @brief Constructor. Reads the class options and, unless ComputationalGeometry.file is 'regular', the file.
-   * @details Each param of the file can be set with ComputationalGeometry.param.\<name\>, written as in the file. A
-   * name the file does not define stops the run, and so does any such key with 'regular'. ParmParse reads the value
-   * first, so it may not hold double quotes, an '=' or a leading '-name'.
+   * @brief Constructor. Reads the class options and, unless geometry.file is 'regular', the file.
+   * @details Each param of the file can be set in geometry.params, written as in the file. A name the file does not
+   * define stops the run, and so does any param with 'regular'.
    */
   ComputationalGeometry();
+
+  /**
+   * @brief The options of the geometry, which form the geometry block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
+   * @brief The options of a box in geometry.tag_boxes.
+   * @return The options.
+   */
+  static const Options&
+  tagBoxOptions();
 
   /**
    * @brief Destructor
@@ -101,7 +115,7 @@ public:
    * @brief Get the depth that geometric tags may refine to in a cell.
    * @details Driver::getGeometryTags() keeps a geometric tag (angle-based, multi-valued, or depth-based) on level
    * lvl only where lvl is less than this depth for the cell, before the tags are grown by Driver.grow_geo_tags. The
-   * default reads the boxes ComputationalGeometry.tag_box<n>_lo/hi/depth and tests the cell center against them.
+   * default reads the boxes of geometry.tag_boxes and tests the cell center against them.
    * Without boxes it permits every depth. With boxes, a cell whose center is inside one or more boxes gets the largest
    * depth among them, and a cell whose center is outside every box gets depth zero, so the grid there stays on the
    * coarsest level. The file's refinement domain limits the depth further: the cell center and each of the cell's
@@ -118,6 +132,23 @@ public:
    */
   virtual int
   getMaxGeometricTagDepth(const RealVect& a_cellCenter, const RealVect& a_dx) const;
+
+  /**
+   * @brief The names of the surface groups of the domain that chombo-discharge reads (geometry.domain), in order.
+   * @return The names; empty if the case names no domain or the domain has no surface groups.
+   */
+  const std::vector<std::string>&
+  getSurfaceGroups() const noexcept;
+
+  /**
+   * @brief The surface group of geometry.domain that a point on a surface belongs to.
+   * @details The point is mapped to the surface closest to it within the region it is in, and that surface to its
+   * group.
+   * @param[in] a_point Point in physical space, e.g. the boundary centroid of a cut cell.
+   * @return The index of the group in getSurfaceGroups(), or -1 if the surface is in no group or there is no domain.
+   */
+  int
+  getSurfaceGroup(const RealVect& a_point) const;
 
   /**
    * @brief Get dielectrics
@@ -155,7 +186,7 @@ public:
 
   /**
    * @brief Generate the geometry with PolyhedralGeometryShop.
-   * @details Same topology as the chombo-discharge generator, but the moments are exact
+   * @details Same topology as the scan generator, but the moments are exact
    * integrals of an explicitly reconstructed surface rather than quadratures of the implicit
    * function.
    * @param[in] a_beginDomain Level on which to initiate the load balancing sequence
@@ -234,7 +265,6 @@ public:
    * refine some cut cell of it, read as an AMR level.
    * @param[in] a_probLo       Lower-left corner of the domain.
    * @param[in] a_startDx      Grid spacing on a_startDomain in each direction.
-   * @param[in] a_refineAngle  Driver's tag angle, in degrees; boxes split by it unless refine_angle is set.
    * @param[in] a_maxGhostEB   Ghost cells a box is grown by when it is classified. At most half the tile size.
    * @param[in] a_minBlockSize Tile the grids are built with, from AmrMesh.eb_min_block_size.
    * @param[in] a_maxBlockSize Super-tile the boxes are cut to, a whole number of a_minBlockSize, from
@@ -251,7 +281,6 @@ public:
             const Vector<ProblemDomain>& a_amrDomains,
             const RealVect&              a_probLo,
             const RealVect&              a_startDx,
-            const Real                   a_refineAngle,
             const int                    a_maxGhostEB,
             const int                    a_minBlockSize,
             const int                    a_maxBlockSize);
@@ -611,9 +640,19 @@ protected:
   Real m_eps0;
 
   /**
-   * @brief The .ebg file the geometry is read from (ComputationalGeometry.file), or 'regular' for none.
+   * @brief The .ebg file the geometry is read from (geometry.file), or 'regular' for none.
    */
   std::string m_file;
+
+  /**
+   * @brief Params of the file set by the case (geometry.params), by name.
+   */
+  Case::Json m_params;
+
+  /**
+   * @brief Domain of the file that chombo-discharge reads (geometry.domain), or empty if none is named.
+   */
+  std::string m_domain;
 
   /**
    * @brief Gas-phase function from the file: outside the electrode and dielectric regions taken as one solid. Null
@@ -645,23 +684,32 @@ protected:
   std::vector<int> m_maxRefine;
 
   /**
+   * @brief The domain that chombo-discharge reads (geometry.domain), which maps a surface to its surface group. Empty
+   * when the case names no domain.
+   */
+  std::optional<EBGeometry::Domain<Real, EBGeometry::TapeFeature::Weld>> m_surfaceDomain;
+
+  /**
+   * @brief The names of the surface groups of geometry.domain, in order.
+   */
+  std::vector<std::string> m_surfaceGroups;
+
+  /**
    * @brief Boxes in physical space, each with the depth that geometric tags may refine to inside it.
-   * @details Read from ComputationalGeometry.num_tag_boxes and ComputationalGeometry.tag_box<n>_lo/hi/depth. Empty
+   * @details Read from geometry.tag_boxes. Empty
    * means geometric tags are not restricted.
    */
   std::vector<std::pair<RealBox, int>> m_tagBoxes;
 
   /**
-   * @brief Angle, in degrees, between neighbouring normals above which an irregular box is split.
-   * @details The angle the grids are built or were read with: m_inputRefineAngle if that is set, otherwise the angle
-   * the Driver tags with.
+   * @brief Angle, in degrees, between neighboring normals above which an irregular box is split.
+   * @details The angle the grids are built or were read with: m_inputRefineAngle, or the angle stored in the graph
+   * file.
    */
   Real m_refineAngle;
 
   /**
    * @brief Angle, in degrees, the grids are built with, from ComputationalGeometry.refine_angles.
-   * @details Optional. Negative, the default, means the grids are built with the angle the Driver tags with,
-   * Driver.refine_angles.
    */
   Real m_inputRefineAngle;
 
@@ -713,7 +761,7 @@ protected:
   bool m_profile;
 
   /**
-   * @brief Whether every member function announces itself in pout. ComputationalGeometry.verbose.
+   * @brief Whether every member function announces itself in pout. geometry.verbosity above 0.
    */
   bool m_verbose;
 
@@ -841,7 +889,7 @@ protected:
    * @param[in] a_amrDomains       Domains of the AMR levels, from the coarsest to a_stopDomain.
    * @param[in] a_probLo           Lower-left corner of the domain.
    * @param[in] a_startDx          Grid spacing on a_startDomain in each direction.
-   * @param[in] a_refineAngle      Angle, in degrees, between neighbouring normals above which a box is split.
+   * @param[in] a_refineAngle      Angle, in degrees, between neighboring normals above which a box is split.
    * @param[in] a_maxGhostEB       Ghost cells a box is grown by when it is classified.
    * @param[in] a_minBlockSize     Tile size.
    * @param[in] a_maxBlockSize     Super-tile size.
@@ -987,7 +1035,7 @@ protected:
    * - A phase carrying no implicit function is regular everywhere.
    * - Irregular as soon as two nodes disagree under isFluid, since some cell of the grown region is then cut in
    *   the sense the shop reconstructs cut cells. That is exact whatever the implicit function does away from its
-   *   zero set, unlike ScanShop's cell-centre test against half a diagonal, which assumes a distance function and
+   *   zero set, unlike ScanShop's cell-center test against half a diagonal, which assumes a distance function and
    *   is defeated by a smooth union growing faster than one.
    * - Regular or covered by the verdict every node shares, on the stop level or where the nearest node value
    *   exceeds a cell width. Nothing finer describes the stop level, so the rule below would cost tiles and buy
@@ -1059,7 +1107,7 @@ protected:
   fallsApartWhenCut(const Box& a_box, const int a_level, const phase::which_phase a_phase) const;
 
   /**
-   * @brief Whether the interface turns by more than m_refineAngle between neighbouring cut cells of a box.
+   * @brief Whether the interface turns by more than m_refineAngle between neighboring cut cells of a box.
    * @details No index space exists at this point; the cut cells are reconstructed from the implicit function
    * on the level, as the polyhedral shop reconstructs them, and the normal of each is that of its interface
    * polygon. That normal depends on the edge roots alone, so it is a property of the zero set: the implicit
@@ -1070,8 +1118,8 @@ protected:
    *   grown = grow(box, 1) & domain
    *   node values over grown, once per node; edge crossings bisected once and shared
    *   for each cell in grown: if it is cut and closes, n(cell) = polygon normal
-   *   for each cut cell in the box and each cut neighbour in its 3^D block:
-   *     angle > m_refineAngle: Interior if the neighbour is in the box, Ring if in the grown ring;
+   *   for each cut cell in the box and each cut neighbor in its 3^D block:
+   *     angle > m_refineAngle: Interior if the neighbor is in the box, Ring if in the grown ring;
    *     normals facing (dot < 0): Medial
    *   the first pair inside the box decides; a ring pair decides only if the box has none of its own
    *
@@ -1152,8 +1200,8 @@ protected:
    * @param[in] a_level   Level the cell is on.
    * @param[in] a_phase   Phase whose implicit function is tested.
    * @param[in] a_refined Whether each cell around a_cell is covered by the level above; its box contains every
-   * face neighbour of a_cell inside the domain.
-   * @return True if some face of a_cell toward a refined neighbour is pierced at its middle.
+   * face neighbor of a_cell inside the domain.
+   * @return True if some face of a_cell toward a refined neighbor is pierced at its middle.
    */
   bool
   piercedSeamFace(const IntVect&           a_cell,
@@ -1264,15 +1312,15 @@ protected:
    * of that face: the coarse chord then has no crossing to match the two the children have, and the two
    * descriptions cannot be reconciled. Such a cell is tagged so that the level above covers it too.
    *
-   * Only the cells on the coarse side of a level boundary are examined -- a cell whose neighbours are all at its
+   * Only the cells on the coarse side of a level boundary are examined -- a cell whose neighbors are all at its
    * own level takes its chords from the same nodes they do, and a cell the level above already covers is not on
    * the coarse side of anything. That is a shell around the tiled region rather than its volume, so the test is
    * cheap however deep the levels go.
    *
-   * Face neighbours are the whole test, even though the four cells meeting along a doubly crossed edge can
+   * Face neighbors are the whole test, even though the four cells meeting along a doubly crossed edge can
    * include one that meets the refined region along that edge alone. Of the other three, the two sharing a face
    * with the refined one carry the same edge and are tagged on this pass, and once they are refined the fourth
-   * has a refined face neighbour and is taken on the next, which is what the repeated passes are for.
+   * has a refined face neighbor and is taken on the next, which is what the repeated passes are for.
    *
    * A face toward the level above that is pierced at its middle (piercedSeamFace) is tagged for the same reason:
    * the level above describes an opening there that the cell cannot match.

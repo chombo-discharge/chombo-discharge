@@ -12,12 +12,28 @@
 
 // Our includes
 #include <CD_GeometryStepper.H>
+#include <CD_Case.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::Geometry;
 
-GeometryStepper::GeometryStepper()  = default;
+GeometryStepper::GeometryStepper()
+{
+  CH_TIME("GeometryStepper::GeometryStepper");
+
+  // The stepper has no options, but its block is checked for keys it does not have.
+  Case::active().block("stepper", GeometryStepper::options(), "GeometryStepper");
+}
+
 GeometryStepper::~GeometryStepper() = default;
+
+const Options&
+GeometryStepper::options()
+{
+  static const Options table = Options("GeometryStepper", "Generates the geometry and the grids, and advances nothing");
+
+  return table;
+}
 
 void
 GeometryStepper::setupSolvers()
@@ -25,18 +41,6 @@ GeometryStepper::setupSolvers()
 
 void
 GeometryStepper::allocate()
-{}
-
-void
-GeometryStepper::initialData()
-{}
-
-void
-GeometryStepper::postInitialize()
-{}
-
-void
-GeometryStepper::postCheckpointSetup()
 {}
 
 void
@@ -59,25 +63,6 @@ GeometryStepper::readCheckpointData(CheckpointData& a_checkpoint, const int a_lv
 {}
 #endif
 
-void
-GeometryStepper::writePlotData(LevelData<EBCellFAB>& a_output,
-                               int&                  a_icomp,
-                               const std::string&    a_outputRealm,
-                               const int             a_level) const
-{}
-
-int
-GeometryStepper::getNumberOfPlotVariables() const
-{
-  return 0;
-}
-
-Vector<std::string>
-GeometryStepper::getPlotVariableNames() const
-{
-  return Vector<std::string>();
-}
-
 Real
 GeometryStepper::computeDt()
 {
@@ -92,22 +77,6 @@ GeometryStepper::advance(const Real /*a_dt*/)
 
 void
 GeometryStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const Real a_dt)
-{}
-
-void
-GeometryStepper::printStepReport()
-{}
-
-void
-GeometryStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel)
-{}
-
-void
-GeometryStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{}
-
-void
-GeometryStepper::postRegrid()
 {}
 
 #include <CD_NamespaceFooter.H>

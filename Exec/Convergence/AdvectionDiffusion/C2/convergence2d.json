@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "dim": "2",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "stop_time": 0.5,
+    "max_steps": 10000,
+    "plot_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [128, 128, 0],
+    "grid_algorithm": "br",
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "roddielectric.ebg"
+  },
+  "stepper": {
+    "type": "AdvectionDiffusion",
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 12,
+        "gmg_post_smooth": 12,
+        "gmg_bottom_smooth": 12,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "blob_radius": 0.25,
+    "tagger": {
+      "type": "AdvectionDiffusionTagger",
+      "refine_magnitude": 0.01
+    }
+  }
+}

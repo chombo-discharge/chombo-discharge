@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "verbosity": 1,
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 100,
+    "initial_regrids": 1,
+    "stop_time": 100.0,
+    "output_name": "advection3d",
+    "plot_vars": [],
+    "allow_coarsening": false
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [32, 32, 32],
+    "max_eb_depth": 1,
+    "ref_rat": [2, 2, 4, 2, 2, 2],
+    "lsf_ghost": 3,
+    "eb_ghost": 4,
+    "mg_interp_radius": 1
+  },
+  "geometry": {
+    "file": "roddielectric3d.ebg"
+  },
+  "stepper": {
+    "type": "AdvectionDiffusion",
+    "cdr": {
+      "type": "CdrCTU",
+      "*": {
+        "bc.z.lo": "wall",
+        "bc.z.hi": "wall",
+        "solver": ["gmg", "gmres"],
+        "gmg_pre_smooth": 6,
+        "gmg_post_smooth": 6,
+        "gmg_bottom_smooth": 6,
+        "gmg_exit_tol": 1e-08,
+        "gmg_min_cells": 2,
+        "gmg_bottom_solver": ["bicgstab"]
+      }
+    },
+    "integrator": "heun",
+    "diffco": 0.0001,
+    "cfl": 0.2,
+    "tagger": {
+      "type": "AdvectionDiffusionTagger",
+      "refine_curvature": 0.1,
+      "refine_magnitude": 0.01
+    }
+  }
+}

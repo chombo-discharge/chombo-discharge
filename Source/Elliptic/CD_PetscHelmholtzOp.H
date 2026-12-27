@@ -62,11 +62,11 @@
  * row. The faces are assembled as follows:
  *
  * - Face between two valid cells on the same level: the two-point flux, as on a single level.
- * - Face of a cut cell: as in EBHelmholtzOp, the two-point fluxes b * dphi/dx through the face and its neighbouring
+ * - Face of a cut cell: as in EBHelmholtzOp, the two-point fluxes b * dphi/dx through the face and its neighboring
  *   face are interpolated to the face centroid (EBArith::getInterpStencil), with b on each face. The interpolation
  *   falls back to the face itself if it would use a cell covered by the finer level. Coarse-fine ghost cells in it are
  *   replaced by their interpolation stencils.
- * - Domain face of a cut cell: the domain BC fluxes of the face and its neighbouring domain face, interpolated to the
+ * - Domain face of a cut cell: the domain BC fluxes of the face and its neighboring domain face, interpolated to the
  *   face centroid in the same way, as EBHelmholtzDomainBC does. On the right-hand side the boundary data of each of
  *   these faces enters with its own w_B.
  * - EB face: the flux from PetscHelmholtzEBBC::getEBFluxStencil, times the boundary area and the b-coefficient on the
@@ -127,7 +127,7 @@
  *   least-squares fit (LeastSquares::computeDualLevelStencils) over the cell's level and the next finer one.
  *   Coarse-fine ghost cells in it are replaced by their interpolation stencils, as for the domain faces, and cells
  *   covered by the finer level by the finer cells under them. It searches the half-circle, quadrant and radius
- *   neighbourhoods, each from the requested order down to 1, and aborts if none gives a stencil. One order and one
+ *   neighborhoods, each from the requested order down to 1, and aborts if none gives a stencil. One order and one
  *   weight, set by the solver, apply to all EB face stencils.
  * - Electrode faces: PetscHelmholtzEBBC, with Dirichlet (g = phi_B) and Neumann (g = dphi/dn) subclasses, and
  *   PetscHelmholtzElectrostaticEBBC (Source/Electrostatics), which takes g from the electrodes.
@@ -138,7 +138,7 @@
  *   the jump data from the solution after the solve.
  * - The operator: kappa * alpha * a on the diagonal, each face flux times its area fraction, and the EB face flux
  *   times the boundary area and the b-coefficient on the EB. The flux through a cut face, and through the domain face
- *   of a cut cell, is the face-center fluxes of the neighbouring faces interpolated to the face centroid, as in
+ *   of a cut cell, is the face-center fluxes of the neighboring faces interpolated to the face centroid, as in
  *   EBHelmholtzOp. The b-coefficient on the EB is a third coefficient in define and setCoefficients.
  * - The one-sided least-squares stencils are computed once per define and stored in the boundary condition objects
  *   (PetscHelmholtzEBStencils). fillMatrix multiplies the electrode fluxes by beta and the b-coefficient on the EB, and
@@ -269,7 +269,7 @@ public:
    * @details The rows are volume-weighted, (dx/dx_0)^SpaceDim times the kappa-weighted divergence, so that a flux
    * through a refinement boundary enters the coarse and fine rows with the same weight, and the row scale does not grow
    * by refRat^2 per level. The weight is 1 on level 0. In an axisymmetric build it is also multiplied by the radius of
-   * the cell's centre, which makes it proportional to the cell's volume and keeps the matrix symmetric. The
+   * the cell's center, which makes it proportional to the cell's volume and keeps the matrix symmetric. The
    * right-hand side must carry the same weights, see scaleRows.
    * @param[in] a_level Grid level
    * @param[in] a_cell  The cell
@@ -499,7 +499,7 @@ protected:
 
   /**
    * @brief Get the flux b * dphi/dx through the centroid of an interior cut face, as in EBHelmholtzOp.
-   * @details The two-point fluxes through the face and its neighbouring face, with b on each, interpolated to the face
+   * @details The two-point fluxes through the face and its neighboring face, with b on each, interpolated to the face
    * centroid. The stencil is over cells on the level, and may contain coarse-fine ghost cells.
    * @param[in] a_face         Face
    * @param[in] a_coveredCells Cells that the interpolation must not use, see getCoveredCells

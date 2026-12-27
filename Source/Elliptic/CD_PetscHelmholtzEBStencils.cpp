@@ -15,7 +15,6 @@
 // Chombo includes
 #include <CH_Timer.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #include <BoxIterator.H>
 
 // Our includes
@@ -34,9 +33,6 @@ PetscHelmholtzEBStencils::PetscHelmholtzEBStencils() noexcept
   m_order                  = -1;
   m_weight                 = -1;
   m_numCellsWithoutStencil = 0;
-
-  ParmParse pp("PetscHelmholtzEBStencils");
-  pp.query("verbose", m_verbose);
 }
 
 PetscHelmholtzEBStencils::~PetscHelmholtzEBStencils() noexcept
@@ -118,7 +114,7 @@ PetscHelmholtzEBStencils::define(const RefCountedPtr<PetscGrid>&        a_petscG
     MayDay::Abort("PetscHelmholtzEBStencils::define -- dx or the interpolators do not cover every level");
   }
 
-  // The neighbourhood radius is the order, and the interpolators fill only the ghost cells within their radius of a cut
+  // The neighborhood radius is the order, and the interpolators fill only the ghost cells within their radius of a cut
   // cell. Checked in every build: a stencil reaching further would abort in the interpolator, deep in the assembly.
   for (int lvl = 1; lvl < numLevels; lvl++) {
     if (m_order > a_interpolators[lvl].getGhostCF()) {
@@ -271,12 +267,12 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   const EBISBox& ebisbox = m_petscGrid->getMFLevelGrids()[a_level]->getEBLevelGrid(a_phase).getEBISL()[a_din];
   const RealVect normal  = ebisbox.normal(a_vof);
 
-  // The neighbourhoods are selected in the unit cell.
+  // The neighborhoods are selected in the unit cell.
   const RealVect unitNormal = Location::unitCellNormal(normal, dx);
 
   const BaseFab<PetscAMRCell>& cells = (*m_petscGrid->getAMRToPetsc()[a_level])[a_din];
 
-  // The neighbourhood on this level, as in LeastSquares::getBndryGradSten.
+  // The neighborhood on this level, as in LeastSquares::getBndryGradSten.
   Vector<VolIndex> vofs;
 
   switch (a_neighborhood) {
@@ -351,7 +347,7 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
     }
   }
 
-  // As in FieldSolverGMG, every cell of the neighbourhood enters the fit.
+  // As in FieldSolverGMG, every cell of the neighborhood enters the fit.
   const int numUnknowns = LeastSquares::getTaylorExpansionSize(a_order) - 1;
 
   if (static_cast<int>(vofsThis.size() + vofsFine.size()) <= numUnknowns) {
@@ -424,7 +420,7 @@ PetscHelmholtzEBStencils::getLeastSquaresStencil(Real&                        a_
   a_boundaryWeight = -(LeastSquares::sumAllWeights(stencilThis) + LeastSquares::sumAllWeights(stencilFine));
 
   // The normal derivative must increase with the boundary value. As in FieldSolverGMG, a fit with w_B <= 0, e.g. from
-  // cells that lie nearly in the plane of the boundary, is rejected so that another neighbourhood or a lower order is
+  // cells that lie nearly in the plane of the boundary, is rejected so that another neighborhood or a lower order is
   // tried. On an interface, w_B <= 0 on one side can make b_0 w_0 + b_1 w_1 vanish.
   if (a_boundaryWeight <= 0.0) {
     a_boundaryWeight = 0.0;

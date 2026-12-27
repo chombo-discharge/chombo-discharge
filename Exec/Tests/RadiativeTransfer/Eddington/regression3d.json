@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 5,
+    "regrid_interval": 5,
+    "checkpoint_interval": 5,
+    "plot_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [32, 32, 32],
+    "max_eb_depth": 1,
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "roddielectric3d.ebg"
+  },
+  "stepper": {
+    "type": "RadiativeTransferStepper",
+    "rte": {
+      "type": "EddingtonSP1",
+      "*": {
+        "stationary": false,
+        "gmg_verbosity": -10,
+        "gmg_min_cells": 2,
+        "bc.z.lo": ["larsen", 0.0],
+        "bc.z.hi": ["larsen", 0.0]
+      }
+    },
+    "kappa": 0.1,
+    "blob_amplitude": 100.0,
+    "blob_center": [0.5, 0.5, 0.5]
+  }
+}

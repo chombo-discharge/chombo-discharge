@@ -26,7 +26,7 @@ namespace PolyhedralEB {
  * @details Holds the implicit function at the cell's corners and the parameter along each cell
  * edge where it changes sign, both in the cell's own [-1/2, 1/2]^SpaceDim frame. Neither value
  * belongs to the cell alone: a corner is shared by the 2^SpaceDim cells meeting there and an
- * edge by the four cells meeting along it, so two neighbouring cells reconstruct the same
+ * edge by the four cells meeting along it, so two neighboring cells reconstruct the same
  * surface bit for bit rather than to within a tolerance. That is what makes a face aperture
  * agree when it is computed from either side.
  *
@@ -129,7 +129,7 @@ public:
    * @brief Which faces join their fluid corners, one bit per face whose corners alternate in sign.
    * @details Bit 2 * dir + side in three dimensions, bit 0 for the cell itself in two. Four alternating corners
    * cannot say whether the face's two fluid corners or its two solid ones meet across it; the implicit function
-   * at the centre of the face does, and is read where the surface is built, so that every cell sharing the face
+   * at the center of the face does, and is read where the surface is built, so that every cell sharing the face
    * pairs its chords alike and a receiver of the surface never evaluates the function.
    */
   int m_fluidJoined;

@@ -132,7 +132,7 @@ public:
    * @details Load balances the tiles by cell count, reconstructs every cell of every tile and its ghost region
    * from the implicit function, classifies it as the polyhedral generator does, keeping every cell that holds
    * anything -- a body with nothing in it is a regular cell, and nothing else is discarded, since a cell's
-   * interface is what closes the surface against its neighbours -- keeps the surface of every cell whose corners
+   * interface is what closes the surface against its neighbors -- keeps the surface of every cell whose corners
    * disagree, cut or not, and of every cell beside one the finer level carries, and sets the face states this level can
    * know by itself: closed or open from the apertures, open onto the domain boundary, and open onto a cell no tile of
    * this level carries. Collective.
@@ -287,12 +287,12 @@ public:
    * it is not the one that gets used. Only the combinatorics are read, so no root is solved for here.
    *
    * Nothing is counted here. The region a caller asks about reaches past the cells it owns, so that a cell can
-   * see whether its neighbours were filled, and those reaches overlap between neighbouring boxes; a count taken
+   * see whether its neighbors were filled, and those reaches overlap between neighboring boxes; a count taken
    * here would report a cell near a box boundary once for every box that reaches it. The caller counts over the
    * cells it owns.
    * @param[out] a_unresolved For each cell of the region, why it must be filled -- s_filledPieces or s_filledGap -- or
    * s_notFilled.
-   * @param[in]  a_function   Implicit function, read at face centres and along the edges of multi-sheet cells.
+   * @param[in]  a_function   Implicit function, read at face centers and along the edges of multi-sheet cells.
    * @param[in]  a_nodeValues Node values of the region.
    * @param[in]  a_region     Cells to ask.
    * @param[in]  a_covered    Cells a finer level carries.
@@ -314,7 +314,7 @@ public:
 
   /**
    * @brief Whether the graph filled a cell: covered, with corners that disagree, and not carried by the finer level.
-   * @details The one kind of covered neighbour a cut cell's face has to be closed onto. A covered cell whose corners
+   * @details The one kind of covered neighbor a cut cell's face has to be closed onto. A covered cell whose corners
    * agree closes the face by its corners already, and a cell the finer level carries is described up there.
    * @param[in] a_states      Cell states around the cell.
    * @param[in] a_refined     Refined mask around the cell.

@@ -166,7 +166,7 @@ LeastSquares::getBndryGradSten(const VolIndex&    a_vof,
 {
   VoFStencil bndrySten;
 
-  // The neighbourhoods are selected in the unit cell.
+  // The neighborhoods are selected in the unit cell.
   const RealVect normal = Location::unitCellNormal(a_ebisbox.normal(a_vof), a_dx);
 
   if (normal != RealVect::Zero) { // Can only do this if we actual have a normal vector.

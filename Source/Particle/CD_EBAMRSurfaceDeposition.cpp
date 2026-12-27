@@ -11,7 +11,6 @@
  */
 
 // Chombo includes
-#include <ParmParse.H>
 #include <BaseIVFactory.H>
 #include <NeighborIterator.H>
 #include <CH_Timer.H>
@@ -94,10 +93,6 @@ EBAMRSurfaceDeposition::define(const Vector<RefCountedPtr<EBLevelGrid>>& a_ebGri
   }
 
   // Put in debug mode or not.
-  ParmParse pp("EBAMRSurfaceDeposition");
-  pp.query("debug", m_debug);
-  pp.query("verbose", m_verbose);
-
   this->defineBuffers();
   this->defineDataMotion();
   this->defineDepositionStencils();
@@ -274,7 +269,7 @@ EBAMRSurfaceDeposition::defineDepositionStencils() noexcept
     const DataIterator&      dit    = dbl.dataIterator();
     const int                nbox   = dit.size();
 
-    // The boundary area is stored in units of the area of an x-face, or of an r-face at the cell centre in an
+    // The boundary area is stored in units of the area of an x-face, or of an r-face at the cell center in an
     // axisymmetric build, see Measure::ebArea.
     const RealVect dx = m_dx[lvl];
 

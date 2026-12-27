@@ -3,62 +3,90 @@
 Radiative transfer
 ==================
 
-The radiative transfer model runs a single solver using the :ref:`Chap:RtSolver` interface, where the underlying solver can be derived from any subclass of :ref:`Chap:RtSolver`.
-This module is designed to show how to set up and run :ref:`Chap:RtSolver`, and the code was not written to solve any particular problem.
-Selecting between different types of solvers must be done at compile time. 
+The radiative transfer model runs a single radiative transfer solver with a fixed Gaussian source.
+It exists to exercise and demonstrate the :ref:`Chap:RtSolver` interface, and it works with either implementation:
+
+* ``EddingtonSP1`` (:ref:`Chap:DiffusionRTE`), which solves the diffusion approximation
+
+  .. math::
+
+     \partial_t\Psi + \kappa\Psi - \nabla\cdot\left(\frac{1}{3\kappa}\nabla\Psi\right) = \frac{\eta}{c},
+
+  or its stationary form without :math:`\partial_t\Psi`.
+* ``McPhoto`` (:ref:`Chap:MonteCarloRTE`), which generates computational photons from the source and tracks them to their absorption points, either instantaneously or with a finite flight time.
+
+The source is
+
+.. math::
+
+   \eta\left(\mathbf{x}\right) = \eta_0\exp\left[-\frac{\left|\mathbf{x}-\mathbf{x}_0\right|^2}{2 R^2}\right],
+
+and the absorption coefficient :math:`\kappa` (the inverse photon mean free path) is a constant.
 
 .. tip::
 
    The source code is located in :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer`.
+   The time stepper is :doxy:`RadiativeTransferStepper <classPhysics_1_1RadiativeTransfer_1_1RadiativeTransferStepper>`, which implements :ref:`Chap:TimeStepper`.
+   The constant absorption coefficient is supplied through :doxy:`RadiativeTransferSpecies <classPhysics_1_1RadiativeTransfer_1_1RadiativeTransferSpecies>`, which implements :ref:`Chap:RtSpecies`.
 
-The model consists of the following implementation files:
-
-* :file:`CD_RadiativeTransferStepper.H` which implements :ref:`Chap:TimeStepper`. 
-* :file:`CD_RadiativeTransferSpecies.H` which implements the necessary transport conditions through :ref:`Chap:RtSpecies`. 
-
-.. note::
-
-   The current radiative transfer module does not incorporate solver-based adaptive mesh refinement, so refinement is restricted to refinement and coarsening through the :ref:`Chap:Driver` interface.
-
-Basic problem
+Time stepping
 -------------
 
-Currently, ``RadiativeTransferStepper`` simply instantiates a solver and advances the solution using a synthetic source given by
+The stepper takes fixed time steps ``dt`` (:math:`10^{-10}` s by default) and calls the solver's ``advance`` once per step.
+What a step does depends on the solver:
 
-.. math::
+* A time-dependent ``EddingtonSP1`` solver takes one implicit step of length ``dt``.
+* A stationary ``EddingtonSP1`` solver solves the Helmholtz equation. It is also solved once when the initial data are set.
+* ``McPhoto`` generates photons from the source and moves them. ``dt`` is their flight time when the solver is not instantaneous.
 
-   \eta\left(\mathbf{x}\right) = \eta_0\exp\left[-\frac{\left(\mathbf{x}-\mathbf{x}_0\right)^2}{2 R^2}\right],
+For stationary solvers ``dt`` only sets the cadence of the steps and the output.
+The source is set again after every regrid and after a restart.
 
-where the source strength :math:`\eta_0`, source radius :math:`R`, and source center :math:`\mathbf{x}_0` are set by the user.
-Similarly, the user can set the photon absorption length, see :ref:`Chap:RadiativeTransferStepperConfiguration`.
+There is no module-specific cell tagger, so the grid is refined only by the geometric criteria of the :ref:`Chap:Driver` (``driver.refine_electrodes`` and ``driver.refine_dielectrics``).
 
 .. _Chap:RadiativeTransferStepperConfiguration:
 
 Solver configuration
 --------------------
 
-The ``RadiativeTransferStepper`` class comes with user-configurable input options that can be adjusted at runtime.
-These configuration options are given below.
+The stepper is configured in the ``stepper`` block of the case file, with ``"type": "RadiativeTransferStepper"``:
 
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/CD_RadiativeTransferStepper.options
-   :language: text
+* ``rte``: the radiative transfer solver, whose ``type`` selects ``EddingtonSP1`` or ``McPhoto``. Its options are under the ``"*"`` key of that block.
+* ``dt``: the fixed time step, which must be positive.
+* ``kappa``: the absorption coefficient :math:`\kappa`.
+* ``blob_amplitude``, ``blob_radius`` and ``blob_center``: the source strength :math:`\eta_0`, radius :math:`R` (0.05 m by default) and center :math:`\mathbf{x}_0`.
+* ``realm`` and ``verbosity``: the grid realm of the solver, and the amount of diagnostic output.
+
+``kappa``, ``blob_amplitude`` and ``blob_center`` have no default.
+A transient Eddington case reads
+
+.. code-block:: json
+
+   "stepper": {
+     "type": "RadiativeTransferStepper",
+     "rte": {
+       "type": "EddingtonSP1",
+       "*": {"stationary": false}
+     },
+     "kappa": 0.1,
+     "blob_amplitude": 1E10,
+     "blob_center": [0.5, 0.5, 0.0]
+   }
+
+Every option, with its default and limits, is listed in :ref:`Chap:ReferenceRadiativeTransferStepper`.
 
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/RadiativeTransfer/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new RadiativeTransfer mycase
 
+The template, :file:`$DISCHARGE_HOME/Physics/RadiativeTransfer/Templates/case.json`, runs a transient ``EddingtonSP1`` solver around a rod electrode and a dielectric.
+Check it and run it as in :ref:`Chap:FirstCase`.
 
-.. tip::
-
-   To set up a new problem using either a Monte-Carlo or diffusion-based radiative transfer solver, pass in the flag ``-RtSolver`` to set up the problem using the desired solver. 
+The regression tests in :file:`$DISCHARGE_HOME/Exec/Tests/RadiativeTransfer` are further cases for this module.
+``Eddington`` and ``McPhoto`` run the two solvers in the same geometry.
+``Axisymmetric`` compares the stationary Eddington solution in RZ with its exact solution, and ``AxisymmetricMcPhoto`` compares Monte Carlo photons in RZ with the moments of three-dimensional transport.
