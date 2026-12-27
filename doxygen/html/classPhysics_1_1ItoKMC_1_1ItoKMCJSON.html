@@ -258,6 +258,9 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseJSON</b>
 <tr class="memitem:af6fe2b6401916f6ab183c766a2b39e31" id="r_af6fe2b6401916f6ab183c766a2b39e31"><td class="memItemLeft" align="right" valign="top"><a id="af6fe2b6401916f6ab183c766a2b39e31" name="af6fe2b6401916f6ab183c766a2b39e31"></a>
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseVerbose</b> () noexcept</td></tr>
 <tr class="memdesc:af6fe2b6401916f6ab183c766a2b39e31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse chattiness. <br /></td></tr>
+<tr class="memitem:a46ff9db9bbc3484e5e353e53433a4c64" id="r_a46ff9db9bbc3484e5e353e53433a4c64"><td class="memItemLeft" align="right" valign="top"><a id="a46ff9db9bbc3484e5e353e53433a4c64" name="a46ff9db9bbc3484e5e353e53433a4c64"></a>
+virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>parseReactionVolume</b> () noexcept</td></tr>
+<tr class="memdesc:a46ff9db9bbc3484e5e353e53433a4c64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse the floor on the volume fraction used in the reaction volume. <br /></td></tr>
 <tr class="memitem:a7f285ed2044cc1d8ba3120343c0ff017" id="r_a7f285ed2044cc1d8ba3120343c0ff017"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f285ed2044cc1d8ba3120343c0ff017">throwParserError</a> (const std::string &amp;a_error) const noexcept</td></tr>
 <tr class="memdesc:a7f285ed2044cc1d8ba3120343c0ff017"><td class="mdescLeft">&#160;</td><td class="mdescRight">Throw a parser error.  <br /></td></tr>
 <tr class="memitem:a6f7b90327b6962d21b90f85ba3600ef4" id="r_a6f7b90327b6962d21b90f85ba3600ef4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f7b90327b6962d21b90f85ba3600ef4">throwParserWarning</a> (const std::string &amp;a_warning) const noexcept</td></tr>
@@ -427,6 +430,8 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:aef0cf01192d1fe974f92afc616d6a3ac" id="r_aef0cf01192d1fe974f92afc616d6a3ac"><td class="memItemLeft" align="right" valign="top"><a id="aef0cf01192d1fe974f92afc616d6a3ac" name="aef0cf01192d1fe974f92afc616d6a3ac"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_verbose</b></td></tr>
 <tr class="memdesc:aef0cf01192d1fe974f92afc616d6a3ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Verbose or not. <br /></td></tr>
+<tr class="memitem:a542f7dfa73ed21ddbe7df778a099f05c" id="r_a542f7dfa73ed21ddbe7df778a099f05c"><td class="memItemLeft" align="right" valign="top">Real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a542f7dfa73ed21ddbe7df778a099f05c">m_minReactionKappa</a></td></tr>
+<tr class="memdesc:a542f7dfa73ed21ddbe7df778a099f05c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Floor on the cut-cell volume fraction in the reaction volume of the higher-order propensities.  <br /></td></tr>
 <tr class="memitem:a2d046992df897fc394801097208b4c5b" id="r_a2d046992df897fc394801097208b4c5b"><td class="memItemLeft" align="right" valign="top"><a id="a2d046992df897fc394801097208b4c5b" name="a2d046992df897fc394801097208b4c5b"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>m_plotGas</b></td></tr>
 <tr class="memdesc:a2d046992df897fc394801097208b4c5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Plot gas pressure, density, and temperature. <br /></td></tr>
@@ -3866,7 +3871,7 @@ static std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bott
     <tr><td class="paramdir">[in]</td><td class="paramname">a_gradPhi</td><td>Density gradients for plasma species. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dt</td><td>Time step </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">a_dx</td><td>Grid resolution in each direction </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Cut-cell volume fraction </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_kappa</td><td>Cut-cell volume fraction. Higher-order propensities divide by the cell volume times max(a_kappa, m_minReactionKappa). </td></tr>
   </table>
   </dd>
 </dl>
@@ -4073,6 +4078,31 @@ static std::vector&lt; Real &gt;&#160;</td><td class="memItemRight" valign="bott
 
 <p>Every material the chemistry file names, as (material, kind, entry). </p>
 <p>The kind is 'electrode' or 'dielectric' for entries that are only for that kind, and empty for field emission, which takes either. <a class="el" href="#a7ffe1c06012ffb010e0d200362692cc3" title="Give the physics the material names of the geometry&#39;s electrodes and dielectrics.">defineMaterials()</a> checks them against the geometry. </p>
+
+</div>
+</div>
+<a id="a542f7dfa73ed21ddbe7df778a099f05c" name="a542f7dfa73ed21ddbe7df778a099f05c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a542f7dfa73ed21ddbe7df778a099f05c">&#9670;&#160;</a></span>m_minReactionKappa</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Real Physics::ItoKMC::ItoKMCJSON::m_minReactionKappa</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Floor on the cut-cell volume fraction in the reaction volume of the higher-order propensities. </p>
+<p>The reaction volume is the cell volume times max(kappa, m_minReactionKappa). A value of 1 uses the whole Cartesian cell. </p>
 
 </div>
 </div>
