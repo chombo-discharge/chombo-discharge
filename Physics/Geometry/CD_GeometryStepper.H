@@ -109,33 +109,6 @@ public:
 #endif
 
   /**
-   * @brief Get the number of plot variables.
-   * @return Always returns 0.
-   */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Always returns an empty vector.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder (no-op).
-   * @param[in,out] a_output       Output data holder.
-   * @param[in,out] a_icomp        Starting component in a_output.
-   * @param[in]     a_outputRealm  Output realm name.
-   * @param[in]     a_level        Grid level.
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
-
-  /**
    * @brief Compute a time step.
    * @return Always returns 0.
    */

@@ -469,6 +469,32 @@ Specifying input file
 
 ``CdrPlasmaJSON`` will read a JSON file specified by the input variable ``CdrPlasmaJSON.chemistry_file``.
 
+In a case file, the chemistry is given inline instead, as ``stepper.physics.chemistry``, which holds what the chemistry file would hold, as described in the sections below.
+The stepper builds its physics from ``stepper.physics``, its solvers from ``stepper.field``, ``stepper.cdr`` and ``stepper.rte``, and takes the case's ``voltage`` as a function of the time ``t``:
+
+.. code-block:: json
+
+   {
+     "voltage": {"kind": "constant", "value": 20E3},
+     "stepper": {
+       "type": "CdrPlasmaGodunovStepper",
+       "field": {"type": "FieldSolverGMG"},
+       "cdr": {"type": "CdrCTU"},
+       "rte": {"type": "EddingtonSP1"},
+       "physics": {
+         "type": "CdrPlasmaJSON",
+         "discrete_photons": false,
+         "chemistry": {
+           "gas": {"law": "ideal", "temperature": 300, "pressure": 1,
+                   "neutral species": [{"name": "O2", "molar fraction": 0.2}, {"name": "N2", "molar fraction": 0.8}]},
+           "plasma species": [],
+           "plasma reactions": []
+         }
+       },
+       "tagger": {"type": "CdrPlasmaStreamerTagger"}
+     }
+   }
+
 Discrete photons
 ----------------
 

@@ -12,9 +12,11 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_McPhoto.H>
+#include <CD_EddingtonSP1.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_RtSolver.H>
 #include <CD_DataOps.H>
 #include <CD_NamespaceHeader.H>
@@ -25,6 +27,9 @@ constexpr int RtSolver::m_nComp;
 RtSolver::RtSolver()
 {
   CH_TIME("RtSolver::RtSolver");
+
+  m_className = "RtSolver";
+  m_casePath  = "stepper.rte";
 }
 
 RtSolver::~RtSolver()
@@ -33,7 +38,7 @@ RtSolver::~RtSolver()
 }
 
 std::string
-RtSolver::getName()
+RtSolver::getName() const
 {
   return m_name;
 }
@@ -261,16 +266,7 @@ RtSolver::getNumberOfPlotVariables() const
     pout() << m_name + "::getNumberOfPlotVariables" << endl;
   }
 
-  int numPlotVars = 0;
-
-  if (m_plotPhi) {
-    numPlotVars = numPlotVars + 1;
-  }
-  if (m_plotSource) {
-    numPlotVars = numPlotVars + 1;
-  }
-
-  return numPlotVars;
+  return this->variables().numberOfPlotComponents();
 }
 
 Vector<std::string>
@@ -281,16 +277,44 @@ RtSolver::getPlotVariableNames() const
     pout() << m_name + "::getPlotVariableNames" << endl;
   }
 
-  Vector<std::string> plotVars(0);
+  return this->variables().plotNames();
+}
 
-  if (m_plotPhi) {
-    plotVars.push_back(m_name + " phi");
-  }
-  if (m_plotSource) {
-    plotVars.push_back(m_name + " source");
+VariableTable
+RtSolver::variables() const
+{
+  CH_TIME("RtSolver::variables");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables" << endl;
   }
 
-  return plotVars;
+  using Kind = VariableTable::Kind;
+
+  VariableTable table;
+
+  // Plotting moves the photon density to the centroids.
+  table.add(
+    "phi",
+    "1/m^3",
+    Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " phi"},
+    m_plotPhi,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, true, true);
+    });
+  table.add(
+    "src",
+    "1/(m^3 s)",
+    Kind::Cell,
+    Location::Cell::Center,
+    {m_name + " source"},
+    m_plotSource,
+    [this](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+      this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
+    });
+
+  return table;
 }
 
 void
@@ -307,12 +331,7 @@ RtSolver::writePlotData(LevelData<EBCellFAB>& a_output,
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  if (m_plotPhi) {
-    this->writeData(a_output, a_comp, m_phi, a_outputRealm, a_level, true, true);
-  }
-  if (m_plotSource) {
-    this->writeData(a_output, a_comp, m_source, a_outputRealm, a_level, false, true);
-  }
+  this->variables().writePlotData(a_output, a_comp, a_outputRealm, a_level);
 }
 
 void
@@ -444,6 +463,16 @@ RtSolver::getSpecies()
   return m_rtSpecies;
 }
 
+Options
+RtSolver::baseOptions(const std::string& a_name)
+{
+  Options table = Options(a_name, "The radiative transfer solver of each species");
+
+  table.add<int>("verbosity", "Verbosity of the solver").defaultValue(-1).runtime();
+
+  return table;
+}
+
 void
 RtSolver::parseVerbosity() noexcept
 {
@@ -452,9 +481,7 @@ RtSolver::parseVerbosity() noexcept
     pout() << m_name + "::parseVerbosity" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 void
@@ -477,6 +504,21 @@ RtSolver::computeLoads(Vector<long long>& a_loads, const DisjointBoxLayout& a_db
 
     a_loads[din.intCode()] = static_cast<long long>(a_dbl[din].numPts());
   }
+}
+
+const Registry<RtSolver>&
+RtSolver::registry()
+{
+  static const Registry<RtSolver> table = []() {
+    Registry<RtSolver> ret("radiative transfer solver");
+
+    ret.add<EddingtonSP1>();
+    ret.add<McPhoto>();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 #include <CD_NamespaceFooter.H>

@@ -36,7 +36,6 @@
 #include <WrappedGShop.H>
 #include <GeometryShop.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #ifdef CH_USE_HDF5
 #include <CH_HDF5.H>
 #endif
@@ -46,6 +45,7 @@
 
 // Our includes
 #include <CD_ComputationalGeometry.H>
+#include <CD_ParmParseBridge.H>
 #include <CD_NewIntersectionIF.H>
 #include <CD_ParallelOps.H>
 #include <CD_TiledMeshRefine.H>
@@ -80,53 +80,46 @@ ComputationalGeometry::ComputationalGeometry()
 {
   CH_TIME("ComputationalGeometry::ComputationalGeometry()");
 
-  ParmParse pp("ComputationalGeometry");
+  const Options&   options = ComputationalGeometry::options();
+  const Case::Json block   = ParmParseBridge::block("geometry", options, "ComputationalGeometry");
 
-  pp.get("verbose", m_verbose);
-  if (pp.contains("refine_saddles")) {
+  m_verbose = options.value<bool>(block, "verbose");
+  if (block.contains("refine_saddles")) {
     MayDay::Error(
       "ComputationalGeometry::ComputationalGeometry - refine_saddles has been removed; every box whose cells "
       "would fall into more than one piece when cut to AmrMesh.max_eb_depth is now refined");
   }
-  pp.get("refine_angles", m_inputRefineAngle);
-  pp.get("profile", m_profile);
+  m_inputRefineAngle = options.value<Real>(block, "refine_angles");
+  m_profile          = options.value<bool>(block, "profile");
 
   // Boxes restricting where geometric tags may refine, and how far.
-  int numTagBoxes = 0;
-
-  pp.get("num_tag_boxes", numTagBoxes);
-
-  if (numTagBoxes < 0) {
-    MayDay::Error("ComputationalGeometry::ComputationalGeometry - num_tag_boxes is negative");
-  }
+  const Case::Json tagBoxes = options.value<Case::Json>(block, "tag_boxes");
 
   m_tagBoxes.resize(0);
 
-  for (int ibox = 1; ibox <= numTagBoxes; ibox++) {
-    const std::string prefix = "tag_box" + std::to_string(ibox);
+  for (std::size_t ibox = 0; ibox < tagBoxes.size(); ibox++) {
+    const std::string prefix = "tag_boxes[" + std::to_string(ibox) + "]";
 
-    Vector<Real> lo(SpaceDim);
-    Vector<Real> hi(SpaceDim);
-    int          depth = 0;
-
-    pp.getarr((prefix + "_lo").c_str(), lo, 0, SpaceDim);
-    pp.getarr((prefix + "_hi").c_str(), hi, 0, SpaceDim);
-    pp.get((prefix + "_depth").c_str(), depth);
+    const RealVect lo    = tagBoxOptions().value<RealVect>(tagBoxes[ibox], "lo");
+    const RealVect hi    = tagBoxOptions().value<RealVect>(tagBoxes[ibox], "hi");
+    const int      depth = tagBoxOptions().value<int>(tagBoxes[ibox], "depth");
 
     for (int dir = 0; dir < SpaceDim; dir++) {
       if (!(hi[dir] > lo[dir])) {
         MayDay::Error(
-          ("ComputationalGeometry::ComputationalGeometry - " + prefix + "_hi is not above " + prefix + "_lo").c_str());
+          ("ComputationalGeometry::ComputationalGeometry - " + prefix + ".hi is not above " + prefix + ".lo").c_str());
       }
     }
 
     if (depth < 0) {
-      MayDay::Error(("ComputationalGeometry::ComputationalGeometry - " + prefix + "_depth is negative").c_str());
+      MayDay::Error(("ComputationalGeometry::ComputationalGeometry - " + prefix + ".depth is negative").c_str());
     }
 
-    m_tagBoxes.emplace_back(RealBox(RealVect(D_DECL(lo[0], lo[1], lo[2])), RealVect(D_DECL(hi[0], hi[1], hi[2]))),
-                            depth);
+    m_tagBoxes.emplace_back(RealBox(lo, hi), depth);
   }
+
+  m_params = options.value<Case::Json>(block, "params");
+  m_domain = block.contains("domain") ? options.value<std::string>(block, "domain") : std::string();
 
   if (m_verbose) {
     pout() << "ComputationalGeometry::ComputationalGeometry()" << endl;
@@ -139,37 +132,73 @@ ComputationalGeometry::ComputationalGeometry()
 
   m_multifluidIndexSpace = RefCountedPtr<MultiFluidIndexSpace>(new MultiFluidIndexSpace());
 
-  pp.get("file", m_file);
+  m_file = options.value<std::string>(block, "file");
 
   if (m_file != "regular") {
     this->readFile(m_file);
   }
   else {
-    // Without a file there is no param to set, so a ComputationalGeometry.param.<name> is a mistake. ParmParse cannot
-    // list its keys, so they are taken from its table dump, one entry per line as "(type,count) name :: values".
-    std::ostringstream table;
+    // Without a file there is no param to set and no domain to read.
+    for (const auto& [name, value] : m_params.items()) {
+      MayDay::Abort(
+        ("ComputationalGeometry - the param '" + name + "' is set, but the file is 'regular' and has no params")
+          .c_str());
+    }
 
-    pp.dumpTable(table);
-
-    std::istringstream entries(table.str());
-    std::string        entry;
-    const std::string  prefix = "ComputationalGeometry.param.";
-
-    while (std::getline(entries, entry)) {
-      std::istringstream words(entry);
-      std::string        type;
-      std::string        name;
-
-      words >> type >> name;
-
-      if (name.compare(0, prefix.size(), prefix) == 0) {
-        MayDay::Abort(("ComputationalGeometry - '" + name +
-                       "' is set, but ComputationalGeometry.file = regular has no "
-                       "params")
-                        .c_str());
-      }
+    if (!(m_domain.empty())) {
+      MayDay::Abort(
+        ("ComputationalGeometry - the domain '" + m_domain + "' is set, but the file is 'regular'").c_str());
     }
   }
+}
+
+const Options&
+ComputationalGeometry::tagBoxOptions()
+{
+  static const Options table = Options("tag_box", "A box restricting where geometric tags refine")
+                                 .add<RealVect>("lo", "Lower corner of the box")
+                                 .unit("m")
+                                 .add<RealVect>("hi", "Upper corner of the box")
+                                 .unit("m")
+                                 .add<int>("depth", "Finest level geometric tags refine to inside the box")
+                                 .minimum(0);
+
+  return table;
+}
+
+const Options&
+ComputationalGeometry::options()
+{
+  static const Options
+    table = Options("geometry", "The geometry")
+              .add<std::string>("file", "The .ebg file, relative to the run directory, or 'regular' for no solids")
+              .defaultValue(std::string("regular"))
+              .add<std::string>("domain", "Domain of the file that chombo-discharge reads")
+              .optional()
+              .add<Case::Json>("params", "Params of the file, by name, each written as in the file")
+              .defaultValue(Case::Json::object())
+              .parmParseKey("param")
+              .add<bool>("verbose", "Announce every member function in pout")
+              .defaultValue(false)
+              .advanced()
+              .add<bool>("profile", "Report the levels and timings of the grid generation")
+              .defaultValue(false)
+              .advanced()
+              .add<Real>("refine_angles",
+                         "Split cut-cell boxes above this normal angle. Negative means Driver.refine_angles")
+              .defaultValue(-1.0)
+              .unit("degree")
+              .add<bool>("refine_saddles", "Removed: every box whose cells fall into more than one piece is refined")
+              .optional()
+              .advanced()
+              .list("tag_boxes",
+                    ComputationalGeometry::tagBoxOptions(),
+                    "Boxes restricting where geometric tags refine")
+              .numbered("num_tag_boxes", "tag_box")
+              .block("polyhedral", PolyhedralGeometryShop::options(), "PolyhedralGeometryShop")
+              .block("scan", ScanShop::options(), "ScanShop");
+
+  return table;
 }
 
 ComputationalGeometry::~ComputationalGeometry()
@@ -192,47 +221,44 @@ ComputationalGeometry::readFile(const std::string& a_file)
 
   namespace Language = EBGeometry::Language;
 
-  ParmParse pp("ComputationalGeometry");
-
   try {
-    // Every ComputationalGeometry.param.<name> in the input overrides the file's param <name>. ParmParse cannot list
-    // its keys, so they are taken from its table dump, one entry per line as "(type,count) name :: values". The reader
-    // stops on a name the file does not define.
+    // Every param in geometry.params overrides the file's param of that name, as text: a string as it stands, a number
+    // or a boolean as JSON writes it, and a list as its elements separated by spaces. The reader stops on a name the
+    // file does not define.
     Language::Overrides overrides;
 
-    std::ostringstream table;
+    const auto text = [](const Case::Json& a_value) -> std::string {
+      return a_value.is_string() ? a_value.get<std::string>() : a_value.dump();
+    };
 
-    pp.dumpTable(table);
+    for (const auto& [name, value] : m_params.items()) {
+      std::string joined;
 
-    std::istringstream entries(table.str());
-    std::string        entry;
-    const std::string  prefix = "ComputationalGeometry.param.";
-
-    while (std::getline(entries, entry)) {
-      std::istringstream words(entry);
-      std::string        type;
-      std::string        name;
-
-      words >> type >> name;
-
-      if (name.size() > prefix.size() && name.compare(0, prefix.size(), prefix) == 0) {
-        const std::string key = name.substr(std::string("ComputationalGeometry.").size());
-
-        Vector<std::string> parts(pp.countval(key.c_str()));
-
-        pp.getarr(key.c_str(), parts, 0, parts.size());
-
-        std::string value;
-
-        for (int i = 0; i < parts.size(); i++) {
-          value += (i == 0 ? "" : " ") + parts[i];
+      if (value.is_array()) {
+        for (std::size_t i = 0; i < value.size(); i++) {
+          joined += (i == 0 ? "" : " ") + text(value[i]);
         }
-
-        overrides[name.substr(prefix.size())] = value;
       }
+      else {
+        joined = text(value);
+      }
+
+      overrides[name] = joined;
     }
 
     const Language::Model<Real> model = Language::read<Real>(a_file, *m_ebgPool, overrides);
+
+    if (!(m_domain.empty())) {
+      bool found = false;
+
+      for (uint32_t d = 0; d < model.getNumDomains(); d++) {
+        found = found || (model.domain(d).name() == m_domain);
+      }
+
+      if (!found) {
+        MayDay::Abort(("ComputationalGeometry - the file " + a_file + " has no domain '" + m_domain + "'").c_str());
+      }
+    }
 
     if (procID() == 0) {
       for (const Language::Diagnostic& warning : model.warnings()) {
