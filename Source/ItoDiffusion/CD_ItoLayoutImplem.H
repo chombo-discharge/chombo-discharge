@@ -425,6 +425,26 @@ ItoLayout<T>::getPhase() const
   return m_phase;
 }
 
+template <class T>
+RefCountedPtr<ItoLayout<T>>
+ItoLayout<T>::make(const Vector<RefCountedPtr<ItoSpecies>>& a_species, const std::string& a_type)
+{
+  CH_TIME("ItoLayout<T>::make");
+
+  auto layout = RefCountedPtr<ItoLayout<T>>(new ItoLayout<T>(a_species));
+
+  for (int i = 0; i < a_species.size(); i++) {
+    RefCountedPtr<T> solver = T::registry().make(a_type);
+
+    solver->setSpecies(a_species[i]);
+    solver->setVerbosity(-1);
+
+    layout->addSolver(solver);
+  }
+
+  return layout;
+}
+
 template <class T, class S>
 ItoFactory<T, S>::ItoFactory()
 {}
