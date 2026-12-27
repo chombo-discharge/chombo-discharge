@@ -15,9 +15,9 @@
 
 // Chombo includes
 #include <CH_Timer.H>
-#include <ParmParse.H>
 
 // Our includes
+#include <CD_ParmParseBridge.H>
 #include <CD_SurfaceODESolver.H>
 #include <CD_DischargeIO.H>
 #include <CD_Measure.H>
@@ -28,7 +28,8 @@ SurfaceODESolver<N>::SurfaceODESolver()
 {
   CH_TIME("SurfaceODESolver::SurfaceODESolver");
 
-  m_className = "SurfaceODESolver";
+  m_className    = "SurfaceODESolver";
+  m_optionsTable = &SurfaceODESolver<N>::options();
 
   m_verbosity = -1;
 
@@ -60,6 +61,25 @@ SurfaceODESolver<N>::~SurfaceODESolver()
 }
 
 template <int N>
+const Options&
+SurfaceODESolver<N>::options()
+{
+  static const Options table = Options("SurfaceODESolver", "The solver of an ODE on the EB surface")
+                                 .add<int>("verbosity", "Verbosity of the solver")
+                                 .defaultValue(-1)
+                                 .runtime()
+                                 .add<std::string>("regrid", "Regrid method")
+                                 .defaultValue(std::string("conservative"))
+                                 .choices({"conservative", "arithmetic"})
+                                 .runtime()
+                                 .add<std::vector<std::string>>("plt_vars", "Plot variables: phi, rhs")
+                                 .defaultValue(std::vector<std::string>{"phi"})
+                                 .runtime();
+
+  return table;
+}
+
+template <int N>
 void
 SurfaceODESolver<N>::parseOptions() noexcept
 {
@@ -68,6 +88,7 @@ SurfaceODESolver<N>::parseOptions() noexcept
     pout() << m_name + "::parseOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseRegrid();
   this->parsePlotVariables();
@@ -82,6 +103,7 @@ SurfaceODESolver<N>::parseRuntimeOptions() noexcept
     pout() << m_name + "::parseRuntimeOptions" << endl;
   }
 
+  this->readCaseBlock();
   this->parseVerbosity();
   this->parseRegrid();
   this->parsePlotVariables();
@@ -96,9 +118,7 @@ SurfaceODESolver<N>::parseVerbosity() noexcept
     pout() << m_name + "::parseVerbosity" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = this->option<int>("verbosity");
 }
 
 template <int N>
@@ -110,10 +130,7 @@ SurfaceODESolver<N>::parseRegrid() noexcept
     pout() << m_name + "::parseRegrid" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
-  std::string str;
-  pp.get("regrid", str);
+  const std::string str = this->option<std::string>("regrid");
 
   if (str == "conservative") {
     m_conservativeRegrid = true;
@@ -139,13 +156,11 @@ SurfaceODESolver<N>::parsePlotVariables() noexcept
   m_plotPhi = false;
   m_plotRHS = false;
 
-  ParmParse pp(m_className.c_str());
+  const std::vector<std::string> str = this->option<std::vector<std::string>>("plt_vars");
 
-  const int num = pp.countval("plt_vars");
+  const int num = static_cast<int>(str.size());
 
   if (num > 0) {
-    Vector<std::string> str(num);
-    pp.getarr("plt_vars", str, 0, num);
 
     for (int i = 0; i < num; i++) {
       if (str[i] == "phi") {
@@ -808,6 +823,7 @@ SurfaceODESolver<N>::writePlotFile() const noexcept
                              m_dt,
                              m_time,
                              m_amr->getProbLo(),
+                             DischargeIO::getUseProbLo(),
                              m_amr->getFinestLevel() + 1,
                              numPlotGhost);
 #endif
@@ -829,43 +845,7 @@ SurfaceODESolver<N>::writePlotData(LevelData<EBCellFAB>& a_output,
   CH_assert(a_level >= 0);
   CH_assert(a_level <= m_amr->getFinestLevel());
 
-  // HDF5 doesn't do irregular data the way we want so we copy into EBCellFABs and
-  // use that as output.
-  Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
-                                                                   m_phase,
-                                                                   a_level,
-                                                                   N,
-                                                                   m_amr->getNumberOfGhostCells());
-
-  // Copy m_phi to a_output
-  if (m_plotPhi) {
-    DataOps::setValue(scratch, 0.0);
-    DataOps::incr(scratch, *m_phi[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
-
-    const Interval srcInterv(0, N - 1);
-    const Interval dstInterv(a_comp, a_comp + N - 1);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, dstInterv, srcInterv);
-
-    a_output.exchange(dstInterv);
-
-    a_comp += N;
-  }
-
-  // Copy m_rhs to a_output
-  if (m_plotRHS) {
-    DataOps::setValue(scratch, 0.0);
-    DataOps::incr(scratch, *m_rhs[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
-
-    const Interval srcInterv(0, N - 1);
-    const Interval dstInterv(a_comp, a_comp + N - 1);
-
-    m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, dstInterv, srcInterv);
-
-    a_output.exchange(dstInterv);
-
-    a_comp += N;
-  }
+  this->variables().writePlotData(a_output, a_comp, a_outputRealm, a_level);
 }
 
 template <int N>
@@ -877,17 +857,7 @@ SurfaceODESolver<N>::getNumberOfPlotVariables() const noexcept
     pout() << m_name + "::getNumberOfPlotVariables" << endl;
   }
 
-  int num = 0;
-
-  if (m_plotPhi) {
-    num += N;
-  }
-
-  if (m_plotRHS) {
-    num += N;
-  }
-
-  return num;
+  return this->variables().numberOfPlotComponents();
 }
 
 template <int N>
@@ -899,31 +869,101 @@ SurfaceODESolver<N>::getPlotVariableNames() const noexcept
     pout() << m_name + "::getPlotVariablesNames" << endl;
   }
 
-  Vector<std::string> plotVarNames;
+  return this->variables().plotNames();
+}
 
-  if (m_plotPhi) {
-    for (int i = 0; i < N; i++) {
-      if (N > 1) {
-        plotVarNames.push_back(m_name + " phi-" + std::to_string(i));
-      }
-      else {
-        plotVarNames.push_back(m_name + " phi");
-      }
-    }
+template <int N>
+VariableTable
+SurfaceODESolver<N>::variables() const
+{
+  CH_TIME("SurfaceODESolver::variables");
+  if (m_verbosity > 5) {
+    pout() << m_name + "::variables" << endl;
   }
 
-  if (m_plotRHS) {
+  // A single component is named after the variable, several are numbered.
+  const auto names = [this](const std::string& a_name) -> std::vector<std::string> {
+    std::vector<std::string> ret;
+
     for (int i = 0; i < N; i++) {
-      if (N > 1) {
-        plotVarNames.push_back(m_name + " rhs-" + std::to_string(i));
-      }
-      else {
-        plotVarNames.push_back(m_name + " rhs");
-      }
+      ret.emplace_back(N > 1 ? m_name + " " + a_name + "-" + std::to_string(i) : m_name + " " + a_name);
     }
+
+    return ret;
+  };
+
+  // The data on the cut-cells is copied to cell data for plotting.
+  const auto irregular = [this](const EBAMRIVData& a_data) -> VariableTable::Plot {
+    const EBAMRIVData* data = &a_data;
+
+    return
+      [this,
+       data](LevelData<EBCellFAB>& a_output, int& a_comp, const std::string& a_outputRealm, const int a_level) -> void {
+        Scratch<LevelData<EBCellFAB>> scratch = m_amr->fetchLevelScratch(m_realm,
+                                                                         m_phase,
+                                                                         a_level,
+                                                                         N,
+                                                                         m_amr->getNumberOfGhostCells());
+
+        DataOps::setValue(scratch, 0.0);
+        DataOps::incr(scratch, *(*data)[a_level], 1.0, *m_amr->getVofIterator(m_realm, m_phase)[a_level]);
+
+        const Interval srcInterv(0, N - 1);
+        const Interval dstInterv(a_comp, a_comp + N - 1);
+
+        m_amr->copyData(a_output, *scratch, a_level, a_outputRealm, m_realm, dstInterv, srcInterv);
+
+        a_output.exchange(dstInterv);
+
+        a_comp += N;
+      };
+  };
+
+  VariableTable table;
+
+  table.add("phi",
+            "",
+            VariableTable::Kind::Irregular,
+            Location::Cell::Boundary,
+            names("phi"),
+            m_plotPhi,
+            irregular(m_phi));
+  table.add("rhs",
+            "",
+            VariableTable::Kind::Irregular,
+            Location::Cell::Boundary,
+            names("rhs"),
+            m_plotRHS,
+            irregular(m_rhs));
+
+  return table;
+}
+
+template <int N>
+void
+SurfaceODESolver<N>::readCaseBlock()
+{
+  CH_TIME("SurfaceODESolver::readCaseBlock()");
+
+  CH_assert(m_optionsTable != nullptr);
+
+  const Case::Json block = ParmParseBridge::block("stepper.surface", *m_optionsTable, m_className);
+
+  if (!(m_caseBlock.is_null())) {
+    m_optionsTable->reportStaticChanges(block, m_caseBlock, "stepper.surface");
   }
 
-  return plotVarNames;
+  m_caseBlock = block;
+}
+
+template <int N>
+template <class T>
+T
+SurfaceODESolver<N>::option(const std::string& a_key) const
+{
+  CH_assert(m_optionsTable != nullptr);
+
+  return m_optionsTable->value<T>(m_caseBlock, a_key);
 }
 
 #include <CD_NamespaceFooter.H>
