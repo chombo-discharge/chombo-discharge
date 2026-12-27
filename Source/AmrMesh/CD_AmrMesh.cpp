@@ -17,7 +17,6 @@
 
 // Chombo includes
 #include <BRMeshRefine.H>
-#include <ParmParse.H>
 #include <BaseIFFactory.H>
 #include <BaseIVFactory.H>
 #include <EBCellFactory.H>
@@ -27,6 +26,7 @@
 #include <CD_AmrMesh.H>
 #include <CD_MultifluidAlias.H>
 #include <CD_LoadBalancing.H>
+#include <CD_Case.H>
 #include <CD_Timer.H>
 #include <CD_Loads.H>
 #include <CD_DomainFluxIFFABFactory.H>
@@ -953,10 +953,203 @@ AmrMesh::setBaseImplicitFunction(const phase::which_phase a_phase, const RefCoun
   m_baseif.emplace(a_phase, a_baseIF);
 }
 
+const Options&
+AmrMesh::options()
+{
+  static const Options
+    table = Options("mesh", "The AMR mesh")
+              .add<RealVect>("lo_corner",
+                             "Lower corner of the domain. In RZ the first component is the radius, at least 0; 0 puts "
+                             "the axis on the domain's low side")
+              .unit("m")
+              .add<RealVect>("hi_corner",
+                             "Upper corner of the domain. With coarsest_domain it sets the grid spacing, which must be "
+                             "the same in every direction unless driver.geometry_generation is 'polyhedral'")
+              .unit("m")
+              .add<int>("verbosity",
+                        "How much AmrMesh writes to pout; 0 or less writes nothing, higher values trace more of its "
+                        "work")
+              .defaultValue(-1)
+              .runtime()
+              .add<IntVect>("coarsest_domain",
+                            "Number of cells in each direction on the coarsest level. Each must be a multiple of "
+                            "min_block_size; powers of two allow the most multigrid coarsening. The third component is "
+                            "not used in 2D and RZ")
+              .add<int>("max_eb_depth",
+                        "Finest level on which the geometry is generated. It bounds the geometric refinement "
+                        "(driver.refine_*) and is the default finest simulation level. 0 gives a single level")
+              .defaultValue(0)
+              .minimum(0)
+              .add<int>("max_sim_depth",
+                        "Finest level the simulation may refine to; negative means max_eb_depth. Can be lowered while "
+                        "running, but not raised beyond its value at the start. Finer than max_eb_depth only with the "
+                        "polyhedral geometry generator")
+              .defaultValue(-1)
+              .atRegrid()
+              .add<Real>("fill_ratio",
+                         "With grid_algorithm 'br', the smallest fraction of tagged cells in a box; lower values give "
+                         "fewer, larger boxes. Not used by the tiled algorithm")
+              .defaultValue(1.0)
+              .minimum(0.0)
+              .maximum(1.0)
+              .atRegrid()
+              .add<int>("buffer_size",
+                        "With grid_algorithm 'br', the number of cells kept between a finer level and the edge of the "
+                        "next coarser level. Not used by the tiled algorithm")
+              .defaultValue(2)
+              .minimum(0)
+              .atRegrid()
+              .add<std::string>("grid_algorithm",
+                                "How grids are made from tags: 'tiled' covers the tags with min_block_size tiles, and "
+                                "'br' uses Berger-Rigoutsos clustering, which gives fewer, larger boxes")
+              .defaultValue(std::string("tiled"))
+              .choices({"br", "tiled"})
+              .atRegrid()
+              .add<std::string>("box_sorting",
+                                "Order of the boxes before they are distributed to ranks: along a Morton or Hilbert "
+                                "space-filling curve, which keeps neighboring boxes on the same rank, lexicographic "
+                                "('std'), random ('shuffle') or as generated ('none')")
+              .defaultValue(std::string("morton"))
+              .choices({"none", "std", "shuffle", "morton", "hilbert"})
+              .atRegrid()
+              .advanced()
+              .add<int>("min_block_size",
+                        "Smallest box edge, in cells, and the tile size of the tiled algorithm. Must be a multiple of "
+                        "every refinement ratio, larger than num_ghost, and divide coarsest_domain. Smaller values "
+                        "refine more tightly around the tags, with more boxes")
+              .defaultValue(8)
+              .atRegrid()
+              .add<int>("max_block_size",
+                        "Largest box edge, in cells; a multiple of min_block_size. Equal to min_block_size gives boxes "
+                        "of one size")
+              .defaultValue(16)
+              .atRegrid()
+              .add<int>("max_ebis_box",
+                        "With the 'chombo' and 'chombo-discharge' geometry generators, the largest box the geometry is "
+                        "generated on. Even, and at least 4. Not used by the polyhedral generator")
+              .defaultValue(16)
+              .advanced()
+              .add<int>("eb_min_block_size",
+                        "With the polyhedral geometry generator, the tile size of the geometry grids. At least twice "
+                        "eb_ghost")
+              .defaultValue(8)
+              .advanced()
+              .add<int>("eb_max_block_size",
+                        "With the polyhedral geometry generator, the largest box of the geometry grids; a multiple of "
+                        "eb_min_block_size")
+              .defaultValue(8)
+              .advanced()
+              .add<std::vector<int>>("ref_rat",
+                                     "Refinement ratio between each level and the next finer one, 2 or 4. A list "
+                                     "shorter than the number of levels is extended with its last entry, so [2] "
+                                     "refines by 2 everywhere")
+              .defaultValue(std::vector<int>{2})
+              .minimum(2)
+              .maximum(4)
+              .add<int>("num_ghost",
+                        "Ghost cells around every box of mesh data. Must be smaller than min_block_size, and at least "
+                        "mg_interp_radius")
+              .defaultValue(2)
+              .minimum(1)
+              .add<int>("lsf_ghost", "Ghost cells around every box of the level-set (distance) data on the mesh")
+              .defaultValue(2)
+              .minimum(0)
+              .advanced()
+              .add<int>("eb_ghost",
+                        "Ghost cells around every box of the cut-cell geometry data; at least num_ghost. Larger values "
+                        "cost geometry memory")
+              .defaultValue(2)
+              .minimum(1)
+              .add<int>("mg_interp_order",
+                        "Polynomial order of the least-squares interpolation that fills ghost cells at refinement "
+                        "boundaries for the multigrid solvers")
+              .defaultValue(2)
+              .minimum(1)
+              .atRegrid()
+              .advanced()
+              .add<int>("mg_interp_radius",
+                        "Number of ghost cells at refinement boundaries that the multigrid interpolation fills; at "
+                        "most num_ghost")
+              .defaultValue(2)
+              .minimum(1)
+              .atRegrid()
+              .advanced()
+              .add<int>("mg_interp_weight",
+                        "Power of the inverse distance that weights the least-squares fit of the multigrid "
+                        "interpolation; 0 is unweighted")
+              .defaultValue(2)
+              .minimum(0)
+              .atRegrid()
+              .advanced()
+              .add<std::string>("centroid_interp",
+                                "How cell-centered data is interpolated to the centroids of cut cells, for plot files: "
+                                "'constant', 'linear', 'taylor', 'lsq', 'pwl', or a limited reconstruction 'minmod', "
+                                "'monotonized_central' or 'superbee', which create no new extrema")
+              .defaultValue(std::string("minmod"))
+              .choices({"constant", "linear", "taylor", "lsq", "pwl", "minmod", "monotonized_central", "superbee"})
+              .advanced()
+              .add<std::string>("eb_interp",
+                                "How cell-centered data is interpolated to the centroids of the cut-cell boundaries, "
+                                "for boundary fluxes. The same choices as centroid_interp")
+              .defaultValue(std::string("minmod"))
+              .choices({"constant", "linear", "taylor", "lsq", "pwl", "minmod", "monotonized_central", "superbee"})
+              .advanced()
+              .add<int>("srd_order",
+                        "Reconstruction order of state redistribution: 0 (constant) or 2 (limited linear). Used by "
+                        "solvers that redistribute with 'state'")
+              .defaultValue(2)
+              .minimum(0)
+              .maximum(2)
+              .advanced()
+              .add<Real>("srd_target_volfrac",
+                         "State redistribution merges every cut cell whose volume fraction is below this with its "
+                         "neighbors until the merged volume reaches it")
+              .defaultValue(0.5)
+              .minimum(0.0)
+              .maximum(1.0)
+              .advanced()
+              .add<int>("mirror_band_radius",
+                        "With mirror deposition of particles, the distance from the cut cells, in cells, within which "
+                        "particle clouds are reflected. At most num_ghost")
+              .defaultValue(2)
+              .minimum(1)
+              .advanced()
+              .add<Real>("mirror_cond_tol",
+                         "With mirror deposition, the smallest normalized eigenvalue of the curvature fit; cut cells "
+                         "with a worse-conditioned fit are mirrored as if flat")
+              .defaultValue(1.E-3)
+              .minimum(0.0)
+              .advanced()
+              .add<Real>("mirror_crease_tol",
+                         "With mirror deposition, the largest residual of the curvature fit, relative to the cell "
+                         "size; cut cells above it, such as creases and edges, are mirrored as if flat")
+              .defaultValue(1.E-1)
+              .minimum(0.0)
+              .advanced()
+              .add<Real>("mirror_max_jacobian",
+                         "With mirror deposition, an image whose Jacobian exceeds this is deposited as if the surface "
+                         "were flat")
+              .defaultValue(1.E4)
+              .minimum(1.0)
+              .advanced()
+              .add<Real>("mirror_min_denom",
+                         "With mirror deposition, an image whose curvature denominator is below this is deposited as "
+                         "if the surface were flat")
+              .defaultValue(1.E-4)
+              .minimum(0.0)
+              .advanced()
+              .block("realm", Realm::options())
+              .block("phase_realm", PhaseRealm::options());
+
+  return table;
+}
+
 void
 AmrMesh::parseOptions()
 {
   CH_TIME("AmrMesh::parseOptions()");
+
+  m_caseBlock = Case::active().block("mesh", AmrMesh::options(), "AmrMesh");
 
   this->parseVerbosity();
 
@@ -997,6 +1190,12 @@ AmrMesh::parseRuntimeOptions()
     pout() << "AmrMesh::parseRuntimeOptions()" << endl;
   }
 
+  Case::Json block = Case::active().block("mesh", AmrMesh::options(), "AmrMesh");
+
+  AmrMesh::options().keepStaticValues(block, m_caseBlock, "mesh");
+
+  m_caseBlock = block;
+
   this->parseMaxSimulationDepth();
   this->parseVerbosity();
   this->parseMinBlockSize();
@@ -1015,14 +1214,8 @@ AmrMesh::parseProbLoHiCorners()
     pout() << "AmrMesh::parseProbLoHiCorners()" << endl;
   }
 
-  ParmParse pp("AmrMesh");
-
-  Vector<Real> v(SpaceDim);
-
-  pp.getarr("lo_corner", v, 0, SpaceDim);
-  m_probLo = RealVect(D_DECL(v[0], v[1], v[2]));
-  pp.getarr("hi_corner", v, 0, SpaceDim);
-  m_probHi = RealVect(D_DECL(v[0], v[1], v[2]));
+  m_probLo = AmrMesh::options().value<RealVect>(m_caseBlock, "lo_corner");
+  m_probHi = AmrMesh::options().value<RealVect>(m_caseBlock, "hi_corner");
 
 #ifdef CD_RZ
   // The first coordinate is the radius. lo_corner = 0 puts the axis on the low side of the domain.
@@ -2553,9 +2746,7 @@ void
 AmrMesh::parseVerbosity()
 {
   CH_TIME("AmrMesh::parseVerbosity");
-
-  ParmParse pp("AmrMesh");
-  pp.get("verbosity", m_verbosity);
+  m_verbosity = AmrMesh::options().value<int>(m_caseBlock, "verbosity");
 
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseVerbosity()" << endl;
@@ -2570,13 +2761,7 @@ AmrMesh::parseCoarsestLevelNumCells()
     pout() << "AmrMesh::parseCoarsestLevelNumCells()" << endl;
   }
 
-  ParmParse   pp("AmrMesh");
-  Vector<int> cells;
-  cells.resize(pp.countval("coarsest_domain"));
-  CH_assert(cells.size() >= SpaceDim);
-  pp.getarr("coarsest_domain", cells, 0, SpaceDim);
-
-  m_numCells = IntVect(D_DECL(cells[0], cells[1], cells[2]));
+  m_numCells = AmrMesh::options().value<IntVect>(m_caseBlock, "coarsest_domain");
 }
 
 void
@@ -2586,15 +2771,8 @@ AmrMesh::parseMaxEbDepth()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMaxEbDepth()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  if (pp.contains("max_amr_depth")) {
-    MayDay::Error("AmrMesh::parseMaxEbDepth - AmrMesh.max_amr_depth has been renamed AmrMesh.max_eb_depth");
-  }
-
   int depth;
-  pp.get("max_eb_depth", depth);
+  depth = AmrMesh::options().value<int>(m_caseBlock, "max_eb_depth");
   if (depth >= 0) {
     m_maxEbDepth = depth;
   }
@@ -2610,10 +2788,8 @@ AmrMesh::parseMaxSimulationDepth()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMaxSimulationDepth()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-  int       depth;
-  pp.get("max_sim_depth", depth);
+  int depth;
+  depth = AmrMesh::options().value<int>(m_caseBlock, "max_sim_depth");
   if (depth >= 0) {
     m_maxSimulationDepth = depth;
   }
@@ -2635,10 +2811,7 @@ AmrMesh::parseRefinementRatios()
     pout() << "AmrMesh::parseRefinementRatios()" << endl;
   }
 
-  ParmParse   pp("AmrMesh");
-  Vector<int> ratios;
-  ratios.resize(pp.countval("ref_rat"));
-  pp.getarr("ref_rat", ratios, 0, static_cast<int>(ratios.size()));
+  Vector<int> ratios(AmrMesh::options().value<std::vector<int>>(m_caseBlock, "ref_rat"));
 
   // Pad with whatever was last specified if user didn't supply enough refinement factors
   while (ratios.size() < std::max(m_maxEbDepth, m_maxSimulationDepth)) {
@@ -2656,13 +2829,7 @@ AmrMesh::parseBrFillRatio()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseBrFillRatio()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-  Real      fill_ratio = 1.0;
-  pp.get("fill_ratio", fill_ratio);
-  if (fill_ratio > 0.0 && fill_ratio <= 1.0) {
-    m_fillRatioBR = fill_ratio;
-  }
+  m_fillRatioBR = AmrMesh::options().value<Real>(m_caseBlock, "fill_ratio");
 }
 
 void
@@ -2724,17 +2891,7 @@ AmrMesh::parseMaxBlockSize()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMaxBlockSize()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-  int       blockSize;
-
-  // 'max_block_size' is the current name; 'max_box_size' is accepted as a deprecated alias.
-  if (pp.contains("max_box_size") && !pp.contains("max_block_size")) {
-    pp.get("max_box_size", blockSize);
-  }
-  else {
-    pp.get("max_block_size", blockSize);
-  }
+  const int blockSize = AmrMesh::options().value<int>(m_caseBlock, "max_block_size");
 
   // Validity (floor, multiple of min_block_size) is enforced at runtime in sanityCheck.
   m_maxBlockSize = blockSize;
@@ -2747,10 +2904,8 @@ AmrMesh::parseMaxEbisBoxSize()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMaxEbisBoxSize()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-  int       boxSize;
-  pp.get("max_ebis_box", boxSize);
+  int boxSize;
+  boxSize = AmrMesh::options().value<int>(m_caseBlock, "max_ebis_box");
   if (boxSize >= 4 && boxSize % 2 == 0) {
     m_maxEbisBoxSize = boxSize;
   }
@@ -2766,10 +2921,8 @@ AmrMesh::parseBrBufferSize()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseBrBufferSize()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-  int       buffer = 2;
-  pp.get("buffer_size", buffer);
+  int buffer = 2;
+  buffer     = AmrMesh::options().value<int>(m_caseBlock, "buffer_size");
   if (buffer > 0) {
     m_bufferSizeBR = buffer;
   }
@@ -2785,10 +2938,8 @@ AmrMesh::parseGridGeneration()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseGridGeneration()" << endl;
   }
-
-  ParmParse   pp("AmrMesh");
   std::string str;
-  pp.get("grid_algorithm", str);
+  str = AmrMesh::options().value<std::string>(m_caseBlock, "grid_algorithm");
   if (str == "br") {
     m_gridGenerationMethod = GridGenerationMethod::BergerRigoutsous;
   }
@@ -2799,7 +2950,7 @@ AmrMesh::parseGridGeneration()
     MayDay::Abort("AmrMesh::parseGridGeneration - unknown grid generation method requested");
   }
 
-  pp.get("box_sorting", str);
+  str = AmrMesh::options().value<std::string>(m_caseBlock, "box_sorting");
   if (str == "none") {
     m_boxSort = BoxSorting::None;
   }
@@ -2827,17 +2978,7 @@ AmrMesh::parseMinBlockSize()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMinBlockSize()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-  int       blocking;
-
-  // 'min_block_size' is the current name; 'blocking_factor' is accepted as a deprecated alias.
-  if (pp.contains("blocking_factor") && !pp.contains("min_block_size")) {
-    pp.get("blocking_factor", blocking);
-  }
-  else {
-    pp.get("min_block_size", blocking);
-  }
+  const int blocking = AmrMesh::options().value<int>(m_caseBlock, "min_block_size");
 
   // Validity (divisibility, floor, relation to max_block_size) is enforced at runtime in sanityCheck.
   m_minBlockSize = blocking;
@@ -2850,10 +2991,7 @@ AmrMesh::parseEbGhostCells()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseEbGhostCells()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  pp.get("eb_ghost", m_numEbGhostsCells);
+  m_numEbGhostsCells = AmrMesh::options().value<int>(m_caseBlock, "eb_ghost");
 
   if (m_numEbGhostsCells < 0) {
     MayDay::Error("AmrMesh::parseEbGhostCells -- you have specified a negative number of ghost cells");
@@ -2867,11 +3005,8 @@ AmrMesh::parseEbBlockSizes()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseEbBlockSizes()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  pp.get("eb_min_block_size", m_ebMinBlockSize);
-  pp.get("eb_max_block_size", m_ebMaxBlockSize);
+  m_ebMinBlockSize = AmrMesh::options().value<int>(m_caseBlock, "eb_min_block_size");
+  m_ebMaxBlockSize = AmrMesh::options().value<int>(m_caseBlock, "eb_max_block_size");
 
   // What ComputationalGeometry::makeGrids needs of them, said here so that a bad input file stops before any
   // geometry is built. That the tile is wide enough for the EB ghosts is checked there, where the ghost width
@@ -2894,11 +3029,8 @@ AmrMesh::parseNumGhostCells()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseNumGhostCells()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  pp.get("num_ghost", m_numGhostCells);
-  pp.get("lsf_ghost", m_numLsfGhostCells);
+  m_numGhostCells    = AmrMesh::options().value<int>(m_caseBlock, "num_ghost");
+  m_numLsfGhostCells = AmrMesh::options().value<int>(m_caseBlock, "lsf_ghost");
 
   if (m_numGhostCells < 0) {
     MayDay::Error("AmrMesh::parseNumGhostCells -- you have specified a negative number of ghost cells for mesh data");
@@ -2916,12 +3048,9 @@ AmrMesh::parseMultigridInterpolator()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMultigridInterpolator()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  pp.get("mg_interp_order", m_multigridInterpOrder);
-  pp.get("mg_interp_radius", m_multigridInterpRadius);
-  pp.get("mg_interp_weight", m_multigridInterpWeight);
+  m_multigridInterpOrder  = AmrMesh::options().value<int>(m_caseBlock, "mg_interp_order");
+  m_multigridInterpRadius = AmrMesh::options().value<int>(m_caseBlock, "mg_interp_radius");
+  m_multigridInterpWeight = AmrMesh::options().value<int>(m_caseBlock, "mg_interp_weight");
 
   if (m_multigridInterpOrder < 0) {
     MayDay::Error("AmrMesh::parseMultigridInterpolator -- you have specified negative order!");
@@ -2941,11 +3070,8 @@ AmrMesh::parseStateRedistribution()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseStateRedistribution()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  pp.get("srd_order", m_srdOrder);
-  pp.get("srd_target_volfrac", m_srdTargetVolFrac);
+  m_srdOrder         = AmrMesh::options().value<int>(m_caseBlock, "srd_order");
+  m_srdTargetVolFrac = AmrMesh::options().value<Real>(m_caseBlock, "srd_target_volfrac");
 
   if (m_srdOrder != 0 && m_srdOrder != 2) {
     MayDay::Error("AmrMesh::parseStateRedistribution -- srd_order must be 0 or 2");
@@ -2962,14 +3088,11 @@ AmrMesh::parseMirrorDeposition()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseMirrorDeposition()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
-  pp.get("mirror_band_radius", m_mirrorBandRadius);
-  pp.get("mirror_cond_tol", m_mirrorConditionTolerance);
-  pp.get("mirror_crease_tol", m_mirrorCreaseTolerance);
-  pp.get("mirror_max_jacobian", m_mirrorMaxJacobian);
-  pp.get("mirror_min_denom", m_mirrorMinDenominator);
+  m_mirrorBandRadius         = AmrMesh::options().value<int>(m_caseBlock, "mirror_band_radius");
+  m_mirrorConditionTolerance = AmrMesh::options().value<Real>(m_caseBlock, "mirror_cond_tol");
+  m_mirrorCreaseTolerance    = AmrMesh::options().value<Real>(m_caseBlock, "mirror_crease_tol");
+  m_mirrorMaxJacobian        = AmrMesh::options().value<Real>(m_caseBlock, "mirror_max_jacobian");
+  m_mirrorMinDenominator     = AmrMesh::options().value<Real>(m_caseBlock, "mirror_min_denom");
 
   if (m_mirrorBandRadius < 1) {
     MayDay::Error("AmrMesh::parseMirrorDeposition -- 'mirror_band_radius' must be at least 1");
@@ -2992,12 +3115,9 @@ AmrMesh::parseCellCentroidInterpolation()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseCellCentroidInterpolation()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
   std::string str;
 
-  pp.get("centroid_interp", str);
+  str = AmrMesh::options().value<std::string>(m_caseBlock, "centroid_interp");
 
   if (str == "constant") {
     m_cellCentroidInterpolationType = CellCentroidInterpolation::Type::Constant;
@@ -3035,12 +3155,9 @@ AmrMesh::parseEBCentroidInterpolation()
   if (m_verbosity > 3) {
     pout() << "AmrMesh::parseEBCentroidInterpolation()" << endl;
   }
-
-  ParmParse pp("AmrMesh");
-
   std::string str;
 
-  pp.get("eb_interp", str);
+  str = AmrMesh::options().value<std::string>(m_caseBlock, "eb_interp");
 
   if (str == "constant") {
     m_ebCentroidInterpolationType = EBCentroidInterpolation::Type::Constant;
@@ -3106,11 +3223,26 @@ AmrMesh::sanityCheck() const
   // The number of ghost cells must be strictly smaller than the blocking factor. Because every grid box
   // is a union of min_block_size-aligned tiles, two non-abutting same-level boxes are always >=
   // min_block_size apart; with num_ghost < min_block_size a box's ghost region can therefore only reach
-  // its ABUTTING neighbours. The particle ghost-target build (and Chombo's own halo/exchange machinery)
+  // its ABUTTING neighbors. The particle ghost-target build (and Chombo's own halo/exchange machinery)
   // relies on this, so it is a live requirement -- enforced in optimized builds too, not a CH_assert.
   if (m_numGhostCells >= m_minBlockSize) {
     const std::string msg = "AmrMesh::sanityCheck -- num_ghost = " + std::to_string(m_numGhostCells) +
                             " must be < min_block_size = " + std::to_string(m_minBlockSize);
+    MayDay::Abort(msg.c_str());
+  }
+
+  // The data ghost cells are filled from the geometry's ghost cells, so the geometry must reach at least as far.
+  if (m_numEbGhostsCells < m_numGhostCells) {
+    const std::string msg = "AmrMesh::sanityCheck -- eb_ghost = " + std::to_string(m_numEbGhostsCells) +
+                            " must be at least num_ghost = " + std::to_string(m_numGhostCells);
+    MayDay::Abort(msg.c_str());
+  }
+
+  // The multigrid interpolation fills ghost cells within mg_interp_radius of the refinement boundary, and these must
+  // exist in the data.
+  if (m_multigridInterpRadius > m_numGhostCells) {
+    const std::string msg = "AmrMesh::sanityCheck -- mg_interp_radius = " + std::to_string(m_multigridInterpRadius) +
+                            " must be at most num_ghost = " + std::to_string(m_numGhostCells);
     MayDay::Abort(msg.c_str());
   }
 

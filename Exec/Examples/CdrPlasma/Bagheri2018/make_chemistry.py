@@ -15,7 +15,7 @@ with E the field strength in V/m. The mobility and diffusion coefficients are po
 give exactly ('functionEN A'). alpha and eta are tabulated against E/N, which is what the chemistry files read.
 
 The paper's model has electrons and one immobile ion density n_i, which grows with the net ionization alpha - eta.
-Here n_i = n(M+) - n(M-): ionization makes M+ and attachment makes M-, both immobile, so the space charge is the same
+Here n_i = n(M_plus) - n(M_minus): ionization makes M_plus and attachment makes M_minus, both immobile, so the space charge is the same
 and the photoionization source can use alpha alone, as in the paper.
 
 The three test cases differ in the background ionization and in photoionization:
@@ -24,7 +24,7 @@ The three test cases differ in the background ionization and in photoionization:
   case 2: n_e = n_i = 1e9 m^-3,  no photoionization
   case 3: n_e = n_i = 1e9 m^-3,  photoionization with the three-term Helmholtz fit of Bourdon et al.
 
-Run this script in this directory to rewrite bagheri2018_coefficients.dat and case1.json, case2.json, case3.json.
+Run this script in this directory to rewrite bagheri2018_coefficients.dat and chemistry1.json, chemistry2.json, chemistry3.json.
 """
 
 import json
@@ -88,14 +88,14 @@ def chemistry(background, photoionization):
          "mobility": {"lookup": "functionEN A", "c1": 2.3987, "c2": -0.26, "c3": 0.0},
          "diffusion": {"lookup": "functionEN A", "c1": 4.3628e-3, "c2": 0.22, "c3": 0.0},
          "initial data": {"uniform": background}},
-        {"name": "M+", "Z": 1, "mobile": False, "diffusive": False,
+        {"name": "M_plus", "Z": 1, "mobile": False, "diffusive": False,
          "initial data": {"uniform": background, "gauss2": [seed]}},
-        {"name": "M-", "Z": -1, "mobile": False, "diffusive": False,
+        {"name": "M_minus", "Z": -1, "mobile": False, "diffusive": False,
          "initial data": {"uniform": 0.0}}]
 
     reactions = [
-        {"description": "Impact ionization", "reaction": "e -> e + e + M+", "lookup": "alpha*v", "species": "e"},
-        {"description": "Attachment", "reaction": "e -> M-", "lookup": "eta*v", "species": "e"}]
+        {"description": "Impact ionization", "reaction": "e -> e + e + M_plus", "lookup": "alpha*v", "species": "e"},
+        {"description": "Attachment", "reaction": "e -> M_minus", "lookup": "eta*v", "species": "e"}]
 
     photons = []
     photoReactions = []
@@ -115,7 +115,7 @@ def chemistry(background, photoionization):
                               "scale": 0.075,
                               "quenching pressure": 4000.0})
 
-            photoReactions.append({"reaction": name + " -> e + M+",
+            photoReactions.append({"reaction": name + " -> e + M_plus",
                                    "helmholtz": {"A": A, "lambda": lam, "species": "O2"}})
 
     # The chemistry files take the pressure in atm; the paper uses 1 bar.
@@ -137,6 +137,6 @@ def chemistry(background, photoionization):
 
 
 for case, background, photo in [(1, 1.0e13, False), (2, 1.0e9, False), (3, 1.0e9, True)]:
-    with open("case%d.json" % case, "w") as f:
+    with open("chemistry%d.json" % case, "w") as f:
         json.dump(chemistry(background, photo), f, indent=2)
         f.write("\n")

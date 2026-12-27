@@ -27,7 +27,7 @@ Here, :math:`\mathbf{v}` indicates a drift velocity and :math:`D` is the (isotro
 CdrSolver
 ---------
 
-The ``CdrSolver`` class contains the interface for solving advection-diffusion-reaction problems.
+The :doxy:`CdrSolver <classCdrSolver>` class contains the interface for solving advection-diffusion-reaction problems.
 ``CdrSolver`` is an abstract class and does not contain any specific advective or diffusive discretization (these are added by implementation classes).
 However, ``CdrSolver`` supplies a useful interface that includes implementations of regrid functions and I/O capabilities, such that only the advective and diffusive discretizations need to be provided.
 
@@ -37,19 +37,33 @@ The implementation layers of the CDR capabilities consist of the following:
    This includes both explicit and implicit discretizations, where the implicit discretization uses geometric multigrid to resolve the diffusion problem.
 #. :ref:`Chap:CdrCTU` and :ref:`Chap:CdrGodunov` which inherit from ``CdrMultigrid`` and add a second order accurate spatial discretization for the advection operator. 
 
-Currently, we mostly use the :ref:`Chap:CdrCTU` class which contains a second order accurate discretization with slope limiters.
+Most applications use the :ref:`Chap:CdrCTU` class which contains a second order accurate discretization with slope limiters.
 :ref:`Chap:CdrGodunov` is a similar operator, but the advection code for this is distributed by the ``Chombo`` team.
-The C++ API for these classes can be obtained from `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCdrSolver.html>`_ and references therein.
+The C++ API for these classes is documented in :doxy:`CdrSolver <classCdrSolver>`, :doxy:`CdrMultigrid <classCdrMultigrid>`, :doxy:`CdrCTU <classCdrCTU>` and :doxy:`CdrGodunov <classCdrGodunov>`.
 
 Explicit advance methods for :eq:`cdr_equation` only require an approximation to the right-hand side of the equation.
 These approximations are encapsulated by the following functions:
 
 .. _cdr_div_functions:
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
-   :caption: List of functions responsible for calculating approximations to divergence operators.
-   :language: c++
-   :lines: 166-241
-   :dedent: 2
+.. code-block:: c++
+   :caption: Functions responsible for calculating approximations to divergence operators.
+
+   // div(J) with J = v*phi - D*grad(phi)
+   void computeDivJ(EBAMRCellData& a_divJ, EBAMRCellData& a_phi, const Real a_extrapDt, const Real a_dt,
+                    const bool a_conservativeOnly, const bool a_ebFlux, const bool a_domainFlux);
+
+   // div(v*phi)
+   void computeDivF(EBAMRCellData& a_divF, EBAMRCellData& a_phi, const Real a_extrapDt, const Real a_dt,
+                    const bool a_conservativeOnly, const bool a_ebFlux, const bool a_domainFlux);
+
+   // div(D*grad(phi))
+   void computeDivD(EBAMRCellData& a_divD, EBAMRCellData& a_phi, const Real a_dt,
+                    const bool a_conservativeOnly, const bool a_ebFlux, const bool a_domainFlux);
+
+The first argument holds the result, and ``a_phi`` is the cell-centered state (its ghost cells are filled by the call).
+``a_extrapDt`` is the time step that the advective face states are extrapolated over, and ``a_dt`` is the time step of the update that the result is used in.
+If ``a_conservativeOnly`` is true, the result is the conservative divergence without cut-cell redistribution.
+``a_ebFlux`` and ``a_domainFlux`` include the fluxes through the embedded boundary and the domain boundaries.
 
 These functions are not implemented in ``CdrSolver``, but in subclasses.
 In the current structure, :ref:`Chap:CdrMultigrid` supplies the diffusive discretization and :ref:`Chap:CdrCTU` supplies the advective discretization.
@@ -57,11 +71,18 @@ In the current structure, :ref:`Chap:CdrMultigrid` supplies the diffusive discre
 The implicit advance methods for ``CdrSolver`` are encapsulated by the following functions:
 
 .. _cdr_implicit_diffusion:
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
-   :caption: List of current implicit diffusion advance functions.
-   :language: c++
-   :lines: 126-141,152-164
-   :dedent: 2
+.. code-block:: c++
+   :caption: Implicit diffusion advance functions.
+
+   void advanceEuler(EBAMRCellData& a_newPhi, const EBAMRCellData& a_oldPhi, const Real a_dt);
+   void advanceEuler(EBAMRCellData& a_newPhi, const EBAMRCellData& a_oldPhi, const EBAMRCellData& a_source, const Real a_dt);
+
+   void advanceCrankNicholson(EBAMRCellData& a_newPhi, const EBAMRCellData& a_oldPhi, const Real a_dt);
+   void advanceCrankNicholson(EBAMRCellData& a_newPhi, const EBAMRCellData& a_oldPhi, const EBAMRCellData& a_source, const Real a_dt);
+
+These advance ``a_oldPhi`` (the solution at time :math:`t`) to ``a_newPhi`` (the solution at time :math:`t + \Delta t`) with implicit diffusion, using the implicit Euler or the Crank-Nicholson method.
+The versions without ``a_source`` use a zero source term.
+For a purely implicit Euler method the source term should be centered at :math:`t + \Delta t`; otherwise the method is implicit-explicit.
 
 .. _Chap:CdrDetails:   
 
@@ -105,7 +126,7 @@ This leads to an unacceptable time step constraint for :eq:`conservativeUpdate`.
 The solvers therefore stabilize the update in the cut cells, which allows a normal time step constraint.
 The stabilization is selected with the solver option ``which_redistribution``:
 
-* ``volume``: flux redistribution (the Chombo approach): the hybrid divergence, with the mass it misses redistributed to the neighbouring cells, described below.
+* ``volume``: flux redistribution (the Chombo approach): the hybrid divergence, with the mass it misses redistributed to the neighboring cells, described below.
 * ``state``: weighted state redistribution, see :ref:`Chap:StateRedistribution`.
 * ``none``: the hybrid divergence without redistributing the mass that it misses. This is not conservative.
 
@@ -117,7 +138,7 @@ The divergence functions therefore take the time step of the update, and the res
 Divergences that enter the same update are added together before they are stabilized; ``computeDivJ`` does this for advection and diffusion, and ``redistributeDivergence`` stabilizes a sum of conservative divergences.
 
 In the code, the stabilizations implement ``EBRedistribution``: ``EBFluxRedistribution`` for ``volume`` and ``none``, and ``EBStateRedistribution`` for ``state``.
-Both move mass between cells with ``EBMassRedistribution``, which spreads a mass given in each cut cell over its neighbouring cells, also across refinement boundaries.
+Both move mass between cells with ``EBMassRedistribution``, which spreads a mass given in each cut cell over its neighboring cells, also across refinement boundaries.
 Flux redistribution uses it for the mass that the hybrid divergence misses, state redistribution for its corrections on refinement boundaries, and the particle solvers for the mass that a hybrid deposition does not keep in a cut cell.
 
 The hybrid scheme expands the range of influence of the cut cells.
@@ -162,12 +183,17 @@ After these steps, we define
 Numerically, the above steps for computing a conservative divergence of a one-component flux :math:`\mathbf{G}` are implemented in the convection-diffusion-reaction solvers, which also respects boundary conditions (e.g. charge injection).
 The user will need to call the function
 
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
-   :language: c++
-   :lines: 243-264
-   :dedent: 2
+.. code-block:: c++
+
+   void computeDivG(EBAMRCellData&       a_divG,
+                    EBAMRFluxData&       a_G,
+                    const EBAMRIVData&   a_ebFlux,
+                    const EBAMRCellData& a_phi,
+                    const Real           a_dt,
+                    const bool           a_conservativeOnly);
 
 where ``a_G`` is the numerical representation of :math:`\mathbf{G}` over the cut-cell AMR hierarchy and must be stored on cell-centered faces, and ``a_ebFlux`` is the flux through the embedded boundary.
+``a_phi`` is the state that the update starts from and ``a_dt`` is the (signed) time step of the update :math:`\phi^{k+1} = \phi^k - \Delta t\nabla\cdot\mathbf{G}`; the cut-cell stabilization can depend on both, so the result must only be used with this time step.
 The above steps are performed by interpolating ``a_G`` to face centroids in the cut cells for computing the conservative divergence, and the remaining steps are then performed successively.
 The result is put in ``a_divG``.
 
@@ -183,11 +209,11 @@ These additional complications are taken care of inside ``a_divG``, but are not 
 State redistribution
 ____________________
 
-With ``which_redistribution = state``, the solvers use weighted state redistribution :cite:`BergerGiuliani2021,Giuliani2022`, following the implementation in AMReX.
+With ``"which_redistribution": "state"``, the solvers use weighted state redistribution :cite:`BergerGiuliani2021,Giuliani2022`, following the implementation in AMReX.
 The update starts from the provisional state :math:`U_{\mathbf{i}} = \phi_{\mathbf{i}}^k - \Delta t D_{\mathbf{i}}^c`, which is conservative but unstable in small cells.
-Each cut cell whose volume fraction is below a target :math:`\kappa_t` (``AmrMesh.srd_target_volfrac``, 0.5 by default) is merged with up to :math:`2^{\textrm{DIM}}-1` neighbors into a neighborhood whose volume reaches the target.
+Each cut cell whose volume fraction is below a target :math:`\kappa_t` (``mesh.srd_target_volfrac``, 0.5 by default) is merged with up to :math:`2^{\textrm{DIM}}-1` neighbors into a neighborhood whose volume reaches the target.
 A cell that is part of :math:`N_{\mathbf{r}}` neighborhoods (its own included) contributes the weight :math:`\alpha_1/N_{\mathbf{r}}` to each of the others, where :math:`\alpha_1` makes the neighborhood volume equal to the target, and :math:`\alpha_0` to its own.
-Each neighborhood has a weighted average :math:`\hat{U}` and centroid, and a limited linear reconstruction :math:`q` of the neighborhood averages (``AmrMesh.srd_order`` = 2; 0 uses the averages only).
+Each neighborhood has a weighted average :math:`\hat{U}` and centroid, and a limited linear reconstruction :math:`q` of the neighborhood averages (``mesh.srd_order`` = 2; 0 uses the averages only).
 The new state of a cell is the weighted average of the reconstructions of the neighborhoods that contain it, evaluated at its centroid,
 
 .. math::
@@ -233,10 +259,13 @@ For example, in order to perform an advective advance with the explicit Euler ru
 
    CdrSolver* solver;
 
-   EBAMRCellData& phi  = solver->getPhi();                 // Cell-centered state
-   EBAMRCellData& divF = solver->getScratch();             // Scratch storage in solver
+   EBAMRCellData& phi = solver->getPhi(); // Cell-centered state
+
+   EBAMRCellData divF;
+   amr->allocate(divF, solver->getRealm(), phase::gas, 1);
+
    solver->computeDivF(divF, phi, 0.0, dt, false, true, true); // Computes divF including BCs
-   DataOps:incr(phi, divF, -dt);                               // Makes phi -> phi - dt*divF
+   DataOps::incr(phi, divF, -dt);                              // Makes phi -> phi - dt*divF
 
 .. _Chap:ExplicitDiffusion:
    
@@ -252,10 +281,13 @@ For example, to use an explicit Euler update of a diffusion-only problem, we inc
 
    CdrSolver* solver;
 
-   EBAMRCellData& phi  = solver->getPhi();            // Cell-centered state
-   EBAMRCellData& divD = solver->getScratch();        // Scratch storage in solver
+   EBAMRCellData& phi = solver->getPhi(); // Cell-centered state
+
+   EBAMRCellData divD;
+   amr->allocate(divD, solver->getRealm(), phase::gas, 1);
+
    solver->computeDivD(divD, phi, dt, false, true, true); // Computes divD including BCs
-   DataOps:incr(phi, divD, dt);                           // Makes phi -> phi + dt*divD
+   DataOps::incr(phi, divD, dt);                          // Makes phi -> phi + dt*divD
 
 .. _Chap:ExplicitAdvectionDiffusion:
    
@@ -274,10 +306,13 @@ For example, in order to perform an advection-diffusion advance over a time step
 
    CdrSolver* solver;
 
-   EBAMRCellData& phi  = solver->getPhi();                 // Cell-centered state
-   EBAMRCellData& divJ = solver->getScratch();             // Scratch storage in solver
+   EBAMRCellData& phi = solver->getPhi(); // Cell-centered state
+
+   EBAMRCellData divJ;
+   amr->allocate(divJ, solver->getRealm(), phase::gas, 1);
+
    solver->computeDivJ(divJ, phi, 0.0, dt, false, true, true); // Computes divJ including BCs
-   DataOps:incr(phi, divJ, -dt);                               // makes phi -> phi - dt*divJ
+   DataOps::incr(phi, divJ, -dt);                              // Makes phi -> phi - dt*divJ
 
 Often, time integrators have the option of using implicit or explicit diffusion.
 If the time-evolution is not split (i.e. not using a Strang or Godunov splitting), the integrators will often call ``computeDivJ`` rather than separately calling ``computeDivF`` and ``computeDivD``.
@@ -289,11 +324,11 @@ If you had a split-step Godunov method, the above procedure for a forward Euler 
 
    const Real dt = 1.0;
 
-   solver->computeDivF(...);     // Computes divF = div(n*phi)
-   DataOps:incr(phi, divF, -dt); // makes phi -> phi - dt*divF
+   solver->computeDivF(...);      // Computes divF = div(v*phi)
+   DataOps::incr(phi, divF, -dt); // Makes phi -> phi - dt*divF
 
-   solver->computeDivD(...);     // Computes divD = div(D*nabla(phi))
-   DataOps:incr(phi, divD, dt);  // makes phi -> phi + dt*divD
+   solver->computeDivD(...);      // Computes divD = div(D*nabla(phi))
+   DataOps::incr(phi, divD, dt);  // Makes phi -> phi + dt*divD
 
 However, the cut-cell redistribution dance (flux interpolation, hybrid divergence, and redistribution) would then be performed twice. 
 
@@ -311,7 +346,7 @@ As an example, performing a split-step Godunov method with the Euler rules for e
 
    // Compute phi = phi - dt*div(F)
    solver->computeDivF(divF, phi, ...);
-   DataOps:incr(phi, divF, -dt);        
+   DataOps::incr(phi, divF, -dt);
 
    // Implicit diffusion advance over a time step dt.
    DataOps::copy(phiOld, phi);            
@@ -327,13 +362,19 @@ The class can use either implicit or explicit diffusion using second-order cell-
 In addition, ``CdrMultigrid`` adds two implicit time-integrators, an implicit Euler method and a Crank-Nicholson method.
 
 The ``CdrMultigrid`` layer uses the Helmholtz discretization discussed in :ref:`Chap:Helmholtz`.
-It implements the pure functions required by :ref:`Chap:CdrSolver` but introduces a new pure function
+It implements the pure functions required by :ref:`Chap:CdrSolver` but introduces the pure function
 
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrMultigrid.H
-   :language: c++
-   :lines: 335-348
+.. code-block:: c++
 
-The faces states defined by the above function are used when forming a finite-volume approximation to the divergence operators.
+   virtual void advectToFaces(EBAMRFluxData&       a_facePhi,
+                              const EBAMRCellData& a_phi,
+                              const EBAMRFluxData& a_faceVelocity,
+                              const Real           a_extrapDt,
+                              const Real           a_dt) = 0;
+
+which computes the face-centered states ``a_facePhi`` from the cell-centered states ``a_phi`` and the normal component of the face-centered velocity.
+``a_extrapDt`` is the time step that the states are extrapolated over, and ``a_dt`` is the time step of the update that the face states enter (or zero if they enter no update).
+The face states defined by this function are used when forming a finite-volume approximation to the divergence operators.
 In the simplest case, the face-centered values of :math:`\phi` are formed by an upwind approximation of the cell-centered states.
 
 .. _Chap:CdrCTU:
@@ -427,7 +468,7 @@ where for the superbee slope we have :math:`\Delta_1 = \text{minmod}\left(\Delta
 
    In streamer simulations, the sharpening along the diagonals bends the space-charge layer at the streamer head.
    In axisymmetric simulations this can make a positive streamer branch off the axis into a ring.
-   The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (``CdrCTU.use_ctu = false``, with the donor-cell time step).
+   The minmod limiter does not do this with the transverse terms, and neither does the MC limiter without them (``"use_ctu": false``, with the donor-cell time step).
    For this reason the streamer examples use the minmod limiter.
 
 Embedded boundaries
@@ -435,7 +476,7 @@ ___________________
 
 Where the flow leaves the EB, the EB is an inflow boundary with the state :math:`\phi_{\textrm{EB}} = \max\left(0, -F_{\textrm{EB}}/(\mathbf{v}\cdot\mathbf{n})\right)`, where :math:`F_{\textrm{EB}}` is the EB flux (positive out of the fluid) and :math:`\mathbf{n}` the EB normal pointing into the fluid.
 An EB flux out of the fluid where the flow leaves the EB gives :math:`\phi_{\textrm{EB}} = 0`; the EB flux itself still enters the divergence.
-With ``CdrCTU.eb_inflow_state = true``, this enters the discretization in two places:
+With ``"eb_inflow_state": true``, this enters the discretization in two places:
 
 * The slope of a cut cell on a side that the EB closes uses :math:`\phi_{\textrm{EB}}` as the neighbor, instead of the difference on the other side.
 * The fluid that crosses an outgoing face of a cut cell during a time step comes from the cell only until the flow has carried the EB (a plane through the EB centroid) to the face; after that it is fluid that entered through the EB.
@@ -446,7 +487,7 @@ Without this, a small cut cell where the flow leaves the EB can lose much more m
 Flux correction
 _______________
 
-With ``CdrCTU.flux_correction = true``, the face states are corrected so that the advective update stays non-negative (flux-corrected transport, limited to positivity).
+With ``"flux_correction": true``, the face states are corrected so that the advective update stays non-negative (flux-corrected transport, limited to positivity).
 The first-order CTU states (no slopes) give a non-negative update.
 The difference between the second-order and the first-order states is a correction which can make the update negative.
 For each cell, the corrections that take mass out of it are added up and limited to the mass that the first-order update leaves in the cell.
@@ -482,24 +523,31 @@ Integrators that do not extrapolate in time, such as the Heun method in ``Advect
 Class options
 _____________
 
-When running the ``CdrCTU`` solver the user can adjust the advective algorithm by turning on/off slope limiters and the transverse term through the class options:
-Several options are available for adjusting the behavior of the discretization, as given below:
+When running the ``CdrCTU`` solver the user can adjust the advective algorithm by turning on/off slope limiters and the transverse term through the class options.
+The options of the CDR solvers are set under the ``"*"`` key of ``stepper.cdr``, and apply to every species:
 
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrCTU.options
-   :language: text
+.. code-block:: json
 
+   "stepper": {
+     "cdr": {
+       "type": "CdrCTU",
+       "*": { "slope_limiter": "mc", "use_ctu": true, "plt_vars": ["phi", "vel"] }
+     }
+   }
+
+The options are listed with their defaults and descriptions in :ref:`Chap:ReferenceCdrCTU`.
 We do not discuss all options here, but note the following:
 
-* ``CdrCTU.slope_limiter``, which must be *none*, *minmod*, *mc*, or *superbee*.
-* ``CdrCTU.use_ctu``, which must be *true* or *false*.
+* ``slope_limiter``, which must be ``"none"``, ``"minmod"``, ``"mc"``, or ``"superbee"``.
+* ``use_ctu``, which must be ``true`` or ``false``.
   If setting this to false, transverse terms are turned off the ``CdrCTU`` will use the donor-cell scheme and time step restriction.
 * All options that begin with ``gmg_`` indicate control over how the geometric multigrid algorithm operates, e.g., number of smoothings on each level or the bottom solver type.
-  In particular, ``gmg_reflux_free`` (default ``false``) selects the reflux-free AMR operator, which fills coarse-level coarse-fine interface fluxes by conservatively averaging the fine-level fluxes computed from the composite solution, rather than applying a separate reflux correction step.
+  In particular, ``gmg_coarse_fine_fluxes`` (default ``"reflux"``) selects how the AMR operator obtains the coarse-side fluxes on refinement boundaries: ``reflux`` applies a separate reflux correction step, while ``coarsen`` fills them by conservatively averaging the fine-level fluxes computed from the composite solution.
   The two formulations are mathematically equivalent.
-* ``CdrCTU.plt_vars`` indicate which variables are added to plot files.
-* ``CdrCTU.which_redistribution`` selects the cut-cell stabilization, see :ref:`Chap:ExplicitDivergence`.
-* ``CdrCTU.eb_inflow_state`` and ``CdrCTU.flux_correction`` turn on the EB inflow state and the flux correction described above.
-* ``CdrCTU.bc.*`` set the domain boundary conditions.
+* ``plt_vars`` indicate which variables are added to plot files.
+* ``which_redistribution`` selects the cut-cell stabilization, see :ref:`Chap:ExplicitDivergence`.
+* ``eb_inflow_state`` and ``flux_correction`` turn on the EB inflow state and the flux correction described above.
+* ``bc.x.lo``, ``bc.x.hi``, ``bc.y.lo``, ... set the domain boundary conditions, one of ``"data"``, ``"function"``, ``"wall"``, ``"outflow"`` and ``"solver"``.
   With ``outflow``, the flux through a boundary face is the computed (upwind) advective flux where it leaves the domain; nothing flows in, and there is no diffusive flux.
 
 .. _Chap:CdrGodunov:
@@ -513,7 +561,7 @@ This class borrows from ``Chombo`` internals (specifically, ``EBAdvectLevelInteg
 ``CdrGodunov`` supplies (almost) the same discretization as ``CdrCTU`` with the exception that the underlying discretization can also be used for the incompressible Navier-Stokes equation.
 However, it only supports the monotonized central difference limiter. 
 
-With AMR, ``CdrGodunov`` requires ``AmrMesh.eb_ghost`` :math:`\geq 4`, because ``EBAdvectLevelIntegrator`` fills ghost cells four cells out from each finer grid.
+``CdrGodunov`` uses the patch integrators of Chombo's ``EBAdvectLevelIntegrator`` and fills the ghost cells itself, so it works with the default ``mesh.eb_ghost``.
 
 .. caution::
    
@@ -529,12 +577,15 @@ Using CdrSolver
 Filling the solver
 __________________
 
-In order to obtain mesh data from the ``CdrSolver``, the user should use the following public member functions:
+In order to obtain mesh data from the ``CdrSolver``, the user should use the following public member functions, which return references to the data held by the solver:
 
-.. literalinclude:: ../../../../Source/ConvectionDiffusionReaction/CD_CdrSolver.H
-   :language: c++
-   :lines: 654-701
-   :dedent: 2
+* ``getPhi()`` returns the cell-centered state :math:`\phi` (``EBAMRCellData``).
+* ``getSource()`` returns the source term :math:`S` (``EBAMRCellData``).
+* ``getCellCenteredVelocity()`` returns the cell-centered drift velocity :math:`\mathbf{v}` (``EBAMRCellData``).
+* ``getFaceCenteredDiffusionCoefficient()`` returns the diffusion coefficient on faces (``EBAMRFluxData``).
+* ``getEbCenteredDiffusionCoefficient()`` returns the diffusion coefficient on the embedded boundary (``EBAMRIVData``).
+* ``getEbFlux()`` returns the flux through the embedded boundary (``EBAMRIVData``).
+* ``getDomainFlux()`` returns the flux through the domain boundaries (``EBAMRIFData``).
 
 To set the drift velocities, the user will fill the *cell-centered* velocities.
 Interpolation to face-centered transport fluxes are done by ``CdrSolver`` during the discretization step, so there is normally no need to fill these directly.
@@ -545,15 +596,20 @@ The general way of setting the velocity is to get a direct handle to the velocit
 
    CdrSolver* solver;
    
-   EBAMRCellData& veloCell = solver.getCellCenteredVelocity();
+   EBAMRCellData& veloCell = solver->getCellCenteredVelocity();
 
 Then, ``veloCell`` can be filled with the cell-centered velocity.
-One can use ``DataOps`` functions to fill the data directly using a C++ lambda:
+One can use :doxy:`DataOps <classDataOps>` functions to fill the data directly using a C++ lambda:
 
-.. literalinclude:: ../../../../Source/Utilities/CD_DataOps.H
-   :language: c++
-   :lines: 1457-1471
-   :dedent: 2
+.. code-block:: c++
+
+   static void setValue(EBAMRCellData&                                        a_lhs,
+                        const std::function<RealVect(const RealVect)>&        a_function,
+                        const RealVect&                                       a_probLo,
+                        const Vector<RealVect>&                               a_dx,
+                        const Vector<RefCountedPtr<LayoutData<VoFIterator>>>& a_vofIter);
+
+This sets all ``SpaceDim`` components of ``a_lhs`` from the function, evaluated at the cell centers.
 
 This would typically look something like this:
 
@@ -574,12 +630,14 @@ Adjusting output
 ________________
 
 It is possible to adjust solver output when plotting data.
-This is done through the input file for the class that you're using.
-For example, for the ``CdrCTU`` implementation the following variables are available: 
+This is done with the option ``plt_vars`` in ``stepper.cdr["*"]``.
+For example, for the ``CdrCTU`` implementation the following variables are available:
 
-.. code-block:: text
+.. code-block:: json
 
-   CdrCTU.plt_vars = phi vel src dco ebflux  # Plot variables. Options are 'phi', 'vel', 'dco', 'src'		
+   "cdr": { "type": "CdrCTU", "*": { "plt_vars": ["phi", "vel", "src", "dco", "ebflux"] } }
+
+The options are ``phi``, ``vel``, ``dco``, ``src`` and ``ebflux``.
 
 .. _Chap:CdrSpecies:
 
@@ -593,7 +651,7 @@ However, it does not contain any discretization.
 
 .. note::
 
-   Click `here <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classCdrSpecies.html>`_ for the ``CdrSpecies`` C++ API. 
+   See :doxy:`CdrSpecies <classCdrSpecies>` for the ``CdrSpecies`` C++ API.
 
 The below code block shows an example of how to instantiate a species.
 Here, diffusion code is turned off and the initial data is one everywhere. 

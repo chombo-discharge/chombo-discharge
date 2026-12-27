@@ -1,7 +1,7 @@
 ebg 1
 
 # A live rod electrode, 1 mm across, on the axis, from the upper boundary down towards the seed. The capsule's points
-# are its outer tips, so the rounded tip is at point1, one radius above the centre of the seed.
+# are its outer tips, so the rounded tip is at point1, one radius above the center of the seed.
 param radius = 500E-6
 param point1 = (0, 1.05E-2, 0)
 param point2 = (0, 2.0E-2, 0)

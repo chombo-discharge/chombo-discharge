@@ -16,18 +16,19 @@
 // Our includes
 #include <CD_TimeStepper.H>
 #include <CD_CheckpointData.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 namespace Physics {
 
 /**
- * @brief Namespace for encapsulating the Geometry module — functionality for visualising geometries without any
+ * @brief Namespace for encapsulating the Geometry module — functionality for visualizing geometries without any
  * physics.
  */
 namespace Geometry {
 
 /**
- * @brief Minimal TimeStepper that performs no physics, intended for geometry development and visualisation.
+ * @brief Minimal TimeStepper that performs no physics, intended for geometry development and visualization.
  * @details All lifecycle methods are no-ops. The intended use is to set `Driver.geometry_only=true`
  * in the input script, which causes Driver to write a single plot file of the computational geometry
  * and then exit. This makes it easy to inspect and tune complex EB geometries without building a
@@ -45,6 +46,13 @@ public:
    * @brief Destructor.
    */
   virtual ~GeometryStepper();
+
+  /**
+   * @brief The options of the stepper, which has none.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Set up solvers (no-op).
@@ -107,33 +115,6 @@ public:
   virtual void
   readCheckpointData(CheckpointData& a_checkpoint, const int a_lvl) override;
 #endif
-
-  /**
-   * @brief Get the number of plot variables.
-   * @return Always returns 0.
-   */
-  virtual int
-  getNumberOfPlotVariables() const override;
-
-  /**
-   * @brief Get plot variable names.
-   * @return Always returns an empty vector.
-   */
-  virtual Vector<std::string>
-  getPlotVariableNames() const override;
-
-  /**
-   * @brief Write plot data to output holder (no-op).
-   * @param[in,out] a_output       Output data holder.
-   * @param[in,out] a_icomp        Starting component in a_output.
-   * @param[in]     a_outputRealm  Output realm name.
-   * @param[in]     a_level        Grid level.
-   */
-  virtual void
-  writePlotData(LevelData<EBCellFAB>& a_output,
-                int&                  a_icomp,
-                const std::string&    a_outputRealm,
-                const int             a_level) const override;
 
   /**
    * @brief Compute a time step.

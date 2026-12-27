@@ -35,6 +35,7 @@
 #include <CD_ParticleGhostMask.H>
 #include <CD_IrregularDeposition.H>
 #include <CD_CopyStrategy.H>
+#include <CD_Options.H>
 #include <CD_LoadBalancing.H>
 #include <CD_NamespaceHeader.H>
 
@@ -283,6 +284,13 @@ public:
    */
   EBAMRCellData
   slice(const EBAMRCellData& a_original, const Interval a_variables) const noexcept;
+
+  /**
+   * @brief The options of the mesh, which form the mesh block of a case.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse options. Called during the constructor.
@@ -1310,7 +1318,7 @@ public:
    * @param[out]   a_ebParticles     Particles that intersected the EB (cleared and remapped here).
    * @param[out]   a_domainParticles Particles that intersected the domain faces (cleared and remapped here).
    * @param[in]    a_phase           Phase where the input particles live.
-   * @param[in]    a_bisectionStep   Length of the bisection step.
+   * @param[in]    a_bisectionStep   Length of the bisection step, relative to the smallest grid spacing.
    * @param[in]    a_deleteParticles If true, intersected particles are removed from a_activeParticles.
    * @param[in]    a_nonDeletionModifier Callback applied to each intersected-but-not-deleted particle, given its
    * home leaf and slot index (used e.g. to flag the original particle via a payload column).
@@ -2417,7 +2425,7 @@ public:
   getStateRedistribution(const std::string& a_realm, const phase::which_phase a_phase) const;
 
   /**
-   * @brief Add the mass of each cut cell to its neighbouring cells.
+   * @brief Add the mass of each cut cell to its neighboring cells.
    * @details Used e.g. for the mass that a hybrid particle deposition does not keep in a cut cell. The mass of a cut
    * cell on level l is added to cells on levels l-1, l and l+1, with the weights of the mass redistribution stencils
    * (getMassRedistributionOp). a_phi is a density, so the mass is added as mass per unit volume.
@@ -2469,6 +2477,11 @@ public:
   }
 
 protected:
+  /**
+   * @brief The mesh block as last read, for checking changes when it is re-read.
+   */
+  Case::Json m_caseBlock;
+
   /**
    * @brief Enum for having understandable notation for grid generation
    */
@@ -2683,8 +2696,8 @@ protected:
 
   /**
    * @brief Mirror deposition: smallest permitted eigenvalue ratio of U^T U in the shape-operator fit.
-   * @details Rejects a neighbourhood whose usable cut cells are nearly collinear in the tangent plane -- a ridge, a
-   * fin, or a cylinder whose cut cells run along its axis. The neighbour count alone is necessary but not sufficient.
+   * @details Rejects a neighborhood whose usable cut cells are nearly collinear in the tangent plane -- a ridge, a
+   * fin, or a cylinder whose cut cells run along its axis. The neighbor count alone is necessary but not sufficient.
    */
   Real m_mirrorConditionTolerance;
 
@@ -2797,7 +2810,6 @@ protected:
 
   /**
    * @brief Parse the finest level the geometry is resolved on, AmrMesh.max_eb_depth.
-   * @details An input that still sets the former AmrMesh.max_amr_depth stops the run, naming the new option.
    */
   void
   parseMaxEbDepth();

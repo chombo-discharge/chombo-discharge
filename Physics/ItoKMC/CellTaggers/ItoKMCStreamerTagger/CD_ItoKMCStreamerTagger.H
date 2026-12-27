@@ -23,11 +23,10 @@ namespace ItoKMC {
 /**
  * @brief CellTagger for the ItoKMC module that refines on the ionization coefficient and field curvature.
  * @details Refinement is triggered when @f$ \alpha \cdot \Delta x @f$ exceeds a user-specified threshold or
- * when the normalised curvature of |E| exceeds another threshold. Coarsening uses the same fields with
+ * when the normalized curvature of |E| exceeds another threshold. Coarsening uses the same fields with
  * separate (lower) thresholds.
  */
-template <typename S>
-class ItoKMCStreamerTagger : public ItoKMCFieldTagger<S>
+class ItoKMCStreamerTagger : public ItoKMCFieldTagger
 {
 public:
   /**
@@ -42,7 +41,7 @@ public:
    * @param[in] a_amr Reference to AmrMesh
    */
   ItoKMCStreamerTagger(const RefCountedPtr<ItoKMCPhysics>& a_physics,
-                       const RefCountedPtr<S>&             a_timeStepper,
+                       const RefCountedPtr<ItoKMCStepper>& a_timeStepper,
                        const RefCountedPtr<AmrMesh>&       a_amr) noexcept;
 
   /**
@@ -55,6 +54,13 @@ public:
    */
   virtual void
   parseOptions() noexcept override;
+
+  /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
 
   /**
    * @brief Parse runtime-configurable class options.
@@ -99,7 +105,7 @@ protected:
    * @param[in] a_gradE    grad(|E|) at this cell.
    * @param[in] a_minGradE Minimum |grad(|E|)| over the domain.
    * @param[in] a_maxGradE Maximum |grad(|E|)| over the domain.
-   * @return Per-cell tagging fields [normalised curvature, normalised alpha*dx].
+   * @return Per-cell tagging fields [normalized curvature, normalized alpha*dx].
    */
   virtual Vector<Real>
   computeTagFields(const RealVect& a_pos,
@@ -152,7 +158,5 @@ protected:
 } // namespace Physics
 
 #include <CD_NamespaceFooter.H>
-
-#include <CD_ItoKMCStreamerTaggerImplem.H>
 
 #endif

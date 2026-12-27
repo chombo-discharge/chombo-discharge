@@ -15,7 +15,7 @@
 #include <memory>
 
 // Chombo includes
-#include <ParmParse.H>
+#include <CD_Initialize.H>
 
 // Our includes
 #include <CD_Driver.H>
@@ -44,41 +44,53 @@ check(const bool a_condition, const std::string& a_what)
 }
 
 /**
- * @details Photons are emitted from a Gaussian source exp(-R^2/(2 sigma^2)) centred on the axis, which in three
+ * @details Photons are emitted from a Gaussian source exp(-R^2/(2 sigma^2)) centered on the axis, which in three
  * dimensions puts the variance sigma^2 in each Cartesian component of the emission point. They fly in isotropic
  * directions and are absorbed after exponentially distributed distances with the mean 1/kappa, whose second moment is
- * 2/kappa^2. With R the distance from the centre of the source, the absorbed photons therefore have
+ * 2/kappa^2. With R the distance from the center of the source, the absorbed photons therefore have
  *
  *   <R^2> = 3 sigma^2 + 2/kappa^2.
  *
  * The moment is taken over the deposited density, with the volumes of the bodies of revolution, and compared within a
  * statistical tolerance. *
- * Flights in three dimensions against a sphere centred on the axis then check the EB intersection algorithms: raycast
+ * Flights in three dimensions against a sphere centered on the axis then check the EB intersection algorithms: raycast
  * and bisection must both find where the line first crosses the sphere.
  */
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the AxisymmetricMcPhoto test")
+                                 .add<Real>("tolerance", "Statistical tolerance of the photon counts");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
-  ParmParse pp("RadiativeTransferStepper");
+  const Case::Json stepperBlock = dischargeCase->block("stepper",
+                                                       RadiativeTransferStepper::options(),
+                                                       "RadiativeTransferStepper");
 
-  Real         kappa;
-  Real         sigma;
-  Real         tolerance;
-  Vector<Real> v(SpaceDim);
+  const Real     kappa     = RadiativeTransferStepper::options().value<Real>(stepperBlock, "kappa");
+  const Real     sigma     = RadiativeTransferStepper::options().value<Real>(stepperBlock, "blob_radius");
+  const RealVect v         = RadiativeTransferStepper::options().value<RealVect>(stepperBlock, "blob_center");
+  const Real     tolerance = applicationOptions().value<Real>(applicationBlock(), "tolerance");
 
-  pp.get("kappa", kappa);
-  pp.get("blob_radius", sigma);
-  pp.getarr("blob_center", v, 0, SpaceDim);
-  ParmParse("AxisymmetricMcPhoto").get("tolerance", tolerance);
-
-  check(v[0] == 0.0, "the source must be centred on the axis");
+  check(v[0] == 0.0, "the source must be centered on the axis");
 
   auto compgeom    = RefCountedPtr<ComputationalGeometry>(new ComputationalGeometry());
   auto amr         = RefCountedPtr<AmrMesh>(new AmrMesh());
   auto tagger      = RefCountedPtr<CellTagger>(nullptr);
-  auto timestepper = RefCountedPtr<RadiativeTransferStepper<McPhoto>>(new RadiativeTransferStepper<McPhoto>());
+  auto timestepper = RefCountedPtr<RadiativeTransferStepper>(new RadiativeTransferStepper("McPhoto"));
   auto engine      = RefCountedPtr<Driver>(new Driver(compgeom, timestepper, amr, tagger));
 
   engine->setupAndRun();
@@ -128,7 +140,7 @@ main(int argc, char* argv[])
   check(error <= tolerance, "<R^2> differs from three-dimensional transport");
 
   // Flights from a lattice of starting points, in directions spread over the unit sphere, against a sphere of radius
-  // a centred on the axis. Both EB intersection algorithms must find the first crossing of the three-dimensional line
+  // a centered on the axis. Both EB intersection algorithms must find the first crossing of the three-dimensional line
   // with the sphere. Flights that cross at a grazing angle or pass the sphere within a small margin are skipped.
   const Real                  a      = 0.25;
   const Real                  zc     = 0.1;

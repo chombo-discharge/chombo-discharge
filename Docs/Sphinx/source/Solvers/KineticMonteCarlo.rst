@@ -236,21 +236,23 @@ The :cite:t:`Cao2006` algorithm requires algorithmic specifications as follows:
 Implementation
 --------------
 
-In ``chombo-discharge``, the KMC solver is implemented as
+In ``chombo-discharge``, the KMC solver is implemented as the class template :doxy:`KMCSolver <classKMCSolver>`:
 
-.. literalinclude:: ../../../../Source/KineticMonteCarlo/CD_KMCSolver.H
-   :language: c++
-   :lines: 42-66,82-87
+.. code-block:: c++
 
-Here, the template parameters are:
+   template <typename R, typename State, typename T = long long>
+   class KMCSolver;
+
+It is constructed from a list of reactions, ``KMCSolver<R, State, T>::ReactionList``, which is a ``std::vector<std::shared_ptr<const R>>``.
+The template parameters are:
 
 * ``R`` is the type of reaction to advance with.
 * ``State`` is the state vector that the KMC and reactions will advance.
-* ``T`` is the internal floating point or integer representation.
+* ``T`` is the internal integer representation of populations and reaction counts. It must be a signed integer type, and must agree across ``R``, ``State`` and ``KMCSolver``.
 
 .. tip::
 
-   The ``KMCSolver`` C++ API is found at `<https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classKMCSolver.html>`_.
+   The ``KMCSolver`` C++ API is found at :doxy:`KMCSolver <classKMCSolver>`.
 
 ``KMCSolver`` is designed to operate with the possibility of separating the solver from the reaction and state types.
 Several template constraints exist on the reaction type ``R`` as well as the state type ``State``.
@@ -260,10 +262,9 @@ _____
 
 The ``State`` representation *must* have a member function
 
-.. literalinclude:: ../../../../Source/KineticMonteCarlo/CD_KMCSingleState.H
-   :language: c++
-   :lines: 95-100
-   :dedent: 2
+.. code-block:: c++
+
+   bool isValidState() const;
 
 This function should return true if the state is a valid one (e.g., no negative populations) and false otherwise. 
 The functionality is used when using the hybrid advancement algorithm, see :ref:`Chap:KMCHybridAdvance`.
@@ -273,10 +274,25 @@ ___________
 
 The reaction representation ``R`` *must* have the following member functions:
 
-.. literalinclude:: ../../../../Source/KineticMonteCarlo/CD_KMCSingleStateReaction.H
-   :language: c++
-   :lines: 75-116
-   :dedent: 2
+.. code-block:: c++
+
+   // Population of a reactant in the state
+   static T population(const Reactant& a_reactant, const State& a_state);
+
+   // Reaction propensity for the state
+   Real propensity(const State& a_state) const;
+
+   // Number of times the reaction can fire before it exhausts one of its reactants
+   T computeCriticalNumberOfReactions(const State& a_state) const;
+
+   // The reactants involved in the reaction, in any container
+   const std::list<Reactant>& getReactants() const;
+
+   // Advance the state by the number of reactions
+   void advanceState(State& a_state, const T& a_numReactions) const;
+
+Here, ``Reactant`` is whatever type the reaction uses to identify a reactant (an index, for example).
+:doxy:`KMCSingleStateReaction <classKMCSingleStateReaction>` is an implementation of these requirements.
 
 These template requirements exist so that users can define their states independent of their reactions.
 Likewise, reactions can be defined to operate flexibly on state, and the ``KMCSolver`` can be defined without deep restrictions on the states and reactions that are used. 
@@ -337,14 +353,14 @@ Using ``MyState`` above as an example, a minimal reaction that can advance :math
       }      
 
       // Get population
-      long long population(const size_t& a_reactant, const MyState& a_state) {
+      static long long population(const size_t& a_reactant, const MyState& a_state) {
          return a_state.m_populations[a_reactant];
       }
 
       // Advance state with reaction A -> B
-      void advanceState(const MyState& s, const long long& numReactions) const {
-         s.populations[m_A] -= numReactions;
-         s.populations[m_B] += numReactions;
+      void advanceState(MyState& s, const long long& numReactions) const {
+         s.m_populations[m_A] -= numReactions;
+         s.m_populations[m_B] += numReactions;
       }
 
    protected:
@@ -358,26 +374,35 @@ ____________________
 Many advancement routines for the ``KMCSolver`` are defined internally.
 The most general one that uses the hybrid advance is
 
-.. literalinclude:: ../../../../Source/KineticMonteCarlo/CD_KMCSolver.H
-   :language: c++
-   :lines: 439-449
-   :dedent: 2
+.. code-block:: c++
+
+   void advanceHybrid(State& a_state, Real a_dt, const KMCLeapPropagator& a_leapPropagator) const;
+
+which advances ``a_state`` over the time ``a_dt`` with the :cite:t:`Cao2006` hybrid algorithm, possibly with substeps.
+The leap propagator (:doxy:`KMCLeapPropagator <CD__KMCSolver_8H>`) is one of ``ExplicitEuler`` (regular tau leaping), ``Midpoint`` (Gillespie's midpoint method), ``PRC`` (Hu and Li's Poisson random correction method) or ``ImplicitEuler`` (implicit Euler tau leaping).
 
 When using the hybrid algorithm, the user should set the hybrid solver parameters through the function
 
-.. literalinclude:: ../../../../Source/KineticMonteCarlo/CD_KMCSolver.H
-   :language: c++
-   :lines: 115-129
-   :dedent: 2
+.. code-block:: c++
+
+   void setSolverParameters(T a_numCrit, T a_numSSA, T a_maxIter, Real a_eps, Real a_SSAlim, Real a_exitTol);
+
+where
+
+* ``a_numCrit`` is :math:`N_{\textrm{crit}}`: a reaction is critical if it can fire fewer than this many times before it depletes one of its reactants.
+* ``a_numSSA`` is the maximum number of SSA steps to run when switching from tau leaping to SSA.
+* ``a_maxIter`` and ``a_exitTol`` are the maximum number of iterations and the exit tolerance of the implicit solver.
+* ``a_eps`` is :math:`\epsilon`, the maximum permitted change in the propensities when tau leaping the non-critical reactions.
+* ``a_SSAlim`` is the threshold for switching from tau leaping of the non-critical reactions to SSA for all reactions.
 
 State and reaction examples
 ---------------------------
 
 ``chombo-discharge`` maintains some states and reaction methods that can be useful when solving problems with ``KMCSolver``.
-The following two implementations are currently in use:
+The following two implementations are available:
 
-#. ``KMCSingleState``, see the `KMCSingleState C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classKMCSingleState.html>`_ and the `KMCSingleStateReaction C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classKMCSingleStateReaction.html>`_.
-#. ``KMCDualState``, see the `KMCDualState C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classKMCDualState.html>`_ and the `KMCDualStateReaction C++ API <https://chombo-discharge.github.io/chombo-discharge/doxygen/html/classKMCDualStateReaction.html>`_.
+#. ``KMCSingleState``, see the :doxy:`KMCSingleState C++ API <classKMCSingleState>` and the :doxy:`KMCSingleStateReaction C++ API <classKMCSingleStateReaction>`.
+#. ``KMCDualState``, see the :doxy:`KMCDualState C++ API <classKMCDualState>` and the :doxy:`KMCDualStateReaction C++ API <classKMCDualStateReaction>`.
 
 Verification
 ------------

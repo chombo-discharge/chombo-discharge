@@ -18,7 +18,6 @@
 // Chombo includes
 #include <CH_Timer.H>
 #include <MayDay.H>
-#include <ParmParse.H>
 #include <BoxIterator.H>
 #include <EBArith.H>
 
@@ -39,9 +38,6 @@ PetscHelmholtzOp::PetscHelmholtzOp() noexcept
   m_matrix    = nullptr;
   m_alpha     = 0.0;
   m_beta      = 0.0;
-
-  ParmParse pp("PetscHelmholtzOp");
-  pp.query("verbose", m_verbose);
 }
 
 PetscHelmholtzOp::~PetscHelmholtzOp() noexcept
@@ -645,7 +641,7 @@ PetscHelmholtzOp::fillMatrix() noexcept
               const FaceIndex& face = faces[0];
 
               if (!domain.contains(ivNeigh) && isIrregular) {
-                // Domain face of a cut cell: the domain BC fluxes of the face and its neighbouring domain face,
+                // Domain face of a cut cell: the domain BC fluxes of the face and its neighboring domain face,
                 // interpolated to the face centroid, as EBHelmholtzDomainBC does.
                 const Real factor = m_beta * s * this->getBcoef(iv, dir, side, lvl, din, phase) *
                                     ebisbox.areaFrac(face) / dx[dir] * faceWeight;
@@ -982,7 +978,7 @@ PetscHelmholtzOp::addBoundaryConditionsToRHS(Vec& a_rhs, const EBAMRIVData& a_si
               }
 
               if (ebisbox.isIrregular(iv)) {
-                // Domain face of a cut cell: the boundary data of the face and its neighbouring domain face, each with
+                // Domain face of a cut cell: the boundary data of the face and its neighboring domain face, each with
                 // its own w_B, interpolated to the face centroid as in fillMatrix.
                 const FaceStencil interp = EBArith::getInterpStencil(faces[0], coveredCells, ebisbox, domain);
 

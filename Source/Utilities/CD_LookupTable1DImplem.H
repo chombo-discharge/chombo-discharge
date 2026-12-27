@@ -379,7 +379,7 @@ LookupTable1D<T, N, I>::getIndexLo(const T& a_x) const
 
   // The caller reads BOTH idxLo and idxLo + 1, so idxLo has to be the low end of a real interval. At
   // a_x == xmax it is not: the grid is built so that (xmax - x0)/delta and log10(xmax/x0)/delta are
-  // both exactly numPoints - 1, which puts the upper neighbour one past the end of m_structuredData.
+  // both exactly numPoints - 1, which puts the upper neighbor one past the end of m_structuredData.
   // Whether the division lands exactly on numPoints - 1 or a hair below is round-off, so the resulting
   // out-of-bounds read fired for some grids and not others -- e.g. 4 points over one decade, but not
   // 50 points over three. Clamping to the last interval is correct in both directions: linear
