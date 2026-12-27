@@ -20,12 +20,16 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_CdrSpecies.H>
 #include <CD_CdrDomainBC.H>
 #include <CD_EBRedistribution.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -34,9 +38,16 @@
  * @details On domain edges/faces, the user can select between various ways of setting the domain boundary conditions
  * (e.g. wall, data-based, function-based, outflow).
  */
-class CdrSolver
+class CdrSolver : public Solver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<CdrSolver>&
+  registry();
+
   /**
    * @brief Default constructor.
    * @note This sets the realm to primal and populates the domain flux functions (with zero-fluxes, i.e. wall BCs)
@@ -79,6 +90,14 @@ public:
    */
   virtual void
   parseOptions() = 0;
+
+  /**
+   * @brief The options every CDR solver has, to which a solver adds its own.
+   * @param[in] a_name Name of the table, the class name.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name);
 
   /**
    * @brief Parse runtime options
@@ -169,8 +188,8 @@ public:
    * @param[in]  a_phi              Cell-centered state
    * @param[in]  a_extrapDt         Time step to extrapolate the face states over. Pass the full time step of
    * the update: the face reconstruction is phi + 0.5*(1 - v*a_extrapDt/dx)*slope, so the argument enters as
-   * twice the time actually extrapolated over, and the full step is what centres the flux at the half step.
-   * Pass 0.0 to disable time-centring, which is what callers running their own multi-stage integration want.
+   * twice the time actually extrapolated over, and the full step is what centers the flux at the half step.
+   * Pass 0.0 to disable time-centering, which is what callers running their own multi-stage integration want.
    * Only affects the advective term; for CdrCTU it also scales the transverse (CTU) correction.
    * @param[in]  a_dt               Time step of the update that the result is used in, phi^{n+1} = phi^n - a_dt*divJ,
    * with phi^n = a_phi. The cut-cell stabilization can depend on it (see EBRedistribution), so the result must only be
@@ -197,8 +216,8 @@ public:
    * @param[in]  a_phi              Cell-centered state
    * @param[in]  a_extrapDt         Time step to extrapolate the face states over. Pass the full time step of
    * the update: the face reconstruction is phi + 0.5*(1 - v*a_extrapDt/dx)*slope, so the argument enters as
-   * twice the time actually extrapolated over, and the full step is what centres the flux at the half step.
-   * Pass 0.0 to disable time-centring, which is what callers running their own multi-stage integration want.
+   * twice the time actually extrapolated over, and the full step is what centers the flux at the half step.
+   * Pass 0.0 to disable time-centering, which is what callers running their own multi-stage integration want.
    * Only affects the advective term; for CdrCTU it also scales the transverse (CTU) correction.
    * @param[in]  a_dt               Time step of the update that the result is used in, phi^{n+1} = phi^n - a_dt*divF,
    * with phi^n = a_phi. The cut-cell stabilization can depend on it (see EBRedistribution), so the result must only be
@@ -562,6 +581,16 @@ public:
   getNumberOfPlotVariables() const;
 
   /**
+   * @brief The variables this solver publishes: the density, the diffusion coefficient, the source term, the velocity
+   * and the flux into the EB.
+   * @details The diffusion coefficient is published only if the solver is diffusive, the velocity only if it is mobile,
+   * and the EB flux only if it is either.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Compute the largest possible diffusive time step (for explicit methods)
    * @details This computes dt = dx/sum(|vx| + |vy| + |vz|), minimized over all grid levels and patches.
    * @note This is the appropriate time step routine for explicit advection solvers.
@@ -776,12 +805,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name.
-   * @details This will be different for different implementations of CdrSolver
-   */
-  std::string m_className;
 
   /**
    * @brief Realm where this solver is registered
@@ -1157,6 +1180,12 @@ protected:
    */
   virtual void
   parseDivergenceComputation();
+
+  /**
+   * @brief Parse the verbosity of the solver.
+   */
+  virtual void
+  parseVerbosity();
 
   /**
    * @brief Parse slope regrid

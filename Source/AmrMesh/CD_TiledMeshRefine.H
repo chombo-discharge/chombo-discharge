@@ -40,7 +40,7 @@
  * compact representation is gathered across MPI ranks -- the intermediate memory scales with the refined
  * surface plus the box count, not the refined volume. Full super-tiles become one (max_block_size) box each;
  * partial super-tiles are packed into variable-sized boxes by packTiles. When max_block_size == min_block_size
- * every super-tile is a single tile and the output is one box per tile (legacy behaviour).
+ * every super-tile is a single tile and the output is one box per tile (legacy behavior).
  */
 class TiledMeshRefine
 {
@@ -57,7 +57,7 @@ public:
    * @param[in] a_tileSize       Tile size (= minimum block size, in cells)
    * @param[in] a_maxBlockSize     Maximum box size (in cells). Tiles are merged into boxes no larger than
    *                             this per direction. Must be a multiple of a_tileSize. When equal to
-   *                             a_tileSize the output is one box per tile (legacy behaviour).
+   *                             a_tileSize the output is one box per tile (legacy behavior).
    */
   TiledMeshRefine(const ProblemDomain& a_coarsestDomain,
                   const Vector<int>&   a_refRatios,
@@ -220,7 +220,7 @@ protected:
    * @brief Turn the super-tile representation into boxes.
    * @details Full super-tiles become one (max_block_size) box each; partial super-tiles are packed into
    * variable-sized boxes by packTiles. When max_block_size == min_block_size every super-tile is a single
-   * tile and this emits one box per tile (legacy behaviour). Super-tiles are visited in sorted-key order
+   * tile and this emits one box per tile (legacy behavior). Super-tiles are visited in sorted-key order
    * so the box list is identical on every rank.
    * @param[out] a_boxes  Grid boxes generated from the tiles
    * @param[in]  a_tiles  Representation to convert

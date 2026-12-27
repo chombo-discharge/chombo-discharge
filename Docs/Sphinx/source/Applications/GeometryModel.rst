@@ -3,32 +3,38 @@
 Geometry
 ========
 
-Functionality
--------------
+The geometry module solves nothing.
+Its time stepper, :doxy:`GeometryStepper <classPhysics_1_1Geometry_1_1GeometryStepper>`, implements :ref:`Chap:TimeStepper` with empty functions: it has no solvers, no data, no cell tagger and no plot variables of its own, and its ``advance`` returns an infinite time step.
+What remains is the work of the :ref:`Chap:Driver`: reading the geometry (an ``.ebg`` file, see :ref:`Chap:ComputationalGeometry`), building the embedded boundaries, refining the grid around the electrodes and dielectrics, and writing the result.
+This makes it the quickest way to develop and inspect a new geometry.
 
-The ``GeometryStepper`` class is a solver-less class used for supporting the development of new geometries, which are ``.ebg`` files read by :ref:`Chap:ComputationalGeometry`.
-``GeometryStepper`` implements :ref:`Chap:TimeStepper` without any true functionality.
-E.g., calling the ``advance`` method simply returns an infinitely large time step, and ``GeometryStepper`` provides no I/O functionality or cell refinement functionality.
+In a case file, ``GeometryStepper`` is selected by its type and takes no other settings:
 
-.. important::
+.. code-block:: json
 
-   Using ``GeometryStepper`` is the simplest way of creating new geometries since all other functionality other than geometry generation is essentially turned off.
+   "stepper": {"type": "GeometryStepper"}
+
+With ``"max_steps": 0`` in the ``driver`` block, the run builds the geometry and the grids, writes one plot file and stops.
+The driver variables that the plot file holds are chosen by ``driver.plot_vars``; ``"levelset"`` shows the level-set functions of the gas and solid phases and ``"ranks"`` the rank that owns each box.
+The refinement comes from ``driver.refine_electrodes``, ``driver.refine_dielectrics`` and ``driver.refine_angles``.
+
+.. tip::
+
+   Any case can also build only its geometry, without setting up its time stepper, with ``driver.geometry_only`` set to true.
+   ``GeometryStepper`` is the module for cases that have nothing else.
 
 Setting up a new problem
 ------------------------
 
-To set up a new problem, using the Python setup tools in :file:`$DISCHARGE_HOME/Physics/Geometry` is the simplest way.
-A full description is available in the ``README.md`` contained in the folder:
-
-.. literalinclude:: ../../../../Physics/Geometry/README.md
-   :language: markdown
-	      
-To see available setup options, use
+Start a case directory from the template of the module:
 
 .. code-block:: bash
 
-   python setup.py --help
+   discharge new Geometry mycase
 
-The new application holds :file:`template.ebg`, a starting geometry to edit.
-Set ``ComputationalGeometry.file = template.ebg`` in its input file and run it to see the grids.
+The template, :file:`$DISCHARGE_HOME/Physics/Geometry/Templates/case.json`, reads a rod electrode and a dielectric from :file:`roddielectric2d.ebg` and plots the level set and the MPI ranks.
+:file:`$DISCHARGE_HOME/Source/Geometry/template.ebg` is a starting geometry to edit.
+Copy it into the case directory, set ``geometry.file`` to it, and run the case to see the grids.
 Writing a geometry is described in :ref:`Chap:EBGFile`.
+
+The regression tests in :file:`$DISCHARGE_HOME/Exec/Tests/Geometry` are a collection of geometries, most of them run with this module.

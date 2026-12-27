@@ -17,20 +17,31 @@
 #include <functional>
 
 // Our includes
+#include <CD_Registry.H>
+#include <CD_Options.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_AmrMesh.H>
 #include <CD_RtSpecies.H>
 #include <CD_Location.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
  * @brief Abstract RTE solver class for doing various kinds of radiative transfer equations. This class
  * is a pure class and it is basically just an interface.
  */
-class RtSolver
+class RtSolver : public Solver
 {
 public:
+  /**
+   * @brief The classes that can be this solver, by name.
+   * @return The registry.
+   */
+  static const Registry<RtSolver>&
+  registry();
+
   /**
    * @brief Constructor
    */
@@ -46,7 +57,7 @@ public:
    * @return m_name
    */
   virtual std::string
-  getName();
+  getName() const;
 
   /**
    * @brief Get the realm where the solver lives.
@@ -60,6 +71,14 @@ public:
    */
   virtual void
   parseOptions() = 0;
+
+  /**
+   * @brief The options every radiative transfer solver has, to which a solver adds its own.
+   * @param[in] a_name Name of the table, the class name.
+   * @return The options.
+   */
+  static Options
+  baseOptions(const std::string& a_name);
 
   /**
    * @brief Parse runtime options
@@ -304,6 +323,13 @@ public:
   getPlotVariableNames() const;
 
   /**
+   * @brief The variables this solver publishes: the isotropic photon density and the source term.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
+
+  /**
    * @brief Write output data to a_output
    * @param[in,out] a_output      Output data holder.
    * @param[in]    a_outputRealm Realm where a_output belongs
@@ -436,11 +462,6 @@ protected:
    * @brief Name for this solver.
    */
   std::string m_name = "RtSolver";
-
-  /**
-   * @brief Class name -- needed because inherited classes will be named different.
-   */
-  std::string m_className = "RtSolver";
 
   /**
    * @brief Cached state used for regridding

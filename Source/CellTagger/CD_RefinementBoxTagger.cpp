@@ -35,14 +35,41 @@ RefinementBoxTagger::~RefinementBoxTagger() noexcept
   CH_TIME("RefinementBoxTagger::~RefinementBoxTagger");
 }
 
+const Options&
+RefinementBoxTagger::options()
+{
+  static const Options
+    table = Options("RefinementBoxTagger", "Refines boxes to given levels")
+              .add<int>("verbosity",
+                        "Amount of diagnostic output from the cell tagger; above 5 every function call is traced")
+              .defaultValue(-1)
+              .add<int>(
+                "buffer",
+                "Number of cells by which the tagged region is grown on each level before the finer grids are built")
+              .defaultValue(0)
+              .minimum(0)
+              .list(
+                "ref_boxes",
+                CellTagger::refBoxOptions(),
+                "Regions, given by their lower and upper corners, that are refined to at least the given level. At least "
+                "one box is needed");
+
+  return table;
+}
+
 void
 RefinementBoxTagger::parseOptions()
 {
   CH_TIME("RefinementBoxTagger::parseOptions");
 
+  this->readCaseBlock(RefinementBoxTagger::options(), "RefinementBoxTagger");
   this->parseVerbosity();
   this->parseRefinementBoxes();
   this->parseBuffer();
+
+  if (this->option<Case::Json>("ref_boxes").empty()) {
+    MayDay::Error("RefinementBoxTagger -- stepper.tagger.ref_boxes needs at least one box");
+  }
 }
 
 void

@@ -48,6 +48,13 @@ public:
   FieldSolverGMG();
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Disallowed copy constructor.
    * @param[in] a_other Other solver
    */
@@ -437,6 +444,20 @@ protected:
   EllipticSolverChain::KrylovSolver<MFCellFAB> m_krylov;
 
   /**
+   * @brief Add the multigrid cycle options to a table.
+   * @param[in,out] a_table The table.
+   */
+  static void
+  addMultigridOptions(Options& a_table);
+
+  /**
+   * @brief Add the EB stencil options to a table.
+   * @param[in,out] a_table The table.
+   */
+  static void
+  addStencilOptions(Options& a_table);
+
+  /**
    * @brief Parse the multigrid cycle settings: smoothing, iterations, tolerances, smoother, bottom solver and cycle
    * type.
    */
@@ -444,8 +465,8 @@ protected:
   parseMultigridSettings();
 
   /**
-   * @brief Parse the order and the least-squares weight of the EB stencils (gmg_bc_order, gmg_bc_weight,
-   * gmg_jump_order, gmg_jump_weight).
+   * @brief Parse the order and the least-squares weight of the EB stencils (bc_order, bc_weight,
+   * jump_order, jump_weight).
    */
   virtual void
   parseStencilSettings();

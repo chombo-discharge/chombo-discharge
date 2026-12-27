@@ -3,9 +3,8 @@
 ``Chombo-3`` basics
 ===================
 
-To fully understand this documentation the user should be familiar with ``Chombo``.
-This documentation uses class names from ``Chombo`` and the most relevant ``Chombo`` data structures are summarized here.
-What follows is a *very* brief introduction to these data structures, for in-depth explanations please see the `Chombo manual <https://github.com/applied-numerical-algorithms-group-lbnl/Chombo_3.2/tree/master/doc>`_.
+The C++ parts of this documentation use class names from ``Chombo``.
+This page is a brief introduction to the most relevant ``Chombo`` data structures; for in-depth explanations see the `Chombo manual <https://github.com/applied-numerical-algorithms-group-lbnl/Chombo_3.2/tree/master/doc>`_.
 
 Real
 ----
@@ -40,15 +39,16 @@ Box
 
 The ``Box`` object describes a box in Cartesian space.
 The boxes are indexed by the low and high corners, both of which are an ``IntVect``.
-The ``Box`` may be cell-centered or face-centered.
-To turn a cell-centered ``Box`` into a face-centered box one would do
+A ``Box`` may be cell-centered, face-centered in one direction, or node-centered.
+For example
 
 .. code-block:: c++
 
-   Box bx(IntVect::Zero, IntVect::Unit); // Default constructor give cell centered boxes
-   bx.surroundingNodes():                // Now a cell-centered box
+   Box bx(IntVect::Zero, IntVect::Unit); // A cell-centered box
+   bx.surroundingNodes();                // Now the node-centered box around those cells
+   bx.enclosedCells();                   // Cell-centered again
 
-This will increase the box dimensions by one in each coordinate direction, and set the centering to face centered.
+``surroundingNodes`` grows the box by one in every direction and makes it node-centered; ``surroundingNodes(dir)`` does the same in one direction, which gives the faces normal to ``dir``.
 
 ``Box`` is frequently used throughout ``chombo-discharge`` when iterating over grid cells.
 
@@ -67,7 +67,7 @@ A ``VoFIterator`` is an object designed to iterate over the irregular cells, and
 Vector
 ------
 
-``Vector<T>`` is a one-dimensional array with constant-time random access and range checking.
+``Vector<T>`` is a one-dimensional array with constant-time random access, range checked in debug builds.
 It uses ``std::vector`` under the hood and can access the most commonly used ``std::vector`` functionality through the public member functions.
 E.g. to obtain an element in the vector
 
@@ -107,29 +107,21 @@ The constructor is
 
 In simple terms,  ``DisjointBoxLayout`` is the decomposed grid on each level in which MPI ranks have unique ownership of specific parts of the grid.
 
-The ``DisjointBoxLayout`` is not a distributed data structure, and each MPI rank knows about all the boxes and the box ownership on the entire AMR level.
-However, ranks will only allocate data on the part of the grid that they own. 
-Data iterators also exist, and the most common is to use iterators that only iterate over its own part of the ``DisjointBoxLayout``.
+The ``DisjointBoxLayout`` is not distributed: every MPI rank knows all the boxes of the level and who owns them, but allocates data only on the boxes it owns.
+A ``DataIterator`` visits the boxes the rank owns, and a ``LayoutIterator`` visits all the boxes of the level:
 
 .. code-block:: c++
 
-   DisjointBoxLayout dbl;
-   for (DataIterator dit(dbl); dit.ok(); ++dit){
-      // Do something
+   for (DataIterator dit = dbl.dataIterator(); dit.ok(); ++dit) {
+     // A box that this rank owns, dbl[dit()]
    }
 
-Each MPI rank will then iterate *only* over the part of the grid where it has ownership.
-
-A related data iterator is ``LayoutIterator``, which will iterate over all boxes in the grid:
-
-.. code-block:: c++
-
-   for (LayoutIterator lit = dbl.layoutIterator(); dit.ok(); ++dit){
-      // Do something
+   for (LayoutIterator lit = dbl.layoutIterator(); lit.ok(); ++lit) {
+     // Any box of the level, dbl[lit()]; its data may live on another rank
    }
 
-This is typically used if one wants to do some global operations, e.g., count the number of cells in the grid.
-However, trying to use ``LayoutIterator`` to retrieve data that was allocated by different MPI rank is an error. 
+A ``LayoutIterator`` is used for global operations such as counting the cells of a level; reading data through it that another rank owns is an error.
+In ``chombo-discharge``, loops over the owned boxes are written as OpenMP loops over the indices of the ``DataIterator``, see :ref:`Chap:MeshIteration`.
    
 
 LevelData
@@ -142,13 +134,12 @@ The data is distributed with the domain decomposition specified by ``DisjointBox
 The ``LevelData<T>`` object provides the domain decomposition method in ``Chombo`` and ``chombo-discharge``.
 Often, ``T`` is an ``EBCellFAB``.
 
-To iterate over ``LevelData<T>`` one will use the data iterator above: 
+The data of a box is reached by indexing with the iterator:
 
 .. code-block:: c++
 
-   LevelData<T> myData;
-   for (DataIterator dit(dbl); dit.ok(); ++dit){
-      T& = myData[dit()];
+   for (DataIterator dit = dbl.dataIterator(); dit.ok(); ++dit) {
+     T& boxData = myData[dit()];
    }
 
 ``LevelData<T>`` also includes the concept of ghost cells and exchange operations.
@@ -167,8 +158,8 @@ To obtain the EB-information for a specific grid patch, one will call:
 .. code-block:: c++
 
    EBISLayout ebisl;
-   for (DataIterator dit(dbl); dit.ok(); ++dit){
-      EBISBox& ebisbox = ebisl[dit()];
+   for (DataIterator dit = dbl.dataIterator(); dit.ok(); ++dit) {
+     const EBISBox& ebisbox = ebisl[dit()];
    }
 
 where ``EBISBox`` contains the geometric information over only one grid patch.
@@ -185,15 +176,15 @@ As an example, to iterate over all the cut-cells defined for a cell-centered dat
    EBISLayout ebisl;
 
    // Iterate over all the patches on a grid level.
-   for (DataIterator dit(dbl); dit.ok(); ++dit){
+   for (DataIterator dit = dbl.dataIterator(); dit.ok(); ++dit){
       const Box      cellBox = dbl[dit()];
-      const EBISBox& ebisbox = ebisl [dit()];
+      const EBISBox& ebisbox = ebisl[dit()];
 
       EBCellFAB& patchData = myData[dit()];      
 
       // Get all the cut-cells in the grid patch
-      const IntVectSet& ivs = ebisbox.getIrregIVS(cellBox);
-      const EBGraph&        = ebisbox.getEBGraph();
+      const IntVectSet ivs     = ebisbox.getIrregIVS(cellBox);
+      const EBGraph&   ebgraph = ebisbox.getEBGraph();
 
       // Define a VoFIterator for the cut-cells and iterate over all the cut-cells.
       for (VoFIterator vofit(ivs, ebgraph); vofit.ok(); ++vofit){
@@ -220,4 +211,5 @@ To implement a new implicit function, the user must inherit from ``BaseIF`` and 
 
    virtual Real BaseIF::value(const RealVect& a_point) const = 0;
 
-The implementation should return a positive value if the point ``a_point`` is inside the object and a negative value otherwise.
+In ``chombo-discharge`` the function of an object is positive inside the object and negative outside it.
+``Chombo`` generates the cut cells of the region where the function is negative, so the gas phase is described by a function that is negative outside every electrode and dielectric (see :ref:`Chap:ComputationalGeometry`).

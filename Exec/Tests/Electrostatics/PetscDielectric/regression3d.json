@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 10,
+    "regrid_interval": 10,
+    "checkpoint_interval": 10,
+    "max_steps": 0,
+    "output_name": "petscdielectric3d",
+    "plot_vars": [],
+    "refine_electrodes": -1,
+    "refine_dielectrics": -1
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [32, 32, 32],
+    "max_eb_depth": 1,
+    "ref_rat": [2, 2, 2, 2, 2, 2]
+  },
+  "geometry": {
+    "file": "roddielectric3d.ebg"
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverGMG",
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.lo": ["neumann", 0.0],
+      "bc.y.hi": ["neumann", 0.0],
+      "bc.z.lo": ["dirichlet", 0.0],
+      "bc.z.hi": ["dirichlet", 1.0],
+      "plot_vars": ["phi", "rho", "E", "sigma"],
+      "solver": ["gmg", "gmres"],
+      "krylov_retry_interval": 1,
+      "gmg_verbosity": 10,
+      "gmg_pre_smooth": 12,
+      "gmg_post_smooth": 12,
+      "gmg_precond_smooth": 40,
+      "gmg_min_iter": 5,
+      "gmg_max_iter": 32,
+      "gmg_exit_tol": 1e-10,
+      "gmg_min_cells": 8,
+      "bc_order": 1,
+      "bc_weight": 4,
+      "jump_order": 1,
+      "jump_weight": 4,
+      "gmg_reduce_order": false,
+      "gmg_bottom_solver": ["simple", 40],
+      "gmg_smoother": ["red_black"]
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plot_vars": ["phi"]
+    },
+    "rho": {
+      "kind": "expression",
+      "expr": "1e-10 * exp(-((pos.x + 0.5) * (pos.x + 0.5) + (pos.y + 0.5) * (pos.y + 0.5) + (pos.z + 0.5) * (pos.z + 0.5)) / (2 * 0.25 * 0.25))"
+    },
+    "sigma": {
+      "kind": "constant",
+      "value": 1e-10
+    }
+  },
+  "app": {
+    "amg": {
+      "type": "FieldSolverAMG",
+      "verbosity": 2,
+      "bc.x.lo": ["neumann", 0.0],
+      "bc.x.hi": ["neumann", 0.0],
+      "bc.y.lo": ["neumann", 0.0],
+      "bc.y.hi": ["neumann", 0.0],
+      "bc.z.lo": ["dirichlet", 0.0],
+      "bc.z.hi": ["dirichlet", 1.0],
+      "plot_vars": ["phi", "rho", "E"],
+      "use_regrid_slopes": true,
+      "ksp_type": "gmres",
+      "ksp_gmres_restart": 30,
+      "pc_type": "gamg",
+      "amg_smoother_ksp": "chebyshev",
+      "amg_smoother_pc": "sor",
+      "amg_smoother_its": 2,
+      "gamg_threshold": 0.02,
+      "gamg_aggressive_coarsening": 1,
+      "ksp_rtol": 1e-10,
+      "ksp_atol": 1e-50,
+      "ksp_max_iter": 200,
+      "petsc_verbosity": -1,
+      "kappa_source": true,
+      "eb_order": 1,
+      "eb_weight": 4,
+      "jump_bc": "natural"
+    },
+    "max_difference": 1e-06,
+    "write_plot_files": true,
+    "sigma": 1e-12
+  }
+}

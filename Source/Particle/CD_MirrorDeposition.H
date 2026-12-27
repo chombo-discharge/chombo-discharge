@@ -113,7 +113,7 @@ enum class Refusal
 
   /**
    * @brief The Jacobian's denominator came too close to zero.
-   * @details 1 + 2*H*d + K*d^2 vanishes at d = -1/c_i, i.e. at the centre of curvature of a concave surface. The
+   * @details 1 + 2*H*d + K*d^2 vanishes at d = -1/c_i, i.e. at the center of curvature of a concave surface. The
    * image is then on top of the focus and its weight is unbounded.
    */
   SmallDenominator,
@@ -124,7 +124,7 @@ enum class Refusal
   LargeJacobian,
 
   /**
-   * @brief The Jacobian came out non-positive, i.e. the reflection is past the surface's centre of curvature.
+   * @brief The Jacobian came out non-positive, i.e. the reflection is past the surface's center of curvature.
    */
   NonPositiveJacobian
 };

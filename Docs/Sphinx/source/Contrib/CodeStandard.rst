@@ -3,155 +3,120 @@
 Code standard
 =============
 
-When submitting new code to ``chombo-discharge``, the following guidelines below should be followed.
+New code in ``chombo-discharge`` follows the conventions below.
+The tools that enforce them (``clang-format``, ``reuse``, ``codespell``, Doxygen with warnings as errors) are described in :ref:`Chap:Contributions`.
 
-C++ standard
-------------
+Language and namespace
+----------------------
 
-We are currently at ``C++17``.
+The code is C++17.
+All code lives in the ``ChomboDischarge`` namespace, which is opened by including :file:`CD_NamespaceHeader.H` after every other include, and closed by including :file:`CD_NamespaceFooter.H` at the end of the file.
+Physics modules add a namespace of their own inside it, such as ``Physics::CdrPlasma``.
 
-Namespace
----------
+Files
+-----
 
-All code in ``chombo-discharge`` is embedded in a namespace ``ChomboDischarge``.
-Embedding into a namespace is done by including header file :file:`CD_NamespaceHeader.H` that contains the necessary definitions.
-This is done by including after any other file includes.
-In addition, files must include :file:`CD_NamespaceFooter.H` at the end. 
+* One class per file, named after the class with the prefix ``CD_``: :file:`CD_MyClass.H` and :file:`CD_MyClass.cpp`.
+* Template and inline definitions go in :file:`CD_MyClassImplem.H`, included at the end of the header.
+* Header guards are the file name in upper case, with the dot replaced by an underscore: ``CD_MYCLASS_H``.
+* Includes use angle brackets, grouped under the labels ``// Std includes``, ``// Chombo includes`` and ``// Our includes``, in that order; a label without entries is left out.
+* Every file starts with the SPDX block, followed by a ``/**`` Doxygen block with ``@file``, ``@brief`` and ``@author``.
 
-File names
-----------
-
-Each file should contain only one class definition, and the file name must be the name of the class prepended by ``CD_``. 
-For example, if you are contributing a class ``MyClass`` the header files for this class must be named :file:`CD_MyClass.H` and the implementation file must be named :file:`CD_MyClass.cpp`.
-If your code contains templates or inlined functions, these should be defined in files appended by ``Implem``, e.g. :file:`CD_MyClassImplem.H`.
-
-File headers
-------------
-
-Each file shall begin with the following note:
+A complete header reads
 
 .. code-block:: c++
 
-   /* chombo-discharge
-   * Copyright © <Copyright holder 1>
-   * Copyright © <Copyright holder 2>     
-   * Please refer to Copyright.txt and LICENSE in the chombo-discharge root directory.
-   */
+   /*
+    * SPDX-FileCopyrightText: 2021-2026 SINTEF Energy Research
+    *
+    * SPDX-License-Identifier: GPL-3.0-or-later
+    */
 
-where *<Copyright holder 1>*, *<Copyright holder 2>*, etc. are replaced by the copyright holder.
+   /**
+    * @file   CD_MyClass.H
+    * @brief  Declaration of MyClass.
+    * @author Author name
+    */
 
-This file header shall be followed by a brief Doxygen documentation, containing at least ``@file``, ``@brief``, and ``@author``.
-In addition, include header guards identical to the filename, replacing dots by underscores.
-I.e. for a file :file:`CD_MyClass.H` the header guard shall read
+   #ifndef CD_MYCLASS_H
+   #define CD_MYCLASS_H
 
-.. code-block:: c++
-
-   #ifndef CD_MyClass_H
-   #define CD_MyClass_H
-
-   #endif
-
-File inclusions
----------------
-
-File inclusions should use the following standards for C++, ``Chombo``, and ``chombo-discharge``
-
-1. *C++*. Use brackets, e.g. ``#include <memory>``.
-2. ``Chombo``. Use brackets, e.g. ``#include <LevelData.H>``.
-3. ``chombo-discharge``. Use brackets and the file name, e.g. ``#include <CD_FieldSolver.H>``.
-
-Example format
---------------
-
-Here is a complete example of a header file in ``chombo-discharge``:
-
-.. code-block:: c++
-
-   /* chombo-discharge
-   * Copyright © <Copyright holder 1>
-   * Copyright © <Copyright holder 2>     
-   * Please refer to Copyright.txt and LICENSE in the chombo-discharge root directory.
-   */
-
-   /*!
-     @file   CD_MyClass.H
-     @brief  This file contains ...
-     @author Author name
-   */
-   
-   #ifndef CD_MyClass_H
-   #define CD_MyClass_H
-
-   // Std includes (e.g.)
+   // Std includes
    #include <memory>
 
-   // Chombo includes (e.g.)
+   // Chombo includes
    #include <LevelData.H>
 
-   // Our includes (e.g.)
+   // Our includes
    #include <CD_EBAMRData.H>
    #include <CD_NamespaceHeader.H>
 
-   /*!
-     @brief This class does the following: ....
-   */
+   /**
+    * @brief What the class does.
+    */
    class MyClass
    {
    public:
+     /**
+      * @brief Compute something on a level.
+      * @param[in] a_level Grid level.
+      * @return The result.
+      */
+     Real
+     compute(const int a_level) const;
 
-   //...
+   protected:
+     /**
+      * @brief Number of things.
+      */
+     int m_numThings;
    };
 
    #include <CD_NamespaceFooter.H>
 
-   #include <CD_MyClassImplem.H> // Inline and template code included at the end. 
-   
+   #include <CD_MyClassImplem.H>
+
    #endif
 
-Code syntax
------------
+Every function has at least a ``@brief``, every parameter a ``@param`` with its direction (``[in]``, ``[out]`` or ``[in,out]``), and every non-void function a ``@return``.
 
+Names
+-----
 
-We use the following syntax:
+* Classes, structs and namespaces are ``PascalCase``: ``MyClass``.
+* Functions are ``camelCase``: ``MyClass::computeFlux``.
+* Function arguments start with ``a_``, class members with ``m_`` and static members with ``s_``: ``a_level``, ``m_amr``, ``s_defaultOrder``.
+* Local variables are ``camelCase``.
 
-1. Class names, structs, and namespaces should be in Pascal case where the first letter of every word is capitalized.
-   E.g. a class is called ``MyClass``.
+Options and registration
+------------------------
 
-2. Class functions should be in Camel case where the first letter of every word but the first is capitalized. 
-   E.g. functions should be named ``MyClass::myFunction``
+A class that reads settings declares them in an options table (see :ref:`Chap:LibraryOptions`).
+The table is named by the class, which cases use as the ``type`` of its block.
+Option keys are lower case, with words separated by underscores, and options that belong together may be grouped with dots, as ``bc.x.lo``.
+Every option has a description, and a default unless a case must give it; numbers have bounds and units where they apply, and options that may change while running are marked ``runtime()``.
 
-3. Variables should use Pascal-case, with the following requirements:
-   
-   * Arguments to functions should be prepended by ``a_``. For example ``MyClass::myFunction(int a_inputVariable)``.
-     
-   * Class members should always be prepended by ``m_``, indicating it is a member of a class. For example ``MyClass::m_functionMember``.
-     
-   * Static variables are prepended by ``s_``. For example ``MyClass::s_staticFunctionMember``.
-     
-   * Global variables are prepended by ``//``.
+.. code-block:: json
 
-Options files
--------------
+   "stepper": {
+     "type": "MyStepper",
+     "cfl": 0.5,
+     "bc.x.lo": ["dirichlet", 1.0]
+   }
 
-Options files are named using the same convention as class files, e.g. ``CD_MyClass.options``.
-It is the responsibility of ``MyClass`` to parse these variables correctly.
+A class becomes available to cases when it is added to the registry of its role, for example ``TimeStepper::registry().add<MyStepper>()``, before ``ChomboDischarge::initialize`` is called.
+A physics module does this for all of its classes in its ``registerClasses()`` function; a custom binary does it in its :file:`main.cpp` (see :ref:`Chap:CustomBinary`).
 
-Everything in the options file should be lower-case, with the exception of the class name which should follow the class name syntax.
-If you need a separator for the variable, use an underscore ``_``.
-For variables that should be grouped under a common block, one may use a dot ``.`` for grouping them. 
-For a class ``MyClass`` and options file might look something like
+Formatting
+----------
 
-.. code-block:: text
-
-   MyClass.input_variable = 1.0
-   MyClass.bc.x.lo        = dirichlet 1.0
-
-clang-format
-------------
-
-We use ``clang-format`` for formatting the source code.
-Before opening a pull request for review, navigate to :file:`$DISCHARGE_HOME` and format the code using
+The code is formatted with ``clang-format``, using :file:`.clang-format` at the repository root.
+Run it through the pre-commit hook, which pins the version:
 
 .. code-block:: bash
 
-   find Source Physics Exec \( -name "*.H" -o -name "*.cpp" \) -exec clang-format -i {} +   
+   pre-commit run clang-format --all-files
+
+``clang-format`` does not insert blank lines.
+By convention, a loop has a blank line before and after it, except next to the brace that closes its enclosing block.
+Loops over the boxes of a grid are OpenMP loops over the box index with ``schedule(runtime)``, and accumulate across boxes with a ``reduction`` clause.

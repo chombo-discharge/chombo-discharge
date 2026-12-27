@@ -33,7 +33,7 @@ class CdrPlasmaImExSdcStepper::CdrStorage
 {
 public:
   /**
-   * @brief Default constructor. Leaves all members uninitialised; call allocateStorage() after construction.
+   * @brief Default constructor. Leaves all members uninitialized; call allocateStorage() after construction.
    */
   CdrStorage();
 
@@ -427,7 +427,7 @@ class CdrPlasmaImExSdcStepper::FieldStorage
 {
 public:
   /**
-   * @brief Default constructor. Leaves all members uninitialised; call allocateStorage() after construction.
+   * @brief Default constructor. Leaves all members uninitialized; call allocateStorage() after construction.
    */
   FieldStorage();
 
@@ -572,7 +572,7 @@ class CdrPlasmaImExSdcStepper::RtStorage
 {
 public:
   /**
-   * @brief Default constructor. Leaves all members uninitialised; call allocateStorage() after construction.
+   * @brief Default constructor. Leaves all members uninitialized; call allocateStorage() after construction.
    */
   RtStorage();
 
@@ -687,7 +687,7 @@ class CdrPlasmaImExSdcStepper::SigmaStorage
 {
 public:
   /**
-   * @brief Default constructor. Leaves all members uninitialised; call allocateStorage() after construction.
+   * @brief Default constructor. Leaves all members uninitialized; call allocateStorage() after construction.
    */
   SigmaStorage();
 

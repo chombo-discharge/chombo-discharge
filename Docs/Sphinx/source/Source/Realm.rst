@@ -3,18 +3,20 @@
 Realm
 =====
 
-``Realm`` is a class for centralizing EBAMR-related grids and operators for a specific AMR grid. 
-For example, a ``Realm`` consists of a set of grids (i.e. a ``Vector<DisjointBoxLayout>``) as well as *operators*, i.e., functionality for filling ghost cells or averaging down a solution from a fine level to a coarse level.
-One may think of a ``Realm`` as a fully-fledged AMR hierarchy with associated multilevel operators, i.e., how one would usually do AMR.
+A ``Realm`` is one complete AMR hierarchy: the grids of every level (a ``Vector<DisjointBoxLayout>``), the cut-cell geometry on them, and the operators registered on it, such as ghost-cell interpolation and coarsening.
+Every realm is owned by :ref:`Chap:AmrMesh`.
+
+.. tip::
+
+   Here is the :doxy:`Realm C++ API <classRealm>`.
 
 Dual grid
 ---------
 
-The reason why ``Realm`` exists at all is due to individual load balancing of algorithmic components. 
-The terminology *dual grid* is used when more than one ``Realm`` is used in a simulation, and in this case the user/developer has chosen to solve the equations of motion over a different set of ``DisjointBoxLayout`` on each level.
-This approach is very useful when using computational particles since users can load balance the grids for the fluid and particle algorithms separately.
-Note that every ``Realm`` consists of the same boxes, i.e., the physical domain and computational grids are the same for all realms. 
-The only difference lies primarily in the assignment of MPI ranks to grids, i.e., the load-balancing.
+Several realms exist so that different parts of an algorithm can be load balanced separately.
+All realms have the same boxes on every level; they differ only in which MPI rank owns each box.
+A time stepper registers the realms it needs (the realm ``"Primal"`` always exists) and decides how each is load balanced (see :ref:`Chap:TimeStepper`).
+Using more than one realm is called a *dual grid*, and is mostly used with particles, whose load is the number of particles in a box rather than its number of cells.
 
 .. _Fig:DualMesh:
 .. figure:: /_static/figures/DualMesh.png
@@ -24,12 +26,7 @@ The only difference lies primarily in the assignment of MPI ranks to grids, i.e.
    Sketch of dual grid approach.
    Each rectangle represents a grid patch and the numbers show MPI ranks. a) Load balancing with the number of grid cells. b) Load balancing with the number of particles.
 
-:numref:`Fig:DualMesh` shows an example of a dual-grid approach.
-In  this figure we have a set of grid patches on a particular grid level.
-In the top panel the grid patches are load-balanced using the grid patch volume as a proxy for the computational load.
-The numbers in each grid patch indicate the MPI rank ownership of the patches.
-In the bottom panel we have introduced computational particles in some of the patches.
-For particles, the computational load is better defined by the number of computational particles assigned to the patch, and so using the number of particles as a proxy for the load yields different rank ownership over the grid patches.
+:numref:`Fig:DualMesh` shows the same boxes of one level assigned to ranks by their number of cells (a) and by their number of particles (b).
 
 .. _Chap:RealmHashGrid:
 
@@ -37,10 +34,9 @@ Patch lookup (tile hash grid)
 -----------------------------
 
 Each ``Realm`` maintains, on every grid level, a *tile hash grid* that maps a physical position to the grid box (and the owning MPI rank) that covers it.
-The hierarchy is decomposed into uniform tiles of ``AmrMesh.min_block_size`` cells, and every grid box is registered under each tile it spans.
-Because a box is always a union of aligned ``min_block_size`` tiles -- even when the grids contain variable-sized or anisotropic boxes (see :ref:`Chap:MeshGeneration`) -- the tile-to-box map stays uniform and is stored as a hash map (``std::unordered_map`` keyed by the tile index).
-A position is therefore mapped to its owning box in :math:`\mathcal{O}(1)`: the position is converted to a tile by integer division, and that tile is looked up in the per-level hash, finest level first.
-A box that spans more than one tile (i.e. larger than ``min_block_size``) is simply registered under each of its tiles; when ``min_block_size`` equals ``max_block_size`` every box is a single tile and the map holds one entry per box.
+Each level is decomposed into tiles of ``mesh.min_block_size`` cells, and every box is registered under each tile it spans.
+Because every box is a union of aligned tiles, also when the boxes have different sizes (see :ref:`Chap:MeshGeneration`), the map from tile to box is a hash map keyed by the tile index.
+A position is mapped to its box in :math:`\mathcal{O}(1)`: it is converted to a tile by integer division, and the tile is looked up level by level, finest level first.
 The hash grid is rebuilt during every regrid, so it always reflects the realm's current grids and rank ownership.
 
 The lookup is exposed through ``Realm::getLevelAndBox``, which returns the finest level whose box covers a given position:
@@ -59,7 +55,7 @@ This is the same mapping the particle infrastructure uses to bin particles durin
 Interacting with realms
 -----------------------
 
-Users will not interact with ``Realm`` directly.
-Every ``Realm`` is owned by :ref:`Chap:AmrMesh`, and the user will only interact with realms through the public :ref:`Chap:AmrMesh` interface, for example by fetching operators for performing AMR operations. 
-It is important, however, to keep track of what data is allocated where.
-Fortunately, :ref:`Chap:AmrMesh` will issue plenty of warnings if the user calls a function where the input arguments are realm-wise inconsistent.
+Solvers and time steppers do not use ``Realm`` directly, but name a realm when they call :ref:`Chap:AmrMesh`, e.g. to allocate data, fetch the grids or apply an operator.
+Data allocated on one realm can only be combined with data on another through ``AmrMesh::copyData`` (see :ref:`Chap:CopyingData`), and :ref:`Chap:AmrMesh` stops the run when it is asked for a realm that is not registered.
+
+The verbosity and profiling of the realms are set in the ``mesh.realm`` and ``mesh.phase_realm`` blocks (see :ref:`Chap:ReferenceCase`).

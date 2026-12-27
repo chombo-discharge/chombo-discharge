@@ -3,60 +3,43 @@
 Verification and validation
 ===========================
 
-We strive to include convergence testing (verification), and in some cases comparison with various types of experimental data (validation).
-Below, we discuss our approach to spatial and temporal convergence testing.
+The solvers are verified by convergence tests (in :file:`Exec/Convergence`), and in some cases validated against experiments.
+This page defines the error measures that the convergence tests use.
 
 .. _Chap:SpatialConvergence:
 
 Spatial convergence
 -------------------
 
-Assume that we have some evolution problem which provides a solution on the mesh as :math:`\phi_{\mathbf{i}}^k\left(\Delta x, \Delta t\right)` where :math:`\Delta x` is a uniform grid resolution and :math:`\Delta t` is the time step used for evolving the state from :math:`t=0` to :math:`t = k\Delta t`.
-
-To estimate the spatial order of convergence for the discretization we can use Richardson extrapolation to estimate the error, using the results from a finer grid resolution as the "exact" solution.
-We solve the problem on grids with resolutions :math:`\Delta x_c` and a finer resolution :math:`\Delta x_f` and estimate the error in the coarse-grid solution as
+Let :math:`\phi_{\mathbf{i}}^k\left(\Delta x, \Delta t\right)` be the solution in cell :math:`\mathbf{i}` at time :math:`t = k\Delta t`, computed on a uniform grid with resolution :math:`\Delta x`.
+Without an exact solution, the error on a coarse grid :math:`\Delta x_c` is estimated against the solution on a finer grid :math:`\Delta x_f`, averaged onto the coarse grid:
 
 .. math::
 
-   E_{\mathbf{i}}^k\left(\Delta x_c\right) = \phi_{\mathbf{i}}^k\left(\Delta x_c,\Delta t\right) - \left\{\mathcal{A}_{\Delta x_f\rightarrow \Delta x_c}\left[\phi^k\left(\Delta x_f,\Delta t\right)\right]\right\}_{\mathbf{i}}.
+   E_{\mathbf{i}}^k\left(\Delta x_c\right) = \phi_{\mathbf{i}}^k\left(\Delta x_c,\Delta t\right) - \left\{\mathcal{A}_{\Delta x_f\rightarrow \Delta x_c}\left[\phi^k\left(\Delta x_f,\Delta t\right)\right]\right\}_{\mathbf{i}},
 
-where :math:`\mathcal{A}_{\Delta x_f\rightarrow \Delta x_c}` is an averaging operator which coarsens the solution from the fine grid (:math:`\Delta x_f`) to the coarse grid (:math:`\Delta x_c`).
-The error norms are computed from :math:`E_{\mathbf{i}}^k\left(\Delta x_c; \Delta x_f\right)`.
-Specifically:
+where :math:`\mathcal{A}_{\Delta x_f\rightarrow \Delta x_c}` averages the fine-grid solution onto the coarse grid.
+With an exact solution :math:`\phi_e`, the second term is :math:`\phi_e\left(\mathbf{x}_{\mathbf{i}}, k\Delta t\right)` instead.
+The error norms over the :math:`N` cells are
 
 .. math::
 
-   L_\infty\left[\phi^k\left(\Delta x_c, \Delta t\right)\right] &= \max\left|E_{\mathbf{i}}^k\left(\Delta x_c\right)\right|, \\
-   L_1\left[\phi^k\left(\Delta x_c, \Delta t\right)\right] &= \frac{1}{\sum_{\mathbf{i}}}\sum_{\mathbf{i}}\left|E_{\mathbf{i}}^k\left(\Delta x_c\right)\right|, \\
-   L_2\left[\phi^k\left(\Delta x_c, \Delta t\right)\right] &= \sqrt{\frac{1}{\sum_{\mathbf{i}}}\sum_{\mathbf{i}}\left|E_{\mathbf{i}}^k\left(\Delta x_c\right)\right|^2}.
+   L_\infty = \max_{\mathbf{i}}\left|E_{\mathbf{i}}^k\right|, \qquad
+   L_1 = \frac{1}{N}\sum_{\mathbf{i}}\left|E_{\mathbf{i}}^k\right|, \qquad
+   L_2 = \sqrt{\frac{1}{N}\sum_{\mathbf{i}}\left|E_{\mathbf{i}}^k\right|^2},
 
-where the sums run over the grid points.
+and the order of convergence follows from how they decrease as :math:`\Delta x_c` is refined.
 
-.. tip::
-   
-   If one has an exact solution :math:`\phi_e(\mathbf{x},T)` available, one can replace :math:`\phi^k_{\mathbf{i}}\left(\Delta x, \Delta t\right)` by :math:`\phi_e\left(\mathbf{i}\Delta x, k\Delta t\right)`.
-
-.. _Chap:TemporalConvergence:   
+.. _Chap:TemporalConvergence:
 
 Temporal convergence
 --------------------
 
-For temporal convergence we compute the errors in the same way as for the spatial convergence, replacing :math:`\Delta t` and :math:`\Delta x` as fixed parameters.
-The solution error is computed as
+Temporal convergence is measured in the same way with the grid fixed and the time step varied.
+For a coarse time step :math:`\Delta t_c` and a finer one :math:`\Delta t_f`, with :math:`k\Delta t_c = k^\prime\Delta t_f = T`,
 
 .. math::
-   
-   E_{\mathbf{i}}^k\left(\Delta t_c\right) = \phi_{\mathbf{i}}^k\left(\Delta x,\Delta t_c\right) - \phi_{\mathbf{i}}^{k^\prime}\left(\Delta x,\Delta t_f\right),
 
-where :math:`k\Delta t_c = T` and :math:`k^\prime \Delta t_f = T`.
-Temporal integration errors are computed as
+   E_{\mathbf{i}}\left(\Delta t_c\right) = \phi_{\mathbf{i}}^k\left(\Delta x,\Delta t_c\right) - \phi_{\mathbf{i}}^{k^\prime}\left(\Delta x,\Delta t_f\right),
 
-.. math::
-   
-   L_\infty\left[\phi^k\left(\Delta x, \Delta t_c\right)\right] &= \max\left|E_{\mathbf{i}}^k\left(\Delta t_c\right)\right|, \\
-   L_1\left[\phi^k\left(\Delta x, \Delta t_c\right)\right] &= \frac{1}{\sum_{\mathbf{i}}}\sum_{\mathbf{i}}\left|E_{\mathbf{i}}^k\left(\Delta t_c\right)\right|, \\
-   L_2\left[\phi^k\left(\Delta x, \Delta t_c\right)\right] &= \sqrt{\frac{1}{\sum_{\mathbf{i}}}\sum_{\mathbf{i}}\left|E_{\mathbf{i}}^k\left(\Delta t_c\right)\right|^2}.
-
-.. tip::
-
-   If an exact solution is available, one can replace :math:`\phi^{k^\prime}_{\mathbf{i}}\left(\Delta x, \Delta t_f\right)` by :math:`\phi_e\left(\mathbf{i}\Delta x, k^\prime\Delta t_f\right)`.
+or the exact solution at :math:`T` in place of the second term, and the norms are as above.

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "geometry_generator": "polyhedral",
+    "plot_interval": 10,
+    "checkpoint_interval": 100,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "geometry_only": true,
+    "plot_vars": [],
+    "refine_angles": 15.0
+  },
+  "mesh": {
+    "lo_corner": [-1, -1, -1],
+    "hi_corner": [1, 1, 1],
+    "coarsest_domain": [32, 32, 32],
+    "grid_algorithm": "br",
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "eb_ghost": 4
+  },
+  "geometry": {
+    "file": "saddle.ebg",
+    "params": {
+      "spacing": 0.0625,
+      "amplitude": 0.025,
+      "offset": -2.5e-12
+    },
+    "polyhedral": {
+      "sanity_check": true
+    }
+  },
+  "stepper": {
+    "type": "GeometryStepper"
+  }
+}
