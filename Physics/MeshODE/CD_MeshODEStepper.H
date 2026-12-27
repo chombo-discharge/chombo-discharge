@@ -167,15 +167,6 @@ public:
   {}
 
   /**
-   * @brief Time stepper regrid method.
-   * @param[in] a_lmin           The coarsest level that changed.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   * @param[in] a_newFinestLevel The finest level after the regrid.
-   */
-  virtual void
-  regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
-
-  /**
    * @brief Perform post-regrid operations.
    * @details This includes all operations to be done AFTER interpolating data to new grids.
    */

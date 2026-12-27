@@ -48,8 +48,6 @@ The pure virtual functions, which every time stepper implements, are
    Real computeDt() override;
    Real advance(Real a_dt) override;
    void printStepReport() override;
-   void regrid(int a_lmin, int a_oldFinestLevel, int a_newFinestLevel) override;
-   void postRegrid() override;
 
 The other virtual functions have defaults.
 Most of them act on the list that ``solvers()`` returns, so a time stepper whose versions would only forward to its solvers lists the solvers and implements none of them:
@@ -178,10 +176,12 @@ When the grids change (see :ref:`Chap:DriverRegridding`), the old grids are dest
 
 ``regrid``
    Transfers the cached state to the new grids.
-   The advection-diffusion stepper regrids its solver and sets the source term, the boundary flux, the diffusion coefficient and the velocity again; a stepper such as :ref:`Chap:ItoKMC` also redeposits particles and recomputes derived mesh data.
+   The default calls ``regrid`` on each solver.
+   A time stepper overrides it when it holds mesh data of its own, or when derived data must be recomputed in a particular order, e.g. :ref:`Chap:ItoKMC` redeposits particles and solves for the field.
 
 ``postRegrid``
-   Runs after every solver has been regridded.
+   Runs after every solver has been regridded, and does nothing by default.
+   The advection-diffusion stepper sets the source term, the boundary flux, the diffusion coefficient and the velocity of its solver here, on the new grids.
 
 Load balancing
 ==============

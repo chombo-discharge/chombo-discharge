@@ -634,20 +634,6 @@ BrownianWalkerStepper::advance(const Real a_dt)
 }
 
 void
-BrownianWalkerStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{
-  CH_TIME("BrownianWalkerStepper::regrid");
-  if (m_verbosity > 5) {
-    pout() << "BrownianWalkerStepper::regrid" << endl;
-  }
-
-  // Solver regrids. The super-particle merge happens inside that call now (see
-  // ItoSolver.regrid_superparticles), on the reduced particles and before they are rebuilt as
-  // ItoParticles -- merging again here would just re-merge an already-merged population.
-  m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
-}
-
-void
 BrownianWalkerStepper::postRegrid()
 {
   CH_TIME("BrownianWalkerStepper::postRegrid");

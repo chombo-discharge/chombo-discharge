@@ -95,16 +95,4 @@ void
 GeometryStepper::printStepReport()
 {}
 
-void
-GeometryStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel)
-{}
-
-void
-GeometryStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{}
-
-void
-GeometryStepper::postRegrid()
-{}
-
 #include <CD_NamespaceFooter.H>

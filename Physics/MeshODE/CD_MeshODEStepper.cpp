@@ -297,17 +297,6 @@ MeshODEStepper::synchronizeSolverTimes(const int a_step, const Real a_time, cons
 }
 
 void
-MeshODEStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{
-  CH_TIME("MeshODEStepper::regrid(int, int, int)");
-  if (m_verbosity > 5) {
-    pout() << "MeshODEStepper::regrid(int, int, int)" << endl;
-  }
-
-  m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
-}
-
-void
 MeshODEStepper::postRegrid()
 {
   CH_TIME("MeshODEStepper::postRegrid()");

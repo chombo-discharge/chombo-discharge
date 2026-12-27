@@ -269,15 +269,7 @@ AdvectionDiffusionStepper::initialData()
   // Fill the solver with initial data from the species.
   m_solver->initialData();
 
-  // Set velocity, diffusion coefficient, and boundary conditions.
-  m_solver->setSource(0.0);
-  m_solver->setEbFlux(0.0);
-  if (m_solver->isDiffusive()) {
-    m_solver->setDiffusionCoefficient(m_diffCo);
-  }
-  if (m_solver->isMobile()) {
-    m_solver->setVelocity(m_velocity);
-  }
+  this->setCoefficients();
 }
 
 void
@@ -288,15 +280,7 @@ AdvectionDiffusionStepper::postCheckpointSetup()
     pout() << "AdvectionDiffusionStepper::postCheckpointSetup" << endl;
   }
 
-  // Set velocity, diffusion coefficient, and boundary conditions.
-  m_solver->setSource(0.0);
-  m_solver->setEbFlux(0.0);
-  if (m_solver->isDiffusive()) {
-    m_solver->setDiffusionCoefficient(m_diffCo);
-  }
-  if (m_solver->isMobile()) {
-    m_solver->setVelocity(m_velocity);
-  }
+  this->setCoefficients();
 }
 
 Real
@@ -451,27 +435,6 @@ AdvectionDiffusionStepper::advance(const Real a_dt)
 }
 
 void
-AdvectionDiffusionStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{
-  CH_TIME("AdvectionDiffusionStepper::regrid");
-  if (m_verbosity > 5) {
-    pout() << "AdvectionDiffusionStepper::regrid" << endl;
-  }
-
-  // Regrid CDR solver and set up the flow fields
-  m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
-  m_solver->setSource(0.0);
-  m_solver->setEbFlux(0.0);
-
-  if (m_solver->isDiffusive()) {
-    m_solver->setDiffusionCoefficient(m_diffCo);
-  }
-  if (m_solver->isMobile()) {
-    m_solver->setVelocity(m_velocity);
-  }
-}
-
-void
 AdvectionDiffusionStepper::setCFL(const Real a_cfl)
 {
   CH_TIME("AdvectionDiffusionStepper::setCFL");
@@ -522,6 +485,36 @@ AdvectionDiffusionStepper::getSolver() const noexcept
   CH_TIME("AdvectionDiffusionStepper::getSolver");
 
   return m_solver;
+}
+
+void
+AdvectionDiffusionStepper::postRegrid()
+{
+  CH_TIME("AdvectionDiffusionStepper::postRegrid");
+  if (m_verbosity > 5) {
+    pout() << "AdvectionDiffusionStepper::postRegrid" << endl;
+  }
+
+  this->setCoefficients();
+}
+
+void
+AdvectionDiffusionStepper::setCoefficients()
+{
+  CH_TIME("AdvectionDiffusionStepper::setCoefficients");
+  if (m_verbosity > 5) {
+    pout() << "AdvectionDiffusionStepper::setCoefficients" << endl;
+  }
+
+  m_solver->setSource(0.0);
+  m_solver->setEbFlux(0.0);
+
+  if (m_solver->isDiffusive()) {
+    m_solver->setDiffusionCoefficient(m_diffCo);
+  }
+  if (m_solver->isMobile()) {
+    m_solver->setVelocity(m_velocity);
+  }
 }
 
 #include <CD_NamespaceFooter.H>

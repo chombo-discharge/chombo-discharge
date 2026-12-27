@@ -189,16 +189,6 @@ public:
                    const int                        a_finestLevel) override;
 
   /**
-   * @brief Regrid method -- regrids the potential distribution in FieldSolver (but does not solve the Poisson equation,
-   * that is done in postRegrid()).
-   * @param[in] a_lmin           The coarsest level that changed.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   * @param[in] a_newFinestLevel The finest level after the regrid.
-   */
-  void
-  regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
-
-  /**
    * @brief Perform post-regrid operations -- this will resolve the Poisson equation.
    * @details This includes all operations to be done AFTER interpolating data to new grids.
    */

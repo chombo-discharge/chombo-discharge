@@ -130,15 +130,6 @@ public:
   registerRealms() override;
 
   /**
-   * @brief Regrid function. Calls the solver function.
-   * @param[in] a_lmin           The coarsest level that changed.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   * @param[in] a_newFinestLevel The finest level after the regrid.
-   */
-  void
-  regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
-
-  /**
    * @brief Post-regrid function. Sets a Gaussian source.
    */
   void

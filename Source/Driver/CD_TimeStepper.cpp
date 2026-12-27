@@ -284,6 +284,22 @@ TimeStepper::preRegrid(const int a_lmin, const int a_oldFinestLevel)
   }
 }
 
+void
+TimeStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
+{
+  CH_TIME("TimeStepper::regrid");
+
+  for (const auto& solver : this->solvers()) {
+    solver.second->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
+  }
+}
+
+void
+TimeStepper::postRegrid()
+{
+  CH_TIME("TimeStepper::postRegrid");
+}
+
 Real
 TimeStepper::getTime() const noexcept
 {

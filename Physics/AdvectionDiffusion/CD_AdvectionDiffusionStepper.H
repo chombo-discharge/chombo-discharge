@@ -136,20 +136,10 @@ public:
   advance(const Real a_dt) override;
 
   /**
-   * @brief Regrid the solver and re-apply the flow fields on the new mesh.
-   * @param[in] a_lmin           Coarsest level that changed.
-   * @param[in] a_oldFinestLevel Finest level before regridding.
-   * @param[in] a_newFinestLevel Finest level after regridding.
+   * @brief Post-regrid hook. Sets the coefficients of the solver on the new grids.
    */
   void
-  regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
-
-  /**
-   * @brief Post-regrid hook. No operations are performed.
-   */
-  void
-  postRegrid() override
-  {}
+  postRegrid() override;
 
   /**
    * @brief Force a specific CFL number, overriding the value read from input.
@@ -187,6 +177,13 @@ public:
   getSolver() const noexcept;
 
 protected:
+  /**
+   * @brief Set the velocity, diffusion coefficient, source and EB flux of the solver.
+   * @details Called after the solver data is (re)defined: in initialData(), postCheckpointSetup() and postRegrid().
+   */
+  void
+  setCoefficients();
+
   /**
    * @brief Supported time integration methods.
    */

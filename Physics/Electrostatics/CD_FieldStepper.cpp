@@ -315,21 +315,6 @@ FieldStepper::synchronizeSolverTimes(const int a_step, const Real a_time, const 
 }
 
 void
-FieldStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{
-  CH_TIME("FieldStepper::regrid");
-  if (m_verbosity > 5) {
-    pout() << "FieldStepper::regrid" << endl;
-  }
-
-  // TLDR: The FieldSolver regrid methods just regrids the data -- it does not re-solve the Poisson equation. Here,
-  //       that is done in postRegrid.
-
-  m_fieldSolver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
-  m_sigma->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
-}
-
-void
 FieldStepper::postRegrid()
 {
   CH_TIME("FieldStepper::postRegrid");

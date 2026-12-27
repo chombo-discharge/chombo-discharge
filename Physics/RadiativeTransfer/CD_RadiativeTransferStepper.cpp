@@ -261,17 +261,6 @@ RadiativeTransferStepper::registerRealms()
 }
 
 void
-RadiativeTransferStepper::regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel)
-{
-  CH_TIME("RadiativeTransferStepper::regrid");
-  if (m_verbosity > 5) {
-    pout() << "RadiativeTransferStepper::regrid" << endl;
-  }
-
-  m_solver->regrid(a_lmin, a_oldFinestLevel, a_newFinestLevel);
-}
-
-void
 RadiativeTransferStepper::postRegrid()
 {
   CH_TIME("RadiativeTransferStepper::postRegrid");

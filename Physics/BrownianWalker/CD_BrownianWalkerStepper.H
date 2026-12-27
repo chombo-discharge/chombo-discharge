@@ -234,15 +234,6 @@ public:
   advance(const Real a_dt) override;
 
   /**
-   * @brief Regrid the solver onto the new mesh and remake superparticles.
-   * @param[in] a_lmin           Coarsest level that changed.
-   * @param[in] a_oldFinestLevel Finest level before regridding.
-   * @param[in] a_newFinestLevel Finest level after regridding.
-   */
-  void
-  regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
-
-  /**
    * @brief Post-regrid hook. Clears temporary mesh storage and restores flow fields.
    */
   void

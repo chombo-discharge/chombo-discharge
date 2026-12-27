@@ -322,19 +322,22 @@ public:
 
   /**
    * @brief Time stepper regrid method.
+   * @details The default regrids each solver. Time steppers that hold data of their own on the mesh, or that must
+   * recompute data before postRegrid(), override it.
    * @param[in] a_lmin           The coarsest level that changed.
    * @param[in] a_oldFinestLevel The finest level before the regrid.
    * @param[in] a_newFinestLevel The finest level after the regrid.
    */
   virtual void
-  regrid(int a_lmin, int a_oldFinestLevel, int a_newFinestLevel) = 0;
+  regrid(int a_lmin, int a_oldFinestLevel, int a_newFinestLevel);
 
   /**
    * @brief Perform post-regrid operations.
-   * @details This includes all operations to be done AFTER interpolating data to new grids.
+   * @details This includes all operations to be done AFTER interpolating data to new grids, such as re-solving for the
+   * field or setting the coefficients of the solvers on the new grids. The default does nothing.
    */
   virtual void
-  postRegrid() = 0;
+  postRegrid();
 
   /**
    * @brief Function which can have Driver do regrids at arbitrary points in the simulation.

@@ -145,29 +145,6 @@ public:
    */
   virtual void
   printStepReport() override;
-
-  /**
-   * @brief Perform pre-regrid operations (no-op).
-   * @param[in] a_lmin           The coarsest level that changes.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   */
-  virtual void
-  preRegrid(const int a_lmin, const int a_oldFinestLevel) override;
-
-  /**
-   * @brief Regrid method (no-op).
-   * @param[in] a_lmin           The coarsest level that changed.
-   * @param[in] a_oldFinestLevel The finest level before the regrid.
-   * @param[in] a_newFinestLevel The finest level after the regrid.
-   */
-  virtual void
-  regrid(const int a_lmin, const int a_oldFinestLevel, const int a_newFinestLevel) override;
-
-  /**
-   * @brief Post-regrid operations (no-op).
-   */
-  virtual void
-  postRegrid() override;
 };
 } // namespace Geometry
 } // namespace Physics
