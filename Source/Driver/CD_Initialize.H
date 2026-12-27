@@ -29,12 +29,19 @@
 #include <ParmParse.H>
 
 // Our includes
+#include <CD_Case.H>
+#include <CD_Options.H>
 #include <CD_NamespaceHeader.H>
 
 /**
- * @brief Global chombo-discharge ParmParse input parameter object. This must have global lifetime.
+ * @brief Empty ParmParse table, for the Chombo classes that query ParmParse for settings of their own.
  */
 extern ParmParse* dischargeParser;
+
+/**
+ * @brief The case the run reads, or nullptr before initialize().
+ */
+extern Case* dischargeCase;
 
 /**
  * @brief Global chombo-discharge input file name
@@ -42,8 +49,47 @@ extern ParmParse* dischargeParser;
 extern std::string dischargeInputFile;
 
 /**
+ * @brief Options of the app block of a case, or nullptr.
+ * @details An application that reads options of its own sets this before initialize(), so that the schema describes
+ * the app block and initialize() checks it.
+ */
+extern const Options* dischargeApplicationOptions;
+
+/**
+ * @brief The app block of the case the run reads.
+ * @details Applications read their options from it with the table they set as dischargeApplicationOptions. A case
+ * without an app block gives an empty block, so that every option takes its default.
+ * @return The app block.
+ */
+Case::Json
+applicationBlock();
+
+/**
+ * @brief Whether this launch only checks the case.
+ * @details Set by initialize() for the command line 'check case.json [path=value ...]'. The run is set up on the
+ * coarsest level only, without plot or checkpoint files, in a temporary output directory, and the Driver stops once
+ * every class has read its block and the expressions are checked.
+ */
+extern bool dischargeCheckOnly;
+
+/**
+ * @brief Temporary output directory of a check, which finalize() removes, or empty.
+ */
+extern std::string dischargeCheckDirectory;
+
+/**
+ * @brief Number of the run segment of this launch in the output directory, or a negative number if initialize() could
+ * not find the output directory.
+ */
+extern int dischargeRunSegment;
+
+/**
  * @brief chombo-discharge main initialization function.
- * @details This initializes MPI and possibly also PETSc, and builds the ParmParse table used for fetching argument.
+ * @details This initializes MPI and possibly also PETSc, and reads the case. The command line is one of
+ *
+ * - 'run case.json [path=value ...]', or 'case.json [path=value ...]': run the case;
+ * - 'check case.json [path=value ...]': check the case, see dischargeCheckOnly;
+ * - 'schema': write the schema of a case for this build to standard output.
  * @param[in] argc The usual number of arguments on the command line.
  * @param[in] argv[] Usual arguments.
  * @return Exit code (0 on success).

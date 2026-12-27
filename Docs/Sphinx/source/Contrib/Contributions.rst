@@ -109,8 +109,8 @@ Use ``reuse annotate`` to apply the header automatically:
                   --style c Source/MyModule/CD_MyClass.H \
                   Source/MyModule/CD_MyClass.cpp
 
-Do **not** add SPDX headers to ``.options`` or ``.inputs`` files; those are covered by glob
-patterns in ``REUSE.toml``.
+Do **not** add SPDX headers to case files (``.json``), ``.inputs`` files or other data files; those are covered by
+glob patterns in ``REUSE.toml``.
 
 Documentation standards
 -----------------------
@@ -255,7 +255,7 @@ The following hooks are active (see ``.pre-commit-config.yaml``):
      - Spelling in source, docs, and physics files
      - Word exceptions are listed in ``.codespellignore``
    * - ``format-input-files``
-     - Banner comment format in ``.options``/``.inputs`` files
+     - Banner comment format in ``.inputs`` files
      - Header must be a 100-character ``====`` rule followed by class name
    * - ``doxygen-check``
      - Runs ``doxygen Docs/doxygen.conf``
@@ -393,7 +393,7 @@ CheckDocs.py
 
 ``CheckDocs.py`` (at the repository root) cross-references your local changes against the
 Sphinx documentation.  It compares the current branch against ``main``, collects every
-modified ``.H``, ``.cpp``, ``.options``, ``.inputs``, and ``.md`` file, and then scans all
+modified ``.H``, ``.cpp``, ``.inputs`` and ``.md`` file, and then scans all
 RST files for ``.. literalinclude::`` directives that point to any of those files.
 
 Run it manually at any time:
@@ -414,10 +414,10 @@ The hook **always passes** — it never blocks a commit.  Its purpose is to remi
 review the listed documentation pages and check that the included code excerpts still render
 correctly after your changes.
 
-Options and inputs file format
-..............................
+Inputs file format
+..................
 
-Every ``.options`` and ``.inputs`` file must begin with a three-line banner:
+Every ``.inputs`` file (the convergence tests still read them) must begin with a three-line banner:
 
 .. code-block:: text
 
@@ -460,15 +460,15 @@ Submitting a pull request
 
    .. code-block:: bash
 
-      cd Exec/Tests/MyTest
-      make -j$(nproc) DIM=2 DEBUG=TRUE
-      ./main.*.ex regression2d.inputs
+      make --directory=Exec/Discharge -j$(nproc) DIM=2 DEBUG=TRUE main
+      cd Exec/Tests/MyModule/MyTest
+      ../../../Discharge/main2d.*.DEBUG.*.ex run regression2d.json
 
    For memory leak checking with ``valgrind``:
 
    .. code-block:: bash
 
-      valgrind --leak-check=full --track-origins=yes ./main.*.ex regression2d.inputs
+      valgrind --leak-check=full --track-origins=yes ../../../Discharge/main2d.*.DEBUG.*.ex run regression2d.json
 
 5. **Push the branch** to GitHub:
 

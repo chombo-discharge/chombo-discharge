@@ -4,38 +4,36 @@ Example of `FieldSolverAMG`, which assembles the electrostatic operator as a PET
 Krylov method preconditioned by algebraic multigrid.
 
 The problem is the same as in `Exec/Examples/Electrostatics/ProfiledSurface`: a live wheel electrode above a dielectric
-plate with a profiled surface (`profile_2d.ebg`, `profile_3d.ebg`). The mesh is refined around the electrode and the dielectric, and
-the inputs files are those of `ProfiledSurface` with a `FieldSolverAMG` block added. The embedded-boundary stencils of
-`FieldSolverAMG` (`eb_order = 1`, `eb_weight = 4`) are those of `FieldSolverGMG` with
-`gmg_bc_order = 1` and `gmg_bc_weight = 4`.
+plate with a profiled surface (`profile_2d.ebg`, `profile_3d.ebg`). The mesh is refined around the electrode and the
+dielectric, and the case files are those of `ProfiledSurface` with a `FieldSolverAMG` block in `stepper.field`. The
+embedded-boundary stencils of `FieldSolverAMG` (`eb_order = 1`, `eb_weight = 4`) are those of `FieldSolverGMG` with
+`gmg_bc_order = 1` and `gmg_bc_weight = 4`, so the plot files can be compared with those of the `ProfiledSurface`
+cases, which use `FieldSolverGMG`.
 
-The same problem can be solved with `FieldSolverGMG` by setting `PETScExample.field_solver = gmg`, so that the two
-plot files can be compared.
+Case files:
 
-PETSc must be installed and `PETSC_DIR` set. To compile, type
+* `example2d.json`: 2D case.
+* `example3d.json`: 3D case.
+* `regression2d.json`, `regression3d.json`: coarser versions of the same problem, for the test suite.
 
-```make -s -j<num_proc> USE_PETSC=TRUE MPI=TRUE DIM=2```
+PETSc must be installed, `PETSC_DIR` set, and the shared binaries built with `USE_PETSC=TRUE`. To run:
 
-```make -s -j<num_proc> USE_PETSC=TRUE MPI=TRUE DIM=3```
+```
+discharge run example2d.json -np 8
+discharge run example3d.json -np 8
+```
 
-To run it, type
+See `Exec/Examples/README.md` for how to build the shared binaries and use the `discharge` command.
 
-```mpirun -np <num_proc> main2d.*.ex example2d.inputs```
+The solver settings are in `stepper.field`. `petsc_verbosity` prints the residual at every Krylov iteration (1), the
+true residual as well (2), and the solver and preconditioner (3). Other PETSc options can be given with the prefix
+`-fieldsolveramg_` through the `PETSC_OPTIONS` environment variable, e.g.
 
-```mpirun -np <num_proc> main3d.*.ex example3d.inputs```
+```
+PETSC_OPTIONS="-fieldsolveramg_ksp_view" mpirun -x PETSC_OPTIONS -np 8 $(discharge binary example2d.json) run example2d.json
+```
 
-The `regression2d.inputs` and `regression3d.inputs` files are coarser versions of the same problem, for the test suite.
+## Output
 
-The solver settings are `FieldSolverAMG.*` in the inputs file. `FieldSolverAMG.petsc_verbosity` prints the residual
-at every Krylov iteration (1), the true residual as well (2), and the solver and preconditioner (3). Other PETSc options can
-be given with the prefix `-fieldsolveramg_` through the `PETSC_OPTIONS` environment variable, e.g.
-
-```PETSC_OPTIONS="-fieldsolveramg_ksp_view" mpirun -x PETSC_OPTIONS -np <num_proc> main2d.*.ex example2d.inputs```
-
-Options without a value, e.g. `-fieldsolveramg_ksp_monitor`, can also be given on the command line. Options with a
-value cannot, because `ParmParse` reads the command line too and aborts on them.
-
-# Output
-
-Output is given to HDF5 files in the `plt` folder: the potential, the space charge, the electric field and the surface
-charge on every level.
+Output is written to HDF5 files in the `plt` folder: the potential, the space charge, the electric field and the
+surface charge on every level.

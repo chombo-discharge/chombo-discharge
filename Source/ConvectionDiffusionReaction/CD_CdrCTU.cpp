@@ -14,7 +14,6 @@
 #include <optional>
 
 // Chombo includes
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_CdrCTU.H>
@@ -30,13 +29,43 @@ CdrCTU::CdrCTU()
   CH_TIME("CdrCTU::CdrCTU()");
 
   // Class and object name
-  m_className = "CdrCTU";
-  m_name      = "CdrCTU";
+  m_className    = "CdrCTU";
+  m_optionsTable = &CdrCTU::options();
+  m_name         = "CdrCTU";
 }
 
 CdrCTU::~CdrCTU()
 {
   CH_TIME("CdrCTU::~CdrCTU()");
+}
+
+const Options&
+CdrCTU::options()
+{
+  static const Options table = []() {
+    Options ret = CdrSolver::baseOptions("CdrCTU");
+
+    CdrMultigrid::addMultigridOptions(ret);
+
+    ret.add<std::string>("slope_limiter", "Slope limiter")
+      .defaultValue(std::string("minmod"))
+      .choices({"none", "minmod", "mc", "superbee"})
+      .runtime()
+      .add<bool>("use_ctu", "Use corner transport upwind, otherwise donor cell transport")
+      .defaultValue(true)
+      .runtime()
+      .add<bool>("eb_inflow_state", "Treat the EB as an inflow boundary where the flow leaves it")
+      .defaultValue(true)
+      .runtime()
+      .advanced()
+      .add<bool>("flux_correction", "Correct fluxes so that the update stays non-negative")
+      .defaultValue(true)
+      .runtime();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 void
@@ -47,6 +76,7 @@ CdrCTU::parseOptions()
     pout() << m_name + "::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -64,6 +94,7 @@ CdrCTU::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -258,13 +289,11 @@ CdrCTU::parseSlopeLimiter()
     pout() << m_name + "::parseSlopeLimiter()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string slopeLimiter;
-  pp.get("use_ctu", m_useCTU);
-  pp.get("slope_limiter", slopeLimiter);
-  pp.get("eb_inflow_state", m_ebInflowState);
-  pp.get("flux_correction", m_fluxCorrection);
+  m_useCTU         = this->option<bool>("use_ctu");
+  slopeLimiter     = this->option<std::string>("slope_limiter");
+  m_ebInflowState  = this->option<bool>("eb_inflow_state");
+  m_fluxCorrection = this->option<bool>("flux_correction");
 
   if (slopeLimiter == "none") {
     m_limiter = Limiter::None;
