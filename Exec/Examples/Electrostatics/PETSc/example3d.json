@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "dim": "3",
+  "driver": {
+    "plot_interval": 10,
+    "checkpoint_interval": 10,
+    "regrid_interval": 10,
+    "max_steps": 0,
+    "output_names": "petsc3d",
+    "plt_vars": ["levelset", "mpi_rank"],
+    "grow_geo_tags": 0,
+    "refine_angles": 45.0,
+    "refine_electrodes": 1
+  },
+  "mesh": {
+    "lo_corner": [-0.04, 0.0, -0.16],
+    "hi_corner": [0.04, 0.08, 0.16],
+    "coarsest_domain": [48, 48, 192],
+    "max_eb_depth": 1,
+    "buffer_size": 4,
+    "min_block_size": 16,
+    "ref_rat": [2, 2, 2, 2, 2, 2],
+    "lsf_ghost": 0
+  },
+  "geometry": {
+    "file": "profile_3d.ebg"
+  },
+  "stepper": {
+    "type": "FieldStepper",
+    "field": {
+      "type": "FieldSolverAMG",
+      "verbosity": -1,
+      "bc.x.lo": ["dirichlet", 0.0],
+      "bc.x.hi": ["dirichlet", 0.0],
+      "bc.y.lo": ["dirichlet", 0.0],
+      "bc.y.hi": ["neumann", 0.0],
+      "bc.z.lo": ["dirichlet", 0.0],
+      "bc.z.hi": ["dirichlet", 0.0],
+      "plt_vars": ["phi", "rho", "E", "Esol", "sigma"],
+      "use_regrid_slopes": true,
+      "ksp_type": "gmres",
+      "ksp_gmres_restart": 30,
+      "pc_type": "gamg",
+      "amg_smoother_ksp": "chebyshev",
+      "amg_smoother_pc": "sor",
+      "amg_smoother_its": 2,
+      "gamg_threshold": 0.02,
+      "gamg_aggressive_coarsening": 1,
+      "ksp_rtol": 1e-10,
+      "ksp_atol": 1e-50,
+      "ksp_max_iter": 200,
+      "petsc_verbosity": 1,
+      "kappa_source": true,
+      "eb_order": 1,
+      "eb_weight": 4,
+      "jump_bc": "natural"
+    },
+    "surface": {
+      "verbosity": -1,
+      "regrid": "conservative",
+      "plt_vars": ["phi"]
+    },
+    "verbosity": 2
+  }
+}

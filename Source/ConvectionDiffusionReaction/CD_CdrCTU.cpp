@@ -14,7 +14,6 @@
 #include <optional>
 
 // Chombo includes
-#include <ParmParse.H>
 
 // Our includes
 #include <CD_CdrCTU.H>
@@ -30,13 +29,55 @@ CdrCTU::CdrCTU()
   CH_TIME("CdrCTU::CdrCTU()");
 
   // Class and object name
-  m_className = "CdrCTU";
-  m_name      = "CdrCTU";
+  m_className    = "CdrCTU";
+  m_optionsTable = &CdrCTU::options();
+  m_name         = "CdrCTU";
 }
 
 CdrCTU::~CdrCTU()
 {
   CH_TIME("CdrCTU::~CdrCTU()");
+}
+
+const Options&
+CdrCTU::options()
+{
+  static const Options table = []() {
+    Options ret = CdrSolver::baseOptions("CdrCTU");
+
+    CdrMultigrid::addMultigridOptions(ret);
+
+    ret
+      .add<std::string>("slope_limiter",
+                        "Limiter of the normal slopes in the face extrapolation: 'none' (first-order upwind), 'minmod' "
+                        "(most diffusive), 'mc' (monotonized central) or 'superbee' (most compressive). 'mc' and "
+                        "'superbee' sharpen profiles along grid diagonals together with the transverse terms")
+      .defaultValue(std::string("minmod"))
+      .choices({"none", "minmod", "mc", "superbee"})
+      .runtime()
+      .add<bool>("use_ctu",
+                 "Add the transverse (corner transport upwind) terms to the face states, which allows the time step "
+                 "dx/max|v_i| instead of the donor-cell bound dx/sum|v_i|. Only has effect with time integrators that "
+                 "extrapolate the face states in time")
+      .defaultValue(true)
+      .runtime()
+      .add<bool>("eb_inflow_state",
+                 "Where the flow leaves the embedded boundary, treat it as an inflow boundary with a state given by "
+                 "the boundary flux. This limits the outflow of small cut cells to their content")
+      .defaultValue(true)
+      .runtime()
+      .advanced()
+      .add<bool>("flux_correction",
+                 "Limit the second-order corrections of the face fluxes so that one advective update stays "
+                 "non-negative. No effect with slope_limiter 'none', which is non-negative already. Cut cells are not "
+                 "covered")
+      .defaultValue(true)
+      .runtime();
+
+    return ret;
+  }();
+
+  return table;
 }
 
 void
@@ -47,6 +88,8 @@ CdrCTU::parseOptions()
     pout() << m_name + "::parseOptions()" << endl;
   }
 
+  this->readCaseBlock();
+  this->parseVerbosity();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -64,6 +107,8 @@ CdrCTU::parseRuntimeOptions()
     pout() << m_name + "::parseRuntimeOptions()" << endl;
   }
 
+  this->readCaseBlock();
+  this->parseVerbosity();
   this->parsePlotMode();              // Parses plot mode
   this->parseDomainBc();              // Parses domain BC options
   this->parseSlopeLimiter();          // Parses slope limiter settings
@@ -258,13 +303,11 @@ CdrCTU::parseSlopeLimiter()
     pout() << m_name + "::parseSlopeLimiter()" << endl;
   }
 
-  ParmParse pp(m_className.c_str());
-
   std::string slopeLimiter;
-  pp.get("use_ctu", m_useCTU);
-  pp.get("slope_limiter", slopeLimiter);
-  pp.get("eb_inflow_state", m_ebInflowState);
-  pp.get("flux_correction", m_fluxCorrection);
+  m_useCTU         = this->option<bool>("use_ctu");
+  slopeLimiter     = this->option<std::string>("slope_limiter");
+  m_ebInflowState  = this->option<bool>("eb_inflow_state");
+  m_fluxCorrection = this->option<bool>("flux_correction");
 
   if (slopeLimiter == "none") {
     m_limiter = Limiter::None;

@@ -5,6 +5,7 @@
 #include <CD_Driver.H>
 #include <CD_ItoKMCJSON.H>
 #include <CD_ParallelOps.H>
+#include <CD_Initialize.H>
 
 // TLDR: This program runs many independent realizations of the two-group chemistry in chemistry.json,
 //
@@ -22,38 +23,48 @@
 using namespace ChomboDischarge;
 using namespace Physics::ItoKMC;
 
+/**
+ * @brief The options of the app block of the case.
+ * @return The options.
+ */
+static const Options&
+applicationOptions()
+{
+  static const Options table = Options("app", "Options of the KMC convergence test")
+                                 .add<int>("num_runs", "Independent realizations per rank")
+                                 .add<int>("initial_particles", "Initial number of electrons in the e group")
+                                 .add<Real>("stop_time", "Stop time")
+                                 .unit("s")
+                                 .add<Real>("max_dt", "Fixed step handed to advanceKMC")
+                                 .unit("s");
+
+  return table;
+}
+
 int
 main(int argc, char* argv[])
 {
+  dischargeApplicationOptions = &applicationOptions();
+
   ChomboDischarge::initialize(argc, argv);
 
   Random::seed();
 
-  ParmParse pp;
-
-  int  numRuns;
-  int  initialParticles;
-  Real stopTime;
-  Real maxDt;
-
-  pp.get("num_runs", numRuns);
-  pp.get("initial_particles", initialParticles);
-  pp.get("stop_time", stopTime);
-  pp.get("max_dt", maxDt);
+  const Options&   options          = applicationOptions();
+  const Case::Json app              = applicationBlock();
+  const int        numRuns          = options.value<int>(app, "num_runs");
+  const int        initialParticles = options.value<int>(app, "initial_particles");
+  const Real       stopTime         = options.value<Real>(app, "stop_time");
+  const Real       maxDt            = options.value<Real>(app, "max_dt");
 
   // Rates of the two reactions, read from the chemistry file so that the moment equations always match the
   // chemistry the solver ran.
-  std::string chemistryFile;
-
-  ParmParse ppJSON("ItoKMCJSON");
-
-  ppJSON.get("chemistry_file", chemistryFile);
+  const std::string chemistryFile = dischargeCase->value("stepper.physics.chemistry_file").get<std::string>();
 
   std::ifstream chemistryStream(chemistryFile);
 
-  nlohmann::json chemistry;
-
-  chemistryStream >> chemistry;
+  // The chemistry file holds comments, which the parser skips.
+  const nlohmann::json chemistry = nlohmann::json::parse(chemistryStream, nullptr, true, true);
 
   const Real nuI = chemistry["plasma reactions"][0]["value"].get<Real>();
   const Real nuR = chemistry["plasma reactions"][1]["value"].get<Real>();

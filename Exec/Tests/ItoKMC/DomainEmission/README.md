@@ -9,18 +9,10 @@ drift into them, and that the time step is not capped, so the length of the run 
 into a neutral tracer species `M`, released in the boundary cell they left through. Field emission on the low y face
 keeps the domain emission pass running every step.
 
-# Compilation
-
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=2 main```
-
-or in 3D
-
-```make -s -j<num_proc> OPT=HIGH DEBUG=FALSE DIM=3 main```
-
 # Running the test
 
-```mpirun -np <num_proc> main2d.*ex regression2d.inputs```
+```discharge run regression2d.json -np <num_proc>```
 
 or in 3D
 
-```mpirun -np <num_proc> main3d.*ex regression3d.inputs```
+```discharge run regression3d.json -np <num_proc>```
