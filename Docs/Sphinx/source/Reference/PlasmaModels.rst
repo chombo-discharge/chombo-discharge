@@ -126,6 +126,10 @@ Plasma model read from a chemistry specification.
      - string
      - ``abort``
      - What to do with a key in the chemistry that the model does not know: 'abort' stops, 'warn' prints a warning and continues. One of ``warn``, ``abort``.
+   * - ``min_reaction_kappa``
+     - number
+     - ``0.1``
+     - Floor on the cut-cell volume fraction in the reaction volume of second- and higher-order reactions: the volume is the cell volume times max(kappa, min\_reaction\_kappa). The floor keeps the propensities bounded in sliver cells; 1 uses the whole Cartesian cell. At most ``1.0``. Larger than ``0.0``.
    * - ``print_rates``
      - boolean
      - ``false``
