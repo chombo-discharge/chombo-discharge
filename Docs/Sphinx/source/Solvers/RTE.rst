@@ -53,7 +53,7 @@ This variable can be set through the following functions:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_RtSolver.H
    :language: c++
-   :lines: 265-284
+   :lines: 284-303
    :dedent: 2
 
 The usage of :math:`\eta` varies between the different solvers.
@@ -129,10 +129,10 @@ Simplified domain boundary conditions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 It is possible to set the following *simplified* boundary conditions on domain faces and embedded boundaries:
-All of these boundary condition specifications take the form ``<type> <value>``.
+All of these boundary condition specifications are lists of the form ``[<type>, <value>]``, given by the options ``bc.x.lo``, ``bc.x.hi``, ... (domain faces) and ``ebbc`` (embedded boundaries) in ``stepper.rte["*"]``.
 
-#. Dirichlet, with a fixed value of :math:`\Phi`. E.g., ``dirichlet 0.0``.
-#. Neumann, using a fixed value of :math:`\partial_n\Phi`. E.g., ``neumann 0.0``.
+#. Dirichlet, with a fixed value of :math:`\Phi`. E.g., ``["dirichlet", 0.0]``.
+#. Neumann, using a fixed value of :math:`\partial_n\Phi`. E.g., ``["neumann", 0.0]``.
 #. A *Larsen-type* boundary condition, which is an absorbing boundary condition in the form
 
    .. math::
@@ -147,24 +147,31 @@ All of these boundary condition specifications take the form ``<type> <value>``.
 
       \partial_n\Psi + \frac{3\kappa}{2}\Psi = g.   
       
-   The user must then pass a value ``larsen <value>``, where the ``value`` corresponds to the source term :math:`g`.
+   The user must then pass a value ``["larsen", <value>]``, where the ``value`` corresponds to the source term :math:`g`.
    Typically, this term is zero.
 
 .. tip::
    
    For radiative transfer, the Larsen boundary condition is usually the correct one as it approximately describes outflow of photons on the boundary.
-   In this case the correct boundary condition is ``larsen 0.0``.
+   In this case the correct boundary condition is ``["larsen", 0.0]``, which is also the default:
+
+   .. code-block:: json
+
+      "rte": {
+        "type": "EddingtonSP1",
+        "*": { "bc.x.lo": ["larsen", 0.0], "bc.x.hi": ["larsen", 0.0], "ebbc": ["larsen", 0.0] }
+      }
 
 Custom domain boundary conditions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-It is possible to use more complex boundary conditions by passing in ``dirichlet_custom``, ``neumann_custom``, or ``larsen_custom`` options through the solver configuration options (see :ref:`Chap:EddingtonInputOptions`).
+It is possible to use more complex boundary conditions by passing in ``["dirichlet_custom"]``, ``["neumann_custom"]``, or ``["larsen_custom"]`` in the ``bc`` options of the solver (see :ref:`Chap:EddingtonInputOptions`).
 In this case the ``EddingtonSP1`` solver will use a specified function at the domain edge/face which can vary spatially (and with time).
 To specify that function, ``EddingtonSP1`` has a member function
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.H
    :language: c++
-   :lines: 119-130
+   :lines: 126-137
 
 Here, the ``a_function`` argument is simply an alias:
 
@@ -196,25 +203,32 @@ For example, to set the boundary condition on the left :math:`x` face in the dom
 Embedded boundaries
 ^^^^^^^^^^^^^^^^^^^
 
-On the EB, we currently only support constant-value boundary conditions.
-In the input script, the user can specify
+On the EB, only constant-value boundary conditions are supported.
+They are set with the option ``ebbc`` in ``stepper.rte["*"]``, which is one of
 
-* ``dirichlet <value>`` For setting a constant Dirichlet boundary condition everywhere. 
-* ``neumann <value>`` For setting a constant Neumann boundary condition everywhere. 
-* ``larsen <value>`` For setting a constant Larsen boundary condition everywhere. 
+* ``["dirichlet", <value>]`` for setting a constant Dirichlet boundary condition everywhere. 
+* ``["neumann", <value>]`` for setting a constant Neumann boundary condition everywhere. 
+* ``["larsen", <value>]`` for setting a constant Larsen boundary condition everywhere. 
 
 The specification of these boundary conditions occurs in precise analogy with the domain boundary conditions, and are therefore not discussed further here.
+
+The Larsen and Dirichlet conditions need the gradient on the EB, which is found by a least-squares fit.
+Its order and distance weighting are ``gmg_bc_order`` and ``gmg_bc_weight`` (both 2 by default), as for ``gmg_bc_order`` and ``gmg_bc_weight`` in ``FieldSolverGMG``.
+Where a fit of that order would reach too far, a lower order is used.
 
 .. _Chap:EddingtonInputOptions:
 
 Solver configuration
 ____________________
 
-The ``EddingtonSP1`` implementation has a number of configurable options for running the solver, and these are given below:
+The ``EddingtonSP1`` implementation has a number of configurable options for running the solver.
+They are set under the ``"*"`` key of ``stepper.rte``, apply to every photon group, and are listed with their defaults in :ref:`Chap:ReferenceEddingtonSP1`:
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.options
-   :emphasize-lines: 4, 6-9, 20-33
-   :caption: ``EddingtonSP1`` solver configuration options. Run-time configurable options are highlighted.
+.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_EddingtonSP1.cpp
+   :language: c++
+   :start-at: EddingtonSP1::options()
+   :end-at: return table;
+   :caption: ``EddingtonSP1`` solver configuration options.
 
 The multigrid options are analogous to the multigrid options for :ref:`Chap:FieldSolverGMG`, see :ref:`Chap:MultigridTuning`.
 
@@ -246,7 +260,7 @@ Various functions are in place for obtaining these particles:
 
 .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
    :language: c++
-   :lines: 404-437
+   :lines: 392-425
    :dedent: 2
 
 Photon particle
@@ -274,7 +288,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 432-437
+      :lines: 420-425
       :dedent: 2
 
    The source photons can then be filled and added to the other photons.
@@ -283,7 +297,7 @@ There are several ways users can generate computational photons that are to be t
 
    .. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.H
       :language: c++
-      :lines: 404-409
+      :lines: 392-397
       :dedent: 2
 
    Photons can then be added directly.
@@ -347,13 +361,16 @@ Solver configuration
 ____________________
 
 
-``McPhoto`` can be configured through its input options, see below:
+``McPhoto`` is configured under the ``"*"`` key of ``stepper.rte``, with ``"type": "McPhoto"``. Its options are listed with their defaults in :ref:`Chap:ReferenceMcPhoto`, and declared below:
 
-.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.options
+.. literalinclude:: ../../../../Source/RadiativeTransfer/CD_McPhoto.cpp
+   :language: c++
+   :start-at: McPhoto::options()
+   :end-at: return table;
 
 .. tip::
 
-   The ``McPhoto`` class includes a hidden input parameter ``McPhoto.dirty_sampling = true/false`` which enables a cheaper sampling method for discrete photons when calling the ``advance`` method.
+   The ``McPhoto`` option ``dirty_sampling`` (``true`` or ``false``) enables a cheaper sampling method for discrete photons when calling the ``advance`` method.
    The caveat is that the method does not incorporate boundary intersect, only works for instantaneous propagation, and avoids filling the data holders that are necessary for load balancing.
 
 Clarifications
@@ -361,24 +378,24 @@ Clarifications
 
 When computational photons are generated through the solver, users might have filled the source term differently depending on the application.
 For example, users might have filled the source term with the number of photons generated per unit volume and time, or the *physical* number of photons to be generated. 
-The two input options ``McPhoto.photon_generation`` and ``McPhoto.source_type`` contain the necessary specifications for ensuring that the user-filled source term can be translated properly for ensuring that the correct number of physical photons are generated.
-Firstly, ``McPhoto.source_type`` contains the specification of what the source term contains:
+The two options ``photon_generation`` and ``source_type`` contain the necessary specifications for ensuring that the user-filled source term can be translated properly for ensuring that the correct number of physical photons are generated.
+Firstly, ``source_type`` contains the specification of what the source term contains:
 
 * ``number`` if the source term contains the physical number of photons.
 * ``volume`` if the source terms contains the physical number of photons generated per unit volume.
 * ``volume_rate`` if the source terms contains the physical number of photons generated per unit volume and time.
 * ``rate`` if the source terms contains the physical number of photons generated per unit time.
 
-When ``McPhoto`` calculates the number of physical photons in a cell, it will automatically determine from ``McPhoto.source_type``, :math:`\Delta V` and :math:`\Delta t` how many physical photons are to be generated in each grid cell.
+When ``McPhoto`` calculates the number of physical photons in a cell, it will automatically determine from ``source_type``, :math:`\Delta V` and :math:`\Delta t` how many physical photons are to be generated in each grid cell.
 
-``McPhoto.photon_generation`` permits the user to turn on/off Poisson sampling when determining how many photons will be generated.
-If this is set to *stochastic*, the solver will first compute the number of physical photons :math:`\overline{N}_\gamma^{\text{phys}}` following the procedure above, and then run a Poisson sampling such that the final number of physical photons is
+``photon_generation`` permits the user to turn on/off Poisson sampling when determining how many photons will be generated.
+If this is set to ``"stochastic"``, the solver will first compute the number of physical photons :math:`\overline{N}_\gamma^{\text{phys}}` following the procedure above, and then run a Poisson sampling such that the final number of physical photons is
 
 .. math::
 
    N_{\gamma}^{\text{phys}} = P\left(\overline{N}_{\gamma}^{\text{phys}}\right).
 
-Otherwise, if ``McPhoto.photon_generation`` is set to *deterministic* then the solver will generate
+Otherwise, if ``photon_generation`` is set to ``"deterministic"`` then the solver will generate
 
 .. math::
 

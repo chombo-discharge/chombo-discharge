@@ -14,10 +14,13 @@
 #define CD_TRACERPARTICLESOLVER_H
 
 // Our includes
+#include <CD_Options.H>
 #include <CD_AmrMesh.H>
 #include <CD_ComputationalGeometry.H>
 #include <CD_ParticleContainer.H>
 #include <CD_CheckpointData.H>
+#include <CD_VariableTable.H>
+#include <CD_Solver.H>
 #include <CD_NamespaceHeader.H>
 
 /**
@@ -36,7 +39,7 @@
  * 2) It must have a ParticleTraits<P> specialization listing its columns (including v_x/v_y/v_z).
  */
 template <typename P>
-class TracerParticleSolver
+class TracerParticleSolver : public Solver
 {
 public:
   /**
@@ -92,7 +95,7 @@ public:
    * @brief Register operators needed for AMR core functionality.
    */
   virtual void
-  registerOperators() const;
+  registerOperators();
 
   /**
    * @brief Set AmrMesh.
@@ -114,6 +117,27 @@ public:
    */
   virtual void
   setName(const std::string& a_name) noexcept;
+
+  /**
+   * @brief Get the solver name.
+   * @return Returns m_name
+   */
+  std::string
+  getName() const noexcept override;
+
+  /**
+   * @brief Get the solver realm.
+   * @return Returns m_realm
+   */
+  std::string
+  getRealm() const noexcept override;
+
+  /**
+   * @brief Set the verbosity.
+   * @param[in] a_verbosity Verbosity.
+   */
+  void
+  setVerbosity(const int a_verbosity) noexcept override;
 
   /**
    * @brief Turn on/off volume scaling.
@@ -212,6 +236,13 @@ public:
   parseOptions();
 
   /**
+   * @brief The options of the solver.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Parse solver run-time options.
    */
   virtual void
@@ -238,6 +269,13 @@ public:
    */
   virtual Vector<std::string>
   getPlotVariableNames() const;
+
+  /**
+   * @brief The variables this solver publishes: the particle weights deposited on the mesh, and the velocity field.
+   * @return The variables.
+   */
+  virtual VariableTable
+  variables() const;
 
   /**
    * @brief Write plot data.
@@ -357,11 +395,6 @@ protected:
    * @brief Solver name
    */
   std::string m_name;
-
-  /**
-   * @brief Class name
-   */
-  std::string m_className;
 
   /**
    * @brief Phase where this solver lives

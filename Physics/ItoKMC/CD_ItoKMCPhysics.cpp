@@ -14,10 +14,19 @@
 #include <CH_Timer.H>
 
 // Our includes
+#include <CD_BuildContext.H>
 #include <CD_ItoKMCPhysics.H>
 #include <CD_NamespaceHeader.H>
 
 using namespace Physics::ItoKMC;
+
+Registry<ItoKMCPhysics, BuildContext&>&
+ItoKMCPhysics::registry()
+{
+  static Registry<ItoKMCPhysics, BuildContext&> registry("plasma physics");
+
+  return registry;
+}
 
 thread_local bool                                            ItoKMCPhysics::m_hasKMCSolver;
 thread_local KMCSolverType                                   ItoKMCPhysics::m_kmcSolver;

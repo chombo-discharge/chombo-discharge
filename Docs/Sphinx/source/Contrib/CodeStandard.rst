@@ -130,21 +130,21 @@ We use the following syntax:
      
    * Global variables are prepended by ``//``.
 
-Options files
--------------
+Options
+-------
 
-Options files are named using the same convention as class files, e.g. ``CD_MyClass.options``.
-It is the responsibility of ``MyClass`` to parse these variables correctly.
+Every class that reads settings declares them in an options table (see :ref:`Chap:LibraryOptions`).
+The table is named by the class, which cases use as the ``type`` of its block.
+Option keys are lower-case, with words separated by underscores ``_``, and options that belong together may be grouped with dots ``.``, as ``bc.x.lo``.
+Every option has a description, and a default unless a case must give it; numbers have bounds and units where they apply, and options that may change while running are marked ``runtime()``.
 
-Everything in the options file should be lower-case, with the exception of the class name which should follow the class name syntax.
-If you need a separator for the variable, use an underscore ``_``.
-For variables that should be grouped under a common block, one may use a dot ``.`` for grouping them. 
-For a class ``MyClass`` and options file might look something like
+.. code-block:: json
 
-.. code-block:: text
-
-   MyClass.input_variable = 1.0
-   MyClass.bc.x.lo        = dirichlet 1.0
+   "stepper": {
+     "type": "MyStepper",
+     "input_variable": 1.0,
+     "bc.x.lo": ["dirichlet", 1.0]
+   }
 
 clang-format
 ------------

@@ -59,6 +59,13 @@ public:
   parseOptions() override;
 
   /**
+   * @brief The options of the tagger.
+   * @return The options.
+   */
+  static const Options&
+  options();
+
+  /**
    * @brief Nothing to regrid: the tagger holds no mesh data.
    */
   virtual void

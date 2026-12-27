@@ -40,7 +40,7 @@
 	    ]
         },
 	{
-            "id": "M+",            
+            "id": "M_plus",            
 	    "Z" : 1,               
 	    "solver" : "ito",      
 	    "mobile" : true,       
@@ -55,10 +55,10 @@
     ],
     "plasma reactions":
     [
-	{"reaction": "e + M -> e + e + M+ + Y", "type": "constant","value": 1.0}
+	{"reaction": "e + M -> e + e + M_plus + Y", "type": "constant","value": 1.0}
     ],
     "photoionization":
     [
-	{"reaction": "Y + (M) -> e + M+"}
+	{"reaction": "Y + (M) -> e + M_plus"}
     ]
 }
